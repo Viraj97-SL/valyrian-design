@@ -48,6 +48,22 @@
     "tech": "Canvas spectrogram, Web Audio synthesis, variable font weight as data, vanilla JS"
   },
   {
+    "id": "developer-api-product",
+    "skill": "design-templates",
+    "path": "plugins/valyrian-design/skills/design-templates/assets/developer-api-product.html",
+    "title": "API that answers one question",
+    "category": "Templates",
+    "use": "A developer API's landing page, where the reader should call it and see what the answer means before signing up.",
+    "tags": [
+      "api",
+      "developer",
+      "live console",
+      "landing",
+      "request and response"
+    ],
+    "tech": "SVG street, vanilla JS rules engine, canned responses"
+  },
+  {
     "id": "architecture-practice",
     "skill": "design-templates",
     "path": "plugins/valyrian-design/skills/design-templates/assets/architecture-practice.html",
@@ -96,6 +112,24 @@
     "tech": "Inline SVG body map tied to radio buttons, three-step form in vanilla JS, safety check before booking"
   },
   {
+    "id": "admin-crm",
+    "skill": "design-templates",
+    "path": "plugins/valyrian-design/skills/design-templates/assets/admin-crm.html",
+    "title": "CRM where people stand in line",
+    "category": "Templates",
+    "use": "An admin tool for people and deals, where a small team must see who is waiting, answer them, and keep records right.",
+    "tags": [
+      "crm",
+      "admin",
+      "list",
+      "record",
+      "edit",
+      "undo",
+      "deals"
+    ],
+    "tech": "Hash routes, generated SVG people, vanilla JS with undoable actions"
+  },
+  {
     "id": "charity-campaign",
     "skill": "design-templates",
     "path": "plugins/valyrian-design/skills/design-templates/assets/charity-campaign.html",
@@ -110,6 +144,22 @@
       "scroll"
     ],
     "tech": "CSS grid, inline SVG seen from above, one scroll handler, multi-step form in vanilla JS"
+  },
+  {
+    "id": "portfolio-data-scientist",
+    "skill": "design-templates",
+    "path": "plugins/valyrian-design/skills/design-templates/assets/portfolio-data-scientist.html",
+    "title": "Data scientist who makes you guess",
+    "category": "Templates",
+    "use": "A data scientist's or analyst's portfolio, where each project should read as question, data, method, result and what failed.",
+    "tags": [
+      "portfolio",
+      "data science",
+      "case study",
+      "draw your guess",
+      "live charts"
+    ],
+    "tech": "SVG charts and seeded simulations in vanilla JS"
   },
   {
     "id": "saas-landing",
@@ -223,6 +273,38 @@
     "tech": "SVG pattern pieces moved by one registered CSS property, native dialog, vanilla JS"
   },
   {
+    "id": "ml-model-card",
+    "skill": "design-templates",
+    "path": "plugins/valyrian-design/skills/design-templates/assets/ml-model-card.html",
+    "title": "Model card you can draw on",
+    "category": "Templates",
+    "use": "A machine learning model's public page, where visitors should try it, break it and see how it was measured.",
+    "tags": [
+      "model card",
+      "machine learning",
+      "evaluation",
+      "limits",
+      "drawing"
+    ],
+    "tech": "Canvas, a real 12 KB neural network in vanilla JS, SVG"
+  },
+  {
+    "id": "mobile-app-landing",
+    "skill": "design-templates",
+    "path": "plugins/valyrian-design/skills/design-templates/assets/mobile-app-landing.html",
+    "title": "Phone app shown working",
+    "category": "Templates",
+    "use": "A landing page for a phone app with one clear job, where visitors use the app on the page before they download it.",
+    "tags": [
+      "mobile app",
+      "landing",
+      "device",
+      "shared state",
+      "character"
+    ],
+    "tech": "HTML phones with shared state, SVG character, vanilla JS"
+  },
+  {
     "id": "app-dashboard",
     "skill": "design-templates",
     "path": "plugins/valyrian-design/skills/design-templates/assets/app-dashboard.html",
@@ -253,6 +335,23 @@
       "interactive"
     ],
     "tech": "Inline SVG layers, mix-blend-mode multiply, CSS custom properties, vanilla JS"
+  },
+  {
+    "id": "analytics-app",
+    "skill": "design-templates",
+    "path": "plugins/valyrian-design/skills/design-templates/assets/analytics-app.html",
+    "title": "Product analytics that shows the leak",
+    "category": "Templates",
+    "use": "A multi-view analytics product, where a team must see where people leave, ask why, and hand the answer to somebody.",
+    "tags": [
+      "analytics",
+      "app",
+      "dashboard",
+      "query builder",
+      "report",
+      "settings"
+    ],
+    "tech": "Hash routes, SVG flow and line charts, one vanilla JS state object"
   },
   {
     "id": "shop-product",
