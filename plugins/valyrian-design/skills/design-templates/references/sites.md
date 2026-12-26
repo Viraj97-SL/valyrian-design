@@ -1,5 +1,22 @@
 # Whole sites
 
+## `ai-software`
+
+**Lineproof** (AI software: contract reading). Every answer comes with its line: the software is shown as real paper, with a brass marker round the sentence each answer came from.
+
+Use it for: The marketing site for a product that answers questions from documents and shows its source: legal, insurance, tenders, policies, research.
+
+Sections: Hero: the stack, one sheet drawn out, the marked line; Try it: pick a question, see the answer, the marked sentence and its photograph, including one it cannot answer; Both sides of every page: daylight comes through the sheet and the schedule on the back shows; How it works; 212 pages, one line; What it will not do; Security questions and answers; Pricing by pages read; Contact form and footer.
+
+To make it yours:
+
+- Replace the sample contract in the JSON block in index.html, then run scene.py again so the printed pages and the on-screen text stay the same.
+- Keep one question that cannot be answered, and write its reply honestly.
+- Replace every security answer with what is true for your product and be ready to show the evidence.
+- Replace the prices, hours and email address, which are all samples.
+- Connect the contact form to a real endpoint. It sends nothing as shipped.
+- Change the blue surface and brass for your own colour and object, but keep white paper and one marker colour.
+
 ## `engineer-portfolio`
 
 **The workbench: an engineer's portfolio** (Personal portfolio, AI and machine learning engineering). Each project is an instrument on a workbench in morning light, and one of them works: you move the gate on a sorting tray and the errors are counted again from the beads.
