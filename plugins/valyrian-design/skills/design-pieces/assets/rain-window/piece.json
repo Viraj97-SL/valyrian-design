@@ -1,0 +1,26 @@
+{
+ "id": "rain-window",
+ "title": "Rain window",
+ "category": "Background",
+ "what": "A misted window with a small street behind it after rain. Wipe the milky glass and the evening is there, sharp and bright: a bakery under a striped awning, a red bicycle, lamps in the wet stones. Beads gather under your finger and run, heavy drops carry the street upside down, and the mist slowly closes again.",
+ "touch": "Wipe the glass, more than once: the street is worth finding. Watch the water gather under the stroke and run, and the mist come back in about 25 seconds. Press Tab for the pause button.",
+ "tech": "WebGL2 without a library, simulated drops joined in a height map, lens refraction, a mist mask you wipe, one-time lens blur of any picture, street modelled and rendered in Blender",
+ "tags": [
+  "background",
+  "rain",
+  "window",
+  "glass",
+  "mist",
+  "reveal",
+  "street",
+  "evening",
+  "hero",
+  "webgl"
+ ],
+ "files": [
+  "rain-window.js",
+  "view.webp"
+ ],
+ "size_kb": 174,
+ "prompt": "Build a website background: a misted window in the rain, with a street behind it that is worth clearing the glass for. Any picture can be the view. Plain WebGL2, no library. Content lies on top.\n\nVIEW. One sharp picture, seen from a first floor at blue hour just after rain: a row of old houses going away to the left, lit rooms with curtains, flower boxes, a bakery under a red striped awning with full shelves, two small tables with candles, a red bicycle at a lamp post, strings of bulbs over the street, wet setts that mirror all of it. Give it enough detail to be looked at. Read it as light: linear value x becomes x / (1.01 - x), so near-white turns into lamps. Blur a copy once on load with a 190-tap lens disc, 3% of the width in radius.\n\nMIST is the resting state. It shows only the blurred copy, blurred again, lifted, paler and even, with fine grain and slow clouds: milky, but warm where the shops are. A half-size mask holds where it has been cleared, and fades over 25 seconds.\n\nWIPING is the reward. The pointer is a finger 78 px wide. Behind it the glass is clear and the SHARP picture stands there at full brightness, with a narrow soft edge and a thin wet lip. The water in its way is gathered up and left as beads along the lower edge of the stroke; one in ten grows heavy and runs.\n\nDROPS. A few hundred are simulated, in three classes: many of 2 to 5 px radius, fewer to 10, some to 20. Each adds a soft hill, (1 - d²)² out to 1.5 radii, irregular at the rim and smooth in the middle, to a small float texture; cut the sum where a single drop ends, and hills that touch join. Look through the slope: a drop is a short lens and shows the whole sharp street small and upside down, more finely the larger it is, dark at the steep rim, with a faint glint. Add a few fine beads in the shader, on turned grids, only where there is mist.\n\nRUNNING. Two or three run at any time. Heavier is faster, up to about 430 px a second, in fits and starts, wandering a little, longer when fast. A run clears a narrow uneven slit in the mist, so the street shows through in slivers, leaves small beads, and stops when it is too light. When fewer than two run, let the rain feed one high up.\n\nCONTROLS. Options for picture, rain, mist, speed and wiping. pause() and play(), and a real button on keyboard focus. Only listen on the container: links on top work, touch still scrolls. Quiet mode, 0 to 1: the mist stays, wiping barely opens it, light is held down until white text has 4.5:1 everywhere. Reduced motion: starts paused, wiping still works. Without WebGL: a dimmed still. Thirty frames a second for rain, sixty while wiping, none when paused, off screen or hidden; at most 2x and 2.6 million pixels."
+}

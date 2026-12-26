@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rain window</title>
+<style>
+  html, body { height: 100%; margin: 0; background: #2c2330; }
+  #stage { height: 100vh; height: 100dvh; font-family: system-ui, sans-serif; }
+</style>
+</head>
+<body>
+<main id="stage"></main>
+<script type="module">
+  import { mount } from './rain-window.js';
+  const q = new URLSearchParams(location.search), rain = mount(document.getElementById('stage'), { quiet: +(q.get('quiet') ?? 0), image: q.get('image') ?? '' });
+  if (q.has('test')) window.__piece = rain;
+</script>
+</body>
+</html>
