@@ -7,6 +7,8 @@
  *   element.addEventListener('marble-bars:select', e => e.detail);
  *   chart.setData([...]); chart.replay(); chart.destroy();
  *
+ *   stage: any CSS colour for the wall and floor (lettering follows it). edge: 'fade' melts it into the page.
+ *
  * How it works, the parts that matter:
  *  1. Honest lengths. Every bar starts at the plinth's face, which is zero, and all stand on one line
  *     square to a long lens, so equal values look equal. When a bar lifts, a thin brass pin shows below
@@ -18,10 +20,11 @@
  */
 import * as THREE from '../_shared/three.module.min.js';
 
+import { colour, ink, unfilm, hex, fade } from './stage-option.js';
 const url = f => new URL(f, import.meta.url).href, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), MAX = 10, R = .305, GAP = .86, BASE = -.52, DEEP = .74;
 const COMMON = /* glsl */`
 #define BARS ${MAX}
-uniform vec4 uBar[BARS]; uniform vec3 uL,uWall,uAccent; uniform vec2 uRes; uniform float uDark[BARS],uTime,uHalf,uStep; uniform sampler2D tStone;
+uniform vec4 uBar[BARS]; uniform vec3 uL,uWall,uAccent,uFlat; uniform float uOwn; uniform vec2 uRes; uniform float uDark[BARS],uTime,uHalf,uStep; uniform sampler2D tStone;
 float h2(vec2 p){ vec3 q=fract(p.xyx*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
 float box(vec3 r,vec3 d,vec2 s,float e){ vec3 x=normalize(cross(vec3(0.,1.,0.),d)),y=cross(d,x); float k=dot(r,d); if(k<=0.) return 0.; vec2 q=abs(vec2(dot(r,x),dot(r,y))/k)-s; return smoothstep(e,-e,max(q.x,q.y)); }
 // the studio: a big window-shaped softbox front left, a tall strip on the right, a dark flag beside it to draw the edge
@@ -41,7 +44,7 @@ vec3 mirror(vec3 o,vec3 d,int me,float e){ float best=1e5; int hit=-1; vec3 hn=v
   if(hit>=0){ float ring=smoothstep(.030,.024,abs(mod(hp.y-uBar[hit].y+uStep*.5,uStep)-uStep*.5))*step(uStep*.5,hp.y-uBar[hit].y); vec3 c=mix(dye(vec3(.12,.5,.5),uDark[hit]),vec3(.75,.50,.24),ring); return c*(KEY*clamp((dot(hn,uL)+.1)/1.1,0.,1.)+fill(hn))*.85+studio(reflect(d,hn),.2)*.05; }
   if(d.y<0.&&o.y>0.){ float t=-o.y/d.y; vec3 p=o+d*t; if(abs(p.x)<uHalf&&abs(p.z)<${DEEP}){ float g=length(p.xz-o.xz); return vec3(.50,.43,.34)*(KEY*uL.y*.75+vec3(.4))*mix(.45,1.,smoothstep(0.,.5,g)); } }
   return studio(d,e); }
-vec3 film(vec3 c){ c*=.61; c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14); c=mix(c,c*c*(3.-2.*c),.16); vec2 v=gl_FragCoord.xy/uRes-.5; c*=1.-.40*dot(v,v); return pow(clamp(c,0.,1.),vec3(1./2.2))+(h2(gl_FragCoord.xy+fract(uTime)*61.)-.5)*.013; }
+vec3 film(vec3 c){ c*=.61; c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14); c=mix(c,c*c*(3.-2.*c),.16); vec2 v=gl_FragCoord.xy/uRes-.5; c*=1.-.40*dot(v,v)*(1.-uOwn); return pow(clamp(c,0.,1.),vec3(1./2.2))+(h2(gl_FragCoord.xy+fract(uTime)*61.)-.5)*.013; }
 float plate(vec2 p,vec2 b){ vec2 q=abs(p)-b; return length(max(q,0.))+min(max(q.x,q.y),0.); }
 `;
 const VERT = 'attribute float mat; varying vec3 vP,vN,vO; varying float vM; void main(){ vM=mat; vO=position; vec4 p=modelMatrix*vec4(position,1.); vP=p.xyz; vN=normal; gl_Position=projectionMatrix*viewMatrix*p; }';
@@ -52,6 +55,7 @@ void main(){ vec3 N=normalize(vN),V=normalize(cameraPosition-vP),o; float k;
 #if KIND==0
   vec2 s=shade(vP,-1); vec3 q=vP+uL*(.30/uL.y); float d=plate(q.xz,vec2(uHalf,${DEEP})), n=plate(vP.xz,vec2(uHalf,${DEEP})); s.x*=mix(.16,1.,smoothstep(-.10,.20,d)); float ao=1.-.66*exp(-max(n,0.)*4.6); vec3 c=uWall*(.98+.03*h2(floor(vP.xz*150.)));
   o=c*(KEY*.74*uL.y*s.x*ao+vec3(.58)*ao); o*=mix(1.,.84,smoothstep(2.,9.,length(vP.xz-vec2(-1.,1.)))); o=mix(o,uWall*1.20*mix(1.06,.80,smoothstep(-6.,7.,vP.x)),smoothstep(3.,12.,length(vP.xz-vec2(0.,1.5))));
+  if(uOwn>.5){ vec2 v=abs(gl_FragCoord.xy/uRes-.5); float inside=smoothstep(.50,.40,v.x)*smoothstep(.50,.38,v.y); o=uFlat*(.985+.03*h2(floor(vP.xz*150.)))*mix(vec3(1.),(KEY*.74*uL.y*s.x*ao+vec3(.58)*ao)/(KEY*.74*uL.y+vec3(.58)),inside); }    // the caller's colour, exactly, with the shadows on it, none cut off by the edge
 #elif KIND==1
   vec3 a=abs(N); vec2 u=a.y>a.z&&a.y>a.x?vP.xz:a.x>a.z?vP.zy:vP.xy; vec3 c=stone(u*.31+vec2(.2,.6),k); N=normalize(N+(k-.5)*.10*vec3(1.,.4,.6)); vec2 s=shade(vP+N*.004,-1); float lam=clamp((dot(N,uL)+.06)/1.06,0.,1.); float low=smoothstep(${BASE},${BASE + .16},vP.y);
   o=c*(KEY*lam*s.x+fill(N)*s.y*mix(.45,1.,low)); vec3 R=reflect(-V,N); float F=.04+.96*pow(1.-max(dot(N,V),0.),5.); if(vN.y>.7) o+=mirror(vP+vec3(0.,.002,0.),R,-1,.25)*F*.75;                                     // honed, so only a soft sheen
@@ -75,9 +79,10 @@ function barGeometry(len, step) { const parts = []; if (len <= .0005) return tur
 
 const nice = max => { const raw = max / 4, p = 10 ** Math.floor(Math.log10(raw)), m = raw / p; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * p; };
 const CSS = `.mb{position:relative;overflow:hidden;background:#b7beb1;isolation:isolate;color:#1d221b;font-family:var(--mb-font,"Marble Sans",ui-sans-serif,sans-serif)}.mb>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.mb-bars,.mb-bars li{list-style:none;margin:0;padding:0}.mb-bars button{font:inherit;position:absolute;left:0;top:0;padding:0;border:0;background:none;color:inherit;cursor:pointer;outline:0;-webkit-tap-highlight-color:transparent;border-radius:6px;touch-action:manipulation}.mb-bars button:focus-visible{outline:2px solid #1d221b;outline-offset:4px}
-.mb i{position:absolute;left:0;top:0;font-style:normal;white-space:nowrap;pointer-events:none;will-change:transform}.mb-l{font-weight:600;font-size:clamp(13px,2.1vmin,18px);line-height:1;color:#2b2318}.mb-t{font-weight:500;font-size:clamp(12px,1.7vmin,14px);line-height:1;font-variant-numeric:tabular-nums;color:#2f362c}.mb-v{font-weight:600;font-size:clamp(20px,3.6vmin,32px);line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums;opacity:0;transition:opacity .18s}
-.mb-c{position:absolute;left:0;right:0;bottom:max(14px,2.6vh);margin:0;text-align:center;font-weight:500;font-size:clamp(14px,2vmin,17px);line-height:1.2;color:#262c23;padding:0 16px}.mb-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.mb-bars,.mb-bars li{list-style:none;margin:0;padding:0}.mb-bars button{font:inherit;position:absolute;left:0;top:0;padding:0;border:0;background:none;color:inherit;cursor:pointer;outline:0;-webkit-tap-highlight-color:transparent;border-radius:6px;touch-action:manipulation}.mb-bars button:focus-visible{outline:2px solid var(--mb-ink,#1d221b);outline-offset:4px}
+.mb i{position:absolute;left:0;top:0;font-style:normal;white-space:nowrap;pointer-events:none;will-change:transform}.mb-l{font-weight:600;font-size:clamp(13px,2.1vmin,18px);line-height:1;color:#2b2318}.mb-t{font-weight:500;font-size:clamp(12px,1.7vmin,14px);line-height:1;font-variant-numeric:tabular-nums;color:var(--mb-ink,#2f362c)}.mb-v{font-weight:600;font-size:clamp(20px,3.6vmin,32px);line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums;opacity:0;transition:opacity .18s}
+.mb-c{position:absolute;left:0;right:0;bottom:max(14px,2.6vh);margin:0;text-align:center;font-weight:500;font-size:clamp(14px,2vmin,17px);line-height:1.2;color:var(--mb-ink,#262c23);padding:0 16px}.mb-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.mb.flat .mb-l{color:var(--mb-ink,#2b2318)}
 .mb.flat{display:grid;grid-template-rows:1fr auto}.mb.flat .mb-bars{display:flex;align-items:flex-end;justify-content:center;gap:4%;padding:60px 6% 0;height:auto;border-bottom:14px solid #a4967f}.mb.flat li{flex:0 1 74px;height:100%;display:flex;align-items:flex-end}.mb.flat .mb-bars button{position:relative;width:100%;height:calc(var(--h)*100%);min-height:2px;border-radius:3px 3px 0 0;background:linear-gradient(90deg,#d9d5cb,#fbf9f4 32%,#cdc8bc 78%,#b1ab9d),repeating-linear-gradient(#0000 0 20%,#b9853f 20% 21%)}.mb.flat li[data-a] button{background:linear-gradient(90deg,#33302e,#5a5551 32%,#24211f 78%,#171514)}.mb.flat .mb-v{position:absolute;top:auto;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);opacity:1;font-size:16px}.mb.flat .mb-l{top:auto;bottom:-34px;left:50%;transform:translateX(-50%)}.mb.flat .mb-c{position:static;padding:40px 16px 18px}`;
 
 /**
@@ -108,9 +113,11 @@ function pacer(fps = 30, heavy = true) {
 
 export function mount(element, options = {}) {
   const o = { data: [{ label: 'Jan', value: 18 }, { label: 'Feb', value: 26 }, { label: 'Mar', value: 41 }, { label: 'Apr', value: 64 }, { label: 'May', value: 52 }, { label: 'Jun', value: 37 }], title: 'Visitors a month, in thousands', format: v => String(v), step: 0, highlight: 'max', accent: '#2b2826', stage: '#b9c0b3', labels: {}, ...options };
+  // a stage colour of the caller's own is met exactly on screen, and the lettering on it follows
+  const own = colour(options.stage), lettering = own && ink(own, '#1d221b'); if (own) o.stage = hex(own); else o.stage = o.stage || '#b9c0b3'; let unfade = () => {};
   const T = { label: 'Item', value: 'Value', ...o.labels }, calm = matchMedia('(prefers-reduced-motion: reduce)'), ac = new AbortController(), on = (t, e, f, p) => t.addEventListener(e, f, { signal: ac.signal, ...p }), make = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
   const fmt = v => typeof o.format === 'function' ? o.format(v) : String(o.format).replace('{}', v), face = new FontFace('Marble Sans', `url(${url('hostgrotesk.woff2')})`, { weight: '300 800' }); document.fonts.add(face); face.load().catch(() => {});
-  const css = make('style'), list = make('ul', 'mb-bars'), over = make('div'), cap = make('p', 'mb-c', o.title), wrap = make('div', 'mb-sr'); css.textContent = CSS; over.setAttribute('aria-hidden', 'true'); cap.setAttribute('aria-hidden', 'true'); list.setAttribute('aria-label', o.title); element.classList.add('mb'); element.append(css, list, over, cap, wrap);
+  const css = make('style'), list = make('ul', 'mb-bars'), over = make('div'), cap = make('p', 'mb-c', o.title), wrap = make('div', 'mb-sr'); css.textContent = CSS; over.setAttribute('aria-hidden', 'true'); cap.setAttribute('aria-hidden', 'true'); list.setAttribute('aria-label', o.title); element.classList.add('mb'); const before = [element.style.background, element.style.color]; if (own) { element.style.background = o.stage; element.style.color = lettering; element.style.setProperty('--mb-ink', lettering); } if (o.edge === 'fade') element.style.background = 'transparent'; element.append(css, list, over, cap, wrap);
   let data = [], step = 1, top = 1, items = [], active = -1, star = -1, dead = false, stage = null; const send = (n, d) => element.dispatchEvent(new CustomEvent(`marble-bars:${n}`, { bubbles: true, detail: d })), info = i => i < 0 ? null : { index: i, label: data[i].label, value: data[i].value };
   const point = i => { if (i === active) return; active = i; stage?.point(i); send('focus', info(i)); };
   function read(d) {                                                                            // everything that comes from the numbers, and the real table
@@ -119,14 +126,14 @@ export function mount(element, options = {}) {
       on(b, 'keydown', e => { const n = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: data.length - 1 }[e.key]; if (n == null) return; e.preventDefault(); items[clamp(n, 0, data.length - 1)].b.focus(); }); return { b, l, v }; });
     const t = make('table'), c = make('caption', '', o.title), h = make('tr'); [T.label, T.value].forEach(x => { const th = make('th', '', x); th.scope = 'col'; h.append(th); }); const th = make('thead'), tb = make('tbody'); th.append(h); data.forEach(x => { const r = make('tr'), a = make('th', '', x.label); a.scope = 'row'; r.append(a, make('td', '', fmt(x.value))); tb.append(r); }); t.append(c, th, tb); wrap.replaceChildren(t);
   }
-  const api = { get data() { return data.map(x => ({ ...x })); }, get step() { return step; }, setData(d) { read(d); stage ? stage.swap() : flat(); }, replay: () => stage?.replay(), destroy() { dead = true; ac.abort(); stage?.destroy(); document.fonts.delete(face); [css, list, over, cap, wrap].forEach(e => e.remove()); element.classList.remove('mb', 'flat'); delete element.dataset.ready; } };
-  const flat = () => { element.classList.add('flat'); items.forEach(x => { x.b.append(x.l, x.v); x.b.style.cssText = ''; x.l.style.cssText = x.v.style.cssText = ''; }); element.dataset.ready = ''; };
+  const api = { get data() { return data.map(x => ({ ...x })); }, get step() { return step; }, setData(d) { read(d); stage ? stage.swap() : flat(); }, replay: () => stage?.replay(), destroy() { dead = true; ac.abort(); stage?.destroy(); document.fonts.delete(face); [css, list, over, cap, wrap].forEach(e => e.remove()); element.classList.remove('mb', 'flat'); delete element.dataset.ready; unfade(); [element.style.background, element.style.color] = before; element.style.removeProperty('--mb-ink'); } };
+  const flat = () => { element.classList.add('flat'); if (o.edge === 'fade') element.style.background = own ? o.stage : ''; items.forEach(x => { x.b.append(x.l, x.v); x.b.style.cssText = ''; x.l.style.cssText = x.v.style.cssText = ''; }); element.dataset.ready = ''; };
   read(o.data); try { stage = build(); } catch (e) { console.warn('marble-bars: no WebGL, drawing plain bars', e); flat(); } return api;
 
   function build() {
-    const canvas = make('canvas'); canvas.setAttribute('aria-hidden', 'true'); const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); renderer.toneMapping = THREE.NoToneMapping; renderer.outputColorSpace = THREE.LinearSRGBColorSpace; canvas.style.cssText = 'opacity:0;transition:opacity .5s'; element.insertBefore(canvas, list);
+    const canvas = make('canvas'); canvas.setAttribute('aria-hidden', 'true'); const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); renderer.toneMapping = THREE.NoToneMapping; renderer.outputColorSpace = THREE.LinearSRGBColorSpace; canvas.style.cssText = 'opacity:0;transition:opacity .5s'; element.insertBefore(canvas, list); if (o.edge === 'fade') unfade = fade(canvas, { wide: true, x: .07, y: .16 });
     const bin = [], keep = x => (bin.push(x), x), scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(6, 1, 20, 110), vec = c => { const k = new THREE.Color(c); return { value: new THREE.Vector3(k.r, k.g, k.b) }; }; let up = false, raf = 0, fixed = null, rod = null, bars = [], tall = 2.45, ticks = [];
-    const S = { uBar: { value: Array.from({ length: MAX }, () => new THREE.Vector4(0, 0, 0, 0)) }, uDark: { value: new Array(MAX).fill(0) }, uL: { value: new THREE.Vector3(-.74, .50, .45).normalize() }, uWall: vec(o.stage), uAccent: vec(o.accent), uRes: { value: new THREE.Vector2(1, 1) }, uTime: { value: 0 }, uHalf: { value: 3 }, uStep: { value: .5 }, tStone: { value: null } };
+    const S = { uBar: { value: Array.from({ length: MAX }, () => new THREE.Vector4(0, 0, 0, 0)) }, uDark: { value: new Array(MAX).fill(0) }, uL: { value: new THREE.Vector3(-.74, .50, .45).normalize() }, uWall: vec(o.stage), uAccent: vec(o.accent), uRes: { value: new THREE.Vector2(1, 1) }, uTime: { value: 0 }, uOwn: { value: own ? 1 : 0 }, uFlat: { value: new THREE.Vector3(...(own ? unfilm(own, .61, .16) : [0, 0, 0])) }, uHalf: { value: 3 }, uStep: { value: .5 }, tStone: { value: null } };
     const mat = (kind, x = {}) => new THREE.ShaderMaterial({ defines: { KIND: kind }, uniforms: { ...S, uMe: { value: -1 }, uTurn: { value: 0 }, uSeed: { value: 0 }, uMine: { value: 0 }, ...x }, vertexShader: VERT, fragmentShader: FRAG }), mRoom = keep(mat(0)), mPlinth = keep(mat(1)), mBrass = keep(mat(3));
     const mesh = (g, m) => { if (g.attributes.position && !g.attributes.mat) g.setAttribute('mat', new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count), 1)); const x = new THREE.Mesh(g, m); x.frustumCulled = false; scene.add(x); return x; };
     mesh(keep(new THREE.PlaneGeometry(120, 60).rotateX(-Math.PI / 2).translate(0, BASE, 12)), mRoom); mesh(keep(new THREE.PlaneGeometry(120, 60).translate(0, BASE + 30, -18)), mRoom);
@@ -139,7 +146,7 @@ export function mount(element, options = {}) {
       fixed.push(mesh(new THREE.ExtrudeGeometry(s, { depth: -BASE - .07, bevelEnabled: true, bevelThickness: .035, bevelSize: .035, bevelSegments: 5, curveSegments: 6 }).translate(0, 0, .035).rotateX(-Math.PI / 2).translate(0, BASE, 0), mPlinth));
       data.forEach((_, i) => { fixed.push(mesh(turn([{ p: [[R + .058, 0, 1, 0], [R + .052, .010, .7, .7], [R + .040, .013, 0, 1], [R + .012, .013, 0, 1], [R + .008, .004, -.7, .7]], m: 1 }]).translate(xOf(i), 0, 0), mBrass)); });
       const x = -half + .17, H = tall + .10; fixed.push(mesh(turn([{ p: [[.075, 0, 1, 0], [.072, .02, .7, .7], [.03, .03, .2, 1], [.017, .05, 1, .2], [.017, H, 1, 0], [.012, H + .012, .7, .7], [0, H + .016, 0, 1]], m: 1 }], 32).translate(x, 0, 0), mBrass)); ticks = []; over.querySelectorAll('.mb-t').forEach(e => e.remove());
-      for (let k = 0; k <= Math.round(top / step); k++) { const y = k * step / top * tall, v = +(k * step).toPrecision(12); if (k) fixed.push(mesh(turn([{ p: [[.0105, -.085, 1, 0], [.0105, .085, 1, 0]], m: 1 }], 16).rotateZ(Math.PI / 2).translate(x, y, 0), mBrass)); const e = make('i', 'mb-t', fmt(v)); over.append(e); ticks.push({ e, p: new THREE.Vector3(x - .13, y, 0) }); } }
+      for (let k = 0; k <= Math.round(top / step); k++) { const y = k * step / top * tall, v = +(k * step).toPrecision(12); if (k) fixed.push(mesh(turn([{ p: [[.0105, -.085, 1, 0], [.0105, .085, 1, 0]], m: 1 }], 16).rotateZ(Math.PI / 2).translate(x, y, 0), mBrass)); const e = make('i', 'mb-t', fmt(v)); over.append(e); if (own && !k) { e.style.color = '#2b2318'; e.style.textShadow = '0 0 2px #e6dccb,0 0 3px #e6dccb,0 0 5px #e6dccb'; } ticks.push({ e, p: new THREE.Vector3(x - (own && !k ? .09 : .13), y, 0) }); } }   // zero sits on the plinth's edge: dark, on its own patch of stone colour
     function people() { S.uBar.value.forEach(v => v.set(0, 0, 0, 0)); bars = data.map((x, i) => { const m = mat(2, { uMe: { value: i }, uTurn: { value: i * 1.7 }, uSeed: { value: (i * .381966 + .11) % 1 }, uMine: { value: 0 } }), b = { i, m, mesh: mesh(new THREE.BufferGeometry(), m), y: 0, vy: 0, lift: 0, vl: 0, turn: i * 1.7, vt: 0, wait: i * .10 }; wear(b); b.mesh.position.x = xOf(i); b.y = -b.len - .05; return b; }); }
 
     let vw = 1, vh = 1, px = 0, py = 0, cx = 0, cy = 0; const pace = pacer(20, false); const LOOK = new THREE.Vector3(), v = new THREE.Vector3(), DIST = 46, PITCH = .20;

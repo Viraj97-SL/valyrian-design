@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Eight pieces take the page's own colour with `stage`, and melt into it with `edge: 'fade'`: wax seal, wood toggle, terrazzo tabs, marble bars, ceramic card, clay loader, enamel line and paper globe
 - Whole sites with rendered pictures, starting with an engineer's portfolio you can operate. The gallery, install command and MCP server all offer them
 - A shadcn registry for the 14 pieces made only of text files, so `npx shadcn add Viraj97-SL/valyrian-design/wax-seal` works in a React project
 - A camera dial with click stops and a brass reception bell

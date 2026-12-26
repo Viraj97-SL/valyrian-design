@@ -17,6 +17,10 @@ export type PaperGlobeProps = {
   label?: string; hint?: string;
   /** Paper colours as hex. */
   colors?: Partial<Record<'stage' | 'sea' | 'shoal' | 'land' | 'hill' | 'peak' | 'top', string>>;
+  /** Any CSS colour for the surface round the object. Lettering turns light or dark to suit it. */
+  stage?: string;
+  /** 'fade' dissolves the picture into the page, so there is no rectangle. */
+  edge?: 'fade';
   className?: string; style?: CSSProperties;
 };
 

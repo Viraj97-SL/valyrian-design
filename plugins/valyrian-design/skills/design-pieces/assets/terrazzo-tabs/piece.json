@@ -5,6 +5,8 @@
   "job": "Segmented control, tabs",
   "what": "A segmented control cut from one bar of terrazzo, lying in leafy afternoon sun. A polished brass plate sits in the pocket of the chosen tab. Pick another and it lifts out, glides over the stone, drops in and is pressed home, and the word appears on the metal.",
   "touch": "Click a tab, or tab in and use the arrow keys. Hold the brass to press it deeper. Open compact.html for the 48 pixel version.",
+  "stage": true,
+  "edge": true,
   "tech": "WebGL2 ray-marched solid, one wrapping terrazzo tile, traced sun shadow, spring physics, live HTML words, no libraries",
   "tags": [
     "tabs",
@@ -18,6 +20,7 @@
     "accessible"
   ],
   "files": [
+    "stage-option.js",
     "terrazzo-tabs.js",
     "compact.html",
     "terrazzo.webp",

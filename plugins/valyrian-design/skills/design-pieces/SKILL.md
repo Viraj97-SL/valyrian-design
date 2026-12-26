@@ -80,9 +80,10 @@ KB is the piece's own files. Pieces marked three.js share one more file of about
 
 1. Pick two or three by what they have to do, and open each `still.webp` or its row in `references/catalogue.md`. If the object does not belong to the subject, use a plain control. Then read `assets/<id>/piece.json`. It lists the files, what to touch, and a prompt that describes how it was made.
 2. Copy the folder and `assets/_shared/` with its licence. Import `mount` from `<id>.js`, or use the React wrapper.
-3. Pass your own words, colours and callbacks through the options. They are documented at the top of the file.
-4. Use one or two on a page, and keep everything around them quiet. Load below the fold only when needed.
-5. Try it on a real phone. If it stutters, lower the pixel ratio option first.
+3. **Match the page.** Pieces marked under "Your colour" take `stage: '#f3ecdf'` and come out in exactly that colour, with their shadows and lettering adjusted. Add `edge: 'fade'` to lose the rectangle. For any other piece, take the page's colour from the piece, or give it a full-width band of its own.
+4. Pass your own words, colours and callbacks through the options. They are documented at the top of the file.
+5. Use one or two on a page, and keep everything around them quiet. Load below the fold only when needed.
+6. Try it on a real phone. If it stutters, lower the pixel ratio option first.
 
 To see them, run `npm start` in the repository and open the address it prints. Browsers block these modules when a file is opened directly.
 

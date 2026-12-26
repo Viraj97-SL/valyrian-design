@@ -11,6 +11,7 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 const read = (p) => readFileSync(root + p, 'utf8');
 const OUTSIDE = /(?:src|href)=["']https?:|(?:from|import\(|fetch\()\s*["'`]https?:|url\(["']?https?:/i;
 
+const SHARED_STAGE = 'plugins/valyrian-design/skills/design-pieces/assets/wax-seal/stage-option.js';
 test('piece ids are unique', () => { const l = pieces(); assert.equal(new Set(l.map((p) => p.id)).size, l.length); });
 for (const p of pieces()) {
   test(`piece ${p.id}: complete, self-contained, a sensible size`, () => {
@@ -31,6 +32,7 @@ for (const p of pieces()) {
     assert.doesNotMatch(source.replace(/^\s*\*.*$/gm, ''), /[:=]\s*'\.\/[\w-]+\.webp'/, 'resolve files against import.meta.url: a bare address is read from the page');
     assert.match(source, /prefers-reduced-motion/);
     assert.match(source, /destroy/);
+    if (p.stage || p.edge) assert.ok(existsSync(`${root}${p.path}/stage-option.js`) && read(`${p.path}/stage-option.js`) === read(`${SHARED_STAGE}`), 'stage-option.js must be the same in every piece');
     if (/font\/woff2|\.woff2/.test(source)) assert.ok(files.some((f) => f.endsWith('-OFL.txt')), 'font licence missing');
   });
 }

@@ -5,6 +5,8 @@
   "job": "Two-sided card",
   "what": "A membership card thrown in clay: celadon glaze pooled in carved petals, tea-stained crackle running through it, a hand-gilded edge, resting on a lilac plaster plinth. It lifts and leans to you while the window slides over the glaze, then turns over in the air and lands on its back.",
   "touch": "Move across it to tilt it and send the reflection over the petals. Click, tap or press Enter to turn it over.",
+  "stage": true,
+  "edge": true,
   "tech": "Raw WebGL2, one ray-traced rounded block, craquelure grown by repeated splitting, glaze depth by light absorption, live lettering as dark slip under the glass, spring and gravity flip",
   "tags": [
     "card",
@@ -18,6 +20,7 @@
     "webgl"
   ],
   "files": [
+    "stage-option.js",
     "ceramic-card.js",
     "crackle.webp",
     "blank.webp",

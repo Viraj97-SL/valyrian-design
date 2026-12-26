@@ -22,6 +22,8 @@ export type MarbleBarsProps = {
   labels?: { label?: string; value?: string };
   onFocusBar?: (point: MarblePoint | null) => void;
   onSelect?: (point: MarblePoint) => void;
+  /** 'fade' dissolves the picture into the page, so there is no rectangle. */
+  edge?: 'fade';
   className?: string; style?: CSSProperties;
 };
 
