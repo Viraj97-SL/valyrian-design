@@ -20,14 +20,14 @@ export type ClayLoaderProps = {
 type Api = { set(value: number | null, label?: string): void; destroy(): void };
 
 /** Fills the box it is given; the default height is 420px. */
-export function ClayLoader({ value = null, label = 'Loading', done = 'Ready', clay, glaze, stage, onDone, className, style }: ClayLoaderProps) {
+export function ClayLoader({ value = null, label = 'Loading', done = 'Ready', clay, glaze, stage, onDone, edge, className, style }: ClayLoaderProps) {
   const box = useRef<HTMLDivElement>(null), api = useRef<Api | null>(null), call = useRef(onDone); call.current = onDone;
   useEffect(() => {
     const el = box.current!, over = () => call.current?.(); el.addEventListener('clay-loader:done', over);
-    api.current = mount(el, { value, label, done, ...(clay && { clay }), ...(glaze && { glaze }), ...(stage && { stage }) }) as Api;
+    api.current = mount(el, { value, label, done, ...(clay && { clay }), ...(glaze && { glaze }), ...(stage && { stage }), ...(edge && { edge }) }) as Api;
     return () => { el.removeEventListener('clay-loader:done', over); api.current?.destroy(); api.current = null; };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- value and label are handed over below, without a remount
-  }, [done, clay, glaze, stage]);
+  }, [done, clay, glaze, stage, edge]);
   useEffect(() => { api.current?.set(value, label); }, [value, label]);
   return <div ref={box} className={className} style={{ height: 420, ...style }} />;
 }

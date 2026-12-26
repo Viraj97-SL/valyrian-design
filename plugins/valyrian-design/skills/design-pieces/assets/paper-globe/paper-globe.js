@@ -138,10 +138,11 @@ export function mount(element, options = {}) {
   const api = { get value() { return places[at]?.name ?? null; }, go: v => go(find(v)), destroy() { dead = true; ac.abort(); stage?.destroy(); document.fonts.delete(face); [css, ball, tag, list, live].forEach(e => e.remove()); element.classList.remove('pg', 'flat'); element.style.removeProperty('--pg-still'); delete element.dataset.ready; unfade(); [element.style.background, element.style.color] = before; element.style.removeProperty('--pg-ink'); } };
   const first = o.value == null ? 0 : Math.max(0, find(o.value));
   try { stage = build(); } catch (e) { console.warn('paper-globe: no WebGL, showing a picture', e); fallback(); } return api;
-  function fallback() { stage?.destroy(); stage = null; element.classList.add('flat'); ball.remove(); tag.remove(); at = first; mark(); element.dataset.ready = ''; }
+  function fallback() { stage?.destroy(); stage = null; [element.style.background, element.style.color] = before; element.style.removeProperty('--pg-ink');    // the photograph keeps its own colours
+    element.classList.add('flat'); ball.remove(); tag.remove(); at = first; mark(); element.dataset.ready = ''; }
 
   function build() {
-    const canvas = make('canvas'); canvas.setAttribute('aria-hidden', 'true'); const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); renderer.toneMapping = THREE.NoToneMapping; renderer.outputColorSpace = THREE.LinearSRGBColorSpace; canvas.style.cssText = 'opacity:0;transition:opacity .5s'; element.insertBefore(canvas, ball); if (o.edge === 'fade') unfade = fade(canvas, { solid: .66 });
+    const canvas = make('canvas'); canvas.setAttribute('aria-hidden', 'true'); const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); renderer.toneMapping = THREE.NoToneMapping; renderer.outputColorSpace = THREE.LinearSRGBColorSpace; canvas.style.cssText = 'opacity:0;transition:opacity .5s'; element.insertBefore(canvas, ball); if (o.edge === 'fade') unfade = fade(canvas, element.clientWidth < 600 ? { wide: true, x: .035, y: .08 } : { solid: .66 });
     const bin = [], keep = x => (bin.push(x), x), scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(20, 1, 2, 60), group = new THREE.Group(); let up = false, raf = 0; scene.add(group);
     const col = (n, d) => { const c = new THREE.Color(o.colors[n] || d); return { value: new THREE.Vector3(c.r, c.g, c.b) }; };
     const S = { uRes: { value: new THREE.Vector2(1, 1) }, uL: { value: new THREE.Vector3(-.56, .60, .57).normalize() }, uWall: col('stage', '#e2b197'), uTime: { value: 0 }, uOwn: { value: own ? 1 : 0 }, uFlat: { value: new THREE.Vector3(...(own ? unfilm(own, .70, .18) : [0, 0, 0])) } };

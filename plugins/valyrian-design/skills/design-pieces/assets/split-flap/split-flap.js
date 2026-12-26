@@ -15,13 +15,10 @@
  *  3. The sun is low and to the right. For every point on the board the shader asks whether a falling flap,
  *     its own or its neighbour's, stands in the way.
  *  4. Letters go by in alphabet order, as the drum has them, but only the last dozen, so no one has to wait.
- *
- *   edge: 'fade' dissolves the photograph into the page. Its colours are photographed, so there is no stage colour: it suits pages close in tone to the picture.
  */
 import * as THREE from '../_shared/three.module.min.js';
 import { createStage, clamp, smooth, DECODE, NOISE } from './stage.js';
 
-import { soft } from './stage-option.js';
 const url = f => new URL(f, import.meta.url).href, PI = Math.PI;
 /* sizes of one cell, shared with the photographs. x to the right, z up, the viewer is at negative y */
 const PX = 1.14, PZ = 1.80, FW = .93, FH = .745, GAP = .020, SUN = [.6382155, -.6182713, .4587174], FACE = -.10;
@@ -89,19 +86,19 @@ export function mount(element, options = {}) {
   const o = { text: '', messages: null, every: 0, accent: [], align: 'left', layout: 'auto', ink: '#f4efe3', accentColor: '#f4b63a', label: 'Show the next message', sound: false, fallback: '', ...options };
   const calm = matchMedia('(prefers-reduced-motion: reduce)'), ac = new AbortController(), on = (t, n, f, x) => t.addEventListener(n, f, { signal: ac.signal, ...x }), el = (t, c, p) => Object.assign(document.createElement(t), { className: c, ...p });
   const css = el('style', '', { textContent: `@font-face{font-family:sf-type;src:url("${url('hankengrotesk.woff2')}") format("woff2");font-weight:100 900}${CSS}` }), plain = el('div', 'sf-plain'), said = el('div', 'sf-sr'), btn = o.messages?.length > 1 ? el('button', 'sf-hit', { type: 'button' }) : null; plain.setAttribute('aria-hidden', 'true'); said.setAttribute('role', 'status');
-  const edge = soft(element, o.edge === 'fade', { wide: true, x: .12, y: .2 }); element.classList.add('sf'); element.append(css, plain, said); if (btn) { btn.setAttribute('aria-label', o.label); element.append(btn); }
+  element.classList.add('sf'); element.append(css, plain, said); if (btn) { btn.setAttribute('aria-label', o.label); element.append(btn); }
   const norm = m => (typeof m === 'string' ? { text: m, accent: [] } : { accent: [], ...m }); let index = 0, now = o.messages?.length ? norm(o.messages[0]) : { text: o.text, accent: o.accent }, board = null, dead = false, mode = '', timer = 0;
   const emit = n => element.dispatchEvent(new CustomEvent(`split-flap:${n}`, { detail: { text: now.text }, bubbles: true }));
   const speak = () => { said.textContent = now.text; plain.textContent = String(now.text).toUpperCase(); };
   function set(text, more = {}) { now = { text: String(text), accent: more.accent || [] }; speak(); emit('change'); if (board) board.show(now); else emit('settle'); }
   function next(step = 1) { if (!o.messages?.length) return; index = (index + step + o.messages.length) % o.messages.length; const m = norm(o.messages[index]); set(m.text, m); }
   const pick = () => (o.layout !== 'auto' ? o.layout : element.clientWidth / Math.max(1, element.clientHeight) < .95 ? 'tall' : 'wide');
-  const flat = () => { element.classList.add('flat'); if (o.fallback) edge.picture(element); if (o.fallback) element.style.backgroundImage = `url("${o.fallback}")`; };
+  const flat = () => { element.classList.add('flat'); if (o.fallback) element.style.backgroundImage = `url("${o.fallback}")`; };
   const make = first => { mode = pick(); try { board = build(BOARDS[mode], mode, first); } catch (e) { console.warn('split-flap: no WebGL, showing plain text', e); board = null; flat(); } };
   const ro = new ResizeObserver(() => { if (board && pick() !== mode) { board.destroy(); make(false); } }); speak(); make(true); ro.observe(element);
   let held = false; if (btn) { on(btn, 'click', () => next()); on(btn, 'pointerenter', () => { held = true; }); on(btn, 'pointerleave', () => { held = false; }); }
   if (o.every > 0 && o.messages?.length > 1) timer = setInterval(() => { if (!held && !document.hidden && !btn.matches(':focus-visible') && !calm.matches) next(); }, o.every * 1000);
-  const api = { set, next, get text() { return now.text; }, get columns() { return BOARDS[mode].cols; }, get rows() { return BOARDS[mode].rows; }, advance: s => board?.advance(s), resume: () => board?.resume(), destroy() { edge.off(); dead = true; clearInterval(timer); ac.abort(); ro.disconnect(); board?.destroy(); audio?.close(); [css, plain, said, btn].forEach(n => n?.remove()); element.classList.remove('sf', 'flat'); element.style.backgroundImage = ''; } };
+  const api = { set, next, get text() { return now.text; }, get columns() { return BOARDS[mode].cols; }, get rows() { return BOARDS[mode].rows; }, advance: s => board?.advance(s), resume: () => board?.resume(), destroy() { dead = true; clearInterval(timer); ac.abort(); ro.disconnect(); board?.destroy(); audio?.close(); [css, plain, said, btn].forEach(n => n?.remove()); element.classList.remove('sf', 'flat'); element.style.backgroundImage = ''; } };
   let audio = null; return api;
 
   /** Words into rows. Your own line breaks are kept while they fit; if not, the words flow on. Long lines wrap between words. */
@@ -115,8 +112,8 @@ export function mount(element, options = {}) {
     const uni = { tCells: { value: tCells }, tType: { value: null }, uInk: { value: new THREE.Color(o.ink) }, uAccent: { value: new THREE.Color(o.accentColor) }, uEye: { value: new THREE.Vector3(...POS) }, uRight: { value: new THREE.Vector3() }, uUp: { value: new THREE.Vector3() }, uFwd: { value: new THREE.Vector3() }, uSunOut: { value: 1 } };
     const view = { pos: POS, look: LOOK, fov: B.fov, aspect: B.aspect, focus: 30 };
     const st = createStage(element, { view, calm, plate: { src: url(`${id}-black.webp`), wide: url(`${id}-room.webp`), wideFov: 62, feather: .012, depth: url(`${id}-depth.webp`), near: B.depth[0], far: B.depth[1], extra: { tWhite: url(`${id}-white.webp`) }, uniforms: uni, glsl: boardGLSL(B) },
-      frame: a => (id === 'wide' ? { zoom: Math.max(1.02, 1.62 / a), x: -.09, y: 0 } : { zoom: Math.max(1, .75 / a), x: -.01, y: 0 }), grade: { exposure: 1.08, bloom: .16, knee: [2.4, 6], vignette: .30, center: [.55, .55] }, step, onResize: place, onLost: flat, onReady: () => { element.classList.remove('flat'); }, onFound: () => { edge.picture(element.querySelector('canvas')); element.classList.remove('flat'); } });
-    edge.picture(element.querySelector('canvas')); const { scene, keep, U, shift } = st; keep(tCells); uni.uRight.value.setFromMatrixColumn(st.cam.matrixWorld, 0); uni.uUp.value.setFromMatrixColumn(st.cam.matrixWorld, 1); uni.uFwd.value.setFromMatrixColumn(st.cam.matrixWorld, 2).negate();
+      frame: a => (id === 'wide' ? { zoom: Math.max(1.02, 1.62 / a), x: -.09, y: 0 } : { zoom: Math.max(1, .75 / a), x: -.01, y: 0 }), grade: { exposure: 1.08, bloom: .16, knee: [2.4, 6], vignette: .30, center: [.55, .55] }, step, onResize: place, onLost: flat, onReady: () => { element.classList.remove('flat'); }, onFound: () => element.classList.remove('flat') });
+    const { scene, keep, U, shift } = st; keep(tCells); uni.uRight.value.setFromMatrixColumn(st.cam.matrixWorld, 0); uni.uUp.value.setFromMatrixColumn(st.cam.matrixWorld, 1); uni.uFwd.value.setFromMatrixColumn(st.cam.matrixWorld, 2).negate();
     const h = .5 * Math.tan(B.fov * PI / 360); st.cam.projectionMatrix.makePerspective(-h * B.aspect, h * B.aspect, h, -h, .5, 60, st.cam.coordinateSystem); const home = st.cam.projectionMatrix.clone().multiply(st.cam.matrixWorld.clone().invert());
 
     /* ---- type: one atlas, filled when it is needed ---- */

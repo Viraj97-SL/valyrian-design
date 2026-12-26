@@ -15,8 +15,6 @@ export type StudioFaderProps = {
   onInput?: (name: DeskPart, value: number) => void;
   /** When it has come to rest. */
   onChange?: (name: DeskPart, value: number) => void;
-  /** 'fade' dissolves the photograph into the page. It suits pages close in tone to the picture. */
-  edge?: 'fade';
   className?: string; style?: CSSProperties;
 };
 type Api = { value(n: DeskPart): number; set(n: DeskPart, v: number): void; destroy(): void };

@@ -4,7 +4,6 @@
   "category": "Input",
   "what": "One channel of a mixing desk, milled from graphite aluminium and lying in soft daylight: a brushed fader cap with an orange line, a knurled knob, and a small lamplit meter whose needle lives. The cap pulls through grease, coasts when thrown and drops into a notch at zero.",
   "touch": "Drag the cap or throw it, turn the knob, double-click either to go back to the middle. Arrow keys work on both.",
-  "edge": true,
   "tech": "three.js over Cycles plates in scene light, cap mesh carrying three cross-faded photographs, baked shadow carried with the cap, dry-friction and detent physics, ballistic needle",
   "tags": [
     "slider",
@@ -18,7 +17,6 @@
     "webgl"
   ],
   "files": [
-    "stage-option.js",
     "studio-fader.js",
     "stage.js",
     "desk.webp",

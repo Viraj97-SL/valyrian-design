@@ -244,7 +244,7 @@ export function mount(element, options = {}) {
       camera.position.set(0, Math.sin(a) * d, Math.cos(a) * d); camera.lookAt(0, 0, 0.12);
       button.style.width = `${(3.0 / (2 * Math.tan((camera.fov * Math.PI) / 360) * d)) * h}px`;
     } });
-  if (film && o.edge === 'fade') unfade = fade(element.querySelector('canvas'), { wide: true, x: 0.16, y: 0.16, bottom: 0.035 });
+  if (film && o.edge === 'fade') unfade = fade(element.querySelector('canvas'), element.clientWidth < 600 ? { wide: true, x: 0.035, y: 0.08, bottom: 0.035 } : { wide: true, x: 0.16, y: 0.16, bottom: 0.035 });
   let caption = film ? null : fallback(element, button);
   const say = (name, text, aloud = true) => { state = name; element.dataset.state = name; label = text; button.setAttribute('aria-label', text); if (aloud) live.textContent = text; ink.want = text; if (caption) caption.textContent = text; };
   say('idle', o.label, false);
@@ -462,7 +462,7 @@ export function mount(element, options = {}) {
     ready, button, press: begin, fail, reset, setLabel(text) { o.label = text; if (state === 'idle') say('idle', text, false); }, get state() { return state; },
     tick: (dt) => film?.tick(dt), advance: (s) => film?.advance(s), // for capture with { manual: true }
     destroy() {
-      dead = true; clearTimeout(timer); removeEventListener('pointerup', release); removeEventListener('pointercancel', release); button.remove(); live.remove(); unfade(); element.style.background = before;
+      dead = true; clearTimeout(timer); removeEventListener('pointerup', release); removeEventListener('pointercancel', release); button.remove(); live.remove(); unfade(); if (caption) { element.querySelector(':scope > img[src$="still.webp"]')?.remove(); caption.remove(); } element.style.background = before;
       if (scene3) { scene3.fieldRT.dispose(); scene3.env.dispose(); scene3.crest.dispose(); scene3.paperTex.dispose(); scene3.inkTex.dispose(); } film?.destroy();
     },
   };
