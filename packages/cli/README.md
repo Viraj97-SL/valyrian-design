@@ -20,6 +20,22 @@ npx github:Viraj97-SL/valyrian-design add wax-seal
 
 `add` takes `--to <dir>`, `--react`, `--vue`, `--svelte`, `--html`, `--dry-run` and `--force`.
 
+## With the shadcn command
+
+`registry.json` at the root lists the pieces that shadcn can carry, for a React project that already has `components.json`:
+
+```bash
+npx shadcn@latest add Viraj97-SL/valyrian-design/wax-seal
+```
+
+shadcn reads files from GitHub as text, so images and fonts would arrive broken. Only the pieces whose runtime is all text are listed, and their `still.webp` (the picture shown without WebGL) is left out. For every other piece, use `add` above. Its component is marked `'use client'` and loads the runtime from `/valyrian`.
+
+**three.js.** A piece that uses it brings `public/valyrian/_shared/three.module.min.js` and its licence. It is not the npm package: the runtime imports that file by a relative path and your bundler never sees it. All pieces share the one copy, and adding a second piece leaves it as it is. If your project also uses `three` from npm, the two are separate and the browser loads both.
+
+Tested with `shadcn@4.24.1`: `wax-seal` then `lantern` added from GitHub into a new Next.js 16 app. The build passed, both drew, the second add left the shared three.js alone, and the files matched the repository. `ui.shadcn.com` was not reachable, so `components.json` was written by hand with an empty `baseColor`, and the registry format was taken from the published `shadcn` package, not its documentation.
+
+`registry.json` and `packages/cli/shadcn/` are generated. After changing a piece, run `npm run build:registry`; `npm test` fails when they are out of date.
+
 ## Where files go
 
 | Project | Runtime files | Wrapper |
@@ -65,7 +81,6 @@ Not tested: Windows and macOS (Windows path rules are unit tested), SvelteKit (u
 
 ## Notes
 
-- Ten pieces give an image a default path that the browser reads from the page, not the piece's folder. The copy in your project is corrected. `doctor` compares against the corrected copy.
 - A Next.js `basePath` or SvelteKit base path is not read. Pass `base="/your-path/valyrian"` to the component.
 - The 61 open themes in the library are not offered here; only our own.
 - Tests: `node --test tests/cli.test.mjs`.

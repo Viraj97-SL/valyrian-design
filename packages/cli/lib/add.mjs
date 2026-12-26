@@ -6,16 +6,7 @@ import { isInside, posix, safeTarget, UserError } from './project.mjs';
 import { themeCss, themeFonts } from './themes.mjs';
 import { flavour, snippet, wrapper } from './wrappers.mjs';
 
-// Some pieces default an image to './x.webp', which the browser resolves against the page rather
-// than the piece's folder. The copy in a project points at its own folder instead.
-const PAGE_RELATIVE = /\b(fallback|pines): '(\.\/[\w-]+\.webp)'/g;
-export function runtimeFile(piece, file) {
-  const data = readFileSync(piece.dir + file);
-  if (!file.endsWith('.js')) return data;
-  const text = data.toString();
-  const fixed = text.replace(PAGE_RELATIVE, "$1: new URL('$2', import.meta.url).href");
-  return fixed === text ? data : Buffer.from(fixed);
-}
+export const runtimeFile = (piece, file) => readFileSync(piece.dir + file);
 
 export const usesShared = (piece) => piece.files.filter((f) => f.endsWith('.js')).some((f) => read(piece.dir + f).includes('../_shared/'));
 

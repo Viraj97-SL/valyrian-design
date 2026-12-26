@@ -7,5 +7,6 @@
 - Files in `plugins/valyrian-react-kit/components/` are copies. Do not edit them; update from upstream, keep the header, and run its `scripts/build-index.mjs --check`.
 - No screenshots, logos, brand fonts or restricted code from others. See CONTRIBUTING.md.
 - New demos need the `valyrian:` metadata comment, then `npm run build:showcase` and `npm run build:thumbs -- <id>`.
+- After changing a piece, run `npm run build:registry`. A piece that cannot start empty needs a `sample` in its `piece.json`.
 - The version lives in `plugin.json`, all `SKILL.md` files, `integrations/spec-kit/extension.yml`, `packages/mcp-server` and CHANGELOG.md. Change them together.
 - Before committing: `npm test`, `npm run check:rules`, `npm run check:showcase`, `claude plugin validate --strict .`

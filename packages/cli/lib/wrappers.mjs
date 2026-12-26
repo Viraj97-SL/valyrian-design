@@ -2,7 +2,6 @@
 // returns an object with destroy(), and the piece reports what happens as "<id>:<name>" events.
 import path from 'node:path';
 import { read } from './catalog.mjs';
-import { SAMPLES } from './samples.mjs';
 import { posix } from './project.mjs';
 
 export const componentName = (id) => id.split('-').map((w) => w[0].toUpperCase() + w.slice(1)).join('');
@@ -205,7 +204,7 @@ const literal = (v) => JSON.stringify(v).replace(/"([A-Za-z_]\w*)":/g, '$1: ').r
 
 /** What to paste, with import paths relative to the file it most likely goes in. */
 export function snippet(piece, ctx, exists) {
-  const name = componentName(piece.id), sample = SAMPLES[piece.id] ?? {};
+  const name = componentName(piece.id), sample = piece.sample ?? {}; // made-up values from piece.json, for props with no default
   const { children, ...props } = sample;
   const forMount = children ? { content: { title: 'Your title', text: 'What is inside' } } : props;
   const entry = (ENTRIES[ctx.framework] ?? []).find(exists);
