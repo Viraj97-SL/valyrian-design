@@ -4,6 +4,8 @@
   "category": "3D",
   "what": "A line chart made like enamel jewellery: a polished brass inlay between two depths of petrol glass, over engine-turned metal that shimmers like silk. A small steel ball rolls along the line, slowing uphill and running downhill, and drops into the cup of the point you choose.",
   "touch": "Point at a month, tap it, or tab in and use the arrow keys. Click to make the ball hop.",
+  "stage": true,
+  "edge": true,
   "tech": "WebGL2, one shader, distance-to-curve texture, ray-cast plate and ball with true rolling, HTML labels, buttons and a real table, no libraries",
   "tags": [
     "chart",
@@ -18,6 +20,7 @@
     "accessible"
   ],
   "files": [
+    "stage-option.js",
     "enamel-line.js",
     "schibstedgrotesk.woff2",
     "schibstedgrotesk-OFL.txt"

@@ -15,22 +15,25 @@
  *     you see the cut edge, white like the core of real card.
  *  3. Shadow is one more look at the same picture, shifted towards the light by the height of the sheet above.
  *  4. A heavy ball: drag gives it speed, friction takes seconds to stop it.
+ *
+ *   stage: any CSS colour for the backdrop (the words on it follow). edge: 'fade' melts the picture into the page.
  */
 import * as THREE from '../_shared/three.module.min.js';
 
+import { colour, ink, unfilm, hex, fade } from './stage-option.js';
 const url = f => new URL(f, import.meta.url).href, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }, RAD = Math.PI / 180;
 const CUT = [99, 1.7, 0, -2.5, -5.4, -9.2], RISE = [1, 1.013, 1.029, 1.044, 1.059, 1.074], PIN = .080, ROLL = -.16, SEG = 10, FLOOR = -1.56;
 const dir = (lat, lon) => new THREE.Vector3(Math.cos(lat * RAD) * Math.sin(lon * RAD), Math.sin(lat * RAD), Math.cos(lat * RAD) * Math.cos(lon * RAD));
 
 const COMMON = /* glsl */`
-uniform vec2 uRes; uniform vec3 uL,uWall; uniform float uTime;
+uniform vec2 uRes; uniform vec3 uL,uWall,uFlat; uniform float uOwn; uniform float uTime;
 float h2(vec2 p){ vec3 q=fract(p.xyx*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
 // the studio: one large softbox up left, a tall strip behind on the right, coloured paper everywhere else
 float box(vec3 r,vec3 d,vec2 s,float e){ vec3 x=normalize(cross(vec3(0.,1.,0.),d)),y=cross(d,x); float k=dot(r,d); if(k<=0.) return 0.; vec2 q=abs(vec2(dot(r,x),dot(r,y))/k)-s; return smoothstep(e,-e,max(q.x,q.y)); }
 vec3 studio(vec3 r){ vec3 c=uWall*mix(.40,1.05,smoothstep(-.7,.9,r.y)); c+=vec3(1.,.96,.90)*box(r,uL,vec2(.62,.46),.05)*6.5; c+=vec3(1.,.93,.85)*box(r,normalize(vec3(.92,.28,-.42)),vec2(.13,.9),.05)*4.; return c; }
 // light the globe takes away from a point in the room: x from the softbox, y from everywhere
 vec2 under(vec3 p){ float t=max(dot(-p,uL),0.); float d=length(p+uL*t), w=.05+.30*t; vec3 n=-p; float r=length(p); return vec2(mix(1.,smoothstep(1.05-w,1.05+w*1.15,d),step(.001,t)), 1.-.80*pow(1.05/max(r,1.05),3.)*clamp(.5+.5*(-p.y/r),0.,1.)); }
-vec3 film(vec3 c){ c*=.70; c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14); c=mix(c,c*c*(3.-2.*c),.18); vec2 v=gl_FragCoord.xy/uRes-.5; c*=1.-.42*dot(v,v); return pow(clamp(c,0.,1.),vec3(1./2.2))+(h2(gl_FragCoord.xy+fract(uTime)*61.)-.5)*.014; }
+vec3 film(vec3 c){ c*=.70; c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14); c=mix(c,c*c*(3.-2.*c),.18); vec2 v=gl_FragCoord.xy/uRes-.5; c*=1.-.42*dot(v,v)*(1.-uOwn); return pow(clamp(c,0.,1.),vec3(1./2.2))+(h2(gl_FragCoord.xy+fract(uTime)*61.)-.5)*.014; }
 `;
 const GLOBE = /* glsl */`
 varying vec3 vP; uniform sampler2D tLand,tFib; uniform mat3 uRot; uniform mat4 projectionMatrix; uniform float uPx; uniform vec3 uSea,uShoal,uLand,uHill,uPeak,uTop; uniform vec4 uPins[12]; uniform vec4 uCord[${SEG * 2 + 2}]; ${COMMON}
@@ -72,6 +75,7 @@ uniform vec4 uReveal; void main(){ vec3 N=normalize(vN),V=normalize(cameraPositi
 #if KIND==0
   float r=length(vP.xz-vec2(-.4,.6)); vec3 c=uWall*(.97+.03*h2(floor(vP.xz*170.))); float foot=length(vP.xz)-.60; vec3 e=vP-vec3(0.,${(FLOOR + .22).toFixed(2)},0.); float t=max(dot(-e,uL),0.); float ds=length(e+uL*t); float fs=mix(.32,1.,smoothstep(.36,.36+.16+.5*t,ds+.1*step(t,.0)*9.)); float ao=1.-.62*exp(-max(foot,0.)*5.5);
   vec3 lit=c*(key*.70*uL.y*u.x*fs*ao+vec3(.62,.62,.64)*u.y*ao); lit*=mix(1.,.80,smoothstep(1.,7.,r)); o=mix(lit,uWall*1.36*mix(1.,.86,smoothstep(-6.,7.,vP.x)),smoothstep(2.5,11.,length(vP.xz-vec2(0.,1.))));
+  if(uOwn>.5){ vec3 amb=vec3(.62,.62,.64); vec2 w=abs(gl_FragCoord.xy/uRes-.5); float inside=smoothstep(.50,.38,w.x)*smoothstep(.50,.38,w.y); o=uFlat*(.985+.03*h2(floor(vP.xz*170.)))*mix(vec3(1.),(key*.70*uL.y*u.x*fs*ao+amb*u.y*ao)/(key*.70*uL.y+amb),inside); }   // the caller's colour, exactly, with the shadows on it
 #elif KIND==1
   float g=h2(floor(vec2(atan(vP.x,vP.z)*190.,vP.y*260.))); vec3 c=vec3(.84,.80,.745)*(.97+.04*g); float lam=clamp((dot(N,uL)+.15)/1.15,0.,1.); float low=smoothstep(${FLOOR.toFixed(2)},${(FLOOR + .30).toFixed(2)},vP.y); o=c*(key*lam*u.x+mix(uWall*.62,vec3(.78,.80,.84)*.6,.5+.5*N.y)*u.y*mix(.55,1.,low));
 #elif KIND==2
@@ -84,10 +88,10 @@ uniform vec4 uReveal; void main(){ vec3 N=normalize(vN),V=normalize(cameraPositi
   gl_FragColor=vec4(film(o),1.); }`;
 
 const CSS = `.pg{position:relative;overflow:hidden;background:#dcae93;isolation:isolate;font-family:var(--pg-font,"Globe Sans",ui-sans-serif,sans-serif);color:#3b1d12}.pg canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.pg-ball{position:absolute;border-radius:50%;cursor:grab;touch-action:pan-y;outline:0;-webkit-tap-highlight-color:transparent}.pg-ball:active{cursor:grabbing}.pg-ball:focus-visible{outline:2px solid #3b1d12;outline-offset:10px}
+.pg-ball{position:absolute;border-radius:50%;cursor:grab;touch-action:pan-y;outline:0;-webkit-tap-highlight-color:transparent}.pg-ball:active{cursor:grabbing}.pg-ball:focus-visible{outline:2px solid var(--pg-ink,#3b1d12);outline-offset:10px}
 .pg-tag{position:absolute;left:0;top:0;font-weight:600;font-size:15px;line-height:1;padding:7px 10px 8px;background:#fffaf2;color:#3b1d12;border-radius:2px;box-shadow:0 1px 1px #3b1d1233,0 6px 14px -4px #3b1d1266;pointer-events:none;white-space:nowrap;opacity:0;transition:opacity .35s;will-change:transform}
 .pg-places{position:absolute;left:0;right:0;bottom:max(14px,2.4vh);display:flex;flex-wrap:wrap;justify-content:center;gap:0 clamp(2px,1.2vw,14px);padding:0 12px;margin:0;list-style:none}
-.pg-places button{font:500 15px/1 var(--pg-font,"Globe Sans",ui-sans-serif,sans-serif);color:#3b1d12;background:none;border:0;min-height:44px;padding:0 12px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}.pg-places span{display:block;padding:7px 1px;background:linear-gradient(#a81b12,#a81b12) 0 100%/0 2px no-repeat;transition:background-size .5s cubic-bezier(.3,.9,.3,1)}.pg-places button:hover span{background-size:28% 2px}.pg-places [aria-pressed=true] span{background-size:100% 2px}.pg-places button:focus-visible{outline:2px solid #3b1d12;outline-offset:-3px;border-radius:6px}
+.pg-places button{font:500 15px/1 var(--pg-font,"Globe Sans",ui-sans-serif,sans-serif);color:var(--pg-ink,#3b1d12);background:none;border:0;min-height:44px;padding:0 12px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}.pg-places span{display:block;padding:7px 1px;background:linear-gradient(var(--pg-ink,#a81b12),var(--pg-ink,#a81b12)) 0 100%/0 2px no-repeat;transition:background-size .5s cubic-bezier(.3,.9,.3,1)}.pg-places button:hover span{background-size:28% 2px}.pg-places [aria-pressed=true] span{background-size:100% 2px}.pg-places button:focus-visible{outline:2px solid var(--pg-ink,#3b1d12);outline-offset:-3px;border-radius:6px}
 .pg-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.pg.flat{background:#dcae93 var(--pg-still) center/cover}@media (prefers-reduced-motion:reduce){.pg *{transition:none!important}}`;
 
 /**
@@ -122,21 +126,25 @@ export function mount(element, options = {}) {
   const face = new FontFace('Globe Sans', `url(${url('figtree.woff2')})`, { weight: '300 900' }); document.fonts.add(face); face.load().catch(() => {});
   const css = make('style'), ball = make('div', 'pg-ball'), tag = make('div', 'pg-tag'), list = make('ul', 'pg-places'), live = make('div', 'pg-sr'); css.textContent = CSS; ball.tabIndex = 0; ball.setAttribute('role', 'group'); ball.setAttribute('aria-label', `${o.label}. ${o.hint}`); tag.setAttribute('aria-hidden', 'true'); live.setAttribute('role', 'status');
   const buttons = places.map((p, i) => { const li = make('li'), b = make('button'); b.type = 'button'; b.append(make('span', '', p.name)); b.setAttribute('aria-pressed', 'false'); on(b, 'click', () => go(i)); li.append(b); list.append(li); return b; });
+  // a stage colour of the caller's own is met exactly on screen, and the words on it follow
+  const own = colour(options.stage), before = [element.style.background, element.style.color]; let unfade = () => {};
+  if (own) { o.colors = { ...o.colors, stage: hex(own) }; const words = ink(own, '#3b1d12'); element.style.background = hex(own); element.style.color = words; element.style.setProperty('--pg-ink', words); }
+  if (o.edge === 'fade') element.style.background = 'transparent';
   element.classList.add('pg'); element.style.setProperty('--pg-still', `url(${url('rest.webp')})`); element.append(css, ball, tag, list, live);
   let at = -1, dead = false, stage = null; const send = (n, i) => element.dispatchEvent(new CustomEvent(`paper-globe:${n}`, { bubbles: true, detail: { index: i, place: places[i] } }));
   const mark = () => buttons.forEach((b, i) => b.setAttribute('aria-pressed', String(i === at)));
   function go(i) { if (!places[i]) return; const from = at; at = i; mark(); stage?.turn(i, from); live.textContent = places[i].name; send('change', i); if (!stage) send('arrive', i); }
   const find = v => typeof v === 'number' ? v : places.findIndex(p => p.name === v);
-  const api = { get value() { return places[at]?.name ?? null; }, go: v => go(find(v)), destroy() { dead = true; ac.abort(); stage?.destroy(); document.fonts.delete(face); [css, ball, tag, list, live].forEach(e => e.remove()); element.classList.remove('pg', 'flat'); element.style.removeProperty('--pg-still'); delete element.dataset.ready; } };
+  const api = { get value() { return places[at]?.name ?? null; }, go: v => go(find(v)), destroy() { dead = true; ac.abort(); stage?.destroy(); document.fonts.delete(face); [css, ball, tag, list, live].forEach(e => e.remove()); element.classList.remove('pg', 'flat'); element.style.removeProperty('--pg-still'); delete element.dataset.ready; unfade(); [element.style.background, element.style.color] = before; element.style.removeProperty('--pg-ink'); } };
   const first = o.value == null ? 0 : Math.max(0, find(o.value));
   try { stage = build(); } catch (e) { console.warn('paper-globe: no WebGL, showing a picture', e); fallback(); } return api;
   function fallback() { stage?.destroy(); stage = null; element.classList.add('flat'); ball.remove(); tag.remove(); at = first; mark(); element.dataset.ready = ''; }
 
   function build() {
-    const canvas = make('canvas'); canvas.setAttribute('aria-hidden', 'true'); const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); renderer.toneMapping = THREE.NoToneMapping; renderer.outputColorSpace = THREE.LinearSRGBColorSpace; canvas.style.cssText = 'opacity:0;transition:opacity .5s'; element.insertBefore(canvas, ball);
+    const canvas = make('canvas'); canvas.setAttribute('aria-hidden', 'true'); const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); renderer.toneMapping = THREE.NoToneMapping; renderer.outputColorSpace = THREE.LinearSRGBColorSpace; canvas.style.cssText = 'opacity:0;transition:opacity .5s'; element.insertBefore(canvas, ball); if (o.edge === 'fade') unfade = fade(canvas, { solid: .66 });
     const bin = [], keep = x => (bin.push(x), x), scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(20, 1, 2, 60), group = new THREE.Group(); let up = false, raf = 0; scene.add(group);
     const col = (n, d) => { const c = new THREE.Color(o.colors[n] || d); return { value: new THREE.Vector3(c.r, c.g, c.b) }; };
-    const S = { uRes: { value: new THREE.Vector2(1, 1) }, uL: { value: new THREE.Vector3(-.56, .60, .57).normalize() }, uWall: col('stage', '#e2b197'), uTime: { value: 0 } };
+    const S = { uRes: { value: new THREE.Vector2(1, 1) }, uL: { value: new THREE.Vector3(-.56, .60, .57).normalize() }, uWall: col('stage', '#e2b197'), uTime: { value: 0 }, uOwn: { value: own ? 1 : 0 }, uFlat: { value: new THREE.Vector3(...(own ? unfilm(own, .70, .18) : [0, 0, 0])) } };
     const pins = Array.from({ length: 12 }, () => new THREE.Vector4(0, 0, 0, 0)), cord = Array.from({ length: SEG * 2 + 2 }, () => new THREE.Vector4(0, 0, 0, 0));
     const G = { ...S, tLand: { value: null }, tFib: { value: keep(fibre()) }, uRot: { value: new THREE.Matrix3() }, uPx: { value: .001 }, uPins: { value: pins }, uCord: { value: cord }, uSea: col('sea', '#647f86'), uShoal: col('shoal', '#93aaa8'), uLand: col('land', '#ebdcbf'), uHill: col('hill', '#dcc19a'), uPeak: col('peak', '#c79a70'), uTop: col('top', '#a56c50') };
     const room = (kind, extra = {}) => keep(new THREE.ShaderMaterial({ defines: { KIND: kind }, uniforms: { ...S, uReveal: { value: new THREE.Vector4(1, 0, 60, 0) }, ...extra }, vertexShader: VERT, fragmentShader: ROOM }));
