@@ -9,10 +9,12 @@ export type ClayLoaderProps = {
   label?: string;
   /** Shown at 100. */
   done?: string;
-  /** Clay, glaze and studio paper, as #rrggbb. */
+  /** Clay and glaze as #rrggbb. stage is the studio paper: any CSS colour, met exactly on screen. */
   clay?: string; glaze?: string; stage?: string;
   /** The glaze has run and the wheel is still. */
   onDone?: () => void;
+  /** 'fade' dissolves the picture into the page, so there is no rectangle. */
+  edge?: 'fade';
   className?: string; style?: CSSProperties;
 };
 type Api = { set(value: number | null, label?: string): void; destroy(): void };

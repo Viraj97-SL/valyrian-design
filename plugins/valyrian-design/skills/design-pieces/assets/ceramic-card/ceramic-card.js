@@ -6,6 +6,8 @@
  *   element.addEventListener('ceramic-card:flip', e => e.detail.side);      // 'front' or 'back', when it lands
  *   card.flip(); card.update({ front: { ... } }); card.destroy();
  *
+ *   stage: any CSS colour for the table and plinth. edge: 'fade' melts the picture into the page.
+ *
  * How it works, the parts that matter:
  *  1. Crackle is not cell noise. crackle.webp was grown the way glaze really cracks: each piece splits in two
  *     across its long side, again and again, so late cracks always end square on earlier ones.
@@ -14,6 +16,7 @@
  *  3. Cracks run down through the glass, so they are read at two depths along the bent view ray.
  *  4. The card is a true thin block: one ray, a few steps, and its shadow is the same block seen from the light.
  */
+import { colour, ink, unfilm, hex, fade } from './stage-option.js';
 const url = f => new URL(f, import.meta.url).href, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), HALF = [1.6, 1.0], THICK = .062, DIST = 13, TILT = .56, STEP = .34;
 const BASE = /* glsl */`#version 300 es
 precision highp float;
@@ -30,7 +33,7 @@ vec2 flower(vec2 p){ vec2 q=p-C; float r=length(q),a=atan(q.y,q.x); r+=.012*(n2(
   return vec2(h,pool); }
 void main(){ vec2 p=(gl_FragCoord.xy/uPx*2.-1.)*HALF; vec2 e=vec2(.009,0.); vec2 m=flower(p); float fade=smoothstep(1.75,.95,length(p-C));
   float a=flower(p+e).x-flower(p-e).x,b=flower(p+e.yx).x-flower(p-e.yx).x; vec2 s=vec2(a,b)/(2.*e.x); o=vec4(s/(1.+length(s)*.22)*fade,m.x*fade,m.y*fade); }`;
-const FRAG = BASE + /* glsl */`uniform sampler2D tCrack,tCarve,tFace; uniform vec2 uRes; uniform vec3 uEye,uX,uY,uZ,uPos,uWall,uGlass; uniform mat3 uRot; uniform float uFoc,uTime,uFocus,uSide;
+const FRAG = BASE + /* glsl */`uniform sampler2D tCrack,tCarve,tFace; uniform vec2 uRes; uniform vec3 uEye,uX,uY,uZ,uPos,uWall,uGlass,uFlat,uRing; uniform float uOwn; uniform mat3 uRot; uniform float uFoc,uTime,uFocus,uSide;
 const float T=${THICK.toFixed(3)}, CR=.150, DROP=${STEP.toFixed(2)}, DR=1.58; const vec3 L=normalize(vec3(-.60,.46,.62)), KEY=vec3(1.,.945,.86)*2.7, GOLD=vec3(1.,.645,.27);
 float rr(vec2 p){ vec2 q=abs(p)-HALF+CR; return length(max(q,0.))+min(max(q.x,q.y),0.)-CR; }
 float map(vec3 q){ const float r=.045; float d=rr(q.xy)+r; vec2 b=vec2(d,abs(q.z)-T+r); return length(max(b,0.))+min(max(b.x,b.y),0.)-r; }
@@ -41,8 +44,9 @@ vec3 studio(vec3 r,float e){ vec3 c=mix(uWall*.30,vec3(.30,.29,.27),smoothstep(-
 vec2 hidden(vec3 p){ vec3 q=(p-uPos)*uRot,l=L*uRot; float t=-q.z/(abs(l.z)<.02?.02:l.z); float s=1.; if(t>-.02){ float w=.014+.20*max(t,0.); s=smoothstep(-w,w,rr(q.xy+l.xy*t)); } vec3 b=abs(q)-vec3(HALF-.03,T); float d=length(max(b,0.)); vec3 up=vec3(0.,0.,1.)*uRot; return vec2(s,1.-.78*exp(-d*4.6)); }
 vec3 plaster(vec3 p,vec3 n,bool top){
   vec2 u=abs(n.z)>.5?p.xy:vec2(atan(p.y,p.x)*1.5,p.z*2.); vec2 w=u+vec2(fbm(u*.9),fbm(u*.9+5.))*1.1; float a=fbm(w*1.3), e=.012; vec2 k=vec2(1.5,3.1); float g=fbm(w*k),gx=fbm((w+vec2(e,0.))*k)-g,gy=fbm((w+vec2(0.,e))*k)-g; float pit=smoothstep(.86,.95,n2(u*31.+a*3.))*smoothstep(.55,.75,n2(u*2.3+8.));
-  vec3 N=normalize(n-vec3(gx,gy,0.)*3.0*(top?.8:.6)+vec3(n2(u*70.)-.5,n2(u*70.+4.)-.5,0.)*.10); vec3 c=uWall*(.90+.16*a+.05*(n2(u*150.)-.5)); c*=1.-.28*pit;
+  vec3 N=normalize(n-vec3(gx,gy,0.)*3.0*(top?.8:.6)+vec3(n2(u*70.)-.5,n2(u*70.+4.)-.5,0.)*.10); vec3 c=uWall*(.90+.16*a+.05*(n2(u*150.)-.5)); c*=1.-.28*pit; if(uOwn>.5) c=max(c,vec3(.040,.042,.048)*(.90+.16*a));    // a plinth on a near black stage still has to be seen
   vec2 s=hidden(p); float sh=s.x,ao=s.y; if(p.z<.01-DROP){ float t=clamp(dot(-p.xy,L.xy)/dot(L.xy,L.xy),0.,-p.z/L.z*1.); t=clamp(t*L.z,0.,-p.z)/L.z; float d=length(p.xy+L.xy*t)-DR; sh*=smoothstep(-.02-t*.10,.02+t*.16,d); ao*=1.-.62*exp(-max(length(p.xy)-DR,0.)*3.6); }
+  if(uOwn>.5&&p.z<.01-DROP){ vec3 amb=vec3(.36,.37,.40); vec2 v=abs(gl_FragCoord.xy/uRes-.5); float inside=smoothstep(.50,.36,v.x)*smoothstep(.50,.36,v.y); return uFlat*(.975+.04*a)*(1.-.10*pit)*mix(vec3(1.),(KEY*max(dot(N,L),0.)*sh+amb*ao)/(KEY*L.z+amb),inside); }   // the table in the caller's colour, exactly
   float lam=max(dot(N,L),0.), pool=mix(.62,1.10,smoothstep(5.2,.4,length(p.xy-vec2(-1.3,1.)))); return c*(KEY*lam*sh*pool+(vec3(.36,.37,.40)+uWall*.16)*ao*(top?1.:.9)); }
 vec3 card(vec3 q,vec3 n,vec3 rd){ // everything in the card's own space
   float back=q.z<0.?1.:0.; vec2 p=back>.5?vec2(q.x,-q.y):q.xy; vec2 uv=p/HALF*.5+.5; vec3 V=-rd; vec3 wp=uRot*q+uPos; float d=rr(p), flat_=smoothstep(.75,.97,abs(n.z));
@@ -74,10 +78,10 @@ vec3 shade(vec2 px,out float edge){ vec3 rd=normalize(uX*px.x+uY*px.y+uZ*uFoc),c
   if(r<DR){ float k=smoothstep(DR-BV,DR,r); vec3 n=normalize(vec3(p.xy/r*k*k*1.3,1.)); edge=min(edge,DR-r); col=plaster(p,n,true); }
   else { float A=dot(rd.xy,rd.xy),B=dot(uEye.xy,rd.xy),C=dot(uEye.xy,uEye.xy)-DR*DR,D=B*B-A*C; float t=D>0.?(-B-sqrt(D))/A:-1.; vec3 w=uEye+rd*t; if(D>0.&&w.z<.03&&w.z>-DROP){ vec3 n=vec3(w.xy/DR,0.); n=normalize(n+vec3(0.,0.,smoothstep(-BV,0.,w.z)*.9)); edge=min(edge,.0+abs(w.z)); col=plaster(w,n,false)*mix(.72,1.,smoothstep(-DROP,-.05,w.z)); }
     else { p=uEye+rd*(-(uEye.z+DROP)/rd.z); edge=min(edge,abs(length(p.xy)-DR)); col=plaster(p,vec3(0.,0.,1.),false); } }
-  if(uFocus>.01){ float f=abs(rr((uEye+rd*tz).xy)-.10); vec3 g=uEye+rd*tz; col=mix(col,vec3(.05,.025,.01),uFocus*smoothstep(.017,.011,f)); }
+  if(uFocus>.01){ float f=abs(rr((uEye+rd*tz).xy)-.10); vec3 g=uEye+rd*tz; col=mix(col,uOwn>.5?uRing:vec3(.05,.025,.01),uFocus*smoothstep(.017,.011,f)); }
   return col; }
 void main(){ vec2 px=gl_FragCoord.xy-.5*uRes; float e,z; vec3 c=film(shade(px,e)); float w=2.2/uFoc*${DIST.toFixed(1)}; if(e<w+.012) c=(c+film(shade(px+vec2(.40,.15),z))+film(shade(px+vec2(-.15,.40),z))+film(shade(px-vec2(.40,.15),z)))*.25;
-  vec2 v=gl_FragCoord.xy/uRes-.5; c*=1.-.36*dot(v,v); o=vec4(c+(h2(gl_FragCoord.xy+fract(uTime)*61.)-.5)*.014,1.); }`;
+  vec2 v=gl_FragCoord.xy/uRes-.5; c*=1.-.36*dot(v,v)*(1.-uOwn); o=vec4(c+(h2(gl_FragCoord.xy+fract(uTime)*61.)-.5)*.014,1.); }`;
 
 const CSS = `.cc{position:relative;overflow:hidden;isolation:isolate;background:#a996b3}.cc>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .cc-hit{position:absolute;margin:0;padding:0;border:0;background:none;border-radius:5% / 8%;cursor:pointer;outline:0;touch-action:pan-y;-webkit-tap-highlight-color:transparent;font:inherit;color:inherit}
@@ -91,12 +95,14 @@ export function mount(element, options = {}) {
   const calm = matchMedia('(prefers-reduced-motion: reduce)'), ac = new AbortController(), on = (t, e, f, p) => t.addEventListener(e, f, { signal: ac.signal, ...p }), make = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
   const fonts = [new FontFace('Ceramic Serif', `url(${url('youngserif.woff2')})`), new FontFace('Ceramic Sans', `url(${url('hankengrotesk.woff2')})`, { weight: '100 900' })]; fonts.forEach(f => document.fonts.add(f)); const ready = Promise.allSettled(fonts.map(f => f.load()));
   const css = make('style'), hit = make('button', 'cc-hit'), said = make('div', 'cc-sr'), role = element.getAttribute('role'); css.textContent = CSS; hit.type = 'button'; hit.setAttribute('aria-label', o.turn); said.setAttribute('role', 'status'); element.setAttribute('role', 'group'); element.setAttribute('aria-label', o.label);
+  // a stage colour of the caller's own is met exactly on screen
+  const own = colour(options.stage), flatLight = own && unfilm(own, .72, .16), ringLight = own && unfilm(colour(ink(own)), .72, .16), before = element.style.background; let unfade = () => {}; if (own) { o.stage = hex(own); element.style.background = o.stage; } o.stage = o.stage || '#b7a3bf'; if (o.edge === 'fade') element.style.background = 'transparent';
   element.classList.add('cc'); element.style.setProperty('--cc-blank', `url(${url('blank.webp')})`); element.append(css, said, hit);
   let side = o.side === 'back' ? 'back' : 'front', dead = false, stage = null, flatFace = null; const list = s => { const w = words[s]; return s === 'front' ? [w.title, w.kind, w.name, w.number, w.until] : [w.title, ...(w.lines || []), w.sign, w.note]; };
   const speak = () => { said.textContent = list(side).filter(Boolean).join('. '); hit.setAttribute('aria-pressed', String(side === 'back')); }, landed = () => element.dispatchEvent(new CustomEvent('ceramic-card:flip', { bubbles: true, detail: { side } }));
   function flip(to) { const next = to === 'front' || to === 'back' ? to : side === 'front' ? 'back' : 'front'; if (next === side) return; side = next; speak(); if (stage) stage.flip(); else { flat(); landed(); } }
   speak(); on(hit, 'click', () => flip());
-  const api = { get side() { return side; }, flip, update(x) { take(x); speak(); stage ? stage.letter() : flatFace && flat(); }, destroy() { dead = true; ac.abort(); stage?.destroy(); ro?.disconnect(); fonts.forEach(f => document.fonts.delete(f)); [css, said, hit, flatFace].forEach(e => e?.remove()); element.classList.remove('cc', 'flat'); element.style.removeProperty('--cc-blank'); role ? element.setAttribute('role', role) : element.removeAttribute('role'); element.removeAttribute('aria-label'); delete element.dataset.ready; } };
+  const api = { get side() { return side; }, flip, update(x) { take(x); speak(); stage ? stage.letter() : flatFace && flat(); }, destroy() { dead = true; ac.abort(); stage?.destroy(); ro?.disconnect(); fonts.forEach(f => document.fonts.delete(f)); [css, said, hit, flatFace].forEach(e => e?.remove()); element.classList.remove('cc', 'flat'); element.style.removeProperty('--cc-blank'); unfade(); element.style.background = before; role ? element.setAttribute('role', role) : element.removeAttribute('role'); element.removeAttribute('aria-label'); delete element.dataset.ready; } };
 
   /** Lettering for one face. Red is dark slip under the glaze, green is gold, blue is bare clay. */
   function letter(g, s, x0, w, h, ink, grow = 1) {
@@ -111,7 +117,7 @@ export function mount(element, options = {}) {
   try { build(); } catch (e) { stage = null; fallback(e); } return api;
 
   function build() {
-    const canvas = make('canvas'); canvas.setAttribute('aria-hidden', 'true'); canvas.style.cssText = 'opacity:0;transition:opacity .5s'; let P; try { P = painter(canvas); } catch (e) { canvas.remove(); throw e; } const { gl } = P; element.insertBefore(canvas, hit);
+    const canvas = make('canvas'); canvas.setAttribute('aria-hidden', 'true'); canvas.style.cssText = 'opacity:0;transition:opacity .5s'; let P; try { P = painter(canvas); } catch (e) { canvas.remove(); throw e; } const { gl } = P; element.insertBefore(canvas, hit); if (o.edge === 'fade') unfade = fade(canvas, { solid: .76 });
     const main = P.program(FRAG), carve = P.program(CARVE), tCrack = P.texture(0, { mips: true }), tCarve = P.texture(1, { mips: true }), tFace = P.texture(2, { mips: true }), sheet = make('canvas'), rgb = h => { const v = parseInt(h.slice(1), 16); return [v >> 16, v >> 8 & 255, v & 255].map(c => (c / 255) ** 2.2); };
     P.bake(tCarve, 1600, 1000, () => { carve.use(); carve.f('uPx', 1600, 1000); }); const glass = rgb(o.glaze).map(c => -Math.log(clamp(c, .02, .98)));
     let grow = 1, W = 1, H = 1, foc = 1, time = 0, cam, ticker = null, up = false, over = false, px = 0, py = 0, ring = 0; const spring = (x = 0) => ({ x, v: 0 }), A = spring(side === 'back' ? Math.PI : 0), Z = spring(0), RX = spring(), RY = spring(); let goal = A.x, air = false, R = [1, 0, 0, 0, 1, 0, 0, 0, 1], pos = [0, 0, THICK];
@@ -132,7 +138,7 @@ export function mount(element, options = {}) {
       const M = (m, n) => { const r = []; for (let c = 0; c < 3; c++) for (let i = 0; i < 3; i++) r.push(m[i] * n[c * 3] + m[3 + i] * n[c * 3 + 1] + m[6 + i] * n[c * 3 + 2]); return r; };
       R = M(M([cy, 0, -sy, 0, 1, 0, sy, 0, cy], [1, 0, 0, 0, cx, sx, 0, -sx, cx]), [1, 0, 0, 0, ca, sa, 0, -sa, ca]); const low = Math.abs(R[2]) * HALF[0] + Math.abs(R[5]) * HALF[1] + THICK * Math.abs(R[8]);   // the lowest corner decides how high it must float
       const rest = Math.abs(sa) * HALF[1] + THICK; pos = [0, 0, Math.max(rest + Math.max(0, Z.x), low * .98)]; return move > .004; }
-    function render() { if (!up) return; const k = canvas.width / W; main.use(); main.i('tCrack', 0); main.i('tCarve', 1); main.i('tFace', 2); main.f('uRes', canvas.width, canvas.height); main.f('uEye', ...cam.e); main.f('uX', ...cam.X); main.f('uY', ...cam.Y); main.f('uZ', ...cam.Z); main.f('uFoc', foc * k); main.f('uTime', time); main.f('uFocus', ring); main.f('uPos', ...pos); main.m('uRot', R); main.f('uWall', ...rgb(o.stage)); main.f('uGlass', ...glass); P.draw(); }
+    function render() { if (!up) return; const k = canvas.width / W; main.use(); main.i('tCrack', 0); main.i('tCarve', 1); main.i('tFace', 2); main.f('uRes', canvas.width, canvas.height); main.f('uEye', ...cam.e); main.f('uX', ...cam.X); main.f('uY', ...cam.Y); main.f('uZ', ...cam.Z); main.f('uFoc', foc * k); main.f('uTime', time); main.f('uFocus', ring); main.f('uPos', ...pos); main.m('uRot', R); main.f('uWall', ...rgb(o.stage)); main.f('uGlass', ...glass); main.f('uOwn', own ? 1 : 0); if (own) { main.f('uFlat', ...flatLight); main.f('uRing', ...ringLight); } P.draw(); }
     const aim = e => { const r = hit.getBoundingClientRect(); px = clamp((e.clientX - r.left) / r.width * 2 - 1, -1, 1); py = clamp(1 - (e.clientY - r.top) / r.height * 2, -1, 1); over = true; ticker?.poke(); }, leave = () => { over = false; ticker?.poke(); };
     on(hit, 'pointermove', aim); on(hit, 'pointerdown', e => { aim(e); if (!calm.matches && !air) { Z.v -= 1.2; RX.v -= py * 2.2; RY.v += px * 2.2; } }); on(hit, 'pointerleave', leave); on(hit, 'pointercancel', leave); on(hit, 'pointerup', e => { if (e.pointerType !== 'mouse') leave(); }); on(hit, 'focus', () => ticker?.poke()); on(hit, 'blur', () => ticker?.poke());
     stage = { letter() { letters(); ticker?.poke(); if (calm.matches) render(); }, flip() { goal += side === 'back' ? Math.PI : -Math.PI; if (!air) Z.v = 4.1; else Z.v = Math.max(Z.v, 3); air = true; if (!ticker) { A.x = goal; air = false; } ticker?.poke(); }, destroy() { ticker?.destroy(); P.destroy(); canvas.remove(); } };
