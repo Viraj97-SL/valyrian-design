@@ -37,7 +37,7 @@ Then open the address it prints. It needs Node 22 or later and installs nothing.
 | | |
 |---|---|
 | [**Films**](plugins/valyrian-design/skills/design-cinema/SKILL.md) | How to make a cinematic scroll page: camera, light, material, rendering, compression, with a working engine and Blender scene |
-| [**Pieces**](plugins/valyrian-design/skills/design-pieces/SKILL.md) | 53 interactive pieces: buttons, navigation, cards, inputs, loaders, text, backgrounds and 3D objects |
+| [**Pieces**](plugins/valyrian-design/skills/design-pieces/SKILL.md) | 58 interactive pieces: buttons, navigation, cards, inputs, loaders, text, backgrounds and 3D objects |
 | [**Handbook**](plugins/valyrian-design/skills/design-handbook/references) | Theory from zero, with worked examples, exercises and sources |
 | [**Library**](plugins/valyrian-design/skills/design-library) | 40 original themes with 22 dark companions, 61 open themes such as Catppuccin and daisyUI, 60 palettes, 68 colour ramps, 40 font systems, 57 open-licence font families |
 | [**Patterns**](plugins/valyrian-design/skills/design-patterns/SKILL.md) | 67 flat page parts, for structure and behaviour: heroes, scrollytelling, WebGL, 3D, type, marquee, navigation, forms, pickers, kanban, chat, maps, charts, dashboards |
@@ -86,6 +86,12 @@ For React and Tailwind projects, add the [component kit](plugins/valyrian-react-
 
 ```text
 /plugin install valyrian-react-kit --marketplace Viraj97-SL/valyrian-design
+```
+
+**One piece, in your own project**, with no plugin. It works out whether you use Next.js, Vite, Vue, Svelte, Astro or plain HTML, copies the files and prints what to paste ([all commands](packages/cli/README.md)):
+
+```bash
+npx github:Viraj97-SL/valyrian-design add wax-seal
 ```
 
 **Tools with MCP but no skills**: there is a small read-only [MCP server](packages/mcp-server/README.md).

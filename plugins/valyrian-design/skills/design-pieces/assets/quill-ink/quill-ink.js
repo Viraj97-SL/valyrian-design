@@ -61,7 +61,7 @@ function pacer(fps = 30, heavy = true) {
 }
 
 export function mount(element, options = {}) {
-  const o = { label: 'Sign here', name: '', ink: '#1d2440', width: 1, tools: true, fileName: 'signature', fallback: './still.webp', words: {}, ...options }
+  const o = { label: 'Sign here', name: '', ink: '#1d2440', width: 1, tools: true, fileName: 'signature', fallback: new URL('./still.webp', import.meta.url).href, words: {}, ...options }
   const words = { undo: 'Undo', clear: 'Clear', svg: 'SVG', png: 'PNG', type: 'Type instead', draw: 'Draw instead', yourName: 'Your name', save: 'Save as', ...o.words }
   const reduce = matchMedia('(prefers-reduced-motion: reduce)'); let dead = false
   const url = f => new URL(f, import.meta.url), root = document.createElement('div'); root.className = 'quill-ink'

@@ -85,7 +85,7 @@ function pacer(fps = 30, heavy = true) {
 }
 
 export function mount(element, options = {}) {
-  const o = { labels: ['Left', 'Right'], value: 50, step: 5, total: 100, format: n => n + '%', label: 'Share', name: '', disabled: false, fallback: './still.webp', sound: false, ...options }
+  const o = { labels: ['Left', 'Right'], value: 50, step: 5, total: 100, format: n => n + '%', label: 'Share', name: '', disabled: false, fallback: new URL('./still.webp', import.meta.url).href, sound: false, ...options }
   const COINS = clamp(Math.round(o.total / o.step), 2, 28), reduce = matchMedia('(prefers-reduced-motion: reduce)'); let dead = false
   let right = clamp(Math.round(o.value / o.step), 0, COINS)
   const root = document.createElement('div'); root.className = 'balance'

@@ -117,7 +117,7 @@ function pacer(fps = 30, heavy = true) {
 }
 
 export function mount(element, options = {}) {
-  const o = { items: ITEMS, selected: 0, label: 'Sections', stage: [.052, .086, .064], fallback: './still.webp', sound: false, ...options }
+  const o = { items: ITEMS, selected: 0, label: 'Sections', stage: [.052, .086, .064], fallback: new URL('./still.webp', import.meta.url).href, sound: false, ...options }
   const N = o.items.length, links = o.items.some(i => i.href), reduce = matchMedia('(prefers-reduced-motion: reduce)')
   let sel = Math.max(0, typeof o.selected === 'string' ? o.items.findIndex(i => i.id === o.selected) : o.selected), dead = false
   const root = document.createElement('div'); root.className = 'keyring'

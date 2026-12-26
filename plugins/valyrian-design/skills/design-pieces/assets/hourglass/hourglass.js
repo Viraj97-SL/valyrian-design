@@ -436,7 +436,7 @@ function pacer(fps = 30, heavy = true) {
  * events:  input {value}, change {value}, start, pause, tick {remaining}, complete
  */
 export function mount(element, options = {}) {
-  const o = { value: 10, min: 1, max: 60, step: 1, label: 'Duration', speed: 1, autostart: true, fallback: './still.webp', ...options };
+  const o = { value: 10, min: 1, max: 60, step: 1, label: 'Duration', speed: 1, autostart: true, fallback: new URL('./still.webp', import.meta.url).href, ...options };
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const clampV = v => Math.min(o.max, Math.max(o.min, Math.round(v / o.step) * o.step));
   const emit = (name, detail) => element.dispatchEvent(new CustomEvent(name, { detail, bubbles: true }));

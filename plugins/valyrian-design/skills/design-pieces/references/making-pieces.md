@@ -41,4 +41,4 @@ Use a spring for anything with weight: stiffness decides how fast, damping how l
 
 ## Files
 
-`index.html` is the stage. `<id>.js` exports `mount(element, options)` and returns `destroy()` and controls. `<id>.tsx` is the React wrapper. `piece.json` describes it and holds the prompt. `still.webp` is its best moment.
+`index.html` is the stage. `<id>.js` exports `mount(element, options)` and returns `destroy()` and controls. `<id>.tsx` is the React wrapper. `piece.json` describes it and holds the prompt. If the piece cannot start without some values (a required prop), put made-up ones in its `sample` field; the install command prints them. `still.webp` is its best moment.

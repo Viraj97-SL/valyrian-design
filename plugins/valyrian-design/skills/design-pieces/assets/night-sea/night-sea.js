@@ -199,7 +199,7 @@ function pacer(fps = 30, heavy = true) {
  * events:  pausechange {paused}
  */
 export function mount(element, options = {}) {
-  const o = { hour: .35, weather: .45, glow: .6, wake: 1, moonSide: -.09, pausable: true, pauseLabel: 'Pause the sea', fallback: './still.webp', ...options };
+  const o = { hour: .35, weather: .45, glow: .6, wake: 1, moonSide: -.09, pausable: true, pauseLabel: 'Pause the sea', fallback: new URL('./still.webp', import.meta.url).href, ...options };
   const calm = matchMedia('(prefers-reduced-motion: reduce)'), clamp = v => Math.max(0, Math.min(1, +v || 0));
   element.classList.add('ns'); const css = document.createElement('style'); css.textContent = CSS; const canvas = document.createElement('canvas'); canvas.setAttribute('aria-hidden', 'true'); element.prepend(css, canvas);
   let btn = null, paused = false, engine = null, dead = false, hourTo = clamp(o.hour), weatherTo = clamp(o.weather);

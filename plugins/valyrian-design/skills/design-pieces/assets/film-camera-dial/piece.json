@@ -1,0 +1,30 @@
+{
+ "id": "film-camera-dial",
+ "title": "Film camera dial",
+ "category": "Input",
+  "job": "Choose one of up to eight options",
+ "what": "The satin top plate of an invented camera, black pebbled leather under it, on an ochre sweep. A heavy knurled dial engraved with your eight options clicks round under your hand while the streaks of light in its spun face stay with the lamp.",
+ "touch": "Drag round the dial and feel it hang on each notch before it drops into the next. Tap a number to bring it to the red mark. Arrow keys, Page Up and Page Down, Home and End work too.",
+ "tech": "Path-traced camera photograph, four-phase knurling, engraving drawn from your options and turned on the face by a ray with a lit and a shaded wall, detent force on a spring, WebGL2 without a library",
+ "tags": [
+  "input",
+  "slider",
+  "dial",
+  "knob",
+  "camera",
+  "metal",
+  "leather",
+  "detent",
+  "settings",
+  "webgl"
+ ],
+ "files": [
+  "film-camera-dial.js",
+  "plate.webp",
+  "knurl.webp",
+  "archivo.woff2",
+  "archivo-OFL.txt"
+ ],
+ "size_kb": 360,
+ "prompt": "Build a web component: a single-value input that looks like the click-stopped dial on the top plate of an invented film camera. No real maker's shapes, names or lettering.\n\nPicture: a macro product photograph seen from 24 degrees off vertical with a long lens. A satin brushed chrome top plate runs off both sides of the stage, black pebbled leather wraps the body below it, and it floats over a warm ochre paper sweep. In the middle stands a large dial, about 55 percent of the stage height: a polished collar, a finely knurled skirt of 96 teeth, a concentric-spun face with a small domed hub. A rewind knob, a release button, a frame window and four slotted screws sit around it.\n\nLight: a large softbox high on the upper left, a long strip behind for the edge highlights, a small warm lamp low on the right, a dim warm room. Path trace it once (Blender Cycles, anisotropic metal with a radial tangent on the spun parts) and export WebP.\n\nLive layer (one WebGL2 full-screen shader, no library): the dial is a body of revolution, so its shading and shadow never change. Only the knurling (four renders across one tooth pitch, cross-faded), the engraving and a few fine scratches turn. Draw the eight labels on a canvas, map them onto the face with a ray to plane test, and light the cut: the groove wall facing the lamp darkens, the far wall catches light. A red triangle on the plate marks the chosen one.\n\nPhysics: position is measured in click stops. While dragging, a spring of stiffness 520 and damping 34 pulls the dial to the finger and a sinusoidal detent of peak force about 124 holds it at each notch. On release, carry 0.09 s of velocity, pick a notch and settle with stiffness 430, damping 23. Hard stops at both ends with a rubber band.\n\nControl: an invisible role=slider over the dial with aria-valuetext, a warm focus ring of light round the collar, arrows, Page keys, Home and End, tap a number to go to it, events for each notch and for the final value, a status announcement. Reduced motion snaps with no drift. Without WebGL show the still picture and a plain button that cycles. Pause off screen or hidden, cap the device pixel ratio at 2 and the canvas at 2.6 million pixels, one animation loop only."
+}

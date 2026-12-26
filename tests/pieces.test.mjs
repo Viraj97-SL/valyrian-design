@@ -28,6 +28,7 @@ for (const p of pieces()) {
     }
     const source = files.filter((f) => f.endsWith('.js')).map((f) => read(`${p.path}/${f}`)).join('\n');
     assert.match(source, /export (?:async )?function mount|export \{[^}]*mount/);
+    assert.doesNotMatch(source.replace(/^\s*\*.*$/gm, ''), /[:=]\s*'\.\/[\w-]+\.webp'/, 'resolve files against import.meta.url: a bare address is read from the page');
     assert.match(source, /prefers-reduced-motion/);
     assert.match(source, /destroy/);
     if (/font\/woff2|\.woff2/.test(source)) assert.ok(files.some((f) => f.endsWith('-OFL.txt')), 'font licence missing');

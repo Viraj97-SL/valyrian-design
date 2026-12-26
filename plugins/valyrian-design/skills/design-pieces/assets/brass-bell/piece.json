@@ -1,0 +1,29 @@
+{
+ "id": "brass-bell",
+ "title": "Brass bell",
+ "category": "Button",
+  "job": "Call for help or send a request",
+ "what": "A polished hotel reception bell on a travertine counter, with the window and the lamps of the room in its dome. Press it and the plunger drops, the bell is struck, the dome shivers and everything reflected in it ripples.",
+ "touch": "Press the bell, or focus it and press Enter or Space. Each press is one ring and sends one request. The note underneath says so.",
+ "tech": "Path-traced brass in a built room, plunger rendered as its own layer and moved on a spring, oval bell mode and travelling waves bending the picture of the dome, optional synthesised chime, WebGL2 without a library",
+ "tags": [
+  "button",
+  "bell",
+  "notification",
+  "request",
+  "brass",
+  "hotel",
+  "service",
+  "ring",
+  "webgl"
+ ],
+ "files": [
+  "brass-bell.js",
+  "plate.webp",
+  "plunger.webp",
+  "besley.woff2",
+  "besley-OFL.txt"
+ ],
+ "size_kb": 170,
+ "prompt": "Build a web component: a button that is a polished brass hotel reception bell, used to send one request or notification.\n\nPicture: product photography. A brass dome with a slightly flared lip and two turned lines sits on a black lacquered base on a pale travertine counter, against a soft powder-blue plaster wall with the shadow of a window on it. A turned brass plunger stands on a collar at the crown. The camera looks down 17 degrees with a long lens and shallow depth of field; the bell fills about half the stage height.\n\nLight: brass is a mirror, so build the room it reflects: a large softbox high on the left, two tall window panes on the right, a thin strip behind, soft dark patches with no hard edges, and a low warm sun through window bars. Path trace it (Blender Cycles) twice: the set without the plunger, and the plunger alone with a transparent background. Export WebP.\n\nLive layer (one WebGL2 shader, no library): draw the set, then the plunger moved down by up to 4 mm and clipped where it enters the collar. When struck, bend the picture inside the dome: an oval mode that squeezes it sideways (amplitude 0.0075 of the frame, strongest at the lip) plus finer waves running down it, all dying as exp(-2.1 t).\n\nPhysics: plunger on a spring, stiffness 1400, damping 34, with a hard stop that bounces back 30 percent. It dips on pointer down and rings on click, so dragging away cancels.\n\nControl: a real button with a label, a role=status note underneath in dark ink on an ivory tag, a blue focus ring drawn on the counter round the base, a custom ring event with a count, a reply(text) method for the server's answer, optional sound from a few sine partials with inharmonic ratios. Reduced motion: the plunger still moves, nothing ripples. Without WebGL show the still. Pause off screen or hidden, device pixel ratio at most 2, one animation loop."
+}

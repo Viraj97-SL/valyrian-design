@@ -175,7 +175,7 @@ function pacer(fps = 30, heavy = true) {
  * events:  reveal {revealed}
  */
 export function mount(element, options = {}) {
-  const o = { text: 'What the dark keeps, the moon gives back', font: '700 1em Georgia, serif', letterSpacing: .01, tag: 'p', radius: .62, showText: 'Light the whole line', hideText: 'Let it go dark', fallback: './still.webp', ...options };
+  const o = { text: 'What the dark keeps, the moon gives back', font: '700 1em Georgia, serif', letterSpacing: .01, tag: 'p', radius: .62, showText: 'Light the whole line', hideText: 'Let it go dark', fallback: new URL('./still.webp', import.meta.url).href, ...options };
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   element.classList.add('mi');
   const css = document.createElement('style'); css.textContent = CSS;

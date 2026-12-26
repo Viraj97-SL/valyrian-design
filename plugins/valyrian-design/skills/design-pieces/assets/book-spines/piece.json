@@ -2,6 +2,7 @@
   "id": "book-spines",
   "title": "Book spines",
   "category": "Navigation",
+  "job": "Site menu or tabs, up to a shelf of books",
   "what": "A shelf of cloth-bound books with gold, silver and blind-stamped spines in soft window light. Choose one and it tips out towards you, showing its pages.",
   "touch": "Click a spine, or use the arrow keys.",
   "tech": "three.js with a self-built studio environment, bookcloth and oak baked in Blender, canvas-made foil, roughness and normal maps, spring motion",
@@ -23,5 +24,6 @@
     "besley-OFL.txt"
   ],
   "size_kb": 152,
+  "sample": {"items":["Journal","Recipes","Studio","Visit"],"label":"Sections"},
   "prompt": "Build a navigation control that is a shelf of cloth-bound books with foil-stamped spines, photographed like a homeware catalogue: a limewashed wall, an oak shelf, soft sun through a window from the upper left. Use three.js with physical materials.\n\nBOOKS. Five to eight, each with its own cloth colour, foil, thickness and height. Build each properly: a rounded spine with two hinge grooves, two bevelled boards, a page block with fine paper lines, a striped headband. Bake bookcloth in Blender as 48 warp and weft threads with slubs and loose hairs, a tiling 384 pixel height map. For each spine draw the label on a canvas, running top to bottom, with double rules at head and foot and a small device. From that mask make colour, roughness, metalness and normal maps: foil is metal, smoother than cloth and pressed below the weave; dark foil stays non-metal; wear the head, foot and hinges. Give light foil a faint glow of its own so words stay readable at every angle.\n\nLIGHT. Build the environment yourself: a large soft window behind the camera, a narrow strip, a warm lamp and a low floor bounce, so gold reads as gold upright or tipped. One warm directional sun with a 1024 soft shadow map, redrawn only when a book moves, and an unseen window frame that lays soft bars across the wall. ACES tone mapping. A soft contact shadow under each book.\n\nMOTION. The chosen book rotates about its front bottom edge to 15 degrees and slides forward 3 cm, on a spring (stiffness 92, damping 10.5), so it overshoots and settles; going home it knocks the back and rebounds a little. Hover peeks a book out a quarter as far. The pointer turns the camera a few degrees.\n\nCONTROL. Real tabs with arrow, Home and End keys and roving focus, or links with aria-current when every item has an href. Lay each button over its spine by projecting the book's corners, with a clear focus ring. Announce by aria-selected, fire a change event, show the matching panel. With reduced motion the book moves straight to its place. Without WebGL show flat spines as buttons with the same names. Draw nothing at rest, pause off screen and when hidden, cap pixels, free everything in destroy(). Fit 320 to 1440 pixels wide."
 }

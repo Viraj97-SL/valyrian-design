@@ -2,6 +2,7 @@
   "id": "leaf-shadow",
   "title": "Leaf shadow",
   "category": "Background",
+  "job": "Warm, quiet backdrop that text stays readable on",
   "what": "Afternoon sun through a tree, moving slowly over a trowelled plaster wall. Near leaves cast crisp shapes, the far crown melts into soft round spots of light.",
   "touch": "Move across it to send a breeze through the branches. The small button stops it.",
   "tech": "Raw WebGL2, no library: plaster baked in Blender as separate sun and sky light, instanced leaves in three depths, a sun-disc blur per depth",
