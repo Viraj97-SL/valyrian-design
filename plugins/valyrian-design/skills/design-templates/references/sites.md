@@ -10,11 +10,12 @@ Sections: hero bench; bench index; sorting tray with live threshold; case study:
 
 To make it yours:
 
-- All words, jobs, writing, the sample tiles and the mistake reasons are in content.js. Edit only that file for a new person.
-- Three places repeat the name or email outside content.js, for people without scripts and for search engines: the <title>, the meta description and the <noscript> block in index.html.
-- Sample data: each row is [score from 0 to 1, 1 if truly positive]. The beads, counts, lists and cheapest gate all follow. A groove holds 12 beads; more are packed closer together.
-- Change sorter.positive, sorter.title, sorter.intro, the reasons and the tally labels in index.html to suit another classifier.
-- Keep the project ids sorter, scales and cards, which tie each case study to its picture. The counter caption is in index.html.
-- After changing samples, render the hero again so its beads match: python scene.py --shot hero, then --shot hero_tall, then --pack. ENGRAVE can point to a TTF for the engraved numbers.
-- The words on the brake card, drawer label and counter are set in scene.py.
+- Step 1. Edit content.js only: person (name, role, line, email, place), projects (title, instrument, five flow stations, the five case study answers), experience, skills, writing and text (headings, captions, picture descriptions). Keep the three project ids sorter, scales and cards: they tie each case study to its picture. Keep the sorter first.
+- Step 2. Outside content.js, change your name in the <title>, the meta description and the <noscript> block of index.html.
+- Step 3, your own data in the tray. It needs any yes or no classifier. Replace sorter.samples with rows of [score from 0 to 1, truth 1 or 0] from a held-out set, about 50 to 200 rows. If you have more, take a random sample and say so in sorter.intro. Export from pandas: print(df[['score','label']].round(2).to_json(orient='values')). Never publish rows that identify a person or a client.
+- Step 3 continued. Set sorter.item, items, positive (red beads, truth 1), negative (cream beads), miss, title, intro, start (0.05 to 0.95), missReasons and alarmReasons. The reasons are shown in turn and are not matched to rows, so delete the sample ones and write general causes you have really seen. Counts, lists and the cheapest gate follow by themselves. Rows with other values are ignored with a console warning.
+- Step 4, pictures that must be rendered again. New samples or start: hero and hero_tall (their beads are drawn in). New pictures.counter or counterPlate: counter and hero. New pictures.cardTab, cardTitle, cardLines, cardFoot, tabs or drawerLabel: cards and hero. The tray, beads, gate and balance pictures never need it for a data or text change.
+- Step 5, set up once: python3 -m venv .venv && .venv/bin/pip install bpy==5.3.1 pillow (bpy needs the Python version it was built for, 3.13).
+- Step 6, render from this folder: .venv/bin/python scene.py --shot hero,hero_tall,cards,counter --out ../raw then .venv/bin/python scene.py --pack ../raw images. Name only the shots you need; --pack updates only the pictures found in ../raw. For engraved numbers like ours, set ENGRAVE to a TTF file; without it Blender's own font is used.
+- Step 7. Read the page at 390 and 1440 px and print it. Card lines longer than about 40 characters are shrunk to fit; keep five or fewer. The counter takes five digits. If your name or sentence is long, wide screens put the words above the picture by themselves.
 - Remove every 'sample' label only when the content is real and yours to publish.
