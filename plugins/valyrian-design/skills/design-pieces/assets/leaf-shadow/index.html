@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leaf shadow</title>
+<style>
+  @font-face { font-family: "Wall Serif"; src: url("newsreader.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
+  html, body { margin: 0; height: 100%; background: #b98865; }
+  #stage { min-height: 100vh; min-height: 100dvh; display: flex; align-items: center; font-family: "Wall Serif", Georgia, serif; }
+  .words { margin: 0 0 0 clamp(20px, 8vw, 140px); width: min(30rem, calc(100% - 40px)); }
+  h1 { font-weight: 420; font-size: clamp(2.5rem, 6vw, 4.6rem); line-height: 1; letter-spacing: -.015em; margin: 0 0 .45em; text-wrap: balance; }
+  p { font-size: clamp(1.05rem, 1.4vw, 1.25rem); line-height: 1.5; margin: 0 0 1.6em; max-width: 24rem; }
+  a { display: inline-block; font-size: 1.05rem; color: #fbefe2; background: #2e1a0d; padding: .85em 1.5em; border-radius: 999px; text-decoration: none; }
+  a:hover { background: #47291a; }
+  a:focus-visible { outline: 2px solid #2e1a0d; outline-offset: 4px; }
+</style>
+</head>
+<body>
+<main id="stage" data-piece>
+  <div class="words">
+    <h1>Rooms that keep the afternoon</h1>
+    <p>Lime plaster, open shutters and a tree outside the window. Sample text for a studio or a small hotel.</p>
+    <a href="#stage">See the rooms</a>
+  </div>
+</main>
+<script type="module">
+  import { mount } from './leaf-shadow.js';
+  const stage = document.getElementById('stage');
+  stage.piece = mount(stage);
+</script>
+</body>
+</html>

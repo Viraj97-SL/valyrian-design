@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Letterpress title</title>
+<style>
+  html, body { height: 100%; margin: 0; background: #403f3c; }
+  #stage { height: 100vh; height: 100dvh; }
+</style>
+</head>
+<body>
+<main id="stage" data-piece></main>
+<script type="module">
+  import { mount } from './letterpress-title.js';
+  const stage = document.getElementById('stage'), q = new URLSearchParams(location.search);
+  stage.piece = mount(stage, { level: 1, ...(q.get('text') ? { text: q.get('text') } : {}) });
+</script>
+</body>
+</html>

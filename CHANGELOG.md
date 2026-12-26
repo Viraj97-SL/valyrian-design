@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Pieces: a letterpress title, leaf shadows on plaster and a shelf of cloth-bound books
 - Two handbook chapters: pictures and art direction, and the modern web toolkit
 - Pieces are listed by the job they do and what they weigh, with the longer descriptions in a separate catalogue
 - React wrappers carry `'use client'`, so they can be imported in the Next.js App Router
