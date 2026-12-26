@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Whole site: an AI product that reads contracts and shows the sentence behind every answer
 - A self-inking desk stamp, and steps in stone lit by one bar of sun
 - Third film: First light, one shot from a green coffee bean to a steaming cup, with a brew calculator and timer
 - `design-upgrade`: a skill for the site that already works and looks AI-made, with a worked example, an inventory script that proves nothing was lost and side-by-side pictures
