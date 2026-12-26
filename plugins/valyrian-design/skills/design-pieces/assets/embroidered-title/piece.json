@@ -1,0 +1,28 @@
+{
+  "id": "embroidered-title",
+  "title": "Embroidered title",
+  "category": "Text",
+  "job": "Crafted heading that sews itself in",
+  "what": "Any words sewn in cream satin stitch on blue twill, outlined in rust. A steel needle sews them in, and each thread flashes as the light crosses it.",
+  "touch": "Move to carry the light; click the words to watch them sewn again.",
+  "tech": "Raw WebGL2, no library: stitches generated from any string along its strokes, anisotropic thread shading, twill woven in Blender",
+  "tags": [
+    "title",
+    "hero",
+    "text",
+    "embroidery",
+    "stitch",
+    "fabric",
+    "denim",
+    "needle",
+    "webgl2"
+  ],
+  "files": [
+    "embroidered-title.js",
+    "twill.webp",
+    "gabarito.woff2",
+    "gabarito-OFL.txt"
+  ],
+  "size_kb": 173,
+  "prompt": "Build a title that looks like real satin-stitch embroidery on heavy denim: any words the developer passes, sewn in front of you, needle and all. Raw WebGL2, no library.\n\nLETTERS. Draw the words on a canvas in a heavy round sans (Gabarito 900, OFL), as large as they fit on up to four lines. Compute the distance from each inside pixel to the edge. Threads must run across each stroke, so take the principal direction of the gradient of that distance from a smoothed structure tensor. Letter by letter, walk both ways along it from uncovered seeds, widest places first, until the edge, an existing stitch or a longest length; lay a straight stitch and mark its cover. Fill small gaps with short underlay stitches painted beneath. Then run a stem stitch just inside the outline in a second colour. Order every letter's stitches by nearest next hole.\n\nTHREAD. Each stitch is an instanced capsule with a round cross section, ends diving into the cloth, a two-ply twist and fine fibres. Shade it as hair: a sharp and a broad highlight from the angle between the thread's direction and the half vector, so turning stitches flash one after another as the light moves.\n\nCLOTH. Weave a 3/1 twill in Blender as separate dyed warp and pale weft threads with slubs, packed as height and thread id. In the shader colour it denim, fade it unevenly, light it from the same lamp and add a double running stitch hem. Draw stitch shadows into a half size texture with max blending for a contact shadow and a soft halo.\n\nNEEDLE. A steel needle with an eye keeps at the newest stitch, dipping, throwing a small shadow, with a curve of loose thread from its eye. Sewing takes 2.4 to 4.2 seconds.\n\nCONTROL. The words are a real hidden heading. A button over them sews again and takes arrow keys to move the light; the pointer moves it too, on a spring. Fire an event when sewn. With reduced motion show it finished. Without WebGL2 show the words on blue with a dashed stitched border. Pause off screen and when hidden, cap pixels, free everything in destroy()."
+}
