@@ -22,6 +22,10 @@ p{margin:0}
 .films{display:grid;gap:clamp(3rem,8vw,7rem);padding:clamp(3rem,9vw,8rem) var(--edge)}
 .film{display:block;text-decoration:none}.film img{display:block;width:100%;height:auto}
 .film b{display:block;font-size:clamp(2.2rem,5vw,4.75rem);margin-top:1.25rem}.film span{color:var(--ash)}.film:hover b{text-decoration:underline;text-decoration-thickness:1px}
+.sites{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:clamp(3rem,7vw,6rem) 1.5rem;padding:0 var(--edge) clamp(5rem,10vw,9rem)}.sites h2{grid-column:1/-1}
+.site{display:block;text-decoration:none;grid-column:span 6}.site:nth-of-type(3n+1){grid-column:1/-1}.site img{display:block;width:100%;height:auto}
+.site b{display:block;font-size:clamp(1.7rem,2.6vw,2.6rem);margin:1.1rem 0 .6rem}.site span{display:block;color:var(--ash);max-width:40rem}.site:hover b{text-decoration:underline;text-decoration-thickness:1px}
+@media (max-width:700px){.site:nth-of-type(n){grid-column:1/-1}}
 .pieces{padding:0 var(--edge) 6rem}
 .kinds{display:flex;flex-wrap:wrap;gap:.5rem;margin:1.75rem 0 2.5rem}
 button{font:inherit;color:inherit;background:none;border:1px solid var(--line);border-radius:99px;min-height:44px;padding:0 1.15rem;cursor:pointer}
@@ -41,6 +45,10 @@ footer a{padding:.5rem 0}
 <section class="films" aria-label="Films">
 <a class="film" href="examples/cinema/harrow/index.html"><img src="examples/cinema/harrow/frames/d/f119.webp" alt="" width="1280" height="720"><b>Harrow</b><span>A sword cools from white heat to finished steel as you scroll.</span></a>
 <a class="film" href="examples/cinema/last-move/index.html"><img src="examples/cinema/last-move/frames/d/f119.webp" alt="" width="1280" height="720"><b>The last move</b><span>Walk a stone chessboard at pawn height as you scroll, until the king falls.</span></a>
+</section>
+<section class="sites" aria-labelledby="s">
+<h2 id="s">Whole sites</h2>
+<a class="site" href="plugins/valyrian-design/skills/design-templates/assets/sites/engineer-portfolio/index.html"><img src="showcase/sites/engineer-portfolio.webp" alt="" width="1440" height="900" loading="lazy"><b>The workbench: an engineer's portfolio</b><span>Each project is an instrument on a workbench in morning light, and one of them works: you move the gate on a sorting tray and the errors are counted again from the beads.</span></a>
 </section>
 <section class="pieces" aria-labelledby="p">
 <h2 id="p">58 pieces</h2>
