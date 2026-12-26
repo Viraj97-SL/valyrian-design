@@ -56,7 +56,7 @@ Look at each sample in a browser before showing it, at phone, desktop and in-bet
 
 Stop here. Show the three samples, say in one sentence each what they are betting on, name the one you would pick and why, then ask.
 
-Do not fill in `decision.md` as if the user had chosen when they have not. Quote their words in it. Choosing is the part of design that belongs to the person whose site it is. If they have already told you to decide or not to wait, choose, and record in `decision.md` that they delegated it, quoting them. If you are running unattended without that, end your turn here with the samples ready. "Mix A's type with B's layout" is a fine answer; render the mix once before moving on.
+Do not fill in `decision.md` as if the user had chosen when they have not. Quote their words in it. Choosing is the part of design that belongs to the person whose site it is. If they have already told you to decide or not to wait, choose, and record in `decision.md` that they delegated it, quoting them. Delegating the choice does not cancel the comparison: still render the three samples, because the first idea is usually the default one. If only one file was requested, keep the `design/` folder beside it. If you are running unattended without that, end your turn here with the samples ready. "Mix A's type with B's layout" is a fine answer; render the mix once before moving on.
 
 ### 5. Visual system → `DESIGN.md`
 

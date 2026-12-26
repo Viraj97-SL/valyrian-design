@@ -22,6 +22,16 @@ If every row has a coloured badge, none stands out. Show normal states in plain 
 - Mark projections as projections, and state the assumption behind them.
 - Say the unit and the limit next to the number.
 
+## Charts inside rows
+
+- Label the row, not the chart. The value, the expected value and the unit sit beside it as text.
+- Use one shared scale when people compare sizes. When items differ greatly in size, plot each against its own normal and say so.
+- On phones, drop the chart before dropping the number.
+
+## Without scripts
+
+Put the current data in the HTML, rendered on the server or at build time. Scripts then add sorting, filtering and live updates to a page that already reads correctly.
+
 ## Actions
 
 - Put the action beside the evidence that justifies it.
