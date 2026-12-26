@@ -1,0 +1,31 @@
+{
+ "id": "candle-timer",
+ "title": "Candle timer",
+ "category": "Loader",
+ "what": "A poured beeswax pillar on a brass dish at dusk, lit through by its own flame. As progress rises it burns down, rim, pool, drips and glow together, and at the end the flame gutters into a thread of smoke.",
+ "touch": "Watch it burn, or wave the pointer past the flame and it leans away from your hand, flutters and settles.",
+ "tech": "Path-traced beeswax with real subsurface scattering in separate dusk and flame passes, top section slid down as it burns, flame drawn by the shader on a loose spring, smoke, progressbar semantics, WebGL2 without a library",
+ "tags": [
+  "loader",
+  "progress",
+  "candle",
+  "flame",
+  "timer",
+  "wax",
+  "waiting",
+  "countdown",
+  "webgl"
+ ],
+ "files": [
+  "candle-timer.js",
+  "room.webp",
+  "candle.webp",
+  "glow.webp",
+  "roomhi.webp",
+  "roomlo.webp",
+  "besley.woff2",
+  "besley-OFL.txt"
+ ],
+ "size_kb": 180,
+ "prompt": "Build a web component: a progress loader that is a beeswax pillar candle burning down as the value goes from 0 to 1.\n\nPicture: product photography at dusk. A honey-coloured hand-poured candle, a little uneven, with a raised lip, a glossy wax pool, a curled black wick and a few set drips, stands on a brass dish on a dark slate ledge against a grey-blue limewash wall. The camera looks down 16 degrees with a long lens. The candle fills about two thirds of the stage height.\n\nLight and bake (Blender Cycles with random walk subsurface scattering, radius 1.0, 0.62, 0.26): render the set twice. Once with a cool window from the left only. Once with nothing but a warm point light where the flame is and a weaker one just under the pool, so light really soaks into the wax. Also render the flame's light on the room with the flame high and low. Export WebP, with the candle cut out on a transparent background.\n\nLive layer (one WebGL2 shader, no library): screen-blend the flame pass over the dusk pass and flicker it. To burn, sample the top 1.7 cm of the candle from higher up so that rim, pool, wick and glow slide down the body, up to 6.5 cm. Draw the flame as a soft teardrop about 2.4 cm tall with a white core, orange edge, blue root, dim heart round the wick and a warm halo.\n\nPhysics: the flame leans on a spring of stiffness 70 and damping 6.5, pushed away from the pointer and by its speed, bending with the square of height. At 100 percent it shrinks in under a second, leaves a red ember and a wavering smoke line for a few seconds.\n\nControl: set(value), a role=progressbar with aria-valuenow, a small caption with the percentage, a status announcement at each quarter, a done event once. Reduced motion: the candle steps to its height with a still flame. Without WebGL show the still. Pause off screen or hidden, device pixel ratio at most 2, 30 frames a second at rest, one animation loop."
+}
