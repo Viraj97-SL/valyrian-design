@@ -137,6 +137,8 @@ if (!flags.has('--visit-only')) {
       }).length);
       if (long) warnings.push(`desktop: ${long} paragraph(s) run past about 85 characters a line (type.measure)`);
       if (axe) {
+        // Text that is still fading in would fail on contrast, so opening animations are taken to their end first.
+        await page.evaluate(() => { for (const a of document.getAnimations()) if (a.timeline instanceof DocumentTimeline && a.effect?.getComputedTiming().endTime !== Infinity) a.finish(); });
         await page.evaluate(readFileSync(axe, 'utf8')); // not a script tag, which a strict CSP would block
         const found = await page.evaluate(() => window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] }).then((r) => r.violations.map((v) => `${v.id}: ${v.help} (${v.nodes.length}x, e.g. ${v.nodes[0].target.join(' ')})`)));
         for (const f of found) errors.push(`axe ${f}`);

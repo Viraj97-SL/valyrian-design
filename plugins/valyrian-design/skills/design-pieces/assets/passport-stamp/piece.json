@@ -1,0 +1,34 @@
+{
+  "id": "passport-stamp",
+  "title": "Passport stamp",
+  "category": "Button",
+  "job": "Confirm, check in or collect",
+  "what": "A steel desk stamp with a walnut handle on laid paper. Press it and it lifts across, the die block sinks in its frame and leaves your words and the date in ink that never prints the same way twice.",
+  "touch": "Press the stamp, or click the page where you want the mark.",
+  "tech": "Raw WebGL2, no library: a desk stamp path traced in Blender in layers with its shadow, canvas-inked impressions with uneven pressure, laid paper shader",
+  "tags": [
+    "button",
+    "stamp",
+    "confirm",
+    "check in",
+    "paper",
+    "ink",
+    "rubber stamp",
+    "webgl2"
+  ],
+  "files": [
+    "passport-stamp.js",
+    "foot.webp",
+    "top.webp",
+    "front.webp",
+    "shadow.webp",
+    "oswald.woff2",
+    "oswald-OFL.txt"
+  ],
+  "size_kb": 131,
+  "prompt": "Build a button that is a steel desk stamp on a sheet of laid paper. Pressing it leaves the developer's own words and a date in ink, photographic. Raw WebGL2, no library, over a real button. Keep the mark a plain keepsake, unlike any official stamp or record.\n\nSTAMP. Model it in Blender as a real object: a blackened steel frame on four rubber feet, two uprights with slots and socket-head bolts, a brushed steel die block that slides between them over a rubber die, a small brass plate with screws, a brass collar and a turned walnut handle with a waist and a brass cap. Rub the edges of the steel back to bright metal. Path trace it under a big soft window from the upper left with a room for the metal to reflect. Render with an orthographic camera 38 degrees from upright, turned 10 degrees, in layers on clear: foot, die block with handle, the near upright, and the shadow alone on a catcher with its background taken to zero. Because there is no perspective, moving the stamp is moving the pictures, and pressing is the block sliding 0.55 units down. When it lifts, slide the shadow away from the light, blur it by mip level and fade it.\n\nPRESS. About 1.4 seconds: across and up to the spot in 0.34 s, fall, squeeze in 0.1 s, the ink appears at the bottom of the stroke, release, lift and go home, then a small settling bounce.\n\nINK. Draw each impression on a canvas: double rounded border, place line, large word, rule and date in Oswald. Then spoil it: more pressure on one side, soft blotches where the pad was dry, fine grain where paper fibre stands up, a heavier squeeze at letter edges, the stamp's 10 degree turn plus a few degrees and a new random seed each time. Keep impressions on an ink layer foreshortened to the paper.\n\nPAPER. A cream sheet with a deckle edge on brown leather: laid lines, chain lines every 41 pixels, fibre and specks, a low light across the grain, and the inked parts pressed slightly in.\n\nCONTROL. The stamp is a real button, named with its words and date, with a clear ring on keyboard focus; Enter stamps the next free place. A click anywhere on the sheet stamps there. Announce each stamp and fire an event with the count, words, date and place. Offer clear and destroy. With reduced motion the mark appears at once and the stamp stays put. Without WebGL2 show a ruled mark and a plain button. Draw nothing at rest, pause off screen and when hidden, cap pixels.",
+  "sample": {
+    "text": "Visited",
+    "place": "The Reading Room"
+  }
+}
