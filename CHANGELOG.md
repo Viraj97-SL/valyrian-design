@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Any words sewn in satin stitch on denim
 - A letterpress ticket you tear along its perforation
 - A beeswax candle that burns down as work gets done
 - Backdrops: a tiled pool with moving light, and low sun through wooden blinds
