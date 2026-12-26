@@ -2,6 +2,7 @@
   "id": "glass-search",
   "title": "Glass search",
   "category": "Input",
+  "job": "Search",
   "what": "A search field that is a bar of thick optical glass lying on a printed photograph of poppies. Stems jump and swell as they pass beneath it. Focus lifts it off the page, warm light gathers in its rim, and suggestions slide out from under it as thinner strips of glass.",
   "touch": "Click the glass and type. Use the arrow keys or point to choose a strip, Enter to take it, Escape to put them away.",
   "tech": "WebGL2 height-field refraction in three wavelengths, real caustics from a refracted light grid, live HTML text, no libraries",

@@ -1,3 +1,4 @@
+'use client';
 import { useEffect, useImperativeHandle, useRef, type CSSProperties, type Ref } from 'react';
 // @ts-ignore plain ES module, no types needed
 import { mount } from './astrolabe.js';

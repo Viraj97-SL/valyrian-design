@@ -1,3 +1,4 @@
+'use client';
 import { useEffect, useRef, type CSSProperties } from 'react';
 // @ts-ignore plain ES module, typed below
 import { mount } from './balance-scales.js';

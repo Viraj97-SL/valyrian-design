@@ -28,6 +28,7 @@ export function pieces() {
   return readdirSync(root + dir).filter((d) => !d.startsWith('_')).map((d) => ({ ...JSON.parse(readFileSync(`${root}${dir}/${d}/piece.json`, 'utf8')), path: `${dir}/${d}` }))
     .sort((a, b) => pieceRank(a.category) - pieceRank(b.category) || a.title.localeCompare(b.title));
 }
+const usesThree = (p) => readdirSync(root + p.path).some((f) => f.endsWith('.js') && readFileSync(`${root}${p.path}/${f}`, 'utf8').includes('_shared/three'));
 export function films() {
   return readdirSync(`${root}examples/cinema`).map((d) => {
     const path = `examples/cinema/${d}`;
@@ -73,7 +74,8 @@ export function outputs() {
     ...Object.fromEntries([
       between(`${SKILLS}/design-patterns/SKILL.md`, ['| Page in `assets/` | Kind | Use |', '|---|---|---|', ...of('design-patterns').map((i) => `| \`${i.id}.html\` | ${i.category} | ${cell(i.use)} |`)]),
       between(`${SKILLS}/design-templates/SKILL.md`, ['| File in `assets/` | Use | Guide |', '|---|---|---|', ...of('design-templates').map((i) => `| \`${i.id}.html\` | ${cell(i.use)} | \`references/${guideFor(i.id)}\` |`)]),
-      between(`${SKILLS}/design-pieces/SKILL.md`, ['| Folder in `assets/` | Kind | What it is |', '|---|---|---|', ...pieces().map((p) => `| \`${p.id}\` | ${p.category} | ${cell(p.what)} |`)]),
+      between(`${SKILLS}/design-pieces/SKILL.md`, ['| Folder in `assets/` | Kind | Use it for | KB | three.js |', '|---|---|---|---|---|', ...pieces().map((p) => `| \`${p.id}\` | ${p.category} | ${cell(p.job)} | ${p.size_kb} | ${usesThree(p) ? 'yes' : ''} |`)]),
+      between(`${SKILLS}/design-pieces/references/catalogue.md`, ['| Folder in `assets/` | What it looks and feels like |', '|---|---|', ...pieces().map((p) => `| \`${p.id}\` | ${cell(p.what)} |`)]),
     ]),
   };
 }

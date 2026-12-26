@@ -2,6 +2,7 @@
   "id": "split-flap",
   "title": "Split-flap board",
   "category": "Text",
+  "job": "Changing words: times, status, counts",
   "what": "A departures board on a sunlit wall, in a brushed aluminium case. Black flaps fall one after another, flash as they pass the sun, throw shadows on their neighbours, clap down, bounce and leave your words standing.",
   "touch": "Click for the next message. Run a hand over the board and the flaps lift and fall back.",
   "tech": "three.js over two Cycles plates, black flaps and white flaps, mixed by the lettering; instanced hinged flaps relit by angle, ray-tested flap shadows, alphabet-drum sequencing",

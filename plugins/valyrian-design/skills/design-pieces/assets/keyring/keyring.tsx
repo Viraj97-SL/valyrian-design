@@ -1,3 +1,4 @@
+'use client';
 import { useEffect, useRef, type CSSProperties } from 'react'
 // @ts-ignore plain ES module, no type file needed
 import { mount } from './keyring.js'

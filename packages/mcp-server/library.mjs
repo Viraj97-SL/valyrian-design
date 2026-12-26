@@ -27,7 +27,7 @@ export function loadLibrary() {
       const piece = `${SKILLS}/${skill}/assets/${f}/piece.json`;
       if (short === 'pieces' && existsSync(piece)) {
         const p = JSON.parse(readFileSync(piece, 'utf8'));
-        guides.set(`piece/${f}`, { id: `piece/${f}`, kind: 'piece', title: `${p.title}. ${p.category}. ${p.what} (${p.tags.join(', ')})`, text: `# ${p.title}\n\n${p.what}\n\nTouch: ${p.touch}\nTechnique: ${p.tech}\nSource: ${SOURCE}/${f}\n\n## Prompt\n\n${p.prompt}` });
+        guides.set(`piece/${f}`, { id: `piece/${f}`, kind: 'piece', title: `${p.title}. ${p.category}. ${p.job}. ${p.what} (${p.tags.join(', ')})`, text: `# ${p.title}\n\n${p.what}\n\nUse it for: ${p.job}\nTouch: ${p.touch}\nTechnique: ${p.tech}\nSource: ${SOURCE}/${f}\n\n## Prompt\n\n${p.prompt}` });
       } else if (f.endsWith('.html')) put(`example/${f.slice(0, -5)}`, 'example', `${SKILLS}/${skill}/assets/${f}`);
       else if (f === 'themes.css') put('library/themes-css', 'tokens', `${SKILLS}/${skill}/assets/${f}`);
       else if (f.endsWith('.md')) put(`template/${f.slice(0, -3)}`, 'template', `${SKILLS}/${skill}/assets/${f}`);

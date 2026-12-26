@@ -2,6 +2,7 @@
   "id": "mist-valley",
   "title": "Mist valley",
   "category": "Background",
+  "job": "Full-screen dark scene",
   "what": "A dark lake between black pine slopes at first light. Mist lies on the water and hangs in torn shelves on the hillsides, and the low sun breaks through the trees in long shafts that move as the mist does.",
   "touch": "Scroll to move the hour from a moonlit night to sunrise. Sweep the pointer to push the mist aside and watch it slowly close again. The button in the corner stops all movement.",
   "tech": "three.js, 5,000 instanced pines baked in Blender Cycles, volumetric ray march with sun shadow map, temporal blending, depth-aware upsampling, planar reflection",

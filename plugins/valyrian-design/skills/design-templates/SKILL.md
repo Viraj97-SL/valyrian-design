@@ -8,7 +8,7 @@ metadata:
 
 # Templates
 
-Whole pages with their own subject, layout, type and colour. Study them for structure and finish.
+Whole pages with their own subject, layout, type and colour. Use the flat pages for structure, states and phone layout, not for looks: they have no photography. Before a client sees one, give it real pictures or a piece, or say plainly that it is a layout draft.
 
 <!-- table:start -->
 | File in `assets/` | Use | Guide |

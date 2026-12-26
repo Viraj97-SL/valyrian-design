@@ -2,6 +2,7 @@
  "id": "balloon-words",
  "title": "Balloon words",
  "category": "Text",
+  "job": "Celebration heading",
  "what": "Any short word in crinkled foil balloons, floating on strings in front of a sunny studio wall. Each letter is really inflated in the browser, so it puckers along its weld, mirrors the lamps and its neighbours, and nudges the next one when you push it. Also in soft latex.",
  "touch": "Run the pointer through the letters, press one to dent it and knock it back, or drag it on its string. Left and right arrow keys push them, Enter pokes them in turn.",
  "tech": "WebGL2 without a library, cloth inflation in a worker from your own word, ray-traced studio and neighbour reflections, area-light shadows, outline collisions",

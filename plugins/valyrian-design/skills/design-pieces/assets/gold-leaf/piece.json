@@ -2,6 +2,7 @@
   "id": "gold-leaf",
   "title": "Gold leaf",
   "category": "Text",
+  "job": "Heading uncovered by rubbing",
   "what": "A carved black board with its lettering primed in red clay. Rub it and square sheets of gold drop under your hand, wrinkle over the carving, grip the letters and tear away from everything else in drifting flakes, until burnished gold is left.",
   "touch": "Rub across the letters; press for a harder stroke that burnishes to a mirror. Or let the unseen gilder do it from the line below.",
   "tech": "Raw WebGL2, canvas text carved from a distance field, one live rubbing map, draped sheets, analytic window reflections, instanced flakes",

@@ -2,6 +2,7 @@
   "id": "citrus-slice",
   "title": "Citrus slice",
   "category": "Button",
+  "job": "Like, vote or count",
   "what": "Half a blood orange on wet black slate, sun coming in low behind it. Press it and it is squeezed: the pulp bulges, juice beads and sprays into the light, and one drop runs down over the stone into a small red pool where the count goes up.",
   "touch": "Press it. Hold to keep squeezing, press again and again to add more.",
   "tech": "WebGL2 without a library, two path-traced photographs joined along a motion map, instanced juice lenses, a running drop on a spline, painted text lying on the stone",

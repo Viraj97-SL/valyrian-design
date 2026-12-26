@@ -1,6 +1,6 @@
 ---
 name: design-cinema
-description: Makes cinematic scroll-film websites, where scrolling plays photoreal rendered frames, moves a camera or takes an object apart, with words and live effects on top. Includes a working page engine, a Blender scene and the full pipeline from idea to compressed frames. Use this skill when the user wants a cinematic, immersive, Apple-style, 3D or award-style site, a product reveal on scroll, a scroll-scrubbed video or image sequence, or says a page looks flat, cheap or like a cartoon.
+description: Makes cinematic scroll-film websites, where scrolling plays photoreal rendered frames, moves a camera or takes an object apart, with words and live effects on top. Includes a working page engine, a Blender scene and the full pipeline from idea to compressed frames. Use this skill when the user wants a cinematic, immersive, Apple-style, 3D or award-style site, a product reveal on scroll, a scroll-scrubbed video or image sequence, or asks for a page that feels like a film. For fixing one flat or generic page, use design-review first.
 license: MIT
 compatibility: The page engine is plain JavaScript. Rendering uses Blender 5.3 as a Python module (pip install bpy, Python 3.13) or any video turned into frames with ffmpeg.
 metadata:
@@ -10,6 +10,8 @@ metadata:
 # Scroll films
 
 People call a site cinematic when three things are true: it shows something that looks **real**, the light has a **source and a mood**, and the scrollbar moves a **camera**, not just boxes. Flat vector scenes do not reach this, however well they are drawn.
+
+**Check first.** A film needs footage, or Blender and hours of computer time, and visitors download about 4 to 5 MB. Say this before you start. Without footage or Blender, use one excellent still picture or one piece from `design-pieces`, and say which you chose.
 
 ## Work in this order
 

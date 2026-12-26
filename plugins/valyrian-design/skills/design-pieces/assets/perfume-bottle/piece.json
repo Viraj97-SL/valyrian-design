@@ -2,6 +2,7 @@
   "id": "perfume-bottle",
   "title": "Perfume bottle",
   "category": "3D",
+  "job": "Product hero, turned by hand",
   "what": "A heavy cut glass flask of amber stands on pale silk in hard sunlight, bending the folds behind it and throwing gold and small rainbows across the cloth. Turn it and the facets flash, the liquid lags and settles, and the light on the silk moves with it.",
   "touch": "Drag to turn it and let go to let it coast. Click it, or press Enter, to lift the stopper; click again to drop it back. Arrow keys turn it.",
   "tech": "WebGL2 without a library, ray-traced convex glass with liquid inside, dispersion, live caustics from a refracted sheet of sunlight, simulated and path-traced silk, frame averaging at rest",

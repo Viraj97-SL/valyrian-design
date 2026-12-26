@@ -8,7 +8,7 @@ metadata:
 
 # Design handbook
 
-Fifteen chapters. Each opens with "In short", which holds the decisions and numbers. Read that first, and read on only when you need the reasoning, an example or code.
+Seventeen chapters. Each opens with "In short", which holds the decisions and numbers. Read that first, and read on only when you need the reasoning, an example or code.
 
 | Question | Chapter |
 |---|---|
@@ -27,5 +27,7 @@ Fifteen chapters. Each opens with "In short", which holds the decisions and numb
 | Real sites worth studying | `references/13-case-studies.md` |
 | What is current, what is tired | `references/14-trends.md` |
 | Working like a designer, spec-driven work | `references/15-process.md` |
+| Photography, art direction, shot lists, image files | `references/16-pictures-and-art-direction.md` |
+| Scroll timelines, view transitions, popover, newer CSS | `references/17-the-modern-web-toolkit.md` |
 
 When teaching, start from the reader's own page or problem, explain the idea, then show it on their work. When building, apply the chapter and give the reason in one line.

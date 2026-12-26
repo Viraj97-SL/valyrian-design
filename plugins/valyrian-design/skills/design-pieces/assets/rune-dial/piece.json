@@ -2,6 +2,7 @@
   "id": "rune-dial",
   "title": "Rune Dial",
   "category": "Input",
+  "job": "Code entry",
   "what": "A code input set into a sunlit stone wall: four rings of carved basalt and turned brass round a sealed centre. Line up the right signs and light runs out through every cut, the stone petals slide apart, and a cut gem rises from the well behind.",
   "touch": "Drag a ring and feel it catch at each sign, tap a sign to bring it to the pointer, or just type or paste the code. The demo opens to 7294; anything else shudders, burns red and spins back.",
   "tech": "three.js, one shader-carved height map shared by all rings, marched shadows inside the cuts, anisotropic turned brass, custom window-light environment, HDR finish",

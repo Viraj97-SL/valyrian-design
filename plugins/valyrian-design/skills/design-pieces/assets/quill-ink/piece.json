@@ -2,6 +2,7 @@
   "id": "quill-ink",
   "title": "Quill and Ink",
   "category": "Input",
+  "job": "Signature",
   "what": "A signature pad where a barred feather quill follows your hand and lays wet ink on laid paper. The line shines, sinks into the fibres, creeps along them and dries, and if you hesitate it leaves a blot.",
   "touch": "Sign with a mouse, finger or pen, then stop with the nib down and watch the ink spread. Undo, clear, or save as SVG or PNG. Choose Type instead and the quill writes your name for you.",
   "tech": "three.js, three-layer ink simulation on a 2048 px texture, baked laid paper and leather, procedural feather with split barbs, HDR finish",

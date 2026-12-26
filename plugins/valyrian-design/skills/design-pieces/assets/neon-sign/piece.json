@@ -2,6 +2,7 @@
   "id": "neon-sign",
   "title": "Neon sign",
   "category": "Text",
+  "job": "Sign or heading that switches on",
   "what": "Your words bent from real glass tube, clipped to a wall of uneven glazed tiles, with painted returns, electrodes and black cable running off to the left. Pressed, it strikes: a low red glow, one soft dip, then full light spilling over the tiles and mirrored a little differently in each one.",
   "touch": "Click, tap or press Space to switch it. Off, it is clear glass that bends the grout lines behind it. Move across to look round the tubes.",
   "tech": "Raw WebGL2, own single-stroke letters, tube map with true round normals, light summed along the tube, blurred mask for tile reflections and haze, refracted clear glass",

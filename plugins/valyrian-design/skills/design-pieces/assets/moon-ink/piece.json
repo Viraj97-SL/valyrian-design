@@ -2,6 +2,7 @@
   "id": "moon-ink",
   "title": "Moon ink",
   "category": "Text",
+  "job": "Quiet, dark heading",
   "what": "A line cut into a slab of split slate and laid with silver leaf. In the dark it is almost not there; where the moonlight falls, the chiselled walls of each letter flare and the words come up out of the stone.",
   "touch": "Move the pointer or drag a finger to carry the moonlight across the stone. Press the line under it, or tab to it, to light everything at once.",
   "tech": "Raw WebGL2, canvas text to distance field to baked normal map, two-lobe silver specular, steerable light beam with cloud and shadow",

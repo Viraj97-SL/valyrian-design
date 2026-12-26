@@ -2,6 +2,7 @@
   "id": "door-knocker",
   "title": "Door knocker",
   "category": "Button",
+  "job": "Call, notify, ask to enter",
   "what": "A horned beast in old bronze holds a heavy ring in its teeth on a weathered oak door. The ring strikes, the boards shudder and shed dust, a lamp comes on behind the gaps, two feet stop at the sill, and the beast opens its eyes when you are answered.",
   "touch": "Click it, or drag the ring up and let it fall. Harder drops hit harder. Then wait for the light under the door.",
   "tech": "three.js, path-traced door plate in two light passes, height-map projection, live PBR ring lit by a baked panorama, analytic soft ring shadow, pendulum physics, AgX grade",
