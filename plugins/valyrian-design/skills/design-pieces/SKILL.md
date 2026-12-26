@@ -14,6 +14,9 @@ One object, well lit, that does one thing perfectly when touched.
 <!-- table:start -->
 | Folder in `assets/` | Kind | What it is |
 |---|---|---|
+| `crystal-key` | Button | A cut crystal button in a brass collar on sunlit plaster. It sinks against a hard stop and turns one notch, and the colours the sun throws through it slide and flare across the wall. |
+| `door-knocker` | Button | A horned beast in old bronze holds a heavy ring in its teeth on a weathered oak door. The ring strikes, the boards shudder and shed dust, a lamp comes on behind the gaps, two feet stop at the sill, and the beast opens its eyes when you are answered. |
+| `gold-coin` | Button | An ancient struck gold coin on sunlit travertine, a calm sun on one face and a sleeping moon on the other. Flick it and it tumbles up through the leaf shadows, lands on its rim, wobbles faster and faster and rings down flat on the other side. |
 | `lantern` | Button | A theme switch: an old brass and glass lantern on a chain, in a moonlit room. Pull the ring and the flame catches, the room turns amber, and the shadows of the cage swing across the plaster. |
 | `obsidian-hold` | Button | Hold-to-confirm on a knapped slab of polished obsidian. Lava runs outward from your finger through real hairline cracks, flares when it has crossed the stone, and sets as gold seams. |
 | `wax-seal` | Button | A submit button that is a pool of molten sealing wax on a cotton envelope. Press it and a brass stamp swings in, sinks, squeezes the wax up round its edge and lifts to leave a luna moth in crisp relief. |
@@ -25,8 +28,12 @@ One object, well lit, that does one thing perfectly when touched.
 | `foil-card` | Card | A thick cotton fortune card with a window cut into it. Behind the window a moon, a tower and three running tides sit on separate sheets of paper, and the foil sky throws colour only when the angle changes. |
 | `hourglass` | Input | A blown-glass hourglass in brass and walnut that sets a timer by being tipped. Sand rides with the glass, breaks into a slide when it gets too steep, and pours from bulb to bulb; let go and it swings upright and runs for exactly the time you chose. |
 | `potion` | Loader | A corked round flask in a brass cradle fills with glowing liquor as work gets done. It turns from jade to amber as the end comes near, sheds coloured light on the table, and settles with one slow swell of light when it is ready. |
+| `gold-leaf` | Text | A carved black board with its lettering primed in red clay. Rub it and square sheets of gold drop under your hand, wrinkle over the carving, grip the letters and tear away from everything else in drifting flakes, until burnished gold is left. |
+| `molten-title` | Text | Your words are poured, not typed: liquid metal falls into a sand mould, races down the runner, splits into every letter, skins over and goes dull. Then the sand is knocked away and rough cast letters stand up out of it, still glowing at the far end. |
 | `moon-ink` | Text | A line cut into a slab of split slate and laid with silver leaf. In the dark it is almost not there; where the moonlight falls, the chiselled walls of each letter flare and the words come up out of the stone. |
+| `crystal-cavern` | Background | A slow flight between selenite beams as thick as trees, honey-lit at the mouth of the cave and pale green in the deep, ending over a great cluster that burns from its roots. You carry a small light, and the crystals drink it. |
 | `mist-valley` | Background | A dark lake between black pine slopes at first light. Mist lies on the water and hangs in torn shelves on the hillsides, and the low sun breaks through the trees in long shafts that move as the mist does. |
+| `night-sea` | Background | Open water under a low moon: a long glitter path that breaks into sparks at your feet, heaped cloud on the horizon, and a storm far enough away that you only see it light up from inside. |
 <!-- table:end -->
 
 ## Use a piece
