@@ -5,6 +5,7 @@
   "job": "Main action, developer or hardware product",
   "what": "One very large keyboard key on a block of blasted aluminium: a butter-yellow cap, a smoked clear housing with a red stem inside, and a warm lamp under it all. It stops for an instant at the bump, gives way, hits the bottom and springs back.",
   "touch": "Press and hold it, or use its keyboard shortcut. A finger near the edge tips the cap.",
+  "stage": true,
   "tech": "three.js over Cycles plates in scene light, separate room and lamp layers, camera-projected cap mesh, force-driven switch curve",
   "tags": [
     "button",
@@ -16,6 +17,7 @@
     "webgl"
   ],
   "files": [
+    "stage-option.js", "ground.webp",
     "key-switch.js",
     "stage.js",
     "room.webp",

@@ -14,9 +14,11 @@
  *     friction, not by easing. In the middle there is a ball and a notch: it drops in, and takes a nudge to leave.
  *  4. Lamp and window are separate pictures, added live, so the meter can warm up with the signal.
  */
+// stage: any CSS colour in place of the desk. The object is cut from the photograph and its shadow (ground.webp) is laid over.
 import * as THREE from '../_shared/three.module.min.js';
 import { createStage, clamp, smooth, DECODE } from './stage.js';
 
+import { colour, unfilmAces, hex } from './stage-option.js';
 const url = f => new URL(f, import.meta.url).href, PI = Math.PI;
 /* centimetres, z up; the panel's face is at TOP */
 const TOP = .56, PW = 3.1, PL = 7.9, CY = -1.42, REACH = 1.15, RIDE = .645, KNOB = [0, 1.36], METER = [0, 2.92], MW = 2.36, ML = 1.26, CARD = .445, TURN = 2.36;   // TURN: the knob's swing either side, in radians
@@ -25,10 +27,10 @@ const DEPTH = [0.03983, 0.05856];                                               
 const CROPS = { lo: [0.50850, 0.18160, 0.67150, 0.47040], m: [0.46900, 0.29600, 0.62600, 0.57120], hi: [0.43200, 0.40240, 0.58300, 0.66480] };                            // where each picture of the cap sits in the full frame
 
 const SHADE = /* glsl */`
-uniform sampler2D tGlow,tRatio,tWhite,tPrint,tCard; uniform vec3 uEye,uRight,uUp,uFwd,uLamp; uniform mat4 uHome; uniform float uSlide,uNeedle,uFocusF,uFocusK;
+uniform sampler2D tGlow,tRatio,tWhite,tPrint,tCard; uniform vec3 uEye,uRight,uUp,uFwd,uLamp; uniform mat4 uHome; uniform float uSlide,uNeedle,uFocusF,uFocusK,uOwn; uniform sampler2D tGround; uniform vec3 uFlat;
 vec3 at(vec2 u, float z){ vec2 s=(u*2.-1.)*vec2(ASP,1.)*uWideK.x; vec3 d=uFwd+uRight*s.x+uUp*s.y; return uEye+d*((z-uEye.z)/d.z); }
 float inside(vec2 p, vec2 h, float r, float e){ vec2 q=abs(p)-h+r; return smoothstep(e,-e,length(max(q,0.))+min(max(q.x,q.y),0.)-r); }
-vec3 shade(vec3 c, vec2 u){ if(min(u.x,u.y)<0.||max(u.x,u.y)>1.) return c; vec2 ed=smoothstep(vec2(0.),vec2(.05),u)*smoothstep(vec2(0.),vec2(.05),1.-u); float k=ed.x*ed.y;
+vec3 shade(vec3 c, vec2 u){ if(uOwn>.5){ vec2 g=(min(u.x,u.y)<0.||max(u.x,u.y)>1.)?vec2(0.,1.):texture2D(tGround,u).rg; vec2 e_=abs(vUv-.5); g.y=mix(1.,g.y,smoothstep(.50,.41,e_.x)*smoothstep(.50,.41,e_.y)); c=mix(uFlat*g.y,c,g.x); } if(min(u.x,u.y)<0.||max(u.x,u.y)>1.) return c; vec2 ed=smoothstep(vec2(0.),vec2(.05),u)*smoothstep(vec2(0.),vec2(.05),1.-u); float k=ed.x*ed.y;
   vec3 P=at(u,${TOP.toFixed(3)}), F=P; bool on_=abs(P.x)<${(PW / 2).toFixed(3)}&&abs(P.y)<${(PL / 2).toFixed(3)}; if(!on_) F=at(u,0.);
   // the cap's shadow, carried along the panel (and, past its edge, along the table)
   vec4 h=uHome*vec4(F-vec3(0.,uSlide*${REACH.toFixed(3)},0.),1.); vec2 r=h.xy/h.w*.5+.5; vec2 rq=smoothstep(vec2(0.),vec2(.05),r)*smoothstep(vec2(0.),vec2(.05),1.-r); float near=smoothstep(2.9,1.7,length(F.xy-vec2(0.,${CY.toFixed(2)}+uSlide*${REACH.toFixed(2)})));                                 // only where the shadow can reach
@@ -66,6 +68,8 @@ const CSS = `
 export function mount(element, options = {}) {
   const o = { level: null, title: '', lamp: '#ffb35c', sound: false, fallback: url('rest.webp'), ...options };
   const spec = { fader: { label: 'Level', min: -12, max: 12, step: .1, value: 0, unit: 'dB', marks: ['+12', '+6', '0', '−6', '−12'], detent: true, ...o.fader }, knob: { label: 'Tone', min: -50, max: 50, step: 1, value: 0, unit: '', marks: ['−', '+'], detent: true, ...o.knob } };
+  // a stage colour of the caller's own takes the desk's place: the object is cut from the photograph and its shadow laid over
+  const own = colour(options.stage), before = element.style.backgroundColor; if (own) element.style.backgroundColor = hex(own);
   const calm = matchMedia('(prefers-reduced-motion: reduce)'), ac = new AbortController(), on = (t, n, f, x) => t.addEventListener(n, f, { signal: ac.signal, ...x }), el = (t, c, p) => Object.assign(document.createElement(t), { className: c, ...p });
   const css = el('style', '', { textContent: `@font-face{font-family:sfd-type;src:url("${url('dmmono.woff2')}") format("woff2")}${CSS}` }); element.classList.add('sfd'); element.append(css);
   const parts = {}; let hot = null, pushed = null, dead = false, stage = null;
@@ -79,15 +83,15 @@ export function mount(element, options = {}) {
   const tellAll = p => { const v = toV(p, p.x); if (v === p.shown) return; const first = p.shown === null; p.shown = v; p.input.value = v; speak(p, v); if (!first) emit('input', p, v); };
   for (const p of Object.values(parts)) { p.x = p.to = toX(p, p.s.value); tellAll(p); on(p.input, 'input', () => { p.to = toX(p, +p.input.value); p.v ||= 0; p.led = true; if (!stage) { p.x = p.to; } const v = +p.input.value; p.shown = v; speak(p, v); emit('input', p, v); stage?.wake(); }); on(p.input, 'change', () => emit('change', p, +p.input.value)); }
   const api = { value: n => parts[n].shown, set(n, v) { const p = parts[n]; p.to = toX(p, clamp(v, p.s.min, p.s.max)); p.led = true; p.free = false; if (!stage) p.x = p.to; p.shown = toV(p, p.to); p.input.value = p.shown; speak(p, p.shown); stage?.wake(); }, level(v) { pushed = v; stage?.wake(); },
-    destroy() { dead = true; ac.abort(); stage?.destroy(); audio?.close(); css.remove(); Object.values(parts).forEach(p => { p.input.remove(); p.label.remove(); p.grip?.remove(); }); element.classList.remove('sfd', 'flat', 'held'); element.style.backgroundImage = ''; } };
-  let audio = null; const flat = () => { element.classList.add('flat'); element.style.backgroundImage = `url("${o.fallback}")`; };
+    destroy() { dead = true; ac.abort(); stage?.destroy(); audio?.close(); element.style.backgroundColor = before; css.remove(); Object.values(parts).forEach(p => { p.input.remove(); p.label.remove(); p.grip?.remove(); }); element.classList.remove('sfd', 'flat', 'held'); element.style.backgroundImage = ''; } };
+  let audio = null; const flat = () => { element.style.backgroundColor = before; element.classList.add('flat'); element.style.backgroundImage = `url("${o.fallback}")`; };
   try { build(); } catch (e) { console.warn('studio-fader: no WebGL, showing a photograph', e); stage = null; flat(); }
   return api;
 
   function build() {
     const V3 = THREE.Vector3, u = (x = 0) => ({ value: x }), W = { uEye: u(new V3(...VIEW.pos)), uRight: u(new V3()), uUp: u(new V3()), uFwd: u(new V3()), uLamp: u(new THREE.Color()), uHome: u(new THREE.Matrix4()), uSlide: u(0), uNeedle: u(0), uFocusF: u(0), uFocusK: u(0), tPrint: u(null), tCard: u(null) };
-    const st = createStage(element, { view: VIEW, calm, plate: { src: url('desk.webp'), wide: url('room.webp'), wideFov: 62, depth: url('depth.webp'), near: DEPTH[0], far: DEPTH[1], extra: { tGlow: url('lamp.webp'), tRatio: url('cap-shade.webp'), tWhite: url('light.webp') }, uniforms: W, glsl: SHADE },
-      frame: a => ({ zoom: Math.max(.99, .92 / a), x: 0, y: -.035 }), grade: { exposure: 1, bloom: .26, knee: [1.8, 5], vignette: .36, center: [.5, .55] }, step, fps: 30, onResize: place, onLost: flat, onFound: () => { element.classList.remove('flat'); element.style.backgroundImage = ''; } });
+    const st = createStage(element, { view: VIEW, calm, plate: { src: url('desk.webp'), wide: url('room.webp'), wideFov: 62, depth: url('depth.webp'), near: DEPTH[0], far: DEPTH[1], extra: { tGlow: url('lamp.webp'), tRatio: url('cap-shade.webp'), tWhite: url('light.webp'), ...(own && { tGround: url('ground.webp') }) }, uniforms: Object.assign(W, { uOwn: { value: own ? 1 : 0 }, uFlat: { value: new THREE.Vector3(...(own ? unfilmAces(own, 1 / .6) : [0, 0, 0])) } }), glsl: SHADE },
+      frame: a => ({ zoom: Math.max(.99, .92 / a), x: 0, y: -.035 }), grade: { exposure: 1, bloom: .26, knee: own ? [6, 9] : [1.8, 5], vignette: own ? 0 : .36, center: [.5, .55] }, step, fps: 30, onResize: place, onLost: flat, onFound: () => { element.classList.remove('flat'); element.style.backgroundImage = ''; } });
     stage = st; const { scene, keep, shift } = st, light = st.pano(url('around.webp'), 'float az=atan(d.x,d.y); c=mix(c,vec3(dot(c,vec3(.33))),.7); c+=vec3(1.,.97,.92)*.42*(1.-smoothstep(.35,.62,abs(az-.55)))*smoothstep(.42,.55,d.z)*(1.-smoothstep(.72,.90,d.z)); c*=1.-.8*(1.-smoothstep(.30,.42,abs(abs(az)-2.75)))*smoothstep(-.02,.06,d.z)*(1.-smoothstep(.7,.9,d.z))*step(max(c.r,c.b),2.);');
     W.uRight.value.setFromMatrixColumn(st.cam.matrixWorld, 0); W.uUp.value.setFromMatrixColumn(st.cam.matrixWorld, 1); W.uFwd.value.setFromMatrixColumn(st.cam.matrixWorld, 2).negate();
     const h = .5 * Math.tan(VIEW.fov * PI / 360); st.cam.projectionMatrix.makePerspective(-h * VIEW.aspect, h * VIEW.aspect, h, -h, .5, 60, st.cam.coordinateSystem); W.uHome.value.copy(st.cam.projectionMatrix).multiply(st.cam.matrixWorld.clone().invert());
