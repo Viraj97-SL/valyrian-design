@@ -30,6 +30,8 @@ section { scroll-margin-top: 0 }
 .hero { position: relative; height: clamp(600px, 62.5vw, 100svh); min-height: 600px; overflow: hidden; background: #c3c0b3 }
 .stage { position: absolute; right: 0; bottom: 0; width: max(100%, calc(clamp(600px, 62.5vw, 100svh) * 1.6)); aspect-ratio: 8 / 5 }
 .stage img { height: 100% }
+/* a little more daylight on the wall, so the window shadow never takes the words below 4.5:1 */
+.hero::after { content: ''; position: absolute; z-index: 1; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgb(232 229 218 / .42) 0 34%, rgb(232 229 218 / 0) 47%) }
 .words { position: absolute; z-index: 2; left: clamp(1.25rem, 4vw, 3.5rem); top: 17%; width: min(37vw, 35rem) }
 h1 { font-size: clamp(3.6rem, 7.4vw, 7.6rem); margin-bottom: 1.4rem }
 .words p { max-width: 27rem; font-size: 1.15rem }
@@ -45,6 +47,8 @@ h1 { font-size: clamp(3.6rem, 7.4vw, 7.6rem); margin-bottom: 1.4rem }
 .spin[hidden] { display: none }
 
 .promise { display: grid; grid-template-columns: 1fr 1fr; align-items: stretch }
+.promise > picture { grid-column: 1; grid-row: 1 }
+.promise .text { grid-column: 2; grid-row: 1 }
 .promise > picture img { height: 100%; object-fit: cover }
 .promise .text { align-self: center; padding: 5rem clamp(1.5rem, 6vw, 6rem) }
 dl { margin: 3rem 0 0 }
@@ -54,11 +58,12 @@ dd { margin: .3rem 0 0; color: var(--soft) }
 
 .prices { background: var(--night); color: var(--chalk) }
 .prices > picture img { max-height: 92svh; object-fit: cover }
-.board { display: grid; grid-template-columns: 4fr 8fr; gap: 4vw; padding: 5rem clamp(1.25rem, 6vw, 6rem) 7rem }
-.lead p { margin-top: 1rem; color: var(--ash); max-width: 18rem }
+.board { padding: 4.5rem clamp(1.25rem, 6vw, 6rem) 6rem }
+.lead { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem 2rem; border-bottom: 2px solid var(--brass); padding-bottom: 1.2rem }
+.lead p { margin: 0; color: var(--ash) }
 .rates { list-style: none; margin: 0; padding: 0 }
 .rates li { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 1.5rem; align-items: center; border-bottom: 1px solid rgb(233 230 220 / .18); padding: 1.15rem 0 }
-.rates li:first-child { padding-top: 0 }
+@media (min-width: 1100px) { .rates { display: grid; grid-auto-flow: column; grid-template-rows: repeat(4, auto); column-gap: 5vw } }
 .rates h3 { font: 700 clamp(1.7rem, 2.6vw, 2.3rem)/1.05 'Shoulders', 'Arial Narrow', sans-serif }
 .rates p { grid-column: 1; margin: .15rem 0 0; color: var(--ash) }
 .rates strong { grid-column: 2; grid-row: 1 / 3; font: 800 clamp(2.4rem, 4.4vw, 3.8rem)/1 'Shoulders', 'Arial Narrow', sans-serif; font-variant-numeric: tabular-nums; color: var(--brass) }
@@ -102,17 +107,28 @@ footer { display: grid; grid-template-columns: 7fr 5fr; gap: 2rem; background: v
 .plain { max-width: 40rem; margin: 0 auto; padding: 5rem 1.25rem }
 .plain h1 { font-size: 4rem }
 
+/* A short, narrow desktop: the words stay on the wall, above the bench. */
+@media (min-width: 900px) and (max-width: 1150px) {
+  .words { top: 6.5rem }
+  h1 { font-size: 5.6vw; margin-bottom: 1rem }
+  .words p { font-size: 1.05rem; line-height: 1.5 }
+  .actions { margin-top: 1.2rem }
+}
 @media (max-width: 899px) {
+  .hero::after { display: none }
   .hero { display: flex; flex-direction: column; height: auto; min-height: 0 }
   .words { position: static; width: auto; padding: 6.5rem 1.25rem 0 }
   h1 { font-size: clamp(3.4rem, 15vw, 6.5rem); max-width: 9em }
   .stage { position: relative; width: 100%; aspect-ratio: 4 / 5 }
   /* the picture's own wall carries on upwards behind the words */
   .stage picture img { -webkit-mask-image: linear-gradient(transparent, #000 9%); mask-image: linear-gradient(transparent, #000 9%) }
-  .promise, .board, .how, .booking, footer { grid-template-columns: minmax(0, 1fr) }
+  .promise, .how, .booking, footer { grid-template-columns: minmax(0, 1fr) }
+  .promise > picture, .promise .text { grid-column: auto; grid-row: auto }
   .promise .text, .how .text { padding: 4rem 1.25rem }
+  /* words, picture, words, picture: the tools follow their prices */
+  .prices { display: flex; flex-direction: column-reverse }
   .prices > picture img { max-height: none }
-  .board { padding-block: 3rem 5rem; gap: 2.5rem }
+  .board { padding-block: 3rem 4rem }
   .booking { gap: 3rem; padding-block: 4.5rem }
   .spin { right: .75rem; bottom: .75rem }
 }
@@ -132,6 +148,15 @@ footer { display: grid; grid-template-columns: 7fr 5fr; gap: 2rem; background: v
 @media (min-width: 900px) and (max-width: 1150px) { #menu-toggle { margin-left: 1rem } #nav-links { max-width: 18rem } }
 @media (max-width: 640px) {
   .nav { padding: .7rem 1.25rem }
+  /* shorter words, so the whole wheel is in the first view */
+  .words { padding-top: 5rem }
+  h1 { font-size: clamp(3rem, 13vw, 5rem); margin-bottom: .8rem }
+  .words p { font-size: 1.05rem; line-height: 1.5; margin-bottom: 0 }
+  .actions { margin-top: 1rem; margin-bottom: 0 !important }
+  .stage { margin-top: -2rem }
+  /* closer crops: the tools and sprockets are too small whole */
+  .prices > picture img { aspect-ratio: 1; object-fit: cover; object-position: 12% center }
+  .how > picture img { aspect-ratio: 1; object-fit: cover; object-position: 62% center }
   fieldset { grid-template-columns: minmax(0, 1fr) }
 }
 @media (scripting: none) { #nav-links { display: flex } #menu-toggle { display: none } }
