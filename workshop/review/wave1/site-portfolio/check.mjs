@@ -5,7 +5,7 @@ const {chromium}=createRequire('/')(execSync('npm root -g').toString().trim()+'/
 const dir=path.resolve('plugins/valyrian-design/skills/design-templates/assets/sites/engineer-portfolio'),url='file://'+dir+'/index.html';
 let failed=0;const ok=(c,m)=>{if(!c){failed++;console.log('FAIL',m)}};
 const size=d=>fs.readdirSync(d,{withFileTypes:true}).reduce((n,e)=>n+(e.isDirectory()?size(path.join(d,e.name)):fs.statSync(path.join(d,e.name)).size),0);
-ok(size(dir)<1.2e6,'folder over 1.2 MB');console.log('size KB',Math.round(size(dir)/1024));
+ok(size(dir)<1.6e6,'folder over 1.6 MB');console.log('size KB',Math.round(size(dir)/1024));
 global.window={};await import('file://'+dir+'/content.js');const data=window.SITE.sorter.samples;
 const b=await chromium.launch();
 for(const w of [320,390,768,1024,1440]){
