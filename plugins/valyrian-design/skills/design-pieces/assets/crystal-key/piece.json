@@ -1,0 +1,25 @@
+{
+  "id": "crystal-key",
+  "title": "Crystal key",
+  "category": "Button",
+  "what": "A cut crystal button in a brass collar on sunlit plaster. It sinks against a hard stop and turns one notch, and the colours the sun throws through it slide and flare across the wall.",
+  "touch": "Press and hold to feel the stop, let go to hear it return. Every press turns the crystal one notch, so watch the colours move.",
+  "tech": "Raw ray tracing through 58 cut planes in a fragment shader, real caustics from a refracted light sheet in seven wavelengths, three.js brass and shadow map, stiff spring with a stop",
+  "tags": [
+    "button",
+    "push",
+    "toggle",
+    "crystal",
+    "caustics",
+    "brass",
+    "refraction",
+    "webgl"
+  ],
+  "files": [
+    "crystal-key.js",
+    "plaster.webp",
+    "still.webp"
+  ],
+  "size_kb": 451,
+  "prompt": "Build one push button: a cut crystal in a brass collar on a sunlit plaster wall. No text, no cards. It must pass for a photograph taken in an old house at four in the afternoon.\n\nCRYSTAL. Describe it as planes, the way a cutter would: table, 8 stars, 8 kites, 16 crown facets, 16 girdle facets leaning slightly inwards, 8 pavilion facets, a silvered foot. About 0.87 in radius and 1.3 tall. In the fragment shader intersect the view ray with all planes, refract in (index 1.52), then follow it up to six times: at each facet add what leaves and carry on with what reflects. Split red, green and blue on the way out (1.49, 1.52, 1.56). Round the facet edges by blending normals within 0.016. Rays that leave see a bright window with bars, a pale ceiling, dark posts, the brass and the wall itself. Crystal needs both very bright and very dark things to look at.\n\nCAUSTICS. Do not paint them. Take a 150 by 150 sheet of sunlight, instanced for seven wavelengths from red to violet (index 1.48 to 1.595). In the vertex shader send each vertex through the same planes and place it where it lands on the wall. Throw away triangles whose corners took different paths. Brightness is source area over landed area, from screen derivatives. Add them up in a half-float texture with mipmaps and sample it blurrier farther from the button.\n\nBRASS. A turned collar: flange, fine knurled edge, rounded lip, dark well. Metalness 1, roughness 0.13 to 0.3, lathe lines, a little dirt in the seams.\n\nSTAGE. Rose and cream plaster with trowel marks, small pits and one hairline crack. Sun low from the upper left (-0.78, 0.52, 0.42) through a window whose bars fall across the wall. Long soft-edged shadow to the lower right, with the colours inside it. Camera 20 degrees off axis.\n\nMECHANISM. Travel 0.21. Pressing: spring 1500, damping 34, into a stop with restitution 0.18, a small jolt of the camera and an optional click. Release: 620/21, slight overshoot. Each press turns the crystal 22.5 degrees on a softer 210/15 spring, so the colours sweep and settle after the key has stopped. At rest the sun drifts by half a degree so the light is never frozen.\n\nCONTROL. A real button. Pointer, Enter and Space hold it down for as long as they are held; a quick click still shows a full press. Toggle option: it stays part-way down and sets aria-pressed, and a status region says On or Off. Dispatch press, release and change. Focus lights the facet edges and the inner lip in amber. With reduced motion the crystal turns gently and the sun stays still. Without WebGL show a still picture under the same button. Pause off screen, halve the frame rate at rest, drop resolution if slow, free everything in destroy()."
+}

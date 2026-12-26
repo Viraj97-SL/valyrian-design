@@ -10,6 +10,8 @@ Scrolling plays this film. It was modelled, lit and rendered in code, and the [s
 |---|---|---|
 | [![Hourglass](plugins/valyrian-design/skills/design-pieces/assets/hourglass/still.webp)](plugins/valyrian-design/skills/design-pieces/assets/hourglass) | [![Lantern](plugins/valyrian-design/skills/design-pieces/assets/lantern/still.webp)](plugins/valyrian-design/skills/design-pieces/assets/lantern) | [![Potion](plugins/valyrian-design/skills/design-pieces/assets/potion/still.webp)](plugins/valyrian-design/skills/design-pieces/assets/potion) |
 | [![Foil card](plugins/valyrian-design/skills/design-pieces/assets/foil-card/still.webp)](plugins/valyrian-design/skills/design-pieces/assets/foil-card) | [![Astrolabe](plugins/valyrian-design/skills/design-pieces/assets/astrolabe/still.webp)](plugins/valyrian-design/skills/design-pieces/assets/astrolabe) | [![Mist valley](plugins/valyrian-design/skills/design-pieces/assets/mist-valley/still.webp)](plugins/valyrian-design/skills/design-pieces/assets/mist-valley) |
+| [![Gold coin](plugins/valyrian-design/skills/design-pieces/assets/gold-coin/still.webp)](plugins/valyrian-design/skills/design-pieces/assets/gold-coin) | [![Door knocker](plugins/valyrian-design/skills/design-pieces/assets/door-knocker/still.webp)](plugins/valyrian-design/skills/design-pieces/assets/door-knocker) | [![Crystal button](plugins/valyrian-design/skills/design-pieces/assets/crystal-key/still.webp)](plugins/valyrian-design/skills/design-pieces/assets/crystal-key) |
+| [![Gold leaf](plugins/valyrian-design/skills/design-pieces/assets/gold-leaf/still.webp)](plugins/valyrian-design/skills/design-pieces/assets/gold-leaf) | [![Molten title](plugins/valyrian-design/skills/design-pieces/assets/molten-title/still.webp)](plugins/valyrian-design/skills/design-pieces/assets/molten-title) | [![Night sea](plugins/valyrian-design/skills/design-pieces/assets/night-sea/still.webp)](plugins/valyrian-design/skills/design-pieces/assets/night-sea) |
 
 These are still pictures of live 3D. You press, pull, throw or tilt each one, and each is also a real control with a keyboard, a reduced-motion version and a copy-ready prompt.
 
@@ -30,7 +32,7 @@ Then open the address it prints. It needs Node 22 or later and installs nothing.
 | | |
 |---|---|
 | [**Films**](plugins/valyrian-design/skills/design-cinema/SKILL.md) | How to make a cinematic scroll page: camera, light, material, rendering, compression, with a working engine and Blender scene |
-| [**Pieces**](plugins/valyrian-design/skills/design-pieces/SKILL.md) | 13 interactive pieces: buttons, navigation, cards, inputs, loaders, text, backgrounds and 3D objects |
+| [**Pieces**](plugins/valyrian-design/skills/design-pieces/SKILL.md) | 20 interactive pieces: buttons, navigation, cards, inputs, loaders, text, backgrounds and 3D objects |
 | [**Handbook**](plugins/valyrian-design/skills/design-handbook/references) | Theory from zero, with worked examples, exercises and sources |
 | [**Library**](plugins/valyrian-design/skills/design-library) | 40 original themes with 22 dark companions, 61 open themes such as Catppuccin and daisyUI, 60 palettes, 68 colour ramps, 40 font systems, 57 open-licence font families |
 | [**Patterns**](plugins/valyrian-design/skills/design-patterns/SKILL.md) | 67 flat page parts, for structure and behaviour: heroes, scrollytelling, WebGL, 3D, type, marquee, navigation, forms, pickers, kanban, chat, maps, charts, dashboards |

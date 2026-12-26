@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Molten title</title>
+<style>
+@font-face{font-family:"Molten";src:url("besley.woff2") format("woff2");font-weight:400 900;font-display:swap}
+html,body{margin:0;height:100%;background:#1b1512;overflow:hidden}
+body{font-family:"Molten",Georgia,serif}
+#stage{width:100vw;height:100vh;height:100dvh}
+</style>
+</head>
+<body>
+<main id="stage" data-piece></main>
+<script type="module">
+import { mount } from './molten-title.js';
+const stage = document.getElementById('stage'), q = new URLSearchParams(location.search);
+stage.piece = mount(stage, { text: q.get('text') || 'BORN OF FIRE', font: '900 1em "Molten", Georgia, serif', metal: q.get('metal') || 'bronze' });
+if (q.has('hold')) stage.piece.advance?.(0);
+</script>
+</body>
+</html>

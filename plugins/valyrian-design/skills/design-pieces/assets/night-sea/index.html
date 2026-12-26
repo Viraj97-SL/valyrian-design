@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Night sea</title>
+<style>
+html,body{margin:0;height:100%;background:#15171a;overflow:hidden}
+#stage{width:100vw;height:100vh;height:100dvh}
+</style>
+</head>
+<body>
+<main id="stage" data-piece></main>
+<script type="module">
+import { mount } from './night-sea.js';
+const stage = document.getElementById('stage'), q = new URLSearchParams(location.search), given = {};
+for (const k of ['hour', 'weather', 'glow']) if (q.has(k)) given[k] = +q.get(k);
+stage.piece = mount(stage, given);
+if (q.has('hold')) stage.piece.advance?.(0.02);
+</script>
+</body>
+</html>

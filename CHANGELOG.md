@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Seven more pieces: door knocker, gold coin, crystal button, molten title, gold leaf, night sea, crystal cavern
+
 ## 0.4.0
 
 - New skill `design-cinema`: scroll films, with a page engine, a Blender scene and the method

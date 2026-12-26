@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Crystal cavern</title>
+<style>
+html{background:#191310;scrollbar-width:none}
+body{margin:0;height:700vh}
+#stage{position:fixed;inset:0;height:100dvh}
+</style>
+</head>
+<body>
+<main id="stage" data-piece></main>
+<script type="module">
+import { mount } from './crystal-cavern.js';
+const stage = document.getElementById('stage'), hold = location.search.includes('hold');
+stage.piece = mount(stage, { scroll: !hold });
+if (hold) stage.piece.advance?.(0.02);
+</script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+{
+  "id": "crystal-cavern",
+  "title": "Crystal cavern",
+  "category": "Background",
+  "what": "A slow flight between selenite beams as thick as trees, honey-lit at the mouth of the cave and pale green in the deep, ending over a great cluster that burns from its roots. You carry a small light, and the crystals drink it.",
+  "touch": "Scroll to fly in. Move the pointer to carry the light: beams fill with it as it passes behind them, and throw soft shadows through the mist.",
+  "tech": "Raw WebGL2, convex solids with exact ray exit and refraction, baked 3D light map, ray marched mist, capsule shadows, procedural cave",
+  "tags": [
+    "background",
+    "cave",
+    "crystal",
+    "selenite",
+    "scroll",
+    "flight",
+    "volumetric",
+    "mist",
+    "refraction",
+    "webgl"
+  ],
+  "size_kb": 117,
+  "prompt": "Build a full-bleed background: a slow flight into a cave of giant selenite crystals that glow from inside. Raw WebGL2, no libraries, as an ES module with mount(element, options) and destroy(). Only a small pause button is added.\n\nCave: follow a gently winding path 67 metres long. Around it build a tube of rock, 330 by 110 points, 5 to 10 metres in radius, pushed in and out by three sizes of 3D noise and closed at the end. Texture it on three axes with one baked tile of slope, height and colour. Add a crust of tiny crystals that flash one by one.\n\nCrystals: one mesh, a flattened six-sided beam with a chisel end, found by intersecting ten planes. Draw it about 700 times with different length, width, lean and spin. Beams run 4 to 13 metres and stick out of the walls, each with a brood of small ones at its foot. Reject any that come within 1.5 metres of the path. About one in three carries its own light; the rest only pass light on. Finish with a fan of giant beams at the end. Colour goes from honey at the entrance to pale sea green in the deep.\n\nCrystal shading: bend the view ray into the solid, index 1.53. Test it against the ten planes to find exactly where it leaves. Take six samples on the way, adding root glow that is strongest on the axis, light from the visitor's lamp, and cloudy veils and fibres. At the far face refract out or turn back. Draw rock and far beams first, keep that picture, and let near beams show it bent and softened. Add Fresnel reflection, frosted patches, and thin bright broken edges.\n\nLight: once at the start add up the light of all crystals into a 30 by 22 by 96 grid that follows the path, stored as a 3D texture. Rock, mist, dust and crystals all read it.\n\nMist: 18 jittered steps at low resolution against scene depth, thicker near the floor, lit by the grid and by the lamp, with soft shadows from the eight nearest beams. Join it back with a depth-aware blur. Add 520 dust motes, out of focus near and far.\n\nTouch: the pointer steers a small bright light about 5 metres ahead on a spring (70, 13), kept out of the rock, and turns the view slightly. Left alone it wanders.\n\nCamera: scroll sets the place along the path through a critically damped spring, with slight sway and banking. Without scroll it drifts there and back.\n\nFinish: bloom, edge smoothing, ACES, vignette, grain. Keep the shadows brown and open.\n\nAccess and care: hide the canvas from screen readers; the pause button is 44 pixels with a label and aria-pressed. With reduced motion remove sway, drift and flicker; scrolling still moves the view. Sleep when hidden, off screen or paused, cap pixel ratio at 2, lower resolution when slow, and show a still without WebGL."
+}

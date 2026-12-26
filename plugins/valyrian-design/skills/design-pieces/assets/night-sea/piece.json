@@ -1,0 +1,22 @@
+{
+  "id": "night-sea",
+  "title": "Night sea",
+  "category": "Background",
+  "what": "Open water under a low moon: a long glitter path that breaks into sparks at your feet, heaped cloud on the horizon, and a storm far enough away that you only see it light up from inside.",
+  "touch": "Drag across the water. It parts, throws a ridge to each side and glows where small living things are disturbed. Change the hour from moonrise to first light, or the weather from calm to storm.",
+  "tech": "Raw WebGL2, GPU Fourier ocean in three sizes, slope variance mipmaps for glitter, projected mesh, sky map, wave equation wake",
+  "tags": [
+    "background",
+    "ocean",
+    "water",
+    "night",
+    "moon",
+    "storm",
+    "lightning",
+    "fft",
+    "bioluminescence",
+    "webgl"
+  ],
+  "size_kb": 153,
+  "prompt": "Build a full-bleed background of the open sea at night, real enough to pass for film. Use raw WebGL2 with no libraries, as an ES module with mount(element, options) and destroy(). Nothing is on the page but water, sky and a small pause button.\n\nWaves: do not add sines. Fill a 256 by 256 wave spectrum from wind speed, 3 to 15 metres a second, with directional spread and an old swell of about 62 metres crossing it. Do this for three maps covering 241, 43 and 8.7 metres, each holding its own band of wave lengths. Each frame advance the phases by deep-water dispersion and run an inverse Fourier transform in fragment shaders, with all three maps in one multiple-target pass. Get height and sideways push, so crests sharpen. In a further pass store slope, foam and slope squared, with mipmaps. Foam appears where the surface folds over itself and fades over two seconds.\n\nMesh: a 260 by 230 grid laid out by angle below the horizon, so triangles stay even on screen, moved by the two larger maps with a coarser level far away. The eye is 4.6 metres up, higher in a storm, and drifts gently like a boat.\n\nGlitter: from the mipmaps take average slope squared minus average slope, squared. That is the roughness of waves too small to see. Use it in a Gaussian slope lobe for the moon and to pick a blur level for the reflected sky. This gives a long calm path that breaks into sparks nearby, with no shimmer.\n\nWater: Fresnel from 2%, dark teal body colour, thin crests let some moon through, lace-like foam, and haze that meets the sky at the horizon.\n\nSky: keep it on a 1024 by 384 map, finer near the horizon, redrawn every six frames. It has thin layer cloud with a bright halo near the moon, and a bank of heaped cloud built from rounded cells, shaded toward the moon. Lightning is a light inside the bank: two or three flickers, never more than three a second, reflected in the sea. Draw stars and the moon disc sharply on top, behind the cloud.\n\nWake: a 60 metre patch with a damped wave equation. The pointer presses the water along its path, leaving ridges, foam and a blue-green glow that fades in about two seconds.\n\nOptions: hour from 0 to 1 (amber moonrise, ivory low moon, silver high moon, rose first light) and weather from 0 to 1. Both glide when changed.\n\nFinish: bloom from bright pixels only, edge smoothing, ACES, vignette, fine grain. Keep blacks open and colour neutral, not blue.\n\nAccess and care: hide the canvas from screen readers. The pause button is 44 pixels with a label and aria-pressed. With reduced motion slow the sea by half, stop the drift and the lightning. Stop when hidden, off screen or paused. Cap pixel ratio at 2, lower resolution when slow, and show a still without WebGL. Let touches scroll the page."
+}

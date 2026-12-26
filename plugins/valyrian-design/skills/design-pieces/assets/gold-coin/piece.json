@@ -1,0 +1,29 @@
+{
+  "id": "gold-coin",
+  "title": "Gold coin",
+  "category": "Button",
+  "what": "An ancient struck gold coin on sunlit travertine, a calm sun on one face and a sleeping moon on the other. Flick it and it tumbles up through the leaf shadows, lands on its rim, wobbles faster and faster and rings down flat on the other side.",
+  "touch": "Click to turn it over, or swipe across it to choose the direction and strength of the toss. Pressing the rim tips it.",
+  "tech": "three.js, sculpted relief as normal and cavity maps, anisotropic struck-metal luster, Euler disc settling, analytic disc shadow and reflected sunlight on the stone, custom sky environment",
+  "tags": [
+    "toggle",
+    "switch",
+    "two-way choice",
+    "gold",
+    "coin",
+    "physics",
+    "webgl",
+    "theme switch"
+  ],
+  "files": [
+    "gold-coin.js",
+    "sun.webp",
+    "moon.webp",
+    "stone.webp",
+    "leaves.webp",
+    "rest-sun.webp",
+    "rest-moon.webp"
+  ],
+  "size_kb": 466,
+  "prompt": "Build one two-way switch as an ancient gold coin lying on pale stone in sunlight. No text, no cards. It must look like a museum photograph taken outdoors.\n\nOBJECT. A hand-struck coin, radius 1, thickness 0.17, not quite round, with a rolled, slightly hammered rim. One face: a calm human sun with sixteen rays, straight and wavy in turn. The other: a crescent moon with a sleeping profile, a large eight-point star and small ones. Both have a ring of beads. Sculpt each face in 3D, then flatten it into a height field, rub the high points flat, add a few scratches, pits and rim knocks. Store the normal in red and green and the hollows in blue.\n\nMATERIAL. Metalness 1. Warm gold, paler and smoother where rubbed, red-brown dirt in hollows. Struck metal flows outward, so make it anisotropic (0.55) along the radius: this gives the turning bow-tie of light real coins have.\n\nSTAGE. Honey-coloured travertine with bands and small natural holes, seen from 57 degrees above. Low sun from the far left, blurred olive leaves moving between sun and stone. For reflections draw a small sky: pale sky, a bright wall straight ahead, dark leaves at the sides, warm stone below. In the stone shader work out the coin's soft shadow from a ray to a disc, contact shade, a gold tint near the rim, and the patch of sunlight thrown off the face when it tilts.\n\nPHYSICS. A toss is a real parabola (gravity 17, height 0.5 to 1.05), three to seven half turns about an axis across the swipe, always ending on the chosen side. It lands about 27 degrees short of flat with a small hop and a puff of dust. Then it behaves like Euler's disc: tilt falls as (1 - t) to the power 0.62 over 1.75 seconds while the point of contact runs round at 2.35 times the square root of gravity over sin(tilt), up to 62 radians a second. The centre stays at the height the rim demands. Let the face turn slowly so it ends upright. The camera eases back 17 percent during the flight.\n\nPRESS. A finger on the rim tips it 5 degrees on a 420/30 spring; letting go clicks it back.\n\nCONTROL. A button with role switch: off is sun, on is moon. Dispatch \"change\" as it leaves the stone and \"settle\" when still; announce the side in a status region. Enter and Space toss it. Focus is a dark ring drawn on the stone. Options: chance (the toss decides) and a short quiet turn for everyday toggles. With reduced motion use one low turn, no wobble, still leaves. Without WebGL swap between two photographs of the coin. Pause off screen, halve the frame rate at rest, free everything in destroy()."
+}
