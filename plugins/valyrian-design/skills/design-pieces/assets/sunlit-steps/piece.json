@@ -1,0 +1,38 @@
+{
+  "id": "sunlit-steps",
+  "title": "Sunlit steps",
+  "category": "Navigation",
+  "job": "Steps in a checkout or setup",
+  "what": "A shallow staircase of pale limestone with each name cut into it. A bar of sunlight lies on the step you are on and slides to the next; finished steps keep a brass stud.",
+  "touch": "Click a block, or use Back and Next.",
+  "tech": "Raw WebGL2, no library: blocks intersected per pixel, a shaft of sun with soft box shadows, limestone made by a script, carved labels",
+  "tags": [
+    "navigation",
+    "steps",
+    "stepper",
+    "progress",
+    "checkout",
+    "stone",
+    "sunlight",
+    "webgl2"
+  ],
+  "files": [
+    "sunlit-steps.js",
+    "lime.webp",
+    "pits.webp",
+    "instrumentsans.woff2",
+    "instrumentsans-OFL.txt"
+  ],
+  "size_kb": 150,
+  "sample": {
+    "label": "Order",
+    "steps": [
+      "Basket",
+      "Address",
+      "Payment",
+      "Done"
+    ],
+    "current": 1
+  },
+  "prompt": "Build a step indicator that is a shallow flight of pale limestone blocks seen from above and to one side, with one bar of sunlight lying on the current step. Calm, few elements, photographic. Raw WebGL2, no library, one full-screen shader, over real DOM buttons.\n\nSTONE. Honed pale limestone: a tiling texture with faint soft beds, fine grain, small shell flecks and a few pits, plus a second picture of the pits' depth to tilt the surface normal. A limewashed wall behind and a plain stone floor.\n\nGEOMETRY. One box per step, two to six, ascending to the right, parallel rays from 24 degrees above and 21 to the left, so tread, riser and front all show. Intersect every box per pixel. Round each arris over 0.018 units so it catches light. A hairline joint between blocks, soft occlusion at the foot of risers, blocks and wall.\n\nSUN. From the upper left front through one narrow opening: a point is lit only inside a slanted shaft, 0.94 of a block wide, and only if no box stands between it and the sun (five slightly spread rays). Soften the shaft edge with the distance it has fallen. Warm sun, cool sky from above, warm daylight from below, and a little warm bounce round the lit step. The bar runs across the floor, up the block and on up the wall.\n\nMARKS. Cut each step's name into its front face from a canvas mask, filled with dark bronze, its cut edges catching light; show numbers when names would be under about 10 pixels. Every finished step gets a small brass stud set in its tread.\n\nMOTION. Moving on slides the bar on a critically damped spring so it never passes the mark, about half a second, and the stud fades in behind it. Draw nothing at rest.\n\nCONTROL. A nav with an ordered list of real buttons over each block, named like Step 2 of 4, Address, done, the current one with aria-current step. A focus ring cut round the stud position. Announce moves, fire an event with index and label, offer Back and Next buttons and an option to allow only visited steps. With reduced motion move at once. Without WebGL2 show flat rising buttons. Pause off screen and when hidden, cap pixels, free everything in destroy()."
+}
