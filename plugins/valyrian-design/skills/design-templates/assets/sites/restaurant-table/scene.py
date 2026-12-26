@@ -233,8 +233,7 @@ def glaze(name, deep, mid, pale, speck=(0.02, 0.012, 0.008), rough=0.09):
     clay = g.ramp(g.noise(420, 4), [(0.3, (0.16, 0.070, 0.030)), (0.7, (0.36, 0.19, 0.095))])
     sep = g.node("SeparateColor")
     g.link(g.attr(), sep.inputs[0])
-    bare = g.range(g.node("Math", operation="ADD").outputs[0], 0, 1, 0, 1)
-    add = bare.node.inputs[0].links[0].from_node
+    add = g.node("Math", operation="ADD")
     g.link(sep.outputs[0], add.inputs[0])
     sub = g.node("Math", operation="SUBTRACT")
     g.link(g.noise(95, 5, 0.7), sub.inputs[0])
@@ -789,7 +788,6 @@ def olive(x, y, z, green=True, s=1.0):
     col = lambda i, r, zz, q: tuple(base * (1 + 0.6 * fbm(r * math.cos(q) + x, r * math.sin(q) + y, zz, 90)))
     o = lathe("olive", prof, M["olive"], 40, 0.02, x * 50, col)
     place(o, (x, y, z + 0.009 * s), rz=rnd.random() * 6, rx=math.pi / 2 + rnd.uniform(-0.3, 0.3), scale=s)
-    o.location.y += 0
 
 
 def olive_bowl(x, y, z=0.0, count=17):
@@ -840,11 +838,13 @@ def leek(x, y, rz, z=0.0, L=0.15, r=0.016, seed=0):
         f = 1 - i / 29 * 0.98
         for p in end:
             q = cen + (p - cen) * f
-            q.x -= 0.0003 + 0.0016 * (1 - f) + 0.0007 * math.sin(f * 26)
+            q.x -= 0.0003 + 0.0016 * (1 - f) + 0.0005 * math.sin(f * 19) + 0.0022 * fbm(q.y, q.z, seed, 240, 2)
             verts.append(q)
-            layer = 0.5 + 0.5 * math.sin(f * 26)
-            c = np.array((0.42, 0.27, 0.07)) * (0.5 + 0.6 * layer)
-            cols.append((0.02, 0.008, 0.002) if f > 0.93 else tuple(c))
+            layer = 0.5 + 0.5 * math.sin(f * 19 + 2.5 * fbm(q.y, q.z, seed, 90, 2))
+            c = np.array((0.34, 0.20, 0.05)) * (0.8 + 0.3 * layer)
+            burnt = smooth((fbm(q.y, q.z, seed + 2, 120, 2) + 0.9 * f - 0.55) * 2.2)
+            c = c * (1 - burnt) + np.array((0.025, 0.010, 0.002)) * burnt
+            cols.append(tuple(c))
     for i in range(29):
         for j in range(n):
             a, b = i * n + j, i * n + (j + 1) % n
@@ -940,19 +940,20 @@ def place_setting(state, sx, sy, facing, kind="oat", seed=1):
         fork(*P(-0.19, 0.02), turn + math.pi / 2 + 0.24, z=0.012)
         knife(*P(0.19, 0.01), turn + math.pi / 2 - 0.2)
     else:
-        z = 0.0105
-        smear(sx, sy, z, 0.052, 0.4 + seed, 2.9 + seed, 0.030, seed=seed)
-        smear(sx + 0.008, sy - 0.006, z, 0.032, 3.9 + seed, 5.1 + seed, 0.012, seed=seed + 2)
+        plate(sx, sy, 0.096, kind, z=0.011, seed=seed + 1)  # pale plates keep the leftovers readable at night
+        z = 0.0212
+        smear(sx, sy, z, 0.038, 0.4 + seed, 3.2 + seed, 0.036, seed=seed)
+        smear(sx + 0.008, sy - 0.006, z, 0.024, 3.9 + seed, 5.1 + seed, 0.012, seed=seed + 2)
         drops(sx, sy, z, 16, 0.035, (0.30, 0.06, 0.006))
         crumbs(sx, sy, 60, 0.038, z)
         leek(*P(-0.022, 0.040), turn + 0.9, z=z, L=0.045, r=0.011, seed=seed)
         if state == "eaten":
-            fork(*P(-0.005, -0.012), turn + 0.55, z=0.021)
-            knife(*P(0.016, -0.024), turn + 0.62, z=0.021)
+            fork(*P(-0.005, -0.012), turn + 0.55, z=0.032)
+            knife(*P(0.016, -0.024), turn + 0.62, z=0.032)
             napkin(*P(-0.215, -0.01), turn + 0.5, crumpled=True)
         else:
-            fork(*P(0.004, -0.004), turn + 0.02, z=0.012)
-            knife(*P(0.016, -0.040), turn + 0.02, z=0.012)
+            fork(*P(0.004, -0.004), turn + 0.02, z=0.023)
+            knife(*P(0.016, -0.040), turn + 0.02, z=0.023)
             napkin(*P(-0.19, 0.05), turn - 0.8, crumpled=True)
 
 
@@ -1083,11 +1084,11 @@ def light_table(state):
         area("sky", (0.8, 0.6, 1.0), (0, 0, 0), 0.9, 3.0, (0.62, 0.70, 1.0))
     elif state == "eaten":
         world((0.10, 0.16, 0.38), 0.34)
-        area("dusk", (-1.1, 0.7, 0.8), (0, 0, 0), 0.8, 6.0, (0.35, 0.50, 1.0))
-        area("room", (0.6, -0.9, 1.2), (0, 0, 0), 1.0, 4.6, (1.0, 0.66, 0.38))
+        area("dusk", (-1.1, 0.7, 0.8), (0, 0, 0), 0.8, 7.5, (0.35, 0.50, 1.0))
+        area("room", (0.6, -0.9, 1.2), (0, 0, 0), 1.0, 5.8, (1.0, 0.66, 0.38))
     else:
         world((0.05, 0.06, 0.12), 0.25)
-        area("room", (0.7, -0.6, 1.3), (0, 0, 0), 1.0, 2.6, (1.0, 0.60, 0.32))
+        area("room", (0.7, -0.6, 1.3), (0, 0, 0), 1.0, 3.6, (1.0, 0.60, 0.32))
         area("night", (-1.0, 0.8, 0.9), (0, 0, 0), 0.6, 2.2, (0.40, 0.52, 1.0))
 
 
@@ -1171,19 +1172,21 @@ def shot_hero(tall=False):
 
 
 def shot_macro():
-    bread_slice(0.0, 0.0, 0.12, z=0.0225, seed=4, L=0.17, D=0.11)
-    bo = outline_solid("board", [(math.copysign(abs(math.cos(t)) ** 0.35, math.cos(t)) * 0.24,
-                                  math.copysign(abs(math.sin(t)) ** 0.35, math.sin(t)) * 0.15) for t in np.linspace(0, 6.283, 80)[:-1]], 0.022, M["board"])
-    place(bo, (0, 0, 0.0), rz=0.06)
-    butter(0.108, 0.062, -0.3, z=0.022, scooped=True)
-    knife(0.075, -0.040, 0.35, z=0.0222)
-    crumbs(-0.03, -0.065, 130, 0.035, 0.0222, 2.0)
-    flakes(0.012, -0.004, 0.0395, 22, 0.022, 0.0022)
-    flakes(-0.08, -0.06, 0.0225, 40, 0.02)
-    sun(27, 158, 4.6, (1.0, 0.80, 0.57), 3.0)
-    world((0.20, 0.23, 0.32), 0.5)
-    area("fill", (0.5, -0.4, 0.5), (0, 0, 0), 0.6, 1.6, (0.78, 0.86, 1.0))
-    camera((0.015, -0.20, 0.235), (0.015, -0.002, 0.030), 68, fstop=2.2, focus=(0.0, -0.015, 0.042))
+    """Close on the glaze and the wine: low sun carries the red of the glass onto the linen."""
+    tablecloth(size=(1.4, 1.2), step=0.0022)
+    plate(-0.100, -0.005, 0.135, "moss", seed=2)
+    plate(-0.100, -0.005, 0.092, "oat", z=0.011, seed=5)
+    knife(-0.075, -0.020, 1.15, z=0.022)
+    flakes(-0.10, 0.010, 0.0215, 16, 0.018, 0.0022)
+    M["wine"] = glass("wine_lit", (0.66, 0.018, 0.035), ior=1.34, shadow=(0.78, 0.44, 0.34))  # paler on the cloth, as real wine casts
+    wine_glass(0.078, 0.040, 0.95)
+    crumbs(0.012, -0.11, 30, 0.028, 0.001)
+    glint = area("focus", (0.068, -0.058, 0.09), (0.068, -0.058, 0.0), 0.014, 0.06, (1.0, 0.16, 0.10), size_y=0.05)
+    glint.visible_glossy = glint.visible_transmission = False
+    sun(49, 76, 4.4, (1.0, 0.64, 0.33), 4.0)
+    world((0.20, 0.24, 0.40), 0.42)
+    area("fill", (-0.5, -0.5, 0.5), (0, 0, 0), 0.6, 1.5, (0.80, 0.87, 1.0))
+    camera((0.015, -0.52, 0.37), (0.004, -0.030, 0.042), 72, fstop=2.8, focus=(0.03, -0.02, 0.05))
 
 
 def shot_fire():
@@ -1281,16 +1284,16 @@ def box(name, x, y, z, sx, sy, sz, mat, b=0.01, rz=0.0):
 
 def chair(x, y, rz):
     R = Matrix.Rotation(rz, 3, "Z")
-    seat = [(0.19 * math.cos(a), 0.19 * math.sin(a)) for a in np.linspace(0, 6.283, 40)[:-1]]
-    o = outline_solid("seat", seat, 0.035, M["board"])
-    place(o, (x, y, 0.44), rz=rz)
+    seat = [(0.155 * math.copysign(abs(math.cos(a)) ** 0.45, math.cos(a)), 0.150 * math.copysign(abs(math.sin(a)) ** 0.45, math.sin(a)))
+            for a in np.linspace(0, 6.283, 48)[:-1]]
+    place(outline_solid("seat", seat, 0.045, M["napkin"]), (x, y, 0.44), rz=rz)
     for lx, ly in ((-0.13, -0.13), (0.13, -0.13), (-0.13, 0.13), (0.13, 0.13)):
         p = R @ Vector((lx, ly, 0))
-        tube("leg", [(x + p.x, y + p.y, 0.0), (x + p.x * 0.85, y + p.y * 0.85, 0.45)], 0.018, 0.018, M["handle"], 10)
-    back = [(R @ Vector((0.20 * math.sin(a), -0.20 * math.cos(a) - 0.015, 0))) for a in np.linspace(-0.95, 0.95, 16)]
-    tube("back", [(x + p.x, y + p.y, 0.78) for p in back], 0.014, 0.045, M["board"], 12)
-    for p in (back[2], back[-3]):
-        tube("spindle", [(x + p.x, y + p.y, 0.45), (x + p.x, y + p.y, 0.76)], 0.011, 0.011, M["handle"], 8)
+        tube("leg", [(x + p.x, y + p.y, 0.0), (x + p.x, y + p.y, 0.45)], 0.018, 0.018, M["handle"], 10)
+    back = [R @ Vector((0.185 * math.sin(a), -0.10 - 0.125 * math.cos(a), 0)) for a in np.linspace(-1.45, 1.45, 24)]
+    tube("back", [(x + p.x, y + p.y, 0.80) for p in back], 0.020, 0.030, M["board"], 12)
+    for p in (back[0], back[-1]):
+        tube("post", [(x + p.x, y + p.y, 0.0), (x + p.x, y + p.y, 0.80)], 0.016, 0.016, M["board"], 8)
 
 
 def shot_room():
