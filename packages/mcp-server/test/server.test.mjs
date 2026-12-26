@@ -52,6 +52,9 @@ test('pieces are listed by category and tag', async () => {
   assert.ok(submit.some((p) => p.id === 'wax-seal' && p.files.includes('wax-seal.js') && !p.files.includes('piece.json')));
   assert.ok((await call('list_pieces', { category: 'nothing' })).error);
 });
+test('a piece says how to add it', async () => {
+  assert.match((await call('get_design', { id: 'piece/wax-seal' })).text, /add wax-seal\n\n## Prompt/);
+});
 test('piece files come only from the exact list', async () => {
   assert.match((await call('get_piece_file', { id: 'wax-seal', file: 'wax-seal.js' })).text, /export function mount/);
   const binary = await client.callTool({ name: 'get_piece_file', arguments: { id: 'wax-seal', file: 'still.webp' } });

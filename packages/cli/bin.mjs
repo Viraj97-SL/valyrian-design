@@ -111,4 +111,8 @@ export function main(argv, { cwd = process.cwd(), out = (s) => process.stdout.wr
 }
 
 // npm runs this through a link (or a .cmd file on Windows), so compare real paths.
-if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) process.exitCode = main(process.argv.slice(2));
+if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
+  // Piping into `head` closes the pipe early. That is not an error.
+  process.stdout.on('error', (e) => { if (e.code !== 'EPIPE') throw e; });
+  process.exitCode = main(process.argv.slice(2));
+}

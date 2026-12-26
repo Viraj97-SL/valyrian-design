@@ -29,7 +29,7 @@ export function loadLibrary() {
       const piece = `${SKILLS}/${skill}/assets/${f}/piece.json`;
       if (short === 'pieces' && existsSync(piece)) {
         const p = JSON.parse(readFileSync(piece, 'utf8'));
-        guides.set(`piece/${f}`, { id: `piece/${f}`, kind: 'piece', title: `${p.title}. ${p.category}. ${p.job ? `${p.job}. ` : ''}${p.what} (${p.tags.join(', ')})`, text: `# ${p.title}\n\n${p.what}\n\nTouch: ${p.touch}\nTechnique: ${p.tech}\nSource: ${SOURCE}/${f}\n\n## Add it to a project\n\nnpx github:Viraj97-SL/valyrian-design add ${f}\n\n## Prompt\n\n${p.prompt}` });
+        guides.set(`piece/${f}`, { id: `piece/${f}`, kind: 'piece', title: `${p.title}. ${p.category}. ${p.what} (${p.tags.join(', ')})`, text: `# ${p.title}\n\n${p.what}\n\nTouch: ${p.touch}\nTechnique: ${p.tech}\nSource: ${SOURCE}/${f}\n\n## Prompt\n\n${p.prompt}` });
       } else if (f.endsWith('.html')) put(`example/${f.slice(0, -5)}`, 'example', `${SKILLS}/${skill}/assets/${f}`);
       else if (f === 'themes.css') put('library/themes-css', 'tokens', `${SKILLS}/${skill}/assets/${f}`);
       else if (f.endsWith('.md')) put(`template/${f.slice(0, -3)}`, 'template', `${SKILLS}/${skill}/assets/${f}`);
@@ -37,6 +37,8 @@ export function loadLibrary() {
   }
   const items = loadCatalog();
   for (const i of items.values()) {
+    const piece = i.kind === 'piece' && guides.get(`piece/${i.id}`);
+    if (piece) piece.text = piece.text.replace('\n\n## Prompt', () => `\n\n## Add it to a project\n\nnpx github:Viraj97-SL/valyrian-design add ${i.id}\n\n## Prompt`);
     if (i.kind === 'theme') guides.set(`theme/${i.id}`, { id: `theme/${i.id}`, kind: 'theme', title: `${i.title}. ${i.use}`, text: themeCss(i.theme) });
   }
   const rules = new Map(JSON.parse(readFileSync(`${repo}research/rules.json`, 'utf8')).map((r) => [r.id, r]));

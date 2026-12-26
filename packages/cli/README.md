@@ -20,6 +20,18 @@ npx github:Viraj97-SL/valyrian-design add wax-seal
 
 `add` takes `--to <dir>`, `--react`, `--vue`, `--svelte`, `--html`, `--dry-run` and `--force`.
 
+## With the shadcn command
+
+`registry.json` at the root lists the pieces that shadcn can carry, for a React project that already has `components.json`:
+
+```bash
+npx shadcn@latest add Viraj97-SL/valyrian-design/wax-seal
+```
+
+shadcn reads files from GitHub as text, so images and fonts would arrive broken. Only the 14 pieces whose runtime is all text are listed, and their `still.webp` (the picture shown without WebGL) is left out. For every other piece, use `add` above. The registry is for files in `public/`.
+
+After changing a piece, run `node packages/cli/build-registry.mjs`. A test fails when it is out of date.
+
 ## Where files go
 
 | Project | Runtime files | Wrapper |
@@ -60,6 +72,7 @@ Also checked:
 - All 53 wrappers added to Next, React, Vue, Svelte and Astro, built and type-checked.
 - All 53 pieces mounted one by one in plain HTML and through the React, Vue and Svelte wrappers: no errors.
 - Vue under a Vite sub-path (`--base /sub/path/`).
+- `shadcn@4.24.1 add` of `wax-seal` from GitHub into a Vite React project: the files matched the repository byte for byte, and the build drew the seal. `ui.shadcn.com` was not reachable, so `components.json` was written by hand with an empty `baseColor`, and the registry format was checked against the published `shadcn` package rather than the documentation.
 
 Not tested: Windows and macOS (Windows path rules are unit tested), SvelteKit (unit tests only), Nuxt, React 18, and real phones.
 
