@@ -1,0 +1,17 @@
+{
+  "id": "independent-watchmaker",
+  "title": "Penhallow: one watch, taken apart",
+  "industry": "Independent watchmaking",
+  "idea": "The page is one watch taken apart: each section goes a layer deeper, from the finished face to the balance wheel, then the visitor puts it back together.",
+  "use": "For a small workshop that sells a configurable, hand-finished product with a waiting list.",
+  "sections": ["Finished watch", "The face", "Turn it over (scroll sequence, four layers)", "The balance", "Parts on the cloth", "The strap", "Put it back together (configurator and place holding)", "Workshop, hours, buying and aftercare"],
+  "adapt": [
+    "Replace the watch with your object and write down its layers from outside to inside.",
+    "Change the models in scene.py, then re-render with the same shot names.",
+    "Swap dials, hands and straps for your own three choices; prices and extra months live in data-p and data-w on each radio.",
+    "Set the base price and base lead time in the update function.",
+    "Connect the form to your own booking or email service; the sample sends nothing.",
+    "Replace every price, specification, address and hour. All are sample data."
+  ],
+  "prompt": "Build a one-page site for a very small workshop that makes a mechanical or hand-built object, about forty a year. Organise the whole page by taking one finished example apart: the first screen shows it complete, each following section goes one physical layer deeper, and the last section puts it back together as a configurator. Do not use a black and gold luxury look. Set it in daylight on a warm, pale, textured surface with one strong, unexpected colour on the product itself. All pictures must look photographed: render them in Blender with a low hard sun for crisp shadows, a large soft sky light, a long strip to draw a line along polished metal, bevels on every edge, roughness that varies, and real surface texture such as brushed stripes, circular graining, leather grain and stitched thread. Make at least these: a raking hero, a macro of the face, the inside seen straight from above in three states of disassembly from the same camera, a very close macro of the smallest working part, the parts laid out from above, and a macro of the soft material. In the inside section keep one picture fixed while four short steps scroll past and remove one layer each. The configurator offers three choices in three groups; the picture changes using pre-rendered layers, and price and delivery month update, announced to screen readers. Add a place-holding email field with empty, invalid and confirmed states that sends nothing and says so. Large pictures bleed to the edges; no rows of equal cards, no eyebrow labels, no badges. Plain British English, short sentences, no hype. Mark every price, date, address and specification as sample data. Use an open-licence serif for headings and a plain sans for text, and load nothing from other servers. It must work from 320 px wide, with a keyboard, with reduced motion and with scripts off."
+}
