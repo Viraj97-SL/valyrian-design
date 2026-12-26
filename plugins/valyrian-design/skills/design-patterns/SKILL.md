@@ -77,17 +77,29 @@ Each page in `assets/` works by itself. The behaviour is finished. The look belo
 | `transitions.html` | Interaction | Move from list to detail, filter with reordering, and open a dialog without losing focus. |
 | `page-transitions.html` | Interaction | A small site where moving between pages should show how they relate: into a thing, along to the next, across to somewhere else |
 | `pointer-interactions.html` | Interaction | When the hand can do something words cannot: look under, catch the light, aim easily, or throw |
+| `chat-interface.html` | Components | Question and answer over known documents, where people must be able to check, stop, retry and correct |
+| `map-and-list.html` | Components | Choosing a place when distance and position matter: a drawn map and a list that always agree |
+| `kanban-board.html` | Components | A small team moving pieces of work through a few real stages, by mouse, finger or keyboard |
 | `forms.html` | Components | A form with enough questions to need steps: validation, error summary, saved progress, review and success |
+| `combobox-and-multiselect.html` | Components | Finding one or several items in a long list by typing, including by other names, with the choices kept in view |
+| `buttons-and-controls.html` | Components | A full set of buttons, switches, radios, checkboxes, sliders, steppers and segmented controls that belong to one product |
 | `data-table.html` | Components | Ten to a few hundred rows that people sort, filter, select and act on, at a desk or on a phone |
+| `date-and-range-picker.html` | Components | Choosing one night or a stay when some dates are better than others and some are taken |
 | `feedback-states.html` | Components | Any screen that loads, saves or deletes: loading, empty, error, offline, success, toast with undo, and dialogs |
 | `footers.html` | Components | Choosing what the end of a page is for: help, arrival, credits, a goodbye or opening hours |
 | `cards-and-bento.html` | Components | Choosing a card by what people do with it: compare, browse, scan or select, and sizing bento cells by their content |
 | `testimonials-and-proof.html` | Components | Showing evidence for a claim: before and after, a full spread of ratings, quotes with their context, a claims ledger and admitted failures |
+| `onboarding-flow.html` | Components | First run of a product: a few questions, each with a visible effect, ending in a finished first task |
 | `pricing.html` | Components | Plans whose best choice depends on how much someone uses them: ask for the usage, then show every cost on one scale |
+| `settings-and-profile.html` | Components | Account pages: a profile with a live preview and an explicit save, and settings that apply at once |
 | `navigation.html` | Components | A site with many sections: header with a large menu panel, phone menu, command palette, breadcrumbs and tabs |
+| `file-upload.html` | Components | Sending several files: drop, browse or paste, with real progress, reasons for refusals, retry and undo |
+| `calendar-planner.html` | Components | Planning a week of appointments where length, gaps and clashes matter: move, stretch, add, edit and undo |
 | `charts.html` | Charts | Show a finding with a line, ranked bars or small multiples, with a table behind each. |
 | `charts-more.html` | Charts | Picking a chart by its question: slope, dumbbell, histogram, strip, scatter, heatmap, waffle, bullet, single bar, flow and threshold line |
 | `dashboard-live.html` | Charts | One person watching something that changes and deciding what to do: live readings, pause, stale data, detail and an action |
+| `charts-time-series.html` | Charts | Showing change over time: level, daily pattern, spread, events, forecast and range, all answering to one date |
+| `charts-relationships-and-maps.html` | Charts | Showing where, who with, and what it is made of: tile map, network, matrix, treemap, bubbles and small maps |
 <!-- table:end -->
 
 ## Use

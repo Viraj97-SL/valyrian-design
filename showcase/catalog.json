@@ -1168,6 +1168,54 @@
     "tech": "Pointer events, CSS custom properties, one small spring; every action also has a button or slider"
   },
   {
+    "id": "chat-interface",
+    "skill": "design-patterns",
+    "path": "plugins/valyrian-design/skills/design-patterns/assets/chat-interface.html",
+    "title": "A manual you can ask",
+    "category": "Components",
+    "use": "Question and answer over known documents, where people must be able to check, stop, retry and correct",
+    "tags": [
+      "chat",
+      "conversation",
+      "streaming",
+      "sources",
+      "error recovery"
+    ],
+    "tech": "Streaming text, role log, SVG highlights tied to citations"
+  },
+  {
+    "id": "map-and-list",
+    "skill": "design-patterns",
+    "path": "plugins/valyrian-design/skills/design-patterns/assets/map-and-list.html",
+    "title": "Benches on a map, and in a list",
+    "category": "Components",
+    "use": "Choosing a place when distance and position matter: a drawn map and a list that always agree",
+    "tags": [
+      "map",
+      "list",
+      "filter",
+      "location",
+      "split view"
+    ],
+    "tech": "SVG map, CSS transforms for pan and zoom, pointer events"
+  },
+  {
+    "id": "kanban-board",
+    "skill": "design-patterns",
+    "path": "plugins/valyrian-design/skills/design-patterns/assets/kanban-board.html",
+    "title": "Board where the work changes the card",
+    "category": "Components",
+    "use": "A small team moving pieces of work through a few real stages, by mouse, finger or keyboard",
+    "tags": [
+      "kanban",
+      "drag and drop",
+      "keyboard",
+      "undo",
+      "work limit"
+    ],
+    "tech": "Pointer events, CSS custom properties through SVG use, FLIP"
+  },
+  {
     "id": "forms",
     "skill": "design-patterns",
     "path": "plugins/valyrian-design/skills/design-patterns/assets/forms.html",
@@ -1181,6 +1229,41 @@
       "booking"
     ],
     "tech": "Native form controls, history, localStorage"
+  },
+  {
+    "id": "combobox-and-multiselect",
+    "skill": "design-patterns",
+    "path": "plugins/valyrian-design/skills/design-patterns/assets/combobox-and-multiselect.html",
+    "title": "Combobox that fills a jar",
+    "category": "Components",
+    "use": "Finding one or several items in a long list by typing, including by other names, with the choices kept in view",
+    "tags": [
+      "combobox",
+      "multi-select",
+      "autocomplete",
+      "tokens",
+      "search"
+    ],
+    "tech": "ARIA combobox and listbox built from native select and checkboxes"
+  },
+  {
+    "id": "buttons-and-controls",
+    "skill": "design-patterns",
+    "path": "plugins/valyrian-design/skills/design-patterns/assets/buttons-and-controls.html",
+    "title": "Controls that run a snow globe",
+    "category": "Components",
+    "use": "A full set of buttons, switches, radios, checkboxes, sliders, steppers and segmented controls that belong to one product",
+    "tags": [
+      "buttons",
+      "switch",
+      "radio",
+      "checkbox",
+      "slider",
+      "stepper",
+      "segmented control",
+      "states"
+    ],
+    "tech": "Native form controls, SVG, canvas"
   },
   {
     "id": "data-table",
@@ -1197,6 +1280,22 @@
       "density"
     ],
     "tech": "One HTML table, data attributes, CSS grid on phones"
+  },
+  {
+    "id": "date-and-range-picker",
+    "skill": "design-patterns",
+    "path": "plugins/valyrian-design/skills/design-patterns/assets/date-and-range-picker.html",
+    "title": "Date picker that knows the moon",
+    "category": "Components",
+    "use": "Choosing one night or a stay when some dates are better than others and some are taken",
+    "tags": [
+      "date picker",
+      "date range",
+      "calendar",
+      "booking",
+      "keyboard"
+    ],
+    "tech": "Table grid with roving focus, native date fields, computed moon phase"
   },
   {
     "id": "feedback-states",
@@ -1261,6 +1360,22 @@
     "tech": "Range input with clip-path, native table"
   },
   {
+    "id": "onboarding-flow",
+    "skill": "design-patterns",
+    "path": "plugins/valyrian-design/skills/design-patterns/assets/onboarding-flow.html",
+    "title": "Onboarding that ends with something alive",
+    "category": "Components",
+    "use": "First run of a product: a few questions, each with a visible effect, ending in a finished first task",
+    "tags": [
+      "onboarding",
+      "wizard",
+      "progress",
+      "skip",
+      "first run"
+    ],
+    "tech": "Native radios, history, sessionStorage, SVG scene, calendar file"
+  },
+  {
     "id": "pricing",
     "skill": "design-patterns",
     "path": "plugins/valyrian-design/skills/design-patterns/assets/pricing.html",
@@ -1274,6 +1389,22 @@
       "table"
     ],
     "tech": "Range input, container units, responsive table"
+  },
+  {
+    "id": "settings-and-profile",
+    "skill": "design-patterns",
+    "path": "plugins/valyrian-design/skills/design-patterns/assets/settings-and-profile.html",
+    "title": "Profile you can wear, settings that say what happens",
+    "category": "Components",
+    "use": "Account pages: a profile with a live preview and an explicit save, and settings that apply at once",
+    "tags": [
+      "settings",
+      "profile",
+      "unsaved changes",
+      "notifications",
+      "danger zone"
+    ],
+    "tech": "Native form controls, SVG preview, dialog, beforeunload"
   },
   {
     "id": "navigation",
@@ -1290,6 +1421,37 @@
       "breadcrumbs"
     ],
     "tech": "Disclosure buttons, dialog, combobox, no library"
+  },
+  {
+    "id": "file-upload",
+    "skill": "design-patterns",
+    "path": "plugins/valyrian-design/skills/design-patterns/assets/file-upload.html",
+    "title": "Upload that prints in the sun",
+    "category": "Components",
+    "use": "Sending several files: drop, browse or paste, with real progress, reasons for refusals, retry and undo",
+    "tags": [
+      "file upload",
+      "drag and drop",
+      "progress",
+      "error recovery"
+    ],
+    "tech": "Native file input, drag events, object URLs, CSS blend modes"
+  },
+  {
+    "id": "calendar-planner",
+    "skill": "design-patterns",
+    "path": "plugins/valyrian-design/skills/design-patterns/assets/calendar-planner.html",
+    "title": "Week planner with long dogs",
+    "category": "Components",
+    "use": "Planning a week of appointments where length, gaps and clashes matter: move, stretch, add, edit and undo",
+    "tags": [
+      "calendar",
+      "week view",
+      "scheduler",
+      "drag to resize",
+      "keyboard"
+    ],
+    "tech": "CSS grid and custom properties, pointer events, native dialog"
   },
   {
     "id": "charts",
@@ -1335,6 +1497,40 @@
       "monitoring"
     ],
     "tech": "Container units, SVG, one state object and one paint function"
+  },
+  {
+    "id": "charts-time-series",
+    "skill": "design-patterns",
+    "path": "plugins/valyrian-design/skills/design-patterns/assets/charts-time-series.html",
+    "title": "Six charts of one year",
+    "category": "Charts",
+    "use": "Showing change over time: level, daily pattern, spread, events, forecast and range, all answering to one date",
+    "tags": [
+      "area chart",
+      "calendar heat map",
+      "ridgeline",
+      "timeline",
+      "forecast",
+      "range chart"
+    ],
+    "tech": "Precomputed SVG paths, HTML labels, one range input"
+  },
+  {
+    "id": "charts-relationships-and-maps",
+    "skill": "design-patterns",
+    "path": "plugins/valyrian-design/skills/design-patterns/assets/charts-relationships-and-maps.html",
+    "title": "Six charts of place and connection",
+    "category": "Charts",
+    "use": "Showing where, who with, and what it is made of: tile map, network, matrix, treemap, bubbles and small maps",
+    "tags": [
+      "tile grid map",
+      "network",
+      "matrix",
+      "treemap",
+      "bubble chart",
+      "small multiples"
+    ],
+    "tech": "Layouts computed ahead, SVG and HTML, one linked selection"
   },
   {
     "id": "font-pairings",
