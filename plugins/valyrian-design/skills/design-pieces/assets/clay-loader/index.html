@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Clay loader</title>
+<style>
+html,body{margin:0;height:100%;background:#d3bd8c;overflow:hidden}
+#stage{width:100vw;height:100vh;height:100dvh}
+</style>
+</head>
+<body>
+<main><div id="stage" data-piece style="height:100vh;height:100dvh"></div></main>
+<script type="module">
+import { mount } from './clay-loader.js';
+const stage = document.getElementById('stage');
+const piece = stage.piece = mount(stage, { value: null });
+// a pretend download: first no known end, then uneven steps to 100. Click the finished vase to see it again
+let timer = 0;
+const run = () => {
+  clearTimeout(timer); piece.set(null);
+  let v = 0; const tick = () => { v = Math.min(100, v + 2 + Math.random() * 9); piece.set(v); if (v < 100) timer = setTimeout(tick, 380 + Math.random() * 620); };
+  timer = setTimeout(tick, 4200);
+};
+if (!new URLSearchParams(location.search).has('hold')) { run(); stage.addEventListener('click', () => { if (piece.value === 100) run(); }); }
+</script>
+</body>
+</html>

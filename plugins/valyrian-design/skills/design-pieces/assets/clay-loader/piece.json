@@ -1,0 +1,28 @@
+{
+  "id": "clay-loader",
+  "title": "Clay loader",
+  "category": "Loader",
+  "what": "A wet lump of terracotta on a turning wheel is centred, opened, drawn up and shaped into a vase as progress runs, with finger grooves, slip and window light sliding over it. At 100% the wheel slows to a stop and turquoise glaze runs down from the lip, breaking to rust on the ridges.",
+  "touch": "Watch it, or press the turning clay to squeeze a waist into it. In the demo, click the finished vase to throw another.",
+  "tech": "Raw WebGL2, one spun outline blended through six stages, shadows and wheel reflections from the same outline, spiral groove height field, glaze front with drips",
+  "tags": [
+    "loader",
+    "progress",
+    "spinner",
+    "pottery",
+    "clay",
+    "glaze",
+    "indeterminate",
+    "webgl",
+    "3d"
+  ],
+  "files": [
+    "clay-loader.js",
+    "clay.webp",
+    "done.webp",
+    "rethinksans.woff2",
+    "rethinksans-OFL.txt"
+  ],
+  "size_kb": 99,
+  "prompt": "Build a progress loader that is a pot being thrown on a potter's wheel, photographed in a daylight studio. Below it only a short label and the percentage.\n\nSHAPE. Describe the pot as one outline of 13 points: foot, up the outside, over the lip, down the inside to the floor. Write six outlines with matching points: rough lump at 0, centred dome at 13 percent, opened ring at 30, thick cylinder at 52, early vase at 76, finished vase with full belly, narrow neck and flared lip at 97. Blend neighbours by progress, smooth to 96 rings and spin the outline round 144 steps in the vertex shader. Early on the lump is uneven and off centre, and both faults fade by 17 percent.\n\nCLAY. Terracotta, darker when wet, with paler slip dragged round in fine streaks. Finger grooves are one spiral height field with uneven strength, bending the normal only. Wet sheen: low reflectance, patchy, a sharp window reflection over a broad soft one. A ridge of clay keeps climbing the wall while progress moves, as if a hand were pulling it.\n\nGLAZE. At 100 the wheel slows to a stop and glaze runs down from the lip in 1.9 seconds, with nine drips of different length and a rounded bead at its edge, stopping short of the foot so bare clay shows. Deep turquoise where thick, rust brown where thin: on the lip and the crest of each ridge. Faint vertical runs, a few iron specks, a sharp four-pane window in it. Then everything is still and drawing stops.\n\nSTAGE. A turned aluminium wheel head, radius 1.06, thin and bevelled, wet, with rings of slip, drops of clay and the two bright fans that turned metal makes. Straw coloured paper sweep. One warm window from upper left, a tall white card behind right. Find shadows and the pot's reflection in the wheel by marching the ray and comparing its distance from the axis with the pot's radius at that height, softer with distance. Camera 15 degrees above, long lens, filmic curve, faint grain.\n\nMOTION. The wheel turns at 8 radians a second. The shown value chases the real one at no more than 34 percent a second, so a jump still looks thrown. With no known value, cone the clay: draw it into a tall cone and press it down again every 2.4 seconds. Pressing the clay makes a waist at that height on a spring (stiffness 170, damping 15).\n\nCONTROL. Role progressbar with label, aria-valuenow and a text value; leave the value out when unknown. API: set(0 to 100) or set(null); dispatch done once the glaze has set. With reduced motion nothing spins; the pot stands at the right stage. Without WebGL show photographs of the clay and of the finished vase, with live text. Pause off screen, cap pixel ratio at 2, lower it when frames run slow, free everything in destroy()."
+}

@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Neon sign</title>
+<style>
+html,body{margin:0;height:100%;background:#8d8896;overflow:hidden}
+#stage{width:100vw;height:100vh;height:100dvh}
+</style>
+</head>
+<body>
+<main><div id="stage" data-piece style="height:100vh;height:100dvh"></div></main>
+<script type="module">
+import { mount } from './neon-sign.js';
+const stage = document.getElementById('stage');
+stage.piece = mount(stage);
+</script>
+</body>
+</html>
