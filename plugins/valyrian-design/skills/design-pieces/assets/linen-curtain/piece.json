@@ -1,0 +1,31 @@
+{
+  "id": "linen-curtain",
+  "title": "Linen curtain",
+  "category": "Background",
+  "job": "Calm, bright backdrop for a headline",
+  "what": "A sheer linen curtain over a tall window in morning light: soft folds, the window and garden showing through, sun on the oak floor under the hem.",
+  "touch": "Move across it to send a draught through the folds. The small button stops it.",
+  "tech": "Raw WebGL2, no library: folds that darken where the cloth turns edge-on, linen weave baked in Blender, spring draught",
+  "tags": [
+    "background",
+    "hero",
+    "curtain",
+    "linen",
+    "window",
+    "daylight",
+    "fabric",
+    "ambient",
+    "webgl2",
+    "pausable",
+    "behind text"
+  ],
+  "files": [
+    "linen-curtain.js",
+    "linen.webp",
+    "rest.webp",
+    "crimsonpro.woff2",
+    "crimsonpro-OFL.txt"
+  ],
+  "size_kb": 182,
+  "prompt": "Build a full-bleed background of a sheer linen curtain over a tall window in morning light, photographic and quiet, with a dark headline readable on it. Raw WebGL2, no library, one full-screen shader.\n\nBEHIND. A bright sky warming towards the bottom, a garden as soft green blurs, and a window frame with mullions and two rails, all blurred as they look through cloth.\n\nCURTAIN. A surface of hanging folds: small regular pleats just under the rod that loosen into broad uneven folds (two sines on a noise-warped coordinate) growing towards the hem, swaying very slowly. The key to realism: where the surface turns edge-on there is more cloth in the way, so multiply transmission by exp(-0.82 (sqrt(1 + slope squared) - 1)). Double the layers in the heading and the hem. Bake the weave in Blender as 40 warp and weft threads with slubs and gaps (white is see-through), sample it twice at two sizes, let thread gaps spark, and add a soft front light so folds have a lit side.\n\nROD AND FLOOR. A brass rod with rings across the top. Below the wavy hem an oak plank floor in perspective with sun patches cut by the window bars and the shade of the cloth.\n\nDRAUGHT. The pointer pushes the lower cloth on a spring (stiffness 6.5, damping 1.7), so it swells, swings back past rest and settles; a gust call does the same.\n\nTEXT. Children stay above. Flatten the folds and lighten the frame softly behind them. Use very dark brown text and check 4.5 to 1.\n\nCONTROL. A 44 px pause button with aria-pressed and a clear focus ring; pause, play and gust calls and an event. With reduced motion start paused. Without WebGL2 show a still. About 24 pictures a second at rest, pixel ratio at most 1.5, lower only while stirred and slow, stop off screen and when hidden, free everything in destroy()."
+}

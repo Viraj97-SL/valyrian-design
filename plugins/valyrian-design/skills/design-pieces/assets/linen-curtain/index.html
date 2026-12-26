@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Linen curtain</title>
+<style>
+  @font-face { font-family: "Linen Serif"; src: url("crimsonpro.woff2") format("woff2"); font-weight: 200 900; font-display: swap; }
+  html, body { margin: 0; height: 100%; background: #e7dfcd; }
+  #stage { min-height: 100vh; min-height: 100dvh; display: flex; align-items: center; justify-content: flex-start; font-family: "Linen Serif", Georgia, serif; -webkit-user-select: none; user-select: none; }
+  .words { margin: 0 0 0 clamp(20px, 8vw, 140px); width: min(31rem, calc(100% - 40px)); }
+  h1 { font-weight: 420; font-size: clamp(2.7rem, 6.4vw, 5.2rem); line-height: 1; letter-spacing: -.015em; margin: 0 0 .4em; text-wrap: balance; }
+  p { font-size: clamp(1.25rem, 1.7vw, 1.5rem); line-height: 1.4; margin: 0 0 1.4em; max-width: 24rem; }
+  a { display: inline-block; font-size: 1.15rem; color: #fbf4e6; background: #2b1e10; padding: .7em 1.5em; border-radius: 3px; text-decoration: none; }
+  a:hover { background: #47331d; }
+  a:focus-visible { outline: 2px solid #2b1e10; outline-offset: 4px; box-shadow: 0 0 0 8px #fbf4e6; }
+</style>
+</head>
+<body>
+<main id="stage" data-piece>
+  <div class="words">
+    <h1>Mornings, unhurried</h1>
+    <p>Washed linen, hand finished and made to order. Sample text for a small maker.</p>
+    <a href="#stage">See the cloth</a>
+  </div>
+</main>
+<script type="module">
+  import { mount } from './linen-curtain.js';
+  const stage = document.getElementById('stage');
+  stage.piece = mount(stage);
+</script>
+</body>
+</html>
