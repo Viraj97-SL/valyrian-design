@@ -14,8 +14,8 @@ st.setup((1600, 1200), quality='draft' if '--draft' in sys.argv else 'final')
 # Bottle: one closed wall of glass, and the oil as its own solid a hair inside the glass.
 glass = st.lathe([(0, 0), (.032, 0), (.034, .006), (.034, .092), (.030, .103), (.014, .112), (.0125, .128),
                   (.0105, .128), (.0105, .112), (.028, .099), (.031, .090), (.031, .010), (0, .009)],
-                 st.clear_glass('#e9a93a', density=17), bevel=.005)
-oil = st.lathe([(0, .0089), (.0311, .0099), (.0311, .072), (0, .072)], st.liquid('#ffd45a', 15), bevel=.002)
+                 st.clear_glass(st.AMBER, density=26), bevel=.005)
+oil = st.lathe([(0, .0089), (.0311, .0099), (.0311, .072), (0, .072)], st.liquid(st.AMBER, 20), bevel=.002)
 collar = st.lathe([(0, .112), (.0155, .112), (.0155, .135), (.0135, .137), (0, .137)],
                   st.aged_metal('#c79a5e'), bevel=.0012)
 teat = st.lathe([(0, .137), (.010, .137), (.009, .150), (.0105, .166), (.007, .173), (0, .174)],
@@ -37,7 +37,7 @@ slab = st.box((.9, .34, .022), st.marble('#24231f', '#57534b', scale=1.7, polish
 st.backdrop('sweep', '#14130f', wall=.34).location.z = -.0222
 # Drops of oil beside the bottle: the detail that says someone has used it.
 for x, y, r in [(-.052, -.038, .0062), (-.040, -.052, .0028), (-.063, -.050, .0018)]:
-    st.lathe([(0, 0), (r, 0), (r * .82, r * .28), (0, r * .42)], st.liquid('#f0b44a', 90), at=(x, y, 0), bevel=r * .3)
+    st.lathe([(0, 0), (r, 0), (r * .82, r * .28), (0, r * .42)], st.liquid(st.AMBER, 90), at=(x, y, 0), bevel=r * .3)
 
 # The old trick for amber glass on black: a small bright card behind the bottle, seen only through it.
 card = st.sheet(.052, .06, st.matte('#000000'), at=(0, .06, .038), thickness=0)

@@ -17,6 +17,8 @@ The profile is a list of `(radius, height)`. Begin and end on radius 0.
 | Pencil, hex nut | `segments=6` |
 | Ring | A circle of points offset from the axis, `bevel=0` |
 
+For a body with no corners (a cup, a pebble of a vase), pass a few points through `spline()` and join the pieces: `[(0, 0)] + st.spline([(.028, .003), (.042, .045), (.043, .072)]) + [...]`. A profile of straight lines shows as flat bands in the silhouette.
+
 `bevel` rounds every corner of the profile. Use 0.5 to 2 mm on metal, 3 to 8 mm on glass and pottery.
 
 ## Liquid in glass

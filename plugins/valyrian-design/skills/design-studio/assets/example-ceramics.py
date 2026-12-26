@@ -14,13 +14,13 @@ vase = st.lathe([(0, 0), (.038, 0), (.056, .022), (.066, .048), (.070, .074), (.
                  (.040, .150), (.027, .166), (.022, .180), (.022, .205), (.029, .216), (.021, .217),
                  (.017, .205), (.017, .175), (0, .16)],
                 st.glazed_ceramic('#d6c8ac', speckle=.9), at=(-.055, .035, .045), bevel=.008)
-st.wobble(vase, .0009, 34)
+st.wobble(vase, .0005, 30)
 bowl = st.lathe([(0, 0), (.030, 0), (.034, .006), (.066, .034), (.071, .052), (.068, .054), (.062, .037),
                  (.028, .013), (0, .012)], st.glazed_ceramic('#35505a'), at=(.078, -.040, 0), bevel=.003)
-st.wobble(bowl, .0007, 40, seed=4)
+st.wobble(bowl, .0004, 40, seed=4)
 beaker = st.lathe([(0, 0), (.027, 0), (.033, .068), (.0305, .070), (.0285, .066), (.024, .010), (0, .009)],
                   st.raw_ceramic('#a85f43'), at=(.040, .050, 0), bevel=.003)
-st.wobble(beaker, .0006, 55, seed=2)
+st.wobble(beaker, .0004, 50, seed=2)
 
 # A dried stem gives the eye a line to follow and throws a fine shadow.
 bark = st.matte('#5a402a', .85)

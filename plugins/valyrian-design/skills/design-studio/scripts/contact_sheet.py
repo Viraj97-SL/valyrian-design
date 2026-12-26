@@ -44,9 +44,9 @@ def filled(mat):
 
 
 def cup(mat):
-    prof = [(0, 0), (.024, 0), (.027, .004), (.040, .030), (.043, .072), (.0415, .0745), (.0398, .072),
-            (.0365, .032), (.022, .009), (0, .008)]
-    body = st.lathe(prof, mat, bevel=.003)
+    prof = [(0, 0), (.024, 0), (.028, .003)] + st.spline([(.028, .003), (.038, .020), (.042, .045), (.043, .072)]) + [
+        (.0415, .0745), (.0398, .072)] + st.spline([(.0398, .072), (.0385, .040), (.033, .018), (.022, .009)]) + [(0, .008)]
+    body = st.lathe(prof, mat, bevel=.0015)
     handle = st.tube([(.040, 0, .060), (.060, 0, .058), (.064, 0, .042), (.052, 0, .026), (.035, 0, .022)], .0055, mat)
     return [body, handle]
 
@@ -54,7 +54,7 @@ def cup(mat):
 def vase(mat):
     prof = [(0, 0), (.028, 0), (.043, .020), (.045, .045), (.030, .072), (.017, .085), (.018, .100), (.021, .103),
             (.015, .103), (.013, .086), (0, .08)]
-    return [st.wobble(st.lathe(prof, mat, bevel=.005), .0006, 45)]
+    return [st.wobble(st.lathe(prof, mat, bevel=.005), .00035, 40)]
 
 
 def slab(mat):
@@ -64,11 +64,15 @@ def slab(mat):
     return [base, top]
 
 
-def board(mat):
-    a = st.box((.15, .058, .02), mat, bevel=.003)
-    b = st.box((.12, .046, .018), mat, at=(.006, .004, .02), bevel=.003)
-    b.rotation_euler.z = -.28
-    return [a, b]
+def boards(mat):
+    """Three species side by side: oak, ash and walnut, each with its end grain in view."""
+    out = []
+    for i, species in enumerate(('oak', 'ash', 'walnut')):
+        m = mat if species == 'oak' else st.timber(species)
+        b = st.box((.14, .04, .016), m, at=(i * .006 - .006, (1 - i) * .046, 0), bevel=.0016)
+        b.rotation_euler.z = (-.06, .03, -.02)[i]
+        out.append(b)
+    return out
 
 
 def block(mat):
@@ -131,7 +135,7 @@ def tin(mat):
 # name: (builder, material, light, surface, camera options)
 MATERIAL_SHOTS = {
     'brushed_metal': (turned, lambda: st.brushed_metal(), 'softbox', '#46413c', {}),
-    'polished_metal': (turned, lambda: st.polished_metal(), 'softbox', '#2f2926', {}),
+    'polished_metal': (turned, lambda: st.polished_metal(), 'softbox', '#7d7268', {}),
     'aged_metal': (turned, lambda: st.aged_metal(verdigris=.6), 'window', '#c5b7a2', {}),
     'clear_glass': (tumbler, lambda: st.clear_glass(), 'softbox', '#8b9794', {}),
     'frosted_glass': (tumbler, lambda: st.frosted_glass(), 'softbox', '#8f6d5c', {}),
@@ -141,7 +145,7 @@ MATERIAL_SHOTS = {
     'marble': (slab, lambda: st.marble(), 'softbox', '#5a514a', {}),
     'concrete': (block, lambda: st.concrete(), 'hard_sun', '#c2a987', {}),
     'plaster': (block, lambda: st.plaster(relief=1.3), 'hard_sun', '#9c6a52', {}),
-    'timber': (board, lambda: st.timber(), 'window', '#cfc8bb', {}),
+    'timber': (boards, lambda: st.timber(), 'window', '#cfc8bb', dict(preset='table', elevation=40, azimuth=24, fill=.9)),
     'leather': (hide, lambda: st.leather(), 'window', '#a99c88', dict(preset='table', elevation=42, fill=.95)),
     'linen': (cloth, lambda: st.linen(), 'window', '#5b4a3d', dict(preset='table', elevation=46, fill=1.0)),
     'paper': (stack, lambda: st.paper(), 'window', '#6d7a70', dict(preset='table', elevation=48, fill=.9)),
@@ -169,8 +173,8 @@ def light_swatch(name):
     lid = st.lathe([(0, 0), (.023, 0), (.023, .016), (0, .016)], st.polished_metal(), at=(-.014, .012, .086),
                    bevel=.002)
     bottle = st.lathe([(0, 0), (.019, 0), (.019, .075), (.008, .09), (.008, .102), (0, .102)],
-                      st.clear_glass('#f3c63e', density=30), at=(.05, -.012, 0), bevel=.006)
-    cap = st.lathe([(0, 0), (.0105, 0), (.0105, .02), (0, .022)], st.rubber(), at=(.05, -.012, .102), bevel=.002)
+                      st.clear_glass(st.AMBER, density=55), at=(.05, -.012, 0), bevel=.006)
+    cap = st.lathe([(0, 0), (.0105, 0), (.0105, .021), (0, .021)], st.rubber(), at=(.05, -.012, .102), bevel=.002)
     subject = [plinth, jar, lid, bottle, cap]
     ground = {'softbox': '#b9a795', 'window': '#d3c6b1', 'hard_sun': '#c98f6a', 'rim_dark': '#1c1d20',
               'flat_lay': '#8e9a8c'}[name]
@@ -221,8 +225,11 @@ def main(argv=None):
     parser.add_argument('names', nargs='*', help='material or light names; all of them by default')
     parser.add_argument('--out', default=ROOT)
     parser.add_argument('--draft', action='store_true')
+    parser.add_argument('--device', choices=('cpu', 'gpu'), help='gpu uses OptiX, CUDA, HIP, Metal or oneAPI')
     parser.add_argument('--sheet', help='also join the swatches into this file')
     args = parser.parse_args(argv)
+    if args.device:
+        os.environ['STUDIO_DEVICE'] = args.device
     everything = list(MATERIAL_SHOTS) + list(st.LIGHTS)
     unknown = [n for n in args.names if n not in everything]
     if unknown:

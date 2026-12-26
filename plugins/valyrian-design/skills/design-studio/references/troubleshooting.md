@@ -3,13 +3,15 @@
 | Symptom | Cause | Fix |
 |---|---|---|
 | Looks like plastic | One even roughness, nothing to reflect | Use a library material, `smudges` on your own; add a softbox or `turn` the rig until a long highlight runs down the form |
+| Polished metal reads mostly black | It is reflecting an empty room | Name it in `light(name, subject)`, which then hangs white cards for it; use a mid or pale ground |
 | Metal looks like grey paint | Metal shows only what surrounds it | Use `softbox` or `rim_dark`; darken the ground; add bevels and steps that catch light |
 | Glass is black | Too few bounces, or nothing behind it | Use `setup` (16 bounces); put a lit backdrop behind; raise the rim lights |
 | Amber glass is a black shape on a dark ground | Nothing behind it to shine through | Put a small emitting card behind it, hidden from the camera (see `assets/example-apothecary.py`) |
 | Glass shadow is solid black | Shadow rays stop at glass | Use `clear_glass` or `liquid`, which let shadow rays through |
 | Glass is invisible | Pale ground, flat light, no wall | Give it a wall of 2 to 3 mm; darken the ground; light it from behind |
 | Liquid has a silver gap round it | Air between liquid and glass | Make the liquid overlap the inner wall by 0.1 mm |
-| Liquid colour is weak or pink | Absorption too low or too red | Raise `density`; choose a yellower tint for amber |
+| Amber liquid looks pink or peach | The tint lets too much blue through, or too little green | Use `st.AMBER`; change `density`, not the tint, to go deeper |
+| Silhouette shows flat facets or bands | A profile of straight lines, or too few `segments` | `spline()` for curves; raise `segments`; keep `wobble` under 0.5 mm on smooth bodies |
 | Object floats | It starts above the surface, or the light is too soft | Set the base to the surface height; lower the key; add a harder key for a contact shadow |
 | Object is sunk or has holes | It passes through the table | Raise it; keep `sheet` heights at zero or above |
 | Edges look like a diagram | No bevel | `bevel=` on `lathe` and `box`, `add_bevel` elsewhere |

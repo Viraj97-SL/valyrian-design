@@ -27,14 +27,43 @@ _state = {}
 
 # ---------------------------------------------------------------- scene
 
-def setup(size=(1600, 1200), samples=None, quality='draft'):
-    """Empty the file and prepare Cycles. `draft` renders at half size for quick looks."""
+def _use_gpu():
+    """Turn on the first kind of GPU that Cycles can find. Returns its name, or None."""
+    try:
+        prefs = bpy.context.preferences.addons['cycles'].preferences
+    except KeyError:
+        return None
+    for kind in ('OPTIX', 'CUDA', 'HIP', 'METAL', 'ONEAPI'):
+        try:
+            prefs.compute_device_type = kind
+        except TypeError:
+            continue
+        prefs.get_devices()
+        found = [d for d in prefs.devices if d.type == kind]
+        if found:
+            for d in prefs.devices:
+                d.use = d.type == kind
+            return kind
+    return None
+
+
+def setup(size=(1600, 1200), samples=None, quality='draft', device=None):
+    """Empty the file and prepare Cycles. `draft` renders at half size for quick looks.
+
+    device is 'cpu' or 'gpu'; left out, the STUDIO_DEVICE environment variable decides,
+    and then the CPU. Asking for a GPU that is not there falls back to the CPU and says so.
+    """
     spp, threshold, factor = QUALITY[quality]
     bpy.ops.wm.read_factory_settings(use_empty=True)
     sc = bpy.context.scene
     sc.render.engine = 'CYCLES'
     c = sc.cycles
     c.device = 'CPU'
+    if (device or os.environ.get('STUDIO_DEVICE', 'cpu')).lower() == 'gpu':
+        kind = _use_gpu()
+        if kind:
+            c.device = 'GPU'
+        print(f'studio: rendering on {kind or "the CPU (no GPU found)"}')
     c.samples = samples or spp
     c.use_adaptive_sampling = True
     c.adaptive_threshold = threshold
@@ -120,13 +149,32 @@ def rounded(profile, radius=.0015, steps=5):
     return [(p.x, p.y) for p in clean]
 
 
-def lathe(profile, material=None, at=(0, 0, 0), bevel=.0015, segments=128, name='lathe'):
+def spline(points, steps=10):
+    """A smooth curve through (radius, height) points, for bodies that should show no corners."""
+    pts = [Vector((p[0], p[1])) for p in points]
+    ends = [pts[0] * 2 - pts[1]] + pts + [pts[-1] * 2 - pts[-2]]
+    out = []
+    for p0, p1, p2, p3 in zip(ends, ends[1:], ends[2:], ends[3:]):
+        for i in range(steps):
+            t = i / steps
+            q = .5 * (2 * p1 + (p2 - p0) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t
+                      + (3 * p1 - p0 - 3 * p2 + p3) * t * t * t)
+            out.append((max(0.0, q.x), q.y))
+    return out + [(pts[-1].x, pts[-1].y)]
+
+
+def lathe(profile, material=None, at=(0, 0, 0), bevel=.0015, segments=192, name='lathe'):
     """Turn a (radius, height) profile round the Z axis: bottles, jars, cups, lids, candles.
 
     Start and end on the axis (radius 0) for a closed solid. For glass or ceramic with a
     wall, go up the outside, over the lip and down the inside.
     """
     prof = rounded(profile, bevel) if bevel else list(profile)
+    fine = [prof[0]]
+    for a, b in zip(prof, prof[1:]):  # long walls need rings of their own, or wobble() cannot bend them
+        n = max(1, math.ceil(math.dist(a, b) / .004))
+        fine += [(a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n) for i in range(1, n + 1)]
+    prof = fine
     length = [0.0]
     for a, b in zip(prof, prof[1:]):
         length.append(length[-1] + math.dist(a, b))
@@ -505,7 +553,10 @@ def _absorb(g, tint, density):
     g.link(volume.outputs[0], g.out.inputs['Volume'])
 
 
-def liquid(tint='#fbe04e', density=50.0, ior=1.36):
+AMBER = (1.0, .79, .0)  # linear RGB: passes red, much of the green, almost no blue
+
+
+def liquid(tint=AMBER, density=45.0, ior=1.36):
     """Oil, serum, whisky, juice. Colour deepens with thickness.
 
     Model it as its own solid, a hair (0.1 mm) wider than the inside of the glass.
@@ -574,38 +625,70 @@ def concrete(tint='#8a867f'):
 
 
 def plaster(tint='#d9cfc0', relief=1.0):
-    """Hand-trowelled lime plaster. Good on walls, plinths and sculptural props."""
+    """Hand-trowelled lime plaster: soft overlapping sweeps and sand, one quiet colour, no veins."""
     g = Nodes('plaster')
     v = g.coords()
-    cloud = g.ramp(g.noise(v, 22, 8, .68), [(.34, _shade(tint, .84)), (.5, tint), (.68, _shade(tint, 1.1))])
-    pins = g.math('MULTIPLY', g.remap(g.voronoi(v, 240), .09, .2, 1, 0), g.remap(g.noise(v, 60, 2), .52, .64))
-    g.set(Base_Color=g.mix(pins, cloud, _shade(tint, .55)), Roughness=.9, Specular_IOR_Level=.22)
-    trowel = g.noise(g.coords((1, 1, 1.7)), 30, 3, .5, 1.6)  # broad overlapping sweeps
-    coarse = g.bump(trowel, .0045 * relief, .75)
-    g.bump(g.math('SUBTRACT', g.noise(v, 380, 5, .72), g.math('MULTIPLY', pins, 1.5)), .0008 * relief, .9, below=coarse)
+    soft = g.ramp(g.noise(v, 13, 3, .5), [(.35, _shade(tint, .94)), (.65, _shade(tint, 1.04))])
+    g.set(Base_Color=soft, Roughness=.92, Specular_IOR_Level=.2)
+    normal = None
+    for angle, scale, depth in ((.5, 34, .0026), (-.9, 55, .0012)):  # two passes of the trowel
+        laid = g.coords((1, 2.8, 2.8), rotate=(angle, angle * .6, angle))
+        normal = g.bump(g.noise(laid, scale, 1, .4), depth * relief, .8, below=normal)
+    pins = g.math('MULTIPLY', g.remap(g.voronoi(v, 260), .08, .17, 1, 0), g.remap(g.noise(v, 70, 2), .58, .68))
+    sand = g.math('SUBTRACT', g.noise(v, 520, 3, .65), pins)
+    g.bump(sand, .0005 * relief, .9, below=normal)
     return g.mat
 
 
-def timber(light='#a5744a', dark='#4a2b17', finish=.38, ring=190.0):
-    """Sawn and oiled wood. Grain runs along X; growth rings are centred below the piece."""
+TIMBERS = {  # body, late wood and pore colour; `pores` is how open the grain is
+    'oak': ('#b08654', '#8a6138', '#5f3f24', 1.0),
+    'ash': ('#cdb08a', '#ac8c66', '#8a6e50', .7),
+    'walnut': ('#6a4631', '#452b1e', '#2a1910', .55),
+}
+
+
+def timber(species='oak', finish=.42, ring=190.0, colours=None):
+    """Sawn and oiled wood: 'oak', pale 'ash' or 'walnut'. Grain runs along the object's X axis.
+
+    The tree's centre lies below the piece, so the top is flat-sawn (arched figure), the long
+    sides are nearly straight-grained and the X ends show darker end grain. Each object drifts
+    a little in colour and figure, as separate boards do. `ring` is rings per metre;
+    `colours` overrides the species with (body, late wood, pore).
+    """
+    body, late, pore, open_grain = TIMBERS[species]
+    if colours:
+        body, late, pore = colours
     g = Nodes('timber')
-    v = g.coords((.09, 1, 1))
-    sep = g.node('SeparateXYZ')
-    g.link(v, sep.inputs[0])
-    y = g.math('ADD', sep.outputs['Y'], .013)
-    z = g.math('ADD', sep.outputs['Z'], .045)
-    z = g.math('ADD', z, g.math('MULTIPLY', sep.outputs['X'], 1.3))  # a sloping cut gives arched figure
+    info = g.node('ObjectInfo').outputs['Random']
+    tc = g.node('TexCoord')
+    sep, normal = g.node('SeparateXYZ'), g.node('SeparateXYZ')
+    g.link(tc.outputs['Object'], sep.inputs[0])
+    g.link(tc.outputs['Normal'], normal.inputs[0])
+    end = g.remap(g.math('ABSOLUTE', normal.outputs['X']), .7, .95)
+    y = g.math('ADD', sep.outputs['Y'], g.math('MULTIPLY', g.math('SUBTRACT', info, .5), .05))
+    z = g.math('ADD', g.math('ADD', sep.outputs['Z'], .05), g.math('MULTIPLY', sep.outputs['X'], .11))
     radius = g.math('SQRT', g.math('ADD', g.math('POWER', y, 2), g.math('POWER', z, 2)))
-    radius = g.math('ADD', radius, g.math('MULTIPLY', g.noise(v, 26, 4), .016))
-    radius = g.math('ADD', radius, g.math('MULTIPLY', g.noise(v, 110, 3), .0035))
+    # wandering rings of uneven width: a slow sway along the trunk and a finer change across it
+    for scale, amount, stretch in ((24, .012, .25), (110, .0036, .15)):
+        sway = g.math('SUBTRACT', g.noise(g.coords((stretch, 1, 1)), scale, 2), .5)
+        radius = g.math('ADD', radius, g.math('MULTIPLY', sway, amount))
     phase = g.math('FRACT', g.math('MULTIPLY', radius, ring))
-    late = g.math('MULTIPLY', g.math('POWER', phase, 2.2), g.remap(phase, .9, 1.0, 1, 0))
-    pores = g.remap(g.noise(g.coords((.035, 1, 1)), 950, 2), .55, .68)
-    body = g.ramp(g.noise(g.coords((.12, 1, 1)), 45, 5, .65), [(.3, _shade(light, .78)), (.72, _shade(light, 1.12))])
-    col = g.mix(late, body, dark)
-    col = g.mix(g.math('MULTIPLY', pores, .65), col, _shade(dark, .6))
-    g.set(Base_Color=col, Roughness=g.smudges(g.math('MULTIPLY_ADD', pores, .25, finish), .1))
-    g.bump(g.math('SUBTRACT', g.math('MULTIPLY', late, .35), pores), .00022, .7)
+    dense = g.math('MULTIPLY', g.remap(phase, .35, .85), g.remap(phase, .88, 1.0, 1, 0))
+    along = g.coords((.05, 1, 1))
+    figure = g.ramp(g.noise(along, 75, 4, .6), [(.3, _shade(body, .86)), (.5, body), (.72, _shade(body, 1.12))])
+    col = g.mix(g.math('MULTIPLY', dense, .55), figure, late)
+    # pores: short dashes along the grain (dots on the end), crowded in the spring wood
+    dash = g.remap(g.noise(g.coords((.09, 1, 1)), 1250, 1, .4), .6, .67)
+    crowd = g.remap(phase, .05, .4, 1.0, .3)
+    pores = g.math('MULTIPLY', g.math('MULTIPLY', dash, crowd), open_grain)
+    col = g.mix(g.math('MULTIPLY', pores, .75), col, pore)
+    col = g.mix(g.math('MULTIPLY', end, .5), col, _shade(late, .55))
+    drift = g.node('HueSaturation')
+    g.link(col, drift.inputs['Color'])
+    g.link(g.remap(info, 0, 1, .86, 1.12), drift.inputs['Value'])
+    g.set(Base_Color=drift.outputs['Color'],
+          Roughness=g.smudges(g.math('ADD', g.math('MULTIPLY_ADD', pores, .2, finish), g.math('MULTIPLY', end, .2)), .09))
+    g.bump(g.math('SUBTRACT', g.math('MULTIPLY', dense, .15), pores), .00012, .7)
     return g.mat
 
 
@@ -903,37 +986,45 @@ def light(name='softbox', subject=(), turn=0.0, level=1.0):
     """Set up one of LIGHTS round the subject. `turn` rotates the whole rig (degrees);
     `level` scales its brightness. Call after building the subject."""
     centre, r = _subject(subject)
+    # A mirror shows the room. For polished metal, hang broad white cards in front of it.
+    cards = []
+    if any(slot.material and slot.material.name.startswith('polished_metal')
+           for obj in subject for slot in obj.material_slots):
+        cards = [(-28, 14, 58, 70, 2.2, WHITE), (38, 6, 34, 64, 1.3, WARM), (0, 58, 120, 30, 1.0, WHITE)]
+
+    def environment(base, panels):
+        return _environment(base, panels + cards)
 
     def box_light(az, el, dist, size, power, tint=WHITE, **kw):
         return area_light(centre, r, az + turn, el, dist, size, power * level, tint, **kw)
 
     if name == 'softbox':
-        _world(_environment((.14, .34, .16), [(-55, 25, 55, 65, 4.5, WHITE), (78, 8, 14, 80, 2.6, COOL),
+        _world(environment((.14, .34, .16), [(-55, 25, 55, 65, 4.5, WHITE), (78, 8, 14, 80, 2.6, COOL),
                                               (0, 72, 70, 40, 1.4, WHITE), (175, 30, 40, 25, .8, WARM),
                                               (-8, 12, 10, 55, 1.5, WHITE), (30, 4, 34, 46, .5, WARM), (-118, 8, 10, 60, 1.8, WHITE)]), level, turn)
         box_light(-55, 38, 5, (3.4, 3.4), .75)
         box_light(70, 15, 6, (2.0, 4.0), .1, COOL)
         box_light(135, 42, 5, (.8, 3.5), .28, WARM)
     elif name == 'window':
-        _world(_environment((.12, .2, .24), [(-78, 14, 55, 58, 5.0, (.9, .95, 1.0)), (60, 10, 80, 60, .5, WARM),
+        _world(environment((.12, .2, .24), [(-78, 14, 55, 58, 5.0, (.9, .95, 1.0)), (60, 10, 80, 60, .5, WARM),
                                              (0, 75, 90, 40, .5, WHITE)]), level, turn)
         sun(-68 + turn, 30, 2.6 * level, 2.2, (1.0, .93, .83))
         _gobo(centre, r, -68 + turn, 30, 7)
         box_light(-80, 22, 6, (4.5, 5), .32, (.86, .92, 1.0))
         box_light(65, 12, 6, (4, 4), .07, WARM)
     elif name == 'hard_sun':
-        _world(_environment((.16, .3, .34), [(-62, 38, 9, 9, 18.0, WARM), (70, 45, 120, 90, .42, COOL)]), level, turn)
+        _world(environment((.16, .3, .34), [(-62, 38, 9, 9, 18.0, WARM), (70, 45, 120, 90, .42, COOL)]), level, turn)
         sun(-62 + turn, 36, 4.6 * level, .6, (1.0, .9, .76))
         box_light(60, 8, 7, (6, 4), .05, WARM)
     elif name == 'rim_dark':
-        _world(_environment((.003, .006, .01), [(-128, 12, 14, 95, 7.0, COOL), (122, 12, 18, 95, 6.0, WARM),
+        _world(environment((.003, .006, .01), [(-128, 12, 14, 95, 7.0, COOL), (122, 12, 18, 95, 6.0, WARM),
                                                 (-30, 50, 45, 25, .55, WHITE), (20, 5, 5, 60, .5, WHITE)]), level, turn)
         box_light(-132, 30, 4.5, (.9, 4.5), 1.1, COOL)
         box_light(128, 24, 4.5, (1.2, 4.5), .9, WARM)
         box_light(-20, 68, 5, (1.6, 1.6), .22)
         box_light(25, 12, 8, (3, 3), .025)
     elif name == 'flat_lay':
-        _world(_environment((.3, .36, .3), [(-50, 45, 60, 45, 2.6, WHITE), (110, 35, 70, 50, .9, COOL),
+        _world(environment((.3, .36, .3), [(-50, 45, 60, 45, 2.6, WHITE), (110, 35, 70, 50, .9, COOL),
                                             (0, 65, 50, 30, .9, WARM)]), level, turn)
         sun(-52 + turn, 46, 2.3 * level, 14, (1.0, .95, .9))
         box_light(120, 40, 6, (5, 5), .08, COOL)

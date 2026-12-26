@@ -18,6 +18,8 @@ python3.13 -m venv .studio && .studio/bin/pip install bpy==5.3.1 numpy
 .studio/bin/python my-shot.py
 ```
 
+Everything runs on the CPU. With a supported GPU, set `STUDIO_DEVICE=gpu` or pass `setup(..., device='gpu')` (OptiX, CUDA, HIP, Metal or oneAPI); without one it says so and uses the CPU.
+
 ## A shot
 
 ```python
@@ -41,7 +43,7 @@ Units are metres and Z is up. Build at real size: depth of field and grain depen
 3. **Model the product** from turned profiles, blocks and tubes with `references/modelling.md`. Bevel every edge. Give bottles and cups a real wall.
 4. **Give it materials**, then add use: `wobble`, `scatter`, smudges, a second object at an angle.
 5. **Draft, open the picture, change one thing.** Six rounds is normal. Fix light before material, material before shape.
-6. **Render final** and look at both framings at full size. Ask whether a stranger would call it a photograph. If not, check `references/troubleshooting.md`.
+6. **Render final** (several minutes a picture, so run it in the background) and look at both framings at full size. Ask whether a stranger would call it a photograph. If not, check `references/troubleshooting.md`.
 
 ## What is in the library
 
@@ -52,8 +54,8 @@ Units are metres and Z is up. Build at real size: depth of field and grain depen
 | Metals | `brushed_metal`, `polished_metal`, `aged_metal`, `painted_metal` |
 | Glass and liquid | `clear_glass`, `frosted_glass`, `liquid` |
 | Ceramic and stone | `glazed_ceramic`, `raw_ceramic`, `marble`, `concrete`, `plaster` |
-| Soft and organic | `timber`, `leather`, `linen`, `paper`, `wax`, `rubber` |
-| Shapes | `lathe`, `box`, `tube`, `sheet`, `text`, `mesh`, `add_bevel` |
+| Soft and organic | `timber` (oak, ash, walnut), `leather`, `linen`, `paper`, `wax`, `rubber` |
+| Shapes | `lathe`, `spline`, `box`, `tube`, `sheet`, `text`, `mesh`, `add_bevel` |
 | Imperfection | `wobble`, `scatter`, `rounded`, `Nodes.smudges` |
 | `backdrop(kind, material)` | `sweep`, `table`, `surface` |
 | `camera(preset, subject)` | `product`, `hero`, `detail`, `table`, `top` |

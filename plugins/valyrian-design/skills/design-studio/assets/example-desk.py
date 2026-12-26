@@ -26,7 +26,7 @@ band = st.box((.008, .207, .0008), st.rubber('#17221f'), at=(0, 0, .0158), bevel
 for obj, dx in ((back, -.075), (pages, -.075), (cover, -.075), (band, -.028)):
     place(obj, dx, .0, 4)
 
-wood = st.timber('#c99a62', '#7a4a24', finish=.28)
+wood = st.timber('ash', finish=.3)
 shaft = st.lathe([(0, 0), (.0042, 0), (.0042, .148), (0, .148)], st.painted_metal('#b8862f', chips=.2), segments=6, bevel=.0003)
 tip = st.lathe([(0, .148), (.0041, .148), (.0009, .166), (0, .166)], wood, segments=24, bevel=.0002)
 lead = st.lathe([(0, .166), (.0009, .166), (0, .1695)], st.brushed_metal('#55565a'), bevel=0)
@@ -51,7 +51,7 @@ for x, y, turn in [(.097, -.052, 20), (.112, -.062, -55), (.104, -.066, 80)]:
     clips.append(place(st.tube(loop, .00055, st.polished_metal()), x, y, turn, .0125))
 st.scatter((-.005, -.09, 0), .018, 45, size=(.0003, .0012), material=st.matte('#6d5338', .9))
 
-st.backdrop('surface', st.timber('#77502f', '#47301c', finish=.42, ring=65), width=1.2, depth=.6)
+st.backdrop('surface', st.timber('walnut', ring=120), width=1.2, depth=.6)
 subject = [cover, note, dish, shaft]
 st.light('flat_lay', subject)
 st.camera('top', subject, fill=.86, fstop=11, phone_fill=.9)
