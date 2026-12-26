@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Water light</title>
+<style>
+  @font-face { font-family: "Water Sans"; src: url("urbanist.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+  html, body { margin: 0; height: 100%; background: #c9ccca; }
+  #stage { min-height: 100vh; min-height: 100dvh; display: flex; align-items: center; font-family: "Water Sans", ui-sans-serif, sans-serif; -webkit-user-select: none; user-select: none; }
+  .words { margin: 0 0 8vh clamp(20px, 8vw, 130px); width: min(29rem, calc(100% - 40px)); }
+  h1 { font-weight: 500; font-size: clamp(2.7rem, 6.2vw, 5rem); line-height: 1.02; letter-spacing: -.02em; margin: 0 0 .45em; text-wrap: balance; }
+  p { font-size: clamp(1.15rem, 1.5vw, 1.35rem); font-weight: 500; line-height: 1.5; margin: 0 0 1.5em; max-width: 23rem; }
+  a { display: inline-block; font-size: 1.05rem; font-weight: 600; color: #f2f7f8; background: #14212a; padding: .8em 1.5em; border-radius: 4px; text-decoration: none; }
+  a:hover { background: #263a46; }
+  a:focus-visible { outline: 2px solid #14212a; outline-offset: 4px; box-shadow: 0 0 0 8px #f2f7f8; }
+</style>
+</head>
+<body>
+<main id="stage" data-piece>
+  <div class="words">
+    <h1>A house by still water</h1>
+    <p>Quiet rooms that open on to the harbour. Sample text for a small hotel.</p>
+    <a href="#stage">See the rooms</a>
+  </div>
+</main>
+<script type="module">
+  import { mount } from './water-light.js';
+  const stage = document.getElementById('stage');
+  stage.piece = mount(stage);
+</script>
+</body>
+</html>
