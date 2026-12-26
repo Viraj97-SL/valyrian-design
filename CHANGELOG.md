@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- `design-review` visits the page the way a person does: pictures down the scroll and in the first second, one contact sheet per width, weight, layout shift, blank canvases, broken images and text contrast measured from pixels, with limits for CI
+- `prepare-images.mjs` turns large photographs into responsive files with crops, placeholders and ready markup
+- Harrow: the header link no longer disappears against hot steel or covers the page below, both found by the new check
 - `npx github:Viraj97-SL/valyrian-design add <id>` puts a piece, theme or page into Next.js, Vite, Vue, Svelte, Astro or plain HTML projects
 - The MCP server can list pieces, return their source files and suggest what fits a trade and a task
 - Pieces: a letterpress title, leaf shadows on plaster and a shelf of cloth-bound books

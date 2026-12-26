@@ -68,7 +68,7 @@ test('every rule id the scripts emit is a real rule', () => {
   const areas = [...new Set(rules.map((r) => r.id.split('.')[0]))].join('|');
   const read = (name) => readFileSync(join(SKILLS, 'design-review/scripts', name), 'utf8');
   const check = [...read('check.mjs').matchAll(/add\('\w+', '([\w.-]+)'/g)].map((m) => m[1]);
-  const capture = [...read('capture.mjs').matchAll(new RegExp(`\\(((?:${areas})\\.[\\w-]+)[;)]`, 'g'))].map((m) => m[1]);
+  const capture = [...(read('capture.mjs') + read('visit.mjs')).matchAll(new RegExp(`\\(((?:${areas})\\.[\\w-]+)[;)]`, 'g'))].map((m) => m[1]);
   assert.ok(check.length > 10 && capture.length > 5);
   assert.deepEqual([...check, ...capture].filter((id) => !id.startsWith('cliche.') && !known.has(id)), []);
 });
