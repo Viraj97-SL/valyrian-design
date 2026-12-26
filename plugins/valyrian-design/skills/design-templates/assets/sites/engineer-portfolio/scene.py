@@ -13,17 +13,30 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 argv = sys.argv[1:]
 def arg(n, d): return type(d)(argv[argv.index('--' + n) + 1]) if '--' + n in argv else d
 
-def samples():
+def content():
+    """Read what the pictures need from content.js, without running it."""
     src = open(os.path.join(HERE, 'content.js'), encoding='utf-8').read()
-    block = src[src.index('samples: ['):]
-    block = block[:block.index(']\n  },')]
-    return [(float(a), int(b)) for a, b in re.findall(r'\[([0-9.]+), ([01])\]', block)]
+    src = re.sub(r'/\*.*?\*/', '', src, flags=re.S)
+    def array(key):
+        i = src.index('[', re.search(r'\b%s:\s*\[' % key, src).start()); depth = 0
+        for j in range(i, len(src)):
+            depth += {'[': 1, ']': -1}.get(src[j], 0)
+            if not depth: return src[i:j + 1]
+    def string(key): return re.search(r'\b%s:\s*"((?:[^"\\]|\\.)*)"' % key, src).group(1)
+    c = {k: string(k) for k in ('counter', 'counterPlate', 'drawerLabel', 'cardTab', 'cardTitle', 'cardFoot')}
+    c.update({k: re.findall(r'"((?:[^"\\]|\\.)*)"', array(k)) for k in ('tabs', 'cardLines')})
+    c['samples'] = [(float(a), int(b)) for a, b in re.findall(r'\[\s*([0-9]*\.?[0-9]+)\s*,\s*([01])\s*\]', array('samples'))]
+    c['start'] = float(re.search(r'\bstart:\s*([0-9.]+)', src).group(1))
+    return c
+
+C = content()
 
 # ---------------------------------------------------------------- packing
 def pack(raw, out):
     from PIL import Image, ImageChops, ImageFilter
     os.makedirs(out, exist_ok=True)
     def save(name, src, width=None, q=82, alpha=False, shade=.82):
+        if not os.path.exists(os.path.join(raw, src + '.png')): return
         im = Image.open(os.path.join(raw, src + '.png')).convert('RGBA' if alpha else 'RGB')
         if alpha:   # lift the faint haze the shadow catcher leaves, and soften the cut edges
             a = im.getchannel('A').point(lambda v: 0 if v < 14 else round((v - 14) * (255 / 241) * (1 if v > 245 else shade)))
@@ -34,8 +47,8 @@ def pack(raw, out):
         p = os.path.join(out, name + '.webp')
         im.save(p, 'WEBP', quality=q, method=6, alpha_quality=72)
         print(name, im.size, os.path.getsize(p) // 1024, 'KB')
-    save('hero', 'hero', q=84); save('hero-800', 'hero', 900, q=80)
-    save('hero-tall', 'hero_tall', q=80)
+    save('hero', 'hero', q=90); save('hero-1200', 'hero', 1200, q=84)
+    save('hero-tall', 'hero_tall', q=87)
     save('tray', 'tray', q=84); save('tray-700', 'tray', 700, q=80)
     for n in ('bead-red', 'bead-cream'): save(n, n.replace('-', '_'), alpha=True, q=86)
     save('gate', 'gate', alpha=True, q=78, shade=.55)
@@ -57,7 +70,7 @@ sc = bpy.context.scene
 sc.render.engine = 'CYCLES'
 c = sc.cycles
 c.device = 'CPU'; c.samples = SPP; c.use_adaptive_sampling = True; c.adaptive_threshold = .015
-c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'; c.max_bounces = 7; c.sample_clamp_indirect = 6
+c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'; c.denoising_prefilter = 'ACCURATE'; c.denoising_input_passes = 'RGB_ALBEDO_NORMAL'; c.max_bounces = 7; c.sample_clamp_indirect = 6
 c.caustics_reflective = False; c.caustics_refractive = False
 sc.view_settings.view_transform = 'AgX'
 try: sc.view_settings.look = 'AgX - Medium High Contrast'
@@ -265,22 +278,27 @@ def card_index(parent):
     fy = -D / 2 - .0165
     box((.17, .005, .062), (0, fy, .105), BRASS, .002, parent)
     box((.148, .006, .042), (0, fy - .001, .105), CARD, .001, parent)
-    text('MANUALS  A to F', .016, (0, fy - .0048, .105), INK, parent, (math.pi / 2, 0, 0))
+    text(C['drawerLabel'], .016, (0, fy - .0048, .105), INK, parent, (math.pi / 2, 0, 0))
     lathe([(.030, 0), (.028, .007), (.012, .012), (.012, .022), (.022, .028), (.019, .038), (.004, .042)], (0, -D / 2 - .014, .047), BRASS, parent, rot=(math.pi / 2, 0, 0))
     y = -.205; i = 0
     while y < .21:
         tab = (-.11, 0, .11)[i % 3] if i % 4 == 1 else None
-        lab = ('brakes', 'doors', 'drive', 'ropes', 'safety', 'wiring', 'pit')[(i // 4) % 7] if tab is not None else None
+        lab = C['tabs'][(i // 4) % len(C['tabs'])] if tab is not None else None
         card(parent, y, .032, -.10 + rng.uniform(-.03, .03) - (.12 if y < -.03 else -.04), CARD, tab, lab, h=.150 + rng.uniform(-.004, .004))
         y += .0125; i += 1
-    p = card(parent, -.028, .165, -.05, CARD, -.10, 'brakes', h=.215)
-    text('4.2  Brake gap', .030, (-.145, -.003, .178), INK, p, (math.pi / 2, 0, 0), align='LEFT')
-    for k, ln in enumerate((.27, .25, .28, .20, .265, .15)):
-        box((ln, .0006, .0045), (-.145 + ln / 2, -.0022, .140 - k * .019), INK, 0, p)
-    box((.288, .0008, .0030), (-.001, -.0022, .158), CARD_R, 0, p)
+    p = card(parent, -.028, .165, -.05, CARD, -.10, C['cardTab'], h=.228)
+    def line(words, size, z, m=INK):   # shrinks a long line so that it stays on the card
+        o = text(words, size, (-.153, -.0024, z), m, p, (math.pi / 2, 0, 0), depth=.0002, align='LEFT')
+        bpy.context.view_layer.update()
+        if o.dimensions.x > .306: o.data.size = size * .306 / o.dimensions.x
+    line(C['cardTitle'], .029, .198)
+    box((.306, .0008, .0028), (0, -.0022, .178), CARD_R, 0, p)
+    for k, words in enumerate(C['cardLines'][:5]): line(words, .0182, .155 - k * .0235)
+    line(C['cardFoot'], .0125, .036, CARD_R)
 
 # ---------------------------------------------------------------- the cost counter
-def counter(parent, value='00417'):
+def counter(parent, value=None):
+    value = (value or C['counter'])[-5:].rjust(5, '0')
     box((.46, .17, .030), (0, 0, .015), OAK, .006, parent)
     for x in (-.195, .195):
         box((.040, .14, .17), (x, 0, .115), PLUM, .016, parent)
@@ -299,7 +317,7 @@ def counter(parent, value='00417'):
     for z in (.156, .080):   # the reading window: two brass lips
         box((.35, .007, .030), (0, -r - .007, z), BRASS, .002, parent)
     box((.19, .006, .030), (0, -.088, .016), BRASS, .002, parent)
-    text('PENCE  PER  100  ASKS', .0105, (0, -.0915, .016), INK, parent, (math.pi / 2, 0, 0))
+    text(C['counterPlate'], .0105, (0, -.0915, .016), INK, parent, (math.pi / 2, 0, 0))
 
 # ---------------------------------------------------------------- room and light
 def room(wall=True, bench_front=-.80):
@@ -357,16 +375,20 @@ def render(name):
 TOP_W, TOP_RES = 1.24, (1400, 992)
 
 def shot(name):
-    if name in ('hero', 'hero_tall'):
+    if name == 'hero':
         room(bench_front=-2.36); sun_and_sky()
-        tray(empty((-.34, -.27, 0), -.15), samples(), .0)
+        c.adaptive_threshold = .006
+        tray(empty((-.34, -.27, 0), -.15), C['samples'], C['start'] - .5)
         balance(empty((.53, .17, 0), -.12))
         card_index(empty((.93, -.30, 0), -.34))
         counter(empty((-.22, .42, 0), .05))
-        if name == 'hero':
-            camera((.05, -3.55, 1.62), (.11, 0, .335), 58, (1700, 1000), fstop=1.0, focus=(-.1, -.3, .1))
-        else:
-            camera((.10, -3.75, 2.05), (.08, -.06, .21), 65, (900, 700), fstop=1.0, focus=(0, -.2, .1))
+        camera((.05, -3.55, 1.62), (.11, 0, .335), 58, (2400, 1412), fstop=2.6, focus=(-.15, -.25, .15))
+    elif name == 'hero_tall':   # its own arrangement: close on the tray, the balance behind it
+        room(bench_front=-2.36); sun_and_sky()
+        c.adaptive_threshold = .008
+        tray(empty((0, -.34, 0), -.05), C['samples'], C['start'] - .5)
+        balance(empty((.02, .36, 0), -.04))
+        camera((.06, -3.05, 2.20), (.0, -.08, .20), 76, (1000, 1120), fstop=2.4, focus=(0, -.2, .1))
     elif name in ('tray', 'bead_red', 'bead_cream', 'gate'):
         sun_and_sky(window=False, strength=3.6)
         root = empty((0, 0, 0))
@@ -388,7 +410,7 @@ def shot(name):
         camera((-.55, -2.05, .78), (-.01, 0, .29), 70, (1000, 1200), fstop=.9, focus=(0, 0, .35))
     elif name == 'cards':
         room(); sun_and_sky(); card_index(empty((0, 0, 0), -.30)); counter(empty((-.62, .42, 0), .25))
-        camera((-.42, -1.30, .80), (.0, -.02, .20), 68, (1000, 1200), fstop=.8, focus=(0, -.04, .30))
+        camera((-.34, -1.28, .80), (.0, -.02, .22), 70, (1000, 1200), fstop=2.2, focus=(0, -.04, .31))
     elif name == 'counter':
         room(); sun_and_sky(); counter(empty((0, 0, 0), -.16))
         camera((-.20, -.98, .36), (.012, 0, .100), 70, (1600, 800), fstop=.8, focus=(0, -.07, .11))
@@ -397,5 +419,9 @@ if SHOT == 'all':
     import subprocess
     for s in ('hero', 'hero_tall', 'tray', 'bead_red', 'bead_cream', 'gate', 'scales', 'cards', 'counter'):
         subprocess.run([sys.executable, os.path.abspath(__file__), '--shot', s, '--out', OUT, '--scale', str(SCALE), '--spp', str(SPP)], check=True)
+elif ',' in SHOT:
+    import subprocess
+    for one in SHOT.split(','):
+        subprocess.run([sys.executable, os.path.abspath(__file__), '--shot', one, '--out', OUT, '--scale', str(SCALE), '--spp', str(SPP)], check=True)
 else:
     shot(SHOT); render(SHOT)

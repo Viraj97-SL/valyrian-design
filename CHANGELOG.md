@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The engineer portfolio has sharper pictures, its own picture for phones and all its content in one file
 - Any words sewn in satin stitch on denim
 - A letterpress ticket you tear along its perforation
 - A beeswax candle that burns down as work gets done
