@@ -37,12 +37,18 @@ function html(items) {
 
 export function outputs() {
   const items = catalog();
-  const skillPath = `${SKILLS}/design-patterns/SKILL.md`;
-  const table = ['| Page in `assets/` | Kind | Use |', '|---|---|---|', ...items.filter((i) => i.skill === 'design-patterns').map((i) => `| \`${i.id}.html\` | ${i.category} | ${i.use.replaceAll('|', '/')} |`)].join('\n');
+  const between = (path, rows) => [path, readFileSync(root + path, 'utf8').replace(/<!-- table:start -->[\s\S]*?<!-- table:end -->/, () => `<!-- table:start -->\n${rows.join('\n')}\n<!-- table:end -->`)];
+  const cell = (t) => t.replaceAll('|', '/');
+  const of = (skill) => items.filter((i) => i.skill === skill);
+  const guides = readdirSync(`${root}${SKILLS}/design-templates/references`).map((f) => [f, readFileSync(`${root}${SKILLS}/design-templates/references/${f}`, 'utf8')]);
+  const guideFor = (id) => { const g = guides.find(([, text]) => text.includes(`${id}.html`)); if (!g) throw new Error(`no guide mentions ${id}.html`); return g[0]; };
   return {
     'showcase/catalog.json': `${JSON.stringify(items, null, 2)}\n`,
     'index.html': html(items),
-    [skillPath]: readFileSync(root + skillPath, 'utf8').replace(/<!-- table:start -->[\s\S]*?<!-- table:end -->/, () => `<!-- table:start -->\n${table}\n<!-- table:end -->`),
+    ...Object.fromEntries([
+      between(`${SKILLS}/design-patterns/SKILL.md`, ['| Page in `assets/` | Kind | Use |', '|---|---|---|', ...of('design-patterns').map((i) => `| \`${i.id}.html\` | ${i.category} | ${cell(i.use)} |`)]),
+      between(`${SKILLS}/design-templates/SKILL.md`, ['| File in `assets/` | Use | Guide |', '|---|---|---|', ...of('design-templates').map((i) => `| \`${i.id}.html\` | ${cell(i.use)} | \`references/${guideFor(i.id)}\` |`)]),
+    ]),
   };
 }
 

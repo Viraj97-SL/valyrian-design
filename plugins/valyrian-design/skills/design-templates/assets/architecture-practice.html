@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Marl Oduya Architects: we leave most of it alone</title>
+<!-- valyrian: {"title":"Architects who show what they kept","category":"Templates","use":"An architecture, interior or restoration practice whose judgement is easier to see in a before and after than in a photograph","tags":["architecture","portfolio","before-after","drawings","case-studies"],"tech":"SVG section drawings with four stages from one data attribute, CSS transitions, vanilla JS"} -->
+<meta name="description" content="Marl Oduya alters buildings that already exist. Every project here is drawn as kept, removed and added, so you can see exactly how little we did.">
+<style>
+@font-face{font-family:"Host Grotesk";src:url("../../design-library/fonts/hostgrotesk.woff2") format("woff2");font-weight:300 800;font-display:swap}
+/* ---------- Knobs ---------- */
+:root{
+  --sheet:#dfe4e4;      /* drafting film */
+  --kept:#23282b;       /* what was there. Also the text */
+  --kept-2:#7f898c;     /* what was there, seen beyond the cut */
+  --kept-3:#c3cbcc;
+  --added:#e0301e;      /* what we added. 4.6:1 with white on it; never used for small text on the sheet */
+  --added-2:#f0948a;
+  --gone:#f6cf2e;       /* what we took away */
+  --earth:#23282b;
+  --face:"Host Grotesk","Helvetica Neue",Arial,sans-serif;
+  --edge:clamp(1.15rem,3.6vw,4rem);
+  --gap:clamp(5rem,11vw,11rem);
+}
+*,::before,::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--sheet);color:var(--kept);font:400 1.125rem/1.5 var(--face)}
+h1,h2,h3,p,ul,ol,dl,dd,figure,fieldset,legend{margin:0;padding:0;border:0}
+ul,ol{list-style:none}
+h1,h2{font-weight:400;letter-spacing:-.045em;line-height:.98;text-wrap:balance}
+h2{font-size:clamp(2.4rem,5vw,5.2rem)}
+p{text-wrap:pretty}
+a{color:inherit;text-underline-offset:.22em;text-decoration-thickness:1px}a:hover{text-decoration-thickness:3px}
+button,input,textarea,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--kept);outline-offset:3px}
+.skip{position:absolute;left:1rem;top:-6rem;background:var(--kept);color:#fff;padding:.8rem 1rem;z-index:9}.skip:focus{top:.5rem}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* ---------- Four stages of a drawing ----------
+   Each part of a drawing says what happens to it: k is kept, g is removed, n is new.
+   The figure holds one attribute, data-stage, and these rules do the rest. */
+.k{fill:var(--kept)}.k2{fill:var(--kept-2)}.k3{fill:var(--kept-3)}
+.kl{fill:none;stroke:var(--kept);stroke-width:3}
+.g{fill:var(--kept);transition:fill .3s,opacity .45s,transform .6s cubic-bezier(.5,0,.8,.3)}
+.g2{fill:var(--kept-2)}
+.n{fill:var(--added);transition:opacity .4s,transform .75s cubic-bezier(.2,.8,.2,1),fill .4s}
+.n2{fill:var(--added-2)}
+.nl{fill:none;stroke:var(--added);stroke-width:3}
+.life{transition:opacity .5s .3s}
+[data-stage=was] .n,[data-stage=was] .life,[data-stage=gone] .n,[data-stage=gone] .life{opacity:0}
+[data-stage=was] .n,[data-stage=gone] .n{transform:translateY(-36px)}
+[data-stage=gone] .g{fill:var(--gone)}
+[data-stage=new] .g,[data-stage=now] .g{opacity:0;transform:translateY(26px)}
+[data-stage=new] .life{opacity:0}
+/* "Now" drops the drawing code: after a while nobody should be able to tell. */
+[data-stage=now] .n{fill:var(--kept)}[data-stage=now] .n2{fill:var(--kept-2)}[data-stage=now] .nl{stroke:var(--kept);fill:none}
+[data-stage=now] .ray{fill:#fff;opacity:.6}
+.sky{fill:#fff}
+
+.stages{display:flex;flex-wrap:wrap}
+.stages label{position:relative;cursor:pointer;padding:.7rem 1.1rem .7rem 0;margin-right:1.1rem;font-weight:500;font-size:1.0625rem;display:flex;gap:.6rem;align-items:center}
+.stages input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.stages i{width:1.15rem;height:1.15rem;border:2px solid var(--kept);background:var(--c);transition:box-shadow .2s}
+.stages label:has(:checked){font-weight:800}
+.stages label:has(:checked) i{box-shadow:0 0 0 3px var(--sheet),0 0 0 6px var(--kept)}
+.stages label:hover{text-decoration:underline;text-underline-offset:.3em}
+.stages label:has(:focus-visible){outline:3px solid var(--kept);outline-offset:2px}
+.stages .s1{--c:var(--kept)}.stages .s2{--c:var(--gone)}.stages .s3{--c:var(--added)}.stages .s4{--c:#fff}
+
+/* ---------- Opening: the ground runs from edge to edge ---------- */
+.open{min-height:min(100svh,64rem);display:flex;flex-direction:column}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:.1rem 1.8rem;padding:1.1rem var(--edge)}
+header .brand{font-weight:700;letter-spacing:-.02em;font-size:1.25rem;text-decoration:none;margin-right:auto;padding:.3rem 0}
+header a:not(.brand){text-decoration:none;padding:.4rem 0}header a:not(.brand):hover{text-decoration:underline}
+.lead{padding:clamp(1rem,1.7vw,2.4rem) var(--edge) 0;display:grid;grid-template-columns:minmax(0,8fr) minmax(0,4fr);gap:1.4rem 4rem;align-items:end;position:relative;z-index:1}
+h1{font-size:clamp(3.4rem,8.6vw,9rem);line-height:.9;letter-spacing:-.06em;max-width:7em}
+.lead p{font-size:clamp(1.125rem,1.35vw,1.375rem);line-height:1.42;max-width:26rem}
+/* The drawing is taller than its box and spills up behind the headline, so the controls stay on the first screen. */
+.hero{flex:1;position:relative;min-height:clamp(17rem,31.5vw,60rem)}
+.hero svg{overflow:visible;position:absolute;inset:0;width:100%;height:100%;display:block}
+.under{margin-top:-2px;position:relative;background:var(--earth);color:#fff;padding:1.1rem var(--edge) 1.4rem;display:grid;grid-template-columns:auto minmax(0,1fr);gap:.4rem 3rem;align-items:center;--sheet:var(--earth)}
+.under .stages i,.under .stages label:has(:checked) i{border-color:#fff}
+.under .stages label:has(:checked) i{box-shadow:0 0 0 3px var(--earth),0 0 0 6px #fff}
+.under .stages .s1{--c:#23282b}
+.under .stages label:has(:focus-visible),.under :focus-visible{outline-color:#fff}
+.under p{min-height:3em;display:flex;align-items:center}
+
+/* ---------- Statement ---------- */
+.why{padding:var(--gap) var(--edge);display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:2rem 1.5rem}
+.why h2{grid-column:1/9}
+.why div{grid-column:7/13;columns:2;column-gap:2.5rem}
+.why div p{break-inside:avoid}.why div p+p{margin-top:1rem}
+
+/* ---------- Projects ---------- */
+.job{padding:0 0 var(--gap);position:relative}
+.job .txt{padding:0 var(--edge)}
+.job h3{font-size:clamp(2rem,3.9vw,4.1rem);font-weight:400;letter-spacing:-.045em;line-height:1}
+.job figure svg{display:block;width:100%;height:auto}
+.share{display:flex;height:1.05rem;margin:1.3rem 0 .6rem}
+.share i{background:var(--c);flex:var(--v);transition:flex-grow .5s}.share i+i{margin-left:3px}
+.sums{display:flex;flex-wrap:wrap;gap:.1rem 1.6rem;font-variant-numeric:tabular-nums}
+.sums b{font-weight:700}
+.job .txt p{max-width:34rem}.job .txt p+p{margin-top:.8rem}
+.job details{margin-top:1.1rem;border-top:2px solid var(--kept);max-width:34rem}
+.job summary{cursor:pointer;font-weight:700;padding:.75rem 0;list-style:none;display:flex;justify-content:space-between}
+.job summary::-webkit-details-marker{display:none}
+.job summary::after{content:"+";font-weight:400;font-size:1.6rem;line-height:1}.job details[open] summary::after{content:"−"}
+.job details li{padding:.4rem 0;border-top:1px solid #a7b0b1}
+/* A: drawing beside text, bleeding right. B: full width. C: tall and narrow, bleeding left. */
+.a{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);align-items:end}
+.a .stages{margin-top:1.2rem}.a .stages label{margin-right:.3rem;padding-right:.6rem}
+.b .row{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,6fr);gap:1.4rem 4rem;padding-top:1.4rem}
+.b .row .stages{margin-bottom:.4rem}
+.c{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,6fr);align-items:end}
+.groundline{height:16px;background:var(--earth)}
+
+/* ---------- All work ---------- */
+.list{background:#fff;padding:var(--gap) var(--edge)}
+.list .top{display:flex;flex-wrap:wrap;gap:1rem 3rem;justify-content:space-between;align-items:end;margin-bottom:clamp(2rem,4vw,3.5rem)}
+.list ol{border-top:2px solid var(--kept)}
+.list li{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,2.4fr) 4.5rem minmax(0,6fr);gap:1.4rem;align-items:center;padding:.85rem 0;border-bottom:1px solid var(--kept-3)}
+.list li b{font-weight:500;font-size:clamp(1.2rem,1.7vw,1.6rem);letter-spacing:-.02em;line-height:1.2}
+.list .bar{display:flex;height:1.6rem}.list .bar i{background:var(--c);flex:var(--v)}.list .bar i+i{margin-left:3px}
+.list .yr{font-variant-numeric:tabular-nums}
+.key{display:flex;flex-wrap:wrap;gap:.3rem 1.5rem}.key span{display:flex;gap:.5rem;align-items:center}.key i{width:1rem;height:1rem;background:var(--c)}
+.kk{--c:var(--kept)}.gg{--c:var(--gone)}.nn{--c:var(--added)}
+
+/* ---------- How it goes ---------- */
+.how{padding:var(--gap) var(--edge);display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:2.5rem 4rem}
+.how ol{border-left:3px solid var(--kept)}
+.how li{padding:0 0 2.4rem clamp(1.2rem,3vw,3rem);position:relative;display:grid;grid-template-columns:minmax(0,3fr) minmax(0,5fr);gap:.4rem 2rem}
+.how li:last-child{padding-bottom:0}
+.how li::before{content:"";position:absolute;left:-3px;top:.75rem;width:1.6rem;height:3px;background:var(--kept)}
+.how h3{font-size:1.5rem;font-weight:500;letter-spacing:-.025em;line-height:1.2}
+.how h3 span{display:block;font-size:1.0625rem;font-weight:400;letter-spacing:0;margin-top:.2rem}
+
+/* ---------- People ---------- */
+.folk{padding:0 var(--edge) var(--gap);display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:2.5rem 4rem;align-items:end}
+.folk svg{display:block;width:100%;height:auto}
+.folk li{padding:.7rem 0;border-top:1px solid var(--kept-2)}.folk li b{font-weight:700}
+.folk h2{margin-bottom:1.6rem}
+
+/* ---------- Contact ---------- */
+.talk{background:var(--added);color:#fff;padding:var(--gap) var(--edge)}
+.talk .in{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,6fr);gap:2.5rem 4rem;align-items:start}
+.talk h2{font-size:clamp(3rem,7.4vw,8rem);line-height:.92;letter-spacing:-.06em}
+.talk .in>div>p{font-size:1.25rem;line-height:1.4;max-width:27rem;margin-top:1.5rem}
+.talk :focus-visible{outline-color:#fff}
+form{background:#fff;color:var(--kept);padding:clamp(1.3rem,3vw,2.8rem);display:grid;gap:1.6rem}
+form :focus-visible,.talk .done :focus-visible{outline-color:var(--kept)}
+legend,form label.l{font-weight:700;display:block;margin-bottom:.5rem}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}
+.opts label{position:relative;border:2px solid var(--kept-2);padding:.8rem .9rem;cursor:pointer;display:block;line-height:1.3}
+.opts input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
+.opts label:hover{border-color:var(--kept)}
+.opts label:has(:checked){border-color:var(--kept);background:var(--kept);color:#fff}
+.opts label:has(:focus-visible){outline:3px solid var(--kept);outline-offset:3px}
+form :is(input[type=text],textarea){width:100%;border:0;border-bottom:2px solid var(--kept);background:#eef1f1;padding:.8rem .8rem;min-height:3.3rem;border-radius:0}
+textarea{resize:vertical;display:block}
+.hint{font-size:1rem;color:#566063;margin-top:.4rem}
+.err{color:#b01c0c;font-weight:700;margin-top:.4rem}.err:empty{display:none}
+[aria-invalid=true]{border-bottom-color:#b01c0c!important;box-shadow:inset 0 -2px #b01c0c}
+.btn{background:var(--kept);color:#fff;border:0;font-weight:700;padding:1rem 1.6rem;cursor:pointer;min-width:12rem}.btn:hover{background:#000}.btn[aria-disabled=true]{background:#5d676a;cursor:progress}
+.done{background:#fff;color:var(--kept);padding:clamp(1.5rem,3vw,3rem)}.done h3{font-size:clamp(1.9rem,3vw,3rem);font-weight:400;letter-spacing:-.04em;line-height:1.05;margin-bottom:1rem}
+.done p+p{margin-top:.8rem}.link{background:none;border:0;padding:.8rem 0;text-decoration:underline;text-underline-offset:.2em;cursor:pointer;font-weight:700}
+footer{background:var(--earth);color:#fff;padding:2.6rem var(--edge) 1.6rem;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:1.5rem}
+footer :focus-visible{outline-color:#fff}
+footer>:nth-child(1){grid-column:span 5}footer>:nth-child(2){grid-column:span 4}footer>:nth-child(3){grid-column:span 3}footer>:nth-child(4){grid-column:1/-1;color:#b9c3c5;padding-top:2rem}
+
+@media (max-width:900px){
+  .lead,.a,.b .row,.c,.how,.folk,.talk .in,.under{grid-template-columns:minmax(0,1fr)}
+  .why h2{grid-column:1/-1}.why div{grid-column:1/-1}
+  .a figure{order:-1;margin-bottom:1.5rem}.c figure{margin-bottom:1.5rem}
+  .list li{grid-template-columns:minmax(0,1fr) auto;gap:.3rem 1rem}.list .yr{grid-row:1;grid-column:2}.list .bar{grid-column:1/-1;height:1.1rem;margin-top:.3rem}
+  .under p{min-height:4.5em;align-items:flex-start}
+}
+@media (max-width:620px){
+  header{gap:0 1.2rem}header .brand{width:100%}
+  .why div{columns:1}.how li{grid-template-columns:1fr}
+  .stages{display:grid;grid-template-columns:1fr 1fr}.stages label{margin:0;padding-left:.35rem}.how li::before{width:.7rem}.hero{min-height:19rem}
+  /* On a phone a wide drawing is unreadable at full width, so it scrolls sideways instead of shrinking. */
+  .wide{overflow-x:auto}.wide svg{width:48rem!important;max-width:none}
+  .opts{grid-template-columns:1fr}.btn{width:100%}footer>:nth-child(n){grid-column:1/-1}footer>:nth-child(4){padding-top:.5rem}
+}
+@media (prefers-reduced-motion:reduce){*,::before,::after{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#work">Skip to the projects</a>
+<div class="open">
+<header><a class="brand" href="#top" id="top">Marl Oduya Architects</a><a href="#work">Work</a><a href="#how">How it goes</a><a href="#people">People</a><a href="#talk">Talk to us</a></header>
+<div class="lead"><h1>We leave most of it alone</h1><p>We alter buildings that already exist. This one was a grain store. Black was here, yellow we took away, red we added.</p></div>
+<div class="hero" data-draw="hero" data-stage="new">
+<svg viewBox="0 0 1600 560" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Section through a grain store with a steep roof. Two floors and a lean-to have been removed. A new stair, a gallery and a long roof window have been added.">
+  <!-- trees and street beyond -->
+  <g class="k3"><circle cx="150" cy="380" r="92"/><circle cx="232" cy="420" r="66"/><path d="M144 440h12v120h-12zM228 460h9v100h-9z"/><circle cx="1452" cy="390" r="84"/><path d="M1446 450h12v110h-12z"/><path d="M1290 560V398H1364V560Z" opacity=".6"/></g>
+  <!-- inside, beyond the cut -->
+  <path class="sky" d="M470 540V220L800 34L1130 220V540Z"/>
+  <g class="k3"><path d="M556 540V400H606V540ZM726 540V400H776V540ZM846 540V400H896V540ZM1010 540V400H1060V540Z" opacity=".55"/></g>
+  <!-- roof trusses kept -->
+  <g class="k2"><path d="M482 232H1118V244H482Z"/><path d="M794 60H806V240H794Z"/><path d="M640 148L652 142L800 226L948 142L960 148L800 240Z"/></g>
+  <!-- removed: two low floors, posts, lean-to -->
+  <g class="g"><path d="M822 34L1000 134L992 148L814 48Z"/><path d="M482 330H1118V346H482Z"/><path d="M482 436H1118V452H482Z"/><path d="M690 244H702V330H690ZM898 244H910V330H898ZM690 346H702V436H690ZM898 346H910V436H898ZM690 452H702V540H690ZM898 452H910V540H898Z"/><path d="M1144 336L1300 400V416L1144 352ZM1284 410H1300V540H1284Z"/></g>
+  <!-- added -->
+  <g class="n"><path d="M860 344H1118V358H860Z"/><path d="M860 304H864V344H860ZM910 304H914V344H910ZM960 304H964V344H960ZM1010 304H1014V344H1010ZM1060 304H1064V344H1060ZM860 300H1118V305H860Z"/>
+   <path d="M560 540V520H590V500H620V480H650V460H680V440H710V420H740V400H770V380H800V360H830V344H866V358H842V374H812V394H782V414H752V434H722V454H692V474H662V494H632V514H602V540Z"/>
+   <path d="M556 486L842 296L845 300L559 490Z"/></g>
+  <g class="n"><path d="M822 34L1000 134L992 148L814 48Z"/></g><path class="n n2 ray" d="M836 62L980 143L900 344H866Z" opacity=".5"/>
+  <path class="n" d="M1130 396H1144V540H1130Z" opacity="0"/>
+  <!-- walls and roof kept -->
+  <g class="k"><path d="M446 540V214H482V540Z"/><path d="M1118 214H1154V400H1118Z"/><path d="M1118 520H1154V540H1118Z"/><path d="M420 236L800 14L822 26L814 40L800 34L428 250Z"/><path d="M992 134L1180 236L1172 250L984 148Z"/><path d="M1118 400H1154V408H1118Z"/></g>
+  <g class="nl n"><path d="M1136 408V520"/></g>
+  <!-- people -->
+  <g class="life k"><g transform="translate(980 344)"><circle cy="-58" r="7"/><path d="M-8-48h16l3 24h-5l-2 24h-8l-2-24h-5z"/></g><g transform="translate(656 460) scale(1.02)"><circle cy="-58" r="7"/><path d="M-7-48h14l6 24-6 2 4 22h-7l-5-20-6 20h-7l5-22z"/></g><g transform="translate(940 540)"><path d="M-70-34H70V-29H-70ZM-58-29H-53V0H-58ZM53-29H58V0H53Z"/><circle cx="-30" cy="-62" r="7"/><path d="M-39-52h17l5 18h-24z"/><circle cx="26" cy="-62" r="7"/><path d="M16-52h18l4 18H14z"/></g></g>
+  <!-- the ground -->
+  <path class="k" d="M0 540H1600V560H0Z"/>
+</svg></div>
+<div class="under"><div class="stages" role="radiogroup" aria-label="Stage of the drawing"></div><p aria-live="polite">Red is all we added: a stair, a gallery and one long window in the roof.</p></div>
+</div>
+
+<main>
+<section class="why" aria-label="What we believe"><h2>The best thing about an old building is usually already there.</h2>
+<div><p>People come to us thinking they need an extension. About as often, they need a door in a different place.</p><p>So we begin by drawing what exists, down to the lintels. Then we take away what is in the way. Only then do we ask what is missing.</p><p>It is cheaper, it is quieter for the neighbours, and the bricks have already been made.</p><p>We draw in three colours because it keeps us honest. If a drawing turns out mostly red, we start again.</p></div></section>
+
+<div id="work"></div>
+<article class="job b" data-draw="terrace" data-stage="new">
+<figure class="wide" tabindex="0" role="group" aria-label="Drawing, scrolls sideways on small screens"><svg viewBox="0 0 1600 466" role="img" aria-label="Section through a narrow terraced house and its garden. A chimney breast and a back kitchen were removed. A lowered floor, a long rooflight and a garden step were added.">
+  <g class="k3"><path d="M0 110H250V400H0Z" opacity=".5"/><path d="M1340 400V250H1600V400Z" opacity=".5"/><circle cx="1210" cy="270" r="64"/><path d="M1205 310h10v90h-10z"/></g>
+  <path class="sky" d="M300 400V96L520 26L740 96V400Z"/><path class="sky n" d="M740 446V262H1010V446Z" style="fill:#fff"/>
+  <g class="k3"><path d="M356 150H420V240H356ZM356 300H420V384H356Z"/></g>
+  <g class="k2"><path d="M312 150L312 150"/><path d="M584 384V272H640V384Z"/><path d="M584 256V146H640V256Z"/></g>
+  <g class="g"><path d="M496 60H548V256H496ZM496 272H548V400H496Z"/><path d="M752 246L920 290V304L752 262ZM904 300H920V400H904ZM752 384H904V400H752Z"/><path d="M724 272H740V384H724Z"/></g>
+  <g class="n"><path d="M724 262H1010V276H724Z" /><path d="M996 276H1010V300H996Z"/><path d="M740 432H1040V446H740Z"/><path d="M700 384H716V400H732V416H748V446H700Z"/><path d="M1040 432V416H1064V400H1088V446H1010V432Z"/></g>
+  <path class="n n2 ray" d="M800 262H930L900 432H770Z" opacity=".45"/><path class="n" d="M800 254H930V262H800Z"/>
+  <g class="nl n"><path d="M1003 300V432M940 300V432"/></g>
+  <g class="k"><path d="M300 96H316V400H300ZM724 96H740V262H724Z"/><path d="M284 104L520 24L756 104L752 116L520 38L288 116Z"/><path d="M312 134H728V146H312ZM312 256H728V272H312ZM300 384H724V400H300Z"/></g>
+  <g class="life k"><g transform="translate(860 432)"><path d="M-70-34H60V-29H-70ZM-60-29H-55V0H-60ZM48-29H53V0H48Z"/><circle cx="-20" cy="-62" r="7"/><path d="M-29-52h17l5 18h-24z"/></g><g transform="translate(980 432)"><circle cy="-46" r="6"/><path d="M-6-38h12l5 18h-4l-1 20h-10l-1-20h-5z"/></g><g transform="translate(440 384)"><path d="M-40-30H30V0H-40Z"/><circle cx="-8" cy="-52" r="7"/><path d="M-17-43h17l4 14h-24z"/></g></g>
+  <path class="k" d="M0 400H740V446H1088V400H1600V466H0Z"/><path class="g" d="M740 400H1088V446H740Z" style="fill:var(--earth);stroke:var(--earth);stroke-width:3"/>
+</svg></figure>
+<div class="txt row"><div><div class="stages" role="radiogroup" aria-label="Stage of the drawing"></div><p class="note" aria-live="polite"></p></div>
+<div><h3>Tern Street</h3><p style="margin-top:.8rem">A terraced house 4.1 metres wide. The family asked for a bigger kitchen and expected to lose the garden. We dug down by three steps instead, so the new room is tall and nobody next door lost any light.</p>
+<div class="share" aria-hidden="true"><i class="kk" style="--v:78"></i><i class="gg" style="--v:9"></i><i class="nn" style="--v:13"></i></div><p class="sums"><span><b>78%</b> kept</span><span><b>9%</b> removed</span><span><b>13%</b> added</span></p>
+<details><summary>Size, cost and what went wrong</summary><ul><li>112 square metres before, 121 after</li><li>£148,000 including tax, finished in 2024</li><li>The dig met an old well. It cost five weeks and is now under a glass lid by the sink.</li></ul></details></div></div>
+</article>
+
+<article class="job a" data-draw="chapel" data-stage="new">
+<div class="txt"><h3>Bethel Climbing Hall</h3><p style="margin-top:.9rem">The chapel had stood empty for nineteen years. A climbing club had the height problem, and the chapel had the height. The walls and windows are untouched, and the climbing frame stands on its own feet and could be unbolted in a fortnight.</p>
+<div class="share" aria-hidden="true"><i class="kk" style="--v:84"></i><i class="gg" style="--v:5"></i><i class="nn" style="--v:11"></i></div><p class="sums"><span><b>84%</b> kept</span><span><b>5%</b> removed</span><span><b>11%</b> added</span></p>
+<div class="stages" role="radiogroup" aria-label="Stage of the drawing"></div><p class="note" aria-live="polite" style="min-height:3em"></p>
+<details><summary>Size, cost and what went wrong</summary><ul><li>286 square metres before and after</li><li>£390,000 including tax, finished in 2022</li><li>We planned to keep the pews as benches. Half had woodworm, so half are benches.</li></ul></details></div>
+<figure><svg viewBox="0 0 980 720" role="img" aria-label="Section through a chapel with tall arched windows. Pews and a low ceiling were removed. A free-standing climbing wall and a balcony cafe were added.">
+  <path class="sky" d="M150 690V250L500 40L850 250V690Z"/>
+  <g class="k3"><path d="M250 560V340A46 46 0 0 1 342 340V560ZM454 560V340A46 46 0 0 1 546 340V560ZM658 560V340A46 46 0 0 1 750 340V560Z"/></g>
+  <g class="k2"><path d="M170 262H830V274H170ZM494 66H506V268H494Z"/><path d="M330 158L500 256L670 158L678 164L500 270L322 164Z"/></g>
+  <g class="g"><path d="M170 300H830V312H170Z"/><path d="M210 690V630H222V662H262V690H254V672H222V690ZM290 690V630H302V662H342V690H334V672H302V690ZM370 690V630H382V662H422V690H414V672H382V690ZM450 690V630H462V662H502V690H494V672H462V690ZM530 690V630H542V662H582V690H574V672H542V690Z"/></g>
+  <g class="n"><path d="M560 690L600 690L640 520L590 400L650 250L730 214V690H752V196L640 236L560 400L606 520Z"/><path d="M640 300H730V306H640ZM600 440H730V446H600ZM640 560H730V566H640Z"/><path d="M170 500H400V514H170ZM384 514H396V690H384ZM170 456H400V461H170ZM216 461H220V500H216ZM266 461H270V500H266ZM316 461H320V500H316ZM366 461H370V500H366ZM396 456H400V500H396Z"/></g>
+  <g class="n n2"><path d="M598 414l-12-8 4-12 12 4zM626 366l-13-5 2-12 13 2zM642 320l-13-6 4-12 12 4zM622 496l-13 4-5-11 11-6zM616 600l-13-2 0-12 13 0zM606 650l-13-2 0-12 13 0zM600 456l-13 0 0-12 12-1z"/></g>
+  <g class="k"><path d="M120 250H170V690H120ZM830 250H880V690H830Z"/><path d="M92 282L500 28L908 282L898 298L500 52L102 298Z"/></g>
+  <g class="life k"><path d="M604 372C560 300 520 300 520 690" fill="none" stroke="#23282b" stroke-width="2"/><g transform="translate(588 392) rotate(-14)"><circle cx="-4" cy="-40" r="8"/><path d="M-12-30L4-32L22-50L26-46L8-22L6-4L16 16L10 20L-4 0L-14 24L-20 22L-12-6Z"/></g><g transform="translate(520 690)"><circle cx="2" cy="-60" r="8"/><path d="M-7-50h16l12-14 4 4-14 20-2 14-2 26h-7l-2-22-3 22h-7z"/></g><g transform="translate(290 500)"><path d="M-10-30H40V-26H-10ZM12-26H17V0H12Z"/><circle cx="-22" cy="-54" r="7"/><path d="M-31-45h17l4 17h-24z"/><circle cx="54" cy="-54" r="7"/><path d="M45-45h17l4 17h-24z"/></g></g>
+  <path class="k" d="M0 690H980V720H0Z"/>
+</svg></figure>
+</article>
+
+<article class="job c" data-draw="tower" data-stage="new">
+<figure><svg viewBox="0 0 900 900" role="img" aria-label="Section through a square water tower with an empty tank on top. Pipes and half the tank wall were removed. A spiral stair, two bedrooms and a window cut in the tank were added.">
+  <g class="k3"><circle cx="180" cy="720" r="86"/><circle cx="110" cy="776" r="58"/><path d="M174 780h12v90h-12z"/><path d="M690 870V776H900V870Z" opacity=".6"/></g>
+  <path class="sky" d="M340 870V330H600V870Z"/><path class="sky" d="M290 330V110H650V330Z"/>
+  <g class="k2"><path d="M340 512H600V524H340ZM340 692H600V704H340Z"/></g>
+  <g class="g"><path d="M452 330H488V870H452Z"/><path d="M400 330H412V870H400ZM528 330H540V870H528Z"/><path d="M290 176H650V190H290Z"/><path d="M628 150H662V270H628Z"/></g>
+  <g class="n"><path d="M290 296H650V310H290Z" opacity="0"/><path d="M312 60H628V74H312ZM312 74H324V96H312ZM616 74H628V96H616Z"/><path d="M340 602H600V612H340Z"/>
+  <path d="M572 330H582V870H572Z"/><path d="M552 850H600V858H552ZM546 826H594V834H546ZM556 802H600V810H556ZM548 778H596V786H548ZM556 754H600V762H556ZM546 730H594V738H546ZM552 712H600V718H552ZM548 666H596V674H548ZM556 642H600V650H556ZM546 620H594V628H546ZM548 580H596V588H548ZM556 556H600V564H556ZM548 534H596V542H548ZM548 486H596V494H548ZM556 462H600V470H556ZM546 438H594V446H546ZM552 414H600V422H552ZM548 390H596V398H548ZM556 366H600V374H556ZM546 344H594V352H546Z"/></g>
+  <path class="n n2 ray" d="M628 150H662L880 90V360L662 270H628Z" opacity=".3"/><g class="nl n"><path d="M645 150V270"/></g>
+  <g class="k"><path d="M320 330H352V870H320ZM588 330H620V870H588Z"/><path d="M278 96H312V330H278ZM628 96H662V150H628ZM628 270H662V330H628ZM278 312H662V336H278Z"/><path d="M300 336L320 400V336ZM640 336L620 400V336Z"/></g>
+  <g class="life k"><g transform="translate(420 312)"><path d="M-70-24H40V0H-70Z"/><circle cx="8" cy="-52" r="8"/><path d="M-2-42h19l3 18h-26z"/></g><g transform="translate(590 312)"><circle cx="0" cy="-62" r="8"/><path d="M-9-52h18l3 26h-5l-2 26h-10l-2-26h-5z"/></g><g transform="translate(440 692)"><path d="M-70-22H60V0H-70ZM-70-40H-62V0H-70Z"/><circle cx="-44" cy="-30" r="8"/></g><g transform="translate(430 870)"><circle cx="0" cy="-62" r="8"/><path d="M-9-52h18l6 26-6 2 3 24h-8l-4-22-6 22h-8l5-24z"/></g></g>
+  <path class="k" d="M0 870H900V900H0Z"/>
+</svg></figure>
+<div class="txt"><h3>Water Tower, Hallow Down</h3><p style="margin-top:.9rem">Four rooms on top of each other, with the living room inside the old tank. We cut one hole in the concrete, 4.2 metres wide, facing west. That took eleven days and is the only thing you can see from the road.</p>
+<div class="share" aria-hidden="true"><i class="kk" style="--v:71"></i><i class="gg" style="--v:12"></i><i class="nn" style="--v:17"></i></div><p class="sums"><span><b>71%</b> kept</span><span><b>12%</b> removed</span><span><b>17%</b> added</span></p>
+<div class="stages" role="radiogroup" aria-label="Stage of the drawing"></div><p class="note" aria-live="polite" style="min-height:3em"></p>
+<details><summary>Size, cost and what went wrong</summary><ul><li>None habitable before, 88 square metres after</li><li>£310,000 including tax, finished in 2023</li><li>The tank rang like a gong. Cork on the ceiling, added in month nine, cured it.</li></ul></details></div>
+</article>
+
+<section class="list" aria-labelledby="lh"><div class="top"><h2 id="lh">Everything, by how much we kept</h2><p class="key"><span class="kk"><i></i>Kept</span><span class="gg"><i></i>Removed</span><span class="nn"><i></i>Added</span></p></div>
+<ol>
+<li><b>Signal box, Pell Halt</b><span>One-room studio</span><span class="yr">2021</span><span class="bar" role="img" aria-label="93% kept, 2% removed, 5% added"><i class="kk" style="--v:93"></i><i class="gg" style="--v:2"></i><i class="nn" style="--v:5"></i></span></li>
+<li><b>Bethel Climbing Hall</b><span>Chapel to sports hall</span><span class="yr">2022</span><span class="bar" role="img" aria-label="84% kept, 5% removed, 11% added"><i class="kk" style="--v:84"></i><i class="gg" style="--v:5"></i><i class="nn" style="--v:11"></i></span></li>
+<li><b>Tern Street</b><span>Terraced house</span><span class="yr">2024</span><span class="bar" role="img" aria-label="78% kept, 9% removed, 13% added"><i class="kk" style="--v:78"></i><i class="gg" style="--v:9"></i><i class="nn" style="--v:13"></i></span></li>
+<li><b>Grain store, Low Ferry</b><span>House and workshop</span><span class="yr">2025</span><span class="bar" role="img" aria-label="74% kept, 15% removed, 11% added"><i class="kk" style="--v:74"></i><i class="gg" style="--v:15"></i><i class="nn" style="--v:11"></i></span></li>
+<li><b>Water Tower, Hallow Down</b><span>House</span><span class="yr">2023</span><span class="bar" role="img" aria-label="71% kept, 12% removed, 17% added"><i class="kk" style="--v:71"></i><i class="gg" style="--v:12"></i><i class="nn" style="--v:17"></i></span></li>
+<li><b>Dunnock Lane garages</b><span>Nine flats. We should have kept more</span><span class="yr">2019</span><span class="bar" role="img" aria-label="38% kept, 26% removed, 36% added"><i class="kk" style="--v:38"></i><i class="gg" style="--v:26"></i><i class="nn" style="--v:36"></i></span></li>
+</ol></section>
+
+<section class="how" id="how" aria-labelledby="hh"><h2 id="hh">From first visit to moving in</h2>
+<ol>
+<li><h3>A walk round<span>2 hours, £180</span></h3><p>We look, we ask, and we tell you on the spot if you need an architect at all. About one visit in four ends there.</p></li>
+<li><h3>The black drawing<span>3 weeks</span></h3><p>We measure everything and draw the building as it is. It is yours to keep, whoever you go on with.</p></li>
+<li><h3>Yellow, then red<span>2 to 4 months</span></h3><p>First what goes, then what comes. You see three versions, and one of them is always the least we could do.</p></li>
+<li><h3>Permissions and prices<span>3 to 5 months</span></h3><p>The slow part. We deal with the council, and three builders price the same drawings.</p></li>
+<li><h3>On site<span>4 to 14 months</span></h3><p>One of us is there every week. A letter comes every Friday with what was done, what it cost and what we got wrong.</p></li>
+</ol></section>
+
+<section class="folk" id="people" aria-labelledby="ph">
+<svg viewBox="0 0 760 330" role="img" aria-label="Five people drawn as black figures in front of a wall, one of them on a ladder">
+  <path class="k3" d="M40 306V60H700V306Z"/><path class="sky" d="M470 306V130H560V306ZM110 130H230V220H110Z"/>
+  <g stroke="#e0301e" stroke-width="5" fill="none"><path d="M596 306L640 70M640 306L676 70M602 270H646M609 232H652M616 194H658M623 156H663M630 118H669"/></g>
+  <g class="k"><g transform="translate(96 306) scale(2.1)"><circle cy="-68" r="8"/><path d="M-10-58h20l5 30h-6l-2 28h-14l-2-28h-6z"/></g><g transform="translate(196 306) scale(2.3)"><circle cy="-66" r="8"/><path d="M-9-56h19l16 14-3 5-13-8 0 16 2 29h-8l-4-26-4 26h-8l1-29z"/></g><path d="M250 206h64v4h-64z"/><g transform="translate(330 306) scale(1.95)"><circle cy="-68" r="8"/><path d="M-8-79q8-6 16 0l2 14h-4l0-8h-12l0 8h-4z"/><path d="M-10-58h20l8 34-8 2v22h-20v-22l-8-2z"/></g><g transform="translate(514 306) scale(2.15)"><circle cy="-68" r="8"/><path d="M-10-58h20l3 32h-5l-1 26h-6l-1-24-2 24h-6l-1-26h-5z"/></g><g transform="translate(636 206) scale(2) rotate(4)"><circle cx="0" cy="-66" r="8"/><path d="M-10-56h18l14-16 4 4-14 22-1 18 6 22-7 4-8-22-6 24h-8l5-30z"/></g></g>
+  <path class="k" d="M0 306H760V330H0Z"/></svg>
+<div><h2 id="ph">Five of us, one ladder</h2><ul><li><b>Ines Marl</b> draws what is there</li><li><b>Tobi Oduya</b> argues for taking it away</li><li><b>Wren Calloway</b> knows which walls hold the roof up</li><li><b>Safi Brandt</b> is on site on Thursdays, and up the ladder</li><li><b>Joss Pryor</b> answers the phone and reads the contracts</li></ul></div></section>
+
+<section class="talk" id="talk" aria-labelledby="th"><div class="in">
+<div><h2 id="th">What are you stuck with?</h2><p>A dark kitchen, a barn, a building nobody will buy. Tell us in your own words. We answer in a week, and we will say so if you do not need us.</p><p>Or ring Joss on <a style="white-space:nowrap" href="tel:01632960131">01632 960 131</a>, mornings are best.</p></div>
+<div><!-- TEMPLATE: this form checks itself and shows every state but sends nothing. Connect it in the script. -->
+<form id="form" novalidate>
+<fieldset><legend>What is it?</legend><div class="opts"><label><input type="radio" name="kind" value="house" checked>A house we live in</label><label><input type="radio" name="kind" value="empty">Something empty</label><label><input type="radio" name="kind" value="work">A place people work</label><label><input type="radio" name="kind" value="buy">Not bought yet</label></div></fieldset>
+<div><label class="l" for="what">What bothers you about it?</label><textarea id="what" rows="4" aria-describedby="what-h what-e"></textarea><p class="hint" id="what-h">One honest sentence is plenty.</p><p class="err" id="what-e"></p></div>
+<div><label class="l" for="who">Your name</label><input type="text" id="who" autocomplete="name" aria-describedby="who-e"><p class="err" id="who-e"></p></div>
+<div><label class="l" for="reach">Phone number or email address</label><input type="text" id="reach" aria-describedby="reach-e"><p class="err" id="reach-e"></p></div>
+<div><button class="btn" id="go">Send it to Ines</button><p id="status" role="status" style="margin-top:.8rem"></p></div></form>
+<div class="done" id="done" tabindex="-1" hidden></div></div></div></section>
+</main>
+<footer><p>The Old Weighbridge, Quay Lane, Aldermouth. The bell is broken, so knock.</p><p><a href="tel:01632960131">01632 960 131</a><br>Monday to Thursday, 8:30 to 5:30</p><p><a href="#top">Back to the grain store</a></p><p>Marl Oduya is a fictional practice. Its projects, people and figures are samples.</p></footer>
+
+<script>
+const $ = (s, r = document) => r.querySelector(s);
+/* One sentence for each stage of each drawing. The sentence matters: colour alone tells a colour-blind
+   or non-sighted visitor nothing. */
+const STAGES = [['was', 'Before', 's1'], ['gone', 'Taken away', 's2'], ['new', 'Added', 's3'], ['now', 'Now', 's4']];
+const NOTES = {
+  hero: ['Three low floors, a forest of posts, and no daylight past the door.', 'Yellow is what we took out: two floors, six posts and a rotten lean-to.', 'Red is all we added: a stair, a gallery and one long window in the roof.', 'And this is how it is used now. In a few years the red will be hard to find.'],
+  terrace: ['Small rooms, a chimney nobody lit, and a cold kitchen at the back.', 'Out went the chimney breast and the kitchen. The garden wall stayed.', 'One tall room, three steps down, with a window in its roof.', 'Homework at the table, somebody in the garden, light until evening.'],
+  chapel: ['Pews, a false ceiling from 1964, and damp.', 'The ceiling came down and showed us the roof again.', 'A climbing wall and a café balcony, both standing on their own legs.', 'Open six days a week. The choir comes back at Christmas.'],
+  tower: ['A concrete tank, four pipes and a ladder.', 'The pipes went, and one piece of the tank wall.', 'A spiral stair, two floors, a roof and a very large window.', 'Bed, bath, bed, and a living room with the whole valley in it.']};
+document.querySelectorAll('[data-draw]').forEach((fig) => {
+  const id = fig.dataset.draw, scope = id === 'hero' ? fig.parentElement : fig, box = $('.stages', scope), note = id === 'hero' ? $('.under p') : $('.note', scope);
+  STAGES.forEach(([v, label, cls], i) => {
+    const l = document.createElement('label'); l.className = cls;
+    const r = Object.assign(document.createElement('input'), {type: 'radio', name: 'st-' + id, value: v, checked: v === 'new'});
+    r.addEventListener('change', () => { fig.dataset.stage = v; note.textContent = NOTES[id][i]; });
+    l.append(r, document.createElement('i'), label); box.append(l);
+  });
+  note.textContent = NOTES[id][2];
+});
+
+document.querySelector('.wide').scrollLeft = 140; // on phones, start with the new room in view
+
+const err = (id, m) => { $(`#${id}-e`).textContent = m; m ? $('#' + id).setAttribute('aria-invalid', 'true') : $('#' + id).removeAttribute('aria-invalid'); return !m; };
+const rules = {
+  what: (v) => v.length > 7 ? '' : 'Tell us a little more, even one sentence.',
+  who: (v) => v ? '' : 'Tell us who to ask for.',
+  reach: (v) => /\S+@\S+\.\S+/.test(v) || v.replace(/\D/g, '').length >= 9 ? '' : 'We need a full email address, or a phone number with at least 9 digits.'};
+const val = (id) => $('#' + id).value.trim();
+Object.keys(rules).forEach((id) => $('#' + id).addEventListener('input', () => { if ($('#' + id).hasAttribute('aria-invalid')) err(id, rules[id](val(id))); }));
+let busy = false;
+$('#form').addEventListener('submit', async (e) => {
+  e.preventDefault(); if (busy) return;
+  const bad = Object.keys(rules).filter((id) => !err(id, rules[id](val(id))));
+  if (bad.length) { $('#' + bad[0]).focus(); $('#status').textContent = bad.length === 1 ? 'One answer needs a look.' : `${bad.length} answers need a look.`; return; }
+  const b = $('#go'); busy = true; b.setAttribute('aria-disabled', 'true'); b.textContent = 'Sending'; $('#status').textContent = '';
+  await new Promise((r) => setTimeout(r, 1000)); // TEMPLATE: await fetch(...) here
+  busy = false; b.removeAttribute('aria-disabled'); b.textContent = 'Send it to Ines';
+  if (!navigator.onLine) { $('#status').textContent = 'You are offline, so nothing was sent. Your words are still here.'; return; }
+  const kind = {house: 'We will start with how you use the house now.', empty: 'Empty buildings are our favourite. We will ask you for its address.', work: 'We will ask when the building is quiet enough to measure.', buy: 'Good moment to ask. We can walk round before you sign anything.'}[$('[name=kind]:checked').value];
+  const d = $('#done'); d.textContent = '';
+  const h = document.createElement('h3'); h.textContent = `Thank you, ${val('who').split(' ')[0]}.`;
+  const p = document.createElement('p'); p.textContent = kind;
+  const q = document.createElement('p'); q.textContent = 'This is a sample page, so nothing was sent. A real one would say here who is reading it.';
+  const back = Object.assign(document.createElement('button'), {type: 'button', className: 'link', textContent: 'Change what I wrote'}); back.onclick = () => { d.hidden = true; $('#form').hidden = false; $('#what').focus(); };
+  d.append(h, p, q, back); $('#form').hidden = true; d.hidden = false; d.focus({preventScroll: true}); d.scrollIntoView({block: 'nearest'});
+});
+</script>
+</body>
+</html>

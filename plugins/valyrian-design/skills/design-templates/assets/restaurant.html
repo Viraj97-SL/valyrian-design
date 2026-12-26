@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Banked: one fire, four meals</title>
+<!-- valyrian: {"title":"Restaurant that cooks down with its fire","category":"Templates","use":"A restaurant, bar or bakery where the time you come changes what you get, and booking is part of choosing","tags":["restaurant","menu","booking","food","seating-plan"],"tech":"Inline SVG hearth driven by one CSS variable, radio groups shared between menu and booking, vanilla JS"} -->
+<meta name="description" content="Banked is a restaurant with one hearth. It is lit at four and out by midnight, and the menu follows the heat down. Choose your fire, then book the hour.">
+<style>
+@font-face{font-family:"League Gothic";src:url("../../design-library/fonts/leaguegothic.woff2") format("woff2");font-weight:400;font-stretch:75% 100%;font-display:swap}
+@font-face{font-family:"Karla";src:url("../../design-library/fonts/karla.woff2") format("woff2");font-weight:200 800;font-display:swap}
+/* ---------- Knobs ---------- */
+:root{
+  --wall:#b3b56b;       /* limewash with bay leaf in it: the room */
+  --wall-dark:#9a9c52;
+  --soot:#1f1813;       /* hearth, text, beam */
+  --ash:#dfded6;        /* the menu ground */
+  --ash-dark:#c3c1b6;
+  --ember:#ea5b25;      /* booking ground. Soot on it is 5.4:1, white is not enough */
+  --flame:#ffc83d;
+  --display:"League Gothic","Oswald","Arial Narrow",Impact,sans-serif;
+  --text:"Karla","Trebuchet MS",sans-serif;
+  --edge:clamp(1.15rem,4.4vw,5rem);
+  --gap:clamp(4.5rem,9vw,9.5rem);
+}
+/* One number is the state of the fire. 1 is roaring, 0 is out. */
+[data-fire=flames]{--heat:1}[data-fire=coals]{--heat:.55}[data-fire=embers]{--heat:.24}[data-fire=ash]{--heat:.05}
+*,::before,::after{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;scroll-padding-top:1rem}
+body{margin:0;background:var(--wall);color:var(--soot);font:400 1.125rem/1.5 var(--text)}
+h1,h2,h3,p,ul,ol,dl,dd,figure,fieldset,legend{margin:0;padding:0;border:0}
+ul,ol{list-style:none}
+h1,h2,h3.big{font-family:var(--display);font-weight:400;line-height:.92;letter-spacing:.002em;text-wrap:balance}
+h2{font-size:clamp(3.4rem,8.2vw,8.4rem)}
+p{text-wrap:pretty}
+a{color:inherit;text-underline-offset:.2em}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--soot);outline-offset:3px}
+.skip{position:absolute;left:1rem;top:-6rem;background:var(--soot);color:#fff;padding:.8rem 1.1rem;z-index:9}.skip:focus{top:.6rem}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+[hidden]{display:none!important} /* a display rule on the element would otherwise win */
+
+/* ---------- The wall, the beam and the hearth ---------- */
+.room{display:flex;flex-direction:column;min-height:min(100svh,68rem);overflow:hidden}
+header{display:flex;flex-wrap:wrap;gap:.2rem 1.9rem;align-items:center;padding:1rem var(--edge)}
+header .brand{font:400 2rem/1 var(--display);margin-right:auto;text-decoration:none;padding:.35rem 0}
+header a:not(.brand){font-weight:600;text-decoration:none;padding:.4rem 0}
+header a:not(.brand):hover{text-decoration:underline;text-decoration-thickness:2px}
+/* The letters stand on the beam, so the line box is trimmed to the baseline. This only works with words
+   that have no descenders (g j p q y) and no comma: they would be cut off. Check your own headline. */
+h1{font-size:clamp(5.3rem,16.6vw,24rem);line-height:.8;padding:clamp(1rem,2.6vw,2.6rem) var(--edge) 0;margin-bottom:-.055em;white-space:nowrap}
+.beam{background:#33241a;color:#f6efe2;position:relative;z-index:2;box-shadow:0 14px 0 -4px rgb(31 24 19/.35);display:grid;grid-template-columns:repeat(4,1fr);padding:0 var(--edge);background-image:repeating-linear-gradient(178.6deg,transparent 0 13px,rgb(0 0 0/.17) 13px 14px)}
+.beam label{position:relative;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 .8rem;padding:.95rem 1rem 1.05rem 0;cursor:pointer}
+.beam input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.beam b{font:400 clamp(1.7rem,2.5vw,2.6rem)/1 var(--display)}
+.beam span{font-size:1rem;color:#dccdb8;font-variant-numeric:tabular-nums}
+.beam label::after{content:"";position:absolute;left:0;right:1rem;bottom:0;height:6px;background:var(--flame);transform:scaleX(0);transform-origin:left;transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+.beam label:has(:checked)::after{transform:none}
+.beam label:hover::after{transform:scaleX(.18)}.beam label:has(:checked):hover::after{transform:none}
+.beam label:has(:focus-visible){outline:3px solid var(--flame);outline-offset:-4px}
+.below{flex:1;display:grid;grid-template-columns:minmax(17rem,4fr) minmax(0,9fr);min-height:27rem}
+.tell{padding:clamp(2.2rem,4vw,4rem) clamp(1.5rem,3vw,3.5rem) 2rem var(--edge);display:flex;flex-direction:column;gap:1.3rem;align-items:flex-start}
+.tell p{font-size:clamp(1.15rem,1.45vw,1.5rem);line-height:1.42}
+.tell .say{min-height:7.2em}
+.btn{display:inline-block;border:0;background:var(--soot);color:#fff;font-weight:700;font-size:1.125rem;text-decoration:none;padding:.95rem 1.5rem;cursor:pointer;transition:background-color .2s}
+.btn:hover{background:#4b2c1b}
+.btn:active{transform:translateY(1px)}
+.hearth{position:relative;background:#15100d;overflow:hidden;margin-right:var(--edge)}
+.hearth svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hold{position:absolute;right:1rem;bottom:1rem;z-index:2;background:#f6efe2;color:var(--soot);border:0;padding:.55rem .9rem;font-weight:700;font-size:1rem;cursor:pointer}
+.hold:focus-visible{outline-color:var(--flame)}
+.flames{transform-origin:480px 500px;transform:scale(calc(.72 + var(--heat)*.28),calc(var(--heat)*.84 + .02));opacity:calc(var(--heat)*6 - .5);transition:transform 1.1s cubic-bezier(.3,.7,.2,1),opacity .8s}
+.glow{opacity:calc(.18 + var(--heat)*.82);transition:opacity 1.1s}
+.hot{opacity:calc((var(--heat) - .02)*5);transition:opacity 1.1s}
+.dust{opacity:calc(1.1 - var(--heat)*2.6);transition:opacity 1.1s}
+.logs{opacity:calc(var(--heat)*3 - .5);transition:opacity 1.1s}
+.cook{opacity:0;transform:translateY(-18px);transition:opacity .45s,transform .6s cubic-bezier(.2,.7,.2,1)}
+[data-fire=flames] .c1,[data-fire=coals] .c2,[data-fire=embers] .c3,[data-fire=ash] .c4{opacity:1;transform:none;transition-delay:.3s}
+.t{transform-box:fill-box;transform-origin:50% 100%;animation:lick 1.5s ease-in-out infinite alternate}
+.t:nth-child(2n){animation-duration:1.13s;animation-delay:-.6s}.t:nth-child(3n){animation-duration:1.87s;animation-delay:-1.1s}.t:nth-child(5n){animation-duration:.96s}
+@keyframes lick{0%{transform:scale(1.03,.9) skewX(3deg)}55%{transform:scale(.95,1.07) skewX(-3deg)}100%{transform:scale(1,.97) skewX(4deg)}}
+[data-fire=ash] .hold{display:none}
+.stay .t,.away .t{animation-play-state:paused}
+
+/* ---------- Menu: the columns start lower as the fire falls ---------- */
+.menu{background:var(--ash);padding:var(--gap) var(--edge)}
+.menu .top{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:1.5rem 4rem;align-items:end}
+.menu .top p{max-width:34rem}
+.tick{display:inline-flex;gap:.7rem;align-items:center;font-weight:700;cursor:pointer;padding:.6rem 0;margin-top:.6rem}
+.tick input{width:1.5rem;height:1.5rem;accent-color:var(--soot);margin:0}
+.fires{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:clamp(2rem,4vw,4rem)}
+.fire{padding:1.3rem clamp(1rem,1.7vw,2rem) 2.2rem;border-top:10px solid var(--c);transition:background-color .35s;margin-top:calc(var(--n)*clamp(1.6rem,4.2vw,5rem))}
+.fire:first-child{--n:0;--c:#e0921a}.fire:nth-child(2){--n:1;--c:#e0501c}.fire:nth-child(3){--n:2;--c:#8d2414}.fire:nth-child(4){--n:3;--c:#77736a}
+.fire h3{font:400 clamp(2.6rem,4.1vw,4.4rem)/.95 var(--display)}
+.fire .when{font-variant-numeric:tabular-nums;font-weight:600}
+.fire .how{margin:.8rem 0 1.5rem;font-size:1.0625rem;min-height:4.6em}
+.fire li{padding:.85rem 0;border-top:1px solid #a9a79b;transition:opacity .3s}
+.fire li b{display:flex;justify-content:space-between;gap:1rem;font-weight:700;font-size:1.1875rem;line-height:1.25}
+.fire li b span{font-variant-numeric:tabular-nums}
+.fire li p{font-size:1.0625rem;line-height:1.4;margin-top:.2rem}
+.fire li small{font-size:1rem;color:#57523f}
+.menu.plants li:not([data-v]){border-top-style:dotted}.menu.plants li:not([data-v]) b,.menu.plants li:not([data-v]) p,.menu.plants li:not([data-v]) small{text-decoration:line-through;color:#5c584c}
+[data-fire=flames] .f1,[data-fire=coals] .f2,[data-fire=embers] .f3,[data-fire=ash] .f4{background:#f5f4ee}
+.yours{display:none;font-weight:700;margin-top:1.4rem;padding:.6rem .8rem;background:var(--soot);color:#fff}
+.js [data-fire=flames] .f1 .yours,.js [data-fire=coals] .f2 .yours,.js [data-fire=embers] .f3 .yours,.js [data-fire=ash] .f4 .yours{display:block}
+.always{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2rem clamp(1.5rem,4vw,5rem);margin-top:clamp(3rem,6vw,6rem);padding-top:1.6rem;border-top:3px solid var(--soot)}
+.always h3{font:400 2.1rem/1 var(--display);margin-bottom:.7rem}
+.always li{display:flex;justify-content:space-between;gap:1rem;padding:.3rem 0}
+.always li span{font-variant-numeric:tabular-nums}
+
+/* ---------- Seats ---------- */
+.seats{padding:var(--gap) 0 var(--gap) var(--edge);display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:2.5rem clamp(2rem,5vw,6rem);align-items:center}
+.seats h2{margin-bottom:1.3rem}
+.pick{margin-top:1.8rem;display:grid;gap:.5rem}
+.pick label{display:grid;grid-template-columns:auto 1fr;gap:0 .9rem;padding:.85rem 1rem;cursor:pointer;background:#c6c883;align-items:center}
+.pick label:has(:checked){background:var(--soot);color:#fff}
+.pick label:has(:focus-visible){outline:3px solid var(--soot);outline-offset:3px}
+.pick input{width:1.3rem;height:1.3rem;accent-color:var(--flame);margin:0;grid-row:span 2;outline:0}
+.pick b{font-size:1.1875rem}.pick span{grid-column:2;font-size:1.0625rem;line-height:1.35}
+.plan svg{display:block;width:100%;height:auto}
+.plan [data-seat]{cursor:pointer}
+.plan .top-t{transition:fill .25s}
+.plan .chair{fill:#6d6e33;transition:fill .25s}
+[data-sit=counter] [data-seat=counter],[data-sit=room] [data-seat=room],[data-sit=yard] [data-seat=yard]{--t:#1f1813}
+[data-sit=counter] [data-seat=counter] .chair,[data-sit=room] [data-seat=room] .chair,[data-sit=yard] [data-seat=yard] .chair{fill:var(--ember)}
+.plan text{font:700 17px var(--text);fill:var(--soot)}
+
+/* ---------- Booking ---------- */
+.book{background:var(--ember);padding:var(--gap) var(--edge);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:2.5rem clamp(2rem,6vw,7rem);align-items:start}
+.book h2{font-size:clamp(4.4rem,11vw,12rem);line-height:.84}
+.sum{margin-top:1.6rem;font-size:clamp(1.2rem,1.7vw,1.6rem);line-height:1.38;max-width:24em}
+.book .left p+p{margin-top:1.1rem}
+form{background:#fff8ef;padding:clamp(1.3rem,3vw,3rem);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1.6rem 1.2rem}
+form>*{grid-column:1/-1}.h3{grid-column:span 3}
+form label.l,legend{font-weight:700;display:block;margin-bottom:.45rem}
+form :is(input[type=text],input[type=tel],input[type=date],textarea){width:100%;min-height:3.3rem;border:2px solid var(--soot);background:#fff;padding:.6rem .8rem;border-radius:0}
+textarea{resize:vertical}
+.step{display:flex;border:2px solid var(--soot);background:#fff;height:3.3rem}
+.step button{width:3.3rem;border:0;background:none;font-size:1.6rem;line-height:1;cursor:pointer}.step button:hover:not(:disabled){background:var(--flame)}.step button:disabled{color:#8c857c;cursor:not-allowed}
+.step output{flex:1;display:grid;place-items:center;font-weight:700;border-inline:2px solid var(--soot)}
+.times{display:grid;grid-template-columns:repeat(auto-fill,minmax(5.1rem,1fr));gap:.5rem}
+.times p{grid-column:1/-1}
+.times label{position:relative;display:grid;place-items:center;min-height:3.1rem;border:2px solid var(--soot);font-weight:700;font-variant-numeric:tabular-nums;cursor:pointer;background:#fff;border-bottom-width:7px;border-bottom-color:var(--c)}
+.times input{position:absolute;inset:0;opacity:0;margin:0;width:100%;height:100%;cursor:pointer}
+.times label:hover{background:#ffeecb}
+.times label:has(:checked){background:var(--soot);color:#fff}
+.times label:has(:focus-visible){outline:3px solid var(--soot);outline-offset:3px}
+.times label:has(:disabled){background:#ece4d8;color:#6d655a;border-color:#a89f92;text-decoration:line-through;font-weight:400}
+.times :disabled{cursor:not-allowed}
+.hint{font-size:1rem;color:#5a5047;margin-top:.45rem}
+.err{color:#a31212;font-weight:700;margin-top:.45rem;font-size:1.0625rem}.err:empty{display:none}
+[aria-invalid=true]{border-color:#a31212!important;box-shadow:0 0 0 1px #a31212}
+.send{display:flex;flex-wrap:wrap;gap:1rem 1.5rem;align-items:center}
+.send .btn{min-width:14rem}.btn[aria-disabled=true]{background:#6a5e55;cursor:progress}
+.done{background:#fff8ef;padding:clamp(1.5rem,3.4vw,3.4rem)}
+.done h3{font:400 clamp(2.8rem,5vw,5rem)/.94 var(--display)}
+.done dl{display:grid;grid-template-columns:auto 1fr;gap:.5rem 1.6rem;margin:1.6rem 0;padding:1.2rem 0;border-block:2px solid var(--soot)}
+.done dt{font-weight:700}
+.link{background:none;border:0;text-decoration:underline;text-underline-offset:.2em;font-weight:700;padding:.5rem 0;cursor:pointer}
+
+/* ---------- Finding it ---------- */
+footer{background:var(--soot);color:#f2ebdf;padding:var(--gap) var(--edge) 2rem}
+footer :focus-visible{outline-color:var(--flame)}
+.info{display:grid;grid-template-columns:minmax(0,5fr) repeat(2,minmax(0,3fr));gap:2.5rem clamp(2rem,5vw,6rem)}
+.info h2{font-size:clamp(3rem,6vw,6.5rem)}
+.info h3{font:400 1.9rem/1 var(--display);margin-bottom:.8rem}
+.info p+p{margin-top:.8rem}
+.hrs div{display:flex;justify-content:space-between;gap:1rem;border-top:1px solid #6b5d51;padding:.4rem 0}
+.end{margin-top:clamp(3rem,6vw,6rem);font-size:1rem;color:#c9bdae;display:flex;flex-wrap:wrap;gap:.5rem 2rem;justify-content:space-between}
+
+@media (max-width:1080px){
+  .fires{grid-template-columns:1fr 1fr;gap:0 1rem}.fire{margin-top:0}.fire:nth-child(even){margin-top:3.5rem}.fire .how{min-height:0}
+}
+@media (max-width:860px){
+  h1{white-space:normal;font-size:clamp(5.5rem,29vw,13rem);line-height:.82}
+  .below{grid-template-columns:1fr;min-height:0}.hearth{height:min(76vw,30rem);margin:0;order:-1}.tell{padding:1.8rem var(--edge) 2.8rem}.tell .say{min-height:6em}
+  .beam{padding:0 .6rem 0 var(--edge)}.beam label{flex-direction:column;gap:.15rem;padding:.75rem .3rem .9rem 0}.beam label::after{right:.6rem}
+  .menu .top,.seats,.book,.info{grid-template-columns:minmax(0,1fr)}.seats{padding-right:var(--edge)}.always{grid-template-columns:1fr}
+  .info .hrs{max-width:26rem}
+}
+@media (max-width:620px){
+  header{gap:0 1.1rem;padding-block:.7rem}header .brand{width:100%}
+  .fires{grid-template-columns:1fr}.fire:nth-child(n){margin-top:0}.fire{padding-inline:1rem}
+  .h3{grid-column:1/-1}.beam span{font-size:.9375rem}.send .btn{width:100%}
+}
+@media (prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.hold{display:none}}
+</style>
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body data-fire="flames" data-sit="counter">
+<a class="skip" href="#menu">Skip to the menu</a>
+
+<div class="room">
+<header>
+  <a class="brand" href="#top" id="top">Banked</a>
+  <a href="#menu">Menu</a><a href="#seats">Seats</a><a href="#book">Book</a><a href="#find">Find us</a>
+</header>
+<main style="display:contents">
+<h1>One fire. Four meals.</h1>
+<fieldset class="beam">
+  <legend class="vh">Choose a stage of the fire</legend>
+  <label><input type="radio" name="fire" value="flames" checked><b>Flames</b><span>from 17:30</span></label>
+  <label><input type="radio" name="fire" value="coals"><b>Coals</b><span>from 19:00</span></label>
+  <label><input type="radio" name="fire" value="embers"><b>Embers</b><span>from 20:30</span></label>
+  <label><input type="radio" name="fire" value="ash"><b>Ash</b><span>from 22:00</span></label>
+</fieldset>
+<div class="below">
+  <div class="tell">
+    <p class="say" id="say" aria-live="polite">We light it at four. By half past five it is roaring, and anything thin and quick goes over the top: flatbreads, leeks, prawns in the shell.</p>
+    <p>We never add a log after six. The heat falls and the cooking follows it down.</p>
+    <a class="btn" href="#book" id="heroBook">Book for the flames</a>
+  </div>
+  <div class="hearth" id="hearth">
+    <svg viewBox="0 0 960 560" preserveAspectRatio="xMidYMax slice" role="img" aria-label="An open hearth with a fire in it. What hangs over the fire changes with the hour.">
+      <defs>
+        <radialGradient id="g" cx=".5" cy=".95" r=".85"><stop offset="0" stop-color="#e2541b"/><stop offset=".45" stop-color="#7c2411"/><stop offset="1" stop-color="#2a120b" stop-opacity="0"/></radialGradient>
+        <pattern id="bk" width="96" height="56" patternUnits="userSpaceOnUse"><path d="M0 1H96M0 29H96M24 1V29M72 29V57" stroke="#0b0705" stroke-width="4" fill="none"/><path d="M27 4H93M75 32H96M0 32H69" stroke="#fff" stroke-opacity=".05" stroke-width="2"/></pattern>
+        <path id="a" d="M0 0C-46-4-64-50-42-98C-32-120-36-142-46-164C-8-148 6-120 8-96C18-108 21-124 18-140C48-106 60-60 42-26C34-8 18 0 0 0Z"/>
+        <path id="b" d="M0 0C-34-2-46-40-26-78C-14-100-10-124-14-150C22-122 44-78 34-36C29-12 16 0 0 0Z"/>
+        <path id="coal" d="M-26 10L-20-12L4-19L25-8L27 11L6 19Z"/>
+      </defs>
+      <rect width="960" height="560" fill="#231510"/>
+      <rect class="glow" width="960" height="560" fill="url(#g)"/>
+      <rect width="960" height="560" fill="url(#bk)"/>
+      <!-- crane arm and hooks -->
+      <g stroke="#0c0806" stroke-width="12" fill="none" stroke-linecap="round"><path d="M34 0V470"/><path d="M34 74H700"/><path d="M34 190L170 74" stroke-width="8"/></g>
+      <!-- what is cooking -->
+      <g class="cook c1"><g transform="translate(0 -44)">
+        <g stroke="#0c0806" stroke-width="5"><path d="M250 118V232M690 118V232"/><path d="M228 236H712" stroke-width="11"/></g>
+        <g transform="translate(300 214)"><path d="M-58 10C-60-22-22-26 6-24C40-24 64-14 60 10C40 20-36 20-58 10Z" fill="#e9b565"/><path d="M-34-4q8-10 18-4M2-10q10-6 20 2M26 2q8-6 16 0" stroke="#8a4a17" stroke-width="7" fill="none" stroke-linecap="round"/></g>
+        <g stroke-linecap="round" fill="none"><path d="M410 226C450 214 470 226 520 216" stroke="#f1f0d2" stroke-width="17"/><path d="M470 221C494 223 500 218 520 216" stroke="#9fb255" stroke-width="17"/><path d="M416 206C450 198 474 208 524 198" stroke="#f1f0d2" stroke-width="15"/><path d="M478 204C500 205 506 200 524 198" stroke="#7f9a3c" stroke-width="15"/><path d="M430 200v10M446 199v10M462 215v10" stroke="#5e2a12" stroke-width="5"/></g>
+        <g fill="none" stroke="#ff8a5c" stroke-width="15" stroke-linecap="round"><path d="M574 216C566 190 594 182 604 198"/><path d="M632 218C624 192 652 184 662 200"/><path d="M604 198l8-10M662 200l9-9" stroke-width="6" stroke="#c4401c"/></g>
+      </g></g>
+      <g class="cook c2">
+        <g stroke="#0c0806" stroke-width="5"><path d="M250 74V322M690 74V322"/><path d="M228 326H712" stroke-width="12"/></g>
+        <g transform="translate(470 296)"><path d="M-176 4C-120-46 20-56 116-8L176-40C166-10 166 18 178 46L116 16C20 58-120 48-176 4Z" fill="#a9b7b6"/><path d="M-176 4C-120-46 20-56 116-8C20-20-90-20-176 4Z" fill="#5a6b6e"/><circle cx="-134" cy="-4" r="8" fill="#15100d"/><path d="M-104-26q18 30 0 52" stroke="#3f4d50" stroke-width="5" fill="none"/><path d="M-70-34L-40 34M-26-38L4 36M18-36L48 30M60-26L84 20" stroke="#22150f" stroke-width="9"/></g>
+      </g>
+      <!-- logs and embers -->
+      <g transform="translate(0 486)">
+        <g class="logs"><path d="M196 34L650-26L660 8L212 66Z" fill="#4a2a1a"/><path d="M764 40L330-30L322 4L748 72Z" fill="#5e3722"/><ellipse cx="757" cy="56" rx="12" ry="18" fill="#d19058"/><ellipse cx="203" cy="50" rx="12" ry="18" fill="#c17e48"/></g>
+      </g>
+      <g class="flames">
+        <g fill="#d93f12"><g transform="translate(250 508) scale(1.25 1.2)"><use class="t" href="#b"/></g><g transform="translate(340 508) scale(1.7 1.75)"><use class="t" href="#a"/></g><g transform="translate(450 510) scale(-1.9 2.2)"><use class="t" href="#a"/></g><g transform="translate(560 510) scale(1.9 2)"><use class="t" href="#a"/></g><g transform="translate(655 508) scale(-1.5 1.55)"><use class="t" href="#b"/></g><g transform="translate(728 508) scale(-1.05 1)"><use class="t" href="#b"/></g></g>
+        <g fill="#fb8b1e"><g transform="translate(300 510) scale(1.05 1)"><use class="t" href="#b"/></g><g transform="translate(395 510) scale(-1.35 1.4)"><use class="t" href="#a"/></g><g transform="translate(500 512) scale(1.45 1.65)"><use class="t" href="#a"/></g><g transform="translate(600 510) scale(-1.3 1.25)"><use class="t" href="#a"/></g><g transform="translate(680 510) scale(-.9 .8)"><use class="t" href="#b"/></g></g>
+        <g fill="#ffd257"><g transform="translate(352 512) scale(.75 .7)"><use class="t" href="#b"/></g><g transform="translate(440 512) scale(.95 1)"><use class="t" href="#b"/></g><g transform="translate(525 512) scale(-.95 1.1)"><use class="t" href="#b"/></g><g transform="translate(612 512) scale(-.7 .66)"><use class="t" href="#b"/></g></g>
+      </g>
+      <!-- coal bed: dark lumps with a hot twin on top that fades with the heat -->
+      <g fill="#3a2018"><use href="#coal" x="230" y="530"/><use href="#coal" x="282" y="520"/><use href="#coal" x="334" y="532"/><use href="#coal" x="386" y="518"/><use href="#coal" x="438" y="530"/><use href="#coal" x="492" y="518"/><use href="#coal" x="546" y="531"/><use href="#coal" x="600" y="519"/><use href="#coal" x="652" y="531"/><use href="#coal" x="704" y="521"/><use href="#coal" x="752" y="533"/></g>
+      <g class="hot"><g fill="#e8451a"><use href="#coal" x="282" y="520"/><use href="#coal" x="386" y="518"/><use href="#coal" x="492" y="518"/><use href="#coal" x="600" y="519"/><use href="#coal" x="704" y="521"/></g><g fill="#ff9a2e"><use href="#coal" x="334" y="534"/><use href="#coal" x="438" y="532"/><use href="#coal" x="546" y="533"/><use href="#coal" x="652" y="533"/></g></g>
+      <!-- pot sits right in the embers -->
+      <g class="cook c3"><g stroke="#0c0806" stroke-width="7" fill="none"><path d="M480 74V214"/><path d="M364 330C368 180 592 180 596 330"/></g><path d="M340 330H620C626 430 588 512 480 512S334 430 340 330Z" fill="#26343a"/><path d="M372 352C372 430 400 480 440 496" stroke="#5f7680" stroke-width="13" fill="none" stroke-linecap="round"/><rect x="322" y="316" width="316" height="24" rx="12" fill="#3a4d55"/><path d="M344 316C360 270 600 270 616 316Z" fill="#26343a"/><rect x="460" y="262" width="40" height="18" rx="9" fill="#3a4d55"/></g>
+      <g class="dust"><path d="M150 560C190 500 280 512 330 486C400 452 470 470 520 462C600 452 650 500 720 500C780 502 810 530 830 560Z" fill="#aaa59b"/><path d="M210 560C260 524 330 530 400 506C470 488 560 500 620 516C690 532 740 536 770 560Z" fill="#c9c5bb"/></g>
+      <g class="cook c4"><path d="M376 492C340 440 390 384 440 408C450 380 482 380 492 408C544 388 590 440 552 496C500 520 420 516 376 492Z" fill="#c8641d"/><path d="M440 408C408 440 414 480 430 508M492 408C520 440 514 484 500 510M466 398V512" stroke="#7d3710" stroke-width="7" fill="none"/><path d="M460 398C456 376 470 362 482 356" stroke="#5c5a2a" stroke-width="13" fill="none" stroke-linecap="round"/><circle cx="330" cy="500" r="33" fill="#8c3345"/><path d="M330 467C322 455 326 446 332 440M312 478C304 498 310 520 320 530M346 476C356 498 350 520 342 530" stroke="#5a1c2b" stroke-width="5" fill="none"/><path d="M588 520C578 488 604 470 632 480C664 482 676 508 654 528Z" fill="#a9824f"/><path d="M290 526C340 508 420 520 480 514C560 506 620 512 690 530L700 560H280Z" fill="#dad6cd"/></g>
+      <rect y="548" width="960" height="12" fill="#0c0806"/>
+    </svg>
+    <button class="hold" id="hold" type="button" hidden aria-pressed="false">Hold the fire still</button>
+  </div>
+</div>
+</main>
+</div>
+
+<section class="menu" id="menu" aria-labelledby="mh">
+  <div class="top">
+    <h2 id="mh">The menu falls with the heat</h2>
+    <div><p>Order from the fire that is burning when you sit down, and from any fire after it. Nothing can go back up. Most tables of two share five plates.</p>
+    <label class="tick"><input type="checkbox" id="plants"> Show me what has no meat or fish</label>
+    <p class="vh" id="plantsay" aria-live="polite"></p></div>
+  </div>
+  <div class="fires">
+    <article class="fire f1"><h3>Flames</h3><p class="when">17:30 to 19:00</p><p class="how">Fierce and short. Thin things, a minute a side, black at the edges.</p>
+      <ul><li data-v><b>Flatbread, burnt butter <span>£6</span></b><p>Stuck to the back wall, pulled off with tongs</p><small>wheat, milk</small></li><li data-v><b>Leeks in their coats <span>£9</span></b><p>Charred outside, soft in the middle, egg sauce</p><small>egg, mustard</small></li><li><b>Prawns in the shell <span>£14</span></b><p>Sea salt, bay smoke, half a lemon</p><small>crustaceans</small></li><li><b>Skirt steak, 90 seconds <span>£19</span></b><p>Sliced thin with raw onion and parsley</p></li></ul><p class="yours">This is the fire you chose</p></article>
+    <article class="fire f2"><h3>Coals</h3><p class="when">19:00 to 20:30</p><p class="how">The flames drop and the heat turns steady. Now we can grill something whole.</p>
+      <ul><li><b>Bream on the bars <span>£24</span></b><p>For two. Fennel tops inside, nothing outside</p><small>fish</small></li><li><b>Half a chicken, string-turned <span>£21</span></b><p>Hung since five o’clock over a tray of potatoes</p></li><li data-v><b>Hispi cabbage <span>£11</span></b><p>Cut side down for twenty minutes, hazelnuts</p><small>nuts</small></li><li data-v><b>Corn and smoked cream <span>£8</span></b><p>Rolled in the cream, then in chilli</p><small>milk</small></li></ul><p class="yours">This is the fire you chose</p></article>
+    <article class="fire f3"><h3>Embers</h3><p class="when">20:30 to 22:00</p><p class="how">Low, red and patient. The big pot goes straight into the bed.</p>
+      <ul><li><b>Lamb neck and barley <span>£22</span></b><p>Four hours in the pot. Eat it with a spoon</p><small>barley</small></li><li data-v><b>White beans, sage, garlic <span>£13</span></b><p>From the same pot on Wednesdays, its own on other days</p></li><li><b>Mussels under the lid <span>£16</span></b><p>Cider and cream, open in four minutes</p><small>molluscs, milk</small></li><li data-v><b>Baked cheese, warm honey <span>£12</span></b><p>In its box, with the last of the flatbread</p><small>milk, wheat</small></li></ul><p class="yours">This is the fire you chose</p></article>
+    <article class="fire f4"><h3>Ash</h3><p class="when">22:00 until late</p><p class="how">No glow left. What was buried at supper time comes out and is cracked open.</p>
+      <ul><li data-v><b>Whole squash, cracked <span>£14</span></b><p>Buried at six. Brown butter poured into it</p><small>milk</small></li><li data-v><b>Red onions and curd <span>£9</span></b><p>Squeezed out of their skins at the table</p><small>milk</small></li><li data-v><b>Potato from the ash <span>£7</span></b><p>Split, salted, with too much butter</p><small>milk</small></li><li data-v><b>Quince, all night <span>£9</span></b><p>Tomorrow night’s, if you are early. Tonight’s, if you are late</p></li></ul><p class="yours">This is the fire you chose</p></article>
+  </div>
+  <div class="always">
+    <div><h3>At any hour</h3><ul><li>Green leaves, sharp dressing <span>£6</span></li><li>Pickles from the yard <span>£5</span></li><li>Smoked milk ice <span>£7</span></li></ul></div>
+    <div><h3>By the glass</h3><ul><li>White, stony, cold <span>£7</span></li><li>Red, light, also cold <span>£7.50</span></li><li>Pear cider, dry <span>£5</span></li></ul></div>
+    <div><h3>Allergies</h3><p>Everything shares one fire and one set of tongs, so we cannot promise any plate is free of a trace. Tell us when you book and we will ring you if it matters.</p></div>
+  </div>
+</section>
+
+<section class="seats" id="seats" aria-labelledby="sh">
+  <div><h2 id="sh">How warm would you like to be?</h2><p>There are 34 seats and the fire decides which are popular. Choose one and it goes on your booking.</p>
+    <fieldset class="pick" id="pick"><legend class="vh">Where to sit</legend>
+      <label><input type="radio" name="seat" value="counter" checked><b>At the hearth</b><span>Ten stools. Hot until nine. Leave the jumper at home.</span></label>
+      <label><input type="radio" name="seat" value="room"><b>In the long room</b><span>Tables for two to six. Warm, and you can hear each other.</span></label>
+      <label><input type="radio" name="seat" value="yard"><b>Out in the yard</b><span>Two benches under a roof. Blankets on the hook. Dogs welcome.</span></label>
+    </fieldset></div>
+  <figure class="plan">
+    <svg viewBox="0 0 900 600" role="img" aria-label="Plan of the restaurant. The hearth is on the left wall with ten stools in front of it, the long room is in the middle with five tables, and the yard is on the right with two benches.">
+      <defs><radialGradient id="w" gradientUnits="userSpaceOnUse" cx="60" cy="300" r="620"><stop offset="0" stop-color="#ea5b25"/><stop offset=".28" stop-color="#ee9a45"/><stop offset=".62" stop-color="#d9cd84"/><stop offset="1" stop-color="#cfd2a0"/></radialGradient></defs>
+      <path d="M20 20H640V580H20Z" fill="url(#w)"/><path d="M640 60H900V540H640Z" fill="#8f9a5c"/>
+      <path d="M640 60H900M640 540H900" stroke="#55602c" stroke-width="5" stroke-dasharray="16 11"/>
+      <path d="M20 180V20H640V210M640 300V580H20V420" fill="none" stroke="#1f1813" stroke-width="16"/>
+      <path d="M12 180H60V420H12Z" fill="#1f1813"/><path d="M22 246C52 236 44 262 70 268C54 278 78 296 88 300C76 306 54 322 70 334C46 338 50 364 22 354Z" fill="#ffc83d"/>
+      <g data-seat="counter"><path class="top-t" d="M190 70H224Q240 70 240 86V514Q240 530 224 530H190Z" fill="var(--t,#7a4a2a)"/><g class="chair"><circle cx="268" cy="98" r="15"/><circle cx="268" cy="143" r="15"/><circle cx="268" cy="188" r="15"/><circle cx="268" cy="233" r="15"/><circle cx="268" cy="278" r="15"/><circle cx="268" cy="323" r="15"/><circle cx="268" cy="368" r="15"/><circle cx="268" cy="413" r="15"/><circle cx="268" cy="458" r="15"/><circle cx="268" cy="503" r="15"/></g></g>
+      <g data-seat="room"><g class="chair"><circle cx="372" cy="70" r="14"/><circle cx="372" cy="170" r="14"/><circle cx="548" cy="70" r="14"/><circle cx="548" cy="170" r="14"/><circle cx="350" cy="262" r="14"/><circle cx="400" cy="262" r="14"/><circle cx="450" cy="262" r="14"/><circle cx="350" cy="362" r="14"/><circle cx="400" cy="362" r="14"/><circle cx="450" cy="362" r="14"/><circle cx="372" cy="446" r="14"/><circle cx="372" cy="546" r="14"/><circle cx="522" cy="446" r="14"/><circle cx="574" cy="446" r="14"/><circle cx="522" cy="546" r="14"/><circle cx="574" cy="546" r="14"/></g><g class="top-t" fill="var(--t,#7a4a2a)"><rect x="342" y="86" width="60" height="68"/><rect x="518" y="86" width="60" height="68"/><rect x="326" y="278" width="150" height="68"/><rect x="342" y="462" width="60" height="68"/><rect x="498" y="462" width="100" height="68"/></g></g>
+      <g data-seat="yard"><g class="chair"><rect x="706" y="120" width="22" height="140" rx="11"/><rect x="814" y="120" width="22" height="140" rx="11"/><rect x="706" y="340" width="22" height="140" rx="11"/><rect x="814" y="340" width="22" height="140" rx="11"/></g><g class="top-t" fill="var(--t,#7a4a2a)"><rect x="740" y="112" width="62" height="156"/><rect x="740" y="332" width="62" height="156"/></g></g>
+      <text x="106" y="306" fill="#1f1813">Hearth</text><text x="500" y="320">Long room</text><text x="742" y="306">Yard</text><text x="560" y="262">Door</text>
+    </svg></figure>
+</section>
+
+<section class="book" id="book" aria-labelledby="bh">
+  <div class="left"><h2 id="bh">Hold me a seat</h2>
+    <p class="sum" id="sum">Two of you at the hearth, for the flames.</p>
+    <p>Kitchen open Tuesday to Sunday. Tables are yours for the evening, so nobody will ask for it back.</p>
+    <p>Seven or more? Ring <a style="white-space:nowrap" href="tel:01632960177">01632 960 177</a> after two and we will move the furniture.</p></div>
+  <div>
+  <!-- TEMPLATE: this form checks itself and shows every state but sends nothing. Connect submit() in the script. -->
+  <form id="form" novalidate>
+    <div class="h3" role="group" aria-labelledby="pl"><span class="l" id="pl" style="font-weight:700;display:block;margin-bottom:.45rem">People</span><div class="step"><button type="button" id="less" aria-label="One person fewer">−</button><output id="n" aria-live="polite">2</output><button type="button" id="more" aria-label="One more person">+</button></div></div>
+    <div class="h3"><label class="l" for="date">Evening</label><input type="date" id="date" name="date" aria-describedby="date-e"><p class="err" id="date-e"></p></div>
+    <fieldset id="slots" aria-describedby="time-h time-e"><legend>Arrive at</legend><div class="times" id="times"><p>Times appear here once the page’s script has loaded. You can also ring us.</p></div><p class="hint" id="time-h">The stripe shows which fire you will be eating from.</p><p class="err" id="time-e"></p></fieldset>
+    <div class="h3"><label class="l" for="name">Name</label><input type="text" id="name" name="name" autocomplete="name" aria-describedby="name-e"><p class="err" id="name-e"></p></div>
+    <div class="h3"><label class="l" for="tel">Phone</label><input type="tel" id="tel" name="tel" autocomplete="tel" aria-describedby="tel-h tel-e"><p class="hint" id="tel-h">Only for tonight’s problems.</p><p class="err" id="tel-e"></p></div>
+    <div><label class="l" for="note">Allergies, or anything else (optional)</label><textarea id="note" name="note" rows="2"></textarea></div>
+    <div class="send"><button class="btn" id="go">Hold my seat</button><p id="status" role="status"></p></div>
+  </form>
+  <div class="done" id="done" tabindex="-1" hidden></div>
+  </div>
+</section>
+
+<footer id="find">
+  <div class="info">
+    <div><h2>Follow the smoke</h2><p style="max-width:26rem;margin-top:1.3rem">9 Cooper’s Yard, Aldermouth. Go under the arch beside the ironmonger. If the chimney is not smoking, we are closed.</p></div>
+    <div class="hrs"><h3>Hours</h3><div><span>Monday</span><span>Closed</span></div><div><span>Tuesday to Thursday</span><span>17:30 to 23:00</span></div><div><span>Friday, Saturday</span><span>17:30 to 00:00</span></div><div><span>Sunday</span><span>17:30 to 22:30</span></div></div>
+    <div><h3>Before you come</h3><p>The yard door is step free and wide enough for a wheelchair. Two hearth places have no stool.</p><p>You will go home smelling of bay smoke. We are not sorry.</p><p><a style="white-space:nowrap" href="tel:01632960177">01632 960 177</a></p></div>
+  </div>
+  <p class="end"><span>Banked is fictional. So are its prices.</span><a href="#top">Back to the fire</a></p>
+</footer>
+
+<script>
+const $ = (s) => document.querySelector(s), body = document.body;
+/* Each fire knows its colour, its first sitting and its sentence. Hero, menu and booking all read this. */
+const FIRES = {
+  flames: {from: 1050, c: '#e0921a', say: 'We light it at four. By half past five it is roaring, and anything thin and quick goes over the top: flatbreads, leeks, prawns in the shell.'},
+  coals:  {from: 1140, c: '#e0501c', say: 'By seven the flames have dropped and the heat is even from end to end. Whole fish on the bars, chicken turning on a string.'},
+  embers: {from: 1230, c: '#8d2414', say: 'After half past eight nothing flares. The iron pot goes into the bed and stays there: lamb neck, white beans, mussels under a lid.'},
+  ash:    {from: 1320, c: '#77736a', say: 'At ten we brush the ash back. Squash, onions and potatoes have been in there since supper time. We crack them open and add butter.'}};
+const SEATS = {counter: 'at the hearth', room: 'in the long room', yard: 'out in the yard'};
+const NUM = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six'];
+const clock = (m) => `${String(m / 60 | 0).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+const fireAt = (m) => Object.keys(FIRES).findLast((k) => FIRES[k].from <= m);
+let people = 2, time = null;
+
+function setFire(f, say = true) {
+  body.dataset.fire = f;
+  document.querySelector(`[name=fire][value=${f}]`).checked = true;
+  if (say) $('#say').textContent = FIRES[f].say;
+  $('#heroBook').textContent = `Book for the ${f}`;
+  summary();
+}
+function summary() {
+  const d = $('#date').value && !$('#date-e').textContent ? new Date($('#date').value + 'T12:00').toLocaleDateString('en-GB', {weekday: 'long', day: 'numeric', month: 'long'}) : '';
+  const who = people === 1 ? 'One seat' : `${NUM[people]} of you`;
+  $('#sum').textContent = `${who} ${SEATS[body.dataset.sit]}, ${time ? `at ${clock(time)}, when it is ${body.dataset.fire}` : `for the ${body.dataset.fire}`}${d ? `, on ${d}` : ''}.`;
+}
+document.querySelectorAll('[name=fire]').forEach((r) => r.addEventListener('change', () => { time = null; setFire(r.value); slots(); }));
+
+/* Seats: the radios are the real control. The plan is a second, larger target for the same choice. */
+const setSeat = (s) => { body.dataset.sit = s; document.querySelector(`[name=seat][value=${s}]`).checked = true; slots(); summary(); };
+document.querySelectorAll('[name=seat]').forEach((r) => r.addEventListener('change', () => setSeat(r.value)));
+document.querySelectorAll('.plan [data-seat]').forEach((g) => g.addEventListener('click', () => setSeat(g.dataset.seat)));
+
+$('#plants').addEventListener('change', (e) => {
+  $('.menu').classList.toggle('plants', e.target.checked);
+  $('#plantsay').textContent = e.target.checked ? `${document.querySelectorAll('.fire li[data-v]').length} of 16 plates have no meat or fish. The others are struck through.` : 'All plates shown.';
+});
+
+/* TEMPLATE: replace taken() with your booking system. Here a small sum decides, so results stay the same on every visit. */
+const taken = (m, day) => { const n = m / 15 + day * 7 + body.dataset.sit.length * 5 + people * 3; return day === 6 && m >= 1140 && m <= 1230 ? true : n % 4 === 0; };
+function slots() {
+  const v = $('#date').value, day = v ? new Date(v + 'T12:00').getDay() : 2, box = $('#times');
+  box.textContent = '';
+  const last = day === 0 ? 1290 : day > 4 ? 1380 : 1335;
+  for (let m = 1050; m <= last; m += 30) {
+    const l = document.createElement('label'), i = document.createElement('input'), off = taken(m, day);
+    l.style.setProperty('--c', FIRES[fireAt(m)].c);
+    Object.assign(i, {type: 'radio', name: 'time', value: m, disabled: off, checked: m === time && !off});
+    l.append(i, clock(m));
+    if (off) { const s = document.createElement('span'); s.className = 'vh'; s.textContent = ', full'; l.append(s); if (m === time) time = null; }
+    i.addEventListener('change', () => { time = m; err('time', ''); setFire(fireAt(m), false); });
+    box.append(l);
+  }
+  $('#time-h').textContent = day === 6 ? 'Saturday from 19:00 to 20:30 is full. Earlier and later are open.' : 'The stripe shows which fire you will be eating from.';
+}
+function setPeople(n) { people = Math.min(6, Math.max(1, n)); $('#n').textContent = people; $('#less').disabled = people === 1; $('#more').disabled = people === 6; slots(); summary(); }
+$('#less').onclick = () => setPeople(people - 1); $('#more').onclick = () => setPeople(people + 1);
+
+const err = (id, msg) => { $(`#${id}-e`).textContent = msg; const f = $('#' + id); if (f) msg ? f.setAttribute('aria-invalid', 'true') : f.removeAttribute('aria-invalid'); return !msg; };
+const iso = (d) => new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+const rules = {
+  date: () => { const v = $('#date').value; return !v ? 'Choose an evening.' : v < iso(new Date()) ? 'That evening has been. Choose a later one.' : new Date(v + 'T12:00').getDay() === 1 ? 'We are closed on Mondays. Sunday and Tuesday are open.' : ''; },
+  time: () => time ? '' : 'Choose a time.',
+  name: () => $('#name').value.trim() ? '' : 'Tell us a name for the table.',
+  tel: () => $('#tel').value.replace(/\D/g, '').length >= 9 ? '' : 'Give a phone number with at least 9 digits.'};
+$('#date').addEventListener('change', () => { err('date', rules.date()); slots(); summary(); });
+['name', 'tel'].forEach((id) => $('#' + id).addEventListener('input', () => { if ($('#' + id).hasAttribute('aria-invalid')) err(id, rules[id]()); }));
+
+let busy = false;
+$('#form').addEventListener('submit', async (e) => {
+  e.preventDefault(); if (busy) return;
+  const bad = Object.keys(rules).filter((k) => !err(k, rules[k]()));
+  if (bad.length) { $('#status').textContent = `${bad.length === 1 ? 'One thing is' : bad.length + ' things are'} missing.`; (bad[0] === 'time' ? $('#times input:not(:disabled)') : $('#' + bad[0])).focus(); return; }
+  busy = true; $('#go').setAttribute('aria-disabled', 'true'); $('#go').textContent = 'Asking the kitchen'; $('#status').textContent = '';
+  await new Promise((r) => setTimeout(r, 1100)); // TEMPLATE: await fetch(...) here
+  busy = false; $('#go').removeAttribute('aria-disabled'); $('#go').textContent = 'Hold my seat';
+  if (!navigator.onLine) { $('#status').textContent = 'You are offline, so nothing was sent. Your answers are still here.'; return; }
+  const d = $('#done'); d.textContent = '';
+  const h = document.createElement('h3'); h.textContent = `Done, ${$('#name').value.trim().split(' ')[0]}. See you for the ${body.dataset.fire}.`;
+  const dl = document.createElement('dl');
+  for (const [a, b] of [['Evening', new Date($('#date').value + 'T12:00').toLocaleDateString('en-GB', {weekday: 'long', day: 'numeric', month: 'long'})], ['Arrive', clock(time)], ['People', people], ['Seat', SEATS[body.dataset.sit]]]) { const t = document.createElement('dt'), x = document.createElement('dd'); t.textContent = a; x.textContent = b; dl.append(t, x); }
+  const p = document.createElement('p'); p.textContent = 'This is a sample page, so no table has been held. A real one would say here how to cancel.';
+  const b = Object.assign(document.createElement('button'), {className: 'link', type: 'button', textContent: 'Change the booking'});
+  b.onclick = () => { d.hidden = true; $('#form').hidden = false; $('#name').focus(); };
+  d.append(h, dl, p, b); $('#form').hidden = true; d.hidden = false; d.focus({preventScroll: true}); d.scrollIntoView({block: 'nearest'});
+});
+
+const hold = $('#hold'); hold.hidden = false;
+hold.onclick = () => { const on = $('#hearth').classList.toggle('stay'); hold.setAttribute('aria-pressed', on); };
+new IntersectionObserver(([x]) => $('#hearth').classList.toggle('away', !x.isIntersecting)).observe($('#hearth')); // no work off screen
+$('#date').min = iso(new Date());
+setPeople(2);
+</script>
+</body>
+</html>

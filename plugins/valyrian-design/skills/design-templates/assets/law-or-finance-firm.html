@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pellow Strand, solicitors for people who own a business together</title>
+<!-- valyrian: {"title":"Law firm that argues with a sentence","category":"Templates","use":"A law, accountancy, finance or advisory firm that must look serious and still show, not claim, what its expertise is worth","tags":["law","finance","professional-services","fees","enquiry-form"],"tech":"Inline links and margin notes that work without a script, details, vanilla JS"} -->
+<meta name="description" content="Pellow Strand writes and mends agreements between partners, families and co-founders. Try the clause on this page, see fixed fees, and ask for a first call.">
+<style>
+@font-face{font-family:"EB Garamond";src:url("../../design-library/fonts/ebgaramond.woff2") format("woff2");font-weight:400 800;font-display:swap}
+@font-face{font-family:"Commissioner";src:url("../../design-library/fonts/commissioner.woff2") format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Caveat";src:url("../../design-library/fonts/caveat.woff2") format("woff2");font-weight:400 700;font-display:swap}
+/* ---------- Knobs ---------- */
+:root{
+  --blotter:#a3b8a6;    /* desk leather: the opening */
+  --pale:#e6ece6;
+  --sheet:#fff;
+  --ink:#18231d;
+  --soft:#4a5950;       /* 7:1 on white */
+  --tape:#e2698f;       /* the pink tape that ties legal papers in England. Ink on it is 5.6:1 */
+  --tape-deep:#a51f4e;  /* the same tape in shade: marks doubtful words, 7:1 on white */
+  --serif:"EB Garamond","Iowan Old Style","Palatino Linotype",Georgia,serif;
+  --sans:"Commissioner","Segoe UI",sans-serif;
+  --edge:clamp(1.15rem,5vw,6rem);
+  --t:clamp(.6rem,1vw,1rem);          /* width of the tape */
+  --in:calc(var(--edge) + var(--t) + clamp(1.1rem,4.6vw,5.5rem)); /* text starts here, clear of the tape */
+  --gap:clamp(4.5rem,9vw,9rem);
+}
+*,::before,::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--pale);color:var(--ink);font:400 1.125rem/1.55 var(--sans)}
+h1,h2,h3,p,ul,ol,dl,dd,figure,fieldset,legend{margin:0;padding:0;border:0;min-width:0}
+ul,ol{list-style:none}
+h1,h2{font-family:var(--serif);font-weight:400;letter-spacing:-.022em;line-height:1.02;text-wrap:balance}
+h2{font-size:clamp(2.4rem,4.6vw,5rem)}
+h3{font-size:1.1875rem;font-weight:650;line-height:1.3}
+p{text-wrap:pretty}
+a{color:inherit;text-underline-offset:.2em}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.skip{position:absolute;left:1rem;top:-6rem;background:var(--ink);color:#fff;padding:.8rem 1rem;z-index:9}.skip:focus{top:.5rem}
+.btn{display:inline-block;background:var(--ink);color:#fff;border:0;font-weight:600;padding:.9rem 1.4rem;cursor:pointer;text-decoration:none;border-radius:3px}
+.btn:hover{background:#34493e}.btn[aria-disabled=true]{background:#5b6b61;cursor:progress}
+
+/* The tape: one line that starts under the clause and runs down the whole page until it opens out into
+   the last section. It is drawn once, behind everything, so no section has to know about it. */
+.tied{position:relative}
+.tied::before{content:"";position:absolute;z-index:1;top:0;bottom:0;left:var(--edge);width:var(--t);background:linear-gradient(90deg,#cf5079,var(--tape) 22% 78%,#cf5079)}
+
+/* ---------- Opening ---------- */
+.open{background:var(--blotter);padding-bottom:clamp(2rem,4vw,4rem)}
+header{display:flex;flex-wrap:wrap;align-items:baseline;gap:.2rem 2rem;padding:1.3rem var(--edge)}
+header .brand{font:500 1.6rem/1.2 var(--serif);letter-spacing:-.015em;text-decoration:none;margin-right:auto;padding:.2rem 0}
+header a:not(.brand){text-decoration:none;font-weight:500;padding:.35rem 0}header a:not(.brand):hover{text-decoration:underline}
+.lead{padding:clamp(.8rem,2.4vw,2.6rem) var(--edge) clamp(1.6rem,2.8vw,3rem);display:grid;grid-template-columns:minmax(0,8fr) minmax(0,4fr);gap:1.2rem 4rem;align-items:end}
+h1{font-size:clamp(2.9rem,6.2vw,7.2rem);line-height:.94;letter-spacing:-.035em}
+.lead p{max-width:26rem;font-size:1.1875rem;line-height:1.5}
+.sheet{margin:0 var(--edge);background:var(--sheet);display:grid;grid-template-columns:minmax(0,1fr) minmax(19rem,25rem);position:relative;box-shadow:0 1px 0 #7e9583,0 22px 40px -26px rgb(24 35 29/.65)}
+.clause{padding:clamp(1.4rem,3.4vw,3.6rem) clamp(1.2rem,3vw,3.4rem) clamp(1.4rem,2.6vw,2.6rem) calc(var(--in) - var(--edge));display:flex;flex-direction:column}
+.clause .text{font:400 clamp(1.6rem,2.75vw,3.1rem)/1.32 var(--serif);letter-spacing:-.012em;min-height:7.95em}
+.clause .no{font-variant-numeric:lining-nums;margin-right:.35em}
+.w{text-decoration:underline wavy var(--tape-deep) 2px;text-underline-offset:.2em;text-decoration-skip-ink:none;border-radius:2px;transition:background-color .2s;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.w:hover{background:#fbe3eb}.w.on{background:#f8cddb;box-shadow:0 0 0 .1em #f8cddb}
+.w.ok{text-decoration:underline solid #6f8f79 1.5px}.w.ok.on{background:#dfe9e1;box-shadow:0 0 0 .1em #dfe9e1}
+.score{display:flex;flex-wrap:wrap;gap:.5rem 1.6rem;align-items:center;margin-top:auto;padding-top:1.4rem;font-weight:600}
+.marks{display:flex;gap:.3rem}.marks i{width:1.5rem;height:.55rem;background:var(--tape-deep);transition:background-color .3s}.marks i.ok{background:#8fae98}
+.link{background:none;border:0;padding:.4rem 0;text-decoration:underline;text-underline-offset:.2em;cursor:pointer;font-weight:600}
+.notes{background:#f3f6f2;padding:clamp(1.3rem,2.4vw,2.4rem);display:grid;gap:2rem;align-content:start}
+.note h3{font:500 1.75rem/1.15 var(--serif);letter-spacing:-.015em;margin-bottom:.9rem}
+.note dl{display:grid;gap:.7rem}.note dt{font-weight:650}.note dd{line-height:1.45}
+.note .new{border-left:4px solid #6f8f79;padding-left:.9rem;margin:1.1rem 0 1.2rem;font:400 1.3125rem/1.32 var(--serif)}
+.js .note{display:none}.js .note.on{display:block}
+.js .notes{min-height:27.5rem}
+.sheet::after{content:"";position:absolute;top:100%;left:0;width:var(--t);height:clamp(2rem,4vw,4rem);background:linear-gradient(90deg,#cf5079,var(--tape) 22% 78%,#cf5079)}
+/* The bow appears once nothing is left to argue about. */
+.bow{position:absolute;z-index:2;left:calc(var(--t)/2);top:auto;bottom:-3.4rem;width:clamp(6.5rem,10vw,10rem);transform:translateX(-50%) scale(0);transform-origin:50% 45%;transition:transform .55s cubic-bezier(.3,1.5,.5,1);pointer-events:none}
+.tiedup .bow{transform:translateX(-50%)}
+
+/* ---------- Occasions ---------- */
+.when{background:var(--pale);padding:var(--gap) var(--edge) var(--gap) var(--in);display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:2.5rem 4rem;align-items:start}
+.when .intro p{margin-top:1.3rem;max-width:26rem}
+.when details{border-top:1px solid #9bab9f}.when details:last-child{border-bottom:1px solid #9bab9f}
+.when summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:1fr auto;gap:1rem;padding:1.15rem 0;font:400 clamp(1.6rem,2.7vw,2.9rem)/1.12 var(--serif);letter-spacing:-.018em}
+.when summary::-webkit-details-marker{display:none}
+.when summary::after{content:"";width:.7em;height:.7em;align-self:center;background:linear-gradient(var(--ink),var(--ink)) 50%/100% 2px no-repeat,linear-gradient(var(--ink),var(--ink)) 50%/2px 100% no-repeat}
+.when details[open] summary::after{background-size:100% 2px,0 0}
+.when summary:hover{color:var(--tape-deep)}
+.in{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,4fr);gap:1.2rem 2.5rem;padding:.2rem 0 2rem}
+.in p+p{margin-top:.8rem}.in dl{display:grid;grid-template-columns:auto 1fr;gap:.35rem 1rem;align-content:start}.in dt{color:var(--soft)}.in dd{font-weight:600}
+
+/* ---------- Two columns: the law and the meaning ---------- */
+.plain{background:var(--sheet);padding:var(--gap) var(--edge) var(--gap) var(--in)}
+.plain .top{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:1.4rem 4rem;align-items:end;margin-bottom:clamp(2rem,4vw,4rem)}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 clamp(1.5rem,5vw,6rem)}
+.pair>*{padding:1.3rem 0;border-top:1px solid #b9c5bb}
+.pair .law{font:400 1.375rem/1.42 var(--serif)}
+.pair .say{font-weight:500}
+.pair .hd{border:0;padding:0 0 .8rem;font:650 1.0625rem/1.4 var(--sans)}
+
+/* ---------- Fees ---------- */
+.fees{background:#cbd8cc;padding:var(--gap) var(--edge) var(--gap) var(--in)}
+.fees .top{display:flex;flex-wrap:wrap;gap:1.5rem 4rem;align-items:end;justify-content:space-between;margin-bottom:clamp(1.8rem,3vw,3rem)}
+.step{display:flex;align-items:center;gap:.9rem;font-weight:600}
+.step div{display:flex;background:#fff;border-radius:3px}
+.step button{width:3.1rem;height:3.1rem;border:0;background:none;cursor:pointer;font-size:1.5rem;line-height:1}.step button:hover:not(:disabled){background:#f8cddb}.step button:disabled{color:#7c877f;cursor:not-allowed}
+.step output{display:grid;place-items:center;min-width:2.6rem;font:500 1.6rem/1 var(--serif);font-variant-numeric:lining-nums}
+table{width:100%;border-collapse:collapse}
+caption{text-align:left;padding-bottom:1rem;max-width:40rem}
+th,td{text-align:left;vertical-align:baseline;font-weight:400;padding:1.1rem 1.5rem 1.1rem 0;border-top:1px solid var(--ink)}
+tr:last-child>*{border-bottom:1px solid var(--ink)}
+tbody th{font:400 clamp(1.4rem,2vw,2rem)/1.2 var(--serif)}
+td:last-child{text-align:right;padding-right:0;font:400 clamp(1.9rem,3.1vw,3.3rem)/1 var(--serif);letter-spacing:-.02em;font-variant-numeric:lining-nums tabular-nums;white-space:nowrap}
+.fees>p{margin-top:1.4rem;max-width:38rem}
+
+/* ---------- People, by their signatures ---------- */
+.who{background:var(--pale);padding:var(--gap) var(--edge) var(--gap) var(--in)}
+.who ul{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:clamp(2.2rem,4vw,4.5rem) clamp(1rem,2.4vw,3rem);margin-top:clamp(2rem,4vw,4rem)}
+.who li:nth-child(1){grid-column:1/7}.who li:nth-child(2){grid-column:7/13;margin-top:3rem}.who li:nth-child(3){grid-column:1/6}.who li:nth-child(4){grid-column:7/13}
+.sig{display:block;width:min(100%,25rem);height:auto;color:#20356e;overflow:visible}
+.sig text{font:700 82px "Caveat","Segoe Script",cursive;fill:currentColor}
+.sig path{fill:none;stroke:currentColor;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+.who li h3{border-top:1px solid var(--ink);padding-top:.7rem}
+.who li p{max-width:31rem;margin-top:.25rem}
+
+/* ---------- No ---------- */
+.no-to{background:var(--sheet);padding:var(--gap) var(--edge) var(--gap) var(--in);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:2rem 4rem;align-items:start}
+.no-to li{padding:.95rem 0;border-top:1px solid #b9c5bb;display:grid;grid-template-columns:minmax(0,4fr) minmax(0,6fr);gap:.2rem 1.5rem}.no-to li b{font-weight:650}
+
+/* ---------- First call: the tape opens out ---------- */
+.call{background:var(--tape);padding:var(--gap) var(--edge);position:relative;z-index:2}
+.call .g{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:2.5rem clamp(2rem,6vw,7rem);align-items:start}
+.call h2{font-size:clamp(3rem,6.6vw,7.4rem);line-height:.92;letter-spacing:-.035em}
+.call .l p{margin-top:1.4rem;max-width:27rem;font-size:1.1875rem}
+form{background:#fff;padding:clamp(1.3rem,3vw,3rem);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.6rem 1.2rem}
+form>*{grid-column:1/-1}.half{grid-column:span 1}
+form label.b,legend{font-weight:650;display:block;margin-bottom:.4rem}
+form :is(input[type=text],input[type=tel],textarea,select){width:100%;min-height:3.2rem;padding:.65rem .8rem;border:1.5px solid var(--ink);border-radius:3px;background:#fff}
+textarea{display:block;resize:vertical}
+.hint{font-size:1rem;color:var(--soft);margin:-.2rem 0 .5rem}
+.rad{display:flex;flex-wrap:wrap;gap:.6rem}
+.rad label{position:relative;display:flex;gap:.6rem;align-items:center;border:1.5px solid var(--ink);border-radius:3px;padding:.65rem 1rem;cursor:pointer}
+.rad input{accent-color:var(--tape-deep);width:1.15rem;height:1.15rem;margin:0}
+.rad label:has(:checked){background:#fbe3eb}.rad label:has(:focus-visible){outline:3px solid var(--ink);outline-offset:3px}.rad input:focus-visible{outline:0}
+.urgent{background:#f3f6f2;border-left:4px solid var(--tape-deep);padding:.9rem 1rem}
+.err{color:#a01238;font-weight:600;margin-top:.4rem}.err:empty{display:none}
+[aria-invalid=true]{border-color:#a01238!important;box-shadow:0 0 0 1.5px #a01238}
+.done{background:#fff;padding:clamp(1.5rem,3.4vw,3.4rem)}.done h3{font:400 clamp(2.1rem,3.6vw,3.6rem)/1.04 var(--serif);letter-spacing:-.025em;margin-bottom:1rem}.done p+p{margin-top:.8rem}
+footer{background:var(--ink);color:#e7eee8;padding:2.6rem var(--edge) 1.8rem;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.5rem 3rem}
+footer :focus-visible{outline-color:#fff}
+footer .sm{grid-column:1/-1;color:#b6c4b9;font-size:1rem;border-top:1px solid #4a5950;padding-top:1.2rem}
+
+@media (max-width:980px){
+  .lead,.sheet,.when,.plain .top,.no-to,.call .g{grid-template-columns:minmax(0,1fr)}
+  .clause .text{min-height:0}.js .notes{min-height:0}
+  .in{grid-template-columns:minmax(0,1fr)}
+  .bow{bottom:-3rem}
+}
+@media (max-width:620px){
+  header{gap:0 1.3rem}header .brand{width:100%}
+  .pair{grid-template-columns:minmax(0,1fr)}.pair .hd{display:none}.pair .say{border:0;padding:0 0 1.6rem}.pair .law{padding-bottom:.6rem}
+  .pair .say::before{content:"Meaning: ";font-weight:650}
+  .who li:nth-child(n){grid-column:1/-1;margin:0}
+  .no-to li,footer{grid-template-columns:minmax(0,1fr)}.half{grid-column:1/-1}
+  tr{display:grid;border-top:1px solid var(--ink);padding:1rem 0}tbody tr>*{border:0!important;padding:.1rem 0!important}td:last-child{text-align:left}thead{display:none}
+  .fees tbody tr:last-child{border-bottom:1px solid var(--ink)}
+  form .btn{width:100%}
+}
+@media (prefers-reduced-motion:reduce){*,::before,::after{transition:none!important;scroll-behavior:auto!important}}
+</style>
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<a class="skip" href="#when">Skip the clause</a>
+<div class="open">
+<header><a class="brand" href="#top" id="top">Pellow Strand</a><a href="#when">When to call</a><a href="#fees">Fees</a><a href="#who">Solicitors</a><a href="#call">First call</a></header>
+<main style="display:contents">
+<div class="lead"><h1>Most quarrels start with a sentence like this</h1><p>We write agreements for people who own a business together. Press any underlined words to see the argument hiding in them.</p></div>
+<!-- Works without a script: each doubtful phrase is a link to its note, and all four notes are shown. -->
+<div class="sheet" id="sheet">
+  <div class="clause">
+    <p class="text"><span class="no">9.2</span>A partner who leaves shall be paid <a class="w" href="#n-price" data-k="price">a fair price</a> for their share <a class="w" href="#n-time" data-k="time">within a reasonable time</a>, provided they do not <a class="w" href="#n-compete" data-k="compete">compete with the firm</a> <a class="w" href="#n-area" data-k="area">in the area</a>.</p>
+    <div class="score"><span class="marks" aria-hidden="true"><i></i><i></i><i></i><i></i></span><p id="score" role="status">Four places to argue</p><button class="link" id="reset" type="button" hidden>Start again</button></div>
+  </div>
+  <div class="notes" id="notes">
+    <section class="note" id="n-price" tabindex="-1"><h3>Fair to whom?</h3><dl><div><dt>The one leaving says</dt><dd>Half of what the firm would sell for.</dd></div><div><dt>The ones staying say</dt><dd>Half of what is in the bank, less the van.</dd></div></dl><p class="new">a price set by an outside valuer from the last three years’ accounts</p></section>
+    <section class="note" id="n-time" tabindex="-1"><h3>Whose patience?</h3><dl><div><dt>The one leaving says</dt><dd>A month. There is a deposit to pay.</dd></div><div><dt>The ones staying say</dt><dd>Five years, or the firm runs dry.</dd></div></dl><p class="new">in four equal payments, the first within 90 days</p></section>
+    <section class="note" id="n-compete" tabindex="-1"><h3>What counts as competing?</h3><dl><div><dt>The one leaving says</dt><dd>Taking our clients. Obviously I will still work.</dd></div><div><dt>The ones staying say</dt><dd>Doing this job at all, for anyone.</dd></div></dl><p class="new">work for anyone who was a client in their last year</p></section>
+    <section class="note" id="n-area" tabindex="-1"><h3>Where does the area end?</h3><dl><div><dt>The one leaving says</dt><dd>The town. I am moving twelve miles away.</dd></div><div><dt>The ones staying say</dt><dd>The county, and for ever.</dd></div></dl><p class="new">within 10 miles of the office, for twelve months</p></section>
+  </div>
+  <svg class="bow" viewBox="0 0 160 120" aria-hidden="true"><g fill="#cf5079"><path d="M74 58L36 118L52 114L58 120L88 62Z"/><path d="M86 58L122 116L106 113L101 120L74 62Z"/></g><path d="M80 52C50 8 6 10 8 40C10 70 54 66 80 52Z" fill="#e2698f"/><path d="M80 52C110 8 154 10 152 40C150 70 106 66 80 52Z" fill="#e2698f"/><path d="M80 52C56 28 28 26 28 40C28 54 56 56 80 52ZM80 52C104 28 132 26 132 40C132 54 104 56 80 52Z" fill="#a51f4e"/><rect x="66" y="38" width="28" height="28" rx="6" fill="#ee87a7"/></svg>
+</div>
+</main>
+</div>
+
+<div class="tied">
+<section class="when" id="when" aria-labelledby="wh">
+  <div class="intro"><h2 id="wh">What people say when they ring</h2><p>Nobody opens with a point of law. Find the sentence nearest to yours.</p></div>
+  <div>
+    <details open><summary>“There are three of us and we are about to start.”</summary><div class="in"><div><p>The best day to write an agreement is while you still like each other. We sit you in one room for a morning and ask the eleven questions that friends avoid, such as what happens if one of you has twins.</p><p>You leave with a draft that all three of you can read.</p></div><dl><dt>Takes</dt><dd>3 weeks</dd><dt>Fee</dt><dd>Fixed</dd><dt>Ask for</dt><dd>Oriel</dd></dl></div></details>
+    <details><summary>“My brother wants to sell and I do not.”</summary><div class="in"><div><p>First we read what you already signed. Quite often it answers the question, and the first call is the last.</p><p>If it does not, there are four ways out, and selling the whole firm is the worst one. We put prices on all four.</p></div><dl><dt>Takes</dt><dd>2 to 5 months</dd><dt>Fee</dt><dd>Fixed by stage</dd><dt>Ask for</dt><dd>Mateus</dd></dl></div></details>
+    <details><summary>“Dad is seventy-one and will not discuss it.”</summary><div class="in"><div><p>Handing on a family firm is one third law and two thirds Sunday lunch. We talk to each of you separately, then together, and we write down only what was agreed.</p></div><dl><dt>Takes</dt><dd>As long as Dad does</dd><dt>Fee</dt><dd>Fixed by stage</dd><dt>Ask for</dt><dd>Hester</dd></dl></div></details>
+    <details><summary>“She has changed the passwords.”</summary><div class="in"><div><p>Ring, do not write. The first two days matter most, and there are things you should not do in them, starting with changing the other passwords.</p></div><dl><dt>Takes</dt><dd>We ring back the same day</dd><dt>Fee</dt><dd>By the hour, with a cap</dd><dt>Ask for</dt><dd>Mateus</dd></dl></div></details>
+  </div>
+</section>
+
+<section class="plain" aria-labelledby="pl">
+  <div class="top"><h2 id="pl">Every page has a second column</h2><p>The left side is for a judge. The right side is for you, in three years’ time, at the kitchen table. Both are signed.</p></div>
+  <div class="pair"><p class="hd">What a court reads</p><p class="hd">What you read</p>
+    <p class="law">Any decision to borrow more than £10,000 in aggregate in a financial year requires the written consent of all partners.</p><p class="say">Over £10,000 of debt a year, everyone has to say yes, in writing. A message counts.</p>
+    <p class="law">If the partners cannot agree within 21 days, the matter shall be referred to the person named in Schedule 2, whose decision binds them.</p><p class="say">Stuck for three weeks? You go to Aunt Philippa. You chose her on a good day.</p>
+    <p class="law">A partner unable to work for more than 26 weeks continues to receive their share of profit in full for 13 weeks and in half for 13 weeks.</p><p class="say">If you are ill, you get full pay for three months and half for three more. Then we all talk.</p></div>
+</section>
+
+<section class="fees" id="fees" aria-labelledby="fh">
+  <div class="top"><h2 id="fh">What it costs</h2><div class="step" id="stepper" hidden><span id="stl">Owners in your business</span><div role="group" aria-labelledby="stl"><button type="button" id="less" aria-label="One owner fewer">−</button><output id="n" aria-live="polite">2</output><button type="button" id="more" aria-label="One more owner">+</button></div></div></div>
+  <table><caption>Fixed fees for a business with <span id="cap">two</span> owners. Each extra owner adds a conversation, so each adds a little.</caption>
+    <thead><tr><th scope="col">Work</th><th scope="col">What you get</th><th scope="col" style="text-align:right">Fee, tax included</th></tr></thead>
+    <tbody><tr><th scope="row">First call</th><td>30 minutes, and an honest answer about whether you need us</td><td>Free</td></tr>
+    <tr><th scope="row">A reading</th><td>We read what you signed and mark every place to argue</td><td data-b="420" data-e="0">£420</td></tr>
+    <tr><th scope="row">A new agreement</th><td>One morning together, two drafts, two columns, signed</td><td data-b="1900" data-e="350">£1,900</td></tr>
+    <tr><th scope="row">Someone leaves</th><td>Valuation, terms and the handover, up to signing</td><td data-b="3600" data-e="600">£3,600</td></tr></tbody></table>
+  <p>If it ends in court, fixed fees stop, and we tell you before that day comes, not after. We carry it on by the hour with a limit you set.</p>
+</section>
+
+<section class="who" id="who" aria-labelledby="oh"><h2 id="oh">Our names are on it too</h2>
+<ul>
+<li><svg class="sig" viewBox="0 0 400 120" aria-hidden="true"><text x="6" y="82" transform="rotate(-5 20 80)">Oriel Pellow</text><path d="M4 100C120 74 250 84 372 62C396 58 380 80 330 86"/></svg><h3>Oriel Pellow</h3><p>Writes beginnings. Ran a bakery with two friends before law school and still speaks to one of them.</p></li>
+<li><svg class="sig" viewBox="0 0 400 120" aria-hidden="true"><text x="28" y="80" transform="rotate(-9 30 80) skewX(-10)" textLength="250" lengthAdjust="spacingAndGlyphs">M. Strand</text><path d="M20 96C-6 60 40 20 60 40C76 58 20 112 8 98C20 70 200 116 340 40"/></svg><h3>Mateus Strand</h3><p>Handles endings. Will tell you when you are the difficult one, which about half of people are.</p></li>
+<li><svg class="sig" viewBox="0 0 400 120" aria-hidden="true"><text x="10" y="84" transform="skewX(-18) translate(24 0)">Hester Quill</text><path d="M60 98H300M66 106H210"/></svg><h3>Hester Quill</h3><p>Looks after families and farms. Drives to you.</p></li>
+<li><svg class="sig" viewBox="0 0 400 120" aria-hidden="true"><text x="4" y="86" transform="rotate(-3 20 80)" textLength="300" lengthAdjust="spacingAndGlyphs">Idris Vane</text><path d="M296 84C330 60 330 20 306 30C284 40 318 100 384 72"/></svg><h3>Idris Vane</h3><p>Reads the accounts so that “profit” means the same thing to everybody. Is the outside valuer’s least favourite person.</p></li>
+</ul></section>
+
+<section class="no-to" aria-labelledby="nh"><h2 id="nh">When we are the wrong people</h2><ul>
+<li><b>You have a court date within 14 days</b><span>You need someone who is in court every week. We will give you two names.</span></li>
+<li><b>It is a marriage as well as a business</b><span>See a family solicitor first. We will work beside them.</span></li>
+<li><b>You are the only owner</b><span>Then there is nobody to argue with. Lucky you.</span></li>
+<li><b>We already act for the other side</b><span>We check before we listen. It is why the form asks for names.</span></li>
+</ul></section>
+</div>
+
+<section class="call" id="call" aria-labelledby="ch"><div class="g">
+<div class="l"><h2 id="ch">Say it out loud once</h2><p>The first call is 30 minutes and free. It is confidential, even from the person you are calling about.</p><p>If it cannot wait, ring <a style="white-space:nowrap" href="tel:01632960184">01632 960 184</a>. A person answers from 8 to 6.</p></div>
+<div><!-- TEMPLATE: this form checks itself and shows every state but sends nothing. Connect it in the script,
+     and take advice on where confidential answers are stored. -->
+<form id="form" novalidate>
+<fieldset><legend>Can it wait until next week?</legend><div class="rad"><label><input type="radio" name="wait" value="yes" checked>Yes</label><label><input type="radio" name="wait" value="no">No, something has happened</label></div></fieldset>
+<p class="urgent" id="urgent" hidden>Then please ring instead: <a style="white-space:nowrap" href="tel:01632960184"><b>01632 960 184</b></a>. Until we have spoken, do not sign, delete or move anything. You can still send this form.</p>
+<div class="half"><label class="b" for="name">Your name</label><input type="text" id="name" autocomplete="name" aria-describedby="name-e"><p class="err" id="name-e"></p></div>
+<div class="half"><label class="b" for="tel">Phone</label><input type="tel" id="tel" autocomplete="tel" aria-describedby="tel-e"><p class="err" id="tel-e"></p></div>
+<div><label class="b" for="others">Who else owns the business?</label><p class="hint" id="others-h">Names only. We check that we do not already act for them before anyone reads the rest.</p><textarea id="others" rows="2" aria-describedby="others-h others-e"></textarea><p class="err" id="others-e"></p></div>
+<div class="half"><label class="b" for="time">Best time to ring</label><select id="time"><option>Early, before 9</option><option>In the morning</option><option selected>Around lunch</option><option>In the afternoon</option></select></div>
+<div class="half"><label class="b" for="safe">Safe to leave a message?</label><select id="safe"><option value="1">Yes</option><option value="0">No, just hang up</option></select></div>
+<div><button class="btn" id="go">Ask for a first call</button><p id="status" role="status" style="margin-top:.8rem"></p></div>
+</form><div class="done" id="done" tabindex="-1" hidden></div></div></div></section>
+
+<footer><p>Pellow Strand<br>3 Assize Yard, Aldermouth</p><p><a href="tel:01632960184">01632 960 184</a><br>Monday to Friday, 8 to 6</p><p><a href="#top">Back to the clause</a></p>
+<!-- TEMPLATE: replace with your registered details. -->
+<p class="sm"><span style="display:block;max-width:44rem">Pellow Strand is a fictional firm and nothing here is legal advice. A real firm puts its registered name, number, regulator and complaints policy in this place.</span></p></footer>
+
+<script>
+const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
+/* ---------- The clause ---------- */
+const NEXT = {price: 'time', time: 'compete', compete: 'area', area: 'price'}, words = Object.fromEntries($$('.w').map((a) => [a.dataset.k, a]));
+const was = Object.fromEntries(Object.entries(words).map(([k, a]) => [k, a.textContent])), fixed = new Set();
+function open(k, focus) {
+  Object.entries(words).forEach(([n, a]) => { a.classList.toggle('on', n === k); n === k ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'); });
+  $$('.note').forEach((n) => n.classList.toggle('on', n.id === 'n-' + k));
+  if (focus) $('#n-' + k).focus({preventScroll: innerWidth > 980});
+}
+function paint() {
+  Object.entries(words).forEach(([k, a]) => { const ok = fixed.has(k); a.classList.toggle('ok', ok); a.textContent = ok ? $(`#n-${k} .new`).textContent : was[k]; $(`#n-${k} button`).textContent = ok ? 'Put the old words back' : 'Write this instead'; });
+  const left = 4 - fixed.size;
+  $$('.marks i').forEach((m, i) => m.classList.toggle('ok', i < fixed.size));
+  $('#score').textContent = ['Nothing left to argue about', 'One place to argue', 'Two places to argue', 'Three places to argue', 'Four places to argue'][left];
+  $('#sheet').classList.toggle('tiedup', !left); $('#reset').hidden = !fixed.size;
+}
+Object.keys(words).forEach((k) => {
+  words[k].addEventListener('click', (e) => { e.preventDefault(); open(k, true); });
+  const b = Object.assign(document.createElement('button'), {type: 'button', className: 'btn'});
+  b.addEventListener('click', () => {
+    if (fixed.has(k)) fixed.delete(k); else fixed.add(k);
+    paint();
+    // Move on to the next open question, but give the reader time to see the sentence change.
+    if (fixed.has(k) && fixed.size < 4) { let n = NEXT[k]; while (fixed.has(n)) n = NEXT[n]; setTimeout(() => { if (words[k].classList.contains('on') && fixed.has(k)) { const had = document.activeElement === b; open(n); if (had) $(`#n-${n} button`).focus({preventScroll: true}); } }, 1100); }
+  });
+  $('#n-' + k).append(b);
+});
+$('#reset').onclick = () => { fixed.clear(); paint(); open('price'); words.price.focus(); };
+paint(); open('price');
+
+/* ---------- Fees ---------- */
+let owners = 2; const N = ['', '', 'two', 'three', 'four', 'five', 'six'];
+const fees = (n) => { owners = Math.min(6, Math.max(2, n)); $('#n').textContent = owners; $('#cap').textContent = N[owners]; $('#less').disabled = owners === 2; $('#more').disabled = owners === 6;
+  $$('td[data-b]').forEach((t) => { t.textContent = '£' + (+t.dataset.b + (owners - 2) * t.dataset.e).toLocaleString('en-GB'); }); };
+$('#stepper').hidden = false; $('#less').onclick = () => fees(owners - 1); $('#more').onclick = () => fees(owners + 1); fees(2);
+
+/* ---------- Form ---------- */
+$$('[name=wait]').forEach((r) => r.addEventListener('change', () => { $('#urgent').hidden = $('[name=wait]:checked').value === 'yes'; }));
+const val = (id) => $('#' + id).value.trim();
+const err = (id, m) => { $(`#${id}-e`).textContent = m; m ? $('#' + id).setAttribute('aria-invalid', 'true') : $('#' + id).removeAttribute('aria-invalid'); return !m; };
+const rules = {name: (v) => v ? '' : 'Tell us who to ask for.', tel: (v) => v.replace(/\D/g, '').length >= 9 ? '' : 'Give a number with at least 9 digits.', others: (v) => v ? '' : 'Give at least one name, so that we can check.'};
+Object.keys(rules).forEach((id) => $('#' + id).addEventListener('input', () => { if ($('#' + id).hasAttribute('aria-invalid')) err(id, rules[id](val(id))); }));
+let busy = false;
+$('#form').addEventListener('submit', async (e) => {
+  e.preventDefault(); if (busy) return;
+  const bad = Object.keys(rules).filter((id) => !err(id, rules[id](val(id))));
+  if (bad.length) { $('#status').textContent = bad.length === 1 ? 'One answer is missing.' : `${bad.length} answers are missing.`; return $('#' + bad[0]).focus(); }
+  const b = $('#go'); busy = true; b.setAttribute('aria-disabled', 'true'); b.textContent = 'Checking the names'; $('#status').textContent = '';
+  await new Promise((r) => setTimeout(r, 1200)); // TEMPLATE: await fetch(...) here
+  busy = false; b.removeAttribute('aria-disabled'); b.textContent = 'Ask for a first call';
+  if (!navigator.onLine) { $('#status').textContent = 'You are offline, so nothing was sent. Your answers are still here.'; return; }
+  const d = $('#done'); d.textContent = '';
+  const h = document.createElement('h3'), p = document.createElement('p'), q = document.createElement('p'), k = Object.assign(document.createElement('button'), {type: 'button', className: 'link', textContent: 'Change an answer'});
+  h.textContent = `We will ring you, ${val('name').split(' ')[0]}.`;
+  p.textContent = `${$('#time').value}, on the number you gave. ${$('#safe').value === '1' ? 'We may leave a short message that does not say why.' : 'If you do not answer we will hang up and leave nothing.'}`;
+  q.textContent = 'This is a sample page, so nothing was sent and nobody will ring.';
+  k.onclick = () => { d.hidden = true; $('#form').hidden = false; $('#name').focus(); };
+  d.append(h, p, q, k); $('#form').hidden = true; d.hidden = false; d.focus({preventScroll: true}); d.scrollIntoView({block: 'nearest'});
+});
+</script>
+</body>
+</html>

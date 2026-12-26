@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>6 Saltworks Lane, Aldermouth: a house for sale, with its sunlight</title>
+<!-- valyrian: {"title":"A home sold by its daylight","category":"Templates","use":"A listing for one home, holiday let or venue where people need to understand the space before they visit","tags":["property","floor-plan","sunlight","booking","real-estate"],"tech":"SVG plan in metres, sun position and window projection in vanilla JS, live SVG crops with use"} -->
+<meta name="description" content="A single-storey house with two bedrooms, a study and a walled garden. Move the sun across the plan to see which room is lit at any hour, then ask for a viewing at the right time.">
+<style>
+@font-face{font-family:"Epilogue";src:url("../../design-library/fonts/epilogue.woff2") format("woff2");font-weight:100 900;font-display:swap}
+/* ---------- Knobs ---------- */
+:root{
+  --shade:#c6cbe3;      /* rooms without sun. The page itself is in shade */
+  --shade-2:#dfe2f0;    /* floors */
+  --light:#f3f4fb;
+  --sun:#ffcf3f;        /* yellow means one thing everywhere: direct sunlight */
+  --ink:#211b3b;
+  --ink-2:#4b4670;      /* 6:1 on the page */
+  --garden:#b7c39a;
+  --face:"Epilogue","Avenir Next",Avenir,"Segoe UI",sans-serif;
+  --edge:clamp(1.1rem,3.6vw,4.2rem);
+  --gap:clamp(4.5rem,9vw,9.5rem);
+}
+*,::before,::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--shade);color:var(--ink);font:400 1.125rem/1.52 var(--face)}
+h1,h2,h3,p,ul,ol,dl,dd,figure,fieldset,legend{margin:0;padding:0;border:0;min-width:0}
+ul,ol{list-style:none}
+h1,h2{font-weight:600;letter-spacing:-.052em;line-height:.98;text-wrap:balance}
+h2{font-size:clamp(2.3rem,4.9vw,5.3rem)}
+h3{font-size:1.4rem;font-weight:650;letter-spacing:-.03em;line-height:1.15}
+p{text-wrap:pretty}
+a{color:inherit;text-underline-offset:.22em}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.skip{position:absolute;left:1rem;top:-6rem;background:var(--ink);color:#fff;padding:.8rem 1rem;z-index:9}.skip:focus{top:.5rem}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.btn{display:inline-block;background:var(--ink);color:#fff;border:0;font-weight:650;padding:1rem 1.5rem .85rem;cursor:pointer;text-decoration:none}
+.btn:hover{background:#3d3368}.btn[aria-disabled=true]{background:#6c678c;cursor:progress}
+
+/* ---------- Opening ---------- */
+header{display:flex;flex-wrap:wrap;align-items:baseline;gap:.2rem 2rem;padding:1.2rem var(--edge)}
+header .brand{font-weight:750;font-size:1.25rem;letter-spacing:-.035em;text-decoration:none;margin-right:auto;padding:.3rem 0}
+header a:not(.brand){text-decoration:none;font-weight:550;padding:.35rem 0}header a:not(.brand):hover{text-decoration:underline}
+.open{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:1.5rem clamp(1.5rem,3.4vw,4rem);padding:0 0 0 var(--edge);align-items:stretch}
+.lead{padding:clamp(.5rem,1.6vw,1.6rem) 0 clamp(1.6rem,3vw,3rem);display:flex;flex-direction:column;gap:clamp(1rem,1.8vw,1.9rem)}
+h1{font-size:clamp(2.9rem,6.1vw,7rem);line-height:.92;letter-spacing:-.062em}
+.now{font-size:clamp(1.25rem,1.7vw,1.7rem);line-height:1.32;letter-spacing:-.02em;font-weight:500;min-height:4em}
+.now b{font-weight:750;font-variant-numeric:tabular-nums}
+.ctl{display:grid;gap:1rem;max-width:33rem}
+.day{display:grid;grid-template-columns:auto 1fr;gap:1rem;align-items:center}
+.play{width:3.5rem;height:3.5rem;border-radius:50%;border:0;background:var(--ink);cursor:pointer;display:grid;place-items:center}.play:hover{background:#3d3368}
+.play svg{width:1.3rem;height:1.3rem;fill:#fff}.play .b{display:none}.play[aria-pressed=true] .a{display:none}.play[aria-pressed=true] .b{display:block}
+.track{position:relative;padding-bottom:1.7rem}
+/* The coloured band on the slider is the length of the day, so dawn and dusk are visible before you drag. */
+input[type=range]{appearance:none;display:block;width:100%;height:2.8rem;margin:0;background:none;cursor:grab}
+input[type=range]::-webkit-slider-runnable-track{height:1.1rem;background:linear-gradient(90deg,var(--ink) var(--up),var(--sun) var(--up) var(--down),var(--ink) var(--down))}
+input[type=range]::-moz-range-track{height:1.1rem;background:linear-gradient(90deg,var(--ink) var(--up),var(--sun) var(--up) var(--down),var(--ink) var(--down))}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:1.1rem;height:2.5rem;margin-top:-.7rem;background:var(--ink);border:3px solid #fff}
+input[type=range]::-moz-range-thumb{width:.75rem;height:2.1rem;background:var(--ink);border:3px solid #fff;border-radius:0}
+.track span{position:absolute;bottom:0;transform:translateX(-50%);font-variant-numeric:tabular-nums;font-size:1rem}
+.months{display:flex;gap:.5rem;flex-wrap:wrap}
+.months label{position:relative;font-weight:600;padding:.6rem 1rem .5rem;background:var(--light);cursor:pointer}
+.months input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.months label:has(:checked){background:var(--ink);color:#fff}.months label:hover:not(:has(:checked)){background:#fff}
+.months label:has(:focus-visible){outline:3px solid var(--ink);outline-offset:3px}
+.price{display:flex;flex-wrap:wrap;gap:1rem 1.6rem;align-items:center;margin-top:auto;padding-top:.6rem}
+.price b{font-size:clamp(1.7rem,2.4vw,2.6rem);letter-spacing:-.05em;font-weight:650;line-height:1}
+.price span{display:block}
+.plan{background:var(--garden);position:relative;overflow:hidden;min-height:clamp(20rem,57vw,min(64rem,calc(100svh - 4.6rem)))}
+/* The garden is drawn far past the viewBox, so it fills any shape of box without cropping the house. */
+.plan>svg{overflow:visible;position:absolute;inset:0;width:100%;height:100%;display:block}
+.patch{fill:var(--sun)}
+.floor{fill:var(--shade-2)}
+.ext{fill:none;stroke:var(--ink);stroke-width:.34;stroke-linejoin:miter}
+.int{fill:none;stroke:var(--ink);stroke-width:.13}
+.glass{stroke:var(--light);stroke-width:.36}.pane{stroke:var(--ink);stroke-width:.05}
+.kit{fill:#fff;fill-opacity:.55;stroke:var(--ink);stroke-width:.045}
+.kit .no{fill:none}
+.lab{font:650 .47px var(--face);letter-spacing:-.02em;fill:var(--ink)}
+.lab tspan{font-weight:450;font-size:.38px}
+.cast{fill:var(--ink);stroke:var(--ink);opacity:.26}
+.room{fill:transparent;cursor:pointer}.room:hover{fill:#fff;fill-opacity:.35}
+#night{fill:#1a1540;pointer-events:none}
+
+/* ---------- Rooms, all to one scale ---------- */
+.rooms{background:var(--light);padding:var(--gap) var(--edge)}
+.rooms>p{max-width:36rem;margin-top:1.2rem}
+/* --m is one metre. Every room is drawn as wide as it really is in relation to the others. */
+.set{--m:clamp(2.9rem,5.3vw,6.6rem);display:flex;flex-wrap:wrap;gap:clamp(2.2rem,4vw,4.5rem) clamp(1.8rem,3.6vw,4.4rem);margin-top:clamp(2.2rem,4vw,4rem);align-items:flex-end}
+.set li{width:max(calc(var(--w)*var(--m)),14.5rem);scroll-margin-top:2rem}
+.set svg{display:block;width:calc(var(--w)*var(--m));height:calc(var(--h)*var(--m))}
+.set h3{margin-top:1rem;display:flex;gap:.7rem;align-items:baseline;flex-wrap:wrap}.set h3 span{font-weight:450;font-size:1.0625rem;letter-spacing:-.01em}
+.set p{max-width:27rem;margin-top:.35rem}
+@media (min-width:1000px){.set{--m:min(4.6vw,7.4rem);display:grid;grid-template-columns:repeat(4,auto);justify-content:start}.set li{width:calc(var(--w)*var(--m))}.set #r-hall{grid-area:1/4/3/5;align-self:start;width:max(calc(2*var(--m)),10.5rem)}}
+.set li.hit svg{outline:4px solid var(--ink);outline-offset:4px}
+
+/* ---------- Hours of sun ---------- */
+.hours{padding:var(--gap) var(--edge);display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:2.5rem clamp(2rem,5vw,6rem);align-items:end}
+.hours .txt p{margin:1.2rem 0 1.4rem;max-width:25rem}
+.chart{display:grid;gap:.45rem}
+.chart li{display:grid;grid-template-columns:8.2rem minmax(0,1fr);gap:1rem;align-items:center}
+.chart b{font-weight:650;line-height:1.2}
+.bar{position:relative;height:2.3rem;background:#b2b8d6}
+.bar i{position:absolute;top:0;bottom:0;background:var(--sun)}
+.bar em{position:absolute;inset:0;display:flex;align-items:center;padding:.15rem .7rem 0;font-style:normal}
+.axis{position:relative;height:1.6rem;margin-left:9.2rem;font-variant-numeric:tabular-nums}.axis span{position:absolute;transform:translateX(-50%)}
+
+/* ---------- Told straight ---------- */
+.told{background:var(--ink);color:#fff;padding:var(--gap) var(--edge)}
+.told :focus-visible{outline-color:var(--sun)}
+.told .g{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:2.5rem 1.5rem;margin-top:clamp(2.2rem,4vw,4rem)}
+.told .g>div:first-child{grid-column:1/7}.told .g>div:last-child{grid-column:8/13}
+.told h3{margin-bottom:.8rem}.told li{padding:.85rem 0;border-top:1px solid #6a6594}
+.told li b{font-weight:650}
+
+/* ---------- The walk ---------- */
+.walk{background:var(--garden);padding:var(--gap) var(--edge)}
+.way{position:relative;display:grid;grid-template-columns:repeat(15,minmax(0,1fr));margin-top:clamp(5.5rem,9vw,8.5rem);border-top:5px solid var(--ink)}
+.way li{grid-column:var(--at)/span 3;padding-top:1.1rem;position:relative;padding-right:.8rem}
+.way li::before{content:"";position:absolute;top:-1.05rem;left:0;width:5px;height:1.8rem;background:var(--ink)}
+.way svg{position:absolute;bottom:calc(100% + 1.1rem);left:0;height:clamp(3.4rem,5.4vw,5.4rem);width:auto;overflow:visible}
+.way b{display:block;font-weight:700;font-size:1.3rem;letter-spacing:-.03em;line-height:1.1}
+
+/* ---------- Money ---------- */
+.money{background:var(--light);padding:var(--gap) var(--edge);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:2rem clamp(2rem,6vw,7rem);align-items:start}
+.money dl div{display:flex;justify-content:space-between;gap:1.5rem;align-items:baseline;border-top:1px solid #9aa0c4;padding:.85rem 0}
+.money dt{max-width:24rem;flex:1}.money dd{flex:none;font-weight:650;font-size:1.3rem;letter-spacing:-.03em;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* ---------- Viewing ---------- */
+.view{background:var(--sun);padding:var(--gap) var(--edge);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:2.5rem clamp(2rem,6vw,7rem);align-items:start}
+.view h2{font-size:clamp(2.9rem,6.3vw,7.2rem);line-height:.92;letter-spacing:-.062em}
+.view .l p{margin-top:1.4rem;max-width:26rem;font-size:1.1875rem}
+form{background:#fff;padding:clamp(1.2rem,3vw,3rem);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.7rem 1.2rem}
+form>*{grid-column:1/-1}.half{grid-column:span 1}
+legend,label.l{font-weight:650;display:block;margin-bottom:.5rem}
+form :is(input[type=text],input[type=tel],select){width:100%;min-height:3.4rem;padding:.8rem .9rem .65rem;border:2px solid var(--ink);background:#fff;border-radius:0}
+.chips{display:flex;flex-wrap:wrap;gap:.5rem}
+.chips label{position:relative;padding:.7rem 1rem .55rem;background:var(--shade-2);cursor:pointer;font-weight:600}
+.chips input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.chips label:hover{background:var(--shade)}.chips label:has(:checked){background:var(--ink);color:#fff}
+.chips label:has(:focus-visible){outline:3px solid var(--ink);outline-offset:3px}
+.chips .lit{box-shadow:inset 0 -.45rem var(--sun);padding-bottom:1rem}
+.chips label:has(:disabled){background:#fff;color:#6b6788;text-decoration:line-through;font-weight:450;box-shadow:inset 0 0 0 1px #c5c4d8}.chips :disabled{cursor:not-allowed}
+.hint{font-size:1rem;color:var(--ink-2);margin-top:.6rem}
+.err{color:#a3180f;font-weight:650;margin-top:.5rem}.err:empty{display:none}[aria-invalid=true]{border-color:#a3180f!important;box-shadow:0 0 0 1px #a3180f}
+.done{background:#fff;padding:clamp(1.4rem,3.4vw,3.4rem)}.done h3{font-size:clamp(2rem,3.6vw,3.6rem);font-weight:600;letter-spacing:-.05em;line-height:1;margin-bottom:1.1rem}.done p+p{margin-top:.8rem}
+.link{background:none;border:0;padding:.8rem 0;text-decoration:underline;text-underline-offset:.22em;font-weight:650;cursor:pointer}
+footer{padding:2.4rem var(--edge) 1.8rem;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.4rem 3rem}
+footer .sm{grid-column:1/-1;color:var(--ink-2);border-top:1px solid #8d93b8;padding-top:1.1rem}footer .sm span{display:block;max-width:44rem}
+
+@media (max-width:900px){
+  .open{grid-template-columns:minmax(0,1fr);padding:0}.lead{padding-inline:var(--edge)}
+  .plan{min-height:0;aspect-ratio:19/18;max-height:none}
+  .hours,.money,.view{grid-template-columns:minmax(0,1fr)}
+  .told .g>div:nth-child(n){grid-column:1/-1}.now{min-height:0}
+}
+@media (max-width:620px){
+  header{gap:0 1.2rem}header .brand{width:100%}
+  /* Thumb, slider and plan have to fit one phone screen together, or you cannot see what you are moving. */
+  .lead{display:contents}.open{gap:1rem}h1{padding:.4rem var(--edge) 0}.now{padding:0 var(--edge);min-height:4em}.plan{order:2;width:100%}.ctl{order:1;padding:0 var(--edge)}.price{order:3;padding:.6rem var(--edge) 2.5rem;margin:0}
+  .chart li{grid-template-columns:minmax(0,1fr);gap:.2rem}.chart{gap:.8rem}.axis{margin-left:0}
+  .way{grid-template-columns:minmax(0,1fr);border-top:0;border-left:5px solid var(--ink);margin-top:2rem;gap:1.8rem}.way li{grid-column:1;padding:0 0 0 6.4rem;min-height:4rem}.way li::before{top:.55rem;left:0;width:1.2rem;height:5px}.way svg{left:1.8rem;bottom:auto;top:0;height:3.4rem}
+  .half{grid-column:1/-1}footer{grid-template-columns:1fr}form .btn{width:100%}
+  .set{--m:min(4.6rem,16.5vw)}.lab{font-size:.6px}.lab tspan{font-size:.5px}
+}
+@media (prefers-reduced-motion:reduce){*,::before,::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#rooms">Skip to the rooms</a>
+<header><a class="brand" href="#top" id="top">6 Saltworks Lane</a><a href="#rooms">Rooms</a><a href="#told">Told straight</a><a href="#money">Costs</a><a href="#view">See it</a></header>
+<main>
+<section class="open">
+<div class="lead">
+  <h1>Where is the sun at breakfast?</h1>
+  <p class="now" id="now" role="status">At <b>08:30</b> in March the sun reaches the main bedroom, the kitchen, the living room and the hall.</p>
+  <div class="ctl" id="ctl" hidden>
+    <div class="day"><button class="play" type="button" id="play" aria-pressed="false" aria-label="Play the whole day"><svg class="a" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 1L19 10L4 19Z"/></svg><svg class="b" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 1H8V19H3ZM12 1H17V19H12Z"/></svg></button>
+      <div class="track"><label class="vh" for="t">Time of day</label><input type="range" id="t" min="4" max="22" step="0.25" value="8.5"><span style="left:11.1%">06</span><span style="left:27.8%">09</span><span style="left:44.4%">12</span><span style="left:61.1%">15</span><span style="left:77.8%">18</span><span style="left:94.4%">21</span></div></div>
+    <fieldset class="months"><legend class="vh">Month</legend><label><input type="radio" name="mo" value="dec">December</label><label><input type="radio" name="mo" value="mar" checked>March</label><label><input type="radio" name="mo" value="jun">June</label></fieldset>
+  </div>
+  <div class="price"><p><b>£485,000</b><span>Two bedrooms, a study, 115 square metres</span></p><a class="btn" href="#view">See it for yourself</a></div>
+</div>
+<div class="plan" id="plan">
+<svg viewBox="0.6 0.4 19.8 18.9" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Plan of the house and garden, north at the top. Yellow shapes show where direct sunlight falls.">
+<g id="home">
+  <!-- Everything is drawn in metres, so the sizes in the text can be checked against the drawing. -->
+  <path d="M-6 -4H30V1.7H-6Z" fill="#a3a8c2"/><path d="M-6 1.7H6.2V1.98H-6ZM7.9 1.7H30V1.98H7.9Z" fill="#a8644c"/><path d="M6.300 1.500H7.800V4H6.300Z" fill="#d6d3c6"/>
+  <path d="M7.600 9.200H17.700V12.600H7.600Z" fill="#d6d3c6"/><path d="M7.600 10.900H17.700M9.600 9.200V12.600M11.600 9.200V12.600M13.600 9.200V12.600M15.600 9.200V12.600" stroke="#bab7a8" stroke-width=".05"/>
+  <g id="cast" class="cast"></g>
+  <g fill="#7f9564"><circle cx="14.300" cy="15.700" r="1.700"/><circle cx="19.300" cy="10.600" r=".9"/><circle cx="10.600" cy="17.300" r="1"/><circle cx="1.300" cy="5.200" r=".7"/><circle cx="1.300" cy="12.800" r=".8"/></g><g fill="#93a878"><circle cx="14" cy="15.300" r="1.050"/><circle cx="19.100" cy="10.400" r=".5"/><circle cx="10.400" cy="17.100" r=".55"/><circle cx="1.200" cy="5" r=".4"/><circle cx="1.200" cy="12.600" r=".45"/></g>
+  <path class="floor" d="M2.500 4H17.500V9H7.500V17H2.500Z"/>
+  <g id="sun"><polygon class="patch" points="15.62,4.00 15.62,6.47 13.10,4.96 13.10,4.00"></polygon><polygon class="patch" points="13.80,9.00 16.60,9.00 13.00,6.84 13.00,8.52"></polygon><polygon class="patch" points="8.70,9.00 12.30,9.00 8.00,6.42 8.00,8.58"></polygon><polygon class="patch" points="2.76,16.50 5.56,16.50 2.50,14.66 2.50,16.34"></polygon><polygon class="patch" points="7.50,14.00 7.50,16.00 2.89,13.23 2.89,13.00 5.83,13.00"></polygon><polygon class="patch" points="6.00,9.00 6.00,8.70 6.50,9.00"></polygon><polygon class="patch" points="7.50,9.60 7.50,12.60 6.00,11.70 6.00,9.00 6.50,9.00"></polygon></g>
+  <g class="kit">
+    <path d="M13.200 4.200H17.300V4.900H13.200Z"/><circle class="no" cx="14" cy="4.550" r=".2"/><circle class="no" cx="14.500" cy="4.550" r=".2"/><rect class="no" x="15.600" y="4.320" width=".8" height=".46" rx=".08"/>
+    <rect x="14.200" y="6.200" width="2" height="1.050" rx=".1"/><g><rect x="14.400" y="5.700" width=".5" height=".4" rx=".1"/><rect x="15.450" y="5.700" width=".5" height=".4" rx=".1"/><rect x="14.400" y="7.350" width=".5" height=".4" rx=".1"/><rect x="15.450" y="7.350" width=".5" height=".4" rx=".1"/></g>
+    <rect x="8.300" y="4.300" width=".95" height="2.300" rx=".15"/><path class="no" d="M8.550 4.300V6.600M8.550 5.450H9.250"/><rect x="10.200" y="4.900" width="1.250" height=".75" rx=".1"/><circle cx="12.200" cy="8" r=".42"/><rect x="12.650" y="4.300" width=".24" height=".85"/>
+    <rect x="2.750" y="4.900" width=".7" height="1.500"/><circle cx="3.850" cy="5.650" r=".27"/><path d="M4.700 6.550H5.800V6.880H4.700Z"/>
+    <rect x="2.750" y="7.200" width="1.700" height=".75" rx=".2"/><rect class="no" x="2.850" y="7.300" width="1.500" height=".55" rx=".18"/><ellipse cx="3.200" cy="9" rx=".22" ry=".3"/><rect x="4.400" y="8.950" width=".7" height=".45" rx=".1"/>
+    <rect x="2.750" y="10.300" width="1.950" height=".95"/><rect class="no" x="2.830" y="10.420" width=".4" height=".7" rx=".1"/><rect x="2.750" y="12.300" width="1.500" height=".5"/>
+    <rect x="3.050" y="14.100" width="2.050" height="1.600"/><rect class="no" x="3.130" y="14.200" width=".42" height=".65" rx=".1"/><rect class="no" x="3.130" y="14.950" width=".42" height=".65" rx=".1"/><path class="no" d="M3.850 14.100V15.700"/><path d="M2.750 13.180H5.600V13.600H2.750Z"/>
+    <path d="M9.200 10.200H11V11H9.200Z"/><path d="M8.700 10.300H9.050V10.900H8.700ZM11.150 10.300H11.500V10.900H11.150Z"/>
+  </g>
+  <path class="int" d="M6 4V5.600M6 6.400V7.400M6 8.200V9.800M6 10.600V13M2.500 7H6M2.500 9.500H6M2.500 13H6.250M7.100 13H7.500M8 4V6.800M8 8.200V9M13 4V5.200M13 7.600V9"/>
+  <path d="M6 5.600H5.200A.8 .8 0 0 0 6 6.400M6 7.400H5.200A.8 .8 0 0 0 6 8.200M6 9.800H5.200A.8 .8 0 0 0 6 10.600M7.100 13V13.850A.85 .85 0 0 1 6.250 13" fill="none" stroke="#211b3b" stroke-width=".035"/>
+  <path class="ext" d="M2.500 4H17.500V9H7.500V17H2.500Z"/><g id="wins"><path class="glass" d="M17.5 5L17.5 7.6"></path><path class="pane" d="M17.5 5L17.5 7.6"></path><path class="glass" d="M13.8 9L16.6 9"></path><path class="pane" d="M13.8 9L16.6 9"></path><path class="glass" d="M8.7 9L12.3 9"></path><path class="pane" d="M8.7 9L12.3 9"></path><path class="glass" d="M10 4L11.4 4"></path><path class="pane" d="M10 4L11.4 4"></path><path class="glass" d="M3.4 4L5 4"></path><path class="pane" d="M3.4 4L5 4"></path><path class="glass" d="M2.5 4.8L2.5 6.2"></path><path class="pane" d="M2.5 4.8L2.5 6.2"></path><path class="glass" d="M2.5 7.8L2.5 8.6"></path><path class="pane" d="M2.5 7.8L2.5 8.6"></path><path class="glass" d="M2.5 10.4L2.5 12"></path><path class="pane" d="M2.5 10.4L2.5 12"></path><path class="glass" d="M3.6 17L6.4 17"></path><path class="pane" d="M3.6 17L6.4 17"></path><path class="glass" d="M2.5 14L2.5 15.2"></path><path class="pane" d="M2.5 14L2.5 15.2"></path><path class="glass" d="M7.5 14L7.5 16"></path><path class="pane" d="M7.5 14L7.5 16"></path><path class="glass" d="M7.5 9.6L7.5 12.6"></path><path class="pane" d="M7.5 9.6L7.5 12.6"></path></g>
+  <path d="M6.700 4H7.450" stroke="#d6d3c6" stroke-width=".36"/><path d="M6.700 4V4.750A.75 .75 0 0 0 7.450 4" fill="none" stroke="#211b3b" stroke-width=".035"/>
+</g>
+<g id="hits"></g>
+<rect id="night" x="-10" y="-10" width="50" height="50" opacity="0"/>
+<g class="lab" id="labs" style="pointer-events:none" text-anchor="middle" aria-hidden="true"><text x="15.250" y="8.350">Kitchen</text><text x="10.500" y="7">Living room</text><text x="4.850" y="4.900">Study</text><text x="4.900" y="8.500">Bath</text><text x="4.450" y="11.900">Small bed</text><text x="5.800" y="16.450">Main bed</text><text x="7" y="5.900">Hall</text><text x="12.600" y="12.150">Terrace</text></g>
+<g id="disc" transform="translate(18.300 6)"><circle r=".78" fill="var(--sun)" stroke="#211b3b" stroke-width=".07"/></g>
+<g transform="translate(19.200 17.700)" style="pointer-events:none"><path d="M0 -.75L.3 .25L0 .08L-.3 .25Z" fill="#211b3b"/><text class="lab" text-anchor="middle" y=".75">N</text></g>
+</svg></div>
+</section>
+
+<section class="rooms" id="rooms" aria-labelledby="rh"><h2 id="rh">Seven rooms at one scale</h2><p>The study really is that much smaller than the kitchen. The light in these drawings is the light you chose above.</p>
+<ul class="set">
+<li id="r-kitchen" style="--w:4.5;--h:5"><svg viewBox="13 4 4.500 5" role="img" aria-label="Plan of the kitchen"><use href="#home"/></svg><h3>Kitchen <span>4.5 by 5.0 m</span></h3><p>Two outside walls with glass in both. The table has stood in the same place since 1974, because that is where breakfast is warm.</p></li>
+<li id="r-living" style="--w:5;--h:5"><svg viewBox="8 4 5 5" role="img" aria-label="Plan of the living room"><use href="#home"/></svg><h3>Living room <span>5.0 by 5.0 m</span></h3><p>The glass slides back 3.6 metres. In December the sun reaches the far wall. At noon in June it comes in little more than a metre, which is the idea.</p></li>
+<li id="r-main" style="--w:5;--h:4"><svg viewBox="2.500 13 5 4" role="img" aria-label="Plan of the main bedroom"><use href="#home"/></svg><h3>Main bedroom <span>5.0 by 4.0 m</span></h3><p>Windows on three sides. You wake up with the garden and you will want proper curtains.</p></li>
+<li id="r-small" style="--w:3.5;--h:3.5"><svg viewBox="2.500 9.500 3.500 3.500" role="img" aria-label="Plan of the small bedroom"><use href="#home"/></svg><h3>Small bedroom <span>3.5 by 3.5 m</span></h3><p>No sun before noon at any time of year. Teenagers have always asked for it.</p></li>
+<li id="r-study" style="--w:3.5;--h:3"><svg viewBox="2.500 4 3.500 3" role="img" aria-label="Plan of the study"><use href="#home"/></svg><h3>Study <span>3.5 by 3.0 m</span></h3><p>North light on the desk, and no sun on a screen before lunch.</p></li>
+<li id="r-bath" style="--w:3.5;--h:2.5"><svg viewBox="2.500 7 3.500 2.500" role="img" aria-label="Plan of the bathroom"><use href="#home"/></svg><h3>Bathroom <span>3.5 by 2.5 m</span></h3><p>A bath under a high window. New pipes in 2021, old tiles on purpose.</p></li>
+<li id="r-hall" style="--w:2;--h:9"><svg viewBox="6 4 2 9" role="img" aria-label="Plan of the hall and the glazed passage"><use href="#home"/></svg><h3>Hall and passage <span>9.0 m long</span></h3><p>It looks like wasted space on a plan. Then you see it on a bright morning.</p></li>
+</ul></section>
+
+<section class="hours" aria-labelledby="hh"><div class="txt"><h2 id="hh">When each room gets the sun</h2><p>Worked out from the windows, the walls and the sky at 51 degrees north. Clouds are not included.</p><fieldset class="months" id="mo2" hidden><legend class="vh">Month for the chart</legend><label><input type="radio" name="mo2" value="dec">December</label><label><input type="radio" name="mo2" value="mar" checked>March</label><label><input type="radio" name="mo2" value="jun">June</label></fieldset></div>
+<div><ul class="chart" id="chart"><li><b>Kitchen</b><div class="bar"><i style="left: 12.5%; width: 61.1111%;"></i><span class="vh">06:15 to 17:15</span></div></li><li><b>Living room</b><div class="bar"><i style="left: 12.5%; width: 55.5556%;"></i><span class="vh">06:15 to 16:15</span></div></li><li><b>Main bedroom</b><div class="bar"><i style="left: 12.5%; width: 61.1111%;"></i><span class="vh">06:15 to 17:15</span></div></li><li><b>Small bedroom</b><div class="bar"><i style="left: 47.2222%; width: 22.2222%;"></i><span class="vh">12:30 to 16:30</span></div></li><li><b>Study</b><div class="bar"><i style="left: 50%; width: 19.4444%;"></i><span class="vh">13:00 to 16:30</span></div></li><li><b>Bathroom</b><div class="bar"><em>No direct sun in March</em></div></li><li><b>Hall</b><div class="bar"><i style="left: 12.5%; width: 31.9444%;"></i><span class="vh">06:15 to 12:00</span></div></li></ul><div class="axis" aria-hidden="true"><span style="left:11.1%">06</span><span style="left:27.8%">09</span><span style="left:44.4%">12</span><span style="left:61.1%">15</span><span style="left:77.8%">18</span><span style="left:94.4%">21</span></div></div></section>
+
+<section class="told" id="told" aria-labelledby="oh"><h2 id="oh">What we would tell a friend</h2><div class="g">
+<div><h3>You will like</h3><ul><li><b>The quiet.</b> The lane ends here, so the only cars are lost.</li><li><b>One floor.</b> No steps anywhere, and the doors are 80 centimetres wide.</li><li><b>The garden wall.</b> Brick, 1.9 metres high, and it holds the heat until nine.</li><li><b>The roof.</b> Taken off and put back with proper insulation in 2020.</li></ul></div>
+<div><h3>You should know</h3><ul><li><b>The boiler is fourteen.</b> It works. We would put £3,000 aside.</li><li><b>Freight trains</b> pass at 05:50 on weekdays, 400 metres off. We stopped hearing them in week three.</li><li><b>Parking is one space,</b> and it is narrow.</li><li><b>The third neighbour along</b> keeps geese.</li></ul></div></div></section>
+
+<section class="walk" aria-labelledby="wh"><h2 id="wh">Fifteen minutes on foot, to scale</h2>
+<ol class="way">
+<li style="--at:1"><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M4 60V26L30 6L56 26V60Z" fill="#211b3b"/><path d="M36 60V38H48V60Z" fill="#ffcf3f"/></svg><b>Your door</b>0 minutes</li>
+<li style="--at:5"><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M8 22H52V60H8Z" fill="#fff"/><path d="M4 12H56V26H4Z" fill="#211b3b"/><path d="M14 34H30V50H14ZM36 34H46V60H36Z" fill="#211b3b"/></svg><b>Shop</b>4 minutes, open until nine</li>
+<li style="--at:8"><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M27 14H33V60H27Z" fill="#211b3b"/><circle cx="30" cy="16" r="15" fill="#fff" stroke="#211b3b" stroke-width="5"/><path d="M20 13H40V19H20Z" fill="#211b3b"/></svg><b>Tram stop</b>7 minutes, every quarter hour</li>
+<li style="--at:11"><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M2 60V30H58V60Z" fill="#fff"/><path d="M22 60V14L30 4L38 14V60Z" fill="#211b3b"/><path d="M8 38H16V48H8ZM44 38H52V48H44Z" fill="#211b3b"/></svg><b>School</b>10 minutes, ages 4 to 11</li>
+<li style="--at:14"><svg viewBox="0 0 80 60" aria-hidden="true"><path d="M0 44Q10 34 20 44T40 44T60 44T80 44V60H0Z" fill="#211b3b"/><path d="M38 34V4L58 30Z" fill="#fff"/></svg><b>The sea</b>13 minutes</li>
+</ol></section>
+
+<section class="money" id="money" aria-labelledby="ph"><h2 id="ph">What it costs to own</h2><dl>
+<div><dt>Asking price. The seller expects a conversation</dt><dd>£485,000</dd></div><div><dt>Heating and hot water, last twelve months</dt><dd>£1,180 a year</dd></div><div><dt>Electricity, last twelve months</dt><dd>£610 a year</dd></div><div><dt>Council tax</dt><dd>£2,240 a year</dd></div><div><dt>Share of looking after the lane</dt><dd>£90 a year</dd></div><div><dt>Owned outright, so no ground rent</dt><dd>£0</dd></div></dl></section>
+
+<section class="view" id="view" aria-labelledby="vh"><div class="l"><h2 id="vh">Come when it is at its best</h2><p>Tell us which room matters to you. We mark the visits when the sun will be in it.</p><p>Marguerite has lived here for 31 years and will show you round herself. Allow 40 minutes, and she will offer you tea.</p><p>Or ring <a style="white-space:nowrap" href="tel:01632960119">01632 960 119</a>.</p></div>
+<div><!-- TEMPLATE: this form checks itself and shows every state but sends nothing. Connect it in the script. -->
+<form id="form" novalidate>
+<fieldset><legend>The room I care about</legend><div class="chips"><label><input type="radio" name="care" value="kitchen" checked>Kitchen</label><label><input type="radio" name="care" value="living">Living room</label><label><input type="radio" name="care" value="main">Main bedroom</label><label><input type="radio" name="care" value="study">Study</label></div></fieldset>
+<fieldset><legend>Day</legend><div class="chips" id="days"><p>Days appear when the page’s script has loaded. You can also ring us.</p></div><p class="err" id="day-e"></p></fieldset>
+<fieldset><legend>Time</legend><div class="chips" id="times"><p>Choose a day first.</p></div><p class="hint" id="times-h"></p><p class="err" id="time-e"></p></fieldset>
+<div class="half"><label class="l" for="name">Name</label><input type="text" id="name" autocomplete="name" aria-describedby="name-e"><p class="err" id="name-e"></p></div>
+<div class="half"><label class="l" for="tel">Phone</label><input type="tel" id="tel" autocomplete="tel" aria-describedby="tel-e"><p class="err" id="tel-e"></p></div>
+<div><label class="l" for="sell">Where are you with your own move?</label><select id="sell"><option>Just looking, and that is fine</option><option>Need to sell first</option><option>Ready to buy</option></select></div>
+<div><button class="btn" id="go">Ask for this visit</button><p id="status" role="status" style="margin-top:.8rem"></p></div>
+</form><div class="done" id="done" tabindex="-1" hidden></div></div></section>
+</main>
+<footer><p><b>Low Tide Homes</b><br>One house at a time</p><p><a href="tel:01632960119">01632 960 119</a><br>Every day, 9 to 6</p><p><a href="#top">Back to the plan</a></p><p class="sm"><span>The house, the agent and the figures are fictional. The sun is not: its path is calculated for 51.5 degrees north, on a flat site, in local clock time. Garden trees and neighbours are left out of the sum.</span></p></footer>
+
+<script>
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], NS = 'http://www.w3.org/2000/svg';
+/* ---------- The house, in metres. x runs east, y runs south. ----------
+   TEMPLATE: change these two lists and the drawing above together. Everything else follows. */
+const ROOMS = { // name, then one or more rectangles: x, y, width, height
+  kitchen: ['Kitchen', [13, 4, 4.5, 5]], living: ['Living room', [8, 4, 5, 5]], main: ['Main bedroom', [2.5, 13, 5, 4]], small: ['Small bedroom', [2.5, 9.5, 3.5, 3.5]],
+  study: ['Study', [2.5, 4, 3.5, 3]], bath: ['Bathroom', [2.5, 7, 3.5, 2.5]], hall: ['Hall', [6, 4, 2, 5], [6, 9, 1.5, 4]]};
+const WINDOWS = [ // room, x1, y1, x2, y2, outward x, outward y, height of the sill, height of the top
+  ['kitchen', 17.5, 5, 17.5, 7.6, 1, 0, .9, 2.1], ['kitchen', 13.8, 9, 16.6, 9, 0, 1, 0, 2.2], ['living', 8.7, 9, 12.3, 9, 0, 1, 0, 2.2], ['living', 10, 4, 11.4, 4, 0, -1, 1.2, 2.1],
+  ['study', 3.4, 4, 5, 4, 0, -1, .9, 2.1], ['study', 2.5, 4.8, 2.5, 6.2, -1, 0, .9, 2.1], ['bath', 2.5, 7.8, 2.5, 8.6, -1, 0, 1.3, 2], ['small', 2.5, 10.4, 2.5, 12, -1, 0, .9, 2.1],
+  ['main', 3.6, 17, 6.4, 17, 0, 1, .4, 2.2], ['main', 2.5, 14, 2.5, 15.2, -1, 0, .9, 2.1], ['main', 7.5, 14, 7.5, 16, 1, 0, 0, 2.2], ['hall', 7.5, 9.6, 7.5, 12.6, 1, 0, 0, 2.2]];
+const BLOCKS = [[2.5, 4, 15, 5], [2.5, 9, 5, 8]], TALL = 2.9, OUTLINE = [[2.5, 4], [17.5, 4], [17.5, 9], [7.5, 9], [7.5, 17], [2.5, 17]], TREES = [[14.3, 15.7, 1.7, 4], [19.3, 10.6, .9, 2.4], [10.6, 17.3, 1, 2.6], [1.3, 5.2, .7, 1.8], [1.3, 12.8, .8, 2]];
+/* Tilt of the earth in that month, and hours that clocks run ahead of the sun. */
+const MONTHS = {dec: ['December', -23.4, 0], mar: ['March', 0, 0], jun: ['June', 23.4, 1]}, LAT = 51.5 * Math.PI / 180;
+
+function sky(tilt, shift, clock) { // where the sun is: height in radians, and a unit vector that points to it on the plan
+  const d = tilt * Math.PI / 180, h = (clock - shift - 12) * Math.PI / 12;
+  const alt = Math.asin(Math.sin(LAT) * Math.sin(d) + Math.cos(LAT) * Math.cos(d) * Math.cos(h));
+  const east = -Math.cos(d) * Math.sin(h), north = Math.cos(LAT) * Math.sin(d) - Math.sin(LAT) * Math.cos(d) * Math.cos(h), l = Math.hypot(east, north) || 1;
+  return {alt, x: east / l, y: -north / l};
+}
+/* Does another part of the house stand between this point and the sun? */
+function blocked(x, y, z, s) {
+  return BLOCKS.some(([bx, by, bw, bh]) => {
+    let a = .02, b = 60;
+    for (const [p, d, lo, hi] of [[x, s.x, bx, bx + bw], [y, s.y, by, by + bh]]) {
+      if (Math.abs(d) < 1e-6) { if (p <= lo || p >= hi) return false; continue; }
+      const [t1, t2] = [(lo - p) / d, (hi - p) / d].sort((m, n) => m - n); a = Math.max(a, t1); b = Math.min(b, t2);
+    }
+    return b - a > .05 && z + a * Math.tan(s.alt) < TALL;
+  });
+}
+function clip(poly, [x, y, w, h]) { // cut a shape to a room, one wall at a time
+  for (const [i, v, sign] of [[0, x, 1], [0, x + w, -1], [1, y, 1], [1, y + h, -1]]) {
+    const inn = (p) => (p[i] - v) * sign >= 0, out = [];
+    poly.forEach((p, k) => { const q = poly[(k + 1) % poly.length], t = (v - p[i]) / (q[i] - p[i]); if (inn(p)) out.push(p); if (inn(p) !== inn(q)) out.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]); });
+    poly = out; if (!poly.length) break;
+  }
+  return poly;
+}
+const area = (p) => Math.abs(p.reduce((a, [x, y], i) => { const [u, v] = p[(i + 1) % p.length]; return a + x * v - u * y; }, 0)) / 2;
+function light(s) { // every patch of sunlight on a floor at this moment
+  const out = []; if (s.alt < .02) return out;
+  const k = 1 / Math.tan(s.alt), N = 12;
+  for (const [room, x1, y1, x2, y2, nx, ny, sill, top] of WINDOWS) {
+    if (nx * s.x + ny * s.y < .03) continue; // the sun is behind this wall
+    let from = null;
+    for (let i = 0; i <= N; i++) { // test the window in strips, and join the ones that get sun
+      const m = (i + .5) / N, clear = i < N && !blocked(x1 + (x2 - x1) * m + nx * .2, y1 + (y2 - y1) * m + ny * .2, 1.5, s);
+      if (clear && from === null) from = i / N;
+      if (!clear && from !== null) {
+        const to = i / N, P = (t, h) => [x1 + (x2 - x1) * t - s.x * k * h, y1 + (y2 - y1) * t - s.y * k * h];
+        for (const r of ROOMS[room].slice(1)) { const p = clip([P(from, sill), P(to, sill), P(to, top), P(from, top)], r); if (p.length > 2 && area(p) > .05) out.push({room, p, a: area(p)}); }
+        from = null;
+      }
+    }
+  }
+  return out;
+}
+
+/* ---------- Drawing ---------- */
+const make = (n, a, to) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); to.append(e); return e; };
+$('#wins').replaceChildren();
+WINDOWS.forEach(([, x1, y1, x2, y2]) => { const d = `M${x1} ${y1}L${x2} ${y2}`; make('path', {class: 'glass', d}, $('#wins')); make('path', {class: 'pane', d}, $('#wins')); });
+Object.entries(ROOMS).forEach(([id, [, ...rs]]) => rs.forEach(([x, y, width, height]) => make('rect', {class: 'room', x, y, width, height}, $('#hits')).addEventListener('click', () => {
+  $$('.set li').forEach((l) => l.classList.toggle('hit', l.id === 'r-' + id)); $('#r-' + id).scrollIntoView({block: 'center'}); })));
+const f = (n) => n.toFixed(2), pts = (p) => p.map((q) => q.map(f).join()).join(' ');
+const clockText = (t) => `${String(Math.floor(t + 1e-6)).padStart(2, '0')}:${String(Math.round(t % 1 * 60) % 60).padStart(2, '0')}`;
+let month = 'mar', time = 8.5;
+function draw(speak = true) {
+  const [name, tilt, shift] = MONTHS[month], s = sky(tilt, shift, time), lit = light(s);
+  $('#sun').replaceChildren(); lit.forEach(({p}) => make('polygon', {class: 'patch', points: pts(p)}, $('#sun')));
+  const c = $('#cast'); c.replaceChildren();
+  if (s.alt > .02) { // shadows: slide each edge away from the sun and fill what it sweeps
+    const k = Math.min(1 / Math.tan(s.alt), 9), mv = ([x, y], h) => [x - s.x * k * h, y - s.y * k * h];
+    OUTLINE.forEach((p, i) => { const q = OUTLINE[(i + 1) % 6]; make('polygon', {points: pts([p, q, mv(q, TALL), mv(p, TALL)]), 'stroke-width': .03}, c); });
+    TREES.forEach(([x, y, r, h]) => { const [u, v] = mv([x, y], h); make('path', {d: `M${x} ${y}L${f(u)} ${f(v)}`, 'stroke-width': r * 1.9, 'stroke-linecap': 'round'}, c); });
+  }
+  $('#night').setAttribute('opacity', Math.min(.62, Math.max(0, .1 - s.alt) * 2.4).toFixed(2));
+  $('#labs').style.fill = s.alt < -.08 ? '#fff' : ''; // labels turn white after dark
+  const far = 1 / Math.max(Math.abs(s.x) / 8.6, Math.abs(s.y) / 8.2); $('#disc').setAttribute('transform', `translate(${f(10.5 + s.x * Math.min(far, 9.6))} ${f(9.9 + s.y * Math.min(far, 9.6))})`); $('#disc').style.opacity = s.alt > -.01 ? 1 : 0;
+  // Dawn and dusk for the slider band
+  const half = Math.acos(Math.max(-1, Math.min(1, -Math.tan(LAT) * Math.tan(tilt * Math.PI / 180)))) * 12 / Math.PI, pc = (h) => `${Math.max(0, Math.min(100, (h - 4) / 18 * 100))}%`;
+  $('#t').style.setProperty('--up', pc(12 + shift - half)); $('#t').style.setProperty('--down', pc(12 + shift + half));
+  $('#t').value = time; const by = {}; lit.forEach(({room, a}) => { by[room] = (by[room] ?? 0) + a; });
+  const names = Object.keys(by).sort((a, b) => by[b] - by[a]).map((r) => 'the ' + ROOMS[r][0].toLowerCase());
+  const list = names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' + names.at(-1) : names[0];
+  const say = s.alt < .02 ? `the sun is ${time < 12 ? 'not up yet' : 'down'}.` : names.length ? `the sun reaches ${list}.` : 'the whole house is in shade.';
+  $('#t').setAttribute('aria-valuetext', `${clockText(time)}, ${say}`);
+  if (speak) { const b = document.createElement('b'); b.textContent = clockText(time); $('#now').replaceChildren('At ', b, ` in ${name} ${say}`); }
+}
+function spans(room, m) { // stretches of the day when a room has sun
+  const [, tilt, shift] = MONTHS[m], out = []; let a = null;
+  for (let t = 4; t <= 22.01; t += .25) { const on = light(sky(tilt, shift, t)).some((l) => l.room === room && l.a > .15); if (on && a === null) a = t; if (!on && a !== null) { out.push([a, t]); a = null; } }
+  return out;
+}
+function chart() {
+  $('#chart').replaceChildren(...Object.entries(ROOMS).map(([id, [name]]) => {
+    const li = document.createElement('li'), b = document.createElement('b'), bar = document.createElement('div'), S = spans(id, month); b.textContent = name; bar.className = 'bar';
+    S.forEach(([x, y]) => { const i = document.createElement('i'); i.style.cssText = `left:${(x - 4) / .18}%;width:${(y - x) / .18}%`; bar.append(i); });
+    const sr = document.createElement(S.length ? 'span' : 'em'); if (S.length) sr.className = 'vh'; sr.textContent = S.length ? S.map(([x, y]) => `${clockText(x)} to ${clockText(y)}`).join(' and ') : `No direct sun in ${MONTHS[month][0]}`; bar.append(sr); li.append(b, bar); return li;
+  }));
+}
+function setMonth(m) { month = m; $$(`[name=mo][value=${m}],[name=mo2][value=${m}]`).forEach((r) => { r.checked = true; }); draw(); chart(); }
+$$('[name=mo],[name=mo2]').forEach((r) => r.addEventListener('change', () => setMonth(r.value)));
+$('#t').addEventListener('input', () => { stop(); time = +$('#t').value; draw(); });
+let raf = 0; const play = $('#play');
+function stop() { cancelAnimationFrame(raf); raf = 0; play.setAttribute('aria-pressed', 'false'); play.setAttribute('aria-label', 'Play the whole day'); $('#now').setAttribute('aria-live', 'polite'); }
+play.onclick = () => {
+  if (raf) { stop(); time = Math.round(time * 4) / 4; return draw(); }
+  if (time > 21.5) time = 4; let last = performance.now(); play.setAttribute('aria-pressed', 'true'); play.setAttribute('aria-label', 'Pause');
+  const go = (n) => { time += Math.min(n - last, 60) / 700; last = n; if (time >= 22) { time = 22; stop(); return draw(); } const q = Math.round(time * 4) / 4; draw(false); const b = $('#now b'); if (b && b.textContent !== clockText(q)) { const keep = time; time = q; $('#now').setAttribute('aria-live', 'off'); draw(); time = keep; } raf = requestAnimationFrame(go); };
+  raf = requestAnimationFrame(go);
+};
+$('#ctl').hidden = $('#mo2').hidden = false; draw(); chart();
+
+/* ---------- Viewing ---------- TEMPLATE: replace taken() with the real diary. */
+const pick = {day: null, time: null}, SLOTS = [9, 10.5, 12, 14, 15.5, 17], taken = (d, t) => (d.getDate() * 5 + t * 2) % 7 < 2;
+const tiltOn = (d) => { const n = Math.round((d - new Date(d.getFullYear(), 0, 1)) / 864e5); return -23.44 * Math.cos(2 * Math.PI * (n + 10) / 365); };
+const ahead = (d) => { const jan = new Date(d.getFullYear(), 0, 1).getTimezoneOffset(); return Math.max(0, (jan - d.getTimezoneOffset()) / 60); }; // summer time, if this device uses it
+function chip(box, name, value, text, o = {}) { const l = document.createElement('label'), i = document.createElement('input'); Object.assign(i, {type: 'radio', name, value, disabled: !!o.off, checked: !!o.on}); i.addEventListener('change', o.go); if (o.lit) l.className = 'lit'; l.append(i, text); if (o.note) { const s = document.createElement('span'); s.className = 'vh'; s.textContent = o.note; l.append(s); } box.append(l); }
+const dayText = (d, w = 'long') => d.toLocaleDateString('en-GB', {weekday: w, day: 'numeric', month: w});
+function times() {
+  const box = $('#times'), room = $('[name=care]:checked').value, label = ROOMS[room][0].toLowerCase(); if (!pick.day) return; box.replaceChildren();
+  let any = false;
+  SLOTS.forEach((t) => { const off = taken(pick.day, t), lit = light(sky(tiltOn(pick.day), ahead(pick.day), t + .25)).some((l) => l.room === room); any ||= lit && !off;
+    chip(box, 'time', t, clockText(t), {off, lit: lit && !off, on: pick.time === t && !off, note: off ? ', taken' : lit ? `, sun in the ${label}` : '', go: () => { pick.time = t; $('#time-e').textContent = ''; }}); });
+  $('#times-h').textContent = any ? `Yellow marks sun in the ${label} that day, if the sky is clear.` : `No free visit that day has sun in the ${label}. Try another day, or come anyway.`;
+}
+{ const box = $('#days'), d = new Date(); box.replaceChildren(); d.setHours(12, 0, 0, 0);
+  for (let n = 0; n < 6;) { d.setDate(d.getDate() + 1); if (d.getDay() === 0) continue; const day = new Date(d); chip(box, 'day', +day, dayText(day, 'short'), {go: () => { pick.day = day; pick.time = null; $('#day-e').textContent = ''; times(); }}); n++; } }
+$$('[name=care]').forEach((r) => r.addEventListener('change', times));
+const val = (id) => $('#' + id).value.trim(), err = (id, m) => { $(`#${id}-e`).textContent = m; const e = $('#' + id); if (e) m ? e.setAttribute('aria-invalid', 'true') : e.removeAttribute('aria-invalid'); return !m; };
+const rules = {day: () => pick.day ? '' : 'Choose a day.', time: () => pick.time ? '' : 'Choose a time.', name: () => val('name') ? '' : 'Tell us who is coming.', tel: () => val('tel').replace(/\D/g, '').length >= 9 ? '' : 'Give a number with at least 9 digits.'};
+['name', 'tel'].forEach((id) => $('#' + id).addEventListener('input', () => { if ($('#' + id).hasAttribute('aria-invalid')) err(id, rules[id]()); }));
+let busy = false;
+$('#form').addEventListener('submit', async (e) => {
+  e.preventDefault(); if (busy) return;
+  const bad = Object.keys(rules).filter((k) => !err(k, rules[k]()));
+  if (bad.length) { $('#status').textContent = `${bad.length === 1 ? 'One answer is' : bad.length + ' answers are'} missing.`; return ({day: $('#days input'), time: $('#times input:not(:disabled)') ?? $('#days input')}[bad[0]] ?? $('#' + bad[0])).focus(); }
+  const b = $('#go'); busy = true; b.setAttribute('aria-disabled', 'true'); b.textContent = 'Asking Marguerite'; $('#status').textContent = '';
+  await new Promise((r) => setTimeout(r, 1100)); // TEMPLATE: await fetch(...) here
+  busy = false; b.removeAttribute('aria-disabled'); b.textContent = 'Ask for this visit';
+  if (!navigator.onLine) { $('#status').textContent = 'You are offline, so nothing was sent. Your answers are still here.'; return; }
+  const el = (t, x) => Object.assign(document.createElement(t), {textContent: x}), back = Object.assign(el('button', 'Change the visit'), {type: 'button', className: 'link'}), d = $('#done');
+  back.onclick = () => { d.hidden = true; $('#form').hidden = false; $('#name').focus(); };
+  d.replaceChildren(el('h3', `${dayText(pick.day)}, ${clockText(pick.time)}.`), el('p', `Tea for you, ${val('name').split(' ')[0]}. The gate sticks, so push.`), el('p', 'This is a sample page, so nothing was sent and nobody is expecting you.'), back);
+  $('#form').hidden = true; d.hidden = false; d.focus({preventScroll: true}); d.scrollIntoView({block: 'nearest'});
+});
+</script>
+</body>
+</html>

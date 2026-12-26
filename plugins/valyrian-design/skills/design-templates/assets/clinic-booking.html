@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Opposable, a clinic for hands and wrists</title>
+<!-- valyrian: {"title":"Clinic that starts where it hurts","category":"Templates","use":"A health, therapy or repair service where people know what is wrong in their own words, not which appointment to choose","tags":["health","booking","clinic","multi-step","body-map"],"tech":"Inline SVG body map tied to radio buttons, three-step form in vanilla JS, safety check before booking"} -->
+<meta name="description" content="Opposable treats hands and wrists. Point to where it hurts and we suggest who to see, how long it takes and what it costs, then you pick a time.">
+<style>
+@font-face{font-family:"Gabarito";src:url("../../design-library/fonts/gabarito.woff2") format("woff2");font-weight:400 900;font-display:swap}
+@font-face{font-family:"Onest";src:url("../../design-library/fonts/onest.woff2") format("woff2");font-weight:100 900;font-display:swap}
+/* ---------- Knobs ---------- */
+:root{
+  --apple:#cfe6c0;      /* waiting room wall */
+  --apple-2:#b4d4a1;
+  --plum:#33142f;       /* text and buttons */
+  --plum-2:#69465f;     /* 7:1 on white */
+  --skin:#b9674a; --skin-shade:#94492f; --nail:#eab39c;
+  --bone:#fff6e4;
+  --here:#ffd92e;       /* one job: this is the place */
+  --shell:#f6e3ea;
+  --display:"Gabarito","Trebuchet MS",sans-serif;
+  --text:"Onest","Segoe UI",sans-serif;
+  --edge:clamp(1.1rem,4vw,4.5rem);
+  --gap:clamp(4.5rem,9vw,9rem);
+  --r:1.25rem;
+}
+*,::before,::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;scroll-padding-top:1rem}
+body{margin:0;background:#fff;color:var(--plum);font:400 1.125rem/1.5 var(--text)}
+h1,h2,h3,p,ul,ol,dl,dd,figure,fieldset,legend{margin:0;padding:0;border:0;min-width:0}
+ul,ol{list-style:none}
+h1,h2,h3{font-family:var(--display);line-height:1;text-wrap:balance}
+h1,h2{font-weight:700;letter-spacing:-.035em}
+h2{font-size:clamp(2.5rem,5.2vw,5.6rem);line-height:.95}
+h3{font-size:1.5rem;font-weight:600;letter-spacing:-.015em;line-height:1.15}
+p{text-wrap:pretty}
+a{color:inherit;text-underline-offset:.2em}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--plum);outline-offset:3px}
+.skip{position:absolute;left:1rem;top:-6rem;background:var(--plum);color:#fff;padding:.8rem 1rem;z-index:9}.skip:focus{top:.5rem}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.btn{display:inline-block;background:var(--plum);color:#fff;border:0;border-radius:99px;font-weight:650;padding:1rem 1.6rem;cursor:pointer;text-decoration:none;min-height:3.4rem}
+.btn:hover{background:#5b2653}.btn[aria-disabled=true]{background:#7d6677;cursor:progress}
+.quiet{background:none;border:0;padding:.8rem 0;text-decoration:underline;text-underline-offset:.2em;font-weight:600;cursor:pointer}
+
+/* ---------- Hand ---------- */
+.hand{color:var(--skin);display:block;overflow:visible}
+.hand .shade{color:var(--skin-shade)}
+/* No parent in these two selectors: inside <use> a rule like ".hand .nail" would never match. */
+.nail{fill:var(--nail)}.cr{fill:none;stroke:var(--skin-shade);stroke-width:3;stroke-linecap:round}
+.hand .bn{fill:var(--bone);stroke:var(--skin-shade);stroke-width:2.5;opacity:0;transition:opacity .4s}
+.hand .fl,.hand .dt{transition:opacity .4s}
+.xray .hand .bn{opacity:1}.xray .hand .dt{opacity:0}
+.zone{opacity:0;fill:var(--here);fill-opacity:.62;stroke:var(--here);stroke-width:7;transition:opacity .25s}
+.zone g{stroke-opacity:.8}
+[data-at=tip] .z-tip,[data-at=joint] .z-joint,[data-at=thumb] .z-thumb,[data-at=palm] .z-palm,[data-at=wrist] .z-wrist,[data-at=tingle] .z-tingle{opacity:1}
+.hit{fill:transparent;cursor:pointer}.hit g{stroke:transparent}
+
+/* ---------- Opening ---------- */
+.open{background:var(--apple);overflow:hidden;position:relative}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:.2rem 1.8rem;padding:1rem var(--edge)}
+header .brand{font:700 1.7rem/1 var(--display);letter-spacing:-.03em;text-decoration:none;margin-right:auto;padding:.5rem 0}
+header a:not(.brand){text-decoration:none;font-weight:600;padding:.45rem 0}header a:not(.brand):hover{text-decoration:underline}
+.point{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,5.4fr) minmax(17rem,4fr);gap:0 clamp(1rem,2vw,2.5rem);padding:0 var(--edge);min-height:min(calc(100svh - 5rem),58rem)}
+.ask{padding:clamp(1rem,2.5vw,2.5rem) 0 clamp(2rem,3vw,3rem);position:relative;z-index:2;align-self:center}
+h1{font-size:clamp(3.2rem,7vw,8rem);line-height:.86;letter-spacing:-.05em;margin-bottom:clamp(1.2rem,2.2vw,2.2rem)}
+.spots{display:grid;justify-items:start}
+.spots label{position:relative;display:flex;align-items:center;gap:.8rem;font:500 clamp(1.25rem,1.6vw,1.75rem)/1.2 var(--display);padding:.42rem 1rem .42rem 0;cursor:pointer;border-radius:99px}
+.spots input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.spots i{width:1.35rem;height:1.35rem;border-radius:50%;border:2.5px solid var(--plum);transition:background-color .2s,box-shadow .2s}
+.spots label:has(:checked) i{background:var(--here);box-shadow:inset 0 0 0 3px var(--apple),inset 0 0 0 1rem var(--here)}
+.spots label:has(:checked){font-weight:700}
+.spots label:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.25em}
+.spots label:has(:focus-visible){outline:3px solid var(--plum);outline-offset:2px}
+.model{position:relative;min-height:30rem}
+/* The arm runs off the bottom of the section, so the hand reaches in from outside the page. */
+.model .hand{position:absolute;bottom:-2rem;left:50%;transform:translateX(-50%) rotate(4deg);transform-origin:50% 100%;height:calc(100% + 1rem);width:auto;max-width:none}
+.see{position:absolute;right:0;bottom:1.4rem;background:#fff;border:0;border-radius:99px;font-weight:650;padding:.75rem 1.2rem;cursor:pointer;z-index:2}.see:hover{background:var(--here)}
+.hint{align-self:center;background:#fff;border-radius:var(--r);padding:clamp(1.3rem,1.9vw,2rem);z-index:2;display:grid;gap:1rem;margin:1rem 0 2rem}
+.hint h2{font-size:clamp(1.7rem,2.2vw,2.3rem);letter-spacing:-.025em;line-height:1.02}
+.hint dl{display:grid;grid-template-columns:auto 1fr;gap:.35rem 1rem;border-top:2px solid var(--plum);padding-top:.9rem}.hint dt{color:var(--plum-2)}.hint dd{font-weight:650}
+.see[aria-pressed=true]{background:var(--here)}
+.stop{position:relative;z-index:3;background:var(--plum);color:#fff;padding:1rem var(--edge);display:flex;flex-wrap:wrap;gap:.2rem 1.2rem}
+.stop b{color:var(--here)}
+
+/* ---------- Booking ---------- */
+.book{padding:var(--gap) var(--edge);display:grid;grid-template-columns:minmax(0,7fr) minmax(19rem,4fr);gap:3rem clamp(2rem,6vw,7rem);align-items:start}
+.book>h2{grid-column:1/-1}
+.steps{display:flex;gap:.5rem;margin-bottom:2rem;counter-reset:s}
+.steps li{flex:1;border-top:6px solid #dccfd9;padding-top:.6rem;color:var(--plum-2);font-weight:600}
+.steps li.on{border-color:var(--plum);color:var(--plum)}.steps li.past{border-color:var(--apple-2)}
+.step>h3{font-size:clamp(1.7rem,2.6vw,2.6rem);letter-spacing:-.025em;margin-bottom:1.2rem}
+.step>h3:focus{outline:0}
+.js .step:not(.now){display:none}
+.step+.step{margin-top:3rem}.js .step+.step{margin-top:0}
+.q{margin-top:1.8rem}.q legend,label.l{font-weight:650;margin-bottom:.6rem;display:block}
+.tasks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem}
+.tasks label{position:relative;display:grid;gap:.4rem;background:var(--shell);border-radius:var(--r);padding:1rem;cursor:pointer;border:3px solid transparent;font-weight:600;line-height:1.25;align-content:start}
+.tasks svg{width:100%;height:5.2rem}.tasks input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.tasks label:hover{border-color:#cdb4c6}.tasks label:has(:checked){background:var(--here);border-color:var(--plum)}
+.tasks label:has(:focus-visible){outline:3px solid var(--plum);outline-offset:3px}
+.flags label{display:flex;gap:.8rem;align-items:start;padding:.55rem 0;cursor:pointer}.flags input{width:1.5rem;height:1.5rem;accent-color:var(--plum);margin:.05rem 0 0;flex:none}
+.halt{background:#ffe2d9;border:3px solid #a62512;border-radius:var(--r);padding:1.3rem 1.4rem;margin-top:1.2rem}.halt h4{font:700 1.5rem/1.1 var(--display);margin:0 0 .5rem;color:#8a1c0b}
+.nav{display:flex;flex-wrap:wrap;gap:.6rem 1.6rem;align-items:center;margin-top:2rem}
+.who{display:flex;flex-wrap:wrap;gap:.6rem}
+.who label{position:relative;border:2px solid var(--plum);border-radius:99px;padding:.65rem 1.2rem;font-weight:600;cursor:pointer}
+.who input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}.who label:has(:checked){background:var(--plum);color:#fff}.who label:has(:focus-visible){outline:3px solid var(--plum);outline-offset:3px}
+.days{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.7rem}
+.day{background:var(--shell);border-radius:var(--r);padding:.9rem .7rem;display:grid;gap:.45rem;align-content:start}
+.day h4{margin:0 0 .3rem;font:600 1.125rem/1.2 var(--display);text-align:center}.day h4 span{display:block;font:500 1rem/1.3 var(--text);color:var(--plum-2)}
+.day label{position:relative;display:grid;place-items:center;min-height:2.8rem;background:#fff;border-radius:.7rem;font-weight:650;font-variant-numeric:tabular-nums;cursor:pointer}
+.day input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.day label:hover{box-shadow:inset 0 0 0 2px var(--plum)}.day label:has(:checked){background:var(--here);box-shadow:inset 0 0 0 3px var(--plum)}.day label:has(:focus-visible){outline:3px solid var(--plum);outline-offset:2px}
+.day .none{text-align:center;color:var(--plum-2);padding:.6rem 0;line-height:1.3}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:1.4rem 1.2rem}.grid2>.w{grid-column:1/-1}
+.grid2 :is(input[type=text],input[type=tel],input[type=date]){width:100%;min-height:3.4rem;border:2px solid var(--plum);border-radius:.8rem;padding:.7rem 1rem;background:#fff}
+.sub{font-size:1rem;color:var(--plum-2);margin:-.3rem 0 .5rem}
+.err{color:#a0200c;font-weight:650;margin-top:.5rem}.err:empty{display:none}[aria-invalid=true]{border-color:#a0200c!important;box-shadow:0 0 0 1px #a0200c}
+/* The appointment card fills in as you go, so nobody has to remember an answer from two steps ago. */
+.card{position:sticky;top:1.2rem;background:var(--apple);border-radius:var(--r);padding:1.6rem 1.6rem 0;overflow:hidden}
+.card h3{padding-bottom:.9rem;border-bottom:2px solid var(--plum)}
+.card dl{display:grid;gap:.8rem;padding:1.1rem 0 1rem}.card dt{color:#46503f}.card dd{font:600 1.3125rem/1.2 var(--display)}.card dd.no{color:#46503f;font:400 1.125rem/1.3 var(--text)}
+.card .hand{width:52%;height:auto;margin:.4rem 0 -58% auto;transform:rotate(-14deg)}
+.done h3{font-size:clamp(2.2rem,4vw,4rem);letter-spacing:-.035em;margin-bottom:1rem}.done p+p{margin-top:.8rem}.done:focus{outline:0}
+
+/* ---------- Forty minutes, to scale ---------- */
+.time{background:var(--shell);padding:var(--gap) var(--edge)}
+.time .bar{display:grid;grid-template-columns:10fr 10fr 15fr 5fr;gap:4px;margin-top:clamp(2rem,4vw,4rem)}
+.time .bar li{padding-top:1rem}
+.time .bar li::before{content:"";display:block;height:clamp(4.5rem,9vw,9rem);background:var(--c);border-radius:.4rem;margin-bottom:1.1rem}
+.time .bar li:first-child::before{border-radius:var(--r) .4rem .4rem var(--r)}.time .bar li:last-child::before{border-radius:.4rem var(--r) var(--r) .4rem}
+.time .bar p{max-width:22rem;padding-right:1rem}.time .bar b{font:600 1.5rem/1.1 var(--display);display:block;margin-bottom:.4rem}
+.time .bar span{font-weight:650}
+
+/* ---------- People: the hands that will hold yours ---------- */
+.team{padding:var(--gap) var(--edge) 0;overflow:hidden}
+.team ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(1.2rem,3vw,3.5rem);margin-top:clamp(2rem,3.5vw,3.5rem)}
+.team li{display:flex;flex-direction:column;gap:.5rem}
+.team .hand{width:78%;margin:2.5rem auto -34%;height:auto}
+.team .arm{margin-top:auto;overflow:hidden;background:var(--g);border-radius:var(--r) var(--r) 0 0}
+.team li:nth-child(2) .hand{transform:scaleX(-1) rotate(-5deg)}.team li:nth-child(3) .hand{transform:rotate(-9deg) scale(1.08)}
+
+/* ---------- Prices and practical ---------- */
+.pay{background:var(--plum);color:#fff;padding:var(--gap) var(--edge);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:2.5rem 4rem;align-items:start}
+.pay :focus-visible{outline-color:var(--here)}
+.pay dl div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.1rem 1.5rem;padding:1.1rem 0;border-top:1px solid #7a5a73;align-items:baseline}
+.pay dt{font:600 clamp(1.4rem,2.1vw,2.1rem)/1.1 var(--display)}.pay dd{font:600 clamp(1.6rem,2.6vw,2.6rem)/1 var(--display);color:var(--here)}.pay dd+dd{grid-column:1/-1;font:400 1.125rem/1.4 var(--text);color:#eadbe6}
+.pay .l p{margin-top:1.3rem;max-width:26rem}
+.easy{padding:var(--gap) var(--edge);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:2.5rem 4rem}
+.easy details{border-top:2px solid var(--plum)}.easy details:last-child{border-bottom:2px solid var(--plum)}
+.easy summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:1rem;align-items:center;padding:1.05rem 0;font:600 1.4rem/1.2 var(--display)}.easy summary::-webkit-details-marker{display:none}
+.easy summary::after{content:"+";font-weight:400;font-size:2rem;line-height:1}.easy details[open] summary::after{content:"−"}
+.easy details p{padding:0 2rem 1.3rem 0;max-width:38rem}
+footer{background:var(--apple);padding:2.6rem var(--edge) 2rem;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.4rem 3rem}
+footer .sm{grid-column:1/-1;border-top:2px solid var(--plum);padding-top:1.2rem}
+
+@media (max-width:1080px){
+  .point{grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:0}.hint{grid-column:1/-1;margin:0 0 2rem;position:relative}
+  .model{min-height:34rem}.see{bottom:2rem}
+}
+@media (max-width:860px){
+  .book,.pay,.easy{grid-template-columns:minmax(0,1fr)}.card{position:static}
+  .days{grid-template-columns:1fr}.day{grid-template-columns:7rem repeat(3,minmax(0,1fr));align-items:center;gap:.4rem;padding:.6rem .8rem}.day h4{text-align:left;margin:0}.day .none{grid-column:2/-1;text-align:left}
+  .time .bar{grid-template-columns:minmax(0,1fr)}.time .bar li{display:grid;grid-template-columns:4.5rem minmax(0,1fr);gap:1.2rem;padding:0}
+  /* On a phone the same scale runs downwards: each block is as tall as its share of the 40 minutes. */
+  .time .bar li::before{height:auto;min-height:calc(var(--m)*.75rem);margin:0;grid-row:1}.time .bar li:first-child::before{border-radius:var(--r) var(--r) .4rem .4rem}.time .bar li:last-child::before{border-radius:.4rem .4rem var(--r) var(--r)}
+  .time .bar p{padding:.2rem 0 1rem}
+}
+@media (max-width:620px){
+  header{gap:0 1.2rem}header .brand{width:100%}
+  .point{grid-template-columns:minmax(0,1fr)}.ask{padding-bottom:0;display:contents}h1{padding-top:.8rem;margin-bottom:0;order:0}.model{order:1;min-height:25rem}.spots{order:2;grid-template-columns:1fr 1fr;gap:.45rem;justify-items:stretch;margin:-1.4rem 0 1.2rem;position:relative;z-index:2}.hint{order:3}
+  .spots label{background:#fff;border-radius:.9rem;padding:.7rem .8rem;font-size:1.125rem;gap:.6rem}.spots label:has(:checked){background:var(--here)}.spots label i{flex:none}.spots label:has(:checked) i{background:var(--plum);box-shadow:inset 0 0 0 3px var(--here)}
+  .see{bottom:auto;top:1.2rem}.model .hand{left:38%}
+  .tasks{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:1fr}.steps{font-size:1rem}
+  .team ul{grid-template-columns:minmax(0,1fr)}.team .hand{width:52%;margin-bottom:-26%}.nav .btn{width:100%}.team{padding-bottom:0}
+  footer{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){*,::before,::after{transition:none!important;scroll-behavior:auto!important}}
+</style>
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<a class="skip" href="#book">Skip to booking</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<g id="flesh"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M190 352L166 152" stroke-width="56"/><path d="M244 336L239 104" stroke-width="58"/><path d="M297 346L313 142" stroke-width="54"/><path d="M343 378L379 218" stroke-width="46"/><path d="M214 516C160 486 106 430 82 338" stroke-width="62"/></g><path d="M160 344C196 312 330 316 366 372C374 420 352 500 330 548L332 720H190L192 560C168 520 150 420 160 344Z" fill="currentColor"/></g><g id="bits"><rect class="nail" x="150" y="128" width="30" height="38" rx="14" transform="rotate(-7 166 148)"/><path class="cr" d="M163 249q15-6 29 0M166 257q12 5 23 0" transform="rotate(-7 178 252)"/><path class="cr" d="M156 189q15-6 29 0M159 197q12 5 23 0" transform="rotate(-7 171 192)"/><rect class="nail" x="223" y="78" width="31" height="39" rx="14" transform="rotate(-1 239 99)"/><path class="cr" d="M226 217q15-6 30 0M229 225q12 5 24 0" transform="rotate(-1 242 220)"/><path class="cr" d="M225 147q15-6 30 0M228 155q12 5 24 0" transform="rotate(-1 240 150)"/><rect class="nail" x="299" y="118" width="29" height="37" rx="14" transform="rotate(4 313 138)"/><path class="cr" d="M291 241q14-6 28 0M294 249q11 5 22 0" transform="rotate(4 305 244)"/><path class="cr" d="M296 180q14-6 28 0M299 188q11 5 22 0" transform="rotate(4 310 183)"/><rect class="nail" x="367" y="198" width="25" height="31" rx="12" transform="rotate(13 380 215)"/><path class="cr" d="M349 295q12-6 24 0M351 303q10 5 19 0" transform="rotate(13 361 298)"/><path class="cr" d="M360 247q12-6 24 0M362 255q10 5 19 0" transform="rotate(13 372 250)"/><rect class="nail" x="67" y="318" width="32" height="42" rx="15" transform="rotate(-13 83 339)"/><path class="cr" d="M96 408q14-10 28-6M100 416q14-6 26-4"/><path class="cr" d="M214 372q10-8 22-2M262 362q10-6 20 0M312 378q8-6 18 0"/></g></defs></svg>
+
+<div class="open" id="open" data-at="thumb">
+<header><a class="brand" href="#top" id="top">Opposable</a><a href="#book">Book</a><a href="#visit">A visit</a><a href="#pay">Prices</a><a href="#easy">Getting in</a></header>
+<main style="display:contents">
+<div class="point">
+  <div class="ask"><h1>Show us where it hurts</h1>
+    <fieldset class="spots"><legend class="vh">Where does it hurt?</legend>
+      <label><input type="radio" name="spot" value="thumb" checked><i></i>Base of the thumb</label>
+      <label><input type="radio" name="spot" value="joint"><i></i>A finger joint</label>
+      <label><input type="radio" name="spot" value="tip"><i></i>A fingertip</label>
+      <label><input type="radio" name="spot" value="palm"><i></i>The palm</label>
+      <label><input type="radio" name="spot" value="wrist"><i></i>The wrist</label>
+      <label><input type="radio" name="spot" value="tingle"><i></i>Pins and needles</label>
+    </fieldset></div>
+  <div class="model" id="model">
+    <svg class="hand" viewBox="20 40 420 640" role="img" aria-label="The back of a hand. The place you choose is marked in yellow.">
+      <g class="fl"><use class="shade" href="#flesh" x="9" y="5"/><use href="#flesh"/></g>
+      <g class="bn"><path d="M202 499C200 473 204 460 197 432S184 391 177 369Q189 352 208 362C210 385 209 400 216 428S230 466 240 490Q224 508 202 499Z"/><path d="M172 346C173 330 178 322 176 304S169 277 165 263Q178 253 193 260C193 275 190 284 192 302S201 327 206 342Q190 353 172 346Z"/><path d="M162 250C164 240 168 235 167 224S162 208 159 200Q171 193 184 197C183 206 181 211 182 222S189 237 193 246Q178 253 162 250Z"/><path d="M158 188C159 179 163 174 161 165S157 151 155 143Q164 137 175 141C174 149 172 154 173 163S179 176 182 185Q171 191 158 188Z"/><path d="M230 491C232 463 239 451 237 421S232 376 228 352Q244 336 261 351C259 375 256 390 257 420S265 462 270 489Q250 505 230 491Z"/><path d="M226 328C229 309 235 300 234 279S230 248 227 231Q242 221 256 231C254 248 251 258 251 279S258 308 262 327Q244 338 226 328Z"/><path d="M226 216C228 204 233 199 233 187S230 168 227 158Q240 151 253 157C251 167 248 174 248 186S254 204 257 215Q242 221 226 216Z"/><path d="M227 144C229 134 233 129 233 118S230 101 228 93Q239 87 249 92C248 101 245 107 246 118S250 133 253 143Q240 149 227 144Z"/><path d="M258 492C266 466 273 455 277 426S280 382 281 358Q298 345 311 362C305 385 299 399 295 428S295 470 295 497Q275 509 258 492Z"/><path d="M281 337C285 321 291 314 293 295S292 268 291 253Q305 245 318 255C314 269 310 278 309 297S312 323 314 340Q297 347 281 337Z"/><path d="M291 239C294 229 299 225 300 214S299 197 297 188Q310 184 321 190C319 199 315 204 314 215S318 231 320 241Q305 245 291 239Z"/><path d="M298 176C301 167 305 164 306 154S305 139 304 131Q314 127 323 132C321 140 319 145 318 155S321 169 322 178Q310 182 298 176Z"/><path d="M286 500C297 478 305 470 313 445S323 406 328 385Q344 377 352 393C344 413 336 425 328 450S321 486 317 510Q298 518 286 500Z"/><path d="M330 369C336 356 342 352 345 337S347 315 348 303Q361 298 370 308C366 319 362 326 359 340S359 361 358 375Q343 379 330 369Z"/><path d="M350 292C354 285 358 282 360 273S361 260 361 253Q372 251 381 257C377 264 374 267 372 276S373 289 374 297Q361 299 350 292Z"/><path d="M363 243C366 237 370 234 372 227S373 215 373 208Q382 206 389 212C386 218 383 221 382 229S382 240 383 248Q372 249 363 243Z"/><path d="M175 531C165 514 164 503 150 487S126 465 113 453Q118 435 136 434C146 448 150 459 164 475S188 494 203 507Q196 527 175 531Z"/><path d="M100 436C99 423 102 416 97 403S86 385 80 375Q90 364 106 366C108 377 107 384 112 397S124 413 132 423Q118 436 100 436Z"/><path d="M76 360C77 352 81 348 79 340S73 328 70 322Q79 316 91 317C91 324 89 328 91 336S98 347 103 353Q91 360 76 360Z"/><ellipse cx="206" cy="536" rx="17" ry="15" transform="rotate(20 206 536)"/><ellipse cx="236" cy="524" rx="16" ry="14" transform="rotate(0 236 524)"/><ellipse cx="262" cy="522" rx="15" ry="17" transform="rotate(0 262 522)"/><ellipse cx="290" cy="532" rx="16" ry="14" transform="rotate(10 290 532)"/><ellipse cx="220" cy="562" rx="17" ry="14" transform="rotate(-10 220 562)"/><ellipse cx="250" cy="556" rx="16" ry="14" transform="rotate(0 250 556)"/><ellipse cx="280" cy="560" rx="15" ry="14" transform="rotate(0 280 560)"/><ellipse cx="302" cy="554" rx="10" ry="11" transform="rotate(0 302 554)"/><path d="M196 590C212 576 248 578 258 592C256 640 248 680 250 740H206C212 680 206 630 196 590Z"/><path d="M272 600C282 586 304 588 312 598C308 640 300 690 304 740H276C282 690 282 640 272 600Z"/></g>
+      <g class="zone z-tip"><circle cx="166" cy="148" r="24"/><circle cx="239" cy="99" r="24"/><circle cx="313" cy="138" r="23"/><circle cx="380" cy="215" r="19"/><circle cx="83" cy="339" r="25"/></g><g class="zone z-joint"><circle cx="178" cy="252" r="24"/><circle cx="242" cy="220" r="24"/><circle cx="305" cy="244" r="23"/><circle cx="361" cy="298" r="19"/></g><g class="zone z-thumb"><circle cx="184" cy="500" r="44"/></g><g class="zone z-palm"><ellipse cx="272" cy="420" rx="66" ry="48"/></g><g class="zone z-wrist"><ellipse cx="260" cy="566" rx="62" ry="38"/></g><g class="zone z-tingle"><g fill="none" stroke-linecap="round" stroke-width="30"><path d="M186 320L166 152M243 306L239 104M302 316L313 142"/><path d="M146 470C116 436 96 394 82 338"/></g></g>
+      <g class="dt"><use href="#bits"/></g>
+      <g class="hit" data-hit="tingle" style="display:none"><g fill="none" stroke-linecap="round" stroke-width="30"><path d="M186 320L166 152M243 306L239 104M302 316L313 142"/><path d="M146 470C116 436 96 394 82 338"/></g></g><g class="hit" data-hit="wrist"><ellipse cx="260" cy="566" rx="62" ry="38"/></g><g class="hit" data-hit="palm"><ellipse cx="272" cy="420" rx="66" ry="48"/></g><g class="hit" data-hit="thumb"><circle cx="184" cy="500" r="44"/></g><g class="hit" data-hit="joint"><circle cx="178" cy="252" r="24"/><circle cx="242" cy="220" r="24"/><circle cx="305" cy="244" r="23"/><circle cx="361" cy="298" r="19"/></g><g class="hit" data-hit="tip"><circle cx="166" cy="148" r="24"/><circle cx="239" cy="99" r="24"/><circle cx="313" cy="138" r="23"/><circle cx="380" cy="215" r="19"/><circle cx="83" cy="339" r="25"/></g>
+    </svg>
+    <button class="see" id="see" type="button" aria-pressed="false" hidden>See the bones</button>
+  </div>
+  <div class="hint" aria-live="polite"><h2 id="hT">Jars, keys and zips?</h2><p id="hP">The joint at the base of the thumb takes the load every time you pinch. When it is sore, small jobs hurt more than heavy ones.</p>
+    <dl><dt>See</dt><dd id="hW">A hand therapist</dd><dt>Takes</dt><dd id="hM">40 minutes</dd><dt>Costs</dt><dd id="hC">£68</dd></dl><a class="btn" href="#book" style="text-align:center">Find a time</a></div>
+</div>
+</main>
+<p class="stop"><b>Do not book this:</b> <span>a bone you can see, a finger that is white or cold, or a deep cut. Go to an emergency department now.</span></p>
+</div>
+
+<section class="book" id="book" aria-labelledby="bh"><h2 id="bh">Now let’s find you a time</h2>
+<div>
+<!-- TEMPLATE: the form checks itself and shows every state but sends nothing. Health answers need consent,
+     encryption and a legal reason to be kept. Take advice before you connect it. -->
+<form id="form" novalidate>
+<ol class="steps" id="steps" hidden><li>Your hand</li><li>A time</li><li>You</li></ol>
+<div class="step now" id="s1"><h3 tabindex="-1">What can’t you do this week?</h3>
+  <fieldset class="tasks"><legend class="vh">Choose the nearest</legend>
+    <label><input type="radio" name="task" value="open a jar"><svg viewBox="0 0 120 80" aria-hidden="true"><rect x="38" y="26" width="44" height="48" rx="8" fill="#fff"/><path d="M38 44H82V66Q82 74 74 74H46Q38 74 38 66Z" fill="#c33d2a"/><rect x="34" y="12" width="52" height="16" rx="5" fill="#33142f"/></svg>Open a jar</label>
+    <label><input type="radio" name="task" value="write or type"><svg viewBox="0 0 120 80" aria-hidden="true"><path d="M22 66C38 52 44 74 58 62S74 58 82 62" fill="none" stroke="#33142f" stroke-width="4" stroke-linecap="round"/><path d="M60 60L66 44L96 8L108 18L78 54Z" fill="#2f7d5b"/><path d="M60 60L66 44L78 54Z" fill="#fff"/></svg>Write or type</label>
+    <label><input type="radio" name="task" value="sleep through"><svg viewBox="0 0 120 80" aria-hidden="true"><path d="M74 12A28 28 0 1 0 90 56A24 24 0 0 1 74 12Z" fill="#33142f"/><circle cx="26" cy="20" r="4" fill="#33142f"/><circle cx="98" cy="22" r="3" fill="#33142f"/></svg>Sleep through</label>
+    <label><input type="radio" name="task" value="lift a child"><svg viewBox="0 0 120 80" aria-hidden="true"><circle cx="60" cy="20" r="13" fill="#b9674a"/><path d="M42 74C42 44 48 36 60 36S78 44 78 74Z" fill="#2f7d5b"/><path d="M44 50L26 34M76 50L94 34" stroke="#b9674a" stroke-width="8" stroke-linecap="round"/></svg>Lift a child</label>
+    <label><input type="radio" name="task" value="do my job"><svg viewBox="0 0 120 80" aria-hidden="true"><path d="M28 70L74 24" stroke="#c98a4b" stroke-width="11" stroke-linecap="round"/><path d="M58 20L78 4L102 26L88 42L78 32L70 36Z" fill="#33142f"/></svg>Do my job</label>
+    <label><input type="radio" name="task" value="play"><svg viewBox="0 0 120 80" aria-hidden="true"><path d="M16 10H104V70H16Z" fill="#fff"/><path d="M38 40V70M60 40V70M82 40V70" stroke="#33142f" stroke-width="2.500"/><path d="M31 10H45V44H31ZM53 10H67V44H53ZM75 10H89V44H75Z" fill="#33142f"/></svg>Play</label>
+  </fieldset><p class="err" id="task-e"></p>
+  <fieldset class="q flags"><legend>Is any of this true today?</legend>
+    <label><input type="checkbox" name="flag"><span>I can see bone, or the finger points the wrong way</span></label>
+    <label><input type="checkbox" name="flag"><span>A finger is white, blue or cold and stays that way</span></label>
+    <label><input type="checkbox" name="flag"><span>It is hot, swollen and I have a temperature</span></label></fieldset>
+  <div class="halt" id="halt" role="alert" hidden><h4>Please do not wait for us</h4><p>This needs an emergency department today. Go now, or call your local emergency number. If you ticked a box by mistake, untick it to carry on.</p></div>
+  <div class="nav"><button class="btn js-only" type="button" data-go="2" id="to2" hidden>Choose a time</button></div></div>
+
+<div class="step" id="s2"><h3 tabindex="-1">When suits you?</h3>
+  <fieldset><legend class="vh">Who to see</legend><div class="who"><label><input type="radio" name="who" value="any" checked>Whoever is free first</label><label><input type="radio" name="who" value="Bea">Bea</label><label><input type="radio" name="who" value="Kofi">Kofi</label><label><input type="radio" name="who" value="Lin">Lin</label></div></fieldset>
+  <div class="q"><p id="when-note" style="margin-bottom:1rem">Times appear here when the page’s script has loaded. You can also ring us.</p><div class="days" id="days"></div><p class="err" id="slot-e"></p></div>
+  <div class="nav js-only" hidden><button class="btn" type="button" data-go="3">Keep this time</button><button class="quiet" type="button" data-go="1">Back</button><button class="quiet" type="button" id="later">Later days</button></div></div>
+
+<div class="step" id="s3"><h3 tabindex="-1">Who are we expecting?</h3>
+  <div class="grid2"><div class="w"><label class="l" for="name">Full name</label><input type="text" id="name" autocomplete="name" aria-describedby="name-e"><p class="err" id="name-e"></p></div>
+  <div><label class="l" for="tel">Phone</label><input type="tel" id="tel" autocomplete="tel" aria-describedby="tel-e"><p class="err" id="tel-e"></p></div>
+  <div><label class="l" for="dob">Date of birth</label><input type="date" id="dob" autocomplete="bday" aria-describedby="dob-e"><p class="err" id="dob-e"></p></div>
+  <fieldset class="w"><legend class="l" style="font-weight:650;margin-bottom:.6rem">Which hand do you write with?</legend><div class="who"><label><input type="radio" name="side" value="right" checked>Right</label><label><input type="radio" name="side" value="left">Left</label><label><input type="radio" name="side" value="both">Either</label></div></fieldset></div>
+  <div class="nav"><button class="btn" id="send">Book this visit</button><button class="quiet js-only" type="button" data-go="2" hidden>Back</button></div><p id="status" role="status" style="margin-top:1rem"></p></div>
+</form>
+<div class="done" id="done" tabindex="-1" hidden></div></div>
+
+<aside class="card" aria-label="Your appointment so far"><h3>Your card</h3><dl><div><dt>Where it hurts</dt><dd id="cS">Base of the thumb</dd></div><div><dt>What you can’t do</dt><dd id="cT" class="no">Not chosen yet</dd></div><div><dt>When</dt><dd id="cD" class="no">Not chosen yet</dd></div><div><dt>Cost</dt><dd id="cC">£68</dd></div></dl>
+<svg class="hand" viewBox="20 40 420 640" aria-hidden="true"><use class="shade" href="#flesh" x="9" y="5"/><use href="#flesh"/><use href="#bits"/></svg></aside>
+</section>
+
+<section class="time" id="visit" aria-labelledby="th"><h2 id="th">Your forty minutes, drawn to scale</h2>
+<ol class="bar"><li style="--c:#33142f;--m:10"><p><b>You talk</b><span>10 minutes.</span> What you do all day, and which part of it hurts. Bring the tool, the violin or the phone.</p></li><li style="--c:#b9674a;--m:10"><p><b>We measure</b><span>10 minutes.</span> How far it bends, how hard you can grip, what you can feel. It may ache. It should not be sharp.</p></li><li style="--c:#7fb069;--m:15"><p><b>We treat</b><span>15 minutes.</span> Hands on hands, or a splint made on you while it is warm. You choose the colour.</p></li><li style="--c:#ffd92e;--m:5"><p><b>You leave</b><span>5 minutes.</span> With two exercises, never ten.</p></li></ol></section>
+
+<section class="team" aria-labelledby="mh"><h2 id="mh">These will be holding yours</h2>
+<ul>
+<li><h3>Bea Lindqvist</h3><p>Splints and thumbs. Used to repair clocks, which she says is the same job. Tuesday to Friday.</p><div class="arm" style="--g:#f6c9d6;--skin:#eab596;--skin-shade:#cf8f6f;--nail:#fbe0d3"><svg class="hand" viewBox="20 40 420 640" aria-hidden="true"><use class="shade" href="#flesh" x="9" y="5"/><use href="#flesh"/><use href="#bits"/></svg></div></li>
+<li><h3>Kofi Asante-Reid</h3><p>Wrists, falls and people who climb things. Plays bass, badly. Monday to Thursday.</p><div class="arm" style="--g:#ffd92e;--skin:#5a3425;--skin-shade:#3d2117;--nail:#a5705a"><svg class="hand" viewBox="20 40 420 640" aria-hidden="true"><use class="shade" href="#flesh" x="9" y="5"/><use href="#flesh"/><use href="#bits"/></svg></div></li>
+<li><h3>Lin Haddad</h3><p>Nerves, numbness and night pain. Runs the late clinic on Mondays and Wednesdays.</p><div class="arm" style="--g:#b4d4a1;--skin:#c98a62;--skin-shade:#a66a44;--nail:#efc7ab"><svg class="hand" viewBox="20 40 420 640" aria-hidden="true"><use class="shade" href="#flesh" x="9" y="5"/><use href="#flesh"/><use href="#bits"/></svg></div></li>
+</ul></section>
+
+<section class="pay" id="pay" aria-labelledby="ph"><div class="l"><h2 id="ph">What you pay, and when</h2><p>You pay after the visit, not before. If we think you do not need us, there is nothing to pay.</p><p>Cancel up to the evening before. Later than that we ask for half, unless it is your hand that stopped you.</p></div>
+<dl><div><dt>First visit</dt><dd>£68</dd><dd>40 minutes with a therapist</dd></div><div><dt>Nerve visit</dt><dd>£84</dd><dd>60 minutes, for pins and needles or numbness</dd></div><div><dt>Coming back</dt><dd>£46</dd><dd>25 minutes. Most people need two or three</dd></div><div><dt>A splint</dt><dd>£35</dd><dd>Made on you. Adjusted free for as long as you wear it</dd></div></dl></section>
+
+<section class="easy" id="easy" aria-labelledby="eh"><h2 id="eh">Built to be used with one hand</h2><div>
+<details open><summary>Getting through the door</summary><p>Every door opens with an elbow. The entrance is level, at 22 Foundry Walk, Aldermouth, two minutes from the river stop.</p></details>
+<details><summary>Forms and signing</summary><p>There is no clipboard. We ask, you talk, we type. If you use an interpreter, tell us when we ring and we will book a longer visit.</p></details>
+<details><summary>Do I need a letter from a doctor?</summary><p>No. If you have one, or a picture of your bones, bring it. We will write to your doctor afterwards if you want us to.</p></details>
+<details><summary>Can I bring someone?</summary><p>Yes, and somebody has to come with anyone under 16. There is one very good box of toys.</p></details>
+</div></section>
+
+<footer><p><b>Opposable</b><br>22 Foundry Walk, Aldermouth</p><p><a style="white-space:nowrap" href="tel:01632960162">01632 960 162</a><br>Monday to Friday, 8 to 7</p><p><a href="#top">Back to the hand</a></p>
+<!-- TEMPLATE: put your registration details and regulator here. -->
+<p class="sm">Opposable is a fictional clinic. The page is a design sample and not medical advice.</p></footer>
+
+<script>
+const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
+$$('.js-only').forEach((e) => { e.hidden = false; }); $('#steps').hidden = false; $('#see').hidden = false;
+/* TEMPLATE: have a clinician write and approve every word here. Say what is common, never what someone has. */
+const SPOTS = {
+  thumb: ['Base of the thumb', 'Jars, keys and zips?', 'The joint at the base of the thumb takes the load every time you pinch. When it is sore, small jobs hurt more than heavy ones.', 'A hand therapist', 40, 68],
+  joint: ['A finger joint', 'Swollen, stiff or stuck?', 'Finger joints dislike being left alone after a knock. The sooner somebody checks how it bends, the easier it is to keep it bending.', 'A hand therapist', 40, 68],
+  tip: ['A fingertip', 'Shut in a door?', 'Fingertips have more nerve endings than almost anywhere, which is why such a small place can stop your day. If the end droops, come this week.', 'A hand therapist', 40, 68],
+  palm: ['The palm', 'A catch, a click or a cord?', 'Tendons slide through the palm in tight tunnels. When one gets thick, the finger can catch and then snap straight.', 'A hand therapist', 40, 68],
+  wrist: ['The wrist', 'Did you fall on it?', 'Eight small bones meet here and they share the work. If you fell and it still hurts when you lean, somebody should look, even weeks later.', 'Kofi, or a therapist', 40, 68],
+  tingle: ['Pins and needles', 'Awake at three, shaking your hand?', 'Tingling often starts further up than where you feel it. We test the whole path from neck to fingertip, so this visit is longer.', 'Lin, for nerves', 60, 84]};
+const state = {spot: 'thumb', slot: null, week: 0};
+function spot(k) {
+  state.spot = k; $('#open').dataset.at = k; $(`[name=spot][value=${k}]`).checked = true;
+  const [name, t, p, who, min, cost] = SPOTS[k];
+  $('#hT').textContent = t; $('#hP').textContent = p; $('#hW').textContent = who; $('#hM').textContent = `${min} minutes`; $('#hC').textContent = $('#cC').textContent = `£${cost}`; $('#cS').textContent = name;
+  // Nerve visits belong to one therapist, so choose that person now rather than fail at the end.
+  const need = k === 'tingle' ? 'Lin' : 'any', w = $(`[name=who][value=${need}]`);
+  if (!w.checked && (k === 'tingle' || $('[name=who]:checked').value === 'Lin')) { w.checked = true; state.slot = null; fill('cD'); days(); }
+}
+$$('[name=spot]').forEach((r) => r.addEventListener('change', () => spot(r.value)));
+$$('[data-hit]').forEach((h) => h.addEventListener('click', () => spot(h.dataset.hit)));
+$('#see').onclick = (e) => { const on = $('#model').classList.toggle('xray'); e.target.setAttribute('aria-pressed', on); };
+
+/* ---------- Steps ---------- */
+let step = 1;
+const fill = (id, v) => { const d = $('#' + id); d.textContent = v || 'Not chosen yet'; d.classList.toggle('no', !v); };
+function show(n, focus = true) {
+  step = n; [1, 2, 3].forEach((i) => { $('#s' + i).classList.toggle('now', i === n); const li = $('#steps').children[i - 1]; li.className = i === n ? 'on' : i < n ? 'past' : ''; i === n ? li.setAttribute('aria-current', 'step') : li.removeAttribute('aria-current'); });
+  if (focus) { $(`#s${n} h3`).focus({preventScroll: true}); if ($('#steps').getBoundingClientRect().top < 0) $('#steps').scrollIntoView({block: 'start'}); }
+}
+const flagged = () => $$('[name=flag]').some((f) => f.checked);
+$$('[name=flag]').forEach((f) => f.addEventListener('change', () => { $('#halt').hidden = !flagged(); $('#to2').hidden = flagged(); }));
+$$('[name=task]').forEach((t) => t.addEventListener('change', () => { $('#task-e').textContent = ''; fill('cT', t.value[0].toUpperCase() + t.value.slice(1)); }));
+$$('[data-go]').forEach((b) => b.addEventListener('click', () => {
+  const to = +b.dataset.go;
+  if (to === 2 && step === 1 && flagged()) return $('#halt').scrollIntoView({block: 'nearest'}); // Enter must not get past the safety check
+  if (to === 2 && step === 1 && !$('[name=task]:checked')) { $('#task-e').textContent = 'Choose the one that is nearest.'; return $('[name=task]').focus(); }
+  if (to === 3 && !state.slot) { $('#slot-e').textContent = 'Choose a time first.'; return $('#days input')?.focus(); }
+  show(to);
+}));
+
+/* TEMPLATE: replace free() with your diary. A sum decides here, so the same day always looks the same. */
+const WORKS = {Bea: [2, 3, 4, 5], Kofi: [1, 2, 3, 4], Lin: [1, 3, 5]}, HOURS = ['08:20', '10:40', '13:10', '15:30', '17:50'];
+const free = (who, d) => WORKS[who].includes(d.getDay()) ? HOURS.filter((_, i) => (d.getDate() * 3 + i * 5 + who.length * 2) % 7 < 2) : [];
+function days() {
+  const box = $('#days'), pick = $('[name=who]:checked').value; box.textContent = ''; let first = null, d = new Date(), n = 0;
+  d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + 1 + state.week * 7);
+  while (n < 5) {
+    if (d.getDay() % 6) {
+      const day = document.createElement('div'), h = document.createElement('h4'), s = document.createElement('span'), long = d.toLocaleDateString('en-GB', {weekday: 'long', day: 'numeric', month: 'long'});
+      day.className = 'day'; h.textContent = d.toLocaleDateString('en-GB', {weekday: 'short'}); s.textContent = d.toLocaleDateString('en-GB', {day: 'numeric', month: 'short'}); h.append(s); day.append(h);
+      const names = pick === 'any' ? Object.keys(WORKS) : [pick], got = new Map();
+      names.forEach((w) => free(w, d).forEach((t) => got.has(t) || got.set(t, w)));
+      const times = [...got].sort().slice(0, 3);
+      if (!times.length) { const p = document.createElement('p'); p.className = 'none'; p.textContent = pick !== 'any' && !WORKS[pick].includes(d.getDay()) ? 'Not here' : 'Full'; day.append(p); }
+      times.forEach(([t, w]) => { const l = document.createElement('label'), i = document.createElement('input'), key = `${long} at ${t} with ${w}`; first ??= `${long} at ${t}`; Object.assign(i, {type: 'radio', name: 'slot', checked: state.slot === key}); i.setAttribute('aria-label', key); i.addEventListener('change', () => { state.slot = key; $('#slot-e').textContent = ''; fill('cD', key); }); l.append(i, t); day.append(l); });
+      box.append(day); n++;
+    }
+    d.setDate(d.getDate() + 1);
+  }
+  $('#when-note').textContent = first ? `Soonest here: ${first}.` : `${pick} is full this week. Try later days, or somebody else.`;
+  $('#later').textContent = state.week ? 'Back to this week' : 'Later days';
+}
+$$('[name=who]').forEach((r) => r.addEventListener('change', () => { state.slot = null; fill('cD'); days(); }));
+$('#later').onclick = () => { state.week = state.week ? 0 : 1; days(); };
+
+/* ---------- Sending ---------- */
+const val = (id) => $('#' + id).value.trim(), err = (id, m) => { $(`#${id}-e`).textContent = m; m ? $('#' + id).setAttribute('aria-invalid', 'true') : $('#' + id).removeAttribute('aria-invalid'); return !m; };
+const rules = {name: (v) => v ? '' : 'Tell us your name.', tel: (v) => v.replace(/\D/g, '').length >= 9 ? '' : 'Give a number with at least 9 digits.', dob: (v) => !v ? 'We need this to find the right notes.' : new Date(v) > new Date() ? 'That date is in the future.' : ''};
+Object.keys(rules).forEach((id) => $('#' + id).addEventListener('input', () => { if ($('#' + id).hasAttribute('aria-invalid')) err(id, rules[id](val(id))); }));
+let busy = false;
+$('#form').addEventListener('submit', async (e) => {
+  e.preventDefault(); if (busy) return;
+  if (step < 3) return $(`#s${step} [data-go="${step + 1}"]`).click(); // Enter moves on instead of sending
+  const bad = Object.keys(rules).filter((id) => !err(id, rules[id](val(id)))); if (bad.length) return $('#' + bad[0]).focus();
+  const b = $('#send'); busy = true; b.setAttribute('aria-disabled', 'true'); b.textContent = 'Holding your time'; $('#status').textContent = '';
+  await new Promise((r) => setTimeout(r, 1100)); // TEMPLATE: await fetch(...) here
+  busy = false; b.removeAttribute('aria-disabled'); b.textContent = 'Book this visit';
+  if (!navigator.onLine) { $('#status').textContent = 'You are offline, so nothing was booked. Your answers are still here.'; return; }
+  const d = $('#done'); d.textContent = ''; const el = (t, x) => Object.assign(document.createElement(t), {textContent: x});
+  const who = state.slot.split(' with ')[1], back = Object.assign(el('button', 'Change something'), {type: 'button', className: 'quiet'});
+  back.onclick = () => { d.hidden = true; $('#form').hidden = false; show(2); };
+  d.append(el('h3', `See you then, ${val('name').split(' ')[0]}.`), el('p', `${state.slot}. ${who} already knows that you can’t ${$('[name=task]:checked').value.replace('my', 'your')}, so you will not have to start from the beginning.`), el('p', 'Wear sleeves you can roll up, and bring whatever makes it hurt.'), el('p', 'This is a sample page, so nothing has been booked.'), back);
+  $('#form').hidden = true; d.hidden = false; d.focus({preventScroll: true}); d.scrollIntoView({block: 'nearest'});
+});
+days(); show(1, false);
+</script>
+</body>
+</html>
