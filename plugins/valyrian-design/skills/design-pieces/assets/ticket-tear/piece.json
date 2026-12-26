@@ -2,6 +2,7 @@
  "id": "ticket-tear",
  "title": "Ticket tear",
  "category": "Card",
+ "job": "Confirming a booking",
  "what": "A thick cotton ticket, letterpressed in navy and red, lies on persimmon card in low sun. Draw the stub down its perforation and it parts a hole at a time, lifting and leaving two ragged edges, and a red BOOKED stamp lands on what is left.",
  "touch": "Drag down the line of holes, or across it on a narrow screen. Past two thirds it finishes by itself. Enter or Space tears it for you; a plain tap only tugs, so nothing is booked by mistake.",
  "tech": "Path-traced card and cotton height fields, letterpress relief from your own text, tear, curl and shadow worked out per pixel from distance shapes, ratchet physics, WebGL2 without a library",

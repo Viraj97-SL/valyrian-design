@@ -1,4 +1,6 @@
-import { useEffect, useRef } from 'react';
+'use client';
+import { useEffect, useRef, type CSSProperties } from 'react';
+// @ts-ignore plain ES module, no types needed
 import { mount } from './ticket-tear.js';
 
 export type TicketTearProps = {
@@ -15,7 +17,7 @@ export type TicketTearProps = {
   /** The stub is off: make the booking here. */
   onConfirm?: () => void;
   className?: string;
-  style?: React.CSSProperties;
+  style?: CSSProperties;
 };
 
 export function TicketTear({ onProgress, onConfirm, className, style, ...options }: TicketTearProps) {

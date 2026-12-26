@@ -2,6 +2,7 @@
  "id": "candle-timer",
  "title": "Candle timer",
  "category": "Loader",
+ "job": "Showing progress",
  "what": "A poured beeswax pillar on a brass dish at dusk, lit through by its own flame. As progress rises it burns down, rim, pool, drips and glow together, and at the end the flame gutters into a thread of smoke.",
  "touch": "Watch it burn, or wave the pointer past the flame and it leans away from your hand, flutters and settles.",
  "tech": "Path-traced beeswax with real subsurface scattering in separate dusk and flame passes, top section slid down as it burns, flame drawn by the shader on a loose spring, smoke, progressbar semantics, WebGL2 without a library",

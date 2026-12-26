@@ -20,7 +20,7 @@ const url = f => new URL(f, import.meta.url).href, clamp = (x, a = 0, b = 1) => 
 const PITCH = .31, PX = 120;                                               // between holes, in cm; pixels per cm of the printed page
 /* a: across the perforation, stub side positive. t: along it, from where the tear starts. */
 const WIDE = { mode: 0, w: 14.8, h: 6.4, main: 10.5, stub: 4.3, len: 6.4, tilt: -.035, view: [17.6, 11.4] };
-const TALL = { mode: 1, w: 6.8, h: 13.2, main: 9.2, stub: 4.0, len: 6.8, tilt: -.022, view: [7.9, 15.4] };
+const TALL = { mode: 1, w: 6.8, h: 13.6, main: 9.6, stub: 4.0, len: 6.8, tilt: -.022, view: [7.9, 15.8] };
 
 const VERT = `#version 300 es
 in vec2 p; out vec2 vUv; void main(){ vUv=p*.5+.5; gl_Position=vec4(p,0.,1.); }`;
@@ -166,20 +166,20 @@ export function mount(element, options = {}) {
       const frame = (x, y, w, h) => { g.strokeStyle = BLUE; g.lineWidth = cm(.05); g.strokeRect(cm(x), cm(y), cm(w), cm(h)); g.lineWidth = cm(.018); g.strokeRect(cm(x + .12), cm(y + .12), cm(w - .24), cm(h - .24)); };
       if (!L.mode) {
         const m = L.main; frame(.38, .38, m - .8, L.h - .76);
-        type(o.title, .95, 2.06, 1.22, 800, { max: m - 1.9, track: -.02 }); rule(.95, 2.48, m - 1.9, .07, RED);
-        type(o.date, .95, 3.42, .56, 650, { max: m - 4 }); type(o.time, m - .95, 3.42, .56, 650, { align: 'right' });
-        type(o.detail, .95, 4.16, .42, 450, { max: m - 3.6 }); type(o.price, m - .95, 5.42, 1.0, 800, { align: 'right', ink: RED, max: 3 });
-        type(o.number.toUpperCase(), .95, 5.42, .30, 700, { track: .14 });
+        type(o.number.toUpperCase(), .95, 1.12, .26, 700, { track: .14 });
+        type(o.title, .95, 2.36, 1.14, 800, { max: m - 1.9, track: -.02 }); rule(.95, 2.74, m - 1.9, .07, RED);
+        type(o.date, .95, 3.55, .56, 650, { max: m - 4 }); type(o.time, m - .95, 3.55, .56, 650, { align: 'right' });
+        type(o.detail, .95, 4.28, .42, 450, { max: m - 3.6 }); type(o.price, m - .95, 5.42, 1.0, 800, { align: 'right', ink: RED, max: 3 });
         const cx = m + L.stub / 2; frame(m + .42, .38, L.stub - .8, L.h - .76);
         type('STUB', cx, 1.3, .30, 700, { align: 'center', track: .3 }); type(o.stubTitle, cx, 2.55, .66, 800, { align: 'center', max: L.stub - 1.3 }); rule(cx - .8, 2.95, 1.6, .045, RED);
         type(o.time, cx, 4.0, .80, 650, { align: 'center' }); type(o.hint, cx, 5.0, .32, 600, { align: 'center', max: L.stub - 1.25, ink: RED }); type('↓', cx, 5.55, .42, 700, { align: 'center', ink: RED });
       } else {
         const m = L.main; frame(.34, .34, L.w - .68, m - .72);
         type(o.number.toUpperCase(), L.w / 2, 1.2, .28, 700, { align: 'center', track: .14 });
-        const words_ = o.title.split(/\s+/); (words_.length > 1 ? [words_[0], words_.slice(1).join(' ')] : words_).forEach((t, i) => type(t, L.w / 2, 2.4 + i * 1.08, 1.12, 800, { align: 'center', max: L.w - 1.3 }));
-        rule(1.6, 4.0, L.w - 3.2, .07, RED);
-        type(o.date, L.w / 2, 4.85, .50, 650, { align: 'center', max: L.w - 1.2 }); type(o.time, L.w / 2, 5.6, .50, 650, { align: 'center' });
-        type(o.detail, L.w / 2, 6.35, .36, 450, { align: 'center', max: L.w - 1.2 }); type(o.price, L.w / 2, 7.3, .82, 800, { align: 'center', ink: RED });
+        const words_ = o.title.split(/\s+/); (words_.length > 1 ? [words_[0], words_.slice(1).join(' ')] : words_).forEach((t, i) => type(t, L.w / 2, 2.4 + i * 1.42, 1.12, 800, { align: 'center', max: L.w - 1.3 }));
+        rule(1.6, 4.42, L.w - 3.2, .07, RED);
+        type(o.date, L.w / 2, 5.22, .50, 650, { align: 'center', max: L.w - 1.2 }); type(o.time, L.w / 2, 5.95, .50, 650, { align: 'center' });
+        type(o.detail, L.w / 2, 6.68, .36, 450, { align: 'center', max: L.w - 1.2 }); type(o.price, L.w / 2, 7.65, .82, 800, { align: 'center', ink: RED });
         frame(.34, m + .38, L.w - .68, L.stub - .72);
         type(o.stubTitle, L.w / 2, m + 1.55, .66, 800, { align: 'center', max: L.w - 1.3 }); type(o.time, L.w / 2, m + 2.45, .56, 650, { align: 'center' });
         type(o.hint + '  →', L.w / 2, m + 3.25, .36, 600, { align: 'center', max: L.w - 1.2, ink: RED });
@@ -189,7 +189,7 @@ export function mount(element, options = {}) {
       for (let pass = 0; pass < 2; pass++) for (const [step, len, lines, jump] of [[1, W, H, W], [W, H, W, 1]]) { const r = 2; for (let l = 0; l < lines; l++) { const s = l * jump; let sum = 0; for (let k = -r; k <= r; k++) sum += a[s + clamp(k, 0, len - 1) * step]; for (let i = 0; i < len; i++) { b[s + i * step] = sum / (2 * r + 1); sum += a[s + Math.min(len - 1, i + r + 1) * step] - a[s + Math.max(0, i - r) * step]; } } [a, b] = [b, a]; }
       for (let i = 0; i < N; i++) d[i * 4 + 2] = a[i];
       // the rubber stamp, on the main part
-      const stamp = sheet(), s = stamp.getContext('2d'); const [sx, sy] = L.mode ? [L.w / 2, 8.07] : [5.6, 5.10];      // the space left clear for it
+      const stamp = sheet(), s = stamp.getContext('2d'); const [sx, sy] = L.mode ? [L.w / 2, 8.40] : [3.6, 5.16];      // the space left clear for it
       s.translate(cm(sx), cm(sy)); s.rotate(L.mode ? -.06 : -.05); s.strokeStyle = s.fillStyle = '#fff'; s.textAlign = 'center'; s.textBaseline = 'middle';
       s.font = `800 ${cm(.62)}px "Ticket Tear",Georgia,serif`; if ('letterSpacing' in s) s.letterSpacing = `${cm(.08)}px`; const t = o.stamp.toUpperCase(), w = Math.min(cm(3), s.measureText(t).width);
       s.lineWidth = cm(.10); s.beginPath(); s.roundRect(-w / 2 - cm(.30), -cm(.55), w + cm(.60), cm(1.10), cm(.14)); s.stroke(); s.lineWidth = cm(.035); s.beginPath(); s.roundRect(-w / 2 - cm(.18), -cm(.43), w + cm(.36), cm(.86), cm(.09)); s.stroke(); s.fillText(t, 0, cm(.04), cm(3));
