@@ -1,0 +1,12 @@
+land.webp
+
+Made from Natural Earth land polygons, 1:50m scale, version 4.1.0 (https://www.naturalearthdata.com).
+Natural Earth is in the public domain: no permission is needed to use, change or share it, and credit is
+not required. Read through the "world-atlas" 2.0.2 package by Mike Bostock (ISC licence), which only
+repackages the data.
+
+What was changed: islands under about 0.1 square degrees and inland waters under 6 were dropped (the
+Caspian Sea stays), coasts were rounded to what scissors could cut, and the result was stored as the
+distance to the nearest coast in degrees, from -16 inland to +4 at sea. Inland the distance is pushed
+about by noise so the paper steps look natural. The steps are decoration. They do not show height.
+Borders are not shown.
