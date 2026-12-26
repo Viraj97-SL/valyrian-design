@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Balloon words, drawer menu and sand garden
 - Ceramic card, neon sign, clay pot loader and zip
 - Espresso, blood orange, perfume bottle, price tag, record player, fader, mechanical key and split-flap board
 - Glass search bar, enamel line chart, wooden switch and terrazzo tabs

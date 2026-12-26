@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drawer nav</title>
+<style>
+  html, body { height: 100%; margin: 0; background: #a9bfca; }
+  #stage { height: 100vh; height: 100dvh; }
+</style>
+</head>
+<body>
+<main id="stage"></main>
+<script type="module">
+  import { mount } from './drawer-nav.js';
+  const page = (label) => ({ label, href: `#${label.toLowerCase().replace(/\W+/g, '-')}` }), q = new URLSearchParams(location.search);
+  const nav = mount(document.getElementById('stage'), {
+    compact: q.has('compact'), label: 'Seed library', current: '#climbing-beans',
+    sections: [
+      { label: 'Vegetables', links: ['Climbing beans', 'Winter squash', 'Old tomatoes', 'Salad leaves', 'Roots'].map(page) },
+      { label: 'Flowers', links: ['Annuals', 'Tall perennials', 'For cutting', 'For bees', 'Night scent', 'Bulbs'].map(page) },
+      { label: 'Herbs', links: ['Kitchen herbs', 'Teas', 'Shade lovers', 'Dyer\u2019s plants'].map(page) },
+      { label: 'Library', links: ['Borrow seed', 'Return seed', 'Opening hours', 'Our growers', 'Contact'].map(page) },
+    ],
+  });
+  if (q.has('test')) window.__piece = nav;
+</script>
+</body>
+</html>

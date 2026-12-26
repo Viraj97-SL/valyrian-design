@@ -1,0 +1,28 @@
+{
+ "id": "sand-garden",
+ "title": "Sand garden",
+ "category": "Background",
+ "what": "A dry garden from above in low sun: pale raked sand, three weathered stones with long shadows, bamboo shade swaying over it. The pointer pulls a seven-toothed rake that cuts real furrows with banked edges and crumbs, and the sand slowly slides back to rest.",
+ "touch": "Move across the sand to rake it, curve round the stones, then leave it alone and watch it settle. Press Tab for the button that stops the shade.",
+ "tech": "WebGL2 without a library, a height map on the graphics card with raking and sliding sand, shadows walked through the relief, stones rendered in Blender under the same sun",
+ "tags": [
+  "background",
+  "sand",
+  "stone",
+  "garden",
+  "calm",
+  "rake",
+  "play",
+  "wellness",
+  "hero",
+  "webgl"
+ ],
+ "files": [
+  "sand-garden.js",
+  "form.webp",
+  "stones.webp",
+  "leaves.webp"
+ ],
+ "size_kb": 91,
+ "prompt": "Build a website background that is also something to play with: a dry garden seen from straight above, raked pale sand and three stones in low evening sun. Content can lie on top. Plain WebGL2, no library.\n\nLIGHT. One sun, 24 degrees above the ground, from the upper left, warm, against a weak blue sky. Everything obeys it. A soft pool of light falls off to the lower right. The shade of bamboo leaves lies across part of the sand and sways a little.\n\nSTONES. In Blender chop three spheres with soft planes, wear them down with noise, give them dark basalt, warm brown and pale lichen, and render them from above without perspective, in this same sun, with transparent ground. Keep a height map and a map of the distance to the nearest stone.\n\nSAND is a height map, about 0.8 texels to a CSS pixel, half floats. At rest it is raked: straight level furrows 29 thousandths of the unit apart (the short side of the picture is 1.18 units), each round below and sharp above, a little uneven in depth and line, and three to five rings that follow the outline of every stone. Sand banks up at the foot of each stone.\n\nSEEING. Take the slope for the light, then walk 13 short steps towards the sun through the height map, so ridges shade their neighbours, softer with distance. Walk the long shadows of the stones once and keep them, with the openness of the sky. Grains are one to three pixels: mostly pale, some dark, some glassy, each tilted by chance, and a few that flash. Shadows are filled with blue sky and a little warmth thrown back by the sand.\n\nRAKING. The pointer pulls a rake with seven teeth. It turns after the hand as if on a long handle, so corners come out round. Along every short piece of the way press the comb profile into the height map, a fifth deeper than the old furrows, with crumbs; heap a bank along both edges, and push a small pile ahead of it. Stones stop it. Then let the sand settle: wherever it is steeper than 35 degrees it slides to its neighbours, loose grains calm down over some seconds. Fourteen seconds after the last stroke the garden begins to go back to its first pattern, in about a minute.\n\nQUIET MODE, 0 to 1: shadows open up, relief and leaf shade fade, until dark brown text has 4.5:1 everywhere on the sand. Places of the stones are options, so words can stay clear of them.\n\nCONTROLS. rake(points), reset(), pause(), play(). Raking on move, on press or not at all; the container only listens, links on top work and touch still scrolls. A real button on keyboard focus stops the leaves. Reduced motion: leaves still, raking works. No WebGL: a still picture. Sixty frames a second while raking, thirty for the leaves, none when paused and settled, off screen or hidden. At most 2x and 2.6 million pixels."
+}
