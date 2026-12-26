@@ -41,4 +41,6 @@ People call a site cinematic when three things are true: it shows something that
 | `assets/scene-example.py` | The Blender scene behind it, with commands at the top |
 | `assets/post.py` | Glow and WebP compression |
 
+A second full example, [The last move](https://github.com/Viraj97-SL/valyrian-design/tree/main/examples/cinema/last-move), has a longer camera path, a separate story for phones and its own scene.
+
 For a single 3D object or control inside a normal page, use `design-pieces`.

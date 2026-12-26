@@ -4,7 +4,9 @@
 
 [![Harrow, a sword cooling from white heat to finished steel as you scroll](showcase/harrow.webp)](examples/cinema/harrow)
 
-Scrolling plays this film. It was modelled, lit and rendered in code, and the [scene, the page engine and the method](plugins/valyrian-design/skills/design-cinema/SKILL.md) are here.
+[![The last move, a marble chess game that ends in checkmate as you scroll](showcase/last-move.webp)](examples/cinema/last-move)
+
+Scrolling plays these films. They were modelled, lit and rendered in code, and the [scenes, the page engine and the method](plugins/valyrian-design/skills/design-cinema/SKILL.md) are here.
 
 | [![Dragon egg](plugins/valyrian-design/skills/design-pieces/assets/dragon-egg/still.webp)](plugins/valyrian-design/skills/design-pieces/assets/dragon-egg) | [![Wax seal](plugins/valyrian-design/skills/design-pieces/assets/wax-seal/still.webp)](plugins/valyrian-design/skills/design-pieces/assets/wax-seal) | [![Keyring](plugins/valyrian-design/skills/design-pieces/assets/keyring/still.webp)](plugins/valyrian-design/skills/design-pieces/assets/keyring) |
 |---|---|---|

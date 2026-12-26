@@ -1,0 +1,222 @@
+<!doctype html>
+<!-- valyrian: {"title":"The last move","use":"Walk a stone chessboard at pawn height as you scroll, until the king falls.","poster":"frames/d/f119.webp"} -->
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The last move, a chess set by Ashlar and Tarn</title>
+<meta name="description" content="A game of stone chess, seen from the height of a pawn. Scroll to walk the board as the king falls.">
+<link rel="preload" as="image" href="frames/d/f005.webp" media="(min-aspect-ratio: 9/10)">
+<link rel="preload" as="image" href="frames/m/f005.webp" media="(max-aspect-ratio: 9/10)">
+<style>
+@font-face{font-family:Ysabeau;src:url(fonts/ysabeau.woff2) format("woff2");font-weight:1 1000;font-display:swap}
+:root{--night:#0a0b10;--marble:#f3ece0;--dust:#d6cbbb;--sun:#ffb469;--stone:#d8d1c4;--soot:#1d1a17;--moss:#26352c;--edge:clamp(1.25rem,3.4vw,3.5rem)}
+*{box-sizing:border-box}
+html{background:var(--night)}
+body{margin:0;color:var(--marble);font:480 clamp(1.125rem,.55vw + 1rem,1.375rem)/1.42 Ysabeau,"Gill Sans",Optima,sans-serif;font-feature-settings:"lnum";-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,dl,dd,figure,fieldset{margin:0;padding:0;border:0}
+h1,h2{font-weight:260;letter-spacing:-.022em;line-height:.96;text-wrap:balance}
+:focus-visible{outline:2px solid var(--sun);outline-offset:4px}
+.skip{position:fixed;left:-99rem;z-index:9;background:var(--marble);color:var(--soot);padding:.8rem 1.2rem}.skip:focus{left:1rem;top:1rem}
+.top{position:absolute;inset:0 0 auto;z-index:4;display:flex;justify-content:space-between;align-items:center;padding:1.1rem var(--edge) 2.6rem;font-weight:560;background:linear-gradient(to bottom,rgb(8 8 12/.78),rgb(8 8 12/.52) 55%,transparent)}
+.top a{color:inherit;padding:.7rem 0;text-decoration-thickness:1px;text-underline-offset:.3em}
+
+/* The film: a tall section with one screen that stays put. How far you have scrolled is the time. */
+.film{position:relative;height:820svh}
+.stage{position:sticky;top:0;height:100svh;overflow:clip;background:var(--night)}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%}
+#air{pointer-events:none}
+/* Words sit low on the board like subtitles: the line on the left, the thought on the right. */
+.ground{position:absolute;inset:auto 0 0;height:62svh;background:linear-gradient(to top,rgb(8 8 12/.90),rgb(8 8 12/.62) 34%,rgb(8 8 12/.22) 68%,transparent);opacity:var(--g,1)}
+.say{position:absolute;inset:auto var(--edge) clamp(2rem,6.5svh,4.5rem);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,23rem);gap:1rem 3rem;align-items:end;opacity:var(--o,0);transform:translate3d(var(--x,0),0,0)}
+.say:not(.on){visibility:hidden}.say.end:not(.on){visibility:visible;pointer-events:none}
+.say h1{font-size:clamp(4rem,12.6vw,14.5rem);font-weight:200;letter-spacing:-.038em;line-height:.8;margin-left:-.05em}
+.say h2{font-size:clamp(2.7rem,6vw,6.75rem)}
+.say p{color:#ece4d6}
+.end{grid-template-columns:none;inset:0 auto 0 var(--edge);width:min(29rem,34vw);align-content:start;padding-top:19svh;align-items:start;gap:1.7rem}
+.end::before{content:'';position:absolute;z-index:-1;inset:0 -4rem 22% calc(-1*var(--edge));background:linear-gradient(to right,rgb(8 8 12/.62),rgb(8 8 12/.5) 62%,transparent);-webkit-mask:linear-gradient(#000 70%,transparent);mask:linear-gradient(#000 70%,transparent)}
+.end div{display:flex;flex-wrap:wrap;gap:.9rem 1rem}
+.btn{display:inline-flex;align-items:center;min-height:3.25rem;padding:0 1.5rem;border-radius:3px;background:var(--marble);color:var(--soot);font:600 1.125rem Ysabeau,sans-serif;text-decoration:none;border:1px solid var(--marble);cursor:pointer;transition:background-color .2s,color .2s}
+.btn:hover{background:#fff}.btn.line{background:rgb(10 11 16/.5);color:var(--marble)}.btn.line:hover{background:var(--marble);color:var(--soot)}
+/* The plan: the real position, where you are standing in it, and which way you face. */
+.plan{position:absolute;opacity:var(--p,1);left:var(--edge);top:5.4rem;width:clamp(5.4rem,9.2vw,9rem)}
+.plan svg{display:block;width:100%;height:auto;overflow:visible}
+.plan p{margin-top:.55rem;font-size:1.0625rem;font-weight:560;white-space:nowrap;width:max-content;padding:.1rem .5rem .15rem;margin-left:-.5rem;border-radius:3px;background:rgb(10 11 16/.62)}
+
+/* After the film: daylight */
+.day{background:var(--stone);color:var(--soot)}
+.day :focus-visible{outline-color:#7a3d00}
+.stones{display:grid;grid-template-columns:minmax(0,1.62fr) minmax(0,1fr);gap:0;align-items:stretch}
+.stones figure{display:flex;flex-direction:column}
+.stones figure:first-child{grid-row:span 2}
+.stones img{display:block;width:100%;height:auto}.stones figure:first-child img{flex:1;object-fit:cover;min-height:0}
+figcaption{padding:1.15rem clamp(1.25rem,2.4vw,2.5rem) 1.9rem;max-width:36rem}
+.stones figure:first-child figcaption{padding-left:var(--edge)}
+.hold{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:3rem clamp(2rem,7vw,8rem);padding:clamp(4rem,11vh,8rem) var(--edge) clamp(4rem,12vh,9rem);align-items:end}
+.hold h2{font-size:clamp(2.6rem,5.3vw,5.75rem)}
+.hold p{max-width:29rem;margin-top:1.3rem}
+.grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));border:.55rem solid var(--moss);box-shadow:inset 0 0 0 1px #b98a45}
+.grid label{position:relative;aspect-ratio:1;display:grid;place-items:center;cursor:pointer;font-weight:560;font-variant-numeric:tabular-nums}
+.grid label.k{background:#23201e;color:#f3ece0}.grid label.w{background:#efe8db;color:#1d1a17}
+.grid input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:inherit}
+.grid label:hover{box-shadow:inset 0 0 0 3px #b98a45}
+.grid label:has(:checked){background:var(--sun);color:#1d1a17}
+.grid label:has(:focus-visible){outline:3px solid #7a3d00;outline-offset:2px;z-index:1}
+.grid label:has(:disabled){cursor:default;box-shadow:none;font-weight:400}.grid label:has(:disabled) span{text-decoration:line-through;text-decoration-thickness:1px;opacity:.72}
+.grid input:disabled{cursor:default}
+.act{display:flex;flex-wrap:wrap;gap:1rem 1.6rem;align-items:center;margin-top:1.4rem}
+.act p{margin:0}.day .btn{background:var(--soot);color:var(--marble);border-color:var(--soot)}.day .btn:hover{background:#000}
+legend{padding:0;margin-bottom:.9rem;font-weight:560}
+footer{background:var(--stone);color:#46403a;padding:0 var(--edge) 2.5rem;font-size:1.0625rem}
+footer p{max-width:48rem;border-top:1px solid #aba292;padding-top:1.2rem}
+
+@media (max-aspect-ratio:9/10){
+  .say{grid-template-columns:minmax(0,1fr);gap:.9rem;bottom:clamp(1.5rem,5svh,3rem)}
+  .say h1{font-size:23vw}.say h2{font-size:clamp(2.6rem,12vw,5rem)}.say p{max-width:27rem}
+  .ground{height:70svh;background:linear-gradient(to top,rgb(8 8 12/.90),rgb(8 8 12/.66) 42%,rgb(8 8 12/.20) 72%,transparent)}
+  .end::before{display:none}
+  .end{padding-top:0;inset:auto var(--edge) clamp(1.5rem,4svh,3rem);width:auto;gap:1rem}
+  .plan{top:4.4rem;width:5rem}
+}
+@media (max-width:760px){.stones,.hold{grid-template-columns:minmax(0,1fr)}.stones figure:first-child{grid-row:auto}.stones figure figcaption{padding-inline:var(--edge)}.grid{border-width:.35rem}}
+
+/* Scripts off, or motion turned off: the same game told in still pictures. */
+.stills{display:none}
+.calm .film{height:auto}.calm .stage{position:static;height:auto;overflow:visible;padding-bottom:3rem}
+.calm .stage>canvas,.calm .plan,.calm .ground,.calm #again{display:none}
+.calm .say{position:static;opacity:1;visibility:visible;transform:none;width:auto;padding:1.4rem var(--edge) 4.5rem;align-items:start}
+.calm .end{padding-top:1.4rem}.calm .end::before{display:none}
+.calm .say h1{font-size:clamp(3.6rem,10vw,10rem);line-height:.9}
+.calm .stills{display:block;width:100%;height:auto}
+</style>
+<script>
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+if(calm.matches)document.documentElement.className='calm';
+calm.addEventListener('change',()=>location.reload());
+</script>
+<noscript><style>
+.film{height:auto!important}.stage{position:static!important;height:auto!important;overflow:visible!important;padding-bottom:3rem}
+.stage>canvas,.plan,.ground,#again{display:none!important}
+.end::before{display:none}
+.say{position:static!important;opacity:1!important;visibility:visible!important;transform:none!important;width:auto!important;padding:1.4rem var(--edge) 4.5rem;align-items:start!important}
+.stills{display:block!important;width:100%;height:auto}
+.hold>div+div{display:none}
+</style></noscript>
+</head>
+<body>
+<a class="skip" href="#set">Skip the film</a>
+<main>
+<section class="film" id="film-section" aria-label="A chess game in stone, ending in checkmate">
+  <div class="stage">
+    <header class="top"><b>Ashlar and Tarn</b><a href="#hold">Hold a set</a></header>
+    <canvas id="film" role="img" aria-label="Dawn over a stone chessboard. The camera walks between the pieces at pawn height, passes a cracked marble knight, watches the marble queen cross the board, and sees the obsidian king fall at her feet. Then it rises until the whole board is in view."></canvas>
+    <canvas id="air" aria-hidden="true"></canvas>
+    <div class="ground" aria-hidden="true"></div>
+    <div class="plan" aria-hidden="true"><svg viewBox="0 0 80 80"></svg><p id="note">White to move</p></div>
+
+    <picture class="stills"><source media="(max-aspect-ratio:9/10)" srcset="frames/m/f016.webp" width="576" height="1024"><img class="stills" src="frames/d/f016.webp" width="1280" height="720" alt="Marble and obsidian chess pieces at dawn, seen from the ground"></picture>
+    <div class="say" data-in="-1" data-out=".105"><h1>The last move</h1><p>Two armies of stone at first light. One of them has already lost. Scroll to walk between them.</p></div>
+    <picture class="stills"><source media="(max-aspect-ratio:9/10)" srcset="frames/m/f036.webp" width="576" height="1024"><img class="stills" src="frames/d/f036.webp" width="1280" height="720" alt="Pieces rising on both sides like towers" loading="lazy"></picture>
+    <div class="say" data-in=".165" data-out=".285"><h2>A pawn sees towers</h2><p>We carve each piece to be looked at from the next square, not only from the chair.</p></div>
+    <picture class="stills"><source media="(max-aspect-ratio:9/10)" srcset="frames/m/f056.webp" width="576" height="1024"><img class="stills" src="frames/d/f056.webp" width="1280" height="720" alt="A cracked marble knight with one broken ear and a seam of brass" loading="lazy"></picture>
+    <div class="say" data-in=".365" data-out=".462"><h2>It has fallen before</h2><p>One ear went under a piano. The neck broke in a house move. We ran brass into the crack and sent it back.</p></div>
+    <picture class="stills"><source media="(max-aspect-ratio:9/10)" srcset="frames/m/f088.webp" width="576" height="1024"><img class="stills" src="frames/d/f088.webp" width="1280" height="720" alt="The marble queen arrives on the king’s rank" loading="lazy"></picture>
+    <div class="say" data-in=".555" data-out=".685"><h2>Seven empty squares</h2><p>Nobody was guarding the long file. The queen takes it in one move.</p></div>
+    <picture class="stills"><source media="(max-aspect-ratio:9/10)" srcset="frames/m/f100.webp" width="576" height="1024"><img class="stills" src="frames/d/f099.webp" width="1280" height="720" alt="The obsidian king tipping towards the queen" loading="lazy"></picture>
+    <div class="say" data-in=".715" data-out=".775"><h2>Then nowhere to go</h2><p>A king is never captured. He only runs out of squares.</p></div>
+    <picture class="stills"><source media="(max-aspect-ratio:9/10)" srcset="frames/m/f119.webp" width="576" height="1024"><img class="stills" src="frames/d/f119.webp" width="1280" height="720" alt="The whole board from above in gold light, the black king lying at the queen’s feet" loading="lazy"></picture>
+    <div class="say end" data-in=".935" data-out="2"><h2>Black resigns</h2><p>Queen to d8, checkmate. The board is stone, so it will keep the position until you are ready to move.</p><div><a class="btn" href="#hold">Hold a set</a><button class="btn line" id="again" type="button">Stand him up again</button></div></div>
+  </div>
+</section>
+
+<section class="day" id="set" aria-label="How the set is made">
+  <div class="stones">
+    <figure><img src="stills/mend.webp" width="1280" height="960" alt="Close view of the marble knight’s neck, with brass run into a crack" loading="lazy"><figcaption>If a piece breaks, post us the parts. We mend it with brass and never hide the join.</figcaption></figure>
+    <figure><img src="stills/crown.webp" width="1024" height="640" alt="The marble queen’s crown, eight thin blades lit from behind" loading="lazy"><figcaption>Marble lets the light in a little way. Hold the queen to a window and her crown glows.</figcaption></figure>
+    <figure><img src="stills/foot.webp" width="1024" height="640" alt="An obsidian foot with a brass band, reflected in the polished board" loading="lazy"><figcaption>Every foot has a brass band for weight and green felt for quiet.</figcaption></figure>
+  </div>
+  <form class="hold" id="hold" novalidate>
+    <div><h2>Thirty-two sets, one for every piece</h2><p>Each takes a winter to carve. The king stands 128 millimetres tall, and the board weighs as much as a large dog.</p></div>
+    <div><fieldset><legend>Choose a number. The struck ones are taken.</legend><div class="grid" id="grid"></div></fieldset>
+    <div class="act"><button class="btn">Hold it for a week</button><p id="said" role="status"></p></div></div>
+  </form>
+</section>
+</main>
+<footer><p>Ashlar and Tarn, the set and everything said about them are invented. Every picture is a 3D render made for this page with Blender. The position is real chess: it is mate. Set in Ysabeau.</p></footer>
+
+<script>
+const $=s=>document.querySelector(s);
+/* Thirty-two sets, drawn as half a board. */
+const TAKEN=new Set([1,2,3,5,8,9,13,17,21,30]);
+$('#grid').innerHTML=Array.from({length:32},(_,i)=>`<label class="${(i+(i>>3))%2?'k':'w'}"><input type="radio" name="set" value="${i+1}" ${TAKEN.has(i+1)?'disabled':''} aria-label="Set ${i+1}${TAKEN.has(i+1)?', taken':''}"><span aria-hidden="true">${i+1}</span></label>`).join('');
+$('#grid').addEventListener('change',e=>$('#said').textContent=`Number ${e.target.value} is free.`);
+$('#hold').addEventListener('submit',e=>{e.preventDefault();const v=new FormData(e.target).get('set');if(!v){$('#said').textContent='Choose a number first.';$('#grid input:not(:disabled)').focus();return}$('#said').textContent=`This is a demonstration, so number ${v} was not really held.`});
+
+if(!document.documentElement.classList.contains('calm')){
+/* TRACK is written by scene.py: for each frame, where the sun and the falling crown are on screen, and where the camera stands. */
+const TRACK=/*TRACK*/{"hit":0.854,"d":{"sun":[[0.044,0.533],[0.051,0.525],[0.058,0.517],[0.066,0.51],[0.075,0.503],[0.083,0.496],[0.091,0.49],[0.099,0.485],[0.106,0.479],[0.112,0.474],[0.118,0.47],[0.123,0.465],[0.126,0.461],[0.127,0.457],[0.127,0.452],[0.124,0.448],[0.12,0.444],[0.112,0.44],[0.103,0.435],[0.089,0.433],[0.064,0.431],[0.031,0.427],[-0.01,0.422],[-0.054,0.417],[-0.101,0.41],[-0.147,0.402],[-0.19,0.394],[-0.227,0.386],[-0.257,0.379],[-0.277,0.373],[-0.29,0.369],[-0.299,0.366],[-0.305,0.364],[-0.311,0.362],[-0.32,0.36],[-0.333,0.356],[-0.354,0.35],[-0.386,0.341],[-0.431,0.327],[-0.491,0.31],[-0.565,0.287],[-0.654,0.259],[-0.758,0.226],[-0.877,0.187],[-1.01,0.142],[-1.155,0.093],[-1.2,0.037],[-1.2,-0.027],[-1.2,-0.104],[-1.2,-0.198],[-1.2,-0.312],[-1.2,-0.489],[-1.2,-0.721],[-1.2,-1.025],[-1.2,-1.404],[-1.2,-1.5],[-1.2,-1.5],[-1.2,-1.5],[-1.2,-1.5],[-1.2,-1.5],[-1.2,-1.5],[-1.2,-1.5],[-1.2,0.1],[-1.2,0.1],[-1.2,0.1],[-1.2,0.1],[-1.2,0.1],[-1.2,0.1],[-1.2,0.1],[-1.2,0.1],[-1.2,0.1],[-1.2,0.1],[-1.2,0.1],[2.2,0.1],[2.2,0.1],[2.2,0.1],[2.2,-1.5],[2.2,-0.903],[2.2,-0.515],[2.2,-0.415],[2.2,-0.364],[2.2,-0.336],[2.2,-0.323],[2.2,-0.324],[2.2,-0.338],[2.2,-0.365],[2.2,-0.407],[2.2,-0.456],[2.2,-0.496],[2.2,-0.504],[2.2,-0.494],[2.2,-0.475],[2.2,-0.451],[2.2,-0.423],[2.2,-0.394],[2.2,-0.366],[2.2,-0.341],[2.2,-0.32],[2.2,-0.304],[2.2,-0.294],[2.166,-0.29],[2.13,-0.295],[2.098,-0.286],[2.089,-0.25],[2.086,-0.205],[2.084,-0.188],[2.103,-0.258],[2.18,-0.494],[2.2,-0.969],[2.2,-1.5],[2.2,-1.5],[2.2,-1.5],[2.2,-1.5],[2.2,-1.5],[2.2,-1.5],[2.2,-1.5],[2.2,-1.5],[2.2,-1.5],[2.2,-1.5],[2.2,-1.5]],"cam":[[8.5,-2.5,-40],[8.5,-2.5,-40],[8.48,-2.48,-40],[8.47,-2.47,-40],[8.44,-2.44,-40],[8.4,-2.41,-40],[8.36,-2.38,-40],[8.31,-2.34,-40],[8.26,-2.3,-40],[8.2,-2.26,-40],[8.13,-2.22,-40],[8.05,-2.18,-40],[7.97,-2.14,-40],[7.88,-2.1,-39],[7.78,-2.06,-39],[7.68,-2.02,-38],[7.57,-1.99,-38],[7.45,-1.97,-37],[7.33,-1.95,-36],[7.18,-1.95,-35],[6.98,-1.96,-33],[6.76,-1.99,-31],[6.51,-2.03,-28],[6.25,-2.06,-25],[5.98,-2.09,-22],[5.72,-2.1,-19],[5.47,-2.1,-17],[5.24,-2.06,-14],[5.04,-2.0,-12],[4.87,-1.89,-11],[4.72,-1.75,-9],[4.58,-1.58,-8],[4.45,-1.39,-7],[4.34,-1.18,-6],[4.23,-0.96,-5],[4.12,-0.74,-4],[4.01,-0.53,-2],[3.91,-0.33,-1],[3.8,-0.13,1],[3.71,0.08,2],[3.61,0.29,4],[3.52,0.51,6],[3.44,0.72,8],[3.36,0.93,11],[3.28,1.13,13],[3.21,1.31,15],[3.15,1.48,18],[3.1,1.65,20],[3.05,1.81,23],[3.0,1.97,25],[2.96,2.11,28],[2.93,2.24,31],[2.89,2.36,33],[2.86,2.45,36],[2.82,2.52,38],[2.79,2.56,39],[2.75,2.57,41],[2.72,2.57,42],[2.69,2.58,43],[2.66,2.59,44],[2.64,2.63,45],[2.62,2.71,47],[2.62,2.84,49],[2.62,3.02,52],[2.62,3.26,54],[2.63,3.55,56],[2.64,3.87,57],[2.66,4.23,58],[2.7,4.61,60],[2.76,5.01,62],[2.85,5.42,65],[2.98,5.83,71],[3.16,6.31,82],[3.41,6.84,104],[3.69,7.41,139],[3.98,7.98,166],[4.26,8.52,180],[4.5,9.0,-173],[4.69,9.39,-169],[4.79,9.67,-168],[4.85,9.88,-168],[4.87,10.05,-168],[4.87,10.18,-169],[4.85,10.28,-170],[4.82,10.35,-171],[4.77,10.4,-173],[4.73,10.43,-175],[4.69,10.46,-177],[4.66,10.48,-179],[4.65,10.51,-179],[4.64,10.53,-180],[4.64,10.54,180],[4.63,10.53,180],[4.63,10.52,180],[4.63,10.5,180],[4.63,10.48,180],[4.62,10.44,-180],[4.62,10.41,-180],[4.61,10.36,-179],[4.59,10.31,-179],[4.58,10.26,-179],[4.55,10.21,-179],[4.51,10.12,-179],[4.44,9.97,-179],[4.36,9.79,-179],[4.27,9.62,-179],[4.2,9.48,-180],[4.15,9.43,-180],[4.15,9.48,180],[4.19,9.65,180],[4.25,9.9,180],[4.34,10.22,180],[4.45,10.58,179],[4.59,10.96,179],[4.77,11.34,180],[5.05,11.86,180],[5.4,12.46,180],[5.74,13.02,180],[6.0,13.44,180],[6.1,13.6,180]],"queen":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.03,0.2,0.51,0.96,1.56,2.28,3.08,3.9,4.7,5.42,6.02,6.48,6.8,6.97,7.0,7.0,7.0,7.0,7.0,7.0,7.0,7.0,7.0,7.0,7.0,7.0,7.0,7.0,7.0,7.0,7.0,7.0,7.0,7.0,7.0,7.0,7.0,7.0,7.0,7.0,7.0,7.0,7.0,7.0,7.0],"king":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.0,0.0,0.01,0.02,0.04,0.06,0.1,0.16,0.25,0.37,0.55,0.8,0.98,0.96,0.97,0.99,1.0,1,1,1,1,1,1,1,1,1,1,1,1,1],"hit":[0.603,0.776]},"m":{"sun":[[-0.921,0.587],[-0.901,0.58],[-0.877,0.574],[-0.85,0.568],[-0.821,0.562],[-0.79,0.557],[-0.758,0.552],[-0.726,0.548],[-0.695,0.543],[-0.665,0.539],[-0.637,0.535],[-0.612,0.531],[-0.59,0.527],[-0.573,0.523],[-0.561,0.52],[-0.555,0.516],[-0.556,0.512],[-0.564,0.508],[-0.579,0.503],[-0.606,0.501],[-0.66,0.497],[-0.736,0.492],[-0.829,0.486],[-0.932,0.479],[-1.039,0.471],[-1.146,0.463],[-1.2,0.455],[-1.2,0.448],[-1.2,0.441],[-1.2,0.436],[-1.2,0.433],[-1.2,0.431],[-1.2,0.43],[-1.2,0.429],[-1.2,0.427],[-1.2,0.424],[-1.2,0.42],[-1.2,0.413],[-1.2,0.403],[-1.2,0.389],[-1.2,0.372],[-1.2,0.35],[-1.2,0.324],[-1.2,0.291],[-1.2,0.252],[-1.2,0.207],[-1.2,0.155],[-1.2,0.092],[-1.2,0.018],[-1.2,-0.07],[-1.2,-0.171],[-1.2,-0.311],[-1.2,-0.477],[-1.2,-0.675],[-1.2,-0.91],[-1.2,-1.191],[-1.2,-1.5],[-1.2,-1.5],[-1.2,-1.5],[-1.2,-1.5],[-1.2,-1.5],[-1.2,-1.5],[-1.2,0.1],[-1.2,0.1],[-1.2,0.1],[-1.2,0.1],[-1.2,0.1],[-1.2,0.1],[-1.2,0.1],[-1.2,0.1],[-1.2,0.1],[-1.2,0.1],[-1.2,0.1],[2.2,0.1],[2.2,0.1],[2.2,0.1],[2.2,0.1],[2.2,-0.995],[2.2,-0.355],[2.2,-0.182],[2.2,-0.081],[2.2,0.006],[2.2,0.081],[2.2,0.148],[2.2,0.207],[2.2,0.26],[2.2,0.307],[2.2,0.35],[2.2,0.387],[2.2,0.411],[2.2,0.325],[2.2,-1.5],[2.2,0.1],[2.2,0.1],[2.2,0.1],[2.2,0.1],[2.2,0.1],[2.2,0.1],[2.2,0.1],[2.2,0.1],[2.2,0.1],[2.2,0.1],[2.2,0.1],[2.2,0.1],[2.2,0.1],[2.2,0.1],[2.2,0.1],[2.2,0.1],[2.2,0.1],[2.2,0.1],[2.2,0.1],[2.2,0.1],[2.2,-1.5],[2.2,-1.5],[2.2,-1.5],[2.2,-1.5],[2.2,-1.5],[2.2,-1.5],[2.2,-1.5],[2.2,-1.5]],"cam":[[8.3,-2.7,-34],[8.3,-2.7,-34],[8.29,-2.68,-34],[8.27,-2.66,-34],[8.25,-2.63,-34],[8.23,-2.6,-35],[8.19,-2.56,-35],[8.15,-2.52,-35],[8.11,-2.47,-35],[8.06,-2.43,-35],[8.0,-2.38,-36],[7.93,-2.33,-36],[7.86,-2.28,-36],[7.78,-2.23,-36],[7.69,-2.19,-35],[7.6,-2.14,-35],[7.5,-2.11,-35],[7.4,-2.07,-34],[7.28,-2.05,-34],[7.13,-2.04,-32],[6.95,-2.04,-31],[6.73,-2.06,-29],[6.49,-2.08,-26],[6.23,-2.1,-24],[5.97,-2.12,-21],[5.71,-2.12,-18],[5.46,-2.1,-16],[5.24,-2.07,-14],[5.04,-2.0,-12],[4.88,-1.89,-11],[4.72,-1.76,-9],[4.59,-1.6,-8],[4.46,-1.42,-7],[4.34,-1.23,-6],[4.23,-1.02,-5],[4.12,-0.82,-4],[4.02,-0.62,-2],[3.91,-0.43,-1],[3.8,-0.24,1],[3.7,-0.03,2],[3.6,0.18,4],[3.5,0.39,6],[3.41,0.6,9],[3.33,0.8,11],[3.25,0.99,13],[3.17,1.16,15],[3.09,1.32,18],[3.02,1.47,20],[2.96,1.61,22],[2.9,1.74,24],[2.84,1.85,27],[2.79,1.96,29],[2.74,2.06,31],[2.7,2.15,33],[2.65,2.22,35],[2.61,2.26,37],[2.57,2.29,38],[2.53,2.3,39],[2.49,2.32,41],[2.46,2.35,42],[2.44,2.41,44],[2.42,2.5,45],[2.42,2.64,48],[2.43,2.83,50],[2.45,3.08,52],[2.48,3.38,54],[2.53,3.71,55],[2.58,4.08,57],[2.65,4.46,58],[2.72,4.85,60],[2.79,5.24,63],[2.87,5.63,68],[2.98,6.07,81],[3.13,6.55,111],[3.28,7.01,147],[3.39,7.38,164],[3.49,7.72,174],[3.57,8.02,-179],[3.64,8.27,-176],[3.69,8.43,-173],[3.73,8.54,-172],[3.76,8.63,-170],[3.78,8.7,-168],[3.8,8.75,-166],[3.82,8.8,-164],[3.83,8.82,-162],[3.84,8.83,-159],[3.84,8.83,-158],[3.85,8.82,-157],[3.85,8.78,-159],[3.86,8.66,-173],[3.86,8.47,159],[3.84,8.27,134],[3.8,8.1,120],[3.72,8.0,114],[3.6,7.98,112],[3.44,7.98,112],[3.25,8.01,113],[3.06,8.06,114],[2.87,8.12,116],[2.71,8.18,119],[2.58,8.25,121],[2.49,8.31,124],[2.48,8.32,125],[2.52,8.3,125],[2.6,8.31,126],[2.7,8.38,130],[2.8,8.57,136],[2.87,8.92,146],[2.95,9.37,155],[3.03,9.91,163],[3.11,10.56,169],[3.19,11.34,173],[3.26,12.29,176],[3.32,13.47,177],[3.38,15.32,179],[3.42,17.55,179],[3.46,19.72,180],[3.49,21.35,180],[3.5,22.0,180]],"queen":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.03,0.2,0.51,0.96,1.56,2.28,3.08,3.9,4.7,5.42,6.02,6.48,6.8,6.97,7.0,7.0,7.0,7.0,7.0,7.0,7.0,7.0,7.0,7.0,7.0,7.0,7.0,7.0,7.0,7.0,7.0,7.0,7.0,7.0,7.0,7.0,7.0,7.0,7.0,7.0,7.0,7.0,7.0,7.0,7.0],"king":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.0,0.0,0.01,0.02,0.04,0.06,0.1,0.16,0.25,0.37,0.55,0.8,0.98,0.96,0.97,0.99,1.0,1,1,1,1,1,1,1,1,1,1,1,1,1],"hit":[0.664,0.755]}}/*END*/;
+const N=120,sec=$('#film-section'),cv=$('#film'),ctx=cv.getContext('2d',{alpha:false}),av=$('#air'),ax=av.getContext('2d'),clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),smooth=t=>t*t*(3-2*t);
+/* Hold on the moments that matter and walk between them: [scroll, film time]. */
+const BEATS_=[[0,.042],[.10,.115],[.17,.20],[.29,.345],[.375,.455],[.48,.515],[.57,.635],[.69,.745],[.78,.785],[.865,.90],[.95,1],[1,1]];
+/* On a tall screen the camera has to turn from the queen to the king, so it turns before the words arrive. */
+const TALL=BEATS_.flatMap(b=>b[0]===.69?[b,[.722,.792]]:b[0]===.78?[[.785,.803]]:[b]);
+const time=p=>{const BEATS=set==='m'?TALL:BEATS_;for(let i=1;i<BEATS.length;i++){const[a,x]=BEATS[i-1],[b,y]=BEATS[i];if(p<=b){const u=clamp((p-a)/(b-a));return x+(y-x)*(u*.45+smooth(u)*.55)}}return 1};
+
+/* The plan of the board */
+const MEN='wKg1 wQd1 wRf1 wBb3 wNe5 wPa2 wPe4 wPf2 wPg2 wPh3 bKg8 bQc3 bRc2 bBb7 bNc4 bPa6 bPb5 bPe6 bPf7 bPg7 bPh7'.split(' '),R={K:3.9,Q:3.6,R:3.1,B:2.9,N:2.9,P:2.1};
+$('.plan svg').innerHTML=`<rect x="-3" y="-3" width="86" height="86" fill="#0a0b10" fill-opacity=".55" stroke="#c99a55" stroke-width=".8"/>`+Array.from({length:64},(_,i)=>(i+(i>>3))%2?'':`<rect x="${i%8*10}" y="${(i>>3)*10}" width="10" height="10" fill="#f3ece0" fill-opacity=".24"/>`).join('')+MEN.map(m=>`<circle id="${m}" cx="${('abcdefgh'.indexOf(m[2])+.5)*10}" cy="${(8.5-m[3])*10}" r="${R[m[1]]}" ${m[0]==='w'?'fill="#fff8ea"':'fill="#0a0b10" stroke="#f3ece0" stroke-width="1"'}/>`).join('')+'<g id="you"><path d="M0 0 -9 -20 A22 22 0 0 1 9 -20Z" fill="#ffb469" fill-opacity=".5"/><circle r="2.6" fill="#ffb469" stroke="#0a0b10" stroke-width=".8"/></g>';
+const you=$('#you'),wq=$('#wQd1'),bk=$('#bKg8'),note=$('#note');
+
+/* Frames load coarse to fine, so a fast scroll always finds a neighbour to show. Only one frame is ever drawn. */
+let set,imgs,W,H,run=0,dirty=true;
+function load(){const want=innerWidth/innerHeight<.9?'m':'d';if(want===set)return;set=want;imgs=[];const id=++run,q=[5,0,N-1];
+ for(let s=32;s>=1;s/=2)for(let i=0;i<N;i+=s)if(!q.includes(i))q.push(i);
+ const next=()=>{if(id!==run||!q.length)return;const i=q.shift(),im=new Image();im.src=`frames/${set}/f${String(i).padStart(3,'0')}.webp`;im.decode().then(()=>{if(id===run){imgs[i]=im;dirty=true}}).catch(()=>{}).finally(next)};
+ for(let k=0;k<6;k++)next()}
+const near=i=>{for(let d=0;d<N;d++){if(imgs[i-d])return imgs[i-d];if(imgs[i+d])return imgs[i+d]}};
+let fit={s:1,x:0,y:0,w:1,h:1};
+function draw(im){const s=Math.max(W/im.naturalWidth,H/im.naturalHeight),w=im.naturalWidth*s,h=im.naturalHeight*s;fit={x:(W-w)/2,y:(H-h)/2,w,h};ctx.drawImage(im,fit.x,fit.y,w,h)}
+function size(){const r=Math.min(devicePixelRatio||1,1.75);W=cv.width=av.width=Math.round(cv.clientWidth*r);H=cv.height=av.height=Math.round(cv.clientHeight*r);load();seed();dirty=true}
+
+/* The air: motes that only show where the sun reaches them. Your pointer stirs them. The king raises more when he lands. */
+const disc=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,31);g.addColorStop(0,'rgba(255,226,186,.62)');g.addColorStop(.72,'rgba(255,214,164,.74)');g.addColorStop(.88,'rgba(255,205,150,.95)');g.addColorStop(1,'rgba(255,200,140,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return c})();
+let M=[],P=[];const ptr={x:-1e4,y:-1e4,vx:0,vy:0};
+const mote=()=>{const d=Math.random();return{x:Math.random()*W,y:Math.random()*H,vx:0,vy:0,d,r:(d<.72?.7+Math.random()*1.5:3+Math.random()**2*11),p:Math.random()*99,s:.5+Math.random()}};
+function seed(){M=Array.from({length:Math.round(clamp(W*H/5600,90,300))},mote);P=[]}
+addEventListener('pointermove',e=>{if(!W)return;const r=W/cv.clientWidth,x=e.clientX*r,y=e.clientY*r;if(ptr.x>-1e3){ptr.vx+=(x-ptr.x)*.16;ptr.vy+=(y-ptr.y)*.16}ptr.x=x;ptr.y=y},{passive:true});
+function air(t,f,dt,vel,now){ax.clearRect(0,0,W,H);const u=W/1440*.5+.6,k=TRACK&&TRACK[set],i=Math.round(f),sx=k?k.sun[i][0]:.1,sy=k?k.sun[i][1]:.3,X=fit.x+sx*fit.w,Y=fit.y+sy*fit.h,day=smooth(clamp(t/.14)),end=1-.75*smooth(clamp((t-.9)/.1));
+ ax.globalCompositeOperation='lighter';const reach=Math.hypot(W,H);
+ const one=(m,a)=>{const dx=m.x-ptr.x,dy=m.y-ptr.y,q=Math.exp(-(dx*dx+dy*dy)/(2*(130*u)**2)),near=m.r>3?1.5:1;
+  m.vx+=(ptr.vx*q-ptr.vy*q*.55*Math.sign(dy||1))*near*1.5;m.vy+=(ptr.vy*q+ptr.vx*q*.55*Math.sign(dx||1))*near*1.5;m.vx*=1-1.5*dt;m.vy*=1-1.5*dt;
+  m.x+=(m.vx+(Math.sin(now*.00021*m.s+m.p)*9+5)*u*near)*dt-vel*W*2.2*near*(sx>.5?-1:1);m.y+=(m.vy+(Math.cos(now*.00027*m.s+m.p*2)*8+2.5)*u*near)*dt;
+  /* brightness falls away from the sun, and dark lanes cross the beam where pieces stand in it */
+  const ex=m.x-X,ey=m.y-Y,dist=Math.hypot(ex,ey)/reach,ang=Math.atan2(ey,ex),lane=.35+.65*smooth(clamp(.5+.9*Math.sin(ang*9+t*14)+.5*Math.sin(ang*23-t*9)));
+  const o=a*lane*Math.exp(-dist*1.25)*(.7+.3*Math.sin(now*.0016*m.s+m.p*5));if(o<.012)return;ax.globalAlpha=Math.min(1,o*(m.r>3?.34:1.5));const r=m.r*u*1.25;ax.drawImage(disc,m.x-r,m.y-r,r*2,r*2)};
+ for(const m of M){const g=20;if(m.x<-g)m.x+=W+2*g;if(m.x>W+g)m.x-=W+2*g;if(m.y<-g)m.y+=H+2*g;if(m.y>H+g)m.y-=H+2*g;one(m,day*end*1.25)}
+ for(let j=P.length-1;j>=0;j--){const m=P[j];m.l+=dt;if(m.l>m.m){P.splice(j,1);continue}m.vy+=16*u*dt;one(m,3*Math.min(1,m.l*8)*(1-m.l/m.m)**1.3)}
+ ax.globalAlpha=1;ptr.vx*=.8;ptr.vy*=.8}
+function thud(){const k=TRACK&&TRACK[set];if(!k)return;const[hx,hy]=k.hit;for(let j=0;j<90;j++){const a=Math.random()*6.28,v=40+Math.random()**2*330;P.push({...mote(),x:fit.x+(hx+(Math.random()-.5)*.10)*fit.w,y:fit.y+hy*fit.h,vx:Math.cos(a)*v*1.5,vy:-Math.abs(Math.sin(a))*v*.55,l:0,m:1.2+Math.random()*2.4,r:.8+Math.random()**3*6})}}
+
+const says=[...document.querySelectorAll('.say')].map(el=>({el,a:+el.dataset.in,b:+el.dataset.out}));
+let cur=-1,last=0,shown=-1,vel=0,was=0;
+function tick(now){requestAnimationFrame(tick);const dt=Math.min(.05,(now-last)/1000);last=now;
+ const box=sec.getBoundingClientRect();if(box.bottom<0||document.hidden)return;
+ const goal=clamp(-box.top/(box.height-innerHeight));if(cur<0)cur=goal;const before=cur;cur+=(goal-cur)*(1-Math.exp(-dt*9));if(Math.abs(goal-cur)<.00004)cur=goal;vel=vel*.8+(cur-before)*.2;
+ const t=time(cur),f=t*(N-1),i=Math.round(f);
+ if((dirty||i!==shown)&&W){const im=near(i);if(im){draw(im);shown=i;dirty=false;const k=TRACK&&TRACK[set];if(k){const[x,y,a]=k.cam[i];you.setAttribute('transform',`translate(${(clamp(x,-.8,7.8)+.5)*10} ${(7.5-clamp(y,-.8,7.8))*10}) rotate(${a})`);wq.setAttribute('cy',(7.5-k.queen[i])*10);const d=k.king[i];bk.setAttribute('transform',d>.02?`translate(${-d*22} 0) scale(${1+d*.0})`:'')}
+   note.textContent=t<.63?'White to move':t<.80?'Queen to d8, mate':'Black resigns'}}
+ const hit=TRACK?TRACK.hit:.853;if(was<hit&&t>=hit&&t-was<.1)thud();was=t;
+ let g=0;for(const b of says){const o=Math.min(smooth(clamp((cur-b.a)/.028)),1-smooth(clamp((cur-b.b)/.028)));b.el.classList.toggle('on',o>.01);b.el.style.setProperty('--o',o.toFixed(3));b.el.style.setProperty('--x',((cur>b.b?-1:1)*(1-o)*2.4).toFixed(2)+'rem');if(!b.el.classList.contains('end')||innerWidth/innerHeight<.9)g=Math.max(g,o)}
+ $('.ground').style.setProperty('--g',g.toFixed(3));$('.plan').style.setProperty('--p',(1-smooth(clamp((cur-.90)/.03))).toFixed(3));
+ if(W)air(t,f,dt,vel,now)}
+
+/* The ending: run the film backwards until the king is standing. Any touch, wheel or key stops it. */
+let back=0;const stop=()=>{back++};for(const e of['wheel','touchstart','keydown','pointerdown'])addEventListener(e,stop,{passive:true});
+$('#again').addEventListener('click',()=>{const id=++back,from=scrollY,to=sec.offsetTop,t0=performance.now(),d=9000;const step=n=>{if(id!==back)return;const u=clamp((n-t0)/d);scrollTo(0,from+(to-from)*(u*.35+smooth(u)*.65));if(u<1)requestAnimationFrame(step)};requestAnimationFrame(step)});
+/* Tabbing to the buttons at the end of the film must bring them into view. */
+sec.addEventListener('focusin',e=>{if(e.target.closest('.end')&&cur<.95)scrollTo(0,sec.offsetTop+sec.offsetHeight-innerHeight)});
+addEventListener('resize',size);size();requestAnimationFrame(tick);
+}
+</script>
+</body>
+</html>

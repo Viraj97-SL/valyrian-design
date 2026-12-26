@@ -8,7 +8,7 @@ The separate `valyrian-react-kit` plugin holds 298 components copied under the M
 
 `design-library/fonts/` holds 57 font families from [google/fonts](https://github.com/google/fonts), each under the SIL Open Font License 1.1 with its licence file beside it. The files are subsets converted to WOFF2: Latin, plus Sinhala and Tamil for those two families. None of the families included declares a Reserved Font Name. If you copy a font, copy its licence file too.
 
-`examples/` includes fonts from [google/fonts](https://github.com/google/fonts), each under the SIL Open Font License 1.1 with its licence file beside it: Archivo, Bodoni Moda, Hanken Grotesk, Literata and Sofia Sans.
+`examples/` includes fonts from [google/fonts](https://github.com/google/fonts), each under the SIL Open Font License 1.1 with its licence file beside it: Archivo, Bodoni Moda, Hanken Grotesk, Literata, Sofia Sans and Ysabeau.
 
 `assets/DESIGN.md` in the design-direction skill is our own template. It follows the structure of the [DESIGN.md format](https://github.com/google-labs-code/design.md) by Google (Apache-2.0).
 
