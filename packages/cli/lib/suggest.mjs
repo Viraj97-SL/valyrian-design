@@ -27,7 +27,7 @@ export function suggest(items, { trade, task, limit = 5 }) {
   const trades = words(trade).flatMap((w) => [[w, w], ...(TRADES[w] ?? []).map((t) => [t, `${t} (from "${w}")`])]);
   const jobs = Object.entries(JOBS).map(([category, list]) => [category, taskWords.filter((w) => list.includes(w))]).filter(([, hit]) => hit.length);
   const ranked = [...items.values()].map((item) => {
-    const fields = [['title', words(`${item.id} ${item.title}`), 3], ['tags', words((item.tags ?? []).join(' ')), 4], ['intended use', words(item.use ?? ''), 3], ['description', words(item.what ?? ''), 1]];
+    const fields = [['title', words(`${item.id} ${item.title}`), 3], ['tags', words((item.tags ?? []).join(' ')), 4], ['intended use', words(item.use ?? ''), 3], ['job', words(item.job ?? ''), 4], ['description', words(item.what ?? ''), 1]];
     let score = 0;
     const reasons = [];
     const match = (word, shown, boost) => {
@@ -39,7 +39,7 @@ export function suggest(items, { trade, task, limit = 5 }) {
     for (const [w, shown] of trades) match(w, shown, 2);
     for (const w of new Set(taskWords)) match(w, w, 1);
     if (item.kind === 'piece') for (const [category, hit] of jobs) if (item.category === category) { score += 8; reasons.push(`it is a ${category} piece, which suits "${hit.join(' ')}"`); }
-    return { id: item.id, kind: item.kind, category: item.category, title: item.title, about: item.use ?? item.what ?? '', score, reasons };
+    return { id: item.id, kind: item.kind, category: item.category, ...(item.job && { job: item.job }), title: item.title, about: item.use ?? item.what ?? '', score, reasons };
   }).filter((r) => r.score > 0).sort((a, b) => b.score - a.score || a.id.localeCompare(b.id));
   const of = (kind) => ranked.filter((r) => r.kind === kind).slice(0, limit).map(({ score: _, ...r }) => r);
   return { pieces: of('piece'), templates: of('template'), themes: of('theme'), note: PIECE_USE };

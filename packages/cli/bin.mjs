@@ -43,12 +43,12 @@ export function main(argv, { cwd = process.cwd(), out = (s) => process.stdout.wr
     const table = (list) => {
       if (opt.json) return out(JSON.stringify(list.map(summary), null, 2));
       const width = Math.max(0, ...list.map((i) => i.id.length));
-      for (const i of list) out(`${i.id.padEnd(width)}  ${i.category.padEnd(13)}  ${i.title}`);
+      for (const i of list) out(`${i.id.padEnd(width)}  ${i.category.padEnd(13)}  ${i.title}${i.job ? ` (${i.job})` : ''}`);
     };
 
     if (command === 'list') {
       const want = opt.category?.toLowerCase();
-      const list = [...items.values()].filter((i) => !want || [i.category, i.kind].some((c) => c.toLowerCase() === want || `${c.toLowerCase()}s` === want));
+      const list = [...items.values()].filter((i) => !want || [i.category, i.kind, i.job ?? ''].some((c) => c.toLowerCase() === want || `${c.toLowerCase()}s` === want));
       if (!list.length) throw new UserError(`No category "${opt.category}". There are: ${[...new Set([...items.values()].map((i) => i.category))].join(', ')}`);
       table(list);
     } else if (command === 'search') {

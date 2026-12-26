@@ -31,7 +31,8 @@ const NOTE = (piece) => `Added by valyrian-design: ${piece.title}. The piece its
 
 /** The piece's own typed React component, behind a small gate that loads the runtime first. */
 function reactTs(piece, ctx) {
-  const source = read(piece.tsx).replaceAll('\r\n', '\n');
+  // Some sources start with their own 'use client'; we put ours back only where it is needed.
+  const source = read(piece.tsx).replaceAll('\r\n', '\n').replace(/^(['"])use client\1;?\n/m, '');
   const line = new RegExp(`(?:^//[^\\n]*\\n)?^import \\{ mount \\} from '\\./${piece.id}\\.js';?$`, 'm');
   if (!line.test(source)) throw new Error(`${piece.id}.tsx does not import mount the usual way`);
   const name = componentName(piece.id);

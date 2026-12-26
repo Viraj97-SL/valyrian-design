@@ -4,13 +4,14 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { main } from '../packages/cli/bin.mjs';
+import { registry, stale } from '../packages/cli/build-registry.mjs';
 import { planAdd, runtimeFile } from '../packages/cli/lib/add.mjs';
 import { findItem, loadCatalog, searchItems } from '../packages/cli/lib/catalog.mjs';
 import { detect, findRoot, isInside, safeTarget } from '../packages/cli/lib/project.mjs';
 import { SAMPLES } from '../packages/cli/lib/samples.mjs';
 import { suggest } from '../packages/cli/lib/suggest.mjs';
 import { FORMATS, renderTheme, themeFonts } from '../packages/cli/lib/themes.mjs';
-import { events } from '../packages/cli/lib/wrappers.mjs';
+import { events, wrapper } from '../packages/cli/lib/wrappers.mjs';
 import { ROOT, project, run } from './helpers.mjs';
 
 const items = loadCatalog();
@@ -258,4 +259,32 @@ test('the command runs as a program', () => {
   const r = run(fileURLToPath(new URL('../packages/cli/bin.mjs', import.meta.url)), ['list', '--category', 'Loader']);
   assert.equal(r.status, 0, r.stderr);
   assert.match(r.stdout, /espresso-pour/);
+});
+
+test("a piece's job is used when it has one, and missed quietly when not", (t) => {
+  const some = new Map([['piece/a', { id: 'a', kind: 'piece', category: 'Card', title: 'A', what: '', tags: [], job: 'Line chart' }], ['piece/b', { id: 'b', kind: 'piece', category: 'Card', title: 'B', what: '', tags: [] }]]);
+  assert.deepEqual(searchItems(some, 'line chart').map((i) => i.id), ['a']);
+  assert.match(suggest(some, { trade: 'zz', task: 'a line chart' }).pieces[0].reasons.join(), /job/);
+  assert.equal(cli(project(t), 'list', '--category', 'button').code, 0);
+});
+test("a source that starts with 'use client' ends with exactly one, and only for Next", (t) => {
+  const own = project(t, { 'lantern.tsx': `'use client';\n${readFileSync(items.get('piece/lantern').tsx, 'utf8').replace(/^'use client';\r?\n/, '')}` });
+  const piece = { ...items.get('piece/lantern'), tsx: path.join(own, 'lantern.tsx') };
+  for (const [framework, wanted] of [['next', 1], ['react', 0]]) {
+    const out = wrapper(piece, { framework, base: '/valyrian', flavour: 'react-ts' });
+    for (const [file, code] of Object.entries(out)) assert.equal(code.match(/^'use client';$/gm)?.length ?? 0, wanted, `${framework} ${file}`);
+  }
+});
+test('the shadcn registry is up to date and lists only files that survive as text', () => {
+  assert.deepEqual(stale(), [], 'run node packages/cli/build-registry.mjs');
+  const made = registry();
+  const { items: listed } = JSON.parse(made.get('registry.json'));
+  assert.ok(listed.some((i) => i.name === 'wax-seal'));
+  for (const item of listed) {
+    for (const f of item.files) {
+      assert.ok(made.has(f.path) || existsSync(ROOT + f.path), f.path);
+      assert.match(f.path, /\.(js|tsx|txt)$/, `${item.name}: ${f.path}`);
+      assert.match(f.target, /^(~\/public\/valyrian\/|@components\/valyrian\/)[\w./-]+$/);
+    }
+  }
 });

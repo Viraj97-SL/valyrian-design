@@ -43,7 +43,7 @@ export function findItem(items, name) {
   return ['piece', 'template', 'pattern', 'theme'].map((k) => items.get(`${k}/${name}`)).find(Boolean) ?? null;
 }
 
-export const summary = (i) => ({ id: i.id, kind: i.kind, category: i.category, title: i.title, about: i.what ?? i.use ?? '', tags: i.tags ?? [] });
+export const summary = (i) => ({ id: i.id, kind: i.kind, category: i.category, ...(i.job && { job: i.job }), title: i.title, about: i.what ?? i.use ?? '', tags: i.tags ?? [] });
 
 const STOP = new Set('a an and are as at be by for from i in is it its my of on or our that the this to we with want need make page site website some'.split(' '));
 /** Whole words, lower case, plural "s" dropped. */
@@ -52,7 +52,7 @@ export const words = (text) => String(text).toLowerCase().split(/[^\p{L}\p{N}]+/
 export function searchItems(items, query) {
   const wanted = words(query);
   return [...items.values()].map((item) => {
-    const fields = [[words(`${item.id} ${item.title}`), 6], [words((item.tags ?? []).join(' ')), 4], [words(item.category), 3], [words(`${item.use ?? ''} ${item.what ?? ''}`), 1]];
+    const fields = [[words(`${item.id} ${item.title}`), 6], [words((item.tags ?? []).join(' ')), 4], [words(item.category), 3], [words(item.job ?? ''), 4], [words(`${item.use ?? ''} ${item.what ?? ''}`), 1]];
     const score = wanted.reduce((n, w) => n + fields.reduce((m, [list, weight]) => m + (list.includes(w) ? weight : 0), 0), 0);
     return { item, score };
   }).filter((h) => h.score > 0).sort((a, b) => b.score - a.score || a.item.id.localeCompare(b.item.id)).map((h) => h.item);

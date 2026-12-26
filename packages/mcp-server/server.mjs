@@ -60,7 +60,7 @@ function createServer() {
       && (!category || i.category.toLowerCase() === category.toLowerCase())
       && (!tag || i.tags.some((t) => t.toLowerCase() === tag.toLowerCase())));
     if (!pieces.length) return fail(`No piece matches. Categories: ${[...new Set([...library.items.values()].filter((i) => i.kind === 'piece').map((i) => i.category))].join(', ')}`);
-    return json(pieces.map((p) => ({ id: p.id, category: p.category, title: p.title, what: p.what, tags: p.tags, files: [...library.files.get(p.id).keys()] })));
+    return json(pieces.map((p) => ({ id: p.id, category: p.category, ...(p.job && { job: p.job }), title: p.title, what: p.what, tags: p.tags, files: [...library.files.get(p.id).keys()] })));
   });
 
   server.registerTool('get_piece_file', {
@@ -84,7 +84,7 @@ function createServer() {
     annotations,
   }, async ({ trade, task }) => {
     const found = suggest(library.items, { trade, task });
-    const withId = (list) => list.map((r) => ({ fetch: fetchId(r), title: r.title, category: r.category, about: r.about, reasons: r.reasons }));
+    const withId = (list) => list.map((r) => ({ fetch: fetchId(r), title: r.title, category: r.category, ...(r.job && { job: r.job }), about: r.about, reasons: r.reasons }));
     return json({ pieces: withId(found.pieces), templates: withId(found.templates), themes: withId(found.themes), note: found.note });
   });
 
