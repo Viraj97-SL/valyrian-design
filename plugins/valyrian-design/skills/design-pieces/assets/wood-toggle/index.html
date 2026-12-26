@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wood toggle</title>
+<style>
+html,body{margin:0;height:100%;background:#b9b4dc;overflow:hidden}
+#stage{width:100vw;height:100vh;height:100dvh}
+</style>
+</head>
+<body>
+<main id="stage" data-piece></main>
+<script type="module">
+import { mount } from './wood-toggle.js';
+const stage = document.getElementById('stage');
+stage.piece = mount(stage, { items: [{ label: "Do not disturb", checked: true }] });
+</script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+{
+  "id": "terrazzo-tabs",
+  "title": "Terrazzo tabs",
+  "category": "Navigation",
+  "what": "A segmented control cut from one bar of terrazzo, lying in leafy afternoon sun. A polished brass plate sits in the pocket of the chosen tab. Pick another and it lifts out, glides over the stone, drops in and is pressed home, and the word appears on the metal.",
+  "touch": "Click a tab, or tab in and use the arrow keys. Hold the brass to press it deeper. Open compact.html for the 48 pixel version.",
+  "tech": "WebGL2 ray-marched solid, one wrapping terrazzo tile, traced sun shadow, spring physics, live HTML words, no libraries",
+  "tags": [
+    "tabs",
+    "segmented control",
+    "navigation",
+    "menu",
+    "terrazzo",
+    "stone",
+    "brass",
+    "webgl",
+    "accessible"
+  ],
+  "files": [
+    "terrazzo-tabs.js",
+    "compact.html",
+    "terrazzo.webp",
+    "familjengrotesk.woff2",
+    "familjengrotesk-OFL.txt"
+  ],
+  "size_kb": 191,
+  "prompt": "Build a segmented control as a real object: a bar of terrazzo with a sliding brass plate, photographed on a clay wall in leafy sunlight. Raw WebGL2 with one ray-marched shader, no libraries, two to six tabs.\n\nOBJECT. A slab 0.3 thick with rounded corners, big enough for one shallow pocket per tab, 0.06 deep, with ribs of 0.034 between them. A brass plate 0.112 thick fills the chosen pocket with a hair of space around it and stands a little proud. Round every edge by about 0.03. A fine line is cut round the face of the plate.\n\nSTONE. Paint a tile that wraps both ways: warm white cement packed with angular marble chips from very large to tiny, in terracotta, ochre, blush, sage, deep green, plum, charcoal and white, some with veins. The top and sides are polished. The pocket floors are honed, so the same chips turn pale there. That is honest to the material and keeps words readable.\n\nBRASS. Only reflections: (1.0, 0.60, 0.215) times a wide pale ceiling panel with one diagonal streak, a bright window on the right and the clay wall low down. The face is very slightly domed so the streak slides as the plate travels. Its edges mirror the stone when it lifts.\n\nLIGHT. Low sun from the upper right through a window with a plant outside, so soft leaf shadows and one thin bar drift slowly over wall and stone. Trace the sun shadow through slab and plate. Camera 34 degrees off square through a long lens.\n\nMOTION. On a new choice the plate rises 0.165 (stiffness 620, damping 34) and may move sideways only once it has cleared the pocket. It glides at 150 and 21, leaning up to 4 degrees, changes width on the way, falls in the last stretch, and lands with a small bounce that pushes the whole slab down for a moment. Pressing the chosen tab sinks it 0.012 further.\n\nWORDS. Live HTML, 600 weight, laid on the stone with the same projection. A word under the moving plate is clipped where the metal covers it. The chosen word fades in on the brass only when the plate is home. Never below 4.5 to 1.\n\nCONTROL. A tablist with one tab stop, arrows, Home and End, aria-selected, and optional panel ids that it shows and hides. If every item has a link, use a nav with aria-current instead. Focus is a dark line inlaid in the stone round the plate. Dispatch a change event; offer select, index and destroy. A compact option draws the same object 48 pixels high on a clear background, as wide as its words, and stops drawing at rest. With reduced motion the plate slides flat. Without WebGL use a CSS bar with the same tile. Draw every third frame at rest, pause off screen, cap pixel ratio at 2."
+}

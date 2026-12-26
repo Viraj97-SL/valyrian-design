@@ -1,0 +1,27 @@
+{
+  "id": "glass-search",
+  "title": "Glass search",
+  "category": "Input",
+  "what": "A search field that is a bar of thick optical glass lying on a printed photograph of poppies. Stems jump and swell as they pass beneath it. Focus lifts it off the page, warm light gathers in its rim, and suggestions slide out from under it as thinner strips of glass.",
+  "touch": "Click the glass and type. Use the arrow keys or point to choose a strip, Enter to take it, Escape to put them away.",
+  "tech": "WebGL2 height-field refraction in three wavelengths, real caustics from a refracted light grid, live HTML text, no libraries",
+  "tags": [
+    "search",
+    "combobox",
+    "autocomplete",
+    "input",
+    "glass",
+    "refraction",
+    "caustics",
+    "webgl",
+    "accessible"
+  ],
+  "files": [
+    "glass-search.js",
+    "poppies.webp",
+    "instrumentsans.woff2",
+    "instrumentsans-OFL.txt"
+  ],
+  "size_kb": 169,
+  "prompt": "Build a search field as a real object: a bar of thick, clear optical glass lying on a printed photograph, seen from straight above in morning window light. Raw WebGL2, no libraries. No headings or cards.\n\nTHE PRINT. A white sheet fills the stage with one light photograph inside a margin and a small caption under it. Choose a picture with thin upright lines, such as flower stems on pale grey, so bending is easy to see. Let soft leaf shadows and a window bar drift over it very slowly.\n\nTHE GLASS. Bar: two thirds of the stage wide, up to 116 px high, corner radius 0.37 of its height, 0.4 of its height thick. Treat it as a height field: a rounded shoulder as wide as the corner radius (superellipse, power 2.35) running into a slightly domed top. For each pixel refract the view ray at index 1.52, once each for red, green and blue with a spread of 0.022, follow it out of the flat base, and read the print there. Magnify a further 1.13 times away from the rim. Absorb a little red along the path. Past the critical angle the rim goes deep green. Add Fresnel reflection of a long softbox along the upper shoulder. Clear, never milky.\n\nLIGHT. Sun from the upper left, about 48 degrees high. Send a 220 by 56 grid of sunlight through each piece of glass onto the page, add the triangles into a half-size float texture, and set brightness by how much each cell was squeezed. Inside the soft shadow this gives true caustic lines.\n\nBEHAVIOUR. Focus lifts the bar 15 px on a spring (stiffness 210, damping 15), so its shadow slides away and widens. Amber light gathers inside the rim, strongest near the pointer or the caret. Every keystroke gives the bar a small downward knock. Suggestions are glass strips about half as high that slide out from under the bar, 35 ms apart (190 and 21). The chosen strip lifts 11 px and its rim lights up. Words fade in only once a strip has settled, so nothing overlaps.\n\nCONTROL. A true combobox: a real text input with role combobox, a listbox of options, aria-expanded and aria-activedescendant. Up and Down move, Enter takes, Escape closes and then clears. Announce the number of suggestions, and say so when nothing matches. Mark the matching letters in bold. Text is live HTML in near black; lift the print's brightness inside the glass so it is never below 4.5 to 1. Dispatch input, select and submit events. With reduced motion everything arrives without bounce and the light stands still. Without WebGL use plain translucent panels over the same photograph. Draw every third frame at rest, pause off screen, cap pixel ratio at 2."
+}
