@@ -2,6 +2,7 @@
   "id": "crystal-key",
   "title": "Crystal key",
   "category": "Button",
+  "job": "Main call to action",
   "what": "A cut crystal button in a brass collar on sunlit plaster. It sinks against a hard stop and turns one notch, and the colours the sun throws through it slide and flare across the wall.",
   "touch": "Press and hold to feel the stop, let go to hear it return. Every press turns the crystal one notch, so watch the colours move.",
   "tech": "Raw ray tracing through 58 cut planes in a fragment shader, real caustics from a refracted light sheet in seven wavelengths, three.js brass and shadow map, stiff spring with a stop",

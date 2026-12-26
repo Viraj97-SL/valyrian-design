@@ -2,6 +2,7 @@
   "id": "wood-toggle",
   "title": "Wood toggle",
   "category": "Button",
+  "job": "Settings, on and off",
   "what": "A switch made like a fine wooden toy: a turned beech ball on a stem, lying in a felt-lined tray on lilac paper. Push it and it swings up over the top, falls on the other side and knocks, uncovering red felt when it is on. Three of them make a row of settings.",
   "touch": "Click it, or drag the ball over and let go. Space and Enter work too. Open row.html for three settings.",
   "tech": "WebGL2 ray-marched solid with an exact ball, solid beech grain, traced soft shadow, pendulum physics, no libraries",

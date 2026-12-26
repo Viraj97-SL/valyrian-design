@@ -2,6 +2,7 @@
   "id": "night-sea",
   "title": "Night sea",
   "category": "Background",
+  "job": "Full-screen dark scene",
   "what": "Open water under a low moon: a long glitter path that breaks into sparks at your feet, heaped cloud on the horizon, and a storm far enough away that you only see it light up from inside.",
   "touch": "Drag across the water. It parts, throws a ridge to each side and glows where small living things are disturbed. Change the hour from moonrise to first light, or the weather from calm to storm.",
   "tech": "Raw WebGL2, GPU Fourier ocean in three sizes, slope variance mipmaps for glitter, projected mesh, sky map, wave equation wake",

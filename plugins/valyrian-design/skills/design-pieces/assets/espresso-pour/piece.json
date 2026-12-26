@@ -2,6 +2,7 @@
   "id": "espresso-pour",
   "title": "Espresso pour",
   "category": "Loader",
+  "job": "Progress",
   "what": "Espresso streams from a polished steel spout into a clear glass cup on a sunlit counter and rises with your progress. Crema swirls, steam curls up through the light, and at 100 the stream breaks into its last drops and the surface goes still.",
   "touch": "Watch it fill. Move the pointer through the steam to push it aside. When it is full, click the cup to pour another.",
   "tech": "WebGL2 without a library, three path-traced photographs of one glass (empty, coffee, foam) cut at the liquid level by a refraction map, flow-mapped crema, folded noise steam",

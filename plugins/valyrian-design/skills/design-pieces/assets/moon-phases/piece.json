@@ -2,6 +2,7 @@
   "id": "moon-phases",
   "title": "Five Moons",
   "category": "Navigation",
+  "job": "Dock or tabs, up to five",
   "what": "A dock of five cratered stone moons in a hollow carved from pale travertine. The chosen moon is full and lights the stone around it; the others wane away from it on either side. Choose another and the light rolls round while the rest follow like a tide.",
   "touch": "Press a moon, or use the arrow keys. Press the full one again to send it through a whole month. Give it a box 64 pixels high and it becomes a bottom bar.",
   "tech": "plain WebGL2, no library, procedural crater atlas baked on the GPU, per-pixel crater shadows, path-traced slab with a three-direction bounce-light map",

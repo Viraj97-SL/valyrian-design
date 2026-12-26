@@ -1,3 +1,4 @@
+'use client';
 import { useEffect, useRef, type CSSProperties, type Ref, useImperativeHandle } from 'react';
 // @ts-ignore plain ES module, typed below
 import { mount } from './quill-ink.js';

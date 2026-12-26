@@ -15,7 +15,8 @@ test('piece ids are unique', () => { const l = pieces(); assert.equal(new Set(l.
 for (const p of pieces()) {
   test(`piece ${p.id}: complete, self-contained, a sensible size`, () => {
     assert.ok(p.path.endsWith(`/${p.id}`));
-    for (const k of ['title', 'category', 'what', 'touch', 'tech', 'tags']) assert.ok(p[k]?.length, k);
+    for (const k of ['title', 'category', 'job', 'what', 'touch', 'tech', 'tags']) assert.ok(p[k]?.length, k);
+    assert.match(read(`${p.path}/${p.id}.tsx`), /^'use client';/, 'Next.js needs the directive on the first line');
     assert.ok(p.prompt.length > 600, 'the prompt must describe how to build it');
     for (const f of ['index.html', `${p.id}.js`, `${p.id}.tsx`, 'still.webp']) assert.ok(existsSync(`${root}${p.path}/${f}`), f);
     const files = readdirSync(root + p.path);

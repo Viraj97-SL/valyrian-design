@@ -2,6 +2,7 @@
   "id": "fate-die",
   "title": "Fate die",
   "category": "3D",
+  "job": "Random choice",
   "what": "A twenty-sided die of smoked glass with gold poured into its numerals and a slow storm inside. Throw it across the leather and it tumbles, rebounds and stops on a number nobody chose.",
   "touch": "Drag it and let go to throw. Tap it, or press Enter, for a quick toss.",
   "tech": "three.js, ray-traced refraction with a volumetric interior, own rigid-body solver, crypto-random fair throws, depth of field pass",

@@ -2,6 +2,7 @@
  "id": "sand-garden",
  "title": "Sand garden",
  "category": "Background",
+  "job": "Pale, calm scene",
  "what": "A dry garden from above in low sun: pale raked sand, three weathered stones with long shadows, bamboo shade swaying over it. The pointer pulls a seven-toothed rake that cuts real furrows with banked edges and crumbs, and the sand slowly slides back to rest.",
  "touch": "Move across the sand to rake it, curve round the stones, then leave it alone and watch it settle. Press Tab for the button that stops the shade.",
  "tech": "WebGL2 without a library, a height map on the graphics card with raking and sliding sand, shadows walked through the relief, stones rendered in Blender under the same sun",

@@ -2,6 +2,7 @@
   "id": "silk-field",
   "title": "Silk field",
   "category": "Background",
+  "job": "Quiet moving cloth behind words",
   "what": "A heavy silk sheet lying in side light, its long folds swelling and sliding as slowly as breath. Put a hand on it and the cloth goes with you: folds stretch behind, gather in front, then creep home.",
   "touch": "Move across it to press the silk, hold and drag to pull it. The small button stops it.",
   "tech": "Raw WebGL2, no library: low-resolution height and slope passes, a cubic upscale, stretched satin highlight, horizon shadows, a 72 by 46 spring grid for the hand",

@@ -2,6 +2,7 @@
   "id": "instant-photo",
   "title": "Instant photo",
   "category": "Card",
+  "job": "Photo card or gallery item",
   "what": "An instant film print drops onto a pale ash table and develops from milky grey: shadows first and cold, then colour, then warmth. Shake it and it comes up in seconds, the card whipping and its window reflection sliding across the film.",
   "touch": "Click to shake it, or grab it and shake it yourself. Throw it aside to see the next one in the pile; arrow keys and three plain buttons do the same.",
   "tech": "three.js, analytic soft shadows from bent rounded cards, film development shader, Fresnel window reflection, spring-driven card bending, Blender-rendered photographs, live handwriting texture",

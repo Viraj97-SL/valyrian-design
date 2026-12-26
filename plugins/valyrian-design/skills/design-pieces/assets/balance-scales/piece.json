@@ -2,6 +2,7 @@
   "id": "balance-scales",
   "title": "Balance Scales",
   "category": "Input",
+  "job": "Split between two things",
   "what": "A slider for splitting one whole between two sides, as a brass balance on a green marble foot. Move the split and coins leap from pan to pan, each landing with a knock that swings the beam, sways the chains and slowly settles.",
   "touch": "Pull a pan down and watch the coins follow, drag one coin across by hand, slide the figures below, or use the arrow keys. Home and End send every coin flying.",
   "tech": "three.js, damped beam with pendulum pans, instanced chains and coins, black-card studio environment for polished brass, HDR finish",

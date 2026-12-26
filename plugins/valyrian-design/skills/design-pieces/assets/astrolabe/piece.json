@@ -2,6 +2,7 @@
   "id": "astrolabe",
   "title": "Astrolabe",
   "category": "3D",
+  "job": "Hero object, live clock",
   "what": "Four engraved brass rings hang one inside another around a star that keeps the seconds. Flick one and the rest are dragged along by friction, then the whole instrument sinks back into slow time.",
   "touch": "Drag or flick any ring; or press Tab to choose a ring and turn it with the arrow keys.",
   "tech": "three.js, engraving height maps drawn at load, custom studio environment, coupled-friction physics, depth of field pass",

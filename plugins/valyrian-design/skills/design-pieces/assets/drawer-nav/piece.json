@@ -2,6 +2,7 @@
  "id": "drawer-nav",
  "title": "Card drawers",
  "category": "Navigation",
+  "job": "Site navigation, catalogue or archive",
  "what": "Site navigation as an oak card-index cabinet with brass pulls. A drawer rolls out with real weight, knocks against its stop, and the paper tabs inside, one for each link, rock and settle. There is a one-drawer version for small places.",
  "touch": "Press a brass-framed label, or pull a drawer by its front. Point at a tab and its card rises. Arrow keys move between drawers and tabs, Escape shuts.",
  "tech": "Parts path-traced in Blender, assembled and relit live in WebGL2 without a library, traced soft shadows, spring physics, real buttons and links on top",

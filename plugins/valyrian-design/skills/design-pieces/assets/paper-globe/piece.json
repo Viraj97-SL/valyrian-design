@@ -2,6 +2,7 @@
   "id": "paper-globe",
   "title": "Paper globe",
   "category": "3D",
+  "job": "Places on a map: offices, travel, shipping",
   "what": "A globe of heavy cut paper on a plaster foot, its continents stacked sheet on sheet in cream, sand and clay with the white core showing at every cut. Choose a place and the globe swings round to it while a twisted red thread runs over the curve from the last pin.",
   "touch": "Drag it and let go: it keeps turning like something heavy. Choose a place below or tap a pin, and the thread follows. Arrow keys turn it too.",
   "tech": "three.js, ray-walked paper shells from one distance map, Natural Earth coastlines (public domain), soft shadows from the same map, analytic studio light, sphere inertia and spring aim",

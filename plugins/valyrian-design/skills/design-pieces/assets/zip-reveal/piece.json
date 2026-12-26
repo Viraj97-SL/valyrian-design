@@ -2,6 +2,7 @@
   "id": "zip-reveal",
   "title": "Zip reveal",
   "category": "Button",
+  "job": "Reveal an offer or hidden content",
   "what": "A panel of thick blue work canvas, double stitched, shut with a heavy brass zip. Drag the pull and the teeth part one by one into a curved mouth, the cloth bunches back in folds, and whatever you put inside lies on a saffron lining in the shade. The pull swings after your hand and hangs still again.",
   "touch": "Drag the brass pull to the right and let go. Or click it, or press Enter. Arrow keys move it a little at a time.",
   "tech": "Raw WebGL2 over live HTML, cloth pushed back from an analytic lens, brass parts baked in Blender and relit every frame, rope and pendulum pull",

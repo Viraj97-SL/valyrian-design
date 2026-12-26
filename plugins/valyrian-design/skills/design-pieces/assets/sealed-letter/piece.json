@@ -2,6 +2,7 @@
   "id": "sealed-letter",
   "title": "The Lamp Room Letter",
   "category": "Card",
+  "job": "Invitation or message",
   "what": "A folded sheet of heavy cotton paper held shut by crimson wax. The seal snaps along a ragged crack, crumbs scatter, and the sheet opens flap by flap with daylight sliding over the creases. The writing is real, selectable HTML.",
   "touch": "Drag the seal until it gives, or just press it. Read, select the words, then choose \"Fold the letter\" to watch it close and the wax heal.",
   "tech": "three.js, arc-length paper curve with weighted hinges, CSS matrix3d text locked to the WebGL camera, wax height field, area-like soft shadows",

@@ -2,6 +2,7 @@
   "id": "dragon-egg",
   "title": "Dragon egg",
   "category": "3D",
+  "job": "Hero object that wakes when held",
   "what": "An egg of iridescent scales, dark until a hand comes near. Hold it and light cracks across the shell, the whole thing trembles, and an eye opens inside and looks at you.",
   "touch": "Move slowly over it to warm it, then press and hold until it hatches. Let go early to calm it.",
   "tech": "three.js instanced scales, heat-diffusion grid, thin-film iridescence, Voronoi fissure shader, spring hinges, bloom and depth of field pass",

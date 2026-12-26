@@ -2,6 +2,7 @@
   "id": "frost-thaw",
   "title": "Frost Thaw",
   "category": "Loader",
+  "job": "Progress that can go back",
   "what": "A round window in a winter wall, grown over with real fern frost. As work gets done the ice lets go from the sash inward, beads gather and run, and a gold crown by candlelight comes clear behind the glass; take progress away and the ferns grow back.",
   "touch": "Press and hold a warm hand on the glass to melt a hole, then watch it freeze shut. Set a value from code, call freeze(), or switch to the unknown wait, where a thaw walks round the rim.",
   "tech": "Raw WebGL2, path-traced plates, tip-grown frost height map, 384 px ice, water and heat simulation, merging drops with lens refraction",

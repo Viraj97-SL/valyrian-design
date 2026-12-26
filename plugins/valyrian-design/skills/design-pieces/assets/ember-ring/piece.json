@@ -2,6 +2,7 @@
   "id": "ember-ring",
   "title": "Ember Ring",
   "category": "Loader",
+  "job": "Progress as a ring",
   "what": "A twisted ring of forged iron lies on pale ash while heat travels round it, spitting sparks and lighting the ground. When the circle closes the whole ring flares, then cools through cherry red to the dark blue and purple of tempered steel.",
   "touch": "Set a value from code. Sweep a pointer over the hot iron to fan it, or press to strike it and send a crest of heat both ways round. Shrink it to 48 px and it becomes a clean icon-sized loader.",
   "tech": "Raw WebGL2, path-traced plate with normal map, 96-point heat conduction, live relighting from 24 ring lights, thin-film temper colours, one shared context",

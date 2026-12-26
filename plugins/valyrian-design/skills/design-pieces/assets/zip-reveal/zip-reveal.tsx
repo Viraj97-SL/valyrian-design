@@ -1,3 +1,4 @@
+'use client';
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 // @ts-ignore plain ES module, no types needed

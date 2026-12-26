@@ -2,6 +2,7 @@
   "id": "marble-bars",
   "title": "Marble bars",
   "category": "3D",
+  "job": "Bar chart, small",
   "what": "A small bar chart turned on a lathe: veined marble drums, one for every step of the scale, with a brass ring at each step, standing in a limestone plinth. The highest is black marble. Point at a bar and it lifts off its brass pin, turning, and tells you its value.",
   "touch": "Point at a bar, tap it, or tab in and use the arrow keys. Click to give it a longer turn.",
   "tech": "three.js, exact ray against cylinder shadows and reflections, one packed marble tile dyed two ways, long lens for equal scale, HTML labels, buttons and a real table",

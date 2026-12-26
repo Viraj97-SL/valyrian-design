@@ -11,6 +11,8 @@ metadata:
 
 One object, well lit, that does one thing perfectly when touched.
 
+KB is the piece's own files. Pieces marked three.js share one more file of about 730 KB, before compression, however many you use.
+
 <!-- table:start -->
 | Folder in `assets/` | Kind | What it is |
 |---|---|---|
@@ -71,7 +73,7 @@ One object, well lit, that does one thing perfectly when touched.
 
 ## Use a piece
 
-1. Pick by what it has to do, then read `assets/<id>/piece.json`. It lists the files, what to touch, and a prompt that describes how it was made.
+1. Pick two or three by what they have to do, and open each `still.webp` or its row in `references/catalogue.md`. If the object does not belong to the subject, use a plain control. Then read `assets/<id>/piece.json`. It lists the files, what to touch, and a prompt that describes how it was made.
 2. Copy the folder and `assets/_shared/` with its licence. Import `mount` from `<id>.js`, or use the React wrapper.
 3. Pass your own words, colours and callbacks through the options. They are documented at the top of the file.
 4. Use one or two on a page, and keep everything around them quiet. Load below the fold only when needed.

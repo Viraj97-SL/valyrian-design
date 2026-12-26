@@ -2,6 +2,7 @@
   "id": "crystal-ball",
   "title": "Crystal Ball",
   "category": "3D",
+  "job": "Ask a question, wait for an answer",
   "what": "A solid glass sphere gripped by bronze claws, with the room hanging upside down inside it and pale mist turning in its depths. Ask it, and the mist closes in, the room dims, and an answer gathers in gold light in the middle of the glass.",
   "touch": "Move over the glass to draw in the mist. Press it, or use Enter or Space, to ask. Pass your own list of answers, or a function that fetches one while the mist turns.",
   "tech": "Raw WebGL2, analytic sphere refraction into a path-traced panorama, ray-marched mist over a live 2D fluid, seven-layer light lettering, traced caustic on linen",

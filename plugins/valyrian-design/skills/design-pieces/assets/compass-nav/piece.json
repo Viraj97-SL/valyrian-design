@@ -2,6 +2,7 @@
   "id": "compass-nav",
   "title": "The Chart Table",
   "category": "Navigation",
+  "job": "Section navigation",
   "what": "Section navigation as a ship's compass in a brass-cornered box, lying on a sea chart in morning window light. Turn the brass ring to a name and the blued needle chases the mark, swings past, comes back and settles while the window slides across the domed glass.",
   "touch": "Drag the brass ring round and let go near a name, or press a name. Press the glass to rock the bowl on its gimbals. Arrow keys work too.",
   "tech": "three.js, path-traced background plates with matched live geometry, screen-space engraving, analytic window reflection on a dome, damped magnet and gimbal springs",

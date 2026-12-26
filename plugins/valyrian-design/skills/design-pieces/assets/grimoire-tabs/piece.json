@@ -2,6 +2,7 @@
   "id": "grimoire-tabs",
   "title": "The Marked Book",
   "category": "Navigation",
+  "job": "Tabs with reading content",
   "what": "Tabs as the ribbon markers of a thick old book. Pull one and the leaves between here and there lift, bend, let the window light through and fall open at the section, where the words are real HTML lying on the page.",
   "touch": "Press a ribbon or its name, use the arrow keys, or swipe across the pages. Jump from the first ribbon to the last to see several leaves in the air at once.",
   "tech": "three.js, path-traced plate relit by ratio, bending leaf geometry in the vertex shader, translucent paper, ray-tested leaf shadows, live HTML placed with matrix3d",

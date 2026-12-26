@@ -2,6 +2,7 @@
   "id": "molten-title",
   "title": "Molten title",
   "category": "Text",
+  "job": "Opening title with a build-up",
   "what": "Your words are poured, not typed: liquid metal falls into a sand mould, races down the runner, splits into every letter, skins over and goes dull. Then the sand is knocked away and rough cast letters stand up out of it, still glowing at the far end.",
   "touch": "Watch it pour, then move the pointer over the cold letters to bring them back to red heat; press to push harder. Pour it again from the line below.",
   "tech": "Raw WebGL2, shortest-path flow map from canvas text, heat and wave simulation, ray-walked height map, light spilled from emission mips",
