@@ -50,7 +50,7 @@ void main(){ vec2 uv=p; vec3 w=texture(tW,uv).rgb; vec3 n=normalize(vec3(-w.yz,1
 const CAUSTIC_FS = `#version 300 es
 precision highp float; in vec2 was,now; out vec4 o;
 void main(){ vec2 a=dFdx(was),b=dFdy(was),c=dFdx(now),d=dFdy(now); float A=abs(a.x*b.y-a.y*b.x), B=abs(c.x*d.y-c.y*d.x); o=vec4(min(A/max(B,A*.16),6.),0.,0.,1.); }`;
-const POOL_FS = HEAD + `uniform sampler2D tW,tC,tTile,tStone; uniform vec2 uView,uArea,uEdge; uniform float uTime,uLane; uniform vec3 uTileC,uLaneC;
+const POOL_FS = HEAD + `uniform sampler2D tW,tC,tTile,tStone; uniform vec2 uView,uArea,uEdge; uniform float uTime,uLane,uCalm; uniform vec3 uTileC,uLaneC; uniform vec4 uQuiet;
 const float D=${DEPTH.toFixed(2)}, EYE=${EYE.toFixed(2)}, TILE=.215; const vec3 L=vec3(${SUN.map(x => x.toFixed(5))}), DOWN=vec3(${DOWN.map(x => x.toFixed(5))});
 float h2(vec2 p){ vec3 q=fract(p.xyx*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
 float n2(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y); }
@@ -58,12 +58,14 @@ vec3 lin(vec3 c){ return pow(c,vec3(2.2)); }
 float box(vec3 o,vec3 d,vec3 lo,vec3 hi,out vec3 n){ vec3 i=1./d, a=(lo-o)*i, b=(hi-o)*i, mn=min(a,b), mx=max(a,b); float t0=max(max(mn.x,mn.y),mn.z), t1=min(min(mx.x,mx.y),mx.z); if(t0>t1||t1<0.) return 1e9;
   n=t0==mn.x?vec3(-sign(d.x),0,0):t0==mn.y?vec3(0,-sign(d.y),0):vec3(0,0,-sign(d.z)); return t0; }
 void main(){
-  vec2 P=u*uView, C=uView*.5; float px=fwidth(P.x);
+  vec2 P=u*uView, C=vec2(uView.x*.5,uView.y*.5-2.1); float px=fwidth(P.x);     // the eye stands towards the near side, so risers show
   vec3 d=normalize(vec3(P-C,-EYE));
+  // behind the words the water lies flatter
+  vec2 qd=max(max(uQuiet.xy-vec2(u.x,1.-u.y),vec2(u.x,1.-u.y)-uQuiet.zw),0.)*uView; float hush=uQuiet.z>0.?uCalm*exp(-dot(qd,qd)*2.2):0.;
   float over=max(P.x-uEdge.x,P.y-uEdge.y);     // how far onto the stone
   vec3 col;
   // ---- the water and all that is under it ----
-  vec3 wv=texture(tW,(P+${MARGIN.toFixed(2)})/uArea).rgb; vec3 n=normalize(vec3(-wv.yz,1.)); vec3 r=refract(d,n,.75);
+  vec3 wv=texture(tW,(P+${MARGIN.toFixed(2)})/uArea).rgb; vec3 n=normalize(vec3(-wv.yz*(1.-.82*hush),1.)); vec3 r=refract(d,n,.75);
   vec3 ro=vec3(P,0.); float t=(-D-ro.z)/r.z; vec3 nn=vec3(0.,0.,1.); 
   if(r.x>0.){ float k=(uEdge.x-ro.x)/r.x; if(k>0.&&k<t){ t=k; nn=vec3(-1.,0.,0.); } }
   if(r.y>0.){ float k=(uEdge.y-ro.y)/r.y; if(k>0.&&k<t){ t=k; nn=vec3(0.,-1.,0.); } }
@@ -76,41 +78,52 @@ void main(){
   vec3 glaze=lin(uTileC)*(.86+.28*one)*mix(vec3(1.),vec3(.96,1.02,1.03),step(.6,fract(one*7.)));
   // the lane line, and its cross bar short of the far wall
   if(nn.z>.5&&step_<.5){ float col_=floor((h.x-uLane)/TILE); float bar=step(uEdge.y-2.6,h.y)*step(h.y,uEdge.y-2.6+TILE*2.)*step(abs(col_-.5),3.5); float line=step(0.,col_)*step(col_,1.)*step(h.y,uEdge.y-2.6); if(uLane>0.&&max(bar,line)>.5) glaze=lin(uLaneC)*(.8+.45*one); }
-  vec3 alb=mix(glaze*lit,glaze*vec3(.63,.65,.65),grout);
-  if(step_>.5){ vec3 q=h; float nose=abs(nn.z)>.5?smoothstep(.085,.06,abs(q.y-(uEdge.y-.46*floor((uEdge.y-q.y)/.46+1.))-.05)):0.; alb=mix(alb,lin(vec3(.08,.24,.42))*lit,nose*.92); }
+  vec3 alb=mix(glaze*lit,glaze*mix(vec3(.63,.65,.65),vec3(.92),hush),grout); alb=mix(alb,glaze*.93,hush*.45);
+  if(step_>.5){ vec3 q=h; float nose=abs(nn.z)>.5?smoothstep(.05,.04,abs(q.y-(uEdge.y-.46*floor((uEdge.y-q.y)/.46+1.))-.064)):0.; alb=mix(alb,lin(vec3(.08,.24,.42))*lit,nose*.92); }
+  // each tread ends in a rounded nosing; the riser above it and the floor below stand in its corner
+  float tread=0., crest=0., corner=1.; vec3 stair=vec3(1.);
+  if(h.x>uEdge.x-2.42){
+    if(step_>.5&&nn.z>.5){ float i=floor((uEdge.y-h.y)/.46), dn=h.y-(uEdge.y-.46*(i+1.)); float roll=1.-clamp(dn/.085,0.,1.); nn=normalize(vec3(0.,-roll*.85,1.)); crest=smoothstep(.03,.0,abs(dn-.02));
+      if(i>.5) corner*=1.-.62*exp(-max(uEdge.y-.46*i-h.y,0.)*8.); tread=1.; stair=mix(vec3(1.20,1.16,1.10),vec3(.80,.88,.93),i*.5); }
+    else if(step_<.5&&nn.z>.5&&h.y<uEdge.y-1.38) corner*=1.-.55*exp(-(uEdge.y-1.38-h.y)*11.)*step(uEdge.x-2.3,h.x);
+    else if(step_>.5&&nn.y<-.5) corner*=.56+.34*smoothstep(0.,.3,fract((h.z+1.30)/.33));
+  }
   // sunlight: find where this point's ray came through the surface
   vec2 s=h.xy-DOWN.xy*(h.z/DOWN.z); vec2 cu=(s+${MARGIN.toFixed(2)})/uArea;
   vec2 ab=vec2(.011,.008)*(-h.z/D)/uArea;
   vec3 ca=vec3(texture(tC,cu+ab).r,texture(tC,cu).r,texture(tC,cu-ab).r);
-  ca=mix(vec3(1.),pow(ca,vec3(2.3))*.96,smoothstep(0.,.55,-h.z));
+  ca=mix(vec3(1.),pow(ca,vec3(2.3))*.96,smoothstep(0.,.55,-h.z)); ca=mix(ca,vec3(1.02),hush*.9);
   float shade=smoothstep(-.05,.07,max(s.x-uEdge.x,s.y-uEdge.y));
   // each step shades the one below it
   if(h.x>uEdge.x-3.2&&h.y>uEdge.y-2.2){ for(int i=0;i<3;i++){ vec3 m; float k=box(h+nn*.004,-DOWN,vec3(uEdge.x-2.3,uEdge.y-.46*float(i+1),-D-.1),vec3(uEdge.x+.01,uEdge.y+.01,-.30-.33*float(i)),m); if(k<1e8) shade=max(shade,1.); } }
+  shade*=1.-.12*tread;
   vec3 Lw=-DOWN; float ndl=max(0.,dot(nn,Lw))/Lw.z;
   // corners and the feet of steps hold less light
   float ao=1.-.35*exp(-max(uEdge.x-h.x,0.)*7.)*(1.-abs(nn.x))-.35*exp(-max(uEdge.y-h.y,0.)*7.)*(1.-abs(nn.y))-.22*exp(-(h.z+D)*9.)*(1.-abs(nn.z));
-  vec3 lightc=(vec3(.36,.46,.54)*(.85+.25*max(nn.z,0.))+vec3(1.10,1.02,.90)*(.12+.66*ca)*min(ndl+.04,1.1)*(1.-.72*shade))*ao;
-  col=alb*lightc;
+  vec3 lightc=(vec3(.36,.46,.54)*(.85+.25*max(nn.z,0.))+vec3(1.10,1.02,.90)*(.12+.66*ca)*min(ndl+.04,1.1)*(1.-.72*shade))*ao*corner*stair;
+  col=alb*lightc+vec3(.55,.80,.82)*crest*(.35+.45*ca.g)*(1.-shade);
   float len=t-h.z*.8; vec3 T=exp(-len*vec3(.44,.085,.050)); col=col*T+vec3(.008,.17,.23)*(1.-exp(-len*.16));
   // ---- the surface itself: sky, and the sun where a ripple happens to face it ----
   float cosi=max(dot(-d,n),0.); float F=.02+.98*pow(1.-cosi,5.); vec3 rf=reflect(d,n);
   float cloud=smoothstep(-.2,.75,n2(rf.xy*3.1+vec2(2.3,uTime*.012))*.65+n2(rf.xy*7.7)*.35-.25);
   vec3 sky=mix(vec3(.30,.52,.86),vec3(.95,.97,1.),cloud);
-  col=mix(col,sky,F+.028*cloud);
-  float glint=pow(max(dot(rf,normalize(vec3(-.075,.095,1.))),0.),3500.); col+=vec3(1.,.96,.88)*glint*.9*smoothstep(.45,.85,n2(P*1.3+uTime*.11));
-  // the edge stands a little above: its shade and the waterline
-  col*=1.-.30*smoothstep(.09,0.,-over)*step(over,0.);
-  col=mix(col,vec3(.75,.9,.9),.35*smoothstep(.022,0.,abs(over+.012+.01*sin(P.x*7.+P.y*9.+uTime*1.3))));
+  col=mix(col,sky,F+.028*cloud*(1.-hush));
+  float glint=pow(max(dot(rf,normalize(vec3(-.075,.095,1.))),0.),3500.); col+=vec3(1.,.96,.88)*glint*.9*(1.-hush)*smoothstep(.45,.85,n2(P*1.3+uTime*.11));
+  // the coping stands over the water: a dark line under its nose, then a softer shade, then the moving waterline
+  float out_=max(-over,0.); col*=(1.-.58*exp(-out_*34.)*step(over,0.))*(1.-.24*smoothstep(.34,.0,out_)*step(over,0.));
+  col=mix(col,vec3(.78,.93,.93),.40*smoothstep(.016,0.,abs(over+.040+.012*sin(P.x*7.+P.y*9.+uTime*1.3)+.006*sin(P.x*23.-P.y*19.-uTime*2.1))));
   // ---- the travertine edge ----
   if(over>-px){
-    bool top=P.y-uEdge.y>P.x-uEdge.x; float along=top?P.x:P.y+17.3, across=top?P.y-uEdge.y:P.x-uEdge.x;
-    float slabI=floor(along/1.55), jf=abs(fract(along/1.55)-.5)*1.55; float joint=smoothstep(.775-.012,.775-.004,jf);
-    vec3 st=mix(vec3(.47,.39,.28),lin(texture(tStone,vec2(along/4.+h2(vec2(slabI,3.)),clamp(across,0.,.99))).rgb),.58)*(1.08+.14*h2(vec2(slabI,7.)));
-    // a rounded nose towards the water
-    float nose=1.-clamp(across/.10,0.,1.); vec3 sn=normalize(vec3(top?vec2(0.,-1.):vec2(-1.,0.),0.)*nose*nose*1.4+vec3(0.,0.,1.));
-    vec3 c=st*(vec3(.42,.46,.55)*.95+vec3(1.55,1.40,1.18)*max(0.,dot(sn,L)))*(1.-.55*joint)*1.05;
-    c*=mix(.72,1.,smoothstep(0.,.045,across));                                                              // wet and darker at the lip
-    c+=vec3(.5,.55,.6)*pow(max(0.,dot(reflect(d,sn),L)),24.)*nose*.5;
+    bool top=P.y-uEdge.y>P.x-uEdge.x; float along=top?P.x:P.y+2.9, across=top?P.y-uEdge.y:P.x-uEdge.x;
+    vec2 su=vec2(along/7.2,(top?.5:0.)+clamp(across/.68,.01,.99)*.5);
+    vec3 c=lin(textureGrad(tStone,su,vec2(dFdx(P.x)/7.2,0.),vec2(0.,dFdy(P.y)/1.36)).rgb)*1.02; c=mix(vec3(.50,.43,.32),c,.80);
+    // the rounded nose: it turns away into shade on the sunless side and catches the sun at its shoulder
+    float nose=1.-clamp(across/.12,0.,1.), turn=nose*1.45; vec3 sn=vec3(top?vec2(0.,-sin(turn)):vec2(-sin(turn),0.),cos(turn));
+    c*=(.40+.60*max(0.,dot(sn,L))/L.z*mix(1.,.82,step(0.,dot(sn.xy,L.xy))))/1.; c+=vec3(.55,.48,.36)*pow(max(0.,dot(normalize(L+vec3(0.,0.,1.)),sn)),30.)*nose*.35;
+    // wet where the water laps: darker, glossier, with an uneven upper edge
+    float lap=.135+.085*n2(vec2(along*3.1,2.))+.035*n2(vec2(along*13.,7.)); float wet=smoothstep(lap+.012,lap-.012,across);
+    c=mix(c,c*c*vec3(.82,.86,.92)+c*.12,wet*.85); c+=vec3(.45,.55,.65)*wet*.16*smoothstep(.55,.95,n2(vec2(along*9.,across*40.)))*(1.-nose*.5);
+    float mitre=smoothstep(.014,.006,abs((P.y-uEdge.y)-(P.x-uEdge.x)))*step(0.,min(P.x-uEdge.x,P.y-uEdge.y)); c*=1.-.62*mitre;
     col=mix(col,c,smoothstep(-px,px,over));
   }
   vec2 v=u-vec2(.45,.55); col*=1.-.20*dot(v,v);
@@ -149,11 +162,11 @@ function pacer(fps = 30, heavy = true) {
 }
 
 /**
- * options: { tile='#c9ecea', lane='#1c4f7d', laneAt=.68, speed=1, interactive=true, control=true, labels={pause} }
+ * options: { tile='#c4e6e4', lane='#1d527f', laneAt=.7, speed=1, calm=.85 (0 to 1: how flat the water lies behind the children), interactive=true, control=true, labels={pause} }
  * events:  pool-water:pause {paused}
  */
 export function mount(element, options = {}) {
-  const o = { tile: '#c4e6e4', lane: '#1d527f', laneAt: .70, speed: 1, interactive: true, control: true, labels: {}, ...options }, T = { pause: 'Pause the water', ...o.labels };
+  const o = { tile: '#c4e6e4', lane: '#1d527f', laneAt: .70, speed: 1, calm: .85, interactive: true, control: true, labels: {}, ...options }, T = { pause: 'Pause the water', ...o.labels };
   const calm = matchMedia('(prefers-reduced-motion: reduce)'), ac = new AbortController(), on = (t, n, f, x) => t.addEventListener(n, f, { signal: ac.signal, ...x });
   const css = document.createElement('style'), btn = document.createElement('button'); css.textContent = CSS; btn.type = 'button'; btn.className = 'pw-pause'; btn.setAttribute('aria-label', T.pause);
   element.classList.add('pw'); element.append(css); if (o.control) element.append(btn);
@@ -190,8 +203,15 @@ export function mount(element, options = {}) {
     const pace = pacer(26); let vw = 1, vh = 1, view = [8, 6], edge = [7.4, 5.4], area = [9, 7], laneX = 5, raf = 0, last = 0, seen = true, manual = false, ready = false, time = 4.2, since = 99, clean = true, acc = 0, was = null; const drops = [];
     function measure() {
       vw = Math.max(1, element.clientWidth); vh = Math.max(1, element.clientHeight); const a = vw / vh, tall = a < .8; const H = tall ? clamp(vh / 90, 7, 10) : clamp(vh / 140, 5.4, 6.6); view = [H * a, H];
-      const rim = tall ? .42 : .62; edge = [tall ? view[0] + 2.6 : view[0] - rim, view[1] - rim]; laneX = a > 1 ? view[0] * o.laneAt : -1; area = [view[0] + 2 * MARGIN, view[1] + 2 * MARGIN];
-      const cell = Math.max(.028, Math.sqrt(area[0] * area[1] / 90000)); alloc(simA, Math.round(area[0] / (cell * 1.35)), Math.round(area[1] / (cell * 1.35))); alloc(simB, simA.w, simA.h); alloc(water, Math.round(area[0] / cell), Math.round(area[1] / cell)); alloc(light, Math.min(1024, Math.round(area[0] / cell * 1.5)), Math.min(1024, Math.round(area[1] / cell * 1.5))); size();
+      const rim = tall ? .42 : .64; edge = [tall ? view[0] + 2.6 : view[0] - rim, view[1] - rim]; laneX = a > 1 ? view[0] * o.laneAt : -1; area = [view[0] + 2 * MARGIN, view[1] + 2 * MARGIN];
+      const cell = Math.max(.028, Math.sqrt(area[0] * area[1] / 90000)); alloc(simA, Math.round(area[0] / (cell * 1.35)), Math.round(area[1] / (cell * 1.35))); alloc(simB, simA.w, simA.h); alloc(water, Math.round(area[0] / cell), Math.round(area[1] / cell)); alloc(light, Math.min(1024, Math.round(area[0] / cell * 1.5)), Math.min(1024, Math.round(area[1] / cell * 1.5))); readQuiet(); size();
+    }
+    let quiet = [0, 0, 0, 0];
+    /** The box round the children, 0 to 1 from the top left. */
+    function readQuiet() {
+      const r = element.getBoundingClientRect(); let box = null;
+      for (const c of element.children) { if (c === canvas || c === btn || c === css) continue; const b = c.getBoundingClientRect(); if (!b.width) continue; box = box ? [Math.min(box[0], b.left), Math.min(box[1], b.top), Math.max(box[2], b.right), Math.max(box[3], b.bottom)] : [b.left, b.top, b.right, b.bottom]; }
+      quiet = box && r.width ? [(box[0] - r.left) / r.width, (box[1] - r.top) / r.height, (box[2] - r.left) / r.width, (box[3] - r.top) / r.height] : [0, 0, 0, 0];
     }
     function size() { const r = Math.min(pace.ratio(vw, vh), 1.5 * pace.scale); canvas.width = Math.max(1, Math.round(vw * r)); canvas.height = Math.max(1, Math.round(vh * r)); }
     function draw(prog, q, m, mode = gl.TRIANGLES) { gl.bindFramebuffer(gl.FRAMEBUFFER, q?.f ?? null); gl.viewport(0, 0, q ? q.w : canvas.width, q ? q.h : canvas.height); gl.bindVertexArray(m.vao); if (m.e) gl.drawElements(mode, m.n, gl.UNSIGNED_INT, 0); else gl.drawArrays(mode, 0, 3); }
@@ -205,7 +225,7 @@ export function mount(element, options = {}) {
     function render() {
       gl.disable(gl.BLEND); gl.useProgram(surf.p); bind(surf, [['tS', front.t]]); gl.uniform2f(surf.u('uArea'), area[0], area[1]); gl.uniform1f(surf.u('uTime'), time); gl.uniform1f(surf.u('uRipple'), clean ? 0 : 1); draw(surf, water, full);
       gl.useProgram(caustic.p); bind(caustic, [['tW', water.t]]); gl.uniform2f(caustic.u('uArea'), area[0], area[1]); gl.bindFramebuffer(gl.FRAMEBUFFER, light.f); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); draw(caustic, light, net); gl.disable(gl.BLEND);
-      gl.useProgram(pool.p); bind(pool, [['tW', water.t], ['tC', light.t], ['tTile', tTile], ['tStone', tStone]]); gl.uniform2f(pool.u('uView'), view[0], view[1]); gl.uniform2f(pool.u('uArea'), area[0], area[1]); gl.uniform2f(pool.u('uEdge'), edge[0], edge[1]); gl.uniform1f(pool.u('uTime'), time); gl.uniform1f(pool.u('uLane'), laneX); gl.uniform3fv(pool.u('uTileC'), hex(o.tile)); gl.uniform3fv(pool.u('uLaneC'), hex(o.lane)); draw(pool, null, full);
+      gl.useProgram(pool.p); bind(pool, [['tW', water.t], ['tC', light.t], ['tTile', tTile], ['tStone', tStone]]); gl.uniform2f(pool.u('uView'), view[0], view[1]); gl.uniform2f(pool.u('uArea'), area[0], area[1]); gl.uniform2f(pool.u('uEdge'), edge[0], edge[1]); gl.uniform1f(pool.u('uTime'), time); gl.uniform1f(pool.u('uLane'), laneX); gl.uniform1f(pool.u('uCalm'), clamp(o.calm)); gl.uniform4fv(pool.u('uQuiet'), quiet); gl.uniform3fv(pool.u('uTileC'), hex(o.tile)); gl.uniform3fv(pool.u('uLaneC'), hex(o.lane)); draw(pool, null, full);
     }
     function step(dt) {
       time += dt * o.speed; since += dt; acc += dt;
@@ -229,7 +249,7 @@ export function mount(element, options = {}) {
     on(canvas, 'webglcontextlost', e => { e.preventDefault(); if (!dead && stage) { const s = stage; stage = null; s.destroy(); flat(); } }); on(document, 'visibilitychange', wake);
     element.prepend(canvas); measure();
     const load = (t, f) => new Promise((ok, no) => { const i = new Image(); i.onload = () => { if (!dead && stage) { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, i); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); } ok(); }; i.onerror = no; i.src = url(f); });
-    Promise.all([load(tTile, 'tiles.webp'), load(tStone, 'stone.webp')]).then(() => { if (dead || !stage) return; ready = true; render(); element.dataset.ready = ''; ro.observe(element); io.observe(element); wake(); })
+    Promise.all([load(tTile, 'tiles.webp'), load(tStone, 'stone.webp')]).then(() => { if (dead || !stage) return; ready = true; readQuiet(); render(); element.dataset.ready = ''; ro.observe(element); io.observe(element); wake(); })
       .catch(e => { console.warn('pool-water: a file did not load', e); if (!dead && stage) { const s = stage; stage = null; s.destroy(); flat(); } });
     /** Freeze the clock and step it by hand, for tests and recording. */
     api.advance = s => { manual = true; wake(); for (let n = Math.max(1, Math.round(s * 60)); n--;) step(1 / 60); render(); }; api.resume = () => { manual = false; wake(); };

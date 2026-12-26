@@ -1,3 +1,4 @@
+'use client';
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 // @ts-ignore plain ES module, no types needed
 import { mount } from './pool-water.js';
@@ -9,6 +10,8 @@ export type PoolWaterProps = {
   laneAt?: number;
   /** 1 is a calm morning. */
   speed?: number;
+  /** 0 to 1. How flat the water lies behind the children, so small text reads. */
+  calm?: number;
   /** Ripples from the pointer. */
   interactive?: boolean;
   /** Show the pause button. If you turn it off, offer your own. */
