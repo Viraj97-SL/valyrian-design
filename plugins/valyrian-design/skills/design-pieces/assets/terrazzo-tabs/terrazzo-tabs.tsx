@@ -20,9 +20,11 @@ export type TerrazzoTabsProps = {
   selected?: number;
   /** 48px high on a clear background, as wide as its words. */
   compact?: boolean;
-  /** Backdrop of the large version, as #rrggbb. */
+  /** Backdrop of the large version: any CSS colour, met exactly on screen. */
   stage?: string;
   onChange?: (change: { index: number; label: string; id?: string }) => void;
+  /** 'fade' dissolves the picture into the page, so there is no rectangle. */
+  edge?: 'fade';
   className?: string; style?: CSSProperties;
 };
 
