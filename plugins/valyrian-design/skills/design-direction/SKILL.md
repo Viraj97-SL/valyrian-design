@@ -20,7 +20,8 @@ Work through the gates below. Each one writes a file, so the decisions survive i
 | New site, product UI or full redesign | All gates |
 | One new page in an existing design | Read the existing `DESIGN.md` or styles, then gates 1 and 6. Keep the established look |
 | User already gave a firm visual direction | Follow it exactly. Record it as the decision at gate 4, skip 2 and 3 |
-| User says to skip the process | Skip it. Write a five-line brief in chat, name the direction you chose and why, and build |
+| User says to skip the process | Skip it. Write a five-line brief, in chat or as a comment if nobody is reading, name the direction you chose and why, and build |
+| User says "decide for me" or "don't wait" | That is not skipping. Run every gate and make the choice at gate 4 yourself |
 
 The user's own words always win over anything in this skill, including when they ask for a look listed as a cliché.
 
@@ -34,7 +35,7 @@ Find out what only this subject has. Ask at most four short questions, in one me
 
 Pick a **mode**, because it sets density, type and motion limits: `product`, `marketing`, `editorial` or `luxury`. Read `references/modes.md`.
 
-Gather real content now: words, names, numbers, images. Layouts designed around placeholder text fall apart when the real text arrives. Mark gaps as gaps. Never invent metrics, clients or testimonials. If a sample needs data that does not exist yet, make up plausible values and label them as sample data on the screen.
+Gather real content now: words, names, numbers, images. Layouts designed around placeholder text fall apart when the real text arrives. Mark gaps as gaps, especially facts a visitor needs, such as how to book, reach or contact someone. List them for the user instead of leaving them out silently. Never invent metrics, clients or testimonials. If a sample needs data that does not exist yet, make up plausible values and label them as sample data on the screen.
 
 If you cannot ask, write your assumptions and open questions in the brief and carry on.
 

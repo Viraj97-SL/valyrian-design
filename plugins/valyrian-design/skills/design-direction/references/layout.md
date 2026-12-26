@@ -34,7 +34,7 @@ For anything with data, plan empty, one item, many items, very long text, loadin
 
 ## Images
 
-Write the shot list before the layout: subject, crop, light, orientation, and who supplies it. If real images do not exist, choose a direction that does not need them: type, diagrams, scans, the product itself. Generic stock photos of smiling teams weaken a page. Never pass off generated people or places as real.
+Write the shot list before the layout: subject, crop, light, orientation, and who supplies it. If real images do not exist, choose a direction that does not need them: type, diagrams, scans, the product itself. A drawing must be recognisable and explain something, such as which part of the bike is worn. Check its labels for collisions at every width. Generic stock photos of smiling teams weaken a page. Never pass off generated people or places as real.
 
 ## Acceptance criteria
 
