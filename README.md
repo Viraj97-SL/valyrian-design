@@ -2,12 +2,13 @@
 
 **Design knowledge, working examples and a process for building sites that do not look AI-made.**
 
-**48 working pages, a 15-chapter handbook, 18 themes and 57 font families**, for you to read and for your AI agent to build from.
+**103 working pages, 298 React and Tailwind components, a 15-chapter handbook, 101 themes and 57 font families**, for you to read and for your AI agent to build from.
 
 | [![Product stage](showcase/hero-product-stage.jpg)](plugins/valyrian-design/skills/design-patterns/assets/hero-product-stage.html) | [![Tidal island house](showcase/luxury-hotel.jpg)](plugins/valyrian-design/skills/design-templates/assets/luxury-hotel.html) | [![Pictured operations screen](showcase/app-dashboard.jpg)](plugins/valyrian-design/skills/design-templates/assets/app-dashboard.html) |
 |---|---|---|
-| [![Scroll sequence](showcase/scroll-sequence.jpg)](plugins/valyrian-design/skills/design-patterns/assets/scroll-sequence.html) | [![Engineer portfolio with a live search demo](showcase/portfolio-engineer.jpg)](plugins/valyrian-design/skills/design-templates/assets/portfolio-engineer.html) | [![Scroll is the clock](showcase/data-story.jpg)](plugins/valyrian-design/skills/design-templates/assets/data-story.html) |
-| [![Magazine cover](showcase/hero-editorial.jpg)](plugins/valyrian-design/skills/design-patterns/assets/hero-editorial.html) | [![Try it on the wall](showcase/shop-home.jpg)](plugins/valyrian-design/skills/design-templates/assets/shop-home.html) | [![CSS 3D object](showcase/css-3d-object.jpg)](plugins/valyrian-design/skills/design-patterns/assets/css-3d-object.html) |
+| [![Five machines, five songs](showcase/music-artist.jpg)](plugins/valyrian-design/skills/design-templates/assets/music-artist.html) | [![Scroll sequence](showcase/scroll-sequence.jpg)](plugins/valyrian-design/skills/design-patterns/assets/scroll-sequence.html) | [![Phone app shown working](showcase/mobile-app-landing.jpg)](plugins/valyrian-design/skills/design-templates/assets/mobile-app-landing.html) |
+| [![Same yard, four years](showcase/hero-before-after.jpg)](plugins/valyrian-design/skills/design-patterns/assets/hero-before-after.html) | [![A valley you can light](showcase/webgl-globe-or-terrain.jpg)](plugins/valyrian-design/skills/design-patterns/assets/webgl-globe-or-terrain.html) | [![Data scientist who makes you guess](showcase/portfolio-data-scientist.jpg)](plugins/valyrian-design/skills/design-templates/assets/portfolio-data-scientist.html) |
+| [![Lookbook you can lay flat](showcase/fashion-label.jpg)](plugins/valyrian-design/skills/design-templates/assets/fashion-label.html) | [![Scroll is the clock](showcase/data-story.jpg)](plugins/valyrian-design/skills/design-templates/assets/data-story.html) | [![A home sold by its daylight](showcase/property-listing.jpg)](plugins/valyrian-design/skills/design-templates/assets/property-listing.html) |
 
 Every picture is one HTML file, drawn in code, with no libraries. To browse them all, clone the repo and open `index.html`.
 
@@ -16,9 +17,10 @@ Every picture is one HTML file, drawn in code, with no libraries. To browse them
 | | |
 |---|---|
 | [**Handbook**](plugins/valyrian-design/skills/design-handbook/references) | Theory from zero, with worked examples, exercises and sources |
-| [**Library**](plugins/valyrian-design/skills/design-library) | 18 themes, 10 dark companions, 24 palettes, 14 font systems, 57 open-licence font families |
-| [**Patterns**](plugins/valyrian-design/skills/design-patterns/SKILL.md) | 33 page parts: heroes, scrollytelling, 3D, type, marquee, navigation, forms, charts, dashboards |
-| [**Templates**](plugins/valyrian-design/skills/design-templates/SKILL.md) | 13 whole pages: portfolios, SaaS, AI product, agency, hotel, dashboard, shop, article, data story, docs, event |
+| [**Library**](plugins/valyrian-design/skills/design-library) | 40 original themes with 22 dark companions, 61 open themes such as Catppuccin and daisyUI, 60 palettes, 68 colour ramps, 40 font systems, 57 open-licence font families |
+| [**Patterns**](plugins/valyrian-design/skills/design-patterns/SKILL.md) | 67 page parts: heroes, scrollytelling, WebGL, 3D, type, marquee, navigation, forms, pickers, kanban, chat, maps, charts, dashboards |
+| [**Templates**](plugins/valyrian-design/skills/design-templates/SKILL.md) | 31 whole pages: portfolios, SaaS, AI and API products, apps, dashboards, shops, restaurant, hotel, fashion, law, clinic, property, museum, music, charity, course, blog, wedding, articles, docs, events |
+| [**React kit**](plugins/valyrian-react-kit/README.md) | A separate plugin: 298 credited components from shadcn/ui, Magic UI, Motion Primitives, Cult UI, Kibo UI and HyperUI |
 | [**Direction**](plugins/valyrian-design/skills/design-direction/SKILL.md) | A process: brief, three rendered directions, your choice, tokens, storyboard |
 | [**Review**](plugins/valyrian-design/skills/design-review/SKILL.md) | Opens the finished page and checks what a visitor would notice |
 

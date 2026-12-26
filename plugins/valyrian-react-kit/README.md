@@ -8,6 +8,10 @@
 /plugin install valyrian-react-kit --marketplace Viraj97-SL/valyrian-design
 ```
 
+## What was checked
+
+On 26 December 2026 all 270 TypeScript files were type-checked in strict mode with React 19 and the versions in `index.json`. 262 passed. The other eight, all from Motion Primitives, have small type mismatches, and their `caution` says how to fix each one. `kibo/table` passes with TanStack Table 8, not 9. The components were not rendered or tested in a browser.
+
 ## What is inside
 
 | Folder | Items | Taken from |

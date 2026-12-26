@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sill: find the plant that will survive you</title>
+<!-- valyrian: {"title":"Onboarding that ends with something alive","category":"Components","use":"First run of a product: a few questions, each with a visible effect, ending in a finished first task","tags":["onboarding","wizard","progress","skip","first run"],"tech":"Native radios, history, sessionStorage, SVG scene, calendar file"} -->
+<style>
+@font-face { font-family: Fraunces; src: url("../../design-library/fonts/fraunces.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: Outfit; src: url("../../design-library/fonts/outfit.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+/* RESTYLE HERE */
+:root {
+  --wall: #17483f;
+  --wall-2: #0f362f;
+  --floor: #c98a55;
+  --leaf: #4fae5a;
+  --pot: #ee6f4d;
+  --sheet: #ffffff;
+  --ink: #10261f;
+  --quiet: #4a5e57;        /* 6.9:1 on white */
+  --tint: #e3f0e6;
+  --display: Fraunces, Georgia, serif;
+  --text: Outfit, "Century Gothic", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html { color-scheme: only light; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--sheet); color: var(--ink); font: 400 1.125rem/1.45 var(--text); }
+h1, h2, p, fieldset, legend, ul, ol { margin: 0; padding: 0; border: 0; } ul, ol { list-style: none; }
+button, input { font: inherit; color: inherit; } button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+[hidden] { display: none !important; }
+.app { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(24rem, 1fr); min-height: 100vh; }
+
+/* THE ROOM. Every answer changes it. That is the reward for answering. */
+.room { position: sticky; top: 0; height: 100vh; overflow: hidden; background: var(--wall); }
+.room svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.room .brand { position: absolute; left: clamp(1rem, 3vw, 2.5rem); top: clamp(.875rem, 2.5vw, 2rem); color: #fff; font: 600 1.75rem/1 var(--display); z-index: 1; }
+.room g[data-on] { opacity: 0; transition: opacity .6s; }
+.room [data-sky] { opacity: 0; transition: opacity .6s; }
+.room[data-dir=n] [data-sky~=n], .room[data-dir=e] [data-sky~=e], .room[data-dir=s] [data-sky~=s], .room[data-dir=w] [data-sky~=w], .room:not([data-dir]) [data-sky~=x] { opacity: 1; }
+.room[data-chew=cat] [data-on=cat], .room[data-chew=child] [data-on=child] { opacity: 1; }
+.room[data-water] [data-on=can] { opacity: 1; }
+.dust { transition: opacity .6s; opacity: 0; } .room[data-water=never] .dust { opacity: 1; }
+.plant { transform-box: fill-box; transform-origin: 50% 100%; transform: scale(.02); opacity: 0; transition: transform .9s cubic-bezier(.2,1.3,.4,1), opacity .2s; }
+.plant.up { transform: none; opacity: 1; }
+.sprout { transition: opacity .3s, transform .6s cubic-bezier(.2,1.3,.4,1); transform-box: fill-box; transform-origin: 50% 100%; transform: scale(calc(var(--grow, 0) / 3)); }
+.result .sprout { opacity: 0; }
+
+/* THE QUESTIONS */
+.talk { display: flex; flex-direction: column; padding: clamp(1.25rem, 3.5vw, 3.5rem); min-width: 0; }
+.line { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 2.75rem; }
+.steps { display: flex; gap: .5rem; } .steps li { width: 2.5rem; height: 1.25rem; background: var(--tint); border-radius: 0 1.25rem 0 1.25rem; transition: background-color .3s; } .steps .done { background: var(--leaf); } .steps [aria-current] { outline: 3px solid var(--ink); outline-offset: 2px; }
+#f { flex: 1; display: flex; flex-direction: column; }
+.step { margin-block: auto; padding-block: 2rem; }
+.step:focus { outline: none; }
+h1, h2, legend { font: 600 clamp(2.25rem, 3.9vw, 4rem)/1.02 var(--display); letter-spacing: -.03em; text-wrap: balance; }
+.why { margin-top: .75rem; color: var(--quiet); max-width: 44ch; }
+.opts { display: grid; gap: .75rem; margin-top: 1.5rem; } .opts.four { grid-template-columns: 1fr 1fr; }
+.opts label { position: relative; display: grid; grid-template-columns: 3.5rem 1fr; gap: 0 1rem; align-items: center; min-height: 5rem; padding: .75rem 1.125rem; border: 2px solid #7d938b; border-radius: 0 1.75rem 0 1.75rem; cursor: pointer; }
+.opts label:hover { background: var(--tint); }
+.opts input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.opts label:has(:checked) { background: var(--wall); border-color: var(--wall); color: #fff; }
+.opts label:has(:focus-visible) { outline: 3px solid var(--ink); outline-offset: 3px; } .opts input:focus-visible { outline: none; }
+.opts b { display: block; font-weight: 600; font-size: 1.25rem; line-height: 1.2; } .opts label span span { display: block; line-height: 1.3; }
+.opts svg { width: 3.5rem; height: 3.5rem; }
+.text { display: block; margin-top: 1.5rem; font-weight: 600; } .text input { display: block; width: 100%; max-width: 24rem; min-height: 3.5rem; margin-top: .375rem; padding: .5rem 1rem; border: 2px solid #7d938b; border-radius: 0 1.25rem 0 1.25rem; font-size: 1.25rem; font-weight: 500; }
+.err { min-height: 1.5em; margin-top: .75rem; font-weight: 600; color: #a52a10; }
+.acts { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; }
+.b { min-height: 3.25rem; padding: .5rem 1.75rem; border: 2px solid var(--ink); border-radius: 0 1.5rem 0 1.5rem; background: none; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; color: inherit; }
+.b:hover { background: var(--tint); } .b.full { background: var(--ink); color: #fff; } .b.full:hover { background: var(--wall); }
+.link { min-height: 2.75rem; padding: 0; border: 0; background: none; text-decoration: underline; text-underline-offset: .25em; }
+.care { margin-top: 1.5rem; border-top: 2px solid var(--ink); } .care li { display: grid; grid-template-columns: 6rem 1fr; gap: 1rem; padding: .75rem 0; border-bottom: 1px solid #a9bab3; } .care b { font-weight: 600; }
+.care + .acts { margin-top: 1.5rem; }
+html:not(.js) .step { margin-block: 0; } html:not(.js) .needs { display: none; }
+@media (max-width: 60rem) {
+  .app { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; } .room { position: relative; height: 38vh; height: 38svh; min-height: 15rem; }
+  #nav { position: sticky; bottom: 0; padding: .75rem 0; background: var(--sheet); } .err { margin-top: 0; }
+  /* A wide, short room would crop the sill, so the drawing is sized by height here and the wall fills the rest. */
+  .room svg { inset: auto; left: 50%; top: -8%; width: auto; height: 124%; aspect-ratio: 8 / 9; translate: -50% 0; overflow: visible; } .room .brand { top: auto; bottom: 1rem; }
+  .step { margin-block: 0; padding-block: 1.25rem; }
+}
+@media (max-width: 30rem) { .opts.four label { grid-template-columns: 1fr; padding: .75rem; } .opts.four svg { width: 2.75rem; height: 2.75rem; } .opts:not(.four) label { min-height: 4.25rem; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+@media (forced-colors: active) { .opts label:has(:checked) { outline: 4px solid Highlight; } }
+</style>
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<div class="app">
+<div class="room" id="room" role="img" aria-label="A dark green room with a window and an empty pot on the sill">
+  <p class="brand" aria-hidden="true">Sill</p>
+  <svg viewBox="0 0 800 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs><clipPath id="pane"><path d="M190 170h420v430H190z"/></clipPath></defs>
+    <path d="M-400 780H1200v400H-400z" fill="#c98a55"/><path d="M-400 780H1200v16H-400z" fill="#0f362f"/><path d="M-400 850H1200M-400 890H1200" stroke="#b47646" stroke-width="3"/>
+    <!-- light on the wall and floor: long and low from the east or west, short from the south, none from the north -->
+    <g data-sky="e"><path d="M640 330l360 150v300l-300 0z" fill="#ffd59a" opacity=".22"/><path d="M420 796h520l120 100H480z" fill="#ffe2b0" opacity=".55"/></g>
+    <g data-sky="w"><path d="M160 330l-360 150v300h300z" fill="#ff9d5c" opacity=".26"/><path d="M380 796h-520l-120 100h580z" fill="#ffb877" opacity=".6"/></g>
+    <g data-sky="s"><path d="M250 796h300l60 100H190z" fill="#fff2c9" opacity=".75"/></g>
+    <path d="M166 146h468v478H166z" fill="#fff"/>
+    <g clip-path="url(#pane)">
+      <path data-sky="x" d="M190 170h420v430H190z" fill="#a9c9c4"/><path data-sky="n" d="M190 170h420v430H190z" fill="#b8c6cf"/><path data-sky="e" d="M190 170h420v430H190z" fill="#ffd9a6"/><path data-sky="s" d="M190 170h420v430H190z" fill="#7cc4ec"/><path data-sky="w" d="M190 170h420v430H190z" fill="#f79a62"/>
+      <circle data-sky="e" cx="270" cy="420" r="48" fill="#fff3c4"/><circle data-sky="s" cx="400" cy="236" r="44" fill="#fff3c4"/><circle data-sky="w" cx="520" cy="440" r="56" fill="#ffe08a"/>
+      <g data-sky="n x" fill="#fff" opacity=".8"><path d="M220 300q12-30 48-22 20-32 58-10 34-2 32 32H222zM430 240q8-24 36-18 20-22 46-4 28 0 26 24H430z"/></g>
+      <path d="M190 520l60-60 44 40 50-80 56 70 40-34 60 60 50-46 60 60v80H190z" fill="#2c6b5c"/><path d="M190 560q110-40 220-6t200-14v70H190z" fill="#1e5145"/><path d="M452 500h70v80h-70z" fill="#dfe8e2"/><path d="m444 504 43-34 43 34z" fill="#a5432b"/><path d="M466 522h14v16h-14zM494 522h14v16h-14z" fill="#ffcf62"/>
+    </g>
+    <path d="M394 170h12v430h-12zM190 372h420v12H190z" fill="#fff"/><path d="M130 600h540v36H130z" fill="#f4f1e8"/><path d="M130 628h540v10H130z" fill="#c8c9bd"/>
+    <path d="M100 118h600v14H100z" fill="#d9a441"/><circle cx="96" cy="125" r="13" fill="#d9a441"/><circle cx="704" cy="125" r="13" fill="#d9a441"/><path d="M108 132h96q-10 220 6 340-44 40-112 20 20-160 10-360zM692 132h-96q10 220-6 340 44 40 112 20-20-160-10-360z" fill="#f2c9b8"/><path d="M134 140q6 200-6 350M166 140q0 200 6 344M666 140q-6 200 6 350M634 140q0 200-6 344" stroke="#dba592" stroke-width="5" fill="none"/>
+    <!-- plants, one of them grows -->
+    <g class="plant" data-plant="fern" fill="none" stroke="#5fbf5d" stroke-width="15" stroke-linecap="round" stroke-dasharray="3 13"><path d="M400 492Q330 380 214 440M400 492Q340 330 250 330M400 492Q380 320 330 262M400 492Q420 310 470 254M400 492Q460 330 552 326M400 492Q470 380 588 438M400 492Q400 360 402 268"/><path stroke="#2f7f3c" stroke-width="4" stroke-dasharray="none" d="M400 492Q330 380 214 440M400 492Q340 330 250 330M400 492Q380 320 330 262M400 492Q420 310 470 254M400 492Q460 330 552 326M400 492Q470 380 588 438M400 492Q400 360 402 268"/></g>
+    <g class="plant" data-plant="cast"><path d="M396 496q-90-60-130-220 100 60 138 220zM404 496q80-60 140-200-110 40-146 200z" fill="#2f7f3c"/><path d="M392 496q-60-130-34-300 70 140 48 300zM402 496q-10-150 74-270 30 150-62 270z" fill="#46a052"/><path d="M394 490q-46-150-34-280M408 490q10-130 64-250M388 490Q320 400 276 288M414 490q70-90 122-184" stroke="#8fd088" stroke-width="4" fill="none"/></g>
+    <g class="plant" data-plant="spider" fill="none" stroke-linecap="round"><path d="M400 494Q360 340 240 380T200 520M400 494Q360 300 280 290T226 380M400 494Q420 300 520 290T578 386M400 494Q440 340 560 380T604 520M400 494Q380 300 360 250M400 494Q420 300 446 246" stroke="#4fae5a" stroke-width="17"/><path d="M400 494Q360 340 240 380T200 520M400 494Q360 300 280 290T226 380M400 494Q420 300 520 290T578 386M400 494Q440 340 560 380T604 520M400 494Q380 300 360 250M400 494Q420 300 446 246" stroke="#f3f6d8" stroke-width="5"/><path d="M604 520q30 60 14 120" stroke="#d8d59a" stroke-width="4"/><path d="M618 640q-26-6-34 18M618 640q0-22 24-30M618 640q24 0 30 24M618 640q-6 20 4 34" stroke="#4fae5a" stroke-width="9"/></g>
+    <g class="plant" data-plant="haw" fill="#3f8f57"><path d="M400 496q-90 10-120-66 70 0 124 60zM400 496q90 10 120-66-70 0-124 60zM398 496q-80-40-72-126 62 40 82 120zM402 496q80-40 72-126-62 40-82 120zM400 500q-44-80 0-160 44 80 0 160z"/><path d="M302 446l20 6M330 462l22 4M342 398l14 14M356 430l14 14M498 446l-20 6M470 462l-22 4M458 398l-14 14M444 430l-14 14M392 380h16M390 406h20M390 432h20M392 458h16" stroke="#eaf5dc" stroke-width="6" stroke-linecap="round"/></g>
+    <g class="plant" data-plant="snake"><path d="M366 498q-46-120-20-250 40 110 48 250zM434 498q46-110 28-230-46 90-56 230z" fill="#2f7f3c"/><path d="M382 498q-22-170 16-310 38 150 26 310z" fill="#46a052"/><path d="M350 330q14 8 26 0M348 380q16 10 34 0M352 430q18 10 36 0M388 260q12 8 24 0M384 320q16 10 32 0M382 380q18 10 38 0M382 440q18 10 40 0M430 340q14 8 28 0M424 400q16 8 34 0M418 450q16 8 32 0" stroke="#bfe0a0" stroke-width="6" fill="none"/></g>
+    <g class="sprout" id="sprout"><path d="M400 494v-90" stroke="#4fae5a" stroke-width="9"/><path d="M400 420q-66 6-78-56 66-6 78 56zM400 406q60 0 72-58-64 0-72 58z" fill="#4fae5a"/></g>
+    <path d="M330 500h140l-16 100H346z" fill="#ee6f4d"/><path d="M322 484h156v26H322z" fill="#f68c6d"/><path d="M336 484q64-14 128 0z" fill="#3a2114"/><path d="M344 510h112l-1 8H345z" fill="#c9522f"/>
+    <g class="dust" stroke="#fff" stroke-width="3" fill="none" opacity=".7"><path d="M150 180q30 0 40-28M150 206q56-4 74-54M156 152l50 50M150 152l20 60"/></g>
+    <!-- watering can -->
+    <g data-on="can"><path d="M520 540h70v60h-70z" fill="#d9a441"/><path d="m522 562-44-30-6 8 46 44zM466 522l18 22-10 6-14-20z" fill="#d9a441"/><path d="M590 552q36 0 32 22-4 18-32 16M534 540q20-30 44 0" fill="none" stroke="#b9842a" stroke-width="7"/></g>
+    <!-- cat -->
+    <g data-on="cat"><path d="M200 600q-20-90 26-130l-6-54 24 20h22l22-22 2 56q30 30 24 130z" fill="#15161c"/><path d="M212 594q-70 10-62 66 4 30 26 22" stroke="#15161c" stroke-width="15" fill="none" stroke-linecap="round"/><path d="M234 452h9M264 452h9" stroke="#ffd45e" stroke-width="9" stroke-linecap="round"/><path d="M250 464h8l-4 5z" fill="#f2a08c"/></g>
+    <!-- a child's hand and hat below the sill -->
+    <g data-on="child"><path d="M196 780q-10-90 60-90t62 90z" fill="#ffd45e"/><circle cx="256" cy="668" r="46" fill="#8a5232"/><path d="M206 660q4-54 50-54t52 54q-50-20-102 0z" fill="#e14f4f"/><circle cx="256" cy="600" r="12" fill="#fff"/><path d="M306 700q30-20 34-88" stroke="#8a5232" stroke-width="17" stroke-linecap="round" fill="none"/><circle cx="242" cy="672" r="4" fill="#15161c"/><circle cx="272" cy="672" r="4" fill="#15161c"/></g>
+  </svg>
+</div>
+
+<main class="talk">
+  <div class="line needs"><button type="button" class="link" id="back">Back</button><ol class="steps" id="steps" aria-label="Progress"><li><span hidden>Window</span></li><li><span hidden>Watering</span></li><li><span hidden>Company</span></li></ol><button type="button" class="link" id="skip">Skip the questions</button></div>
+  <form id="f" novalidate>
+    <section class="step" data-step="0" tabindex="-1"><h1>Find the plant that will survive you</h1><p class="why">Three questions, about half a minute. You will leave with one plant, how to keep it, and the first watering in your calendar. No account.</p><div class="acts needs" style="margin-top:1.75rem"><button type="button" class="b full" id="go">Start with your window</button></div></section>
+
+    <section class="step" data-step="1" tabindex="-1"><fieldset aria-describedby="w1"><legend>Which way does the window face?</legend><p class="why" id="w1">Light decides more than anything you do. Not sure? Watch where the sun comes in.</p><div class="opts four">
+      <label><input type="radio" name="dir" value="n"><svg viewBox="0 0 56 56" aria-hidden="true"><path d="M4 4h48v48H4z" fill="#b8c6cf"/><path d="M12 32q4-10 14-8 6-10 16-3 8 0 8 11z" fill="#fff"/></svg><span><b>North</b><span>Never direct sun</span></span></label>
+      <label><input type="radio" name="dir" value="e"><svg viewBox="0 0 56 56" aria-hidden="true"><path d="M4 4h48v48H4z" fill="#ffd9a6"/><circle cx="16" cy="36" r="9" fill="#fff"/><path d="M4 42h48v10H4z" fill="#2c6b5c"/></svg><span><b>East</b><span>Sun at breakfast</span></span></label>
+      <label><input type="radio" name="dir" value="s"><svg viewBox="0 0 56 56" aria-hidden="true"><path d="M4 4h48v48H4z" fill="#7cc4ec"/><circle cx="28" cy="18" r="9" fill="#fff3c4"/><path d="M4 42h48v10H4z" fill="#2c6b5c"/></svg><span><b>South</b><span>Sun most of the day</span></span></label>
+      <label><input type="radio" name="dir" value="w"><svg viewBox="0 0 56 56" aria-hidden="true"><path d="M4 4h48v48H4z" fill="#f79a62"/><circle cx="40" cy="36" r="10" fill="#ffe08a"/><path d="M4 42h48v10H4z" fill="#2c6b5c"/></svg><span><b>West</b><span>Sun after work</span></span></label>
+    </div></fieldset></section>
+
+    <section class="step" data-step="2" tabindex="-1"><fieldset aria-describedby="w2"><legend>How often will you really water it?</legend><p class="why" id="w2">The honest answer gives the better plant. Too much water kills more of them than too little.</p><div class="opts">
+      <label><input type="radio" name="water" value="weekly"><svg viewBox="0 0 56 56" aria-hidden="true"><path d="M14 8q12 15 0 22-12-7 0-22zM40 8q12 15 0 22-12-7 0-22zM27 26q12 15 0 22-12-7 0-22z" fill="#5aa9cf"/></svg><span><b>Every week</b><span>I like having a job to do</span></span></label>
+      <label><input type="radio" name="water" value="some"><svg viewBox="0 0 56 56" aria-hidden="true"><path d="M20 10q14 18 0 27-14-9 0-27z" fill="#5aa9cf"/><path d="M40 24q9 11 0 17-9-6 0-17z" fill="none" stroke="#5aa9cf" stroke-width="3"/></svg><span><b>When I notice it</b><span>Every two or three weeks</span></span></label>
+      <label><input type="radio" name="water" value="never"><svg viewBox="0 0 56 56" aria-hidden="true"><path d="M28 10q18 23 0 35-18-12 0-35z" fill="none" stroke="#5aa9cf" stroke-width="3" stroke-dasharray="5 5"/></svg><span><b>Assume I will forget</b><span>I am away a lot</span></span></label>
+    </div></fieldset></section>
+
+    <section class="step" data-step="3" tabindex="-1"><fieldset aria-describedby="w3"><legend>Does anyone there chew leaves?</legend><p class="why" id="w3">Several popular house plants make cats and small children ill. We leave those out if you say so.</p><div class="opts">
+      <label><input type="radio" name="chew" value="cat"><svg viewBox="0 0 56 56" aria-hidden="true"><path d="M10 48V12l11 9h14l11-9v36z" fill="#15161c"/><path d="M20 30h4M32 30h4" stroke="#ffd45e" stroke-width="5" stroke-linecap="round"/></svg><span><b>A cat or a dog</b></span></label>
+      <label><input type="radio" name="chew" value="child"><svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="32" r="16" fill="#8a5232"/><path d="M11 28q2-18 17-18t17 18q-17-6-34 0z" fill="#e14f4f"/><circle cx="28" cy="9" r="4" fill="#fff"/></svg><span><b>A small child</b></span></label>
+      <label><input type="radio" name="chew" value="no"><svg viewBox="0 0 56 56" aria-hidden="true"><path d="M28 48V28M28 34q-16 1-18-13 16-1 18 13zM28 28q14 0 17-13-15 0-17 13z" fill="#4fae5a" stroke="#4fae5a" stroke-width="3"/></svg><span><b>No, the leaves are safe</b></span></label>
+    </div></fieldset></section>
+
+    <section class="step needs" data-step="4" tabindex="-1"><h2 id="rt"></h2><p class="why" id="rw"></p>
+      <label class="text">Give it a name, if you like<input id="nm" maxlength="24" autocomplete="off" placeholder="Gerald"></label>
+      <ul class="care" id="care"></ul>
+      <div class="acts"><a class="b full" id="ics" download="first-watering.ics" href="#">Add the first watering to my calendar</a><button type="button" class="b" id="again">Change an answer</button></div>
+    </section>
+
+    <p class="err needs" id="err" role="alert"></p>
+    <div class="acts needs" id="nav"><button class="b full">Next</button></div>
+  </form>
+</main>
+</div>
+<script>
+const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
+const room = $('#room'), KEY = 'valyrian-sill', ASK = ['', 'dir', 'water', 'chew'], NEED = ['', 'Choose a direction. A guess is fine.', 'Choose one. Nobody is judging.', 'Choose one, so we can leave out the harmful plants.'];
+const PLANTS = {
+  fern: { name: 'A Boston fern', why: 'It wants gentle light and a person who turns up. It pays you back in leaves.', light: 'Bright, but no midday sun', water: 'Every week, when the top feels dry', days: 7, worry: 'Brown tips mean dry air. Stand it on wet pebbles.', safe: true },
+  cast: { name: 'A cast-iron plant', why: 'It lived in dark Victorian halls beside gas lamps. Your window will feel like a holiday.', light: 'Any, except direct sun', water: 'Every three weeks', days: 21, worry: 'Almost nothing. Wipe the dust off twice a year.', safe: true },
+  spider: { name: 'A spider plant', why: 'It forgives a missed week, and then sends out small copies of itself to give away.', light: 'Bright. An hour or two of sun is fine', water: 'Every ten days, less in winter', days: 10, worry: 'Pale, floppy leaves mean too much water.', safe: true },
+  haw: { name: 'A haworthia', why: 'It keeps its own water in those striped leaves, so sun and forgetting suit it.', light: 'Lots, up to a few hours of sun', water: 'Every three weeks, monthly in winter', days: 21, worry: 'Soft leaves at the bottom mean too much water.', safe: true },
+  snake: { name: 'A snake plant', why: 'Go away for a month. It will not mention it.', light: 'Any, more is better', water: 'Once a month', days: 30, worry: 'Water sitting in the pot. It is mildly poisonous, so keep it from future pets.', safe: false },
+};
+const answers = () => Object.fromEntries(ASK.slice(1).map((n) => [n, $(`[name=${n}]:checked`)?.value]));
+function match({ dir, water, chew }) {
+  if (water === 'never') return dir === 'n' || dir === 'e' ? (chew === 'no' ? 'snake' : 'cast') : chew === 'no' ? 'snake' : 'haw';
+  if (dir === 'n') return water === 'weekly' ? 'fern' : 'cast';
+  if (dir === 'e') return water === 'weekly' ? 'fern' : 'spider';
+  return water === 'weekly' ? 'spider' : 'haw';
+}
+let step = 0;
+function scene() {
+  const a = answers(), n = Object.values(a).filter(Boolean).length;
+  for (const k of ['dir', 'water', 'chew']) if (a[k]) room.dataset[k] = a[k]; else delete room.dataset[k];
+  $('#sprout').style.setProperty('--grow', n);
+  const p = step === 4 ? match(a) : null; room.classList.toggle('result', !!p); $$('.plant').forEach((g) => g.classList.toggle('up', g.dataset.plant === p));
+  const D = { n: 'north', e: 'east', s: 'south', w: 'west' };
+  room.setAttribute('aria-label', `A dark green room with a ${a.dir ? `${D[a.dir]}-facing ` : ''}window. On the sill, ${p ? PLANTS[p].name.toLowerCase() : n ? 'a pot with a sprout' : 'an empty pot'}${a.chew === 'cat' ? ' and a black cat' : ''}.`);
+}
+function show(n, how) {
+  // Nobody can land on the result without answers, even from an old link.
+  const a = answers(); const first = [1, 2, 3].find((i) => !a[ASK[i]]) ?? 4; step = Math.min(n, first === 4 ? 4 : n === 0 ? 0 : first);
+  $$('.step').forEach((s) => { s.hidden = +s.dataset.step !== step; });
+  $('#nav').hidden = step === 0 || step === 4; $('#back').style.visibility = step ? 'visible' : 'hidden'; $('#skip').hidden = step === 4; $('#err').textContent = '';
+  $$('#steps li').forEach((li, i) => { li.classList.toggle('done', !!a[ASK[i + 1]]); if (i + 1 === step) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current'); });
+  $('#nav button').textContent = step === 3 ? 'Show me my plant' : 'Next';
+  if (step === 4) result(a);
+  scene(); if (how !== 'pop') history[how === 'replace' ? 'replaceState' : 'pushState']({ step }, '', step ? `#${step}` : location.pathname + location.search);
+  document.title = step === 4 ? `${$('#rt').textContent} Sill` : step ? `Question ${step} of 3, Sill` : 'Sill: find the plant that will survive you';
+  if (how !== 'replace') { scrollTo({ top: 0, behavior: 'instant' }); $(`[data-step="${step}"]`).focus({ preventScroll: true }); }   // so a screen reader starts at the new question
+}
+function result(a) {
+  const p = PLANTS[match(a)]; $('#rt').textContent = `${p.name}.`; $('#rw').textContent = p.why;
+  const care = [['Light', p.light], ['Water', p.water], ['Watch for', p.worry]]; if (a.chew !== 'no') care.push(['Chewing', 'Not known to be poisonous to cats, dogs or people']);
+  $('#care').innerHTML = care.map(([k, v]) => `<li><b>${k}</b><span>${v}</span></li>`).join(''); file();
+}
+function file() {                                        // a real calendar file, made in the page
+  const p = PLANTS[match(answers())], d = new Date(); d.setDate(d.getDate() + p.days);
+  const day = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`, who = ($('#nm').value.trim() || p.name.replace(/^A /, 'the ')).replace(/[\\;,\r\n]/g, ' ');
+  $('#ics').href = `data:text/calendar;charset=utf-8,${encodeURIComponent(['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Sill demo//EN', 'BEGIN:VEVENT', `UID:${day}-sill-demo`, `DTSTAMP:${day}T080000Z`, `DTSTART;VALUE=DATE:${day}`, `RRULE:FREQ=DAILY;INTERVAL=${p.days}`, `SUMMARY:Water ${who}`, 'END:VEVENT', 'END:VCALENDAR', ''].join('\r\n'))}`;
+}
+const save = () => { try { sessionStorage.setItem(KEY, JSON.stringify({ ...answers(), nm: $('#nm').value })); } catch { /* the flow works without it */ } };
+$('#f').addEventListener('change', () => { $('#err').textContent = ''; scene(); $$('#steps li').forEach((li, i) => li.classList.toggle('done', !!answers()[ASK[i + 1]])); save(); });
+$('#nm').addEventListener('input', () => { file(); save(); });
+$('#f').onsubmit = (e) => { e.preventDefault(); if (step === 0) return show(1); if (step > 3) return; if (!answers()[ASK[step]]) { $('#err').textContent = NEED[step]; $(`[name=${ASK[step]}]`).focus(); return; } show(step + 1); };
+$('#go').onclick = () => show(1);
+$('#back').onclick = () => show(step - 1);
+$('#again').onclick = () => show(1);
+// Skipping still gives a sensible answer. Whoever skips gets the plant that suits most rooms.
+$('#skip').onclick = () => { const d = { dir: 'e', water: 'some', chew: 'cat' }; for (const k in d) if (!answers()[k]) $(`[name=${k}][value=${d[k]}]`).checked = true; show(4); $('#rw').textContent = 'You skipped, so here is the one that suits most rooms and harms nobody. Change an answer for a better match.'; };
+addEventListener('popstate', (e) => show(e.state?.step ?? 0, 'pop'));
+try { const s = JSON.parse(sessionStorage.getItem(KEY)); if (s) { for (const k of ASK.slice(1)) { const r = s[k] && $(`[name=${k}][value="${s[k]}"]`); if (r) r.checked = true; } $('#nm').value = s.nm ?? ''; } } catch { /* start fresh */ }
+show(+location.hash.slice(1) || 0, 'replace');
+</script>
+</body>
+</html>

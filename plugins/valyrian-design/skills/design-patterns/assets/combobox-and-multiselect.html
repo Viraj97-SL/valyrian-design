@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One jar: blend your own spices</title>
+<!-- valyrian: {"title":"Combobox that fills a jar","category":"Components","use":"Finding one or several items in a long list by typing, including by other names, with the choices kept in view","tags":["combobox","multi-select","autocomplete","tokens","search"],"tech":"ARIA combobox and listbox built from native select and checkboxes"} -->
+<style>
+@font-face { font-family: Epilogue; src: url("../../design-library/fonts/epilogue.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+/* RESTYLE HERE */
+:root {
+  --leaf: #b8c24a;         /* page */
+  --leaf-2: #a4ae35;       /* shelf, 3:1 is not needed: decoration only */
+  --ink: #23270b;          /* 9:1 on the page */
+  --soft: #434a17;         /* second text colour, 5.5:1 on the page */
+  --sheet: #ffffff;
+  --lid: #c2321c;
+  --pick: #eef1cf;         /* active option */
+  --layer: clamp(3rem, 6.6vh, 4.25rem);         /* one spice in the jar, and one row beside it */
+  --font: Epilogue, "Avenir Next", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html { color-scheme: only light; -webkit-text-size-adjust: 100%; }
+body { margin: 0; min-height: 100vh; background: var(--leaf); color: var(--ink); font: 500 1.0625rem/1.4 var(--font); }
+h1, h2, p, ul, fieldset, legend { margin: 0; padding: 0; border: 0; }
+ul { list-style: none; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+[hidden] { display: none !important; }
+main { display: grid; gap: 2.5rem clamp(2rem, 6vw, 7rem); padding: clamp(1.25rem, 4vw, 4rem) clamp(1rem, 5vw, 6rem) 6rem; max-width: 100rem; margin: auto; }
+@media (min-width: 60rem) { main { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; } .shelf { grid-column: 2; grid-row: 1 / 3; } }
+h1 { font-weight: 800; font-size: clamp(3.25rem, 6.6vw, 7.5rem); line-height: .86; letter-spacing: -.06em; }
+.lede { margin-top: 1.25rem; font-size: 1.25rem; max-width: 32ch; }
+
+/* COMBOBOX */
+.field { position: relative; max-width: 34rem; }
+.field + .field { margin-top: 1.75rem; }
+.field > label { display: block; font-weight: 700; font-size: 1.25rem; }
+.hint { color: var(--soft); margin-bottom: .5rem; }
+.box { position: relative; }
+.box input { width: 100%; min-height: 3.75rem; padding: .75rem 4rem .5rem 1.125rem; border: 3px solid var(--ink); border-radius: 0; background: var(--sheet); font-size: 1.25rem; font-weight: 600; }
+.box input::placeholder { color: #62663f; opacity: 1; font-weight: 500; }
+.box input:focus { outline: 3px solid var(--ink); outline-offset: 2px; }
+.box .open { position: absolute; right: 3px; top: 3px; bottom: 3px; width: 3.25rem; border: 0; background: none; }
+.box .open svg { transition: transform .18s; } .box [aria-expanded=true] ~ .open svg { transform: scaleY(-1); }
+.list { position: absolute; z-index: 10; left: 0; right: 0; top: calc(100% - 3px); max-height: min(24rem, 52vh); overflow: auto; overscroll-behavior: contain; background: var(--sheet); border: 3px solid var(--ink); }
+.list .group { padding: .875rem 1.125rem .25rem; font-weight: 800; color: var(--soft); }
+.opt { display: grid; grid-template-columns: 2.25rem 1fr auto; align-items: center; gap: .75rem; min-height: 3.25rem; padding: .375rem 1.125rem; cursor: pointer; }
+.opt.nopic { grid-template-columns: 1fr auto; }
+.opt svg.heap { width: 2.25rem; height: 1.5rem; }
+.opt b { font-weight: 600; } .opt mark { background: none; color: inherit; font-weight: 900; text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: .15em; }
+.opt small { display: block; font-size: 1rem; color: var(--soft); }
+/* The active option is marked by a bar as well as a tint, because a tint alone is easy to miss. */
+.opt.active { background: var(--pick); box-shadow: inset 6px 0 var(--ink); }
+.opt .tick { font-weight: 800; font-size: 1rem; }
+.none { padding: 1rem 1.125rem; }
+.msg { min-height: 1.4em; margin-bottom: .5rem; font-weight: 700; }
+
+/* THE JAR. Rows and layers share --layer, so each name stands beside its own spice. */
+.shelf { position: relative; display: grid; grid-template-columns: clamp(8.5rem, 21vw, 17rem) minmax(0, 1fr); gap: 0 1.25rem; padding-bottom: 1.5rem; }
+.shelf::after { content: ""; grid-column: 1 / -1; height: 1.25rem; margin-inline: -1rem; background: var(--ink); }
+.jar { position: relative; margin-top: 5.5rem; height: calc(var(--layer) * 8 + 3rem); border-radius: 1.5rem 1.5rem 1.75rem 1.75rem; background: #dfe69f; overflow: hidden; }
+.lid { position: absolute; z-index: 3; top: 1.25rem; left: 0; width: clamp(8.5rem, 21vw, 17rem); height: 4.75rem; }
+.jar::after { content: ""; position: absolute; inset: 0; border-radius: inherit; border: 5px solid #f8fbe0; box-shadow: inset 1.25rem 0 0 -.5rem rgb(255 255 255 / .45), inset -.75rem 0 0 -.25rem rgb(35 39 11 / .16); pointer-events: none; }
+.layer { position: absolute; left: 0; bottom: 0; width: 100%; height: calc(var(--layer) + 14px); transform: translateY(calc(var(--i) * var(--layer) * -1)); transition: transform .35s cubic-bezier(.3,1.1,.5,1); }
+.layer svg { display: block; width: 100%; height: 100%; }
+.layer.new svg { animation: pour .5s cubic-bezier(.4,0,.6,1); }
+@keyframes pour { from { transform: translateY(-26rem); } 80% { transform: translateY(4px); } }
+.names { align-self: end; display: flex; flex-direction: column; justify-content: flex-end; min-width: 0; padding-bottom: .125rem; }
+.names li { display: flex; align-items: center; gap: .5rem; height: var(--layer); min-width: 0; }
+.names li::before { content: ""; flex: none; width: 1rem; height: 3px; margin-left: -1.25rem; background: var(--ink); }
+.names .empty::before { display: none; }
+.names span { font-weight: 700; line-height: 1.1; min-width: 0; font-size: clamp(1rem, 1.5vw, 1.25rem); }
+.names button { flex: none; width: 2.75rem; height: 2.75rem; border: 0; background: none; border-radius: 50%; display: grid; place-items: center; }
+.names button:hover, .names li.armed button { background: var(--ink); color: #fff; }
+.names li.armed span { text-decoration: line-through; text-decoration-thickness: 3px; }
+.empty { align-self: end; max-width: 20ch; padding-bottom: 1rem; }
+.base { margin-top: 1rem; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; align-items: center; }
+.base p { font-weight: 700; font-size: 1.25rem; }
+.do { min-height: 3.25rem; padding: .625rem 1.5rem .375rem; border: 3px solid var(--ink); background: var(--ink); color: #fff; font-weight: 700; }
+.do:hover { background: #3a4014; } .do.alt { background: none; color: var(--ink); } .do.alt:hover { background: var(--leaf-2); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+/* Without scripts: a normal select and a normal set of checkboxes. */
+.plain { columns: 2 11rem; gap: 2rem; } .plain fieldset { break-inside: avoid; margin-bottom: 1rem; } .plain legend { font-weight: 800; } .plain label { display: block; padding: .25rem 0; } .plain input { width: 1.25rem; height: 1.25rem; accent-color: var(--ink); vertical-align: -.2em; }
+select { width: 100%; min-height: 3.5rem; border: 3px solid var(--ink); background: #fff; padding: 0 1rem; border-radius: 0; }
+.js .plain, .js #dishNative { display: none; } html:not(.js) :is(.needs, .shelf, #empty) { display: none; }
+@media (prefers-reduced-motion: reduce) { *, ::before { animation: none !important; transition: none !important; } }
+@media (forced-colors: active) { .opt.active { outline: 2px solid Highlight; outline-offset: -2px; } .layer svg { forced-color-adjust: none; } }
+</style>
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<main>
+<header><h1>Eight layers, one jar</h1><p class="lede">Type a spice by any name you know it by. Jeera finds cumin.</p></header>
+<form id="f" onsubmit="return false">
+  <div class="field">
+    <label for="dish" class="needs">What is it for?</label><label for="dishNative" class="sr">What is it for?</label>
+    <p class="hint needs" id="dh">One answer. It fills the jar with a starting blend.</p>
+    <select id="dishNative" name="dish"><option data-also="" data-with="">Anything at all</option><option data-also="dal, dhal" data-with="Cumin|Turmeric|Mustard seed|Chilli flakes">Lentils</option><option data-also="pumpkin, butternut" data-with="Coriander seed|Sumac|Chilli flakes|Sesame">Roast squash</option><option data-also="pilaf, pulao, biryani" data-with="Green cardamom|Clove|Cinnamon|Barberry">Rice</option><option data-also="pitta, naan, manakish" data-with="Dried thyme|Sesame|Sumac">Flatbread</option><option data-also="omelette, shakshuka" data-with="Paprika|Cumin|Dried mint">Eggs</option><option data-also="fruit, compote" data-with="Star anise|Cinnamon|Black pepper">Stewed plums</option><option data-also="chai" data-with="Green cardamom|Ginger, ground|Black pepper|Fennel">Tea</option></select>
+    <div class="box needs"><input id="dish" role="combobox" aria-expanded="false" aria-controls="dishList" aria-autocomplete="list" aria-describedby="dh" autocomplete="off" spellcheck="false" placeholder="Lentils, rice, tea"><button type="button" class="open" tabindex="-1" aria-label="Show all dishes"><svg width="20" height="12" viewBox="0 0 20 12" aria-hidden="true"><path d="m2 2 8 8 8-8" fill="none" stroke="currentColor" stroke-width="3.500"/></svg></button><div class="list" id="dishList" role="listbox" aria-label="Dishes" hidden></div></div>
+  </div>
+  <div class="field">
+    <label for="spice" class="needs">Add spices</label>
+    <p class="hint needs" id="sh">Up to eight. Enter adds, and pressing Backspace twice takes the last one out.</p>
+    <!-- Above the field, because the open list covers everything below it. -->
+    <p class="msg needs" id="msg" role="status"></p>
+    <div class="plain"><fieldset data-group="Warm"><legend>Warm</legend><label><input type="checkbox" name="spice" value="Cumin" data-also="jeera, zeera" data-note="earthy" data-c="#a5713a" data-k="seed"> Cumin</label><label><input type="checkbox" name="spice" value="Coriander seed" data-also="dhania" data-note="orange peel" data-c="#c9a45c" data-k="seed"> Coriander seed</label><label><input type="checkbox" name="spice" value="Turmeric" data-also="haldi, manjal" data-note="mustardy" data-c="#e2a012" data-k="powder"> Turmeric</label><label><input type="checkbox" name="spice" value="Cinnamon" data-also="cassia, dalchini" data-note="round" data-c="#8a4b26" data-k="bark"> Cinnamon</label><label><input type="checkbox" name="spice" value="Clove" data-also="laung" data-note="numbing" data-c="#3f2219" data-k="seed"> Clove</label><label><input type="checkbox" name="spice" value="Nutmeg" data-also="jaiphal" data-note="woody" data-c="#9a6a45" data-k="powder"> Nutmeg</label><label><input type="checkbox" name="spice" value="Black cardamom" data-also="badi elaichi" data-note="smoky" data-c="#2e2421" data-k="seed"> Black cardamom</label></fieldset>
+<fieldset data-group="Hot"><legend>Hot</legend><label><input type="checkbox" name="spice" value="Chilli flakes" data-also="pul biber, red pepper" data-note="fruity heat" data-c="#c22a17" data-k="flake"> Chilli flakes</label><label><input type="checkbox" name="spice" value="Black pepper" data-also="kali mirch" data-note="sharp" data-c="#2b2826" data-k="seed"> Black pepper</label><label><input type="checkbox" name="spice" value="Ginger, ground" data-also="sonth" data-note="bright heat" data-c="#d9b777" data-k="powder"> Ginger, ground</label><label><input type="checkbox" name="spice" value="Mustard seed" data-also="rai, sarson" data-note="slow heat" data-c="#c79a1e" data-k="seed"> Mustard seed</label><label><input type="checkbox" name="spice" value="Sichuan pepper" data-also="hua jiao" data-note="tingling" data-c="#a2453a" data-k="flake"> Sichuan pepper</label></fieldset>
+<fieldset data-group="Sweet"><legend>Sweet</legend><label><input type="checkbox" name="spice" value="Star anise" data-also="badiyan" data-note="liquorice" data-c="#6d3318" data-k="bark"> Star anise</label><label><input type="checkbox" name="spice" value="Fennel" data-also="saunf" data-note="aniseed" data-c="#a9ad5a" data-k="seed"> Fennel</label><label><input type="checkbox" name="spice" value="Green cardamom" data-also="elaichi" data-note="lifted" data-c="#7fa05a" data-k="seed"> Green cardamom</label><label><input type="checkbox" name="spice" value="Paprika" data-also="pimenton" data-note="sweet pepper" data-c="#d4461c" data-k="powder"> Paprika</label><label><input type="checkbox" name="spice" value="Allspice" data-also="pimento berry" data-note="clove and pepper" data-c="#5d3523" data-k="seed"> Allspice</label></fieldset>
+<fieldset data-group="Sour"><legend>Sour</legend><label><input type="checkbox" name="spice" value="Sumac" data-also="somagh" data-note="lemon" data-c="#8c1d3a" data-k="flake"> Sumac</label><label><input type="checkbox" name="spice" value="Amchur" data-also="mango powder, aamchur" data-note="green mango" data-c="#cbb48a" data-k="powder"> Amchur</label><label><input type="checkbox" name="spice" value="Dried lime" data-also="loomi, black lime" data-note="sour and smoky" data-c="#4b4a2e" data-k="flake"> Dried lime</label><label><input type="checkbox" name="spice" value="Barberry" data-also="zereshk" data-note="sharp fruit" data-c="#b01f38" data-k="seed"> Barberry</label></fieldset>
+<fieldset data-group="Green"><legend>Green</legend><label><input type="checkbox" name="spice" value="Dried thyme" data-also="zaatar herb" data-note="dusty" data-c="#6f7f4c" data-k="leaf"> Dried thyme</label><label><input type="checkbox" name="spice" value="Fenugreek leaf" data-also="methi, kasuri methi" data-note="maple and hay" data-c="#5f7a35" data-k="leaf"> Fenugreek leaf</label><label><input type="checkbox" name="spice" value="Dried mint" data-also="pudina, nana" data-note="cool" data-c="#3f6b45" data-k="leaf"> Dried mint</label><label><input type="checkbox" name="spice" value="Sesame" data-also="til, benne" data-note="nutty" data-c="#ecdcb0" data-k="seed"> Sesame</label></fieldset>
+</div>
+    <div class="box needs"><input id="spice" role="combobox" aria-expanded="false" aria-controls="spiceList" aria-autocomplete="list" aria-describedby="sh" autocomplete="off" spellcheck="false" placeholder="Try haldi, lemon or smoky"><button type="button" class="open" tabindex="-1" aria-label="Show all spices"><svg width="20" height="12" viewBox="0 0 20 12" aria-hidden="true"><path d="m2 2 8 8 8-8" fill="none" stroke="currentColor" stroke-width="3.500"/></svg></button><div class="list" id="spiceList" role="listbox" aria-multiselectable="true" aria-label="Spices" hidden></div></div>
+  </div>
+  <div class="base"><button class="do" id="mix">Mix this blend</button><button type="button" class="do alt" id="empty">Empty the jar</button></div>
+</form>
+<section class="shelf" aria-label="The jar">
+  <svg class="lid" viewBox="0 0 270 76" preserveAspectRatio="none" aria-hidden="true"><path d="M22 0h226q12 0 12 12v44H10V12Q10 0 22 0z" fill="#c2321c"/><path d="M10 34h250v22H10z" fill="#98230f"/><path d="M30 34v22m18-22v22m18-22v22m18-22v22m18-22v22m18-22v22m18-22v22m18-22v22m18-22v22m18-22v22m18-22v22m18-22v22" stroke="#c2321c" stroke-width="5"/><path d="M20 56h230v20H20z" fill="#f8fbe0"/></svg>
+  <div class="jar" id="jar" aria-hidden="true"></div>
+  <ul class="names" id="names" aria-label="In the jar, top layer first"></ul>
+</section>
+</main>
+<script>
+const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
+const plain = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+// The data is read from the plain form above, so there is one list to maintain.
+const spices = $$('[name=spice]').map((i) => ({ name: i.value, also: i.dataset.also, note: i.dataset.note, group: i.closest('fieldset').dataset.group, c: i.dataset.c, k: i.dataset.k, box: i }));
+const dishes = [...$('#dishNative').options].map((o) => ({ name: o.text, also: o.dataset.also, mix: o.dataset.with ? o.dataset.with.split('|') : [], note: '' }));
+const jar = [];
+
+// TEXTURE. Grains are placed by a fixed formula, so a spice looks the same every time.
+function grains(s, w, h, n, y0) {
+  let out = ''; const seed = [...s.name].reduce((a, c) => a * 31 + c.charCodeAt(0) >>> 0, 7); let r = seed;
+  const rnd = () => (r = (r * 1664525 + 1013904223) >>> 0) / 2 ** 32;
+  const shape = { seed: 'M-6 0Q0-5 6 0 0 5-6 0', powder: 'M-1.500 0a1.500 1.500 0 1 0 3 0 1.500 1.500 0 1 0-3 0', flake: 'M-6-3 4-5 6 3-3 5z', bark: 'M-14-3 14-4 15 3-13 4z', leaf: 'M-8 0Q-2-6 9-1 0 5-8 0' }[s.k];
+  for (let i = 0; i < n; i++) { const a = rnd(); out += `<path d="${shape}" transform="translate(${(rnd() * w).toFixed(0)} ${(y0 + rnd() * (h - y0)).toFixed(0)}) rotate(${(rnd() * 180).toFixed(0)})" fill="${a < .5 ? '#fff' : '#000'}" opacity="${(.12 + rnd() * .22).toFixed(2)}"/>`; }
+  return out;
+}
+const layerSvg = (s, i) => { const a = 6 + (i * 5) % 8, b = 14 - a; return `<svg viewBox="0 0 270 62" preserveAspectRatio="xMidYMin slice"><path d="M-5 ${a}Q60 ${b} 135 ${8}T275 ${b}V70H-5z" fill="${s.c}"/>${grains(s, 270, 62, s.k === 'powder' ? 130 : 80, 15)}</svg>`; };
+const heap = (s) => `<svg class="heap" viewBox="0 0 54 36" aria-hidden="true"><path d="M1 35Q12 24 20 9q7-9 14 0 8 15 19 26z" fill="${s.c}"/><g transform="translate(14 14) scale(.5)">${grains(s, 52, 40, 14, 4)}</g></svg>`;
+
+function drawJar(added) {
+  const el = $('#jar');
+  for (const l of [...el.children]) if (!jar.some((s) => s.name === l.dataset.n)) l.remove();
+  jar.forEach((s, i) => {
+    let l = [...el.children].find((c) => c.dataset.n === s.name);
+    if (!l) { l = document.createElement('div'); l.className = 'layer'; l.dataset.n = s.name; l.innerHTML = layerSvg(s, i); el.append(l); if (added) { l.classList.add('new'); l.firstChild.style.animationDelay = `${added.indexOf(s) * 90}ms`; l.firstChild.style.animationFillMode = 'backwards'; } }
+    l.style.setProperty('--i', i); l.style.zIndex = 9 - i;
+  });
+  // Newest first in the page order too, so what is seen and what is read agree.
+  $('#names').innerHTML = jar.length ? [...jar].reverse().map((s) => `<li data-n="${esc(s.name)}"><button type="button" aria-label="Take out ${esc(s.name)}"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="m2 2 12 12M14 2 2 14" stroke="currentColor" stroke-width="3"/></svg></button><span>${esc(s.name)}</span></li>`).join('') : '<li class="empty" style="height:auto">Nothing in the jar yet. The names will stand here.</li>';
+  spices.forEach((s) => { if (s.box) s.box.checked = jar.includes(s); });
+}
+const say = (t) => { $('#msg').textContent = t; };
+const left = () => (jar.length === 8 ? 'The jar is full.' : `Room for ${8 - jar.length} more.`);
+function toggle(s) {
+  const at = jar.indexOf(s);
+  if (at >= 0) { jar.splice(at, 1); drawJar(); say(`${s.name} is out. ${left()}`); return; }
+  if (jar.length >= 8) { say('The jar holds eight. Take one out first.'); return; }
+  jar.push(s); drawJar([s]); say(`${s.name} is in. ${left()}`);
+}
+
+// THE COMBOBOX. Focus never leaves the input. aria-activedescendant points at the active option.
+function combo({ input, list, items, multi, chosen, pick, create }) {
+  let shown = [], active = -1;
+  const open = () => !list.hidden;
+  // Best match first: the start of the name, then the start of any word, then other names, then taste.
+  const score = (s, q) => { const n = plain(s.name), a = plain(s.also || ''); return !q ? 1 : n.startsWith(q) ? 5 : n.includes(` ${q}`) ? 4 : a.split(', ').some((x) => x.startsWith(q)) ? 3 : n.includes(q) ? 2 : a.includes(q) || plain(s.note).includes(q) ? 1 : 0; };
+  const mark = (t, q) => { const i = q ? plain(t).indexOf(q) : -1; return i < 0 ? esc(t) : `${esc(t.slice(0, i))}<mark>${esc(t.slice(i, i + q.length))}</mark>${esc(t.slice(i + q.length))}`; };
+  function render() {
+    const q = plain(input.dataset.fresh ? '' : input.value.trim());
+    shown = items.map((s) => ({ s, v: score(s, q) })).filter((x) => x.v);
+    if (q) shown.sort((a, b) => b.v - a.v);
+    shown = shown.map((x) => x.s);
+    const exact = shown.some((s) => plain(s.name) === q);
+    if (create && q.length > 1 && !exact) shown.push({ make: true, name: input.value.trim() });
+    let group = '', html = '';
+    shown.forEach((s, i) => {
+      if (s.make) { html += `<div class="opt nopic" role="option" id="${list.id}-${i}" aria-selected="false" data-i="${i}"><span>${shown.length === 1 ? '<small>No spice by that name here.</small>' : ''}Add <b>“${esc(s.name)}”</b> as your own</span></div>`; return; }
+      if (!q && s.group && s.group !== group) { group = s.group; html += `<div class="group" role="presentation">${group}</div>`; }
+      const on = chosen(s), hit = q && !plain(s.name).includes(q) ? (s.also || '').split(', ').find((a) => plain(a).includes(q)) : '';
+      html += `<div class="opt${s.c ? '' : ' nopic'}" role="option" id="${list.id}-${i}" aria-selected="${on}" data-i="${i}">${s.c ? heap(s) : ''}<span><b>${mark(s.name, q)}</b>${hit ? `<small>also called ${mark(hit, q)}</small>` : s.note ? `<small>${mark(s.note, q)}</small>` : ''}</span>${on ? `<span class="tick">${multi ? 'In the jar' : 'Chosen'}</span>` : ''}</div>`;
+    });
+    list.innerHTML = html || '<p class="none">Nothing by that name. Try another word.</p>';
+    set(q && shown.length ? 0 : Math.min(active, shown.length - 1), false);
+  }
+  function set(i, scroll = true) {
+    list.querySelector('.active')?.classList.remove('active'); active = i;
+    const el = i >= 0 ? $(`#${list.id}-${i}`) : null;
+    if (el) { el.classList.add('active'); input.setAttribute('aria-activedescendant', el.id); if (scroll) { const t = el.offsetTop, b = t + el.offsetHeight; if (t < list.scrollTop + 44) list.scrollTop = t - 44; else if (b > list.scrollTop + list.clientHeight) list.scrollTop = b - list.clientHeight + 6; } }
+    else input.removeAttribute('aria-activedescendant');
+  }
+  function show() { if (open()) return; list.hidden = false; input.setAttribute('aria-expanded', 'true'); active = -1; render(); }
+  function hide() { list.hidden = true; input.setAttribute('aria-expanded', 'false'); input.removeAttribute('aria-activedescendant'); active = -1; }
+  function take(i) {
+    let s = shown[i]; if (!s) return;
+    if (s.make) { s = { name: s.name, also: '', note: 'yours', group: 'Yours', c: '#8d8f86', k: 'flake' }; items.push(s); }
+    pick(s);
+    if (multi) { input.value = ''; const keep = list.scrollTop; render(); list.scrollTop = keep; set(shown.indexOf(s), false); } else { input.value = s.name; input.dataset.fresh = 1; hide(); }
+  }
+  input.addEventListener('input', () => { delete input.dataset.fresh; show(); render(); });
+  input.addEventListener('click', show);
+  input.addEventListener('keydown', (e) => {
+    if (e.isComposing) return;                              // half-typed Japanese or Chinese is not an answer
+    const n = shown.length;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (!open()) { show(); if (e.altKey) return; } const d = e.key === 'ArrowDown' ? 1 : -1; set(active < 0 ? (d > 0 ? 0 : n - 1) : (active + d + n) % n); }
+    else if (e.key === 'Enter') { e.preventDefault(); if (open() && active >= 0) take(active); else show(); }
+    else if (e.key === 'Escape') { if (open()) { e.preventDefault(); hide(); } else if (input.value) input.value = ''; }
+    else if (e.key === 'Backspace' && multi && !input.value && jar.length) {
+      const li = $('#names li'); if (li.classList.contains('armed')) toggle(jar.at(-1)); else { li.classList.add('armed'); say(`Press Backspace again to take out ${jar.at(-1).name}.`); }
+      if (open()) render(); return;
+    }
+    if (multi && e.key !== 'Backspace') $('#names .armed')?.classList.remove('armed');
+  });
+  input.addEventListener('blur', () => { hide(); $('#names .armed')?.classList.remove('armed'); });
+  // pointerdown would move focus to the list and close it, so its default is stopped. Click still fires.
+  list.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse') e.preventDefault(); });
+  list.addEventListener('mousedown', (e) => e.preventDefault());
+  list.addEventListener('click', (e) => { const o = e.target.closest('.opt'); if (o) take(+o.dataset.i); });
+  list.addEventListener('pointermove', (e) => { const o = e.target.closest('.opt'); if (o && +o.dataset.i !== active) set(+o.dataset.i, false); });
+  const btn = list.parentElement.querySelector('.open');
+  btn.addEventListener('mousedown', (e) => e.preventDefault());
+  btn.addEventListener('click', () => { input.focus(); if (open()) hide(); else { input.dataset.fresh = 1; show(); } });
+}
+let dish = null;
+combo({ input: $('#dish'), list: $('#dishList'), items: dishes, chosen: (d) => d === dish, pick(d) { dish = d; $('#dishNative').value = d.name; if (d.mix.length) { jar.length = 0; drawJar(); d.mix.forEach((m) => jar.push(spices.find((s) => s.name === m))); drawJar([...jar]); say(`${d.name}: ${jar.length} spices to start from. ${left()}`); } } });
+combo({ input: $('#spice'), list: $('#spiceList'), items: spices, multi: true, create: true, chosen: (s) => jar.includes(s), pick: toggle });
+$('#names').addEventListener('click', (e) => {
+  const li = e.target.closest('button')?.closest('li'); if (!li) return;
+  const all = [...$('#names').children], i = all.indexOf(li);
+  toggle(jar.find((s) => s.name === li.dataset.n));
+  ($('#names').children[Math.min(i, jar.length - 1)]?.querySelector('button') ?? $('#spice')).focus();   // never drop focus
+});
+$('#empty').onclick = () => { jar.length = 0; drawJar(); say('The jar is empty.'); };
+$('#mix').onclick = () => say(jar.length ? `Mixed: ${jar.map((s) => s.name.toLowerCase()).join(', ')}. This is a demo, so nothing was sent.` : 'Put at least one spice in the jar first.');
+$$('.sr[for]').forEach((l) => l.remove());
+['Coriander seed', 'Sumac', 'Turmeric', 'Dried mint', 'Paprika'].forEach((n) => jar.push(spices.find((s) => s.name === n)));
+drawJar(); say('A house blend to begin with. Room for 3 more.');
+</script>
+</body>
+</html>

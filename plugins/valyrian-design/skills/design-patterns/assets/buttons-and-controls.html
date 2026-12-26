@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shake it: a snow globe and the controls that run it</title>
+<!-- valyrian: {"title":"Controls that run a snow globe","category":"Components","use":"A full set of buttons, switches, radios, checkboxes, sliders, steppers and segmented controls that belong to one product","tags":["buttons","switch","radio","checkbox","slider","stepper","segmented control","states"],"tech":"Native form controls, SVG, canvas"} -->
+<style>
+@font-face { font-family: Gabarito; src: url("../../design-library/fonts/gabarito.woff2") format("woff2"); font-weight: 400 900; font-display: swap; }
+/* RESTYLE HERE. One material runs through every control: snow. Tracks are troughs, fills are snow, knobs are snowballs. */
+:root {
+  --ground: #a8124a;       /* page; white on it is 7.4:1 */
+  --trough: #7d0a35;       /* anything snow can lie in */
+  --deep: #4a0420;         /* ink on snow */
+  --snow: #ffffff;
+  --blush: #ffd3e0;        /* second text colour, 5.5:1 or more */
+  --pine: #0c5a4b;
+  --lamp: #ffd166;
+  --focus: #ffd166;        /* one focus colour, visible on ground, trough and snow because it has a dark edge */
+  --hit: 2.75rem;          /* smallest thing to press */
+  --round: 99rem;
+  --font: Gabarito, "Trebuchet MS", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html { color-scheme: only light; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--ground); color: var(--snow); font: 500 1.125rem/1.4 var(--font); }
+h1, h2, h3, p, fieldset, legend, ul, dl, dd { margin: 0; padding: 0; border: 0; }
+ul { list-style: none; }
+button, input, output { font: inherit; color: inherit; }
+/* Two rings: the lamp colour is seen on dark, the dark ring on snow. */
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; box-shadow: 0 0 0 3px var(--deep); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.top { display: grid; gap: 1rem clamp(1.5rem, 5vw, 6rem); padding: clamp(1.25rem, 3vw, 3rem) clamp(1rem, 4vw, 4.5rem) 4rem; max-width: 100rem; margin: auto; }
+h1 { font-weight: 900; font-size: clamp(4rem, 13vw, 11.5rem); line-height: .8; letter-spacing: -.045em; }
+.lede { max-width: 30ch; margin-top: 1.25rem; font-size: 1.25rem; }
+.globe { position: relative; width: min(100%, 38rem); margin: auto; }
+.globe svg { display: block; width: 100%; height: auto; overflow: visible; }
+.globe canvas { position: absolute; left: 7.5%; top: 5.2%; width: 85%; aspect-ratio: 1; border-radius: 50%; pointer-events: none; }
+.shaking .globe { animation: shake .7s cubic-bezier(.3,.1,.3,1); transform-origin: 50% 100%; }
+@keyframes shake { 15% { transform: rotate(-7deg) translateY(-10px); } 35% { transform: rotate(6deg) translateY(-14px); } 55% { transform: rotate(-4deg) translateY(-6px); } 78% { transform: rotate(2deg); } }
+.globe g[data-t], .globe [data-x], .globe [data-s] { transition: opacity .35s; }
+.off { opacity: 0; }
+.panel { display: grid; gap: 1.75rem 2.5rem; align-content: start; }
+@media (min-width: 30rem) { .panel { grid-template-columns: 1fr 1fr; } .wide { grid-column: 1 / -1; } }
+/* On a small screen the globe stays in view, or nobody could see what a control does. */
+@media (max-width: 61.99rem) {
+  html { scroll-padding-top: calc(min(56vw, 36vh) * 1.2); }
+  header { order: -1; }
+  .stage { position: sticky; top: 0; z-index: 5; margin-inline: calc(clamp(1rem, 4vw, 4.5rem) * -1); padding: .5rem 0; background: linear-gradient(var(--ground) 92%, transparent); }
+  .globe { width: min(56vw, 36vh); }
+}
+@media (min-width: 62rem) {
+  .top { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+  .stage { position: sticky; top: 2rem; grid-row: 1 / 3; }
+  .globe { width: min(100%, 38rem, 86vh); }
+}
+.name, legend { display: block; font-weight: 700; font-size: 1.25rem; margin-bottom: .5rem; }
+
+/* BUTTONS. The base looks pressable because it has a lip of drifted snow below it, and loses it when pressed. */
+.btn { --face: var(--snow); --lip: #e79ab4; --text: var(--deep); display: inline-flex; align-items: center; justify-content: center; gap: .625rem; min-height: 3.25rem; padding: .5rem 1.5rem; border: 0; border-radius: var(--round); background: var(--face); color: var(--text); font-weight: 700; cursor: pointer; box-shadow: 0 5px 0 var(--lip); transition: transform .12s, box-shadow .12s, background-color .15s; }
+.btn:hover, .btn.is-hover { background: var(--hover, #ffeaf1); }
+.btn:active, .btn.is-press { transform: translateY(4px); box-shadow: 0 1px 0 var(--lip); }
+/* The focus ring must not wipe the lip, so both shadows are listed. */
+.btn:focus-visible, .btn.is-focus { outline: 3px solid var(--focus); outline-offset: 3px; box-shadow: 0 5px 0 var(--lip); }
+.btn.quiet { --face: transparent; --hover: var(--trough); --lip: transparent; --text: var(--snow); box-shadow: inset 0 0 0 2px var(--snow); }
+.btn.quiet:active, .btn.quiet.is-press { background: var(--deep); }
+.btn.plain { --face: transparent; --hover: var(--trough); --text: var(--snow); box-shadow: none; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .25em; padding-inline: .75rem; }
+.btn.harm { --face: var(--deep); --hover: #2e0214; --lip: #2e0214; --text: var(--snow); }
+.btn.big { min-height: 5rem; padding-inline: 2.75rem; font-size: 1.75rem; font-weight: 800; --lip-h: 8px; }
+/* Unavailable: flat, melted, and still readable. aria-disabled keeps it focusable so the reason can be read. */
+.btn[aria-disabled=true] { background: var(--trough); color: var(--blush); box-shadow: none; transform: none; cursor: not-allowed; }
+/* valyrian-ignore motion.pause: it runs only while an order is being sent */
+.btn .spin { width: 1.25em; height: 1.25em; border: 3px solid #d889a4; border-top-color: var(--deep); border-radius: 50%; animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(1turn); } }
+.row { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; }
+
+/* SLIDER. The filled part is snow lying in a trough; --v is set from the script. */
+input[type=range] { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: var(--hit); margin: 0; background: none; cursor: grab; }
+input[type=range]:active { cursor: grabbing; }
+input[type=range]::-webkit-slider-runnable-track { height: 1.25rem; border-radius: var(--round); background: linear-gradient(var(--snow) 0 0) 0 / calc(1.25rem + (100% - 2.5rem) * var(--v, .5)) 100% no-repeat var(--trough); }
+input[type=range]::-moz-range-track { height: 1.25rem; border-radius: var(--round); background: var(--trough); }
+input[type=range]::-moz-range-progress { height: 1.25rem; border-radius: var(--round); background: var(--snow); }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 2.5rem; height: 2.5rem; margin-top: -.625rem; border-radius: 50%; border: 3px solid var(--deep); background: radial-gradient(circle at 35% 30%, #fff 45%, #f3c1d1); }
+input[type=range]::-moz-range-thumb { width: 2.5rem; height: 2.5rem; box-sizing: border-box; border-radius: 50%; border: 3px solid var(--deep); background: #fff; }
+input[type=range]:focus-visible { border-radius: var(--round); }
+.split { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+
+/* SEGMENTED. Radios in a trough; the snowball slides behind the words. */
+.seg { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); padding: 4px; border-radius: var(--round); background: var(--trough); }
+.seg label { position: relative; z-index: 1; display: grid; place-items: center; min-height: var(--hit); border-radius: var(--round); font-weight: 700; cursor: pointer; transition: color .15s; }
+.seg input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.seg::before { content: ""; position: absolute; inset: 4px auto 4px 4px; width: calc((100% - 8px) / 3); border-radius: var(--round); background: var(--snow); transform: translateX(calc(100% * var(--at, 0))); transition: transform .28s cubic-bezier(.3,1.2,.5,1); }
+.seg:has(label:nth-of-type(2) :checked) { --at: 1; } .seg:has(label:nth-of-type(3) :checked) { --at: 2; }
+.seg label:has(:checked) { color: var(--deep); }
+.seg label:hover:not(:has(:checked)) { text-decoration: underline; text-underline-offset: .25em; }
+label:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 3px; }
+label input:focus-visible { outline: none; box-shadow: none; }
+
+/* PICTURE RADIOS. Use them when a picture says more than the word. The word stays. */
+.pics { display: grid; grid-template-columns: repeat(3, 1fr); gap: .75rem; }
+.pics label { position: relative; display: grid; justify-items: center; padding: .75rem .25rem .625rem; border-radius: 1.5rem; background: var(--trough); font-weight: 700; cursor: pointer; }
+.pics input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.pics svg { width: 5rem; max-width: 80%; height: auto; }
+.pics label:hover { background: var(--deep); }
+.pics label:has(:checked) { background: var(--snow); color: var(--deep); }
+/* Selection is a shape as well as a colour. */
+.pics label:has(:checked)::after { content: ""; position: absolute; top: .5rem; right: .5rem; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--deep) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 12.5 4 4 8-9' fill='none' stroke='%23fff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+
+/* CHECKBOX and SWITCH. Both are native checkboxes; the switch adds role="switch". */
+.check, .switch { display: flex; align-items: center; gap: .875rem; min-height: var(--hit); cursor: pointer; border-radius: .75rem; }
+.check input, .switch input { appearance: none; flex: none; margin: 0; cursor: pointer; background: var(--trough); position: relative; transition: background-color .15s; }
+.check input { width: 1.875rem; height: 1.875rem; border-radius: .625rem; box-shadow: inset 0 0 0 2px var(--blush); }
+.check:hover input, .switch:hover input { background-color: var(--deep); }
+.check input:is(:checked, :indeterminate) { background: var(--snow); box-shadow: none; }
+.check input::after { content: ""; position: absolute; inset: 0; background: var(--deep); transform: scale(0); transition: transform .16s cubic-bezier(.3,1.6,.6,1); clip-path: polygon(20% 52%, 31% 41%, 43% 54%, 70% 25%, 81% 36%, 43% 76%); }
+.check input:indeterminate::after { clip-path: inset(43% 22% 43% 22% round 2px); }
+.check input:is(:checked, :indeterminate)::after { transform: scale(1); }
+.kids { margin-left: 2.75rem; }
+.switch { justify-content: space-between; }
+.switch input { width: 4rem; height: 2.25rem; border-radius: var(--round); box-shadow: inset 0 0 0 2px var(--blush); }
+.switch input::after { content: ""; position: absolute; left: 5px; top: 5px; width: 1.625rem; height: 1.625rem; border-radius: 50%; background: var(--blush); transition: transform .22s cubic-bezier(.3,1.3,.5,1), background-color .15s; }
+.switch input:checked { background: var(--snow); box-shadow: none; }
+.switch input:checked::after { transform: translateX(1.75rem); background: var(--pine); }
+
+/* STEPPER. A real number field between two buttons. */
+.stepper { display: inline-grid; grid-template-columns: 3rem 3.5rem 3rem; padding: 4px; border-radius: var(--round); background: var(--trough); }
+.stepper button { height: 3rem; border: 0; border-radius: 50%; background: var(--snow); color: var(--deep); font-size: 1.75rem; font-weight: 700; line-height: 1; cursor: pointer; }
+.stepper button:hover { background: #ffeaf1; } .stepper button:active { transform: scale(.92); }
+.stepper button[aria-disabled=true] { background: transparent; color: var(--blush); cursor: not-allowed; transform: none; }
+.stepper input { width: 100%; border: 0; background: none; text-align: center; font-size: 1.5rem; font-weight: 800; appearance: textfield; -moz-appearance: textfield; border-radius: .5rem; }
+.stepper input::-webkit-inner-spin-button { appearance: none; }
+.text input { width: 100%; min-height: 3.25rem; padding: .5rem 1rem; border: 0; border-radius: 1rem; background: var(--snow); color: var(--deep); font-weight: 700; font-size: 1.25rem; }
+.note { color: var(--blush); font-size: 1rem; }
+.order { background: var(--trough); border-radius: 2rem; padding: 1.5rem; }
+.order p { margin-top: .75rem; }
+
+.states .spin { animation: none !important; }
+/* STATE SHEET: snow at the bottom of the globe. */
+.sheet { background: var(--snow); color: var(--deep); padding: clamp(3rem, 7vw, 7rem) clamp(1rem, 4vw, 4.5rem); border-radius: 50% 50% 0 0 / clamp(1.5rem, 6vw, 6rem) clamp(1.5rem, 6vw, 6rem) 0 0; }
+.sheet > * { max-width: 91rem; margin-inline: auto; }
+.sheet h2 { padding-right: max(0rem, 100% - 14ch); font-weight: 900; font-size: clamp(2.25rem, 6vw, 5rem); line-height: .92; letter-spacing: -.035em; }
+.sheet > p { max-width: 91rem; padding-right: max(0rem, 100% - 60ch); margin-block: 1.25rem 2.5rem; }
+.states { background: var(--ground); color: #fff; border-radius: 2rem; padding: clamp(1rem, 3vw, 2.5rem); display: grid; gap: 2rem 1.5rem; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); }
+.states dt { font-weight: 700; margin-bottom: .75rem; }
+.states dd { margin: 0; }
+.states dd p { font-size: 1rem; color: var(--blush); margin-top: 1rem; max-width: 24ch; }
+.rules { display: grid; gap: 2rem clamp(2rem, 5vw, 5rem); grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); margin-top: 3.5rem; }
+.rules h3 { font-size: 1.5rem; font-weight: 800; margin-bottom: .25rem; }
+html:not(.js) .needs { display: none; }
+
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important; } .btn .spin { border-style: dotted; border-color: var(--deep); } }
+@media (forced-colors: active) { .check input, .switch input, input[type=range] { appearance: auto; } .check input::after, .switch input::after { display: none; } .seg label:has(:checked), .pics label:has(:checked) { outline: 3px solid Highlight; } .btn { border: 1px solid; } }
+</style>
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<main>
+<form class="top" id="f" onsubmit="return false">
+  <div class="stage">
+    <div class="globe" role="img" aria-labelledby="desc">
+      <svg viewBox="0 0 600 690" aria-hidden="true">
+        <defs>
+          <clipPath id="c"><circle cx="300" cy="291" r="255"/></clipPath>
+          <radialGradient id="glass" cx=".34" cy=".26" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/><stop offset=".84" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".6"/></radialGradient>
+          <linearGradient id="wood" x1="0" x2="1"><stop offset="0" stop-color="#4b1d12"/><stop offset=".22" stop-color="#a5532b"/><stop offset=".45" stop-color="#7c3519"/><stop offset="1" stop-color="#34110b"/></linearGradient>
+          <g id="tree"><path d="M-6-10h12v32h-12z" fill="#4a2413"/><path d="M0-110-30-52h12L-42-8h84L18-52h12z" fill="#0c5a4b"/><path d="M0-110-30-52h12l9-17 9 11 11-10 7 16h12z" fill="#fff"/><path d="M-42-8l10-19 12 11 10-9 12 11 11-10 12 9 7-9 10 16z" fill="#fff"/></g>
+        </defs>
+        <ellipse cx="300" cy="672" rx="235" ry="18" fill="#7d0a35"/>
+        <g clip-path="url(#c)">
+          <rect width="600" height="600" fill="#1c2b66"/>
+          <g data-t="dusk" class="off"><rect width="600" height="600" fill="#f08a5d"/><rect y="0" width="600" height="230" fill="#b3507c"/><ellipse cx="300" cy="230" rx="420" ry="66" fill="#d96a68"/></g>
+          <g data-t="day" class="off"><rect width="600" height="600" fill="#8fd0ea"/><path d="M80 190q14-34 48-26 18-36 56-18 34-4 38 26 26 2 24 22H82zM390 120q10-26 38-20 16-24 42-10 26 0 28 24 18 4 14 18H392z" fill="#fff"/></g>
+          <g data-t="night" fill="#fff"><circle cx="120" cy="190" r="3"/><circle cx="190" cy="95" r="4"/><circle cx="270" cy="150" r="2.5"/><circle cx="480" cy="230" r="3"/><circle cx="350" cy="75" r="3"/><circle cx="90" cy="290" r="2.5"/><circle cx="515" cy="300" r="3"/><circle cx="235" cy="225" r="2.5"/></g>
+          <g data-x="moon"><circle cx="425" cy="150" r="46" fill="#ffe9ad"/><circle cx="410" cy="138" r="9" fill="#f1d288"/><circle cx="440" cy="166" r="13" fill="#f1d288"/><circle cx="436" cy="128" r="5" fill="#f1d288"/></g>
+          <path d="M0 400q90-90 190-50 70-80 170-20 110-50 250 60v220H0z" fill="#fff" opacity=".35"/>
+          <path d="M0 450q170-80 330-36t290-14v210H0z" fill="#dcecf8"/>
+          <g id="trees"></g>
+          <g data-s="cottage"><path d="M213 330h150v128H213z" fill="#e8a13a"/><path d="M363 330h46v112l-46 16z" fill="#b4721d"/><path d="m288 246-94 90h34l60-58 60 58 90-8-52-80z" fill="#fff"/><path d="m288 278-60 56h120z" fill="#e8a13a"/><path d="M350 214h30v60h-30z" fill="#8a2a1b"/><path d="M344 206h42v14h-42z" fill="#fff"/><path d="M270 392h38v66h-38z" fill="#8a2a1b"/><circle cx="300" cy="427" r="3.5" fill="#ffd166"/><g class="lit" fill="#6b4a1e"><path d="M230 368h28v34h-28zM320 368h28v34h-28zM276 306h24v22h-24z"/><path d="m376 368 20-5v34l-20 7z"/></g><path d="M244 368v34M230 385h28M334 368v34M320 385h28" stroke="#fff" stroke-width="3"/></g>
+          <g data-s="light" class="off"><path class="beam off" d="M300 218 30 130v110zM300 218l270-88v110z" fill="#ffe9ad" opacity=".55"/><path d="M268 250h64l22 210H246z" fill="#fff"/><path d="m263 298 74 0 5 48h-84zM254 392h92l5 48H249z" fill="#d8283c"/><path d="M258 240h84v14h-84z" fill="#33142a"/><path class="lit" d="M276 198h48v42h-48z" fill="#6b4a1e"/><path d="M276 198v42M300 198v42M324 198v42" stroke="#33142a" stroke-width="4"/><path d="M300 160q34 8 34 38h-68q0-30 34-38z" fill="#d8283c"/><path d="M266 198q-2-16 10-26 24-18 48 0 12 10 10 26-20-10-34-4-16-8-34 4z" fill="#fff"/><path d="M288 420h24v40h-24z" fill="#33142a"/></g>
+          <g data-s="whale" class="off" transform="translate(0 -26)"><path d="M150 452q-8-126 128-130 104-2 126 62 30 6 42-34-34-8-38-42 34-4 50 18 14-26 50-24-2 36-38 46 2 104-104 118-160 14-216-14z" fill="#33518f"/><path d="M152 424q88 40 214 2-34 48-96 44-92 0-118-26z" fill="#cfe0f2"/><circle class="lit" cx="206" cy="396" r="8" fill="#14204a"/><path d="M178 360q50-52 128-32 24 6 34 14-44-10-76 6-44-14-86 12z" fill="#fff"/><path d="M262 316q-4-46-36-54M262 316q4-52 40-58M262 316v-66" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/></g>
+          <g data-x="smoke" fill="#fff" class="off"><circle cx="372" cy="186" r="11"/><circle cx="388" cy="162" r="15"/><circle cx="376" cy="134" r="18"/></g>
+          <g data-x="dog"><path d="M150 452q-4-30 24-32l34-2q0-20 16-24l4-12 10 10q18 2 20 14l-14 8q-2 14-10 20l-2 34h-10l-2-22h-34l-4 22h-10l-2-26q-10 0-14-22" fill="#6e2f14"/><path d="M212 414q10 8 24 6l-2 10q-12 2-22-4z" fill="#d8283c"/><circle cx="238" cy="400" r="2.5" fill="#fff"/></g>
+          <path id="drift" d="M0 470q150-42 300-12t300-14v300H0z" fill="#fff"/>
+        </g>
+        <circle cx="300" cy="291" r="255" fill="url(#glass)"/>
+        <path d="M120 210q38-94 128-126" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round" opacity=".75"/>
+        <circle cx="103" cy="258" r="8" fill="#fff" opacity=".75"/>
+        <path d="M128 500q172 62 344 0l22 40q-194 66-388 0z" fill="#d9a441"/><path d="M106 540q194 62 388 0l34 112q-228 62-456 0z" fill="url(#wood)"/><path d="M72 652q228 62 456 0l4 14q-232 66-464 0z" fill="#d9a441"/>
+        <path d="M168 588q132 34 264 0v46q-132 32-264 0z" fill="#ffd166"/>
+        <text id="plaque" x="300" y="632" text-anchor="middle" font-family="Gabarito, sans-serif" font-weight="800" font-size="27" fill="#4a0420">Home, mostly</text>
+      </svg>
+      <canvas id="snow" width="510" height="510" aria-hidden="true"></canvas>
+    </div>
+    <p class="sr" id="desc">A snow globe with a yellow cottage, a dog and a moon.</p>
+  </div>
+
+  <header><h1>Shake it</h1><p class="lede">Everything on this panel changes something in the globe. That is how you find out whether a control works.</p></header>
+
+  <div class="panel">
+    <div class="wide row needs">
+      <button class="btn big" id="shake" type="button">Shake</button>
+      <button class="btn quiet" id="reset" type="reset">Start again</button>
+    </div>
+
+    <fieldset class="wide"><legend>Inside</legend><div class="pics">
+      <label><input type="radio" name="scene" value="cottage" checked><svg viewBox="0 0 80 60" aria-hidden="true"><path d="M20 30h40v26H20z" fill="#e8a13a"/><path d="M40 8 12 32h56z" fill="#d8283c"/><path d="M34 38h12v18H34z" fill="#8a2a1b"/></svg>Cottage</label>
+      <label><input type="radio" name="scene" value="light"><svg viewBox="0 0 80 60" aria-hidden="true"><path d="M33 18h14l5 38H28z" fill="#fff" stroke="#4a0420" stroke-width="1.5"/><path d="M31.600 28h16.800l1.200 10H30.400zM29 48h22l1 8H28z" fill="#d8283c"/><path d="M34 9h12v9H34z" fill="#ffd166"/><path d="M40 2l9 7H31z" fill="#d8283c"/></svg>Lighthouse</label>
+      <label><input type="radio" name="scene" value="whale"><svg viewBox="0 0 80 60" aria-hidden="true"><path d="M8 48q-2-28 28-28 24 0 28 18 8-2 8-12-8-2-8-10 8 0 10 4 4-4 6-3 0 8-6 10 2 24-24 26-34 2-42-5z" fill="#6f93d6"/><circle cx="20" cy="36" r="2.500" fill="#4a0420"/></svg>Whale</label>
+    </div></fieldset>
+
+    <div class="wide"><div class="split"><label class="name" for="amount">Snow on the ground</label><output for="amount" id="amountOut">Ankle deep</output></div><input type="range" id="amount" min="0" max="100" step="5" value="35" style="--v:.35"></div>
+
+    <fieldset class="wide"><legend>Time of day</legend><div class="seg"><label><input type="radio" name="time" value="day">Day</label><label><input type="radio" name="time" value="dusk">Dusk</label><label><input type="radio" name="time" value="night" checked>Night</label></div></fieldset>
+
+    <fieldset><legend>Extras</legend>
+      <label class="check needs"><input type="checkbox" id="all">All of them</label>
+      <div class="kids"><label class="check"><input type="checkbox" name="x" value="dog" checked>Dog</label><label class="check"><input type="checkbox" name="x" value="moon" checked>Moon</label><label class="check"><input type="checkbox" name="x" value="smoke">Smoke or spray</label></div>
+    </fieldset>
+
+    <div>
+      <label class="switch"><span>Lights on</span><input type="checkbox" role="switch" id="lights"></label>
+      <label class="switch"><span>Keep snowing</span><input type="checkbox" role="switch" id="fall" checked></label>
+      <div style="margin-top:1.25rem"><label class="name" for="count">Trees</label><div class="stepper"><button type="button" class="needs" id="less" aria-label="One tree fewer">−</button><input type="number" id="count" min="0" max="6" value="3" inputmode="numeric"><button type="button" class="needs" id="more" aria-label="One tree more">+</button></div></div>
+    </div>
+
+    <div class="text wide"><label class="name" for="label">On the plaque</label><input type="text" id="label" maxlength="18" value="Home, mostly" autocomplete="off"></div>
+
+    <div class="order wide needs">
+      <div class="row"><button type="button" class="btn" id="order"><span>Order this globe</span></button><button type="button" class="btn plain" id="copy">Copy the settings</button></div>
+      <p class="note" id="msg" role="status">Clear the plaque to see an unavailable button that says why.</p>
+    </div>
+  </div>
+</form>
+
+<section class="sheet" aria-labelledby="st">
+  <h2 id="st">Every button, in every state</h2>
+  <p>These are held still so you can compare them. A state you cannot tell from its neighbour at arm’s length is a state nobody will notice.</p>
+  <dl class="states">
+    <div><dt>At rest</dt><dd><span class="btn">Send it</span><p>A lip of snow says it can be pressed.</p></dd></div>
+    <div><dt>Pointer over</dt><dd><span class="btn is-hover">Send it</span><p>A hint for mouse users only. Never the sole sign.</p></dd></div>
+    <div><dt>Keyboard focus</dt><dd><span class="btn is-focus">Send it</span><p>Outside the shape, so it shows on any fill.</p></dd></div>
+    <div><dt>Pressed</dt><dd><span class="btn is-press">Send it</span><p>The lip goes at once, before any reply.</p></dd></div>
+    <div><dt>Working</dt><dd><span class="btn"><i class="spin"></i>Sending</span><p>Same size, a new verb, no second press.</p></dd></div>
+    <div><dt>Done</dt><dd><span class="btn"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="m3 10.500 5 5 9-11" fill="none" stroke="currentColor" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/></svg>Sent</span><p>Says what happened, then steps back.</p></dd></div>
+    <div><dt>Unavailable</dt><dd><span class="btn" aria-disabled="true">Send it</span><p>Flat, still readable, with a reason beside it.</p></dd></div>
+    <div><dt>Second choice</dt><dd><span class="btn quiet">Save for later</span><p>One full button on a screen. The rest are outlines.</p></dd></div>
+    <div><dt>Least</dt><dd><span class="btn plain">Not now</span><p>Looks like a link, has the height of a button.</p></dd></div>
+    <div><dt>Cannot be undone</dt><dd><span class="btn harm">Smash it</span><p>Names the damage. Never just “OK”.</p></dd></div>
+  </dl>
+  <div class="rules">
+    <div><h3>Checkbox or switch?</h3><p>A switch acts at once, like the lights. A checkbox is part of an answer you send later.</p></div>
+    <div><h3>Radios or segments?</h3><p>Segments fit two to four short words. Longer answers, or more of them, need a list of radios.</p></div>
+    <div><h3>Slider or stepper?</h3><p>Slide for “about this much”. Step for an exact small count, and let people type it.</p></div>
+  </div>
+</section>
+</main>
+<script>
+const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const amount = $('#amount'), count = $('#count'), all = $('#all'), extras = $$('[name=x]');
+const DEPTH = ['Bare', 'A dusting', 'Ankle deep', 'Knee deep', 'Up to the sills', 'Buried'];
+const SPOTS = [[112, 446, 1], [474, 440, 1.15], [58, 420, .7], [520, 415, .62], [430, 408, .55], [166, 402, .5]];
+// One function reads every control and draws the whole globe, so no control can disagree with the picture.
+function draw() {
+  const scene = $('[name=scene]:checked').value, time = $('[name=time]:checked').value, v = amount.value / 100;
+  const word = DEPTH[Math.round(v * 5)];
+  $$('[data-s]').forEach((g) => g.classList.toggle('off', g.dataset.s !== scene));
+  $$('[data-t]').forEach((g) => g.classList.toggle('off', g.dataset.t !== time));
+  extras.forEach((e) => $(`[data-x=${e.value}]`).classList.toggle('off', !e.checked));
+  $('[data-x=smoke]').setAttribute('transform', scene === 'whale' ? 'translate(-112 36)' : scene === 'light' ? 'translate(-73 -26)' : '');
+  const lit = $('#lights').checked;
+  $$('.lit').forEach((l) => l.setAttribute('fill', lit ? '#ffe27a' : l.closest('[data-s=whale]') ? '#14204a' : '#6b4a1e'));
+  $('.beam').classList.toggle('off', !lit);
+  amount.style.setProperty('--v', v);
+  amount.setAttribute('aria-valuetext', word);
+  $('#amountOut').textContent = word;
+  $('#drift').setAttribute('transform', `translate(0 ${22 - v * 105})`);
+  $('#trees').innerHTML = SPOTS.slice(0, count.value).map(([x, y, s]) => `<use href="#tree" transform="translate(${x} ${y}) scale(${s})"/>`).join('');
+  // aria-disabled, not disabled: focus would be thrown away when the limit is reached.
+  $('#less').setAttribute('aria-disabled', count.value <= 0); $('#more').setAttribute('aria-disabled', count.value >= 6);
+  const on = extras.filter((e) => e.checked).length;
+  all.checked = on === 3; all.indeterminate = on > 0 && on < 3;
+  const label = $('#label').value.trim();
+  $('#plaque').textContent = label;
+  $('#order').setAttribute('aria-disabled', !label);
+  $('#desc').textContent = `A snow globe at ${time} with a ${scene === 'light' ? 'lighthouse' : scene}, ${count.value} trees and snow ${word.toLowerCase()}${lit ? ', lights on' : ''}.`;
+}
+const step = (d) => { count.value = Math.min(6, Math.max(0, +count.value + d)); draw(); };
+$('#less').onclick = () => step(-1); $('#more').onclick = () => step(1);
+count.onchange = () => step(0);                       // typed 40? it becomes 6
+all.onchange = () => { extras.forEach((e) => { e.checked = all.checked; }); draw(); };
+$('#f').addEventListener('input', (e) => { if (e.target !== all && e.target !== count) draw(); });
+$('#f').addEventListener('reset', () => setTimeout(() => { draw(); $('#msg').textContent = 'Back to the globe you started with.'; }));
+$('#copy').onclick = async () => {
+  const text = `${$('#desc').textContent} Plaque: ${$('#label').value}`;
+  try { await navigator.clipboard.writeText(text); $('#msg').textContent = 'Copied.'; } catch { $('#msg').textContent = `Could not copy. Here it is: ${text}`; }
+};
+$('#label').addEventListener('input', () => { $('#msg').textContent = $('#label').value.trim() ? '' : 'Write something on the plaque first. It can be one letter.'; });
+$('#order').onclick = (e) => {
+  const b = e.currentTarget;
+  if (b.getAttribute('aria-disabled') === 'true') { $('#msg').textContent = 'Write something on the plaque first. It can be one letter.'; $('#label').focus(); return; }
+  if (b.dataset.busy) return;                         // a second press must not order a second globe
+  b.dataset.busy = 1; b.style.width = `${b.offsetWidth}px`; b.innerHTML = '<i class="spin"></i>Ordering'; $('#msg').textContent = 'Ordering.';
+  setTimeout(() => { b.textContent = 'Ordered'; $('#msg').textContent = 'Done. This is a demo, so nothing will arrive.'; setTimeout(() => { delete b.dataset.busy; b.textContent = 'Order this globe'; b.style.width = ''; }, 2600); }, 1500);
+};
+
+// SNOW. Flakes drift down; a shake adds upward speed and swirl that dies away.
+const cv = $('#snow'), cx = cv.getContext('2d'), R = 255;
+const flakes = Array.from({ length: 150 }, (_, i) => { const a = i * 2.4, r = R * Math.sqrt(i / 150); return { x: R + r * Math.cos(a), y: R + r * Math.sin(a), vx: 0, vy: 0, s: 1.6 + (i % 7) * .55, d: .35 + (i % 5) * .12 }; });
+function paint() { cx.clearRect(0, 0, 510, 510); cx.fillStyle = '#fff'; cx.beginPath(); for (const f of flakes) { if (f.y > 452) continue; cx.moveTo(f.x + f.s, f.y); cx.arc(f.x, f.y, f.s, 0, 7); } cx.fill(); }
+let raf = 0, energy = 0, seen = true;
+function tick(t) {
+  const falling = $('#fall').checked;
+  energy *= .985;
+  const floor = 440 - amount.value;
+  for (const f of flakes) {
+    const swirl = energy * .05;
+    f.vx += (-(f.y - R) * swirl + Math.sin(t / 900 + f.s * 9) * 2) * .004; f.vy += ((f.x - R) * swirl - energy * .4) * .004;
+    f.vx *= .96; f.vy *= .96;
+    f.x += f.vx; f.y += f.vy + f.d * (falling || energy > .5 ? 1.6 : 0);
+    const dx = f.x - R, dy = f.y - R, r = Math.hypot(dx, dy);
+    if (r > R - 6) { if (energy > 3) { f.x = R + dx / r * (R - 8); f.y = R + dy / r * (R - 8); f.vx *= -.5; f.vy *= -.5; } else if (dy > 0) f.y = R - Math.sqrt(Math.max(0, (R - 8) ** 2 - dx * dx)); else { f.x = R + dx * .97; } }
+    if (f.y > floor && energy < 6) { f.x = R + (Math.random() * 2 - 1) * R * .8; f.y = R - Math.sqrt(R * R * .94 - (f.x - R) ** 2); }
+  }
+  paint();
+  raf = seen && !document.hidden && (falling || energy > .5) ? requestAnimationFrame(tick) : 0;
+}
+const go = () => { if (!calm.matches && !raf) raf = requestAnimationFrame(tick); };
+$('#shake').onclick = () => {
+  energy = 90; for (const f of flakes) { f.vx += Math.random() * 14 - 7; f.vy -= Math.random() * 13; }
+  document.body.classList.remove('shaking'); void document.body.offsetWidth; document.body.classList.add('shaking');
+  if (calm.matches) { for (const f of flakes) { const a = Math.random() * 7, r = Math.sqrt(Math.random()) * 240; f.x = R + r * Math.cos(a); f.y = R + r * Math.sin(a); } paint(); }
+  go();
+};
+document.body.addEventListener('animationend', (e) => { if (e.animationName === 'shake') document.body.classList.remove('shaking'); });
+$('#fall').addEventListener('change', go);
+new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) go(); }).observe(cv);
+document.addEventListener('visibilitychange', go);
+draw(); paint(); go();
+</script>
+</body>
+</html>

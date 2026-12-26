@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your shirt and your settings, Tuesday League</title>
+<!-- valyrian: {"title":"Profile you can wear, settings that say what happens","category":"Components","use":"Account pages: a profile with a live preview and an explicit save, and settings that apply at once","tags":["settings","profile","unsaved changes","notifications","danger zone"],"tech":"Native form controls, SVG preview, dialog, beforeunload"} -->
+<style>
+@font-face { font-family: Urbanist; src: url("../../design-library/fonts/urbanist.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: Caveat; src: url("../../design-library/fonts/caveat.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+/* RESTYLE HERE */
+:root {
+  --lane: #45bdb5;         /* the profile panel */
+  --lane-2: #35a69f;
+  --ink: #12222b;          /* 7.3:1 on the lane */
+  --quiet: #4b5d66;
+  --sheet: #ffffff;
+  --pin: #ffe3ea;
+  --stripe: #d61f45;
+  --line: #75878f;
+  --ok: #0b6b4f;
+  --font: Urbanist, "Avenir Next", system-ui, sans-serif;
+  --hand: Caveat, "Segoe Script", cursive;
+  --edge: clamp(1rem, 4vw, 4rem);
+}
+* { box-sizing: border-box; }
+html { color-scheme: only light; -webkit-text-size-adjust: 100%; scroll-padding-top: 5rem; }
+body { margin: 0; background: var(--sheet); color: var(--ink); font: 550 1.0625rem/1.45 var(--font); }
+h1, h2, h3, p, fieldset, legend, ul { margin: 0; padding: 0; border: 0; } ul { list-style: none; }
+button, input, select { font: inherit; color: inherit; } button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+[hidden] { display: none !important; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* PROFILE */
+.me { background: var(--lane); display: grid; gap: 1.5rem clamp(2rem, 5vw, 6rem); padding: clamp(1.25rem, 3vw, 3rem) var(--edge) 0; }
+@media (min-width: 60rem) { .me { grid-template-columns: minmax(0, 1.15fr) minmax(22rem, 30rem); justify-content: center; } }
+h1 { font-weight: 900; font-size: clamp(2.75rem, 6vw, 6rem); line-height: .9; letter-spacing: -.05em; }
+.shirt { align-self: end; min-width: 0; } .shirt svg { display: block; width: min(100%, 46rem); margin: 0 auto -1px; }
+.shirt [fill], .shirt [stroke] { transition: fill .25s, stroke .25s; }
+.fields { padding-bottom: 2.5rem; }
+.fields > p { margin-top: .75rem; max-width: 38ch; }
+.f { margin-top: 1.375rem; } .f > label, .f legend { display: block; font-weight: 800; font-size: 1.125rem; }
+.f input[type=text] { width: 100%; min-height: 3.25rem; margin-top: .375rem; padding: .375rem 1rem; border: 3px solid var(--ink); border-radius: .75rem; background: #fff; font-weight: 700; font-size: 1.25rem; }
+.f .hint { margin-top: .25rem; } .f .err { margin-top: .375rem; font-weight: 800; background: #fff; padding: .25rem .625rem; color: #a3122f; } .f .err:empty { display: none; }
+.sw { display: flex; flex-wrap: wrap; gap: .625rem; margin-top: .5rem; }
+.sw label { position: relative; display: grid; place-items: center; width: 3.5rem; height: 3.5rem; border-radius: .75rem; background: #fff; border: 3px solid transparent; cursor: pointer; overflow: hidden; }
+.sw input { position: absolute; inset: 0; opacity: 0; margin: 0; width: 100%; height: 100%; cursor: pointer; }
+.sw label:has(:checked) { border-color: var(--ink); box-shadow: inset 0 0 0 4px #fff; } .sw label:has(:focus-visible) { outline: 3px solid var(--ink); outline-offset: 3px; } .sw input:focus-visible { outline: none; }
+.sw i { position: absolute; inset: 0; background: linear-gradient(90deg, var(--a) 62%, var(--b) 0); z-index: -0; pointer-events: none; } .sw label:has(:checked) i { inset: 4px; border-radius: .375rem; }
+.sw svg { width: 2.25rem; height: 2.25rem; pointer-events: none; }
+/* SAVE BAR: appears only when there is something to lose. */
+.save { position: sticky; bottom: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; padding: .75rem var(--edge); background: var(--ink); color: #fff; }
+.save div { display: flex; gap: .625rem; } .save :focus-visible { outline-color: #fff; }
+.b { min-height: 2.875rem; padding: .375rem 1.375rem; border: 3px solid currentColor; border-radius: .75rem; background: none; font-weight: 800; }
+.save .full { background: #fff; color: var(--ink); border-color: #fff; } .save .b:hover { background: #2d444f; } .save .full:hover { background: var(--pin); }
+
+/* SETTINGS: red pinstripes, like the edge of a lane sheet */
+.set { display: grid; gap: 2.5rem clamp(2rem, 5vw, 6rem); padding: clamp(2.5rem, 5vw, 5rem) var(--edge) 6rem; max-width: 96rem; margin: auto; }
+@media (min-width: 60rem) { .set { grid-template-columns: 14rem minmax(0, 1fr); } .jump { position: sticky; top: 1.5rem; align-self: start; } }
+.jump a { display: flex; align-items: center; min-height: 2.75rem; padding-left: .875rem; border-left: 5px solid #d9e0e3; color: inherit; font-weight: 700; text-decoration: none; } .jump a:hover { border-color: var(--ink); } .jump a[aria-current] { border-color: var(--stripe); }
+@media (max-width: 59.99rem) { .jump ul { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; } .jump a { border-left: 0; padding: 0; text-decoration: underline; text-underline-offset: .25em; } }
+.group + .group { margin-top: 4rem; }
+.group h2 { font-weight: 900; font-size: clamp(2rem, 3.6vw, 3.25rem); line-height: 1; letter-spacing: -.035em; } .group > p { margin-top: .5rem; color: var(--quiet); max-width: 58ch; }
+/* THE CONSEQUENCE: settings add up to something, so say what. */
+.sum { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.5rem; margin-top: 1.25rem; padding: 1.25rem 1.5rem; background: var(--pin); border-radius: 1rem; }
+.sum b { font-weight: 900; font-size: clamp(1.5rem, 2.6vw, 2.25rem); letter-spacing: -.03em; line-height: 1.05; } .sum .dots { display: flex; gap: .375rem; flex-wrap: wrap; }
+.dots i { width: 1.125rem; height: 1.125rem; border-radius: 50%; background: var(--stripe); } .dots i.off { background: none; border: 2px solid #c58c9a; }
+.rows { margin-top: 1rem; }
+.rows > li { display: grid; grid-template-columns: 1fr auto; gap: .25rem 1.5rem; align-items: center; padding: 1rem 0; border-bottom: 1px solid #b9c4c9; }
+.rows h3, .rows label.t { font-weight: 800; font-size: 1.1875rem; line-height: 1.25; } .rows p { color: var(--quiet); max-width: 54ch; }
+.rows label.t { cursor: pointer; }
+.rows .saved { grid-column: 1 / -1; font-weight: 700; color: var(--ok); min-height: 0; } .rows .saved:empty { display: none; }
+.rows .saved.bad { color: #a3122f; }
+.switch { appearance: none; position: relative; width: 4.25rem; height: 2.375rem; margin: 0; border: 3px solid var(--ink); border-radius: 2rem; background: #fff; cursor: pointer; transition: background-color .15s; }
+.switch::before { content: ""; position: absolute; left: 4px; top: 4px; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: radial-gradient(circle at 42% 30%, #fff 0 2px, transparent 2.500px), radial-gradient(circle at 60% 30%, #fff 0 2px, transparent 2.500px), radial-gradient(circle at 51% 48%, #fff 0 2px, transparent 2.500px), var(--ink); transition: transform .25s cubic-bezier(.3,1.1,.5,1); }
+.switch:checked { background: var(--lane); } .switch:checked::before { transform: translateX(1.8rem) rotate(200deg); }
+.rows select { min-height: 2.875rem; padding: 0 2.25rem 0 1rem; border: 3px solid var(--ink); border-radius: .75rem; font-weight: 700; background: #fff; max-width: 100%; }
+@media (max-width: 34rem) { .rows > li:has(select) { grid-template-columns: 1fr; } }
+.group .b:hover { background: #edf2f4; }
+.end .rows > li { border-color: var(--stripe); } .b.harm { color: #a3122f; } .group .b.harm:hover { background: #fdeef1; }
+dialog { width: min(32rem, calc(100vw - 2rem)); padding: 1.75rem; border: 0; border-radius: 1.25rem; color: inherit; } dialog::backdrop { background: rgb(18 34 43 / .65); }
+dialog h2 { font-weight: 900; font-size: 2rem; line-height: 1.02; letter-spacing: -.03em; } dialog p, dialog ul { margin-top: .75rem; } dialog li { padding-left: 1.5rem; position: relative; margin-top: .25rem; } dialog li::before { content: ""; position: absolute; left: 0; top: .5em; width: .625rem; height: .625rem; border-radius: 50%; background: var(--stripe); }
+dialog .acts { display: flex; flex-wrap: wrap; gap: .625rem; margin-top: 1.5rem; } dialog .harm.full { background: #a3122f; border-color: #a3122f; color: #fff; } dialog .harm.full:hover { background: #850d25; }
+html:not(.js) .needs { display: none; }
+@media (prefers-reduced-motion: reduce) { * , ::before { transition: none !important; } }
+@media (forced-colors: active) { .switch { appearance: auto; } .sw label:has(:checked) { outline: 3px solid Highlight; } }
+</style>
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<form id="pf" onsubmit="return false" novalidate>
+<section class="me" aria-labelledby="h">
+  <div class="shirt">
+    <svg id="shirt" viewBox="0 0 720 640" role="img" aria-label="Your league shirt" style="--a:#1c1b22;--b:#ff9db3;--c:#fff">
+      <path d="M160 128q-46 18-66 62L20 366q-12 26 2 38l128 52q14 4 20-10l30-86z" fill="var(--a)"/><path d="M560 128q46 18 66 62l74 176q12 26-2 38l-128 52q-14 4-20-10l-30-86z" fill="var(--a)"/>
+      <path d="M22 362q-14 30 0 42l128 52q14 4 20-10l10-28L34 334zM698 362q14 30 0 42l-128 52q-14 4-20-10l-10-28 146-84z" fill="var(--b)"/>
+      <path d="M160 128l120-46q80 34 160 0l120 46q14 60 10 140l-14 372H164L150 268q-4-80 10-140z" fill="var(--a)"/>
+      <path d="M160 128l66-26 18 538h-80L150 268q-4-80 10-140zM560 128l-66-26-18 538h80l14-372q4-80-10-140z" fill="var(--b)"/><path d="M226 102l18 538M494 102l-18 538" stroke="var(--c)" stroke-width="5" fill="none"/>
+      <path d="M280 82q80 34 160 0l-80 122z" fill="#0b1318"/><path d="M302 90q58 22 116 0l-58 26z" fill="var(--b)"/><path d="M280 82l80 122-62 60-60-162zM440 82l-80 122 62 60 60-162z" fill="var(--b)"/><path d="M280 82l80 122-62 60-60-162M440 82l-80 122 62 60 60-162" fill="none" stroke="var(--c)" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M360 204v436" stroke="#000" stroke-opacity=".3" stroke-width="4"/><g fill="var(--c)"><circle cx="372" cy="290" r="8"/><circle cx="372" cy="380" r="8"/><circle cx="372" cy="470" r="8"/><circle cx="372" cy="560" r="8"/></g>
+      <path d="M392 396h78l-3 96q-36 22-72 0z" fill="none" stroke="var(--c)" stroke-width="3" stroke-dasharray="7 5"/>
+      <g id="emblem" transform="translate(431 446)"></g>
+      <text id="stitch" x="296" y="356" text-anchor="middle" font-family="Caveat, cursive" font-weight="700" font-size="60" fill="var(--c)" transform="rotate(-6 296 356)">Dolores</text>
+      <text id="team" x="296" y="392" text-anchor="middle" font-family="Urbanist, sans-serif" font-weight="800" font-size="15.5" fill="var(--c)" transform="rotate(-6 296 356)">Tuesday League</text>
+    </svg>
+  </div>
+  <div class="fields">
+    <h1 id="h">Your shirt</h1><p>This is what the other teams see. Change it as often as you like. The shirt here is drawn as you type.</p>
+    <div class="f"><label for="name">Name on the shirt</label><input type="text" id="name" name="name" value="Dolores" maxlength="14" autocomplete="nickname" aria-describedby="nh ne"><p class="hint" id="nh">Up to 14 letters. It does not have to be your real name.</p><p class="err" id="ne" role="alert"></p></div>
+    <fieldset class="f"><legend>Colours</legend><div class="sw">
+      <label style="--a:#1c1b22;--b:#ff9db3"><i></i><input type="radio" name="colour" value="0" checked aria-label="Black and pink"></label><label style="--a:#f7f3e8;--b:#d61f45"><i></i><input type="radio" name="colour" value="1" aria-label="Ivory and red"></label><label style="--a:#27418f;--b:#ffcf47"><i></i><input type="radio" name="colour" value="2" aria-label="Blue and yellow"></label><label style="--a:#7b2a4e;--b:#f6b26b"><i></i><input type="radio" name="colour" value="3" aria-label="Plum and apricot"></label><label style="--a:#e9582f;--b:#fff1d6"><i></i><input type="radio" name="colour" value="4" aria-label="Orange and cream"></label>
+    </div></fieldset>
+    <fieldset class="f"><legend>On the pocket</legend><div class="sw" id="emblems">
+      <label><input type="radio" name="emblem" value="pin" checked aria-label="A pin"><svg viewBox="-40 -40 80 80" aria-hidden="true"><g data-e="pin"><path d="M0-36q12 0 11 15-1 9-3 15 16 14 12 32-3 10-9 10h-22q-6 0-9-10-4-18 12-32-2-6-3-15-1-15 11-15z" fill="#fff" stroke="#12222b" stroke-width="3"/><path d="M-10-14h20M-9-8H9" stroke="#d61f45" stroke-width="4"/></g></svg></label>
+      <label><input type="radio" name="emblem" value="ball" aria-label="A ball"><svg viewBox="-40 -40 80 80" aria-hidden="true"><g data-e="ball"><circle r="31" fill="#d61f45" stroke="#12222b" stroke-width="3"/><g fill="#12222b"><circle cx="-6" cy="-12" r="5"/><circle cx="9" cy="-14" r="5"/><circle cx="4" cy="3" r="5"/></g></g></svg></label>
+      <label><input type="radio" name="emblem" value="cat" aria-label="A cat"><svg viewBox="-40 -40 80 80" aria-hidden="true"><g data-e="cat"><path d="M-28 26v-54l16 12h24l16-12v54q-28 14-56 0z" fill="#f6b26b" stroke="#12222b" stroke-width="3" stroke-linejoin="round"/><circle cx="-11" cy="2" r="4" fill="#12222b"/><circle cx="11" cy="2" r="4" fill="#12222b"/><path d="M-5 12H5l-5 6z" fill="#12222b"/></g></svg></label>
+      <label><input type="radio" name="emblem" value="bolt" aria-label="Lightning"><svg viewBox="-40 -40 80 80" aria-hidden="true"><g data-e="bolt"><path d="M8-36-24 6h18l-8 30L24-8H5z" fill="#ffcf47" stroke="#12222b" stroke-width="3" stroke-linejoin="round"/></g></svg></label>
+      <label><input type="radio" name="emblem" value="none" aria-label="Nothing"><svg viewBox="-40 -40 80 80" aria-hidden="true"><g data-e="none"></g><path d="M-22-18h44l-2 38q-20 10-40 0z" fill="none" stroke="#4b5d66" stroke-width="3" stroke-dasharray="6 5"/></svg></label>
+    </div></fieldset>
+  </div>
+</section>
+<div class="save needs" id="bar" hidden><p id="barText" role="status">The shirt has changes nobody else can see yet.</p><div><button type="button" class="b" id="discard">Put it back</button><button class="b full" id="save">Save the shirt</button></div></div>
+</form>
+
+<div class="set">
+  <nav class="jump" aria-label="Settings"><ul><li><a href="#messages">Messages</a></li><li><a href="#people">Who sees what</a></li><li><a href="#data">Your record</a></li><li><a href="#leaving">Leaving</a></li></ul></nav>
+  <main>
+    <p class="sr">Settings below are saved as soon as you change them.</p>
+    <section class="group" id="messages"><h2>Messages</h2><p>Each change here is saved at once. There is no button to remember.</p>
+      <div class="sum"><b id="total" role="status">About 4 texts a week</b><span class="dots" id="dots" aria-hidden="true"></span></div>
+      <ul class="rows">
+        <li><div><label class="t" for="s1">The night before we play</label><p>Lane, time and who you are up against. One a week.</p></div><input type="checkbox" role="switch" class="switch" id="s1" data-n="1" checked><p class="saved" role="status"></p></li>
+        <li><div><label class="t" for="s2">Scores, once the last frame is in</label><p>One a week, usually after 22:00.</p></div><input type="checkbox" role="switch" class="switch" id="s2" data-n="1" checked><p class="saved" role="status"></p></li>
+        <li><div><label class="t" for="s3">When a team is short of a player</label><p>About two a week. First to answer gets the place.</p></div><input type="checkbox" role="switch" class="switch" id="s3" data-n="2" checked><p class="saved" role="status"></p></li>
+        <li><div><label class="t" for="s4">Everything anyone says on the league board</label><p>About fourteen a week. More if there has been a tie.</p></div><input type="checkbox" role="switch" class="switch" id="s4" data-n="14"><p class="saved" role="status"></p></li>
+        <li><div><label class="t" for="s5">Keep quiet after</label><p>Messages wait until 9:00. The night-before one is sent early instead.</p></div><select id="s5"><option>21:00</option><option selected>22:00</option><option>Midnight</option><option value="never">Never quiet</option></select><p class="saved" role="status"></p></li>
+      </ul></section>
+    <section class="group" id="people"><h2>Who sees what</h2><p>Your name on the shirt is always visible to the people you play.</p>
+      <ul class="rows">
+        <li><div><label class="t" for="v1">My average</label><p id="v1p">Only your own team can see it.</p></div><select id="v1"><option value="Everyone in the league can see it.">The whole league</option><option value="Only your own team can see it." selected>My team</option><option value="Nobody but you can see it. The league secretary still can.">Only me</option></select><p class="saved" role="status"></p></li>
+        <li><div><label class="t" for="v2">Let other players find me by phone number</label><p>They must already have the number. It is never shown.</p></div><input type="checkbox" role="switch" class="switch" id="v2"><p class="saved" role="status"></p></li>
+      </ul></section>
+    <section class="group" id="data"><h2>Your record</h2><ul class="rows"><li><div><h3>Take a copy</h3><p>Every frame you have bowled here, as a file any spreadsheet can open.</p></div><a class="b" id="copy" href="#data" download="my-frames.csv" style="text-decoration:none;color:inherit;display:inline-flex;align-items:center">Download</a><p class="saved" role="status"></p></li></ul></section>
+    <section class="group end" id="leaving"><h2>Leaving</h2><ul class="rows"><li><div><h3>Miss a season</h3><p>Keeps your shirt, your average and your place in the queue. No messages until you are back.</p></div><button type="button" class="b" id="pause">Miss a season</button><p class="saved" role="status"></p></li><li><div><h3>Leave the league</h3><p>We will show you exactly what goes before anything does.</p></div><button type="button" class="b harm" id="leave">Leave the league</button><p class="saved" role="status"></p></li></ul></section>
+  </main>
+</div>
+<dialog id="dlg" aria-labelledby="dt"><h2 id="dt">Hang up the shirt?</h2><p>This removes, after thirty days:</p><ul><li>your shirt and the name on it</li><li>your average and every score</li><li>your place in the Tuesday team</li></ul><p>Come back within thirty days and it is all still here. Your team is told today.</p><div class="acts"><button type="button" class="b" id="stay">Stay in the league</button><button type="button" class="b harm full" id="really">Leave the league</button></div></dialog>
+<script>
+const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
+// PROFILE. Several choices make one shirt, and other people see it, so it is saved as one thing, on purpose.
+const LOOK = [['#1c1b22', '#ff9db3', '#ffffff'], ['#f7f3e8', '#d61f45', '#12222b'], ['#27418f', '#ffcf47', '#ffffff'], ['#7b2a4e', '#f6b26b', '#ffffff'], ['#e9582f', '#fff1d6', '#12222b']];
+const f = $('#pf'), get = () => ({ name: $('#name').value, colour: f.colour.value, emblem: f.emblem.value });
+let saved = get();
+const same = () => JSON.stringify(get()) === JSON.stringify(saved);
+function shirt() {
+  const v = get(), svg = $('#shirt'), t = $('#stitch'); LOOK[v.colour].forEach((c, i) => svg.style.setProperty(`--${'abc'[i]}`, c));
+  t.textContent = v.name.trim(); t.setAttribute('font-size', 60); const w = t.getComputedTextLength(); if (w > 110) t.setAttribute("font-size", Math.max(18, 60 * 110 / w));   // a long name is sewn smaller, never cut
+  $('#emblem').innerHTML = $(`[data-e=${v.emblem}]`).innerHTML;
+  const c = $('[name=colour]:checked').getAttribute('aria-label'), e = $('[name=emblem]:checked').getAttribute('aria-label').toLowerCase();
+  svg.setAttribute('aria-label', `${c} bowling shirt with the name ${v.name || 'missing'} and ${e} on the pocket`);
+  $('#bar').hidden = same();
+}
+f.addEventListener('input', () => { if ($('#name').value.trim()) $('#ne').textContent = ''; $('#barText').textContent = 'The shirt has changes nobody else can see yet.'; shirt(); });
+function put(v) { $('#name').value = v.name; $(`[name=colour][value="${v.colour}"]`).checked = true; $(`[name=emblem][value="${v.emblem}"]`).checked = true; shirt(); }
+$('#discard').onclick = () => { put(saved); $('#ne').textContent = ''; $('#name').focus(); };
+f.onsubmit = (e) => {
+  e.preventDefault(); if (same()) return;
+  if (!$('#name').value.trim()) { $('#ne').textContent = 'The shirt needs a name. An initial will do.'; $('#name').focus(); return; }
+  $('#name').value = $('#name').value.trim(); saved = get(); const b = $('#save'); b.textContent = 'Saved'; $('#barText').textContent = 'Saved. The other teams see it now.';
+  setTimeout(() => { b.textContent = 'Save the shirt'; if (same()) { if ($('#bar').contains(document.activeElement)) $('#name').focus({ preventScroll: true }); $('#bar').hidden = true; } }, 1800);
+};
+// The browser asks before leaving, but only if something would be lost.
+addEventListener('beforeunload', (e) => { if (!same()) e.preventDefault(); });
+
+// SETTINGS. Each one stands alone, so each one saves itself, and says so in its own row.
+function send() { return new Promise((ok, no) => { setTimeout(() => (navigator.onLine ? ok() : no()), 350); }); }   // replace with your request
+async function keep(el, undo) {
+  const note = el.closest('li').querySelector('.saved'); clearTimeout(note.t); note.classList.remove('bad');
+  // The control moves first. If saving fails it goes back, because a switch must never show something untrue.
+  try { await send(); note.textContent = 'Saved'; note.t = setTimeout(() => { note.textContent = ''; }, 2500); } catch { undo(); count(); note.classList.add('bad'); note.textContent = 'Not saved. You seem to be offline, so it is back as it was.'; }
+}
+function count() {
+  const n = $('#pause').dataset.on ? 0 : $$('[data-n]').reduce((s, x) => s + (x.checked ? +x.dataset.n : 0), 0);
+  $('#total').textContent = n ? `About ${n} ${n === 1 ? 'text' : 'texts'} a week` : 'No texts at all'; $('#dots').innerHTML = Array.from({ length: Math.max(7, n) }, (_, i) => `<i${i < n ? '' : ' class="off"'}></i>`).join('');
+}
+$$('.switch').forEach((s) => { s.onchange = () => { count(); keep(s, () => { s.checked = !s.checked; }); }; });
+$$('.rows select').forEach((s) => { let was = s.selectedIndex; s.onchange = () => { const before = was; was = s.selectedIndex; if (s.id === 'v1') $('#v1p').textContent = s.value; keep(s, () => { was = s.selectedIndex = before; if (s.id === 'v1') $('#v1p').textContent = s.value; }); }; });
+const pause = $('#pause'); pause.onclick = () => { const on = !pause.dataset.on, set = (v) => { pause.dataset.on = v ? 1 : ''; pause.textContent = v ? 'Back in the team' : 'Miss a season'; }; set(on); count(); keep(pause, () => set(!on)); };
+$('#copy').href = `data:text/csv;charset=utf-8,${encodeURIComponent('week,game,score\n1,1,121\n1,2,134\n2,1,118\n2,2,147\n')}`;
+$('#leave').onclick = () => { $('#dlg').showModal(); $('#stay').focus(); };
+$('#stay').onclick = () => $('#dlg').close();
+$('#really').onclick = () => { $('#dlg').close(); const n = $('#leave').closest('li').querySelector('.saved'); n.textContent = 'This is a demo, so you are still in the league.'; };
+const links = $$('.jump a'), spy = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) links.forEach((a) => { if (a.hash === `#${e.target.id}`) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); }); }), { rootMargin: '-20% 0px -70% 0px' });
+$$('.group').forEach((g) => spy.observe(g));
+shirt(); count(); document.fonts.ready.then(shirt);
+</script>
+</body>
+</html>

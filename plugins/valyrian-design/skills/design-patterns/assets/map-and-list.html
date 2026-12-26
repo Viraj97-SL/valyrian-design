@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ten good benches in Orrin Bridge</title>
+<!-- valyrian: {"title":"Benches on a map, and in a list","category":"Components","use":"Choosing a place when distance and position matter: a drawn map and a list that always agree","tags":["map","list","filter","location","split view"],"tech":"SVG map, CSS transforms for pan and zoom, pointer events"} -->
+<style>
+@font-face { font-family: "Host Grotesk"; src: url("../../design-library/fonts/hostgrotesk.woff2") format("woff2"); font-weight: 300 800; font-display: swap; }
+/* RESTYLE HERE. Recolour the map with six values. It is drawn, not loaded, so nothing is asked of a tile server. */
+:root {
+  --land: #ffcdbb;
+  --block: #f7ae96;
+  --park: #7cc3a0;
+  --tree: #3f9a72;
+  --river: #0d6f7c;
+  --river-2: #3d97a2;
+  --ink: #24133a;
+  --quiet: #5d4f70;        /* 7:1 on white */
+  --pick: #24133a;         /* chosen, in the map and in the list */
+  --wash: #fff0ea;
+  --font: "Host Grotesk", "Helvetica Neue", system-ui, sans-serif;
+  --edge: clamp(1rem, 2.5vw, 2.25rem);
+}
+* { box-sizing: border-box; }
+html { color-scheme: only light; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: #fff; color: var(--ink); font: 450 1.0625rem/1.4 var(--font); }
+h1, p, ul { margin: 0; padding: 0; } ul { list-style: none; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+[hidden] { display: none !important; }
+.app { display: grid; grid-template-columns: minmax(23rem, 34rem) minmax(0, 1fr); }
+.side { padding: var(--edge); min-width: 0; }
+h1 { font-weight: 800; font-size: clamp(2.75rem, 5vw, 5rem); line-height: .92; letter-spacing: -.055em; }
+.side > p { margin-top: .75rem; max-width: 40ch; }
+.filters { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.25rem; }
+.filters button { min-height: 2.75rem; padding: .375rem 1rem; border: 2px solid var(--ink); border-radius: 2rem; background: #fff; font-weight: 650; }
+.filters button:hover { background: var(--wash); }
+.filters button[aria-pressed=true] { background: var(--ink); color: #fff; }
+.filters button[aria-pressed=true]::before { content: "✓ "; }
+.count { margin-top: 1.25rem; font-weight: 700; }
+
+/* LIST. The whole row is one button; the detail opens under it, so nobody is sent to another page to learn one fact. */
+.list { margin-top: .5rem; }
+.bench { border-top: 2px solid var(--ink); scroll-margin: 1rem; } .bench:last-child { border-bottom: 2px solid var(--ink); }
+.row { display: grid; grid-template-columns: 5.25rem 1fr auto; gap: 1rem; align-items: center; width: 100%; padding: .75rem .5rem; border: 0; background: none; text-align: left; }
+.row b { display: block; font-weight: 750; font-size: 1.25rem; letter-spacing: -.02em; line-height: 1.15; } .row b + span { color: var(--quiet); display: block; margin-top: .125rem; line-height: 1.3; }
+.pic { width: 5.25rem; height: auto; display: block; }
+.far { font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.bench.look { background: var(--wash); }
+.row[aria-expanded=true] { background: var(--ink); color: #fff; } .row[aria-expanded=true] b + span { color: #e6d9f5; } .row[aria-expanded=true] .pic { background: var(--land); border-radius: .5rem; }
+.more { padding: .75rem .5rem 1.25rem; } .more p + p { margin-top: .5rem; color: var(--quiet); }
+.js .bench:not(.open) .more { display: none; }
+.empty { padding: 1.5rem 0; } .empty button { min-height: 2.75rem; padding: 0; border: 0; background: none; font-weight: 700; text-decoration: underline; text-underline-offset: .25em; }
+
+/* MAP */
+.map { position: sticky; top: 0; height: 100vh; height: 100dvh; overflow: hidden; background: var(--land); touch-action: pan-y pinch-zoom; cursor: grab; }
+.map:active { cursor: grabbing; }
+.map:focus-visible { outline-offset: -6px; }
+.sheet { position: absolute; left: 0; top: 0; width: 1000px; height: 900px; transform-origin: 0 0; transform: translate(var(--tx, 0px), var(--ty, 0px)) scale(var(--k, 1)); }
+.sheet svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.sheet.glide { transition: transform .45s cubic-bezier(.2,.8,.2,1); }
+.water { position: absolute; left: 250px; top: 630px; rotate: 5deg; color: #fff; font-weight: 700; font-size: 1.25rem; }
+/* Markers live in the map but are scaled back, so they stay the same size at every zoom. */
+.pin, .me { position: absolute; transform: translate(-50%, -100%) scale(calc(1 / var(--k, 1))); transform-origin: 50% 100%; }
+.pin { width: 3rem; height: 3.5rem; padding: 0; border: 0; background: none; z-index: 2; }
+.pin svg { width: 100%; height: 100%; } .pin path { fill: #fff; stroke: var(--ink); stroke-width: 3; } .pin .seat { fill: var(--ink); stroke: none; }
+.pin span { position: absolute; left: 50%; bottom: calc(100% + .25rem); translate: -50% 0; padding: .25rem .625rem; background: #fff; border-radius: .375rem; font-weight: 700; white-space: nowrap; visibility: hidden; pointer-events: none; }
+.pin.look, .pin.open { z-index: 5; } .pin.look span, .pin.open span { visibility: visible; }
+.pin.look path:first-child { fill: #ffe45e; } .pin.open path:first-child { fill: var(--pick); } .pin.open .seat { fill: #fff; }
+.pin.open { width: 4rem; height: 4.625rem; } .pin.out { opacity: .4; width: 1.75rem; height: 2rem; z-index: 1; }
+.me { transform: translate(-50%, -50%) scale(calc(1 / var(--k, 1))); transform-origin: 50% 50%; padding: .375rem .75rem; border-radius: 2rem; background: var(--ink); color: #ffe45e; font-weight: 700; white-space: nowrap; pointer-events: none; z-index: 3; }
+.tools { position: absolute; right: 1rem; bottom: 1rem; display: grid; gap: .5rem; z-index: 6; }
+.tools button, .again { min-width: 3rem; min-height: 3rem; padding: 0 1rem; border: 2px solid var(--ink); border-radius: .5rem; background: #fff; font-weight: 700; font-size: 1.25rem; } .tools button:hover, .again:hover { background: #ffe45e; }
+.tools button { padding: 0; } .tools [aria-disabled=true] { color: #8a7f96; cursor: not-allowed; }
+.again { position: absolute; z-index: 6; left: 50%; top: 1rem; translate: -50% 0; font-size: 1rem; white-space: nowrap; }
+.scale { position: absolute; left: 1rem; bottom: 1rem; z-index: 6; padding: .25rem .5rem 0; background: #fff; font-weight: 650; pointer-events: none; } .scale i { display: block; height: 6px; border: 2px solid var(--ink); border-top: 0; }
+html:not(.js) .needs { display: none; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+/* Phone: the map takes the top and stays; the list runs under it. Both are always in sight, so there is no switch to find. */
+@media (max-width: 56rem) {
+  .app { grid-template-columns: minmax(0, 1fr); } .map { grid-row: 1; height: 44vh; height: 44svh; min-height: 15rem; z-index: 5; } html { scroll-padding-top: calc(44svh + 1rem); }
+  .tools { grid-auto-flow: column; right: .5rem; bottom: .5rem; } .tools button { min-width: 2.75rem; min-height: 2.75rem; } .scale { left: .5rem; bottom: .5rem; } .row { grid-template-columns: 4rem 1fr auto; gap: .75rem; padding-inline: 0; } .row[aria-expanded=true] { padding-inline: .5rem; } .pic { width: 4rem; }
+}
+@media (prefers-reduced-motion: reduce) { .sheet.glide { transition: none; } }
+</style>
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<main class="app">
+<section class="side">
+  <h1>Ten good places to sit down</h1>
+  <p>Orrin Bridge is an invented town, but the rule is true everywhere: nobody minds a hill with a bench on it.</p>
+  <div class="filters needs" role="group" aria-label="Only show benches with"><button type="button" aria-pressed="false" data-f="back">A back</button><button type="button" aria-pressed="false" data-f="arms">Arms</button><button type="button" aria-pressed="false" data-f="shade">Afternoon shade</button><button type="button" aria-pressed="false" data-f="free">Step-free</button><button type="button" aria-pressed="false" data-f="river">River</button></div>
+  <p class="count" id="count" role="status">Ten benches, nearest first</p>
+  <ul class="list" id="list">
+<li class="bench" id="b2" data-i="2" data-x="524" data-y="322" data-f="back arms shade"><button type="button" class="row" aria-expanded="false" aria-controls="m2"><svg class="pic" viewBox="0 -16 160 122" aria-hidden="true"><path d="M4 100h152v5H4z" fill="#e9b3a1"/><path d="M26 24h8v44h-8zM42 24h8v44h-8zM58 24h8v44h-8zM74 24h8v44h-8zM90 24h8v44h-8zM106 24h8v44h-8zM122 24h8v44h-8zM18 66h124v10H18z" fill="#3f7a4c"/><path d="M20 20h120v7H20zM26 76h7v24h-7zM127 76h7v24h-7zM12 50h8v26h-8zM140 50h8v26h-8zM10 46h14v6H10zM136 46h14v6h-14z" fill="#24133a"/></svg><span><b>Two Lindens</b><span>Under the only shade in Middle Park</span></span><span class="far">170 m</span></button><div class="more" id="m2"><p>Best in June, when the trees hum.</p><p>Has a back, arms to push up on, shade after noon, steps to reach it. About 2 min on foot.</p></div></li>
+<li class="bench" id="b1" data-i="1" data-x="352" data-y="172" data-f="back shade free"><button type="button" class="row" aria-expanded="false" aria-controls="m1"><svg class="pic" viewBox="0 -16 160 122" aria-hidden="true"><path d="M4 100h152v5H4z" fill="#e9b3a1"/><path d="M22 34h116v8H22zM22 48h116v8H22zM18 66h124v10H18z" fill="#2f6f8f"/><path d="M30 34h7v66h-7zM123 34h7v66h-7zM24 76h112v4H24z" fill="#24133a"/></svg><span><b>Gable End</b><span>Out of the wind behind the chapel</span></span><span class="far">310 m</span></button><div class="more" id="m1"><p>The wall gives back the heat of the day until about nine.</p><p>Has a back, shade after noon, step-free. About 4 min on foot.</p></div></li>
+<li class="bench" id="b3" data-i="3" data-x="448" data-y="520" data-f="river"><button type="button" class="row" aria-expanded="false" aria-controls="m3"><svg class="pic" viewBox="0 -16 160 122" aria-hidden="true"><path d="M4 100h152v5H4z" fill="#e9b3a1"/><path d="M10 60h140v14H10z" fill="#8d8794"/><path d="M10 60h140v5H10z" fill="#fff" opacity=".35"/><path d="M22 74h22v26H22zM116 74h22v26h-22z" fill="#8d8794"/><path d="M22 74h22v7H22zM116 74h22v7h-22z" fill="#24133a" opacity=".35"/></svg><span><b>The Step</b><span>Not quite a bench, but everyone sits on it</span></span><span class="far">440 m</span></button><div class="more" id="m3"><p>Third step down. Watch the water after rain.</p><p>No back, sun all day, steps to reach it, by the river. About 6 min on foot.</p></div></li>
+<li class="bench" id="b4" data-i="4" data-x="690" data-y="222" data-f="back arms free"><button type="button" class="row" aria-expanded="false" aria-controls="m4"><svg class="pic" viewBox="0 -16 160 122" aria-hidden="true"><path d="M4 100h152v5H4z" fill="#e9b3a1"/><path d="M22 34h116v8H22zM22 48h116v8H22zM18 66h124v10H18z" fill="#7a4fa0"/><path d="M30 34h7v66h-7zM123 34h7v66h-7zM24 76h112v4H24z" fill="#24133a"/></svg><span><b>Mrs Adeyemi’s</b><span>Outside the hardware shop</span></span><span class="far">520 m</span></button><div class="more" id="m4"><p>Ask inside if you want the cushion.</p><p>Has a back, arms to push up on, sun all day, step-free. About 7 min on foot.</p></div></li>
+<li class="bench" id="b0" data-i="0" data-x="540" data-y="655" data-f="back arms free river"><button type="button" class="row" aria-expanded="false" aria-controls="m0"><svg class="pic" viewBox="0 -16 160 122" aria-hidden="true"><path d="M4 100h152v5H4z" fill="#e9b3a1"/><path d="M6 36h148v9H6zM6 50h148v9H6zM2 68h156v10H2z" fill="#e0452c"/><path d="M14 36h7v64h-7zM76 36h7v64h-7zM139 36h7v64h-7zM0 56h10v4H0zM150 56h10v4h-10z" fill="#24133a"/></svg><span><b>The Long Rest</b><span>On the bend, facing the evening</span></span><span class="far">740 m</span></button><div class="more" id="m0"><p>Sit at the left end. The other end is where the gulls are fed.</p><p>Has a back, arms to push up on, sun all day, step-free, by the river. About 10 min on foot.</p></div></li>
+<li class="bench" id="b7" data-i="7" data-x="206" data-y="625" data-f="river shade"><button type="button" class="row" aria-expanded="false" aria-controls="m7"><svg class="pic" viewBox="0 -16 160 122" aria-hidden="true"><path d="M4 100h152v5H4z" fill="#e9b3a1"/><path d="M10 60h140v14H10z" fill="#33518f"/><path d="M10 60h140v5H10z" fill="#fff" opacity=".35"/><path d="M22 74h22v26H22zM116 74h22v26h-22z" fill="#33518f"/><path d="M22 74h22v7H22zM116 74h22v7h-22z" fill="#24133a" opacity=".35"/></svg><span><b>Ferry Slip</b><span>Nobody has run the ferry since the bridge</span></span><span class="far">800 m</span></button><div class="more" id="m7"><p>Wear a coat. The stone never warms.</p><p>No back, shade after noon, steps to reach it, by the river. About 11 min on foot.</p></div></li>
+<li class="bench" id="b5" data-i="5" data-x="842" data-y="560" data-f="back free"><button type="button" class="row" aria-expanded="false" aria-controls="m5"><svg class="pic" viewBox="0 -16 160 122" aria-hidden="true"><path d="M4 100h152v5H4z" fill="#e9b3a1"/><path d="M22 34h116v8H22zM22 48h116v8H22zM18 66h124v10H18z" fill="#e39b1f"/><path d="M30 34h7v66h-7zM123 34h7v66h-7zM24 76h112v4H24z" fill="#24133a"/></svg><span><b>Halfway</b><span>On the hill, where you will want it</span></span><span class="far">960 m</span></button><div class="more" id="m5"><p>From here the road only goes down.</p><p>Has a back, sun all day, step-free. About 13 min on foot.</p></div></li>
+<li class="bench" id="b8" data-i="8" data-x="118" data-y="712" data-f="back free"><button type="button" class="row" aria-expanded="false" aria-controls="m8"><svg class="pic" viewBox="0 -16 160 122" aria-hidden="true"><path d="M4 100h152v5H4z" fill="#e9b3a1"/><path d="M26 24h8v44h-8zM42 24h8v44h-8zM58 24h8v44h-8zM74 24h8v44h-8zM90 24h8v44h-8zM106 24h8v44h-8zM122 24h8v44h-8zM18 66h124v10H18z" fill="#6a7f2a"/><path d="M20 20h120v7H20zM26 76h7v24h-7zM127 76h7v24h-7zM12 50h8v26h-8zM140 50h8v26h-8zM10 46h14v6H10zM136 46h14v6h-14z" fill="#24133a"/></svg><span><b>Low Meadow</b><span>By the allotment gate</span></span><span class="far">1050 m</span></button><div class="more" id="m8"><p>People leave spare courgettes on it in August.</p><p>Has a back, sun all day, step-free. About 14 min on foot.</p></div></li>
+<li class="bench" id="b6" data-i="6" data-x="940" data-y="505" data-f="shade free"><button type="button" class="row" aria-expanded="false" aria-controls="m6"><svg class="pic" viewBox="0 -16 160 122" aria-hidden="true"><path d="M4 100h152v5H4z" fill="#e9b3a1"/><path d="M70 0h20v70H70z" fill="#6b4a3a"/><circle cx="80" cy="4" r="30" fill="#2f8a63"/><circle cx="54" cy="14" r="18" fill="#2f8a63"/><circle cx="108" cy="12" r="20" fill="#277553"/><path d="M12 70q68 24 136 0v10q-68 24-136 0z" fill="#c85f86"/><path d="M12 70q68-18 136 0-68 24-136 0z" fill="#c85f86"/><path d="M24 84h7v18h-7zM76 92h7v14h-7zM130 84h7v18h-7z" fill="#24133a"/></svg><span><b>The Curl</b><span>Round a plane tree in East Field</span></span><span class="far">1080 m</span></button><div class="more" id="m6"><p>Seats twelve strangers without anyone facing anyone.</p><p>No back, shade after noon, step-free. About 14 min on foot.</p></div></li>
+<li class="bench" id="b9" data-i="9" data-x="588" data-y="838" data-f="back arms shade free"><button type="button" class="row" aria-expanded="false" aria-controls="m9"><svg class="pic" viewBox="0 -16 160 122" aria-hidden="true"><path d="M4 100h152v5H4z" fill="#e9b3a1"/><path d="M6 36h148v9H6zM6 50h148v9H6zM2 68h156v10H2z" fill="#9a4a2a"/><path d="M14 36h7v64h-7zM76 36h7v64h-7zM139 36h7v64h-7zM0 56h10v4H0zM150 56h10v4h-10z" fill="#24133a"/></svg><span><b>Quarry Seat</b><span>High, plain and very quiet</span></span><span class="far">1120 m</span></button><div class="more" id="m9"><p>You can hear the town but not make out a word.</p><p>Has a back, arms to push up on, shade after noon, step-free. About 15 min on foot.</p></div></li>
+  </ul>
+  <div class="empty" id="empty" hidden><p>No bench has all of that. The council has been told.</p><button type="button" id="clear">Drop the last choice</button></div>
+</section>
+<section class="map" id="map" tabindex="0" role="application" aria-label="Map of Orrin Bridge. Arrow keys move it, plus and minus zoom. Every bench on it is also in the list.">
+  <div class="sheet" id="sheet"><svg viewBox="0 0 1000 900" aria-hidden="true"><path d="M-600-600h2200v2100H-600z" fill="var(--land)"/><path d="M135 478h14v14h-14zM616 742h14v14h-14zM49 165h22v12h-22zM400 489h14v14h-14zM504 18h18v18h-18zM380 855h14v14h-14zM692 3h30v13h-30zM788 151h18v18h-18zM293 790h22v12h-22zM178 887h18v18h-18zM631 84h22v12h-22zM204 223h18v18h-18zM7 323h18v18h-18zM172 133h22v12h-22zM286 151h14v14h-14zM734 56h30v13h-30zM435 48h22v12h-22zM271 472h22v12h-22zM77 118h30v13h-30zM577 119h14v14h-14zM591 60h14v14h-14zM68 484h14v14h-14zM889 657h22v12h-22zM787 812h12v24h-12zM864 368h14v14h-14zM854 507h18v18h-18zM987 780h12v24h-12zM250 -2h12v24h-12zM155 809h30v13h-30zM793 673h22v12h-22zM871 337h18v18h-18zM260 186h30v13h-30zM377 456h12v24h-12zM272 535h12v24h-12zM4 116h30v13h-30zM230 120h14v14h-14zM977 97h14v14h-14zM947 610h22v12h-22zM748 474h14v14h-14zM599 674h30v13h-30zM72 833h30v13h-30zM123 401h14v14h-14zM368 503h18v18h-18zM319 877h14v14h-14zM336 367h12v24h-12zM420 23h18v18h-18zM513 510h22v12h-22zM404 96h14v14h-14zM598 18h14v14h-14zM325 804h30v13h-30zM313 311h18v18h-18zM490 441h18v18h-18zM877 115h22v12h-22zM90 501h12v24h-12zM904 865h14v14h-14zM699 559h12v24h-12zM28 488h18v18h-18zM63 81h30v13h-30zM349 327h22v12h-22zM561 163h18v18h-18zM269 99h22v12h-22zM809 353h12v24h-12zM865 619h30v13h-30zM173 60h18v18h-18zM755 875h14v14h-14zM250 354h14v14h-14zM92 214h12v24h-12zM541 448h18v18h-18zM915 137h30v13h-30zM657 666h14v14h-14zM7 214h14v14h-14zM44 878h12v24h-12zM133 858h22v12h-22zM595 95h18v18h-18zM942 655h22v12h-22zM742 165h22v12h-22zM872 29h14v14h-14zM314 488h22v12h-22zM913 834h12v24h-12zM242 314h12v24h-12zM487 477h14v14h-14zM307 166h12v24h-12zM788 633h18v18h-18zM410 818h14v14h-14zM941 856h12v24h-12zM990 593h14v14h-14zM661 601h14v14h-14zM639 5h30v13h-30zM320 842h18v18h-18zM392 59h30v13h-30zM474 820h18v18h-18zM987 630h22v12h-22zM230 503h18v18h-18zM152 364h14v14h-14zM134 339h18v18h-18zM395 297h22v12h-22zM737 431h30v13h-30zM465 89h22v12h-22zM890 5h18v18h-18zM54 46h12v24h-12zM762 702h22v12h-22zM850 21h14v14h-14zM55 358h12v24h-12zM230 795h22v12h-22zM935 825h22v12h-22zM728 502h18v18h-18zM775 182h12v24h-12zM235 708h22v12h-22zM759 644h14v14h-14zM227 31h22v12h-22zM303 373h18v18h-18zM376 773h22v12h-22zM94 324h18v18h-18zM803 866h12v24h-12zM649 54h22v12h-22zM688 193h30v13h-30zM732 811h22v12h-22zM105 812h30v13h-30zM800 792h30v13h-30zM375 812h14v14h-14zM-14 483h30v13h-30zM731 783h14v14h-14zM610 257h22v12h-22zM262 232h12v24h-12zM724 887h14v14h-14zM985 361h14v14h-14zM987 392h14v14h-14zM165 18h22v12h-22zM55 319h18v18h-18zM14 150h14v14h-14zM771 466h14v14h-14zM26 305h22v12h-22zM198 183h22v12h-22zM165 515h14v14h-14zM-3 56h22v12h-22zM275 385h12v24h-12zM7 18h18v18h-18zM661 133h14v14h-14zM100 363h18v18h-18zM61 207h14v14h-14zM636 756h14v14h-14zM178 94h12v24h-12zM140 240h30v13h-30zM16 382h30v13h-30zM895 404h30v13h-30zM109 159h18v18h-18zM759 512h12v24h-12zM227 396h12v24h-12zM492 171h14v14h-14zM965 849h22v12h-22zM79 460h14v14h-14zM950 15h14v14h-14zM920 367h22v12h-22zM551 112h12v24h-12zM45 23h14v14h-14zM8 820h18v18h-18zM450 165h30v13h-30zM759 828h12v24h-12zM296 213h14v14h-14zM970 132h12v24h-12zM282 848h18v18h-18zM848 475h30v13h-30zM403 360h22v12h-22zM535 -5h30v13h-30zM49 519h22v12h-22zM669 81h14v14h-14zM243 153h14v14h-14zM467 532h12v24h-12zM464 47h30v13h-30zM712 35h14v14h-14zM758 603h18v18h-18zM344 877h18v18h-18zM345 48h12v24h-12zM81 30h12v24h-12zM90 -7h12v24h-12zM312 540h22v12h-22zM373 540h14v14h-14zM257 500h22v12h-22zM913 324h12v24h-12zM923 602h12v24h-12zM896 708h14v14h-14zM550 235h22v12h-22zM837 340h14v14h-14zM785 536h14v14h-14zM-12 882h30v13h-30zM642 636h12v24h-12zM333 198h14v14h-14zM66 392h22v12h-22zM649 258h14v14h-14zM347 298h14v14h-14zM451 4h18v18h-18zM593 144h18v18h-18zM703 487h12v24h-12zM48 110h14v14h-14zM728 14h14v14h-14zM198 -2h22v12h-22zM101 88h14v14h-14zM352 833h22v12h-22zM819 -0h14v14h-14zM724 641h22v12h-22zM486 887h18v18h-18zM150 388h14v14h-14zM8 523h18v18h-18zM332 454h18v18h-18zM758 -0h30v13h-30zM353 5h30v13h-30zM518 159h14v14h-14zM32 843h30v13h-30zM421 870h14v14h-14zM626 121h12v24h-12zM953 342h30v13h-30zM401 155h22v12h-22zM237 850h30v13h-30zM261 62h14v14h-14zM780 45h12v24h-12zM817 177h14v14h-14zM980 877h22v12h-22zM214 363h14v14h-14zM825 388h22v12h-22zM968 677h12v24h-12zM809 697h14v14h-14zM882 856h14v14h-14zM824 40h12v24h-12zM406 -2h14v14h-14zM384 378h14v14h-14zM264 29h12v24h-12zM944 388h14v14h-14zM292 333h18v18h-18zM484 767h22v12h-22zM914 31h14v14h-14zM217 54h18v18h-18zM718 444h12v24h-12zM15 722h12v24h-12zM523 479h22v12h-22zM818 844h14v14h-14zM211 715h14v14h-14zM59 235h14v14h-14zM248 879h14v14h-14zM856 144h30v13h-30zM86 177h18v18h-18zM279 882h14v14h-14zM532 28h18v18h-18zM216 333h14v14h-14zM347 523h18v18h-18zM349 562h12v24h-12zM114 888h30v13h-30zM779 498h14v14h-14zM218 465h12v24h-12zM718 829h14v14h-14zM168 846h22v12h-22zM701 99h22v12h-22zM435 99h22v12h-22zM694 749h14v14h-14zM204 110h18v18h-18zM556 762h22v12h-22zM795 608h22v12h-22zM484 503h14v14h-14zM195 35h18v18h-18zM356 354h14v14h-14zM171 162h22v12h-22zM734 395h18v18h-18zM87 868h14v14h-14zM-4 547h14v14h-14zM762 774h14v14h-14zM920 97h12v24h-12zM10 457h22v12h-22zM989 7h14v14h-14zM426 188h22v12h-22zM517 892h14v14h-14zM639 881h14v14h-14zM129 519h22v12h-22zM374 879h14v14h-14zM885 820h18v18h-18zM207 85h14v14h-14zM398 841h14v14h-14zM389 566h12v24h-12zM286 815h14v14h-14zM252 212h14v14h-14zM233 234h14v14h-14zM32 86h14v14h-14zM238 180h14v14h-14zM877 893h30v13h-30zM667 880h14v14h-14zM278 721h14v14h-14zM954 888h14v14h-14zM-5 366h14v14h-14zM234 80h22v12h-22zM-3 174h18v18h-18zM396 323h18v18h-18zM322 338h18v18h-18zM259 132h14v14h-14zM744 190h12v24h-12zM117 236h14v14h-14zM528 757h18v18h-18zM736 697h14v14h-14zM910 689h22v12h-22zM154 319h22v12h-22zM637 239h14v14h-14zM114 194h18v18h-18zM150 -12h12v24h-12zM54 451h14v14h-14zM405 445h14v14h-14zM371 95h14v14h-14zM416 893h14v14h-14zM371 301h14v14h-14zM-7 744h14v14h-14zM700 533h22v12h-22zM199 142h22v12h-22zM934 711h22v12h-22zM269 299h14v14h-14zM693 58h22v12h-22zM353 477h14v14h-14zM107 463h22v12h-22zM725 665h12v24h-12zM271 786h14v14h-14zM893 140h14v14h-14zM884 681h14v14h-14zM691 597h14v14h-14zM507 58h12v24h-12zM492 537h22v12h-22zM52 803h12v24h-12zM96 58h22v12h-22zM928 -9h18v18h-18zM5 696h14v14h-14zM249 380h14v14h-14zM367 270h18v18h-18zM800 23h22v12h-22zM763 671h22v12h-22zM36 136h22v12h-22zM464 785h14v14h-14zM836 449h14v14h-14zM618 34h22v12h-22zM667 105h14v14h-14zM-2 291h12v24h-12zM16 350h14v14h-14z" fill="var(--block)"/><g fill="var(--park)" stroke="var(--park)" stroke-width="22" stroke-linejoin="round"><path d="M500 250L600 260L610 330L560 400L480 380L470 300zM30 690L150 660L200 690L190 750L60 760zM880 460L990 450L1000 560L880 560zM520 790L640 780L670 860L560 900L490 860z"/></g><path d="M532 259a7 7 0 1 0 14 0 7 7 0 1 0-14 0M525 352a7 7 0 1 0 14 0 7 7 0 1 0-14 0M474 311a7 7 0 1 0 14 0 7 7 0 1 0-14 0M574 270a7 7 0 1 0 14 0 7 7 0 1 0-14 0M562 324a7 7 0 1 0 14 0 7 7 0 1 0-14 0M503 293a7 7 0 1 0 14 0 7 7 0 1 0-14 0M534 372a7 7 0 1 0 14 0 7 7 0 1 0-14 0M535 295a7 7 0 1 0 14 0 7 7 0 1 0-14 0M496 345a7 7 0 1 0 14 0 7 7 0 1 0-14 0M590 302a7 7 0 1 0 14 0 7 7 0 1 0-14 0M559 377a7 7 0 1 0 14 0 7 7 0 1 0-14 0M491 267a7 7 0 1 0 14 0 7 7 0 1 0-14 0M525 392a7 7 0 1 0 14 0 7 7 0 1 0-14 0M481 376a7 7 0 1 0 14 0 7 7 0 1 0-14 0M472 332a7 7 0 1 0 14 0 7 7 0 1 0-14 0M566 303a7 7 0 1 0 14 0 7 7 0 1 0-14 0M548 399a7 7 0 1 0 14 0 7 7 0 1 0-14 0M555 282a7 7 0 1 0 14 0 7 7 0 1 0-14 0M536 319a7 7 0 1 0 14 0 7 7 0 1 0-14 0M482 286a7 7 0 1 0 14 0 7 7 0 1 0-14 0M577 362a7 7 0 1 0 14 0 7 7 0 1 0-14 0M586 329a7 7 0 1 0 14 0 7 7 0 1 0-14 0M506 326a7 7 0 1 0 14 0 7 7 0 1 0-14 0M596 281a7 7 0 1 0 14 0 7 7 0 1 0-14 0M517 308a7 7 0 1 0 14 0 7 7 0 1 0-14 0M506 252a7 7 0 1 0 14 0 7 7 0 1 0-14 0M104 712a7 7 0 1 0 14 0 7 7 0 1 0-14 0M61 701a7 7 0 1 0 14 0 7 7 0 1 0-14 0M130 752a7 7 0 1 0 14 0 7 7 0 1 0-14 0M167 708a7 7 0 1 0 14 0 7 7 0 1 0-14 0M70 734a7 7 0 1 0 14 0 7 7 0 1 0-14 0M101 740a7 7 0 1 0 14 0 7 7 0 1 0-14 0M180 685a7 7 0 1 0 14 0 7 7 0 1 0-14 0M55 756a7 7 0 1 0 14 0 7 7 0 1 0-14 0M154 673a7 7 0 1 0 14 0 7 7 0 1 0-14 0M130 717a7 7 0 1 0 14 0 7 7 0 1 0-14 0M175 741a7 7 0 1 0 14 0 7 7 0 1 0-14 0M113 684a7 7 0 1 0 14 0 7 7 0 1 0-14 0M151 749a7 7 0 1 0 14 0 7 7 0 1 0-14 0M185 719a7 7 0 1 0 14 0 7 7 0 1 0-14 0M45 685a7 7 0 1 0 14 0 7 7 0 1 0-14 0M47 730a7 7 0 1 0 14 0 7 7 0 1 0-14 0M87 685a7 7 0 1 0 14 0 7 7 0 1 0-14 0M140 698a7 7 0 1 0 14 0 7 7 0 1 0-14 0M38 709a7 7 0 1 0 14 0 7 7 0 1 0-14 0M131 664a7 7 0 1 0 14 0 7 7 0 1 0-14 0M79 711a7 7 0 1 0 14 0 7 7 0 1 0-14 0M982 462a7 7 0 1 0 14 0 7 7 0 1 0-14 0M946 458a7 7 0 1 0 14 0 7 7 0 1 0-14 0M913 480a7 7 0 1 0 14 0 7 7 0 1 0-14 0M964 556a7 7 0 1 0 14 0 7 7 0 1 0-14 0M944 508a7 7 0 1 0 14 0 7 7 0 1 0-14 0M896 557a7 7 0 1 0 14 0 7 7 0 1 0-14 0M876 492a7 7 0 1 0 14 0 7 7 0 1 0-14 0M959 530a7 7 0 1 0 14 0 7 7 0 1 0-14 0M967 489a7 7 0 1 0 14 0 7 7 0 1 0-14 0M936 535a7 7 0 1 0 14 0 7 7 0 1 0-14 0M877 467a7 7 0 1 0 14 0 7 7 0 1 0-14 0M981 544a7 7 0 1 0 14 0 7 7 0 1 0-14 0M875 551a7 7 0 1 0 14 0 7 7 0 1 0-14 0M914 515a7 7 0 1 0 14 0 7 7 0 1 0-14 0M913 539a7 7 0 1 0 14 0 7 7 0 1 0-14 0M882 518a7 7 0 1 0 14 0 7 7 0 1 0-14 0M983 519a7 7 0 1 0 14 0 7 7 0 1 0-14 0M937 480a7 7 0 1 0 14 0 7 7 0 1 0-14 0M905 458a7 7 0 1 0 14 0 7 7 0 1 0-14 0M936 560a7 7 0 1 0 14 0 7 7 0 1 0-14 0M631 783a7 7 0 1 0 14 0 7 7 0 1 0-14 0M593 873a7 7 0 1 0 14 0 7 7 0 1 0-14 0M501 852a7 7 0 1 0 14 0 7 7 0 1 0-14 0M548 814a7 7 0 1 0 14 0 7 7 0 1 0-14 0M550 850a7 7 0 1 0 14 0 7 7 0 1 0-14 0M582 830a7 7 0 1 0 14 0 7 7 0 1 0-14 0M552 894a7 7 0 1 0 14 0 7 7 0 1 0-14 0M598 794a7 7 0 1 0 14 0 7 7 0 1 0-14 0M552 792a7 7 0 1 0 14 0 7 7 0 1 0-14 0M633 842a7 7 0 1 0 14 0 7 7 0 1 0-14 0M523 874a7 7 0 1 0 14 0 7 7 0 1 0-14 0M511 821a7 7 0 1 0 14 0 7 7 0 1 0-14 0M650 825a7 7 0 1 0 14 0 7 7 0 1 0-14 0M608 831a7 7 0 1 0 14 0 7 7 0 1 0-14 0M581 851a7 7 0 1 0 14 0 7 7 0 1 0-14 0M620 863a7 7 0 1 0 14 0 7 7 0 1 0-14 0M525 791a7 7 0 1 0 14 0 7 7 0 1 0-14 0M578 791a7 7 0 1 0 14 0 7 7 0 1 0-14 0M644 867a7 7 0 1 0 14 0 7 7 0 1 0-14 0M631 811a7 7 0 1 0 14 0 7 7 0 1 0-14 0M561 872a7 7 0 1 0 14 0 7 7 0 1 0-14 0M531 833a7 7 0 1 0 14 0 7 7 0 1 0-14 0M575 890a7 7 0 1 0 14 0 7 7 0 1 0-14 0" fill="var(--tree)"/><path d="M-700 640L-40 640C-7 633 98 598 160 600C222 602 273 648 330 655C387 662 453 659 500 640C547 621 585 582 610 540C635 498 622 433 650 390C678 347 715 303 780 280C845 257 997 255 1040 250L1700 240" fill="none" stroke="var(--river)" stroke-width="86"/><path d="M-40 640C-7 633 98 598 160 600C222 602 273 648 330 655C387 662 453 659 500 640C547 621 585 582 610 540C635 498 622 433 650 390C678 347 715 303 780 280C845 257 997 255 1040 250" fill="none" stroke="var(--river-2)" stroke-width="3" stroke-dasharray="26 34"/><g fill="none" stroke="#fff" stroke-linecap="round"><path d="M120 -40C125 -8 137 95 150 150C163 205 195 242 200 290C205 338 180 402 180 440C180 478 197 507 200 520M-40 420C-3 423 98 440 180 440C262 440 387 427 450 420C513 413 542 403 560 400M330 140C362 135 475 140 520 110C565 80 587 -15 600 -40M640 190C627 208 573 265 560 300C547 335 560 383 560 400M800 420C820 423 880 442 920 440C960 438 1020 415 1040 410M740 560C755 562 780 567 830 570C880 573 1005 578 1040 580M660 720C667 740 695 803 700 840C705 877 692 923 690 940M200 770C203 798 217 912 220 940M860 760C890 775 1010 835 1040 850M740 560C733 577 713 633 700 660C687 687 667 710 660 720M820 90C827 105 823 167 860 180C897 193 1010 172 1040 170" stroke-width="8"/><path d="M-40 250C0 257 123 293 200 290C277 287 347 247 420 230C493 213 573 213 640 190C707 167 753 112 820 90C887 68 1003 65 1040 60M300 -40C305 -10 310 95 330 140C350 185 400 183 420 230C440 277 448 365 450 420C452 475 433 510 430 560C427 610 423 657 430 720C437 783 463 903 470 940M-40 790C0 787 122 778 200 770C278 762 353 748 430 740C507 732 588 717 660 720C732 723 797 758 860 760C923 762 1010 735 1040 730M640 190C653 208 693 262 720 300C747 338 777 343 800 420C823 497 852 673 860 760C868 847 852 910 850 940" stroke-width="17"/></g></svg><span class="water" aria-hidden="true">River Orrin</span><span class="me" style="left:440px;top:300px">You are here</span></div>
+  <button type="button" class="again" id="again" hidden>Show all the benches</button>
+  <div class="scale needs" aria-hidden="true"><span></span><i></i></div>
+  <div class="tools needs"><button type="button" id="in" aria-label="Zoom in">+</button><button type="button" id="out" aria-label="Zoom out">−</button></div>
+</section>
+</main>
+<script>
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const map = $('#map'), sheet = $('#sheet'), calm = matchMedia('(prefers-reduced-motion: reduce)');
+const items = $$('.bench').map((el) => ({ el, x: +el.dataset.x, y: +el.dataset.y, f: el.dataset.f.split(' '), name: $('b', el).textContent, far: $('.far', el).textContent }));
+// One value says which bench is chosen. The list and the map are both drawn from it, so they cannot disagree.
+let open = null, look = null, on = [];
+
+for (const b of items) {
+  const p = document.createElement('button'); p.type = 'button'; p.className = 'pin'; p.style.cssText = `left:${b.x}px;top:${b.y}px`;
+  // Pins are for pointers. The same benches are buttons in the list, so the keyboard does not walk through everything twice.
+  p.tabIndex = -1; p.setAttribute('aria-hidden', 'true');
+  p.innerHTML = `<svg viewBox="0 0 48 56"><path d="M24 53C10 38 3 30 3 21a21 19 0 0 1 42 0c0 9-7 17-21 32z"/><path class="seat" d="M13 13h22v4H13zM13 20h22v4H13zM15 24h4v7h-4zM29 24h4v7h-4z"/></svg><span></span>`;
+  $('span', p).textContent = b.name; b.pin = p; sheet.append(p);
+  p.onclick = () => { if (!moved) choose(b, 'map'); };
+  for (const [el, a, z] of [[p, 'pointerenter', 'pointerleave'], [b.el, 'pointerenter', 'pointerleave'], [b.el, 'focusin', 'focusout']]) { el.addEventListener(a, () => { look = b; paint(); }); el.addEventListener(z, () => { look = null; paint(); }); }
+  $('.row', b.el).onclick = () => choose(open === b ? null : b, 'list');
+}
+function paint() {
+  for (const b of items) {
+    const isOpen = open === b, fits = on.every((f) => b.f.includes(f));
+    b.el.hidden = !fits; b.el.classList.toggle('open', isOpen); b.el.classList.toggle('look', look === b && !isOpen); $('.row', b.el).setAttribute('aria-expanded', isOpen);
+    b.pin.className = `pin${isOpen ? ' open' : ''}${look === b && !isOpen ? ' look' : ''}${fits ? '' : ' out'}`;
+  }
+}
+function choose(b, from) {
+  open = b; look = null; paint(); if (!b) return;
+  if (!inside(b)) centre(b);                             // move the map only if the bench is not already in view
+  if (from === 'map') b.el.scrollIntoView({ block: 'nearest', behavior: calm.matches ? 'instant' : 'smooth' });
+}
+const N = 'No One Two Three Four Five Six Seven Eight Nine Ten'.split(' ');
+$('.filters').onclick = (e) => {
+  const b = e.target.closest('button'); if (!b) return; const f = b.dataset.f;
+  on = on.includes(f) ? on.filter((x) => x !== f) : [...on, f]; filter();
+};
+function filter() {
+  $$('.filters button').forEach((b) => b.setAttribute('aria-pressed', on.includes(b.dataset.f)));
+  const n = items.filter((b) => on.every((f) => b.f.includes(f)));
+  if (open && !n.includes(open)) open = null;
+  paint(); $('#empty').hidden = n.length > 0; $('#list').hidden = !n.length;
+  $('#count').textContent = `${N[n.length]} ${n.length === 1 ? 'bench' : 'benches'}${n.length > 1 ? ', nearest first' : ''}`;
+  if (n.length) fit(n);
+}
+$('#clear').onclick = () => { on = on.slice(0, -1); filter(); $('.filters button').focus(); };
+
+// PAN AND ZOOM. k is the scale; tx and ty are where the sheet's corner sits in the window.
+let k = 1, tx = 0, ty = 0, moved = false, fitting = false;
+const size = () => [map.clientWidth, map.clientHeight], floor = () => Math.max(size()[0] / 1000, size()[1] / 900), KMAX = 2.6;
+function set(nk, x, y, glide) {
+  const [w, h] = size(); k = Math.min(KMAX, Math.max(floor(), nk));
+  tx = Math.min(0, Math.max(w - 1000 * k, x)); ty = Math.min(0, Math.max(h - 900 * k, y));      // never past the edge of the paper
+  sheet.classList.toggle('glide', !!glide); sheet.style.setProperty('--k', k); sheet.style.setProperty('--tx', `${tx}px`); sheet.style.setProperty('--ty', `${ty}px`);
+  $('#in').setAttribute('aria-disabled', k >= KMAX - .01); $('#out').setAttribute('aria-disabled', k <= floor() + .01);
+  $('#again').hidden = fitting || items.filter((b) => !b.el.hidden).every(inside);
+  // 1 unit is 1.6 metres. Pick a round distance that is 50 to 130 px long.
+  const m = [50, 100, 200, 400].find((d) => d / 1.6 * k > 50) ?? 400; $('.scale span').textContent = `${m} m`; $('.scale i').style.width = `${m / 1.6 * k}px`;
+}
+function inside(b) { const [w, h] = size(), x = b.x * k + tx, y = b.y * k + ty; return x > 24 && x < w - 24 && y > 56 && y < h - 8; }
+function centre(b) { const [w, h] = size(), z = Math.max(k, floor() * 1.3); set(z, w / 2 - b.x * z, h * .6 - b.y * z, true); }
+function zoom(f, cx, cy, glide) { const [w, h] = size(); cx ??= w / 2; cy ??= h / 2; const z = Math.min(KMAX, Math.max(floor(), k * f)); set(z, cx - (cx - tx) * z / k, cy - (cy - ty) * z / k, glide); }
+function fit(list) {
+  fitting = true;                                        // on a narrow map some benches may not fit even now, so do not offer it again
+  const [w, h] = size(), xs = [...list.map((b) => b.x), 440], ys = [...list.map((b) => b.y), 300], a = Math.min(...xs), c = Math.max(...xs), t = Math.min(...ys), d = Math.max(...ys);
+  const z = Math.min((w - 110) / (c - a), (h - 150) / (d - t), 1.7); set(z, w / 2 - (a + c) / 2 * Math.max(z, floor()), h / 2 + 24 - (t + d) / 2 * Math.max(z, floor()), true); fitting = false;
+}
+$('#in').onclick = () => zoom(1.4, undefined, undefined, true); $('#out').onclick = () => zoom(1 / 1.4, undefined, undefined, true);
+$('#again').onclick = () => { fit(items.filter((b) => !b.el.hidden)); map.focus({ preventScroll: true }); };
+map.addEventListener('keydown', (e) => {
+  const s = 80, d = { ArrowLeft: [s, 0], ArrowRight: [-s, 0], ArrowUp: [0, s], ArrowDown: [0, -s] }[e.key];
+  if (e.target !== map) return;
+  if (d) { e.preventDefault(); set(k, tx + d[0], ty + d[1], true); } if (e.key === '+' || e.key === '=') zoom(1.4, undefined, undefined, true); if (e.key === '-') zoom(1 / 1.4, undefined, undefined, true);
+});
+// Plain wheel scrolls the page. Pinching a trackpad, or Ctrl with the wheel, zooms. That way the map never traps anyone.
+map.addEventListener('wheel', (e) => { if (!e.ctrlKey) return; e.preventDefault(); const r = map.getBoundingClientRect(); zoom(Math.exp(-e.deltaY / 200), e.clientX - r.left, e.clientY - r.top); }, { passive: false });
+let grab = null; const fingers = new Map();
+map.addEventListener('pointerdown', (e) => { if (e.target.closest('.tools, .again')) return; moved = false; fingers.set(e.pointerId, e); grab = { x: e.clientX, y: e.clientY, tx, ty }; });
+addEventListener('pointermove', (e) => {
+  if (!fingers.has(e.pointerId) || !grab) return; fingers.set(e.pointerId, e);
+  const dx = e.clientX - grab.x, dy = e.clientY - grab.y; if (Math.hypot(dx, dy) > 5) moved = true;
+  if (moved && fingers.size === 1) set(k, grab.tx + dx, grab.ty + dy);
+});
+// Pressing an empty spot brings it to the middle. Dragging must never be the only way to move a map (WCAG 2.5.7).
+map.addEventListener('click', (e) => { if (moved || e.target.closest('button')) return; const r = map.getBoundingClientRect(), [w, h] = size(); set(k, tx + w / 2 - (e.clientX - r.left), ty + h / 2 - (e.clientY - r.top), true); });
+for (const t of ['pointerup', 'pointercancel']) addEventListener(t, (e) => { fingers.delete(e.pointerId); grab = null; });
+let w0 = 0; new ResizeObserver(() => { if (map.clientWidth !== w0) { w0 = map.clientWidth; fit(items.filter((b) => !b.el.hidden)); sheet.classList.remove('glide'); } }).observe(map);
+$$('.more').forEach((m) => m.removeAttribute('hidden')); paint();
+</script>
+</body>
+</html>

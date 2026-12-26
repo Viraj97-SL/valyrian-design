@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0
+
+- 34 more page parts, 67 in all, and 18 more templates, 31 in all
+- 40 original themes, 61 credited open themes, 60 palettes, 68 colour ramps, 40 font systems, 57 font families
+- New plugin `valyrian-react-kit`: 298 credited components
+- Better guidance for product screens, and a guide to illustration without photographs
+
 ## 0.2.0
 
 - `design-handbook`: 15 chapters

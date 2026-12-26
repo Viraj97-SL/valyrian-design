@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hawkmoor: nights for watching moths</title>
+<!-- valyrian: {"title":"Date picker that knows the moon","category":"Components","use":"Choosing one night or a stay when some dates are better than others and some are taken","tags":["date picker","date range","calendar","booking","keyboard"],"tech":"Table grid with roving focus, native date fields, computed moon phase"} -->
+<style>
+@font-face { font-family: "Bodoni Moda"; src: url("../../design-library/fonts/bodonimoda.woff2") format("woff2"); font-weight: 400 900; font-display: swap; }
+@font-face { font-family: Karla; src: url("../../design-library/fonts/karla.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
+/* RESTYLE HERE */
+:root {
+  --night: #2b1830;        /* sky, ink and the chosen range: choosing days turns them into night */
+  --night-2: #4a2b4e;
+  --paper: #dfe3cf;        /* lichen */
+  --paper-2: #cbd1b4;
+  --quiet: #55485a;        /* 6.3:1 on paper */
+  --wing: #f07ba4;         /* hawk moth pink, used for the ends of the range only */
+  --moon: #fbf1d0;
+  --off: #a3a88f;
+  --display: "Bodoni Moda", Didot, Georgia, serif;
+  --text: Karla, "Gill Sans", system-ui, sans-serif;
+  --edge: clamp(1rem, 4vw, 4.5rem);
+}
+* { box-sizing: border-box; }
+html { color-scheme: only light; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--night); font: 500 1.0625rem/1.45 var(--text); }
+h1, h2, p, table, fieldset, legend, ul { margin: 0; padding: 0; border: 0; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--night); outline-offset: 3px; }
+[hidden] { display: none !important; }
+
+/* THE SKY. Its moon is the moon of the chosen night. */
+.sky { position: relative; background: var(--night); color: #fff; overflow: hidden; min-height: clamp(25rem, 46vw, 40rem); }
+.sky .bg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.sky .in { position: relative; padding: clamp(1.25rem, 2.5vw, 2.25rem) var(--edge); max-width: 100rem; margin: auto; }
+.sky b { font: 600 1.375rem var(--display); }
+h1 { font: 500 clamp(3.25rem, 9.5vw, 9rem)/.88 var(--display); letter-spacing: -.035em; margin-top: clamp(1.5rem, 4vw, 4rem); max-width: 8ch; }
+.sky .in p { margin-top: 1.25rem; max-width: 34ch; font-size: 1.1875rem; }
+.moth { position: absolute; right: 7%; bottom: 0; width: clamp(16rem, 44vw, 44rem); overflow: visible; }
+.big { position: absolute; right: 4%; top: 7%; width: clamp(3.5rem, 11vw, 11rem); overflow: visible; }
+
+/* PICKER */
+.pick { display: grid; gap: 2.5rem clamp(2rem, 5vw, 5rem); padding: clamp(1.75rem, 4vw, 4rem) var(--edge) 5rem; max-width: 100rem; margin: auto; }
+@media (min-width: 68rem) { .pick { grid-template-columns: minmax(0, 1fr) 21rem; } }
+.pick h2 { font: 600 clamp(1.75rem, 3vw, 2.75rem)/1.05 var(--display); letter-spacing: -.02em; }
+.mode { display: flex; flex-wrap: wrap; gap: .5rem 1.75rem; margin-top: 1rem; }
+.mode label { display: flex; align-items: center; gap: .625rem; min-height: 2.75rem; font-weight: 700; cursor: pointer; }
+.mode input { width: 1.375rem; height: 1.375rem; accent-color: var(--night); margin: 0; }
+.quick { display: flex; flex-wrap: wrap; gap: .625rem; margin-top: 1.25rem; }
+.quick button, .step { min-height: 2.75rem; padding: .375rem 1.125rem; border: 2px solid var(--night); border-radius: .25rem; background: none; font-weight: 700; }
+.quick button:hover, .step:hover { background: var(--paper-2); }
+.head { display: flex; justify-content: space-between; align-items: center; margin-top: 2rem; }
+.step { width: 2.75rem; padding: 0; font-size: 1.25rem; }
+.step[aria-disabled=true] { border-color: var(--off); color: #6d7159; background: none; cursor: not-allowed; }
+.months { display: grid; gap: 1.5rem clamp(1.5rem, 4vw, 4rem); grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr)); margin-top: .75rem; }
+/* The script says how many months fit, so the arrows always move by what is on screen. */
+.months { align-items: start; }
+.months table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.months caption { text-align: left; font: 600 1.5rem var(--display); padding-bottom: .5rem; }
+.months th { font-weight: 700; font-size: 1rem; padding: .25rem 0 .5rem; color: var(--quiet); }
+.months td { padding: 0 0 3px; height: 1px; }
+.day { position: relative; display: grid; justify-items: center; align-content: center; gap: .125rem; width: 100%; min-height: clamp(3.625rem, 5vw, 4.75rem); height: 100%; border: 0; border-radius: .25rem; background: none; font-weight: 700; font-size: 1.125rem; line-height: 1.1; padding: .25rem 0; }
+.day svg { width: 1.375rem; height: 1.375rem; overflow: visible; }
+.day .dim { fill: #b9bfa2; } .day .lit { fill: #fffdf2; stroke: #6d5f70; stroke-width: 1.2; }
+.day:hover:not([aria-disabled=true]) { background: var(--paper-2); }
+.day[aria-disabled=true] { cursor: not-allowed; color: #63664f; font-weight: 400; text-decoration: line-through; text-decoration-thickness: 2px; }
+.day[aria-disabled=true] svg { opacity: .35; }
+.day.past[aria-disabled=true] { text-decoration: none; }
+.day.now::before { content: ""; position: absolute; top: 4px; width: 1.5rem; height: 3px; background: currentColor; }
+/* The range: one unbroken strip of night. Ends are pink and rounded, so shape tells you too. */
+.day.in, .day.in:hover { background: var(--night) !important; color: #fff; border-radius: 0; }
+.day.in .dim { fill: #5f4263; } .day.in .lit { fill: var(--moon); stroke: none; }
+.day.a, .day.b { background: var(--wing) !important; color: var(--night); z-index: 1; }
+.day.a .dim, .day.b .dim { fill: #b04a72; } .day.a .lit, .day.b .lit { fill: #fff; stroke: none; }
+.day.a { border-radius: 2rem 0 0 2rem; } .day.b { border-radius: 0 2rem 2rem 0; } .day.a.b, .day.a.only { border-radius: 2rem; }
+/* While you are still choosing the second end, the range is only an outline. */
+.day.maybe { box-shadow: inset 0 3px var(--night), inset 0 -3px var(--night); border-radius: 0; }
+.day:focus-visible { outline-offset: 2px; z-index: 2; box-shadow: 0 0 0 2px var(--paper); }
+.key { display: flex; flex-wrap: wrap; gap: .5rem 1.75rem; margin-top: 1rem; font-size: 1rem; }
+.key span { display: flex; align-items: center; gap: .5rem; } .key svg { width: 1.25rem; }
+.key .dim { fill: #b9bfa2; } .key .lit { fill: #fffdf2; stroke: #6d5f70; stroke-width: 1.2; }
+
+/* SUMMARY */
+.sum { align-self: start; background: var(--night); color: #fff; padding: 1.5rem; border-radius: .25rem; }
+@media (min-width: 68rem) { .sum { position: sticky; top: 1.5rem; } }
+.sum :focus-visible { outline-color: var(--moon); }
+.sum h2 { font-size: 2.125rem; min-height: 2.1em; }
+.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: .75rem; margin-top: 1rem; }
+.fields label { font-weight: 700; }
+.fields input { width: 100%; min-height: 3rem; margin-top: .25rem; padding: .375rem .625rem; border: 0; border-radius: .25rem; background: #fff; color: var(--night); }
+/* The browser's own pop-up would cover the better calendar, so its button is hidden once ours works. Typing still works. */
+.js .fields input::-webkit-calendar-picker-indicator { display: none; }
+#why { min-height: 4.4em; margin-top: 1rem; }
+#why.bad { font-weight: 700; color: var(--moon); }
+.strip { display: flex; gap: 2px; margin-top: 1rem; height: 2.25rem; }
+.strip svg { flex: 1; min-width: 0; max-width: 2.25rem; }
+.strip .dim { fill: #5f4263; } .strip .lit { fill: var(--moon); }
+.pay { display: flex; justify-content: space-between; border-top: 1px solid #a78dac; margin-top: 1rem; padding-top: .75rem; font-size: 1.25rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.go { width: 100%; min-height: 3.5rem; margin-top: 1rem; border: 0; border-radius: .25rem; background: var(--wing); color: var(--night); font-weight: 800; font-size: 1.1875rem; }
+.go:hover { background: #ff9bbd; } .go:active { transform: translateY(1px); }
+.clear { min-height: 2.75rem; margin-top: .5rem; background: none; border: 0; padding: 0; text-decoration: underline; text-underline-offset: .25em; }
+html:not(.js) .needs { display: none; }
+@media (max-width: 40rem) { .moth { bottom: 2%; right: -1.5rem; width: 19rem; } .sky { min-height: 34rem; } .big { right: 8%; top: 3%; } }
+@media (forced-colors: active) { .day.in { outline: 2px solid Highlight; outline-offset: -4px; } }
+</style>
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<header class="sky">
+  <svg class="bg" viewBox="0 0 1440 640" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs><linearGradient id="g" x2="0" y2="1"><stop offset="0" stop-color="#2b1830"/><stop offset="1" stop-color="#7a4566"/></linearGradient></defs>
+    <path d="M0 0h1440v640H0z" fill="url(#g)"/>
+    <g fill="#fbf1d0"><circle cx="700" cy="70" r="1.500"/><circle cx="820" cy="210" r="2"/><circle cx="560" cy="60" r="2"/><circle cx="1290" cy="60" r="2"/><circle cx="1180" cy="120" r="1.500"/><circle cx="660" cy="260" r="1.500"/><circle cx="1390" cy="180" r="1.500"/><circle cx="420" cy="40" r="1.500"/><circle cx="760" cy="330" r="1.500"/></g>
+    <path d="M0 520q260-90 520-30 260-110 520-20 210-60 400 0v170H0z" fill="#593052"/>
+    <path d="M0 574q200-50 460-10t470-14 510 20v70H0z" fill="#1d0f22"/>
+    <g transform="translate(640 452)"><path d="M0 40h92v84H0z" fill="#1d0f22"/><path d="m-14 44 60-44 60 44z" fill="#120816"/><path d="M14 62h24v26H14z" fill="#ffc95c"/><path d="M26 62v26M14 75h24" stroke="#1d0f22" stroke-width="3"/><path d="M58 62h20v62H58z" fill="#3a2140"/></g>
+    <g fill="none" stroke="#1d0f22" stroke-width="2.500" stroke-linecap="round"><path d="M80 566q4-26-6-46M92 566q0-30 12-50M300 556q-2-28-14-40M312 556q4-22 16-36M900 552q4-26-8-44M912 552q0-24 14-36M716 560q2-20-6-32"/></g>
+  </svg>
+  <svg class="big" id="big" viewBox="-12 -12 24 24" role="img" aria-label="The moon tonight"><circle r="10" fill="#5f4263"/><path id="bigLit" fill="#fbf1d0" d="M0-10A10 10 0 0 1 0 10A4 10 0 0 0 0-10"/></svg>
+  <svg class="moth" viewBox="-330 -210 660 440" aria-hidden="true">
+    <defs>
+      <!-- Half a moth. The other half is the same drawing turned over. -->
+      <g id="half">
+        <path d="M18 20q80-10 170 50 34 26 22 52-60 34-128 10Q36 108 14 62z" fill="#ef6d9b"/><path d="M18 20q60-2 104 34-18 34-74 24Q28 66 14 56z" fill="#3a1a33"/><path d="M210 122q-60 34-128 10" fill="none" stroke="#fbe3ea" stroke-width="5"/>
+        <path d="M14-46q120-92 296-104 20 4 10 22-52 100-140 146-70 24-160 16z" fill="#a39b45"/>
+        <path d="M14-46q120-92 296-104 12 2 13 10-170 18-308 118z" fill="#ef6d9b"/>
+        <path d="M34 22Q190-20 312-118l8 1q-52 94-140 135-60 20-146 18z" fill="#ef6d9b"/><path d="M60-22Q180-60 306-134" fill="none" stroke="#7b7430" stroke-width="5"/><path d="M50 4q130-30 236-106" fill="none" stroke="#6d6629" stroke-width="3"/>
+        <path d="M34 22Q190-20 312-118" fill="none" stroke="#fbe3ea" stroke-width="5"/><circle cx="150" cy="-62" r="7" fill="#fff"/>
+        <path d="M8-92q40-50 92-62" fill="none" stroke="#fbe3ea" stroke-width="6" stroke-linecap="round"/>
+      </g>
+    </defs>
+    <g transform="rotate(-9)"><use href="#half"/><use href="#half" transform="scale(-1 1)"/>
+      <path d="M0-104q30 0 32 40 12 54 0 104-6 100-32 164-26-64-32-164-12-50 0-104 2-40 32-40z" fill="#a39b45"/><path d="M-30 50q30 14 60 0l-2 18q-28 12-56 0zM-26 86q26 12 52 0l-3 18q-23 10-46 0zM-20 124q20 10 40 0l-4 18q-16 8-32 0zM-13 160q13 6 26 0l-13 44z" fill="#ef6d9b"/><path d="M-22-66q8 50 0 100M22-66q-8 50 0 100M0-60v92" stroke="#ef6d9b" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="-17" cy="-88" r="8" fill="#1d0f22"/><circle cx="17" cy="-88" r="8" fill="#1d0f22"/>
+    </g>
+  </svg>
+  <div class="in"><b>Hawkmoor</b><h1>Come when it is dark</h1><p>Moths lose interest in a lamp when the moon is bright. Pick the thin moons.</p></div>
+</header>
+
+<main>
+<form class="pick" id="f" onsubmit="return false">
+  <section aria-labelledby="h">
+    <h2 id="h">Which nights?</h2>
+    <fieldset class="mode needs"><legend hidden>Kind of visit</legend><label><input type="radio" name="mode" value="stay" checked>Stay in the cabin</label><label><input type="radio" name="mode" value="one">One evening, no bed</label></fieldset>
+    <div class="quick needs" role="group" aria-label="Suggestions"><button type="button" data-q="dark">Darkest two nights</button><button type="button" data-q="weekend">Next free weekend</button><button type="button" data-q="week">Week of the new moon</button></div>
+    <div class="head needs"><button type="button" class="step" id="prev" aria-label="Earlier months">←</button><button type="button" class="step" id="next" aria-label="Later months">→</button></div>
+    <div class="months" id="months"><p>Type your dates beside this. For moths, choose nights within five days of a new moon, and we will write back if a night is taken.</p></div>
+    <div class="key needs"><span><svg viewBox="-12 -12 24 24" aria-hidden="true"><circle r="10" class="dim"/></svg>Dark, best for moths</span><span><svg viewBox="-12 -12 24 24" aria-hidden="true"><circle r="10" class="lit"/></svg>Full moon, worst</span><span><s>14</s> Taken</span></div>
+  </section>
+  <aside class="sum" aria-labelledby="t">
+    <h2 id="t">Choose your first night</h2>
+    <div class="strip" id="strip" aria-hidden="true"></div>
+    <div class="fields"><label id="la">Arrive<input type="date" id="from" name="from"></label><label id="lb">Leave<input type="date" id="to" name="to"></label></div>
+    <p id="why">You can type the dates here, or use the calendar.</p>
+    <div class="pay"><span id="nights">No nights yet</span><span id="cost"></span></div>
+    <button class="go">Hold these nights</button>
+    <button type="button" class="clear needs" id="clear">Clear the dates</button>
+    <p id="live" role="status" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></p>
+  </aside>
+</form>
+</main>
+<script>
+const $ = (s) => document.querySelector(s);
+// Dates are day numbers in UTC. Adding 1 is always the next day, even when the clocks change.
+const DAY = 864e5, num = (y, m, d) => Date.UTC(y, m, d) / DAY, parts = (n) => new Date(n * DAY);
+const now = new Date(), today = num(now.getFullYear(), now.getMonth(), now.getDate()), last = today + 330;
+const fmt = (n, o) => new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', ...o }).format(parts(n));
+const short = (n) => fmt(n, { weekday: 'short', day: 'numeric', month: 'short' }), iso = (n) => parts(n).toISOString().slice(0, 10);
+const RATE = 64, MAX = 7;
+// MOON. Age since a known new moon (6 January 2000, 18:14 UTC), at 22:00. Good to within about half a day.
+const phase = (n) => { const a = ((n + 22 / 24 - (num(2000, 0, 6) + 18.23 / 24)) / 29.530588853) % 1; return (a + 1) % 1; };
+const bright = (n) => (1 - Math.cos(phase(n) * 2 * Math.PI)) / 2;
+// The lit part is half a circle plus half an ellipse. The ellipse is the edge of the shadow.
+const lit = (n) => { const p = phase(n), c = Math.cos(2 * Math.PI * p), right = p < .5; return `M0-10A10 10 0 0 ${right ? 1 : 0} 0 10A${Math.abs(c * 10).toFixed(1)} 10 0 0 ${(c > 0) === right ? 0 : 1} 0-10`; };
+const moon = (n) => `<svg viewBox="-12 -12 24 24" aria-hidden="true"><circle r="10" class="dim"/><path class="lit" d="${lit(n)}"/></svg>`;
+const words = (n) => { const b = bright(n); return b < .04 ? 'no moon' : b > .96 ? 'full moon' : `moon ${Math.round(b * 100)}% lit`; };
+// Sample bookings, worked out from the date so they stay put.
+const taken = (n) => { const w = Math.floor(n / 9); return (w * 7919) % 5 < 2 && n % 9 < 2 + (w % 3); };
+const free = (n) => n >= today && n <= last && !taken(n);
+
+let from = null, to = null, cursor = today, view = parts(today).getUTCFullYear() * 12 + parts(today).getUTCMonth(), hover = null, one = false;
+const first = view, shown = () => (innerWidth >= 780 ? 2 : 1);
+const blocked = (a, b) => { for (let n = a; n < b; n++) if (taken(n)) return n; return null; };
+
+function month(k) {
+  const y = Math.floor(k / 12), m = k % 12, a = num(y, m, 1), days = num(y, m + 1, 1) - a, lead = (parts(a).getUTCDay() + 6) % 7;
+  let html = `<table role="grid" aria-labelledby="m${k}"><caption id="m${k}">${fmt(a, { month: 'long', year: 'numeric' })}</caption><thead><tr>${['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'].map((d) => `<th scope="col" abbr="${d}">${d.slice(0, 2)}</th>`).join('')}</tr></thead><tbody>`;
+  for (let i = -lead; i < days; i += 7) {
+    html += '<tr>';
+    for (let j = i; j < i + 7; j++) {
+      if (j < 0 || j >= days) { html += '<td></td>'; continue; }
+      const n = a + j;
+      html += `<td role="gridcell"><button type="button" class="day${n === today ? ' now' : ''}" data-n="${n}" tabindex="-1" aria-label="${fmt(n, { weekday: 'long', day: 'numeric', month: 'long' })}, ${words(n)}">${j + 1}${moon(n)}</button></td>`;
+    }
+    html += '</tr>';
+  }
+  return html + '</tbody></table>';
+}
+function build() { $('#months').innerHTML = Array.from({ length: shown() }, (_, i) => month(view + i)).join(''); paint(); }
+// Painting only changes classes. Rebuilding the table on every hover would destroy the focused button.
+function paint() {
+  const end = to ?? (from !== null && !one ? hover : null);
+  for (const b of document.querySelectorAll('.day')) {
+    const n = +b.dataset.n, choosing = from !== null && to === null && !one;
+    // The leaving day may be a taken night: the next guests arrive as you go.
+    const ok = free(n) || (choosing && n > from && n - from <= MAX && blocked(from, n) === null);
+    b.setAttribute('aria-disabled', !ok); b.classList.toggle('past', n < today);
+    b.classList.toggle('a', n === from); b.classList.toggle('b', n === to); b.classList.toggle('only', n === from && to === null);
+    b.classList.toggle('in', to !== null && n > from && n < to);
+    b.classList.toggle('maybe', to === null && end !== null && n > from && n <= end && n - from <= MAX && ok);
+    b.parentElement.setAttribute('aria-selected', n === from || (to !== null && n >= from && n <= to));
+    b.tabIndex = n === cursor ? 0 : -1;
+  }
+  if (!document.querySelector('.day[tabindex="0"]')) document.querySelector('.day').tabIndex = 0;
+  $('#prev').setAttribute('aria-disabled', view <= first); $('#next').setAttribute('aria-disabled', view + shown() > first + 11);
+}
+function say(text, bad) { $('#why').textContent = text; $('#why').classList.toggle('bad', !!bad); $('#live').textContent = text; }
+function summary() {
+  $('#from').value = from === null ? '' : iso(from); $('#to').value = to === null ? '' : iso(to);
+  const count = one ? 1 : (to ?? from) - from, nights = from === null ? [] : Array.from({ length: Math.max(1, count) }, (_, i) => from + i);
+  $('#strip').innerHTML = nights.map(moon).join('');
+  $('#bigLit').setAttribute('d', lit(from ?? today)); $('#big').setAttribute('aria-label', `The moon ${from === null ? 'tonight' : `on ${short(from)}`}: ${words(from ?? today)}`);
+  const done = from !== null && (one || to !== null);
+  $('#t').textContent = from === null ? (one ? 'Choose your evening' : 'Choose your first night') : one ? short(from) : to === null ? `From ${short(from)}` : `${short(from)} to ${short(to)}`;
+  $('#nights').textContent = done ? (one ? 'One evening' : `${count} ${count === 1 ? 'night' : 'nights'}`) : 'No nights yet';
+  $('#cost').textContent = done ? `£${one ? 18 : count * RATE}` : '';
+  if (done) { const mean = nights.reduce((s, n) => s + bright(n), 0) / nights.length; say(mean < .15 ? 'Very dark. As good as it gets for moths.' : mean < .5 ? 'A partial moon. Good once it has set.' : 'Bright moon. Lovely walk, quiet lamp.'); }
+  else if (from !== null) say(`Now the day you leave. Up to ${MAX} nights.`);
+  else say('You can type the dates here, or use the calendar.');
+}
+function choose(n) {
+  if (from !== null && to === null && !one && n > from) {
+    const hit = blocked(from, n);
+    if (hit !== null) return say(`${short(hit)} is taken, so a stay from ${short(from)} must end by then.`, true);
+    if (n - from > MAX) return say(`The longest stay is ${MAX} nights.`, true);
+    to = n;
+  } else {
+    if (!free(n)) return say(n < today ? 'That day has gone.' : n > last ? 'Bookings open about eleven months ahead.' : `${short(n)} is taken.`, true);
+    from = n; to = null;
+  }
+  hover = null; summary(); paint();
+}
+function show(n, focus) {                                   // move to a day, turning pages if needed
+  cursor = Math.min(last, Math.max(today, n));
+  const k = parts(cursor).getUTCFullYear() * 12 + parts(cursor).getUTCMonth();
+  if (k < view || k >= view + shown()) { view = k < view ? k : Math.max(first, k - shown() + 1); build(); } else paint();
+  if (focus) { document.querySelector(`[data-n="${cursor}"]`)?.focus(); if (from !== null && to === null) { hover = cursor; paint(); } }
+}
+$('#months').addEventListener('click', (e) => { const b = e.target.closest('.day'); if (b) { cursor = +b.dataset.n; choose(cursor); } });
+$('#months').addEventListener('pointerover', (e) => { const b = e.target.closest('.day'); if (b && from !== null && to === null) { hover = +b.dataset.n; paint(); } });
+$('#months').addEventListener('keydown', (e) => {
+  const d = parts(cursor), dow = (d.getUTCDay() + 6) % 7, turn = (k) => { const y = d.getUTCFullYear(), m = d.getUTCMonth() + k, end = parts(num(y, m + 1, 0)).getUTCDate(); return num(y, m, Math.min(d.getUTCDate(), end)); };
+  const to_ = { ArrowLeft: cursor - 1, ArrowRight: cursor + 1, ArrowUp: cursor - 7, ArrowDown: cursor + 7, Home: cursor - dow, End: cursor + 6 - dow, PageUp: turn(-1), PageDown: turn(1) }[e.key];
+  if (to_ !== undefined) { e.preventDefault(); show(to_, true); }
+  if (e.key === 'Escape' && from !== null) { from = to = hover = null; summary(); paint(); }
+});
+const page = (d) => () => { const k = Math.min(first + 12 - shown(), Math.max(first, view + d * shown())); if (k !== view) { view = k; cursor = Math.max(today, num(Math.floor(view / 12), view % 12, 1)); build(); } };
+$('#prev').onclick = page(-1); $('#next').onclick = page(1);
+$('#clear').onclick = () => { from = to = null; summary(); paint(); };
+document.querySelectorAll('[name=mode]').forEach((r) => { r.onchange = () => { one = $('[name=mode]:checked').value === 'one'; to = null; $('#lb').hidden = one; $('#la').firstChild.textContent = one ? 'Evening' : 'Arrive'; document.querySelector('.quick').hidden = one; summary(); paint(); }; });
+document.querySelector('.quick').onclick = (e) => {
+  const q = e.target.dataset.q; if (!q) return;
+  const len = q === 'week' ? 7 : 2; let best = null, score = 9;
+  for (let n = today; n < today + (q === 'dark' ? 90 : 200); n++) {
+    if (blocked(n, n + len) !== null) continue;
+    if (q === 'weekend') { if (parts(n).getUTCDay() === 5) { best = n; break; } continue; }
+    let s = 0; for (let i = 0; i < len; i++) s += bright(n + i) / len;
+    if (s < score - .002) { score = s; best = n; }
+  }
+  if (best === null) return say('Nothing free. Try the calendar.', true);
+  from = best; to = best + len; show(best); summary(); paint();
+};
+// Typed dates go through the same rules as pressed ones.
+const read = (el) => (el.value ? Date.parse(el.value) / DAY : null);
+$('#from').onchange = () => { const n = read($('#from')); if (n === null) return; const end = to; from = to = null; choose(n); if (from !== null) { if (end && end > n && end - n <= MAX && blocked(n, end) === null) { to = end; summary(); } show(n); } };
+$('#to').onchange = () => { const n = read($('#to')); if (n === null) return; if (from === null) return say('Choose the arrival day first.', true); if (n <= from) return say('You would be leaving before you arrive.', true); to = null; choose(n); show(n); };
+$('#f').onsubmit = (e) => { e.preventDefault(); if (from === null) { say('Choose a night first.', true); show(cursor, true); } else if (!one && to === null) { say('Choose the day you leave.', true); show(from + 1, true); } else say('Held for this demo. Nothing has been booked.'); };
+let cols = shown(); addEventListener('resize', () => { if (cols !== shown()) { cols = shown(); build(); } });
+build(); summary();
+</script>
+</body>
+</html>

@@ -1,10 +1,10 @@
 ---
 name: design-patterns
-description: Working, dependency-free page parts to build from, including hero sections, kinetic type and headline reveals, image effects, scrollytelling, stacked cards, horizontal galleries, parallax, Apple-style scroll sequences, canvas and WebGL backgrounds, 3D objects, pointer effects, page transitions, marquees, navigation, bento, pricing, forms, tables, footers, charts and live dashboards. Phones, keyboards, reduced motion and missing JavaScript are handled. Use this skill whenever a page needs one of these, or when an existing one is janky, breaks on phones or looks like a template.
+description: Working, dependency-free page parts to build from, including hero sections, kinetic type and headline reveals, image effects, scrollytelling, stacked cards, horizontal galleries, parallax, Apple-style scroll sequences, canvas and WebGL backgrounds, 3D objects, pointer effects, page transitions, marquees, loaders, micro-interactions, navigation, bento, pricing, forms, date pickers, file upload, chat, kanban, calendars, maps, tables, footers, charts and live dashboards. Phones, keyboards, reduced motion and missing JavaScript are handled. Use this skill whenever a page needs one of these, or when an existing one is janky, breaks on phones or looks like a template.
 license: MIT
 compatibility: Plain HTML, CSS and JavaScript that can be adapted to any framework.
 metadata:
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 
 # Design patterns
@@ -24,9 +24,9 @@ Each page in `assets/` works by itself. The behaviour is finished. The look belo
 | Canvas, 3D and pointer effects | `references/canvas-3d-and-pointer.md` |
 | Marquees | `references/marquee.md` |
 | Transitions | `references/transitions.md` |
-| Components | `references/components.md` |
+| Components | `references/components.md`, `references/components-2.md` |
 | Charts | `references/charts.md` |
-| More charts and dashboards | `references/charts-and-dashboards.md` |
+| More charts and dashboards | `references/charts-and-dashboards.md`, `references/charts-2.md` |
 
 ## Pages
 

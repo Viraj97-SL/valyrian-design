@@ -4,8 +4,8 @@
 |---|---|---|
 | 0. Verify | Check standards at source, read the closest projects | Mostly done. Rules marked `extract` still need their sources opened |
 | 1. Core | `design-direction`, `design-review`, checks, tests, CI | Done in 0.1.0 |
-| 2. Proof | A real portfolio built with the skills, and a small blind comparison against no skill | In progress. Two trial runs shaped 0.1.0. The [first two blind votes](evals/README.md) were one win and one loss, which shows no advantage yet |
-| 3. Material | Handbook, library, patterns, templates, showcase | Done in 0.2.0. Links in the case studies need a person to open them. An optional edit hook is planned |
+| 2. Proof | A real portfolio built with the skills, and a small blind comparison against no skill | In progress. Two trial runs shaped 0.1.0. The [first two blind votes](evals/README.md) were one win and one loss, which shows no advantage yet. A second round is waiting for votes |
+| 3. Material | Handbook, library, patterns, templates, showcase | Done in 0.3.0. Links in the case studies need a person to open them. An optional edit hook is planned |
 | 4. Reach | Spec Kit extension, tested installs for other agents, a larger blind test, directory listing | Extension done in 0.1.0, the rest planned |
 | 5. MCP | A small read-only server | Works from a clone. Publishing to npm is planned |
 

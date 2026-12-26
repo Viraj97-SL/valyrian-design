@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+<title>Ask the manual: Brisk 214 sewing machine</title>
+<!-- valyrian: {"title":"A manual you can ask","category":"Components","use":"Question and answer over known documents, where people must be able to check, stop, retry and correct","tags":["chat","conversation","streaming","sources","error recovery"],"tech":"Streaming text, role log, SVG highlights tied to citations"} -->
+<style>
+@font-face { font-family: "Wix Madefor Display"; src: url("../../design-library/fonts/wixmadefordisplay.woff2") format("woff2"); font-weight: 400 800; font-display: swap; }
+/* RESTYLE HERE. The page is dressmaker's tissue: tan paper, black cutting lines, one enamel colour. */
+:root {
+  --tissue: #e2c79b;
+  --tissue-2: #d2b27f;
+  --slip: #fffaf0;         /* paper slips: what you typed, and the box you type in */
+  --ink: #1b1712;
+  --quiet: #57462a;        /* 5.6:1 on tissue */
+  --enamel: #0d5660;       /* the machine */
+  --enamel-2: #0a3f47;
+  --thread: #b3202c;       /* thread, and nothing but thread */
+  --font: "Wix Madefor Display", "Segoe UI", system-ui, sans-serif;
+  --edge: clamp(1rem, 3vw, 3rem);
+}
+* { box-sizing: border-box; }
+html { color-scheme: only light; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--tissue); color: var(--ink); font: 500 1.0625rem/1.5 var(--font); }
+h1, h2, h3, p, ul, ol { margin: 0; padding: 0; } ul, ol { list-style: none; }
+button, textarea { font: inherit; color: inherit; } button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+[hidden] { display: none !important; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+.app { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); min-height: 100vh; }
+/* THE MACHINE. It stays put while the talk scrolls, because every answer points at it. */
+.machine { position: sticky; top: 0; height: 100vh; min-height: 34rem; display: flex; flex-direction: column; padding: var(--edge); overflow: hidden; isolation: isolate; }
+.machine::before { content: ""; position: absolute; z-index: -1; inset: 0; opacity: .5; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='900' fill='none' stroke='%231b1712'%3E%3Cpath d='M-20 640C160 610 230 480 220 300S300 40 480 20h220c-30 180 40 280 220 320' stroke-width='2'/%3E%3Cpath d='M-20 662C178 630 254 494 244 304S320 66 488 44h184c-20 180 60 276 240 320' stroke-dasharray='14 9'/%3E%3Cpath d='M120 900V700M108 722l12-22 12 22M560 900c0-90 120-150 340-170' stroke-width='2'/%3E%3Cpath d='M744 30l14 14-14 14-14-14z' fill='%231b1712'/%3E%3C/svg%3E") 0 0 / 900px no-repeat; }
+h1 { font-weight: 800; font-size: clamp(2.5rem, 5vw, 5.25rem); line-height: .95; letter-spacing: -.045em; max-width: 8ch; }
+.machine svg.draw { flex: 1; min-height: 0; width: 100%; overflow: visible; }
+.hot { fill: none; stroke: var(--thread); stroke-width: 7; opacity: 0; transform-box: fill-box; transform-origin: center; transform: scale(1.6); transition: opacity .2s, transform .35s cubic-bezier(.2,1.2,.4,1); }
+.hot.on { opacity: 1; transform: none; }
+.page { min-height: 9.5rem; padding: 1rem 1.25rem; background: var(--slip); }
+.page h2 { font-size: 1.1875rem; font-weight: 800; } .page p { margin-top: .25rem; max-width: 60ch; }
+.page mark { background: none; color: inherit; font-weight: 800; box-shadow: inset 0 -.2em #efb8ad; }
+
+/* THE TALK. Questions are slips of paper. Answers are plain type on the page: they are the content, so they need no box. */
+.talk { display: flex; flex-direction: column; border-left: 2px solid var(--ink); background: #ecd9b8; min-width: 0; }
+.wrap { flex: 1; }
+.log { padding: var(--edge) var(--edge) 2rem; }
+.log > li + li { margin-top: 2.25rem; }
+.ask { position: relative; width: fit-content; max-width: 92%; margin-left: auto; background: var(--slip); padding: .875rem 1.25rem 1.375rem; font-weight: 700; font-size: 1.1875rem; overflow-wrap: anywhere; white-space: pre-wrap;
+  /* pinking shears */
+  mask: linear-gradient(#000 0 0) 0 0 / 100% calc(100% - .5rem) no-repeat, conic-gradient(from -45deg at 50% 100%, #000 90deg, #0000 0) 0 100% / .75rem .5rem repeat-x; }
+.reply { position: relative; padding-left: 1.75rem; }
+/* The seam: a running stitch beside each answer. While text arrives it is sewn; when it stops, so does the thread. */
+.reply::before { content: ""; position: absolute; left: .25rem; top: .375rem; bottom: .375rem; width: 4px; background: repeating-linear-gradient(var(--thread) 0 12px, transparent 12px 20px); }
+/* The needle runs only while an answer arrives, and Stop ends it. */
+.reply[aria-busy=true]::after { content: ""; position: absolute; left: calc(.25rem - 3px); bottom: -.375rem; width: 10px; height: 26px; background: linear-gradient(#8d8a84, #3b3833); clip-path: polygon(30% 0, 70% 0, 62% 80%, 50% 100%, 38% 80%);
+  /* valyrian-ignore motion.pause */
+  animation: sew .28s infinite alternate ease-in-out; }
+@keyframes sew { to { transform: translateY(-10px); } }
+.reply p + p, .reply ol + p, .reply p + ol { margin-top: .75rem; }
+.reply ol { counter-reset: s; } .reply ol li { counter-increment: s; position: relative; padding-left: 2rem; margin-top: .5rem; } .reply ol li::before { content: counter(s); position: absolute; left: 0; font-weight: 800; font-size: 1.25rem; line-height: 1.2; }
+.reply .text { max-width: 60ch; }
+.cite { display: inline; padding: .125rem .25rem; margin: 0; border: 0; background: none; font-weight: 800; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .2em; white-space: nowrap; }
+.cite:hover { background: var(--tissue); } .cite[aria-pressed=true] { background: var(--ink); color: #fff; text-decoration: none; }
+.tools { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
+.t { min-height: 2.75rem; padding: .375rem 1rem; border: 2px solid var(--ink); background: none; font-weight: 700; }
+.t:hover { background: var(--tissue); } .t.strong { background: var(--ink); color: #fff; } .t.strong:hover { background: #3a3127; }
+.state { margin-top: .875rem; font-weight: 700; } .state.bad { padding: .75rem 1rem; border: 3px solid var(--thread); background: var(--slip); }
+
+/* THE BOX */
+.dock { position: sticky; bottom: 0; z-index: 3; padding: .75rem var(--edge) max(1rem, env(safe-area-inset-bottom)); background: #ecd9b8; border-top: 2px solid var(--ink); }
+.jump { position: absolute; left: 50%; bottom: calc(100% + .75rem); translate: -50% 0; white-space: nowrap; background: var(--ink); color: #fff; }
+.jump:hover { background: #3a3127; }
+.hints { display: flex; gap: .5rem; overflow-x: auto; margin: 0 calc(var(--edge) * -1) .75rem; padding: 4px var(--edge); scrollbar-width: none; }
+.hints .t { flex: none; }
+.write { display: flex; align-items: end; gap: .5rem; background: var(--slip); border: 3px solid var(--ink); padding: .375rem; }
+.write:focus-within { outline: 3px solid var(--ink); outline-offset: 3px; }
+.write textarea { flex: 1; min-width: 0; resize: none; border: 0; outline: none; background: none; padding: .625rem .625rem; line-height: 1.4; max-height: 9.5rem; field-sizing: content; font-weight: 600; }
+.write textarea::placeholder { color: #6a5c45; opacity: 1; }
+.write button { min-width: 5.5rem; min-height: 3rem; }
+.dock small { display: block; margin-top: .5rem; font-size: 1rem; color: var(--quiet); }
+html:not(.js) .dock, html:not(.js) .tools { display: none; }
+@media (max-width: 61.99rem) {
+  .app { grid-template-columns: minmax(0, 1fr); }
+  .machine { position: relative; height: auto; min-height: 0; padding-bottom: 0; }
+  .machine svg.draw { height: 17rem; flex: none; margin-top: -3.5rem; }
+  .page { min-height: 0; margin: 0 calc(var(--edge) * -1); } .talk { border: 0; border-top: 2px solid var(--ink); }
+  h1 { max-width: 6ch; }
+}
+@media (prefers-reduced-motion: reduce) { *, ::after { animation: none !important; transition: none !important; } }
+</style>
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<div class="app">
+<section class="machine" aria-label="The machine">
+  <h1>Ask the manual</h1>
+  <svg class="draw" id="draw" viewBox="0 0 760 520" role="img" aria-label="A teal sewing machine seen from the front">
+    <ellipse cx="390" cy="492" rx="350" ry="14" fill="#b9935a"/>
+    <path d="M52 440h668q14 0 14 14v24q0 12-14 12H40q-12 0-12-12v-14q0-24 24-24z" fill="#1b1712"/>
+    <path d="M60 414h650q18 0 18 18v18H36v-12q0-24 24-24z" fill="#0d5660"/><path d="M60 414h650q18 0 18 10H40q6-10 20-10z" fill="#2f8790"/>
+    <!-- spool and thread -->
+    <path d="M556 100V34" stroke="#8d8a84" stroke-width="7"/><path d="M530 40h52l-6 12h-40zM530 104h52l-6-12h-40z" fill="#d8a657"/><path d="M536 52h40v40h-40z" fill="#b3202c"/><path d="M536 60h40M536 68h40M536 76h40M536 84h40" stroke="#7e1019" stroke-width="2"/>
+    <!-- body: column, arm and head are one casting -->
+    <path d="M100 134q0-34 36-34h470q74 0 74 80v234H508V284q0-34-36-34H226q-22 0-22 24v52q0 18-18 18h-68q-18 0-18-18z" fill="#0d5660"/>
+    <path d="M100 134q0-34 36-34h470q50 0 66 34-28-14-66-14H142q-30 0-42 30z" fill="#3b99a1"/>
+    <path d="M508 414V290q40 60 172 74v50z" fill="#0a3f47"/>
+    <path d="M226 142h250q18 0 18 18v44q0 18-18 18H226q-18 0-18-18v-44q0-18 18-18z" fill="#e9dcbf"/><path d="M208 188h286v16q0 18-18 18H226q-18 0-18-18z" fill="#d8a657"/>
+    <text x="226" y="180" font-family="Wix Madefor Display, sans-serif" font-weight="800" font-size="36" letter-spacing="-1.500" fill="#1b1712">Brisk</text><text x="476" y="180" text-anchor="end" font-family="Wix Madefor Display, sans-serif" font-weight="800" font-size="36" letter-spacing="-1.500" fill="#b3202c">214</text>
+    <!-- hand wheel -->
+    <path d="M680 160h20v84h-20z" fill="#8d8a84"/><rect x="694" y="130" width="42" height="144" rx="14" fill="#1b1712"/><path d="M702 144v116M712 140v124M722 140v124" stroke="#57504a" stroke-width="4"/><path d="M736 182h14v40h-14z" fill="#d6d1c7"/>
+    <!-- stitch length -->
+    <circle cx="594" cy="196" r="38" fill="#d6d1c7"/><circle cx="594" cy="196" r="30" fill="#1b1712"/><path d="M594 170v26" stroke="#d6d1c7" stroke-width="8" stroke-linecap="round"/><g stroke="#e9dcbf" stroke-width="3"><path d="M594 146v8M637 178l-7 3M551 178l7 3M629 226l-6-5M559 226l6-5"/></g>
+    <path d="M572 270h44v18h-44z" fill="#e9dcbf"/><path d="M588 262h12v34h-12z" fill="#b3202c"/>
+    <!-- head: take-up lever, dial, bar, foot -->
+    <path d="M144 118v84" stroke="#0a3f47" stroke-width="10" stroke-linecap="round"/><path d="M144 150h-32" stroke="#d6d1c7" stroke-width="9" stroke-linecap="round"/><circle cx="110" cy="150" r="7" fill="none" stroke="#d6d1c7" stroke-width="5"/>
+    <circle cx="152" cy="262" r="30" fill="#d6d1c7"/><circle cx="152" cy="262" r="21" fill="#f6f2e8"/><path d="M152 246v16" stroke="#1b1712" stroke-width="5"/><g stroke="#57504a" stroke-width="3"><path d="M152 232v7M182 262h-7M122 262h7M173 241l-5 5M131 241l5 5"/></g>
+    <path d="M140 344h12v44h-12z" fill="#d6d1c7"/><path d="M134 380h24v16h-24z" fill="#8d8a84"/><path d="M168 344h12v44h-12z" fill="#8d8a84"/>
+    <path d="M145 396h3l-1 24z" fill="#d6d1c7" stroke="#57504a"/><path d="M160 386h28l-8 12h-20l-4 10h-28l-4 7h42l8-8z" fill="#d6d1c7" stroke="#57504a" stroke-width="1.500"/>
+    <path d="M108 412h92v5h-92z" fill="#d6d1c7"/><path d="M118 410h10l3-4 3 4h4l3-4 3 4M156 410h4l3-4 3 4h4l3-4 3 4" fill="none" stroke="#57504a" stroke-width="2.500"/>
+    <path d="M96 426h112v20H96z" fill="#d6d1c7"/><path d="M150 426v20" stroke="#8d8a84" stroke-width="2"/><circle cx="178" cy="436" r="4" fill="#57504a"/>
+    <path d="M540 60C420 40 300 92 176 108L152 232M152 262q-10 40-34 20L110 156M110 144q14-30 24 60l12 190" fill="none" stroke="#b3202c" stroke-width="2.500"/>
+    <!-- striped cloth being sewn -->
+    <path d="M190 416q120-10 300 0l8 6H192z" fill="#fffaf0"/><path d="M220 412l6 9M250 411l6 10M280 410l6 11M310 410l6 11M340 410l6 11M370 411l6 10M400 412l6 9M430 413l6 8M460 414l6 7" stroke="#b3202c" stroke-width="4"/>
+    <g id="hot">
+      <circle class="hot on" data-part="tension" cx="152" cy="262" r="46"/><circle class="hot" data-part="lever" cx="116" cy="150" r="34"/><circle class="hot" data-part="needle" cx="147" cy="404" r="34"/>
+      <ellipse class="hot" data-part="bobbin" cx="152" cy="436" rx="78" ry="26"/><circle class="hot" data-part="wheel" cx="716" cy="202" r="86"/><circle class="hot" data-part="length" cx="594" cy="196" r="54"/><circle class="hot" data-part="spool" cx="556" cy="70" r="54"/><ellipse class="hot" data-part="teeth" cx="152" cy="412" rx="62" ry="20"/>
+    </g>
+  </svg>
+  <div class="page" id="page"><h2>Page 22, thread tension</h2><p>Loops on the underside mean the top thread is loose or <mark>is not sitting between the tension discs</mark>. Raise the foot before you thread. The discs open only when it is up.</p></div>
+</section>
+
+<main class="talk">
+  <div class="wrap" role="log" aria-label="Your questions and the manual’s answers" aria-live="off"><ol class="log" id="log">
+    <li class="turn"><p class="ask"><span class="sr">You asked: </span>The underneath of my seam is all loops</p></li>
+    <li class="turn"><div class="reply"><div class="text"><p>Loops below almost always come from the thread above. It has slipped out of the tension discs. <button type="button" class="cite" data-p="22">page 22</button></p><ol><li>Lift the presser foot. The discs only open when it is up.</li><li>Take the top thread out and thread it again, pulling it firmly down past the dial. <button type="button" class="cite" data-p="9">page 9</button></li><li>Set the dial to 4 and sew a line on scrap.</li></ol><p>If loops are still there, turn the dial up half a number at a time.</p></div></div></li>
+  </ol></div>
+  <div class="dock">
+    <button type="button" class="t jump" id="jump" hidden>Go to the newest answer</button>
+    <div class="hints" id="hints" role="group" aria-label="Questions people ask"></div>
+    <form class="write" id="f"><label class="sr" for="q">Your question</label><textarea id="q" rows="1" placeholder="What is it doing?" enterkeyhint="send"></textarea><button class="t strong" id="send">Ask</button></form>
+    <small>Answers come only from the printed manual. Check the page before you undo a screw.</small>
+  </div>
+</main>
+</div>
+<p class="sr" id="live" role="status"></p>
+<script>
+const $ = (s) => document.querySelector(s), log = $('#log');
+const PAGES = {
+  9: ['threading the top', 'spool', 'From the spool, through the guide, down past the dial, up through the lever, down to the needle. <mark>The foot must be up.</mark>'],
+  12: ['changing the needle', 'needle', 'Turn the wheel until the needle is at its highest. Loosen the clamp. <mark>The flat side of the needle faces the back.</mark> Push it up until it stops, then tighten.'],
+  14: ['needle and cloth', 'needle', 'Size 70 for lawn, 80 for shirting, 90 for linen, <mark>100 for denim and canvas</mark>. Change the needle after about eight hours of sewing.'],
+  17: ['the bobbin', 'bobbin', 'Open the plate under the needle. <mark>The bobbin turns anticlockwise when you pull the thread.</mark> Lint collects here. Brush it out each time you change the bobbin.'],
+  22: ['thread tension', 'tension', 'Loops on the underside mean the top thread is loose or <mark>is not sitting between the tension discs</mark>. Raise the foot before you thread. The discs open only when it is up.'],
+  26: ['stitch length', 'length', 'Use 2.5 for most cloth and <mark>3 to 3.5 for heavy cloth</mark>. At 0 the cloth does not move at all.'],
+  31: ['the feed', 'teeth', 'The teeth below the foot move the cloth. <mark>Guide the cloth. Do not pull it.</mark> Pulling bends the needle, and a bent needle breaks.'],
+};
+// Each answer is a list of blocks: a string is a paragraph, an array is a numbered list. {22} becomes a page button.
+const ANSWERS = [
+  { q: 'The needle keeps breaking', match: /needle.*(break|snap|bent)|break.*needle/i, a: ['Usually the cloth is being pulled. The teeth under the foot move it for you. {31}', ['Turn the wheel towards you by hand. If the needle touches metal, it is bent or not fully pushed in. {12}', 'Fit a new needle with the flat side facing the back. {12}', 'For denim or canvas use size 100. A thin needle bends in thick cloth. {14}'], 'Then let the machine take the cloth, and only steer.'] },
+  { q: 'How do I sew denim?', match: /denim|jeans|canvas|thick|heavy/i, drop: true, a: ['Three changes, in this order. {14}', ['Put in a size 100 needle. {14}', 'Set the stitch length to 3. {26}', 'Turn the wheel by hand over the thickest seam. The motor is not strong enough to start there.'], 'The manual gives no tension number for denim. Start at 4 and test on a folded scrap.'] },
+  { q: 'It has stopped moving the cloth', match: /(stop|not|won.?t|isn.?t).*(mov|feed)|stuck|same (spot|place)/i, a: ['Check the stitch length first. At 0 the cloth stays where it is. {26}', 'If the length is right, look for lint packed between the teeth. Open the plate under the needle and brush it out. {17}'] },
+  { q: 'Which way does the bobbin go in?', match: /bobbin/i, a: ['So that it turns anticlockwise when you pull the thread. {17}', 'If it turns the other way, lift it out and flip it over. While the plate is open, brush out the lint.'] },
+  { q: '', match: /loop|tension|underneath|bird/i, a: ['Loops below come from the thread above. Lift the foot, take the thread out and thread it again. {22}', 'The full path of the thread is drawn on {9}.'] },
+];
+const UNKNOWN = ['The manual does not cover that, so I will not guess.', 'It has sections on threading {9}, needles {12}, the bobbin {17}, tension {22}, stitch length {26} and the feed {31}.'];
+
+const esc = (s) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
+const cites = (s) => esc(s).replace(/\{(\d+)\}/g, (_, n) => `<button type="button" class="cite" data-p="${n}">page ${n}</button>`);
+// Draws the first n words. A half-written list is still a list, so nothing jumps when the rest arrives.
+function render(blocks, n) {
+  let left = n, html = '';
+  const part = (s) => { const w = s.split(' '); const t = w.slice(0, left).join(' '); left -= w.length; return cites(t); };
+  for (const b of blocks) { if (left <= 0) break; if (Array.isArray(b)) { html += '<ol>'; for (const i of b) { if (left <= 0) break; html += `<li>${part(i)}</li>`; } html += '</ol>'; } else html += `<p>${part(b)}</p>`; }
+  return html;
+}
+const count = (blocks) => blocks.flat().reduce((s, b) => s + b.split(' ').length, 0);
+
+let busy = null, dropped = false;
+const doc = document.documentElement, near = () => doc.scrollHeight - scrollY - innerHeight < 140;
+let follow = true;
+addEventListener('scroll', () => { follow = near(); $('#jump').hidden = follow || log.children.length < 3; }, { passive: true });
+const toEnd = (smooth) => scrollTo({ top: doc.scrollHeight, behavior: smooth && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'instant' });
+$('#jump').onclick = () => { follow = true; toEnd(true); $('#q').focus({ preventScroll: true }); };
+
+function point(n, from) {
+  const [title, part, text] = PAGES[n];
+  $('#page').innerHTML = `<h2>Page ${n}, ${title}</h2><p>${text}</p>`;
+  document.querySelectorAll('.hot').forEach((h) => h.classList.toggle('on', h.dataset.part === part));
+  document.querySelectorAll('.cite').forEach((c) => c.setAttribute('aria-pressed', c === from));
+}
+log.addEventListener('click', (e) => {
+  const c = e.target.closest('.cite'); if (!c) return;
+  point(c.dataset.p, c); $('#live').textContent = `${$('#page h2').textContent}. ${$('#page p').textContent}`;
+  if (innerWidth < 992) $('#draw').scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+});
+
+function mode(on) {                                      // one button, two jobs: it is never both
+  $('#send').textContent = on ? 'Stop' : 'Ask'; $('#hints').hidden = on;
+}
+function tools(el, list) { const d = document.createElement('div'); d.className = 'tools'; for (const [t, fn, strong] of list) { const b = document.createElement('button'); b.type = 'button'; b.className = `t${strong ? ' strong' : ''}`; b.textContent = t; b.onclick = () => fn(b); d.append(b); } el.append(d); return d; }
+function answer(blocks, el, n = 0, breakAt = 0) {
+  const text = el.querySelector('.text'), total = count(blocks);
+  el.querySelectorAll('.tools, .state').forEach((x) => x.remove());
+  el.setAttribute('aria-busy', 'true'); mode(true);
+  const end = (kind) => {
+    clearInterval(busy.t); busy = null; el.setAttribute('aria-busy', 'false'); mode(false);
+    const note = (t, bad) => { const p = document.createElement('p'); p.className = `state${bad ? ' bad' : ''}`; p.textContent = t; el.append(p); };
+    if (kind === 'stopped') { note('You stopped this here.'); tools(el, [['Carry on', () => answer(blocks, el, n), true]]); $('#live').textContent = 'Stopped.'; }
+    else if (kind === 'broken') { note('The line dropped halfway. What you see is real, but it is not finished.', true); tools(el, [['Get the rest', () => answer(blocks, el, n), true]]); $('#live').textContent = 'The answer was cut off. Get the rest is after it.'; }
+    else {
+      // Read out once, whole. A screen reader told about every word would talk over itself.
+      $('#live').textContent = text.textContent;
+      const first = text.querySelector('.cite'); if (first) point(first.dataset.p, first);
+      tools(el, [['Copy', async (b) => { try { await navigator.clipboard.writeText(text.innerText); b.textContent = 'Copied'; } catch { b.textContent = 'Could not copy'; } setTimeout(() => { b.textContent = 'Copy'; }, 2000); }], ['That did not fix it', (b) => { b.remove(); ask('That did not fix it', ['Then go back to the start of the thread, because most faults begin there. {9}', ['Thread the top again with the foot up. {9}', 'Put in a new needle, even if this one looks fine. {12}', 'Open the plate and brush out the lint. {17}'], 'If it still misbehaves, the manual has nothing more. A repairer will want to know which of these you tried.']); }]]);
+    }
+    if (follow) toEnd();
+  };
+  busy = { stop: () => end('stopped') };
+  busy.t = setInterval(() => {
+    n += 1; text.innerHTML = render(blocks, n);
+    if (follow) toEnd();
+    if (breakAt && n >= breakAt) end('broken'); else if (n >= total) end('done');
+  }, 55);
+}
+function ask(q, given) {
+  const hit = ANSWERS.find((x) => x.match.test(q)), blocks = given ?? hit?.a ?? UNKNOWN;
+  log.insertAdjacentHTML('beforeend', `<li class="turn"><p class="ask"><span class="sr">You asked: </span>${esc(q)}</p></li><li class="turn"><div class="reply"><div class="text"><p>Looking it up</p></div></div></li>`);
+  follow = true; toEnd(true);
+  const el = log.lastElementChild.firstElementChild, trip = hit?.drop && !dropped; if (trip) dropped = true;
+  el.setAttribute('aria-busy', 'true'); mode(true);
+  // A short wait stands for the search. Stop works during it as well.
+  const t = setTimeout(() => answer(blocks, el, 0, trip ? 22 : 0), 700);
+  busy = { t: 0, stop() { clearTimeout(t); busy = null; el.setAttribute('aria-busy', 'false'); mode(false); el.querySelector('.text').innerHTML = '<p>You stopped before it began.</p>'; tools(el, [['Ask again', () => answer(blocks, el), true]]); } };
+}
+const q = $('#q');
+$('#f').onsubmit = (e) => {
+  e.preventDefault();
+  if (busy) { busy.stop(); return; }                      // what is in the box stays there
+  const v = q.value.trim(); if (!v) { q.focus(); return; }
+  q.value = ''; size(); ask(v);
+};
+const size = () => { if (!CSS.supports('field-sizing', 'content')) { q.style.height = 'auto'; q.style.height = `${q.scrollHeight}px`; } };
+q.oninput = size;
+q.onkeydown = (e) => {
+  if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (!busy) $('#f').requestSubmit(); }   // Enter must not press Stop by accident
+  if (e.key === 'Escape' && busy) busy.stop();
+};
+$('#hints').innerHTML = ANSWERS.filter((a) => a.q).map((a) => `<button type="button" class="t">${a.q}</button>`).join('');
+$('#hints').onclick = (e) => { if (e.target.matches('.t')) { ask(e.target.textContent); q.focus({ preventScroll: true }); } };
+document.querySelectorAll('.cite').forEach((c) => c.setAttribute('aria-pressed', 'false'));
+point(22, document.querySelector('.cite'));
+</script>
+</body>
+</html>

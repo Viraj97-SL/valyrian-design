@@ -122,346 +122,1694 @@
     }
   },
   "categoryTags": {
-    "auth": ["login","sign-in","account","form"],
-    "app-shell": ["layout","sidebar","application"],
-    "dashboard": ["admin","application","analytics"],
-    "charts": ["chart","data-viz"],
-    "overlay": ["popup","layer"],
-    "forms": ["form","input"],
-    "navigation": ["nav"],
-    "feedback": ["status","message"],
-    "hero": ["landing","marketing"],
-    "cta": ["landing","marketing","call-to-action"],
-    "faq": ["landing","questions","accordion"],
-    "features": ["landing","marketing"],
-    "footer": ["landing","site-footer"],
-    "pricing": ["landing","plans","marketing"],
-    "social-proof": ["landing","trust","marketing"],
-    "marketing": ["landing","news"],
-    "background": ["backdrop","decoration"],
-    "text-effect": ["text","headline","animation"],
-    "border-effect": ["border","decoration"],
-    "scroll": ["scrolling"],
-    "motion": ["animation"],
-    "number": ["counter"],
-    "cursor": ["pointer","hover"],
-    "media": ["image","video"],
-    "planning": ["project","tasks"],
-    "survey": ["poll","votes"],
-    "onboarding": ["setup","steps"],
-    "chat": ["conversation","messages"],
-    "developer": ["code"],
-    "page-template": ["landing","full-page"],
-    "illustration": ["svg","decoration"],
-    "celebration": ["success"],
-    "data-display": ["data"],
-    "card": ["cards"],
-    "actions": ["control"],
-    "disclosure": ["expand","collapse"],
-    "collaboration": ["multiplayer"],
-    "diagram": ["illustration"],
-    "layout": ["structure"],
-    "typography": ["text"],
-    "utility": ["helper"]
+    "auth": [
+      "login",
+      "sign-in",
+      "account",
+      "form"
+    ],
+    "app-shell": [
+      "layout",
+      "sidebar",
+      "application"
+    ],
+    "dashboard": [
+      "admin",
+      "application",
+      "analytics"
+    ],
+    "charts": [
+      "chart",
+      "data-viz"
+    ],
+    "overlay": [
+      "popup",
+      "layer"
+    ],
+    "forms": [
+      "form",
+      "input"
+    ],
+    "navigation": [
+      "nav"
+    ],
+    "feedback": [
+      "status",
+      "message"
+    ],
+    "hero": [
+      "landing",
+      "marketing"
+    ],
+    "cta": [
+      "landing",
+      "marketing",
+      "call-to-action"
+    ],
+    "faq": [
+      "landing",
+      "questions",
+      "accordion"
+    ],
+    "features": [
+      "landing",
+      "marketing"
+    ],
+    "footer": [
+      "landing",
+      "site-footer"
+    ],
+    "pricing": [
+      "landing",
+      "plans",
+      "marketing"
+    ],
+    "social-proof": [
+      "landing",
+      "trust",
+      "marketing"
+    ],
+    "marketing": [
+      "landing",
+      "news"
+    ],
+    "background": [
+      "backdrop",
+      "decoration"
+    ],
+    "text-effect": [
+      "text",
+      "headline",
+      "animation"
+    ],
+    "border-effect": [
+      "border",
+      "decoration"
+    ],
+    "scroll": [
+      "scrolling"
+    ],
+    "motion": [
+      "animation"
+    ],
+    "number": [
+      "counter"
+    ],
+    "cursor": [
+      "pointer",
+      "hover"
+    ],
+    "media": [
+      "image",
+      "video"
+    ],
+    "planning": [
+      "project",
+      "tasks"
+    ],
+    "survey": [
+      "poll",
+      "votes"
+    ],
+    "onboarding": [
+      "setup",
+      "steps"
+    ],
+    "chat": [
+      "conversation",
+      "messages"
+    ],
+    "developer": [
+      "code"
+    ],
+    "page-template": [
+      "landing",
+      "full-page"
+    ],
+    "illustration": [
+      "svg",
+      "decoration"
+    ],
+    "celebration": [
+      "success"
+    ],
+    "data-display": [
+      "data"
+    ],
+    "card": [
+      "cards"
+    ],
+    "actions": [
+      "control"
+    ],
+    "disclosure": [
+      "expand",
+      "collapse"
+    ],
+    "collaboration": [
+      "multiplayer"
+    ],
+    "diagram": [
+      "illustration"
+    ],
+    "layout": [
+      "structure"
+    ],
+    "typography": [
+      "text"
+    ],
+    "utility": [
+      "helper"
+    ]
   },
   "items": {
-    "shadcn/accordion": {"category":"disclosure","use":"Stacked sections that open and close, for FAQs or settings."},
-    "shadcn/alert-dialog": {"category":"overlay","use":"A blocking confirmation for destructive or irreversible actions."},
-    "shadcn/alert": {"category":"feedback","use":"An inline message box with icon, title and text."},
-    "shadcn/aspect-ratio": {"category":"layout","use":"Holds media at a fixed width to height ratio."},
-    "shadcn/attachment": {"category":"chat","use":"File and media attachment tiles for messages and composers."},
-    "shadcn/avatar": {"category":"data-display","use":"A person's image with an initials fallback."},
-    "shadcn/badge": {"category":"data-display","use":"A small label for status, counts or categories."},
-    "shadcn/breadcrumb": {"category":"navigation","use":"The path from the site root to the current page."},
-    "shadcn/bubble": {"category":"chat","use":"Message bubbles for a conversation view."},
-    "shadcn/button-group": {"category":"actions","use":"Joins related buttons and inputs into one control."},
-    "shadcn/button": {"category":"actions","use":"The base button with variants, sizes and asChild support."},
-    "shadcn/calendar": {"category":"forms","use":"A month grid for picking a date or a range."},
-    "shadcn/card": {"category":"layout","use":"A bordered container with header, content and footer parts."},
-    "shadcn/carousel": {"category":"media","use":"A swipeable slider with previous and next buttons."},
-    "shadcn/chart": {"category":"charts","use":"The wrapper, tooltip and legend that theme Recharts from CSS variables."},
-    "shadcn/checkbox": {"category":"forms","use":"A single on or off choice, or part of a set."},
-    "shadcn/collapsible": {"category":"disclosure","use":"Shows and hides one region of content."},
-    "shadcn/combobox": {"category":"forms","use":"A searchable select with single or multiple values."},
-    "shadcn/command": {"category":"navigation","use":"A filterable command menu for quick actions and search."},
-    "shadcn/context-menu": {"category":"overlay","use":"A menu opened by right click or long press."},
-    "shadcn/dialog": {"category":"overlay","use":"A modal window for a focused task."},
-    "shadcn/direction": {"category":"utility","use":"Sets left to right or right to left reading for child components."},
-    "shadcn/drawer": {"category":"overlay","use":"A panel dragged up from the edge, suited to phones."},
-    "shadcn/dropdown-menu": {"category":"overlay","use":"A menu of actions opened from a button."},
-    "shadcn/empty": {"category":"feedback","use":"An empty state with icon, title, text and an action."},
-    "shadcn/field": {"category":"forms","use":"Lays out a label, control, hint and error for a form field."},
-    "shadcn/form": {"category":"forms","use":"Connects React Hook Form state and errors to form controls."},
-    "shadcn/hover-card": {"category":"overlay","use":"A preview shown when hovering or focusing a link."},
-    "shadcn/input-group": {"category":"forms","use":"An input with icons, text or buttons inside its border."},
-    "shadcn/input-otp": {"category":"forms","use":"One-time code entry split into single character slots."},
-    "shadcn/input": {"category":"forms","use":"The base single line text field."},
-    "shadcn/item": {"category":"data-display","use":"A flexible list row with media, text and actions."},
-    "shadcn/kbd": {"category":"typography","use":"Shows a keyboard key or shortcut."},
-    "shadcn/label": {"category":"forms","use":"An accessible label tied to a form control."},
-    "shadcn/marker": {"category":"chat","use":"Status notes and labelled dividers inside a conversation."},
-    "shadcn/menubar": {"category":"navigation","use":"A desktop style row of menus for app commands."},
-    "shadcn/message-scroller": {"category":"chat","use":"A conversation scroll area that follows new messages."},
-    "shadcn/message": {"category":"chat","use":"The layout of one chat message with avatar, content and footer."},
-    "shadcn/native-select": {"category":"forms","use":"A styled browser select, best for simple lists and phones."},
-    "shadcn/navigation-menu": {"category":"navigation","use":"A site header menu with rich drop-down panels."},
-    "shadcn/pagination": {"category":"navigation","use":"Links between pages of results."},
-    "shadcn/popover": {"category":"overlay","use":"A small floating panel anchored to a trigger."},
-    "shadcn/progress": {"category":"feedback","use":"A bar showing how much of a task is done."},
-    "shadcn/radio-group": {"category":"forms","use":"One choice from a short visible list."},
-    "shadcn/resizable": {"category":"layout","use":"Split panes that people can drag or resize by keyboard."},
-    "shadcn/scroll-area": {"category":"layout","use":"A scroll region with consistent custom scrollbars."},
-    "shadcn/select": {"category":"forms","use":"A custom select for choosing one option."},
-    "shadcn/separator": {"category":"layout","use":"A thin rule between groups of content."},
-    "shadcn/sheet": {"category":"overlay","use":"A side panel for secondary tasks or mobile navigation."},
-    "shadcn/sidebar": {"category":"navigation","use":"A complete collapsible app sidebar system."},
-    "shadcn/skeleton": {"category":"feedback","use":"A placeholder shape shown while content loads."},
-    "shadcn/slider": {"category":"forms","use":"Picks a value or range along a track."},
-    "shadcn/sonner": {"category":"feedback","use":"Themed toast notifications using Sonner."},
-    "shadcn/spinner": {"category":"feedback","use":"A small loading indicator."},
-    "shadcn/switch": {"category":"forms","use":"A toggle for settings that apply at once."},
-    "shadcn/table": {"category":"data-display","use":"Styled table parts for simple tabular data."},
-    "shadcn/tabs": {"category":"navigation","use":"Switches between panels in the same place."},
-    "shadcn/textarea": {"category":"forms","use":"The base multi-line text field."},
-    "shadcn/toggle-group": {"category":"actions","use":"A set of toggle buttons with one or many active."},
-    "shadcn/toggle": {"category":"actions","use":"A button that stays pressed."},
-    "shadcn/tooltip": {"category":"overlay","use":"A short text hint on hover or focus."},
-    "shadcn/chart-area-gradient": {"category":"charts","use":"Two stacked area series with gradient fills."},
-    "shadcn/chart-area-stacked": {"category":"charts","use":"Stacked areas for parts of a total over time."},
-    "shadcn/chart-area-interactive": {"category":"charts","use":"An area chart with a time range selector."},
-    "shadcn/chart-bar-multiple": {"category":"charts","use":"Grouped bars comparing two series by month."},
-    "shadcn/chart-bar-horizontal": {"category":"charts","use":"Horizontal bars for ranked or long-named categories."},
-    "shadcn/chart-bar-stacked": {"category":"charts","use":"Stacked bars showing parts of each total."},
-    "shadcn/chart-bar-negative": {"category":"charts","use":"Bars that go above and below zero."},
-    "shadcn/chart-line-multiple": {"category":"charts","use":"Two lines compared on the same axis."},
-    "shadcn/chart-line-interactive": {"category":"charts","use":"A daily line chart that switches between metrics."},
-    "shadcn/chart-pie-donut-text": {"category":"charts","use":"A donut with the total in the centre."},
-    "shadcn/chart-radar-multiple": {"category":"charts","use":"Two series compared across several measures."},
-    "shadcn/chart-radial-text": {"category":"charts","use":"A radial gauge with one value in the middle."},
-    "shadcn/chart-radial-stacked": {"category":"charts","use":"A half circle gauge split into two parts."},
-    "shadcn/chart-tooltip-advanced": {"category":"charts","use":"A stacked bar tooltip with units and a total row."},
-    "shadcn/login-01": {"category":"auth","use":"A centred sign-in card with email, password and a provider button.","file":"components/shadcn/blocks/login-01/page.tsx"},
-    "shadcn/signup-01": {"category":"auth","use":"A centred sign-up card with name, email and password.","file":"components/shadcn/blocks/signup-01/page.tsx"},
-    "shadcn/dashboard-01": {"category":"dashboard","use":"A full dashboard with sidebar, stat cards, chart and sortable data table.","file":"components/shadcn/blocks/dashboard-01/page.tsx"},
-    "shadcn/sidebar-03": {"category":"app-shell","use":"An app shell whose sidebar lists sections with submenus.","file":"components/shadcn/blocks/sidebar-03/page.tsx"},
-    "shadcn/sidebar-05": {"category":"app-shell","use":"An app shell with searchable, collapsible sidebar sections.","file":"components/shadcn/blocks/sidebar-05/page.tsx"},
-    "shadcn/sidebar-07": {"category":"app-shell","use":"An app shell whose sidebar collapses to icons, with team and user menus.","file":"components/shadcn/blocks/sidebar-07/page.tsx"},
-    "shadcn/sidebar-09": {"category":"app-shell","use":"A two-level mail style sidebar with icon rail and list.","file":"components/shadcn/blocks/sidebar-09/page.tsx"},
-    "shadcn/sidebar-12": {"category":"app-shell","use":"A sidebar with a calendar and calendar filters.","file":"components/shadcn/blocks/sidebar-12/page.tsx"},
-    "shadcn/sidebar-13": {"category":"app-shell","use":"A settings dialog with its own sidebar.","file":"components/shadcn/blocks/sidebar-13/page.tsx"},
-    "shadcn/sidebar-15": {"category":"app-shell","use":"A three-column shell with left and right sidebars.","file":"components/shadcn/blocks/sidebar-15/page.tsx"},
-    "shadcn/sidebar-16": {"category":"app-shell","use":"An app shell with a sticky full-width header above the sidebar.","file":"components/shadcn/blocks/sidebar-16/page.tsx"},
-    "shadcn/use-mobile": {"category":"utility","use":"A hook that reports whether the viewport is below the mobile breakpoint.","file":"components/shadcn/hooks/use-mobile.ts"},
-    "shadcn/utils": {"category":"utility","use":"The cn helper that merges Tailwind class names.","file":"components/shadcn/lib/utils.ts"},
-    "magicui/animated-beam": {"category":"diagram","use":"A light beam that travels between two connected elements.","look":"beam","loops":true},
-    "magicui/animated-circular-progress-bar": {"category":"feedback","use":"A circular gauge showing a percentage."},
-    "magicui/animated-gradient-text": {"category":"text-effect","use":"Text filled with a moving colour gradient.","look":"gradient text","css":"components/magicui/theme.css","loops":true},
-    "magicui/animated-grid-pattern": {"category":"background","use":"A grid whose squares fade in and out.","loops":true},
-    "magicui/animated-list": {"category":"motion","use":"Items that arrive one after another, for activity feeds."},
-    "magicui/animated-theme-toggler": {"category":"actions","use":"A light and dark switch with a view transition reveal.","css":"components/magicui/theme.css"},
-    "magicui/aurora-text": {"category":"text-effect","use":"Text filled with drifting aurora colours.","look":"aurora and gradient text","css":"components/magicui/theme.css","loops":true},
-    "magicui/backlight": {"category":"media","use":"A glow taken from the colours of a video or image."},
-    "magicui/bento-grid": {"category":"layout","use":"A feature grid with cells of different sizes.","look":"bento feature grid"},
-    "magicui/blur-fade": {"category":"motion","use":"Content that fades and sharpens as it enters."},
-    "magicui/border-beam": {"category":"border-effect","use":"A light that circles the edge of a container.","look":"border beam","loops":true},
-    "magicui/code-comparison": {"category":"developer","use":"Two code snippets side by side, such as before and after."},
-    "magicui/confetti": {"category":"celebration","use":"A confetti burst for a real success moment."},
-    "magicui/dia-text-reveal": {"category":"text-effect","use":"A colour band sweeps over text and settles to the text colour.","look":"gradient text"},
-    "magicui/dither": {"category":"background","use":"Bayer dithered dots as a pattern, or over an image or video.","loops":true},
-    "magicui/dot-pattern": {"category":"background","use":"A static or softly glowing SVG dot background.","loops":true},
-    "magicui/file-tree": {"category":"developer","use":"An expandable tree of folders and files."},
-    "magicui/flickering-grid": {"category":"background","use":"A canvas grid of squares that flicker at random.","loops":true},
-    "magicui/globe": {"category":"background","use":"A rotating WebGL globe with markers.","look":"globe","loops":true},
-    "magicui/grid-pattern": {"category":"background","use":"A static SVG line grid with optional filled squares."},
-    "magicui/hero-video-dialog": {"category":"media","use":"A video thumbnail that opens the video in a dialog."},
-    "magicui/hexagon-pattern": {"category":"background","use":"A static SVG honeycomb background."},
-    "magicui/highlighter": {"category":"text-effect","use":"Hand-drawn underline, box or highlight marks on text."},
-    "magicui/hyper-text": {"category":"text-effect","use":"Letters scramble before the final text settles."},
-    "magicui/interactive-grid-pattern": {"category":"background","use":"A line grid whose cells react to the pointer."},
-    "magicui/kinetic-text": {"category":"text-effect","use":"Letters change font weight near the pointer; needs a variable font."},
-    "magicui/lens": {"category":"media","use":"A magnifier that follows the pointer over an image."},
-    "magicui/light-rays": {"category":"background","use":"Soft rays of light falling from the top of a section.","look":"light rays","loops":true},
-    "magicui/line-shadow-text": {"category":"text-effect","use":"Display text with a moving striped shadow.","css":"components/magicui/theme.css","loops":true},
-    "magicui/magic-card": {"category":"card","use":"A card with a spotlight that follows the pointer.","look":"spotlight card"},
-    "magicui/marquee": {"category":"motion","use":"A looping row or column of logos, quotes or cards.","css":"components/magicui/theme.css","loops":true},
-    "magicui/noise-texture": {"category":"background","use":"A subtle SVG grain layer."},
-    "magicui/number-ticker": {"category":"number","use":"A number that counts up or down when it comes into view."},
-    "magicui/orbiting-circles": {"category":"diagram","use":"Icons that move on circular paths around a centre.","look":"orbiting icons","css":"components/magicui/theme.css","loops":true},
-    "magicui/particles": {"category":"background","use":"Canvas particles that react to the pointer.","look":"particles","loops":true},
-    "magicui/pixel-image": {"category":"media","use":"An image revealed through blocks of pixels."},
-    "magicui/pointer": {"category":"cursor","use":"A custom animated pointer inside one element."},
-    "magicui/retro-grid": {"category":"background","use":"A perspective grid that scrolls to the horizon.","look":"retro grid","loops":true},
-    "magicui/ripple-button": {"category":"actions","use":"A button that ripples from the point of the click.","css":"components/magicui/theme.css"},
-    "magicui/ripple": {"category":"background","use":"Concentric rings that pulse behind a focal element.","css":"components/magicui/theme.css","loops":true},
-    "magicui/scroll-based-velocity": {"category":"scroll","use":"Rows of text that speed up as the page scrolls.","loops":true},
-    "magicui/shimmer-button": {"category":"actions","use":"A button with light travelling around its edge.","look":"shimmer button","css":"components/magicui/theme.css","loops":true},
-    "magicui/shine-border": {"category":"border-effect","use":"A coloured shine that moves along a border.","look":"animated gradient border","css":"components/magicui/theme.css","loops":true},
-    "magicui/striped-pattern": {"category":"background","use":"A static diagonal stripe background."},
-    "magicui/terminal": {"category":"developer","use":"A terminal window that plays typed commands and output."},
-    "magicui/text-animate": {"category":"text-effect","use":"Entrance animations by character, word, line or whole text."},
-    "magicui/text-reveal": {"category":"scroll","use":"Words become solid as the reader scrolls through a pinned section."},
-    "magicui/typing-animation": {"category":"text-effect","use":"Text typed out letter by letter.","look":"typewriter","css":"components/magicui/theme.css"},
-    "magicui/video-text": {"category":"text-effect","use":"A video that plays inside the shape of large text.","loops":true},
-    "magicui/word-rotate": {"category":"text-effect","use":"Cycles through words in the same place.","loops":true},
-    "motion-primitives/accordion": {"category":"disclosure","use":"An accordion with custom open and close motion."},
-    "motion-primitives/animated-background": {"category":"navigation","use":"A highlight that slides between tabs, menu items or cards."},
-    "motion-primitives/animated-group": {"category":"motion","use":"Staggered entrance motion for a group of children."},
-    "motion-primitives/border-trail": {"category":"border-effect","use":"A short light trail that follows a container's edge.","look":"border trail","loops":true},
-    "motion-primitives/cursor": {"category":"cursor","use":"A custom cursor for the page or for one element."},
-    "motion-primitives/dialog": {"category":"overlay","use":"A dialog on the native element, with custom motion."},
-    "motion-primitives/disclosure": {"category":"disclosure","use":"One region that expands and collapses with motion."},
-    "motion-primitives/glow-effect": {"category":"border-effect","use":"A coloured glow behind an element, with several modes.","look":"gradient glow","loops":true},
-    "motion-primitives/image-comparison": {"category":"media","use":"Two images compared with a draggable divider."},
-    "motion-primitives/in-view": {"category":"scroll","use":"Runs an entrance animation when content enters the viewport."},
-    "motion-primitives/infinite-slider": {"category":"motion","use":"An endless horizontal or vertical slider with a hover speed.","loops":true},
-    "motion-primitives/magnetic": {"category":"cursor","use":"Pulls an element gently towards the pointer."},
-    "motion-primitives/morphing-dialog": {"category":"overlay","use":"A card that grows into a dialog with shared layout motion."},
-    "motion-primitives/morphing-popover": {"category":"overlay","use":"A trigger that turns into its own popover."},
-    "motion-primitives/progressive-blur": {"category":"scroll","use":"Layered blur that fades content at an edge."},
-    "motion-primitives/scroll-progress": {"category":"scroll","use":"A bar that shows how far a page or container has scrolled."},
-    "motion-primitives/sliding-number": {"category":"number","use":"Digits that roll to a new value, for counters and clocks."},
-    "motion-primitives/spotlight": {"category":"cursor","use":"A soft light that follows the pointer in its parent.","look":"spotlight"},
-    "motion-primitives/text-effect": {"category":"text-effect","use":"Entrance presets for text by character, word or line."},
-    "motion-primitives/text-loop": {"category":"text-effect","use":"Cycles through several short items in one place.","loops":true},
-    "motion-primitives/text-morph": {"category":"text-effect","use":"Shared letters move when a label changes."},
-    "motion-primitives/text-scramble": {"category":"text-effect","use":"Text that scrambles through characters before settling."},
-    "motion-primitives/text-shimmer": {"category":"text-effect","use":"A light sweep over text, often used for loading labels.","look":"shimmer text","loops":true},
-    "motion-primitives/tilt": {"category":"card","use":"A card that tilts in 3D towards the pointer."},
-    "motion-primitives/toolbar-dynamic": {"category":"navigation","use":"A compact toolbar that widens to show a search field."},
-    "motion-primitives/toolbar-expandable": {"category":"navigation","use":"A toolbar that grows upwards to show each tool's panel."},
-    "motion-primitives/transition-panel": {"category":"motion","use":"Animates between panels, for tabs and step flows."},
-    "motion-primitives/useClickOutside": {"category":"utility","use":"A hook that runs a handler on clicks outside an element.","file":"components/motion-primitives/hooks/useClickOutside.tsx"},
-    "motion-primitives/usePreventScroll": {"category":"utility","use":"A hook that locks page scrolling while an overlay is open.","file":"components/motion-primitives/hooks/usePreventScroll.tsx"},
-    "cult-ui/bg-media": {"category":"media","use":"A full section image or video background with a play and pause control."},
-    "cult-ui/canvas-fractal-grid": {"category":"background","use":"An interactive canvas dot grid with gradients and noise.","look":"glowing dot grid","loops":true},
-    "cult-ui/choice-poll": {"category":"survey","use":"A single or multiple choice poll with result bars."},
-    "cult-ui/cutout-card": {"category":"card","use":"An image card with cutout corners, labels and hover actions."},
-    "cult-ui/direction-aware-tabs": {"category":"navigation","use":"Tabs whose content slides in the direction of travel."},
-    "cult-ui/edge-blur": {"category":"scroll","use":"A progressive blur at the top or bottom edge."},
-    "cult-ui/expandable": {"category":"card","use":"A card that expands to show more detail."},
-    "cult-ui/expandable-screen": {"category":"overlay","use":"A card or button that grows to fill the screen."},
-    "cult-ui/floating-panel": {"category":"overlay","use":"A trigger that turns into a floating form or panel."},
-    "cult-ui/gradient-heading": {"category":"text-effect","use":"A heading filled with a static gradient.","look":"gradient text"},
-    "cult-ui/grid-beam": {"category":"background","use":"Canvas light beams that run along a grid.","look":"beams","loops":true},
-    "cult-ui/intro-disclosure": {"category":"onboarding","use":"A multi-step product introduction in a dialog or drawer."},
-    "cult-ui/lightboard": {"category":"text-effect","use":"A canvas LED board that scrolls text as lights.","loops":true},
-    "cult-ui/minimal-card": {"category":"card","use":"A plain image card with title and description."},
-    "cult-ui/onboarding": {"category":"onboarding","use":"A multi-step onboarding flow with choices and tips."},
-    "cult-ui/popover-form": {"category":"forms","use":"A button that opens into a short form with a success state."},
-    "cult-ui/shift-card": {"category":"card","use":"A card that shifts its header on hover to show more."},
-    "cult-ui/side-panel": {"category":"overlay","use":"A panel that opens sideways to show extra content."},
-    "cult-ui/sortable-list": {"category":"data-display","use":"A drag to reorder task list with checkboxes and delete."},
-    "cult-ui/squiggle-arrow": {"category":"illustration","use":"A hand-drawn arrow for pointing at something."},
-    "cult-ui/svg-bands": {"category":"illustration","use":"Shaped SVG dividers for the join between sections."},
-    "cult-ui/svg-shapes": {"category":"illustration","use":"Static line and solid geometric SVG shapes in the current colour."},
-    "cult-ui/texture-button": {"category":"actions","use":"A tactile button with layered borders."},
-    "cult-ui/texture-card": {"category":"card","use":"A tactile card with layered borders."},
-    "cult-ui/texture-overlay": {"category":"background","use":"Dots, grid, crosshatch, halftone or paper grain over content."},
-    "cult-ui/timer": {"category":"number","use":"A timer display with a hook for elapsed time."},
-    "kibo/announcement": {"category":"marketing","use":"A compound badge that links to a piece of news."},
-    "kibo/avatar-stack": {"category":"data-display","use":"Overlapping avatars for a team or group."},
-    "kibo/banner": {"category":"feedback","use":"A full-width message with an action and a close button."},
-    "kibo/calendar": {"category":"planning","use":"A month view that places tasks on their end dates."},
-    "kibo/choicebox": {"category":"forms","use":"Radio choices shown as cards with title and description."},
-    "kibo/color-picker": {"category":"forms","use":"A colour picker with hue, alpha, eyedropper and format output."},
-    "kibo/combobox": {"category":"forms","use":"A searchable select that can also create new options."},
-    "kibo/contribution-graph": {"category":"charts","use":"A year of daily activity as a heat map."},
-    "kibo/cursor": {"category":"collaboration","use":"A named live cursor for shared documents."},
-    "kibo/deck": {"category":"media","use":"A stack of cards that people swipe through."},
-    "kibo/dialog-stack": {"category":"overlay","use":"Dialogs that stack, for wizards and nested forms."},
-    "kibo/dropzone": {"category":"forms","use":"Drag and drop file upload with limits and file summary."},
-    "kibo/gantt": {"category":"planning","use":"A project timeline with groups, markers and draggable dates."},
-    "kibo/glimpse": {"category":"overlay","use":"A link preview card shown on hover, with a server metadata helper.","extraFiles":["components/kibo/glimpse-server.tsx"],"note":"The server helper fetches any URL it is given. Allow only known hosts so it cannot be used to reach private addresses."},
-    "kibo/image-crop": {"category":"media","use":"Crops an image to a set ratio or a circle."},
-    "kibo/image-zoom": {"category":"media","use":"Opens an image larger in place on click."},
-    "kibo/kanban": {"category":"planning","use":"A drag and drop board with status columns."},
-    "kibo/list": {"category":"planning","use":"Tasks grouped by status that can be dragged between groups."},
-    "kibo/mini-calendar": {"category":"forms","use":"A compact strip for picking a date near today."},
-    "kibo/pill": {"category":"data-display","use":"A flexible badge with avatar, status, change or icon parts."},
-    "kibo/qr-code": {"category":"utility","use":"Turns text or a link into an SVG QR code."},
-    "kibo/rating": {"category":"forms","use":"A star rating input with keyboard control."},
-    "kibo/reel": {"category":"media","use":"A vertical story player with progress and controls."},
-    "kibo/relative-time": {"category":"data-display","use":"The current time shown for several time zones."},
-    "kibo/snippet": {"category":"developer","use":"Copyable commands in tabs, such as npm, pnpm and yarn."},
-    "kibo/status": {"category":"feedback","use":"A service state label: online, offline, maintenance or degraded."},
-    "kibo/stories": {"category":"media","use":"A carousel of video or image stories."},
-    "kibo/table": {"category":"data-display","use":"A sortable data table built on TanStack Table."},
-    "kibo/tags": {"category":"forms","use":"A searchable multiple tag picker."},
-    "kibo/theme-switcher": {"category":"actions","use":"A light, dark and system theme control."},
-    "kibo/ticker": {"category":"data-display","use":"A finance symbol with price and change."},
-    "kibo/tree": {"category":"navigation","use":"An expandable tree with selection and custom icons."},
-    "kibo/video-player": {"category":"media","use":"A themed video player with accessible media controls."},
-    "hyperui/accordion": {"category":"disclosure","use":"Bordered accordion built on the native details element, with a visible keyboard focus state.","tags":["accordions"]},
-    "hyperui/accordion-nested": {"category":"disclosure","use":"Two level accordion with parent items that contain child items.","tags":["accordions"]},
-    "hyperui/accordion-single-open": {"category":"disclosure","use":"Accordion that opens one item at a time using the details name attribute.","tags":["accordions"]},
-    "hyperui/app-shell-sidebar-grouped-links": {"category":"app-shell","use":"Links in labelled groups, with help and sign out at the bottom.","tags":["app-shells"]},
-    "hyperui/auth-sign-in": {"category":"auth","use":"Email and password in a card, with a keep me signed in checkbox and a forgot password link.","npm":["@tailwindcss/forms"],"tags":["auth-pages"]},
-    "hyperui/auth-sign-up-split": {"category":"auth","use":"A trial form beside a dark panel with what's included and a customer quote.","npm":["@tailwindcss/forms"],"tags":["auth-pages"]},
-    "hyperui/auth-reset-password": {"category":"auth","use":"Asks for an email, then swaps to a confirmation that doesn't reveal whether the account exists.","npm":["@tailwindcss/forms"],"tags":["auth-pages"]},
-    "hyperui/auth-set-new-password": {"category":"auth","use":"New password and confirmation fields, with an error when the two don't match.","npm":["@tailwindcss/forms"],"tags":["auth-pages"]},
-    "hyperui/badge-dismiss": {"category":"data-display","use":"Removable badges with close button for tags and filters.","tags":["badges"]},
-    "hyperui/chart-line-area": {"category":"charts","use":"Line chart with a filled area under the line and 6M and 12M range toggle buttons.","tags":["charts"]},
-    "hyperui/chart-donut": {"category":"charts","use":"Donut chart showing a status breakdown, with a legend listing each segment.","tags":["charts"]},
-    "hyperui/chart-combo-target": {"category":"charts","use":"Combo chart that overlays a target line on monthly revenue bars.","tags":["charts"]},
-    "hyperui/chart-scatter": {"category":"charts","use":"Scatter chart plotting spend against conversions, with titles on both axes.","tags":["charts"]},
-    "hyperui/code-block-tabs": {"category":"developer","use":"Code sample with Node, Python and cURL tabs for switching language.","tags":["code-blocks"]},
-    "hyperui/code-block-highlighted": {"category":"developer","use":"Code sample with a filename caption and highlighted changed lines.","tags":["code-blocks"]},
-    "hyperui/details-list": {"category":"data-display","use":"Description list of label and value pairs with dividers, shown as an order summary with a status badge.","tags":["details-list"]},
-    "hyperui/details-list-two-columns": {"category":"data-display","use":"Compact two column list of property facts, with the label and value on one line.","tags":["details-list"]},
-    "hyperui/empty-create-first": {"category":"feedback","use":"Empty state with a heading, short text, a create button and a sample link.","tags":["empty-states"]},
-    "hyperui/empty-get-started": {"category":"onboarding","use":"Setup checklist with a progress bar, completed and pending steps, and one next action.","tags":["empty-states"]},
-    "hyperui/empty-no-results": {"category":"feedback","use":"No results state that lists the active filters as removable chips and a clear all button.","tags":["empty-states"]},
-    "hyperui/empty-no-search-results": {"category":"feedback","use":"No search results message that names the query, gives a spelling tip and suggests popular searches.","tags":["empty-states"]},
-    "hyperui/filter-dropdown": {"category":"forms","use":"Filter dropdowns for availability and price that open over the page.","npm":["@tailwindcss/forms"],"tags":["filters"]},
-    "hyperui/chart-stacked-bar-chart-by-category": {"category":"charts","use":"Stacked bar chart splitting each day's traffic into channels, with a legend.","tags":["charts"]},
-    "hyperui/filter-status-buttons": {"category":"forms","use":"Row of toggle buttons that filter a list by status, with the active one marked as pressed.","tags":["filters"]},
-    "hyperui/form-layout-danger-zone": {"category":"forms","use":"A toggle list for notification preferences and a destructive action in its own section.","tags":["form-layouts"]},
-    "hyperui/input-floating-label": {"category":"forms","use":"Input with animated label that floats above on focus.","npm":["@tailwindcss/forms"],"tags":["inputs"]},
-    "hyperui/input-quantity-stepper": {"category":"forms","use":"Quantity input with a border around the minus and plus buttons.","npm":["@tailwindcss/forms"],"tags":["inputs"]},
-    "hyperui/modal-delete-confirmation": {"category":"overlay","use":"Destructive modal that keeps the delete button disabled until the user types the project name.","tags":["modals"]},
-    "hyperui/modal-scrollable-terms": {"category":"overlay","use":"Modal with a keyboard focusable scroll area for long content and accept or decline actions.","tags":["modals"]},
-    "hyperui/modal-share-link": {"category":"overlay","use":"Modal with a read-only link, a copy button and a live status message.","tags":["modals"]},
-    "hyperui/page-header-breadcrumbs": {"category":"navigation","use":"A detail page header with breadcrumbs, a description and two actions.","tags":["page-headers"]},
-    "hyperui/page-header-tabs": {"category":"navigation","use":"A title, a main action and tab links for sections like settings.","tags":["page-headers"]},
-    "hyperui/pagination-input": {"category":"navigation","use":"Pagination with a number input for jumping to a page, between previous and next.","npm":["@tailwindcss/forms"],"tags":["pagination"]},
-    "hyperui/progress-compact": {"category":"feedback","use":"Compact progress bars with a title and metadata, such as size transferred.","tags":["progress-bars"]},
-    "hyperui/radio-swatches": {"category":"forms","use":"Color picker built from radio inputs, one swatch for each option.","tags":["radio-groups"]},
-    "hyperui/side-menu-icon-rail": {"category":"navigation","use":"Narrow icon-only sidebar with tooltips on each link and a logout action.","tags":["side-menu"]},
-    "hyperui/skip-link": {"category":"navigation","use":"Single skip link that appears on focus and jumps to the main content.","tags":["skip-links"]},
-    "hyperui/stat-card": {"category":"data-display","use":"Stat card with a title, a value, the previous value and a colored growth badge.","tags":["stats"]},
-    "hyperui/stat-card-sparkline": {"category":"data-display","use":"Stat card with a growth badge, the previous value and a line sparkline of recent months.","tags":["stats"]},
-    "hyperui/steps-icons": {"category":"navigation","use":"Three-step indicator with icons for each step and a progress bar.","tags":["steps"]},
-    "hyperui/steps-checks": {"category":"navigation","use":"Step indicator with check icons for completed steps and a progress bar.","tags":["steps"]},
-    "hyperui/table-sticky-headings": {"category":"data-display","use":"Scrollable table whose header row stays fixed while the rows scroll.","tags":["tables"]},
-    "hyperui/table-sticky-first-column": {"category":"data-display","use":"Wide table that keeps the first column in place while scrolling sideways.","tags":["tables"]},
-    "hyperui/tabs-underline-counts": {"category":"navigation","use":"Underline tabs with a count badge on each tab.","tags":["tabs"]},
-    "hyperui/timeline-vertical": {"category":"data-display","use":"Vertical timeline with dated entries down one side of a line.","tags":["timelines"]},
-    "hyperui/toast-error-retry": {"category":"feedback","use":"Error toast announced as an alert, with a retry button that shows its progress and a secondary action.","tags":["toasts"]},
-    "hyperui/toast-upload-progress": {"category":"feedback","use":"Progress toast with a live progress bar that fills, switches to a finished state and lets you cancel or finish.","tags":["toasts"]},
-    "hyperui/announcement-dismiss": {"category":"marketing","use":"Announcement bar with a link and a dismiss button that removes it.","tags":["announcements"]},
-    "hyperui/announcement-floating-card": {"category":"marketing","use":"Floating card in the corner with a title, a short message, a link and a dismiss button.","tags":["announcements"]},
-    "hyperui/hero-left": {"category":"hero","use":"Left-aligned hero banner with a heading, highlighted words and call to action buttons.","tags":["banners"]},
-    "hyperui/blog-card-text-tags": {"category":"card","use":"Text only blog card with the date, a title, an excerpt and tags.","tags":["blog-cards"]},
-    "hyperui/button-icon-bubble": {"category":"actions","use":"Strong CTA buttons with a framed icon bubble and a lighter secondary treatment.","tags":["buttons"]},
-    "hyperui/card-event": {"category":"card","use":"Event card with a date block, a title, the time and the venue.","tags":["cards"]},
-    "hyperui/contact-triage": {"category":"forms","use":"Contact form with a topic selector so enquiries can be triaged.","npm":["@tailwindcss/forms"],"tags":["contact-forms"]},
-    "hyperui/contact-side-by-side": {"category":"forms","use":"Contact form beside a description and contact details such as a phone number.","npm":["@tailwindcss/forms"],"tags":["contact-forms"]},
-    "hyperui/cta-dark-band": {"category":"cta","use":"Full-width dark band with a centered heading, supporting text and two buttons.","tags":["ctas"]},
-    "hyperui/cta-banner": {"category":"cta","use":"Compact banner with a heading and one button that stacks on mobile.","tags":["ctas"]},
-    "hyperui/cta-install-command": {"category":"cta","use":"Full-width dark band with a centered heading, a copyable install command and one button.","tags":["ctas"]},
-    "hyperui/faq-divided-chevrons": {"category":"faq","use":"FAQ accordion with dividers between questions and chevron indicators.","tags":["faqs"]},
-    "hyperui/features-grid": {"category":"features","use":"Grid of features with a heading, intro text and short descriptions.","tags":["feature-grids"]},
-    "hyperui/features-numbered-steps": {"category":"features","use":"Centered heading above three numbered step cards, each with a title and a short description.","tags":["feature-grids"]},
-    "hyperui/footer-slim": {"category":"footer","use":"Slim footer with the copyright, legal links and a back to top link.","tags":["footers"]},
-    "hyperui/logo-cloud-wordmarks": {"category":"social-proof","use":"Centered caption above a row of customer names set as text, for when you have no logo files.","tags":["logo-clouds"]},
-    "hyperui/features-simple-grid": {"category":"features","use":"Compact grid of features, each with an icon, title and one line of text.","tags":["feature-grids"]},
-    "hyperui/card-forum-post": {"category":"card","use":"Forum post card with a title, an excerpt, the reply count, a solved status and the author.","tags":["cards"]},
-    "hyperui/pricing-tiers": {"category":"pricing","use":"Pricing tiers with price, features and a button, with one plan highlighted.","tags":["pricing"]},
-    "hyperui/pricing-monthly-yearly": {"category":"pricing","use":"Pricing tiers with a switch for monthly and yearly billing.","tags":["pricing"]},
-    "hyperui/pricing-comparison-table": {"category":"pricing","use":"Table comparing plans feature by feature.","tags":["pricing"]},
-    "hyperui/hero-install-command": {"category":"hero","use":"Developer product hero with a heading, two buttons and a copyable install command beside a code sample with language tabs.","tags":["sections"]},
-    "hyperui/stats-band": {"category":"social-proof","use":"Centered title and intro above a row of four bordered stats, each with a large number and a label.","tags":["stats"]},
-    "hyperui/testimonials-star-rating": {"category":"social-proof","use":"Customer reviews with star ratings and verified purchase labels.","tags":["testimonials"]},
-    "hyperui/page-developer-tool": {"category":"page-template","use":"Landing page for a developer tool, with install steps, a code sample, features such as retries and signing, and delivery logs.","tags":["developer-tool"]}
+    "shadcn/accordion": {
+      "category": "disclosure",
+      "use": "Stacked sections that open and close, for FAQs or settings."
+    },
+    "shadcn/alert-dialog": {
+      "category": "overlay",
+      "use": "A blocking confirmation for destructive or irreversible actions."
+    },
+    "shadcn/alert": {
+      "category": "feedback",
+      "use": "An inline message box with icon, title and text."
+    },
+    "shadcn/aspect-ratio": {
+      "category": "layout",
+      "use": "Holds media at a fixed width to height ratio."
+    },
+    "shadcn/attachment": {
+      "category": "chat",
+      "use": "File and media attachment tiles for messages and composers."
+    },
+    "shadcn/avatar": {
+      "category": "data-display",
+      "use": "A person's image with an initials fallback."
+    },
+    "shadcn/badge": {
+      "category": "data-display",
+      "use": "A small label for status, counts or categories."
+    },
+    "shadcn/breadcrumb": {
+      "category": "navigation",
+      "use": "The path from the site root to the current page."
+    },
+    "shadcn/bubble": {
+      "category": "chat",
+      "use": "Message bubbles for a conversation view."
+    },
+    "shadcn/button-group": {
+      "category": "actions",
+      "use": "Joins related buttons and inputs into one control."
+    },
+    "shadcn/button": {
+      "category": "actions",
+      "use": "The base button with variants, sizes and asChild support."
+    },
+    "shadcn/calendar": {
+      "category": "forms",
+      "use": "A month grid for picking a date or a range."
+    },
+    "shadcn/card": {
+      "category": "layout",
+      "use": "A bordered container with header, content and footer parts."
+    },
+    "shadcn/carousel": {
+      "category": "media",
+      "use": "A swipeable slider with previous and next buttons."
+    },
+    "shadcn/chart": {
+      "category": "charts",
+      "use": "The wrapper, tooltip and legend that theme Recharts from CSS variables."
+    },
+    "shadcn/checkbox": {
+      "category": "forms",
+      "use": "A single on or off choice, or part of a set."
+    },
+    "shadcn/collapsible": {
+      "category": "disclosure",
+      "use": "Shows and hides one region of content."
+    },
+    "shadcn/combobox": {
+      "category": "forms",
+      "use": "A searchable select with single or multiple values."
+    },
+    "shadcn/command": {
+      "category": "navigation",
+      "use": "A filterable command menu for quick actions and search."
+    },
+    "shadcn/context-menu": {
+      "category": "overlay",
+      "use": "A menu opened by right click or long press."
+    },
+    "shadcn/dialog": {
+      "category": "overlay",
+      "use": "A modal window for a focused task."
+    },
+    "shadcn/direction": {
+      "category": "utility",
+      "use": "Sets left to right or right to left reading for child components."
+    },
+    "shadcn/drawer": {
+      "category": "overlay",
+      "use": "A panel dragged up from the edge, suited to phones."
+    },
+    "shadcn/dropdown-menu": {
+      "category": "overlay",
+      "use": "A menu of actions opened from a button."
+    },
+    "shadcn/empty": {
+      "category": "feedback",
+      "use": "An empty state with icon, title, text and an action."
+    },
+    "shadcn/field": {
+      "category": "forms",
+      "use": "Lays out a label, control, hint and error for a form field."
+    },
+    "shadcn/form": {
+      "category": "forms",
+      "use": "Connects React Hook Form state and errors to form controls."
+    },
+    "shadcn/hover-card": {
+      "category": "overlay",
+      "use": "A preview shown when hovering or focusing a link."
+    },
+    "shadcn/input-group": {
+      "category": "forms",
+      "use": "An input with icons, text or buttons inside its border."
+    },
+    "shadcn/input-otp": {
+      "category": "forms",
+      "use": "One-time code entry split into single character slots."
+    },
+    "shadcn/input": {
+      "category": "forms",
+      "use": "The base single line text field."
+    },
+    "shadcn/item": {
+      "category": "data-display",
+      "use": "A flexible list row with media, text and actions."
+    },
+    "shadcn/kbd": {
+      "category": "typography",
+      "use": "Shows a keyboard key or shortcut."
+    },
+    "shadcn/label": {
+      "category": "forms",
+      "use": "An accessible label tied to a form control."
+    },
+    "shadcn/marker": {
+      "category": "chat",
+      "use": "Status notes and labelled dividers inside a conversation."
+    },
+    "shadcn/menubar": {
+      "category": "navigation",
+      "use": "A desktop style row of menus for app commands."
+    },
+    "shadcn/message-scroller": {
+      "category": "chat",
+      "use": "A conversation scroll area that follows new messages."
+    },
+    "shadcn/message": {
+      "category": "chat",
+      "use": "The layout of one chat message with avatar, content and footer."
+    },
+    "shadcn/native-select": {
+      "category": "forms",
+      "use": "A styled browser select, best for simple lists and phones."
+    },
+    "shadcn/navigation-menu": {
+      "category": "navigation",
+      "use": "A site header menu with rich drop-down panels."
+    },
+    "shadcn/pagination": {
+      "category": "navigation",
+      "use": "Links between pages of results."
+    },
+    "shadcn/popover": {
+      "category": "overlay",
+      "use": "A small floating panel anchored to a trigger."
+    },
+    "shadcn/progress": {
+      "category": "feedback",
+      "use": "A bar showing how much of a task is done."
+    },
+    "shadcn/radio-group": {
+      "category": "forms",
+      "use": "One choice from a short visible list."
+    },
+    "shadcn/resizable": {
+      "category": "layout",
+      "use": "Split panes that people can drag or resize by keyboard."
+    },
+    "shadcn/scroll-area": {
+      "category": "layout",
+      "use": "A scroll region with consistent custom scrollbars."
+    },
+    "shadcn/select": {
+      "category": "forms",
+      "use": "A custom select for choosing one option."
+    },
+    "shadcn/separator": {
+      "category": "layout",
+      "use": "A thin rule between groups of content."
+    },
+    "shadcn/sheet": {
+      "category": "overlay",
+      "use": "A side panel for secondary tasks or mobile navigation."
+    },
+    "shadcn/sidebar": {
+      "category": "navigation",
+      "use": "A complete collapsible app sidebar system."
+    },
+    "shadcn/skeleton": {
+      "category": "feedback",
+      "use": "A placeholder shape shown while content loads."
+    },
+    "shadcn/slider": {
+      "category": "forms",
+      "use": "Picks a value or range along a track."
+    },
+    "shadcn/sonner": {
+      "category": "feedback",
+      "use": "Themed toast notifications using Sonner."
+    },
+    "shadcn/spinner": {
+      "category": "feedback",
+      "use": "A small loading indicator."
+    },
+    "shadcn/switch": {
+      "category": "forms",
+      "use": "A toggle for settings that apply at once."
+    },
+    "shadcn/table": {
+      "category": "data-display",
+      "use": "Styled table parts for simple tabular data."
+    },
+    "shadcn/tabs": {
+      "category": "navigation",
+      "use": "Switches between panels in the same place."
+    },
+    "shadcn/textarea": {
+      "category": "forms",
+      "use": "The base multi-line text field."
+    },
+    "shadcn/toggle-group": {
+      "category": "actions",
+      "use": "A set of toggle buttons with one or many active."
+    },
+    "shadcn/toggle": {
+      "category": "actions",
+      "use": "A button that stays pressed."
+    },
+    "shadcn/tooltip": {
+      "category": "overlay",
+      "use": "A short text hint on hover or focus."
+    },
+    "shadcn/chart-area-gradient": {
+      "category": "charts",
+      "use": "Two stacked area series with gradient fills."
+    },
+    "shadcn/chart-area-stacked": {
+      "category": "charts",
+      "use": "Stacked areas for parts of a total over time."
+    },
+    "shadcn/chart-area-interactive": {
+      "category": "charts",
+      "use": "An area chart with a time range selector."
+    },
+    "shadcn/chart-bar-multiple": {
+      "category": "charts",
+      "use": "Grouped bars comparing two series by month."
+    },
+    "shadcn/chart-bar-horizontal": {
+      "category": "charts",
+      "use": "Horizontal bars for ranked or long-named categories."
+    },
+    "shadcn/chart-bar-stacked": {
+      "category": "charts",
+      "use": "Stacked bars showing parts of each total."
+    },
+    "shadcn/chart-bar-negative": {
+      "category": "charts",
+      "use": "Bars that go above and below zero."
+    },
+    "shadcn/chart-line-multiple": {
+      "category": "charts",
+      "use": "Two lines compared on the same axis."
+    },
+    "shadcn/chart-line-interactive": {
+      "category": "charts",
+      "use": "A daily line chart that switches between metrics."
+    },
+    "shadcn/chart-pie-donut-text": {
+      "category": "charts",
+      "use": "A donut with the total in the centre."
+    },
+    "shadcn/chart-radar-multiple": {
+      "category": "charts",
+      "use": "Two series compared across several measures."
+    },
+    "shadcn/chart-radial-text": {
+      "category": "charts",
+      "use": "A radial gauge with one value in the middle."
+    },
+    "shadcn/chart-radial-stacked": {
+      "category": "charts",
+      "use": "A half circle gauge split into two parts."
+    },
+    "shadcn/chart-tooltip-advanced": {
+      "category": "charts",
+      "use": "A stacked bar tooltip with units and a total row."
+    },
+    "shadcn/login-01": {
+      "category": "auth",
+      "use": "A centred sign-in card with email, password and a provider button.",
+      "file": "components/shadcn/blocks/login-01/page.tsx"
+    },
+    "shadcn/signup-01": {
+      "category": "auth",
+      "use": "A centred sign-up card with name, email and password.",
+      "file": "components/shadcn/blocks/signup-01/page.tsx"
+    },
+    "shadcn/dashboard-01": {
+      "category": "dashboard",
+      "use": "A full dashboard with sidebar, stat cards, chart and sortable data table.",
+      "file": "components/shadcn/blocks/dashboard-01/page.tsx"
+    },
+    "shadcn/sidebar-03": {
+      "category": "app-shell",
+      "use": "An app shell whose sidebar lists sections with submenus.",
+      "file": "components/shadcn/blocks/sidebar-03/page.tsx"
+    },
+    "shadcn/sidebar-05": {
+      "category": "app-shell",
+      "use": "An app shell with searchable, collapsible sidebar sections.",
+      "file": "components/shadcn/blocks/sidebar-05/page.tsx"
+    },
+    "shadcn/sidebar-07": {
+      "category": "app-shell",
+      "use": "An app shell whose sidebar collapses to icons, with team and user menus.",
+      "file": "components/shadcn/blocks/sidebar-07/page.tsx"
+    },
+    "shadcn/sidebar-09": {
+      "category": "app-shell",
+      "use": "A two-level mail style sidebar with icon rail and list.",
+      "file": "components/shadcn/blocks/sidebar-09/page.tsx"
+    },
+    "shadcn/sidebar-12": {
+      "category": "app-shell",
+      "use": "A sidebar with a calendar and calendar filters.",
+      "file": "components/shadcn/blocks/sidebar-12/page.tsx"
+    },
+    "shadcn/sidebar-13": {
+      "category": "app-shell",
+      "use": "A settings dialog with its own sidebar.",
+      "file": "components/shadcn/blocks/sidebar-13/page.tsx"
+    },
+    "shadcn/sidebar-15": {
+      "category": "app-shell",
+      "use": "A three-column shell with left and right sidebars.",
+      "file": "components/shadcn/blocks/sidebar-15/page.tsx"
+    },
+    "shadcn/sidebar-16": {
+      "category": "app-shell",
+      "use": "An app shell with a sticky full-width header above the sidebar.",
+      "file": "components/shadcn/blocks/sidebar-16/page.tsx"
+    },
+    "shadcn/use-mobile": {
+      "category": "utility",
+      "use": "A hook that reports whether the viewport is below the mobile breakpoint.",
+      "file": "components/shadcn/hooks/use-mobile.ts"
+    },
+    "shadcn/utils": {
+      "category": "utility",
+      "use": "The cn helper that merges Tailwind class names.",
+      "file": "components/shadcn/lib/utils.ts"
+    },
+    "magicui/animated-beam": {
+      "category": "diagram",
+      "use": "A light beam that travels between two connected elements.",
+      "look": "beam",
+      "loops": true
+    },
+    "magicui/animated-circular-progress-bar": {
+      "category": "feedback",
+      "use": "A circular gauge showing a percentage."
+    },
+    "magicui/animated-gradient-text": {
+      "category": "text-effect",
+      "use": "Text filled with a moving colour gradient.",
+      "look": "gradient text",
+      "css": "components/magicui/theme.css",
+      "loops": true
+    },
+    "magicui/animated-grid-pattern": {
+      "category": "background",
+      "use": "A grid whose squares fade in and out.",
+      "loops": true
+    },
+    "magicui/animated-list": {
+      "category": "motion",
+      "use": "Items that arrive one after another, for activity feeds."
+    },
+    "magicui/animated-theme-toggler": {
+      "category": "actions",
+      "use": "A light and dark switch with a view transition reveal.",
+      "css": "components/magicui/theme.css"
+    },
+    "magicui/aurora-text": {
+      "category": "text-effect",
+      "use": "Text filled with drifting aurora colours.",
+      "look": "aurora and gradient text",
+      "css": "components/magicui/theme.css",
+      "loops": true
+    },
+    "magicui/backlight": {
+      "category": "media",
+      "use": "A glow taken from the colours of a video or image."
+    },
+    "magicui/bento-grid": {
+      "category": "layout",
+      "use": "A feature grid with cells of different sizes.",
+      "look": "bento feature grid"
+    },
+    "magicui/blur-fade": {
+      "category": "motion",
+      "use": "Content that fades and sharpens as it enters."
+    },
+    "magicui/border-beam": {
+      "category": "border-effect",
+      "use": "A light that circles the edge of a container.",
+      "look": "border beam",
+      "loops": true
+    },
+    "magicui/code-comparison": {
+      "category": "developer",
+      "use": "Two code snippets side by side, such as before and after."
+    },
+    "magicui/confetti": {
+      "category": "celebration",
+      "use": "A confetti burst for a real success moment."
+    },
+    "magicui/dia-text-reveal": {
+      "category": "text-effect",
+      "use": "A colour band sweeps over text and settles to the text colour.",
+      "look": "gradient text"
+    },
+    "magicui/dither": {
+      "category": "background",
+      "use": "Bayer dithered dots as a pattern, or over an image or video.",
+      "loops": true
+    },
+    "magicui/dot-pattern": {
+      "category": "background",
+      "use": "A static or softly glowing SVG dot background.",
+      "loops": true
+    },
+    "magicui/file-tree": {
+      "category": "developer",
+      "use": "An expandable tree of folders and files."
+    },
+    "magicui/flickering-grid": {
+      "category": "background",
+      "use": "A canvas grid of squares that flicker at random.",
+      "loops": true
+    },
+    "magicui/globe": {
+      "category": "background",
+      "use": "A rotating WebGL globe with markers.",
+      "look": "globe",
+      "loops": true
+    },
+    "magicui/grid-pattern": {
+      "category": "background",
+      "use": "A static SVG line grid with optional filled squares."
+    },
+    "magicui/hero-video-dialog": {
+      "category": "media",
+      "use": "A video thumbnail that opens the video in a dialog."
+    },
+    "magicui/hexagon-pattern": {
+      "category": "background",
+      "use": "A static SVG honeycomb background."
+    },
+    "magicui/highlighter": {
+      "category": "text-effect",
+      "use": "Hand-drawn underline, box or highlight marks on text."
+    },
+    "magicui/hyper-text": {
+      "category": "text-effect",
+      "use": "Letters scramble before the final text settles."
+    },
+    "magicui/interactive-grid-pattern": {
+      "category": "background",
+      "use": "A line grid whose cells react to the pointer."
+    },
+    "magicui/kinetic-text": {
+      "category": "text-effect",
+      "use": "Letters change font weight near the pointer; needs a variable font."
+    },
+    "magicui/lens": {
+      "category": "media",
+      "use": "A magnifier that follows the pointer over an image."
+    },
+    "magicui/light-rays": {
+      "category": "background",
+      "use": "Soft rays of light falling from the top of a section.",
+      "look": "light rays",
+      "loops": true
+    },
+    "magicui/line-shadow-text": {
+      "category": "text-effect",
+      "use": "Display text with a moving striped shadow.",
+      "css": "components/magicui/theme.css",
+      "loops": true
+    },
+    "magicui/magic-card": {
+      "category": "card",
+      "use": "A card with a spotlight that follows the pointer.",
+      "look": "spotlight card"
+    },
+    "magicui/marquee": {
+      "category": "motion",
+      "use": "A looping row or column of logos, quotes or cards.",
+      "css": "components/magicui/theme.css",
+      "loops": true
+    },
+    "magicui/noise-texture": {
+      "category": "background",
+      "use": "A subtle SVG grain layer."
+    },
+    "magicui/number-ticker": {
+      "category": "number",
+      "use": "A number that counts up or down when it comes into view."
+    },
+    "magicui/orbiting-circles": {
+      "category": "diagram",
+      "use": "Icons that move on circular paths around a centre.",
+      "look": "orbiting icons",
+      "css": "components/magicui/theme.css",
+      "loops": true
+    },
+    "magicui/particles": {
+      "category": "background",
+      "use": "Canvas particles that react to the pointer.",
+      "look": "particles",
+      "loops": true
+    },
+    "magicui/pixel-image": {
+      "category": "media",
+      "use": "An image revealed through blocks of pixels."
+    },
+    "magicui/pointer": {
+      "category": "cursor",
+      "use": "A custom animated pointer inside one element."
+    },
+    "magicui/retro-grid": {
+      "category": "background",
+      "use": "A perspective grid that scrolls to the horizon.",
+      "look": "retro grid",
+      "loops": true
+    },
+    "magicui/ripple-button": {
+      "category": "actions",
+      "use": "A button that ripples from the point of the click.",
+      "css": "components/magicui/theme.css"
+    },
+    "magicui/ripple": {
+      "category": "background",
+      "use": "Concentric rings that pulse behind a focal element.",
+      "css": "components/magicui/theme.css",
+      "loops": true
+    },
+    "magicui/scroll-based-velocity": {
+      "category": "scroll",
+      "use": "Rows of text that speed up as the page scrolls.",
+      "loops": true
+    },
+    "magicui/shimmer-button": {
+      "category": "actions",
+      "use": "A button with light travelling around its edge.",
+      "look": "shimmer button",
+      "css": "components/magicui/theme.css",
+      "loops": true
+    },
+    "magicui/shine-border": {
+      "category": "border-effect",
+      "use": "A coloured shine that moves along a border.",
+      "look": "animated gradient border",
+      "css": "components/magicui/theme.css",
+      "loops": true
+    },
+    "magicui/striped-pattern": {
+      "category": "background",
+      "use": "A static diagonal stripe background."
+    },
+    "magicui/terminal": {
+      "category": "developer",
+      "use": "A terminal window that plays typed commands and output."
+    },
+    "magicui/text-animate": {
+      "category": "text-effect",
+      "use": "Entrance animations by character, word, line or whole text."
+    },
+    "magicui/text-reveal": {
+      "category": "scroll",
+      "use": "Words become solid as the reader scrolls through a pinned section."
+    },
+    "magicui/typing-animation": {
+      "category": "text-effect",
+      "use": "Text typed out letter by letter.",
+      "look": "typewriter",
+      "css": "components/magicui/theme.css"
+    },
+    "magicui/video-text": {
+      "category": "text-effect",
+      "use": "A video that plays inside the shape of large text.",
+      "loops": true
+    },
+    "magicui/word-rotate": {
+      "category": "text-effect",
+      "use": "Cycles through words in the same place.",
+      "loops": true
+    },
+    "motion-primitives/accordion": {
+      "category": "disclosure",
+      "use": "An accordion with custom open and close motion.",
+      "note": "Type errors with React 19 and strict TypeScript, checked 26 December 2026. Cast the child to ReactElement<Record<string, unknown>> before spreading its props."
+    },
+    "motion-primitives/animated-background": {
+      "category": "navigation",
+      "use": "A highlight that slides between tabs, menu items or cards."
+    },
+    "motion-primitives/animated-group": {
+      "category": "motion",
+      "use": "Staggered entrance motion for a group of children.",
+      "note": "Type errors with React 19 and strict TypeScript, checked 26 December 2026. Replace JSX.IntrinsicElements with React.JSX.IntrinsicElements and type the `as` props as ElementType."
+    },
+    "motion-primitives/border-trail": {
+      "category": "border-effect",
+      "use": "A short light trail that follows a container's edge.",
+      "look": "border trail",
+      "loops": true
+    },
+    "motion-primitives/cursor": {
+      "category": "cursor",
+      "use": "A custom cursor for the page or for one element."
+    },
+    "motion-primitives/dialog": {
+      "category": "overlay",
+      "use": "A dialog on the native element, with custom motion."
+    },
+    "motion-primitives/disclosure": {
+      "category": "disclosure",
+      "use": "One region that expands and collapses with motion.",
+      "note": "Type errors with React 19 and strict TypeScript, checked 26 December 2026. Cast the child to ReactElement<Record<string, unknown>> before spreading its props."
+    },
+    "motion-primitives/glow-effect": {
+      "category": "border-effect",
+      "use": "A coloured glow behind an element, with several modes.",
+      "look": "gradient glow",
+      "loops": true,
+      "note": "Type errors with React 19 and strict TypeScript, checked 26 December 2026. Type the animation object as TargetAndTransition from motion/react."
+    },
+    "motion-primitives/image-comparison": {
+      "category": "media",
+      "use": "Two images compared with a draggable divider."
+    },
+    "motion-primitives/in-view": {
+      "category": "scroll",
+      "use": "Runs an entrance animation when content enters the viewport."
+    },
+    "motion-primitives/infinite-slider": {
+      "category": "motion",
+      "use": "An endless horizontal or vertical slider with a hover speed.",
+      "loops": true
+    },
+    "motion-primitives/magnetic": {
+      "category": "cursor",
+      "use": "Pulls an element gently towards the pointer."
+    },
+    "motion-primitives/morphing-dialog": {
+      "category": "overlay",
+      "use": "A card that grows into a dialog with shared layout motion."
+    },
+    "motion-primitives/morphing-popover": {
+      "category": "overlay",
+      "use": "A trigger that turns into its own popover.",
+      "note": "Type errors with React 19 and strict TypeScript, checked 26 December 2026. Type TRANSITION as Transition from motion/react, and pass the ref as RefObject<HTMLElement | null>."
+    },
+    "motion-primitives/progressive-blur": {
+      "category": "scroll",
+      "use": "Layered blur that fades content at an edge."
+    },
+    "motion-primitives/scroll-progress": {
+      "category": "scroll",
+      "use": "A bar that shows how far a page or container has scrolled.",
+      "note": "Type errors with React 19 and strict TypeScript, checked 26 December 2026. Remove the layoutEffect option, which current Motion no longer accepts."
+    },
+    "motion-primitives/sliding-number": {
+      "category": "number",
+      "use": "Digits that roll to a new value, for counters and clocks."
+    },
+    "motion-primitives/spotlight": {
+      "category": "cursor",
+      "use": "A soft light that follows the pointer in its parent.",
+      "look": "spotlight"
+    },
+    "motion-primitives/text-effect": {
+      "category": "text-effect",
+      "use": "Entrance presets for text by character, word or line."
+    },
+    "motion-primitives/text-loop": {
+      "category": "text-effect",
+      "use": "Cycles through several short items in one place.",
+      "loops": true
+    },
+    "motion-primitives/text-morph": {
+      "category": "text-effect",
+      "use": "Shared letters move when a label changes."
+    },
+    "motion-primitives/text-scramble": {
+      "category": "text-effect",
+      "use": "Text that scrambles through characters before settling."
+    },
+    "motion-primitives/text-shimmer": {
+      "category": "text-effect",
+      "use": "A light sweep over text, often used for loading labels.",
+      "look": "shimmer text",
+      "loops": true
+    },
+    "motion-primitives/tilt": {
+      "category": "card",
+      "use": "A card that tilts in 3D towards the pointer."
+    },
+    "motion-primitives/toolbar-dynamic": {
+      "category": "navigation",
+      "use": "A compact toolbar that widens to show a search field.",
+      "note": "Type errors with React 19 and strict TypeScript, checked 26 December 2026. Type the transition as Transition from motion/react, and the ref as RefObject<HTMLElement | null>."
+    },
+    "motion-primitives/toolbar-expandable": {
+      "category": "navigation",
+      "use": "A toolbar that grows upwards to show each tool's panel.",
+      "note": "Type errors with React 19 and strict TypeScript, checked 26 December 2026. Type the transition as Transition from motion/react, and the ref as RefObject<HTMLElement | null>."
+    },
+    "motion-primitives/transition-panel": {
+      "category": "motion",
+      "use": "Animates between panels, for tabs and step flows."
+    },
+    "motion-primitives/useClickOutside": {
+      "category": "utility",
+      "use": "A hook that runs a handler on clicks outside an element.",
+      "file": "components/motion-primitives/hooks/useClickOutside.tsx"
+    },
+    "motion-primitives/usePreventScroll": {
+      "category": "utility",
+      "use": "A hook that locks page scrolling while an overlay is open.",
+      "file": "components/motion-primitives/hooks/usePreventScroll.tsx"
+    },
+    "cult-ui/bg-media": {
+      "category": "media",
+      "use": "A full section image or video background with a play and pause control."
+    },
+    "cult-ui/canvas-fractal-grid": {
+      "category": "background",
+      "use": "An interactive canvas dot grid with gradients and noise.",
+      "look": "glowing dot grid",
+      "loops": true
+    },
+    "cult-ui/choice-poll": {
+      "category": "survey",
+      "use": "A single or multiple choice poll with result bars."
+    },
+    "cult-ui/cutout-card": {
+      "category": "card",
+      "use": "An image card with cutout corners, labels and hover actions."
+    },
+    "cult-ui/direction-aware-tabs": {
+      "category": "navigation",
+      "use": "Tabs whose content slides in the direction of travel."
+    },
+    "cult-ui/edge-blur": {
+      "category": "scroll",
+      "use": "A progressive blur at the top or bottom edge."
+    },
+    "cult-ui/expandable": {
+      "category": "card",
+      "use": "A card that expands to show more detail."
+    },
+    "cult-ui/expandable-screen": {
+      "category": "overlay",
+      "use": "A card or button that grows to fill the screen."
+    },
+    "cult-ui/floating-panel": {
+      "category": "overlay",
+      "use": "A trigger that turns into a floating form or panel."
+    },
+    "cult-ui/gradient-heading": {
+      "category": "text-effect",
+      "use": "A heading filled with a static gradient.",
+      "look": "gradient text"
+    },
+    "cult-ui/grid-beam": {
+      "category": "background",
+      "use": "Canvas light beams that run along a grid.",
+      "look": "beams",
+      "loops": true
+    },
+    "cult-ui/intro-disclosure": {
+      "category": "onboarding",
+      "use": "A multi-step product introduction in a dialog or drawer."
+    },
+    "cult-ui/lightboard": {
+      "category": "text-effect",
+      "use": "A canvas LED board that scrolls text as lights.",
+      "loops": true
+    },
+    "cult-ui/minimal-card": {
+      "category": "card",
+      "use": "A plain image card with title and description."
+    },
+    "cult-ui/onboarding": {
+      "category": "onboarding",
+      "use": "A multi-step onboarding flow with choices and tips."
+    },
+    "cult-ui/popover-form": {
+      "category": "forms",
+      "use": "A button that opens into a short form with a success state."
+    },
+    "cult-ui/shift-card": {
+      "category": "card",
+      "use": "A card that shifts its header on hover to show more."
+    },
+    "cult-ui/side-panel": {
+      "category": "overlay",
+      "use": "A panel that opens sideways to show extra content."
+    },
+    "cult-ui/sortable-list": {
+      "category": "data-display",
+      "use": "A drag to reorder task list with checkboxes and delete."
+    },
+    "cult-ui/squiggle-arrow": {
+      "category": "illustration",
+      "use": "A hand-drawn arrow for pointing at something."
+    },
+    "cult-ui/svg-bands": {
+      "category": "illustration",
+      "use": "Shaped SVG dividers for the join between sections."
+    },
+    "cult-ui/svg-shapes": {
+      "category": "illustration",
+      "use": "Static line and solid geometric SVG shapes in the current colour."
+    },
+    "cult-ui/texture-button": {
+      "category": "actions",
+      "use": "A tactile button with layered borders."
+    },
+    "cult-ui/texture-card": {
+      "category": "card",
+      "use": "A tactile card with layered borders."
+    },
+    "cult-ui/texture-overlay": {
+      "category": "background",
+      "use": "Dots, grid, crosshatch, halftone or paper grain over content."
+    },
+    "cult-ui/timer": {
+      "category": "number",
+      "use": "A timer display with a hook for elapsed time."
+    },
+    "kibo/announcement": {
+      "category": "marketing",
+      "use": "A compound badge that links to a piece of news."
+    },
+    "kibo/avatar-stack": {
+      "category": "data-display",
+      "use": "Overlapping avatars for a team or group."
+    },
+    "kibo/banner": {
+      "category": "feedback",
+      "use": "A full-width message with an action and a close button."
+    },
+    "kibo/calendar": {
+      "category": "planning",
+      "use": "A month view that places tasks on their end dates."
+    },
+    "kibo/choicebox": {
+      "category": "forms",
+      "use": "Radio choices shown as cards with title and description."
+    },
+    "kibo/color-picker": {
+      "category": "forms",
+      "use": "A colour picker with hue, alpha, eyedropper and format output."
+    },
+    "kibo/combobox": {
+      "category": "forms",
+      "use": "A searchable select that can also create new options."
+    },
+    "kibo/contribution-graph": {
+      "category": "charts",
+      "use": "A year of daily activity as a heat map."
+    },
+    "kibo/cursor": {
+      "category": "collaboration",
+      "use": "A named live cursor for shared documents."
+    },
+    "kibo/deck": {
+      "category": "media",
+      "use": "A stack of cards that people swipe through."
+    },
+    "kibo/dialog-stack": {
+      "category": "overlay",
+      "use": "Dialogs that stack, for wizards and nested forms."
+    },
+    "kibo/dropzone": {
+      "category": "forms",
+      "use": "Drag and drop file upload with limits and file summary."
+    },
+    "kibo/gantt": {
+      "category": "planning",
+      "use": "A project timeline with groups, markers and draggable dates."
+    },
+    "kibo/glimpse": {
+      "category": "overlay",
+      "use": "A link preview card shown on hover, with a server metadata helper.",
+      "extraFiles": [
+        "components/kibo/glimpse-server.tsx"
+      ],
+      "note": "The server helper fetches any URL it is given. Allow only known hosts so it cannot be used to reach private addresses."
+    },
+    "kibo/image-crop": {
+      "category": "media",
+      "use": "Crops an image to a set ratio or a circle."
+    },
+    "kibo/image-zoom": {
+      "category": "media",
+      "use": "Opens an image larger in place on click."
+    },
+    "kibo/kanban": {
+      "category": "planning",
+      "use": "A drag and drop board with status columns."
+    },
+    "kibo/list": {
+      "category": "planning",
+      "use": "Tasks grouped by status that can be dragged between groups."
+    },
+    "kibo/mini-calendar": {
+      "category": "forms",
+      "use": "A compact strip for picking a date near today."
+    },
+    "kibo/pill": {
+      "category": "data-display",
+      "use": "A flexible badge with avatar, status, change or icon parts."
+    },
+    "kibo/qr-code": {
+      "category": "utility",
+      "use": "Turns text or a link into an SVG QR code."
+    },
+    "kibo/rating": {
+      "category": "forms",
+      "use": "A star rating input with keyboard control."
+    },
+    "kibo/reel": {
+      "category": "media",
+      "use": "A vertical story player with progress and controls."
+    },
+    "kibo/relative-time": {
+      "category": "data-display",
+      "use": "The current time shown for several time zones."
+    },
+    "kibo/snippet": {
+      "category": "developer",
+      "use": "Copyable commands in tabs, such as npm, pnpm and yarn."
+    },
+    "kibo/status": {
+      "category": "feedback",
+      "use": "A service state label: online, offline, maintenance or degraded."
+    },
+    "kibo/stories": {
+      "category": "media",
+      "use": "A carousel of video or image stories."
+    },
+    "kibo/table": {
+      "category": "data-display",
+      "use": "A sortable data table built on TanStack Table.",
+      "note": "Needs @tanstack/react-table version 8. It does not work with version 9."
+    },
+    "kibo/tags": {
+      "category": "forms",
+      "use": "A searchable multiple tag picker."
+    },
+    "kibo/theme-switcher": {
+      "category": "actions",
+      "use": "A light, dark and system theme control."
+    },
+    "kibo/ticker": {
+      "category": "data-display",
+      "use": "A finance symbol with price and change."
+    },
+    "kibo/tree": {
+      "category": "navigation",
+      "use": "An expandable tree with selection and custom icons."
+    },
+    "kibo/video-player": {
+      "category": "media",
+      "use": "A themed video player with accessible media controls."
+    },
+    "hyperui/accordion": {
+      "category": "disclosure",
+      "use": "Bordered accordion built on the native details element, with a visible keyboard focus state.",
+      "tags": [
+        "accordions"
+      ]
+    },
+    "hyperui/accordion-nested": {
+      "category": "disclosure",
+      "use": "Two level accordion with parent items that contain child items.",
+      "tags": [
+        "accordions"
+      ]
+    },
+    "hyperui/accordion-single-open": {
+      "category": "disclosure",
+      "use": "Accordion that opens one item at a time using the details name attribute.",
+      "tags": [
+        "accordions"
+      ]
+    },
+    "hyperui/app-shell-sidebar-grouped-links": {
+      "category": "app-shell",
+      "use": "Links in labelled groups, with help and sign out at the bottom.",
+      "tags": [
+        "app-shells"
+      ]
+    },
+    "hyperui/auth-sign-in": {
+      "category": "auth",
+      "use": "Email and password in a card, with a keep me signed in checkbox and a forgot password link.",
+      "npm": [
+        "@tailwindcss/forms"
+      ],
+      "tags": [
+        "auth-pages"
+      ]
+    },
+    "hyperui/auth-sign-up-split": {
+      "category": "auth",
+      "use": "A trial form beside a dark panel with what's included and a customer quote.",
+      "npm": [
+        "@tailwindcss/forms"
+      ],
+      "tags": [
+        "auth-pages"
+      ]
+    },
+    "hyperui/auth-reset-password": {
+      "category": "auth",
+      "use": "Asks for an email, then swaps to a confirmation that doesn't reveal whether the account exists.",
+      "npm": [
+        "@tailwindcss/forms"
+      ],
+      "tags": [
+        "auth-pages"
+      ]
+    },
+    "hyperui/auth-set-new-password": {
+      "category": "auth",
+      "use": "New password and confirmation fields, with an error when the two don't match.",
+      "npm": [
+        "@tailwindcss/forms"
+      ],
+      "tags": [
+        "auth-pages"
+      ]
+    },
+    "hyperui/badge-dismiss": {
+      "category": "data-display",
+      "use": "Removable badges with close button for tags and filters.",
+      "tags": [
+        "badges"
+      ]
+    },
+    "hyperui/chart-line-area": {
+      "category": "charts",
+      "use": "Line chart with a filled area under the line and 6M and 12M range toggle buttons.",
+      "tags": [
+        "charts"
+      ]
+    },
+    "hyperui/chart-donut": {
+      "category": "charts",
+      "use": "Donut chart showing a status breakdown, with a legend listing each segment.",
+      "tags": [
+        "charts"
+      ]
+    },
+    "hyperui/chart-combo-target": {
+      "category": "charts",
+      "use": "Combo chart that overlays a target line on monthly revenue bars.",
+      "tags": [
+        "charts"
+      ]
+    },
+    "hyperui/chart-scatter": {
+      "category": "charts",
+      "use": "Scatter chart plotting spend against conversions, with titles on both axes.",
+      "tags": [
+        "charts"
+      ]
+    },
+    "hyperui/code-block-tabs": {
+      "category": "developer",
+      "use": "Code sample with Node, Python and cURL tabs for switching language.",
+      "tags": [
+        "code-blocks"
+      ]
+    },
+    "hyperui/code-block-highlighted": {
+      "category": "developer",
+      "use": "Code sample with a filename caption and highlighted changed lines.",
+      "tags": [
+        "code-blocks"
+      ]
+    },
+    "hyperui/details-list": {
+      "category": "data-display",
+      "use": "Description list of label and value pairs with dividers, shown as an order summary with a status badge.",
+      "tags": [
+        "details-list"
+      ]
+    },
+    "hyperui/details-list-two-columns": {
+      "category": "data-display",
+      "use": "Compact two column list of property facts, with the label and value on one line.",
+      "tags": [
+        "details-list"
+      ]
+    },
+    "hyperui/empty-create-first": {
+      "category": "feedback",
+      "use": "Empty state with a heading, short text, a create button and a sample link.",
+      "tags": [
+        "empty-states"
+      ]
+    },
+    "hyperui/empty-get-started": {
+      "category": "onboarding",
+      "use": "Setup checklist with a progress bar, completed and pending steps, and one next action.",
+      "tags": [
+        "empty-states"
+      ]
+    },
+    "hyperui/empty-no-results": {
+      "category": "feedback",
+      "use": "No results state that lists the active filters as removable chips and a clear all button.",
+      "tags": [
+        "empty-states"
+      ]
+    },
+    "hyperui/empty-no-search-results": {
+      "category": "feedback",
+      "use": "No search results message that names the query, gives a spelling tip and suggests popular searches.",
+      "tags": [
+        "empty-states"
+      ]
+    },
+    "hyperui/filter-dropdown": {
+      "category": "forms",
+      "use": "Filter dropdowns for availability and price that open over the page.",
+      "npm": [
+        "@tailwindcss/forms"
+      ],
+      "tags": [
+        "filters"
+      ]
+    },
+    "hyperui/chart-stacked-bar-chart-by-category": {
+      "category": "charts",
+      "use": "Stacked bar chart splitting each day's traffic into channels, with a legend.",
+      "tags": [
+        "charts"
+      ]
+    },
+    "hyperui/filter-status-buttons": {
+      "category": "forms",
+      "use": "Row of toggle buttons that filter a list by status, with the active one marked as pressed.",
+      "tags": [
+        "filters"
+      ]
+    },
+    "hyperui/form-layout-danger-zone": {
+      "category": "forms",
+      "use": "A toggle list for notification preferences and a destructive action in its own section.",
+      "tags": [
+        "form-layouts"
+      ]
+    },
+    "hyperui/input-floating-label": {
+      "category": "forms",
+      "use": "Input with animated label that floats above on focus.",
+      "npm": [
+        "@tailwindcss/forms"
+      ],
+      "tags": [
+        "inputs"
+      ]
+    },
+    "hyperui/input-quantity-stepper": {
+      "category": "forms",
+      "use": "Quantity input with a border around the minus and plus buttons.",
+      "npm": [
+        "@tailwindcss/forms"
+      ],
+      "tags": [
+        "inputs"
+      ]
+    },
+    "hyperui/modal-delete-confirmation": {
+      "category": "overlay",
+      "use": "Destructive modal that keeps the delete button disabled until the user types the project name.",
+      "tags": [
+        "modals"
+      ]
+    },
+    "hyperui/modal-scrollable-terms": {
+      "category": "overlay",
+      "use": "Modal with a keyboard focusable scroll area for long content and accept or decline actions.",
+      "tags": [
+        "modals"
+      ]
+    },
+    "hyperui/modal-share-link": {
+      "category": "overlay",
+      "use": "Modal with a read-only link, a copy button and a live status message.",
+      "tags": [
+        "modals"
+      ]
+    },
+    "hyperui/page-header-breadcrumbs": {
+      "category": "navigation",
+      "use": "A detail page header with breadcrumbs, a description and two actions.",
+      "tags": [
+        "page-headers"
+      ]
+    },
+    "hyperui/page-header-tabs": {
+      "category": "navigation",
+      "use": "A title, a main action and tab links for sections like settings.",
+      "tags": [
+        "page-headers"
+      ]
+    },
+    "hyperui/pagination-input": {
+      "category": "navigation",
+      "use": "Pagination with a number input for jumping to a page, between previous and next.",
+      "npm": [
+        "@tailwindcss/forms"
+      ],
+      "tags": [
+        "pagination"
+      ]
+    },
+    "hyperui/progress-compact": {
+      "category": "feedback",
+      "use": "Compact progress bars with a title and metadata, such as size transferred.",
+      "tags": [
+        "progress-bars"
+      ]
+    },
+    "hyperui/radio-swatches": {
+      "category": "forms",
+      "use": "Color picker built from radio inputs, one swatch for each option.",
+      "tags": [
+        "radio-groups"
+      ]
+    },
+    "hyperui/side-menu-icon-rail": {
+      "category": "navigation",
+      "use": "Narrow icon-only sidebar with tooltips on each link and a logout action.",
+      "tags": [
+        "side-menu"
+      ]
+    },
+    "hyperui/skip-link": {
+      "category": "navigation",
+      "use": "Single skip link that appears on focus and jumps to the main content.",
+      "tags": [
+        "skip-links"
+      ]
+    },
+    "hyperui/stat-card": {
+      "category": "data-display",
+      "use": "Stat card with a title, a value, the previous value and a colored growth badge.",
+      "tags": [
+        "stats"
+      ]
+    },
+    "hyperui/stat-card-sparkline": {
+      "category": "data-display",
+      "use": "Stat card with a growth badge, the previous value and a line sparkline of recent months.",
+      "tags": [
+        "stats"
+      ]
+    },
+    "hyperui/steps-icons": {
+      "category": "navigation",
+      "use": "Three-step indicator with icons for each step and a progress bar.",
+      "tags": [
+        "steps"
+      ]
+    },
+    "hyperui/steps-checks": {
+      "category": "navigation",
+      "use": "Step indicator with check icons for completed steps and a progress bar.",
+      "tags": [
+        "steps"
+      ]
+    },
+    "hyperui/table-sticky-headings": {
+      "category": "data-display",
+      "use": "Scrollable table whose header row stays fixed while the rows scroll.",
+      "tags": [
+        "tables"
+      ]
+    },
+    "hyperui/table-sticky-first-column": {
+      "category": "data-display",
+      "use": "Wide table that keeps the first column in place while scrolling sideways.",
+      "tags": [
+        "tables"
+      ]
+    },
+    "hyperui/tabs-underline-counts": {
+      "category": "navigation",
+      "use": "Underline tabs with a count badge on each tab.",
+      "tags": [
+        "tabs"
+      ]
+    },
+    "hyperui/timeline-vertical": {
+      "category": "data-display",
+      "use": "Vertical timeline with dated entries down one side of a line.",
+      "tags": [
+        "timelines"
+      ]
+    },
+    "hyperui/toast-error-retry": {
+      "category": "feedback",
+      "use": "Error toast announced as an alert, with a retry button that shows its progress and a secondary action.",
+      "tags": [
+        "toasts"
+      ]
+    },
+    "hyperui/toast-upload-progress": {
+      "category": "feedback",
+      "use": "Progress toast with a live progress bar that fills, switches to a finished state and lets you cancel or finish.",
+      "tags": [
+        "toasts"
+      ]
+    },
+    "hyperui/announcement-dismiss": {
+      "category": "marketing",
+      "use": "Announcement bar with a link and a dismiss button that removes it.",
+      "tags": [
+        "announcements"
+      ]
+    },
+    "hyperui/announcement-floating-card": {
+      "category": "marketing",
+      "use": "Floating card in the corner with a title, a short message, a link and a dismiss button.",
+      "tags": [
+        "announcements"
+      ]
+    },
+    "hyperui/hero-left": {
+      "category": "hero",
+      "use": "Left-aligned hero banner with a heading, highlighted words and call to action buttons.",
+      "tags": [
+        "banners"
+      ]
+    },
+    "hyperui/blog-card-text-tags": {
+      "category": "card",
+      "use": "Text only blog card with the date, a title, an excerpt and tags.",
+      "tags": [
+        "blog-cards"
+      ]
+    },
+    "hyperui/button-icon-bubble": {
+      "category": "actions",
+      "use": "Strong CTA buttons with a framed icon bubble and a lighter secondary treatment.",
+      "tags": [
+        "buttons"
+      ]
+    },
+    "hyperui/card-event": {
+      "category": "card",
+      "use": "Event card with a date block, a title, the time and the venue.",
+      "tags": [
+        "cards"
+      ]
+    },
+    "hyperui/contact-triage": {
+      "category": "forms",
+      "use": "Contact form with a topic selector so enquiries can be triaged.",
+      "npm": [
+        "@tailwindcss/forms"
+      ],
+      "tags": [
+        "contact-forms"
+      ]
+    },
+    "hyperui/contact-side-by-side": {
+      "category": "forms",
+      "use": "Contact form beside a description and contact details such as a phone number.",
+      "npm": [
+        "@tailwindcss/forms"
+      ],
+      "tags": [
+        "contact-forms"
+      ]
+    },
+    "hyperui/cta-dark-band": {
+      "category": "cta",
+      "use": "Full-width dark band with a centered heading, supporting text and two buttons.",
+      "tags": [
+        "ctas"
+      ]
+    },
+    "hyperui/cta-banner": {
+      "category": "cta",
+      "use": "Compact banner with a heading and one button that stacks on mobile.",
+      "tags": [
+        "ctas"
+      ]
+    },
+    "hyperui/cta-install-command": {
+      "category": "cta",
+      "use": "Full-width dark band with a centered heading, a copyable install command and one button.",
+      "tags": [
+        "ctas"
+      ]
+    },
+    "hyperui/faq-divided-chevrons": {
+      "category": "faq",
+      "use": "FAQ accordion with dividers between questions and chevron indicators.",
+      "tags": [
+        "faqs"
+      ]
+    },
+    "hyperui/features-grid": {
+      "category": "features",
+      "use": "Grid of features with a heading, intro text and short descriptions.",
+      "tags": [
+        "feature-grids"
+      ]
+    },
+    "hyperui/features-numbered-steps": {
+      "category": "features",
+      "use": "Centered heading above three numbered step cards, each with a title and a short description.",
+      "tags": [
+        "feature-grids"
+      ]
+    },
+    "hyperui/footer-slim": {
+      "category": "footer",
+      "use": "Slim footer with the copyright, legal links and a back to top link.",
+      "tags": [
+        "footers"
+      ]
+    },
+    "hyperui/logo-cloud-wordmarks": {
+      "category": "social-proof",
+      "use": "Centered caption above a row of customer names set as text, for when you have no logo files.",
+      "tags": [
+        "logo-clouds"
+      ]
+    },
+    "hyperui/features-simple-grid": {
+      "category": "features",
+      "use": "Compact grid of features, each with an icon, title and one line of text.",
+      "tags": [
+        "feature-grids"
+      ]
+    },
+    "hyperui/card-forum-post": {
+      "category": "card",
+      "use": "Forum post card with a title, an excerpt, the reply count, a solved status and the author.",
+      "tags": [
+        "cards"
+      ]
+    },
+    "hyperui/pricing-tiers": {
+      "category": "pricing",
+      "use": "Pricing tiers with price, features and a button, with one plan highlighted.",
+      "tags": [
+        "pricing"
+      ]
+    },
+    "hyperui/pricing-monthly-yearly": {
+      "category": "pricing",
+      "use": "Pricing tiers with a switch for monthly and yearly billing.",
+      "tags": [
+        "pricing"
+      ]
+    },
+    "hyperui/pricing-comparison-table": {
+      "category": "pricing",
+      "use": "Table comparing plans feature by feature.",
+      "tags": [
+        "pricing"
+      ]
+    },
+    "hyperui/hero-install-command": {
+      "category": "hero",
+      "use": "Developer product hero with a heading, two buttons and a copyable install command beside a code sample with language tabs.",
+      "tags": [
+        "sections"
+      ]
+    },
+    "hyperui/stats-band": {
+      "category": "social-proof",
+      "use": "Centered title and intro above a row of four bordered stats, each with a large number and a label.",
+      "tags": [
+        "stats"
+      ]
+    },
+    "hyperui/testimonials-star-rating": {
+      "category": "social-proof",
+      "use": "Customer reviews with star ratings and verified purchase labels.",
+      "tags": [
+        "testimonials"
+      ]
+    },
+    "hyperui/page-developer-tool": {
+      "category": "page-template",
+      "use": "Landing page for a developer tool, with install steps, a code sample, features such as retries and signing, and delivery logs.",
+      "tags": [
+        "developer-tool"
+      ]
+    }
   }
 }

@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A week of dogs: a walker’s planner</title>
+<!-- valyrian: {"title":"Week planner with long dogs","category":"Components","use":"Planning a week of appointments where length, gaps and clashes matter: move, stretch, add, edit and undo","tags":["calendar","week view","scheduler","drag to resize","keyboard"],"tech":"CSS grid and custom properties, pointer events, native dialog"} -->
+<style>
+@font-face { font-family: "League Gothic"; src: url("../../design-library/fonts/leaguegothic.woff2") format("woff2"); font-weight: 400; font-stretch: 75% 100%; font-display: swap; }
+@font-face { font-family: "Rethink Sans"; src: url("../../design-library/fonts/rethinksans.woff2") format("woff2"); font-weight: 400 800; font-display: swap; }
+/* RESTYLE HERE. A running track: each day is a lane, time runs left to right, and a longer walk is a longer dog. */
+:root {
+  --track: #a83a26;        /* white on it is 6.6:1 */
+  --track-2: #97321f;
+  --line: #ffffff;
+  --grass: #2f5d34;
+  --ink: #221512;
+  --paper: #ffffff;
+  --hours: 12;             /* 7:00 to 19:00 */
+  --label: clamp(8.5rem, 13vw, 11rem);
+  --dog: 3.25rem;          /* height of one dog */
+  --display: "League Gothic", "Arial Narrow", Impact, sans-serif;
+  --text: "Rethink Sans", system-ui, sans-serif;
+  --edge: clamp(1rem, 3vw, 3rem);
+}
+* { box-sizing: border-box; }
+html { color-scheme: only light; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--track); color: #fff; font: 500 1.0625rem/1.4 var(--text); }
+h1, h2, p, ul { margin: 0; padding: 0; } ul { list-style: none; }
+button, input, select { font: inherit; color: inherit; } button { cursor: pointer; }
+:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+[hidden] { display: none !important; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+.top { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem 3rem; padding: clamp(1rem, 2.5vw, 2.25rem) var(--edge) 1.5rem; background: var(--grass); }
+h1 { font: 400 clamp(4rem, 11.5vw, 11rem)/.8 var(--display); letter-spacing: -.015em; text-transform: uppercase; }
+.top p { max-width: 36ch; }
+.bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1.5rem; padding: 1rem var(--edge); }
+.bar h2, .bar > div { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.bar h2 { font: 400 2.25rem/1 var(--display); letter-spacing: .01em; min-width: min(9.5em, 100%); }
+.b { min-height: 2.75rem; min-width: 2.75rem; padding: .375rem 1.125rem; border: 2px solid #fff; border-radius: .25rem; background: none; font-weight: 700; }
+.b:hover { background: var(--track-2); } .b.full { background: #fff; color: var(--ink); } .b.full:hover { background: #ffe3da; }
+
+/* THE TRACK */
+.scroll { overflow-x: auto; position: relative; }
+.week { position: relative; min-width: 78rem; padding-bottom: 1rem; }
+.hours { display: grid; grid-template-columns: repeat(var(--hours), 1fr); margin-left: var(--label); margin-right: var(--edge); font: 400 1.625rem/1 var(--display); padding-bottom: .375rem; }
+.hours span { translate: -50% 0; width: max-content; }
+.day { position: relative; display: grid; grid-template-columns: var(--label) 1fr; border-top: 4px solid var(--line); }
+.day:last-of-type { border-bottom: 4px solid var(--line); }
+.day header { position: sticky; left: 0; z-index: 4; padding: .875rem .75rem .5rem var(--edge); background: var(--track); }
+.day h2 { font: 400 2.25rem/.95 var(--display); letter-spacing: .01em; }
+.day h2 small { display: block; font: 500 1rem/1.3 var(--text); }
+.day.today h2 { box-shadow: inset 0 -.25rem #fff; width: max-content; padding-bottom: .25rem; }
+.warn { font-weight: 700; margin-top: .25rem; background: #fff; color: #8c1408; padding: .25rem .5rem; } .warn:empty { display: none; }
+.lane { position: relative; margin-right: var(--edge); min-height: calc(var(--rows, 1) * (var(--dog) + 1.875rem) + 1rem); background: repeating-linear-gradient(90deg, rgb(255 255 255 / .38) 0 2px, transparent 0 calc(100% / var(--hours))); }
+html:not(.js) .lane { display: grid; gap: .5rem; padding: .5rem 0; background: none; }
+
+/* A WALK. Rump and head keep their shape. Only the middle stretches. */
+.js .walk { position: absolute; top: calc(.5rem + var(--row, 0) * (var(--dog) + 1.875rem)); left: calc(var(--s) / 720 * 100%); width: calc(var(--l) / 720 * 100%); height: calc(var(--dog) + 1.75rem); }
+.walk { --coat: #f0b36a; --dark: #a5672a; --nose: #221512; }
+.walk.grey { --coat: #c9ced6; --dark: #7e8794; } .walk.black { --coat: #221c20; --dark: #0c090b; --nose: #f0b36a; } .walk.spot { --coat: #fff; --dark: #2b2430; } .walk.white { --coat: #fff3e2; --dark: #e0b98d; } .walk.blue { --coat: #a5cde0; --dark: #47718a; }
+.who { font-weight: 700; white-space: nowrap; }
+.js .who { position: absolute; left: .125rem; top: 0; line-height: 1.625rem; pointer-events: none; }
+.who small { font: inherit; font-weight: 500; }
+.dog { position: absolute; inset: 1.75rem 0 0; display: grid; grid-template-columns: 2.125rem 1fr 3.25rem; width: 100%; padding: 0; border: 0; border-radius: .5rem; background: none; cursor: grab; touch-action: pan-x pan-y; }
+.dog svg { display: block; height: 100%; width: 100%; overflow: visible; }
+.dog .mid { margin: calc(var(--dog) * .27) -1px 0; height: calc(var(--dog) * .438); background: var(--coat); }
+.spot .mid { background: radial-gradient(ellipse 1.125rem .625rem at 30% 30%, var(--dark) 98%, transparent), radial-gradient(ellipse .875rem .5rem at 72% 80%, var(--dark) 98%, transparent), var(--coat); }
+.black .mid { border-bottom: 5px solid #b8702f; }
+.dog:focus-visible { outline-offset: 2px; background: rgb(0 0 0 / .22); }
+/* Stretch from either end. The grips are wide so a fingertip fits; the drawing shows where. */
+.end { position: absolute; z-index: 2; top: 1.75rem; bottom: 0; width: 1.5rem; cursor: ew-resize; touch-action: none; } .end.l { left: -.375rem; } .end.r { right: -.375rem; }
+.end::after { content: ""; position: absolute; top: 25%; bottom: 25%; left: 50%; width: 4px; margin-left: -2px; background: #fff; opacity: 0; transition: opacity .15s; } .walk:hover .end::after, .walk:focus-within .end::after, .hold .end::after { opacity: 1; }
+.hold { z-index: 3; } .hold .dog { cursor: grabbing; background: rgb(0 0 0 / .22); } .hold .who { background: #fff; color: var(--ink); padding: 0 .5rem; z-index: 3; }
+.now { position: absolute; top: 2rem; bottom: 1rem; width: 0; border-left: 4px dotted #ffd34d; z-index: 1; pointer-events: none; } .now b { position: absolute; top: -.25rem; left: .375rem; background: #ffd34d; color: var(--ink); padding: 0 .375rem; white-space: nowrap; }
+
+dialog { width: min(28rem, calc(100vw - 2rem)); border: 0; padding: 1.5rem; background: var(--paper); color: var(--ink); border-radius: .375rem; } dialog::backdrop { background: rgb(34 21 18 / .6); }
+dialog h2 { font: 400 2.75rem/1 var(--display); } dialog :focus-visible { outline-color: var(--ink); }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1rem; } .two label { font-weight: 700; } .two .w { grid-column: 1 / -1; }
+.two :is(input, select) { display: block; width: 100%; min-height: 2.875rem; margin-top: .25rem; padding: .375rem .625rem; border: 2px solid #7a6a66; border-radius: .25rem; background: #fff; font-weight: 500; }
+dialog .acts { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.5rem; } dialog .b { border-color: var(--ink); } dialog .b:hover { background: #f3e5e0; } dialog .b.full { background: var(--ink); color: #fff; }
+.err { color: #8c1408; font-weight: 700; min-height: 1.4em; margin-top: .75rem; }
+.foot { position: sticky; bottom: 0; z-index: 6; display: flex; gap: 1rem; align-items: center; justify-content: space-between; min-height: 4rem; padding: .5rem var(--edge); background: var(--grass); } .foot .b { flex: none; } .foot .b:hover { background: #244a29; } .foot .b[aria-disabled=true] { border-color: #7fa283; color: #d5e4d6; cursor: not-allowed; }
+html:not(.js) .needs { display: none; }
+/* The list is the same week without the drawing. On a phone it is often the better one. */
+.aslist .week { min-width: 0; padding-inline: 0; } .aslist :is(.hours, .now, .end, .dog) { display: none; } .aslist .day { grid-template-columns: 1fr; padding-bottom: .75rem; } .aslist .lane { min-height: 0; background: none; padding: 0 var(--edge); margin: 0; display: grid; gap: .25rem; } .aslist .walk { position: static; width: auto; height: auto; } .aslist .who { position: static; pointer-events: auto; display: block; }
+.edit { display: none; } .aslist .edit { display: block; width: 100%; min-height: 2.75rem; border: 0; border-left: .75rem solid var(--coat); background: var(--track-2); text-align: left; padding: .375rem .875rem; font-weight: 600; } .aslist .who { display: none; }
+/* The opening dog is as long as the space allows. */
+.hero { display: none; }
+@media (min-width: 60rem) {
+  .top { position: relative; align-items: start; } .top p { padding-top: .5rem; }
+  .hero { --dog: clamp(6rem, 11vw, 11rem); --coat: #f0b36a; --dark: #a5672a; --nose: #221512; position: absolute; right: var(--edge); bottom: 0; width: 50vw; height: var(--dog); display: grid; grid-template-columns: calc(var(--dog) * .654) 1fr var(--dog); }
+  .hero svg { display: block; width: 100%; height: 100%; } .hero i { margin: calc(var(--dog) * .27) -1px 0; height: calc(var(--dog) * .438); background: var(--coat); }
+}
+@media (prefers-reduced-motion: no-preference) { .walk:not(.hold) { transition: top .2s; } .hold svg.head { animation: nod .5s 40 alternate ease-in-out; transform-origin: 20% 70%; } @keyframes nod { to { transform: rotate(-5deg); } } }
+</style>
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<header class="top"><h1>Three leads,<br>no more</h1><p>One lane a day, seven till seven. A long walk is a long dog. Drag a dog to move it, pull its nose or tail to change the time, or press it to edit.</p><div class="hero" id="hero" aria-hidden="true"><svg viewBox="0 0 34 52" aria-hidden="true"><path d="M12 22Q-6 18 1 2q3-4 6 0-3 12 12 14z" fill="var(--coat)"/><path d="M8 26q0-12 16-12h11v22.500H24l-2 14h-9l1-14q-6-4-6-10.500z" fill="var(--coat)"/><path d="M13 45h9l-1 6h-9z" fill="var(--dark)"/></svg><i></i><svg class="head" viewBox="0 0 52 52" aria-hidden="true"><path d="M0 14h12Q18 0 30 0q9 0 11 7l9 3q3 5-2 8l-14 3q-4 12-10 15.500l-1 14h-9l-1-14H0z" fill="var(--coat)"/><path d="M14 45h9l-1 6h-9z" fill="var(--dark)"/><path d="M22 3q-12 4-9 21 4 5 9 0 5-8 6-19z" fill="var(--dark)"/><circle cx="34" cy="8" r="2" fill="var(--nose)"/><circle cx="49" cy="11.500" r="3" fill="var(--nose)"/></svg></div></header>
+<main id="app">
+<div class="bar needs"><h2 id="range">This week</h2><div><button type="button" class="b" id="prev" aria-label="Week before">←</button><button type="button" class="b" id="this">This week</button><button type="button" class="b" id="next" aria-label="Week after">→</button></div><div><button type="button" class="b" id="view" aria-pressed="false">Show as a list</button><button type="button" class="b full" id="add">Book a walk</button></div></div>
+<div class="scroll" id="scroll" tabindex="0" role="region" aria-label="The week, scrolls sideways on small screens"><div class="week" id="week">
+<div class="hours needs" aria-hidden="true"><span>7:00</span><span>8:00</span><span>9:00</span><span>10:00</span><span>11:00</span><span>12:00</span><span>13:00</span><span>14:00</span><span>15:00</span><span>16:00</span><span>17:00</span><span>18:00</span></div>
+<section class="day" data-d="0" aria-labelledby="d0"><header><h2 id="d0">Monday</h2><p class="warn"></p></header><ul class="lane"><li class="walk tan" data-n="Biscuit" data-c="tan" data-s="495" data-l="60" style="--s:75;--l:60"><span class="who">Biscuit, 8:15 to 9:15</span></li><li class="walk grey" data-n="Moss" data-c="grey" data-s="510" data-l="90" style="--s:90;--l:90"><span class="who">Moss, 8:30 to 10:00</span></li><li class="walk black" data-n="Olive" data-c="black" data-s="720" data-l="45" style="--s:300;--l:45"><span class="who">Olive, 12:00 to 12:45</span></li><li class="walk spot" data-n="Captain" data-c="spot" data-s="870" data-l="75" style="--s:450;--l:75"><span class="who">Captain, 14:30 to 15:45</span></li></ul></section>
+<section class="day" data-d="1" aria-labelledby="d1"><header><h2 id="d1">Tuesday</h2><p class="warn"></p></header><ul class="lane"><li class="walk white" data-n="Pudding" data-c="white" data-s="480" data-l="75" style="--s:60;--l:75"><span class="who">Pudding, 8:00 to 9:15</span></li><li class="walk black" data-n="Olive" data-c="black" data-s="645" data-l="60" style="--s:225;--l:60"><span class="who">Olive, 10:45 to 11:45</span></li><li class="walk grey" data-n="Moss" data-c="grey" data-s="780" data-l="120" style="--s:360;--l:120"><span class="who">Moss, 13:00 to 15:00</span></li></ul></section>
+<section class="day" data-d="2" aria-labelledby="d2"><header><h2 id="d2">Wednesday</h2><p class="warn"></p></header><ul class="lane"><li class="walk tan" data-n="Biscuit" data-c="tan" data-s="495" data-l="60" style="--s:75;--l:60"><span class="who">Biscuit, 8:15 to 9:15</span></li><li class="walk spot" data-n="Captain" data-c="spot" data-s="520" data-l="60" style="--s:100;--l:60"><span class="who">Captain, 8:40 to 9:40</span></li><li class="walk white" data-n="Pudding" data-c="white" data-s="540" data-l="75" style="--s:120;--l:75"><span class="who">Pudding, 9:00 to 10:15</span></li><li class="walk blue" data-n="Fig" data-c="blue" data-s="540" data-l="45" style="--s:120;--l:45"><span class="who">Fig, 9:00 to 9:45</span></li><li class="walk black" data-n="Olive" data-c="black" data-s="840" data-l="90" style="--s:420;--l:90"><span class="who">Olive, 14:00 to 15:30</span></li></ul></section>
+<section class="day" data-d="3" aria-labelledby="d3"><header><h2 id="d3">Thursday</h2><p class="warn"></p></header><ul class="lane"><li class="walk grey" data-n="Moss" data-c="grey" data-s="510" data-l="180" style="--s:90;--l:180"><span class="who">Moss, 8:30 to 11:30</span></li><li class="walk blue" data-n="Fig" data-c="blue" data-s="765" data-l="60" style="--s:345;--l:60"><span class="who">Fig, 12:45 to 13:45</span></li></ul></section>
+<section class="day" data-d="4" aria-labelledby="d4"><header><h2 id="d4">Friday</h2><p class="warn"></p></header><ul class="lane"><li class="walk tan" data-n="Biscuit" data-c="tan" data-s="480" data-l="45" style="--s:60;--l:45"><span class="who">Biscuit, 8:00 to 8:45</span></li><li class="walk white" data-n="Pudding" data-c="white" data-s="570" data-l="60" style="--s:150;--l:60"><span class="who">Pudding, 9:30 to 10:30</span></li><li class="walk black" data-n="Olive" data-c="black" data-s="660" data-l="75" style="--s:240;--l:75"><span class="who">Olive, 11:00 to 12:15</span></li><li class="walk spot" data-n="Captain" data-c="spot" data-s="810" data-l="60" style="--s:390;--l:60"><span class="who">Captain, 13:30 to 14:30</span></li><li class="walk blue" data-n="Fig" data-c="blue" data-s="900" data-l="90" style="--s:480;--l:90"><span class="who">Fig, 15:00 to 16:30</span></li></ul></section>
+<section class="day" data-d="5" aria-labelledby="d5"><header><h2 id="d5">Saturday</h2><p class="warn"></p></header><ul class="lane"><li class="walk grey" data-n="Moss" data-c="grey" data-s="540" data-l="240" style="--s:120;--l:240"><span class="who">Moss, 9:00 to 13:00</span></li></ul></section>
+<div class="now" id="now" hidden><b></b></div>
+</div></div>
+</main>
+<div class="foot needs"><p id="say" role="status">Arrow keys move a chosen dog by 15 minutes or a day. Hold Shift to stretch it.</p><button type="button" class="b" id="undo" aria-disabled="true">Undo</button></div>
+
+<dialog id="dlg" aria-labelledby="dt"><form id="form" method="dialog" novalidate><h2 id="dt">Book a walk</h2>
+  <div class="two"><label class="w">Dog<input id="fn" required maxlength="16" autocomplete="off"></label><label>Day<select id="fd"><option value="0">Monday<option value="1">Tuesday<option value="2">Wednesday<option value="3">Thursday<option value="4">Friday<option value="5">Saturday</select></label><label>Coat<select id="fc"><option value="tan">Tan<option value="grey">Grey<option value="black">Black<option value="spot">Spotted<option value="white">Cream<option value="blue">Blue</select></label><label>Starts<input type="time" id="fs" min="07:00" max="18:15" step="900"></label><label>Ends<input type="time" id="fe" min="07:45" max="19:00" step="900"></label></div>
+  <p class="err" id="err" role="alert"></p>
+  <div class="acts"><button class="b full" id="ok" value="ok">Book it</button><button type="button" class="b" id="cancel">Close</button><button type="button" class="b" id="del">Remove</button></div>
+</form></dialog>
+<script>
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const OPEN = 420, SPAN = 720, MIN = 45, SNAP = 15, LEADS = 3, DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const clock = (m) => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`, long = (l) => (l < 60 ? `${l} min` : `${Math.floor(l / 60)} h${l % 60 ? ` ${l % 60}` : ''}`);
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+// The week is read once from the page, then lives here. The page is drawn from it.
+const first = $$('.walk').map((e, i) => ({ id: i, n: e.dataset.n, c: e.dataset.c, d: +e.closest('.day').dataset.d, s: +e.dataset.s, l: +e.dataset.l }));
+const weeks = { 0: first }; let week = 0, next = first.length, past = [];
+const walks = () => (weeks[week] ??= first.filter((w) => w.id % 2 === (week & 1)).map((w) => ({ ...w, id: next++ })));
+const [REAR, HEAD] = $$('#hero svg').map((s) => s.outerHTML);   // the same two ends, at any size
+
+function draw(keep) {
+  for (const day of $$('.day')) {
+    const d = +day.dataset.d, list = walks().filter((w) => w.d === d).sort((a, b) => a.s - b.s || b.l - a.l), ends = [];
+    // Each walk takes the first row whose last dog has already gone home.
+    for (const w of list) { let r = ends.findIndex((e) => e <= w.s); if (r < 0) r = ends.length; ends[r] = w.s + w.l; w.row = r; }
+    const lane = $('.lane', day); lane.style.setProperty('--rows', Math.max(1, ends.length));
+    const seen = new Set();
+    list.forEach((w) => {
+      let el = $(`[data-id="${w.id}"]`);
+      if (!el) {
+        el = document.createElement('li'); el.dataset.id = w.id;
+        el.innerHTML = `<span class="who" aria-hidden="true"></span><button type="button" class="dog">${REAR}<span class="mid"></span>${HEAD}</button><span class="end l"></span><span class="end r"></span><button type="button" class="edit"></button>`;
+      }
+      el.className = `walk ${w.c}${hold?.w === w ? ' hold' : ''}`;
+      el.style.cssText = `--s:${w.s - OPEN};--l:${w.l};--row:${w.row}`;
+      const who = $('.who', el); who.textContent = hold?.w === w || w.l >= 90 ? `${w.n}, ${clock(w.s)} to ${clock(w.s + w.l)}` : w.n;
+      const full = `${w.n}, ${DAYS[d]} ${clock(w.s)} to ${clock(w.s + w.l)}, ${long(w.l)}`;
+      $('.dog', el).setAttribute('aria-label', full); $('.edit', el).textContent = `${clock(w.s)} to ${clock(w.s + w.l)}, ${w.n}`;
+      if (el.parentElement !== lane) lane.append(el); seen.add(el);
+    });
+    $$('.walk', lane).forEach((e) => { if (!seen.has(e)) e.remove(); });
+    if (!hold) list.forEach((w) => lane.append($(`[data-id="${w.id}"]`)));   // reading order is time order
+    // Clash: more dogs at one moment than one person can hold.
+    let worst = 0, at = 0; for (const w of list) { const n = list.filter((x) => x.s <= w.s && x.s + x.l > w.s).length; if (n > worst) { worst = n; at = w.s; } }
+    $('.warn', day).textContent = worst > LEADS ? `${worst} dogs at ${clock(at)}` : '';
+    const date = new Date(); date.setDate(date.getDate() - ((date.getDay() + 6) % 7) + d + week * 7);
+    $('h2', day).innerHTML = `${DAYS[d]}<small>${new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long' }).format(date)}</small>`;
+    day.classList.toggle('today', week === 0 && d === (new Date().getDay() + 6) % 7);
+  }
+  if (keep !== undefined) $(`[data-id="${keep}"] ${$('#app').classList.contains('aslist') ? '.edit' : '.dog'}`)?.focus({ preventScroll: true });
+  const total = walks().reduce((a, w) => a + w.l, 0);
+  $('#range').textContent = `${walks().length} walks, ${Math.round(total / 60)} hours`;
+  $('#this').textContent = week === 0 ? 'This week' : 'Back to this week';
+}
+const say = (t) => { $('#say').textContent = t; };
+const tell = (w) => { const n = walks().filter((x) => x.d === w.d && x.s < w.s + w.l && x.s + x.l > w.s).length; say(`${w.n}: ${DAYS[w.d]}, ${clock(w.s)} to ${clock(w.s + w.l)}.${n > LEADS ? ` That is ${n} dogs at once, and you can hold ${LEADS}.` : ''}`); };
+const mark = () => { past.push([week, JSON.stringify(walks())]); $('#undo').setAttribute('aria-disabled', 'false'); };
+$('#undo').onclick = () => { const p = past.pop(); if (!p) { say('Nothing to undo.'); return; } week = p[0]; weeks[week] = JSON.parse(p[1]); draw(); say('Undone.'); if (!past.length) $('#undo').setAttribute('aria-disabled', 'true'); };
+
+// KEYBOARD
+let run = null;                                          // a burst of key presses is one step for undo
+$('#week').addEventListener('keydown', (e) => {
+  const el = e.target.closest('.dog')?.closest('.walk'); if (!el || !e.key.startsWith('Arrow')) return;
+  e.preventDefault(); const w = walks().find((x) => x.id === +el.dataset.id), k = e.key;
+  if (run?.id !== w.id) mark(); clearTimeout(run?.t); run = { id: w.id, t: setTimeout(() => { run = null; }, 1200) };
+  const x = k === 'ArrowRight' ? SNAP : k === 'ArrowLeft' ? -SNAP : 0;
+  if (e.shiftKey) w.l = clamp(w.l + x, MIN, OPEN + SPAN - w.s); else { w.s = clamp(w.s + x, OPEN, OPEN + SPAN - w.l); w.d = clamp(w.d + (k === 'ArrowDown') - (k === 'ArrowUp'), 0, 5); }
+  draw(w.id); tell(w); $(`[data-id="${w.id}"]`).scrollIntoView({ block: 'nearest', inline: 'nearest' });
+});
+
+// POINTER. A finger must rest a moment before it picks a dog up, so swiping still scrolls the week.
+let hold = null, press = null, skip = false;
+$('#week').addEventListener('pointerdown', (e) => {
+  const el = e.target.closest('.walk'); skip = false; if (!el || e.button || !e.target.closest('.dog, .end')) return;
+  const w = walks().find((x) => x.id === +el.dataset.id), part = e.target.closest('.end'), r = $('.lane').getBoundingClientRect();
+  press = { w, el, kind: part ? (part.classList.contains('l') ? 'l' : 'r') : 'move', x: e.clientX, y: e.clientY, px: r.width / SPAN, s: w.s, l: w.l, d: w.d, id: e.pointerId, was: JSON.stringify(walks()), touch: e.pointerType !== 'mouse' && !part };
+  if (press.touch) press.t = setTimeout(() => { if (press) { grab(); navigator.vibrate?.(8); } }, 260);
+});
+function grab() { hold = press; clearTimeout(press.t); hold.el.setPointerCapture?.(hold.id); draw(); }
+addEventListener('pointermove', (e) => {
+  if (press && !hold && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 6) { if (press.touch) { clearTimeout(press.t); press = null; return; } grab(); }
+  if (!hold || e.pointerId !== hold.id) return;
+  const { w, kind, s, l } = hold, dt = Math.round((e.clientX - hold.x) / hold.px / SNAP) * SNAP;
+  if (kind === 'move') { w.s = clamp(s + dt, OPEN, OPEN + SPAN - l); const day = $$('.day').find((d) => { const r = d.getBoundingClientRect(); return e.clientY >= r.top && e.clientY < r.bottom; }); if (day) w.d = +day.dataset.d; }
+  if (kind === 'r') w.l = clamp(l + dt, MIN, OPEN + SPAN - s);
+  if (kind === 'l') { w.s = clamp(s + dt, OPEN, s + l - MIN); w.l = s + l - w.s; }
+  draw();
+});
+// Once a finger has picked a dog up, the page must stop scrolling under it.
+$('#week').addEventListener('touchmove', (e) => { if (hold) e.preventDefault(); }, { passive: false });
+function drop(cancel) {
+  clearTimeout(press?.t); if (!hold) { press = null; return; }
+  const { w, was } = hold; hold = press = null; skip = true;
+  if (cancel) weeks[week] = JSON.parse(was); else if (was !== JSON.stringify(walks())) { past.push([week, was]); $('#undo').setAttribute('aria-disabled', 'false'); tell(w); }
+  draw();
+}
+addEventListener('pointerup', () => drop(false)); addEventListener('pointercancel', () => drop(true));
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && hold) drop(true); });
+
+// EDIT AND ADD: everything dragging can do, a form can do too.
+let editing = null; const dlg = $('#dlg'), hm = (m) => clock(m).padStart(5, '0'), mins = (v) => { const [h, m] = v.split(':').map(Number); return h * 60 + m; };
+function form(w, fresh) { editing = fresh ? null : w; $('#dt').textContent = fresh ? 'Book a walk' : `${w.n}’s walk`; $('#ok').textContent = fresh ? 'Book it' : 'Save'; $('#del').hidden = !!fresh; $('#fn').value = w.n; $('#fd').value = w.d; $('#fc').value = w.c; $('#fs').value = hm(w.s); $('#fe').value = hm(w.s + w.l); $('#err').textContent = ''; dlg.showModal(); if (fresh) $('#fn').focus(); }
+$('#week').addEventListener('click', (e) => {
+  if (skip) { skip = false; return; }
+  const el = e.target.closest('.walk'); if (el) { if (e.target.closest('button')) form(walks().find((x) => x.id === +el.dataset.id)); return; }
+  const lane = e.target.closest('.lane'); if (!lane || $('#app').classList.contains('aslist')) return;
+  const r = lane.getBoundingClientRect(), s = clamp(Math.floor((e.clientX - r.left) / r.width * SPAN / 30) * 30 + OPEN, OPEN, OPEN + SPAN - 60); form({ n: '', c: 'tan', d: +lane.closest('.day').dataset.d, s, l: 60 }, true);
+});
+$('#add').onclick = () => form({ n: '', c: 'tan', d: 0, s: 600, l: 60 }, true);
+$('#cancel').onclick = () => dlg.close();
+$('#form').onsubmit = (e) => {
+  e.preventDefault(); const n = $('#fn').value.trim(), s = mins($('#fs').value || '0:0'), l = mins($('#fe').value || '0:0') - s;
+  const bad = !n ? ['fn', 'Which dog?'] : s < OPEN || s + l > OPEN + SPAN ? ['fs', 'Walks run between 7:00 and 19:00.'] : l < MIN ? ['fe', `The shortest walk is ${MIN} minutes.`] : null;
+  if (bad) { $('#err').textContent = bad[1]; $(`#${bad[0]}`).focus(); return; }
+  mark(); const w = editing ?? { id: next++ }; Object.assign(w, { n, c: $('#fc').value, d: +$('#fd').value, s, l }); if (!editing) walks().push(w);
+  dlg.close(); draw(w.id); tell(w);
+};
+$('#del').onclick = () => { mark(); weeks[week] = walks().filter((x) => x !== editing); dlg.close(); draw(); say(`${editing.n}’s walk is removed. Undo brings it back.`); $('#undo').focus(); };
+const go = (d) => () => { week = d === 0 ? 0 : week + d; draw(); say(week === 0 ? 'This week.' : `${Math.abs(week)} ${Math.abs(week) === 1 ? 'week' : 'weeks'} ${week > 0 ? 'ahead' : 'back'}.`); };
+$('#prev').onclick = go(-1); $('#next').onclick = go(1); $('#this').onclick = go(0);
+$('#view').onclick = () => { const on = $('#app').classList.toggle('aslist'); $('#view').textContent = on ? 'Show the track' : 'Show as a list'; };
+$('#view').removeAttribute('aria-pressed');               // the words change, so a pressed state would say it twice
+function now() { const t = new Date(), m = t.getHours() * 60 + t.getMinutes(), on = week === 0 && t.getDay() && m > OPEN && m < OPEN + SPAN, el = $('#now'); el.hidden = !on; if (on) { const l = $('.lane'), a = l.getBoundingClientRect().left - $('#week').getBoundingClientRect().left; el.style.left = `${a + (m - OPEN) / SPAN * l.offsetWidth}px`; $('b', el).textContent = clock(m); } }
+$$('.lane .walk').forEach((e) => e.remove());
+draw(); now(); setInterval(now, 30000); addEventListener('resize', now);
+</script>
+</body>
+</html>
