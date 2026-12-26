@@ -323,7 +323,7 @@ export function mount(element, options = {}) {
   }
   const still = () => reduce.matches && !st.drag && Math.abs(st.va) + Math.abs(st.vb) + Math.abs(st.vp) + Math.abs(st.vc) + Math.abs(st.gx - st.px) + Math.abs(st.gy - st.py) < .003 && Math.abs(st.gp - st.pull) < .003
   // once open, the page holds perfectly still so text can be read and selected without shimmer
-  function frame(now) { raf = 0; if (dead || !seen || document.hidden) return; const dt = Math.min(.05, (now - (last || now)) / 1000); last = now; const settled = isOpen && st.cam > .985 && Math.abs(st.va) + Math.abs(st.vb) + Math.abs(st.vc) < .004 && crumbs.every(c => c.life > 3.6); if (!settled) time += dt; for (let i = 0; i < 5; i++) step(dt / 5); render(); if (settled || still()) last = 0; else raf = requestAnimationFrame(frame) }
+  function frame(now) { raf = 0; if (dead || !seen || document.hidden) return; const dt = Math.min(.05, (now - (last || now)) / 1000); last = now; const settled = isOpen && st.cam > .985 && Math.abs(st.va) + Math.abs(st.vb) + Math.abs(st.vc) < .004 && crumbs.every(c => c.life > 3.6); if (!settled) time += dt; for (let i = 0; i < 5; i++) step(dt / 5); render(); if (settled || still()) last = 0; else if (!raf) raf = requestAnimationFrame(frame) }
   const wake = () => { if (!raf && !dead && seen && !document.hidden) { last = 0; raf = requestAnimationFrame(frame) } }
   function size() {
     w = Math.max(1, root.clientWidth); h = Math.max(1, root.clientHeight); renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1)); renderer.setSize(w, h, false); const v = renderer.getDrawingBufferSize(new THREE.Vector2()); hdr.setSize(v.x, v.y); g1.setSize(Math.ceil(v.x / 4), Math.ceil(v.y / 4)); g2.setSize(Math.ceil(v.x / 4), Math.ceil(v.y / 4))

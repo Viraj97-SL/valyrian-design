@@ -1,0 +1,30 @@
+{
+  "id": "rune-dial",
+  "title": "Rune Dial",
+  "category": "Input",
+  "what": "A code input set into a sunlit stone wall: four rings of carved basalt and turned brass round a sealed centre. Line up the right signs and light runs out through every cut, the stone petals slide apart, and a cut gem rises from the well behind.",
+  "touch": "Drag a ring and feel it catch at each sign, tap a sign to bring it to the pointer, or just type or paste the code. The demo opens to 7294; anything else shudders, burns red and spins back.",
+  "tech": "three.js, one shader-carved height map shared by all rings, marched shadows inside the cuts, anisotropic turned brass, custom window-light environment, HDR finish",
+  "tags": [
+    "input",
+    "pin",
+    "code",
+    "otp",
+    "password",
+    "dial",
+    "stone",
+    "brass",
+    "runes",
+    "glow",
+    "error state",
+    "webgl"
+  ],
+  "files": [
+    "rune-dial.js",
+    "figures.woff2",
+    "figures-OFL.txt",
+    "still.webp"
+  ],
+  "prompt": "Build a four digit code input that looks like a photograph of an ancient lock set in a wall, using three.js and one ES module. View: camera about 16 degrees off the axis, slightly low and to the right, 24 degree lens, the dial filling 70 percent of the stage height. Setting: a pale sandstone wall of large blocks, with ten wedge stones round the dial, in late sun. The sun rakes in at 30 degrees from the upper left, broken by soft leaf shadows that stir slowly. That low angle is what makes carving read.\n\nThe object: a moulded brass rim with a pointer and a small glass bead at the top. Inside it four rings step down like a shallow bowl: basalt, brass, basalt, brass. In the middle, eight stone petals carved with an eight-rayed star. Each ring carries ten signs, one per digit: a vertical stave with short strokes mirrored left and right, after the medieval monks' numerals. A thin groove runs round each ring and a notch joins every sign to it.\n\nThe key idea: everything carved lies in one plane, so draw one top-down 2048 px height map in a shader, from exact distances to the strokes. V-cuts in stone, flat enamelled cuts in brass, pores, chips and worn edges. A second pass turns it into slopes, crevice shade, and a mask with a soft halo for the light. Every ring samples it in its own turning frame. March eight short steps through the heights towards the sun for shadows inside the cuts. Brass uses anisotropy along the circle for the bow-tie shine of turned metal, with patina and dark filled signs. Build the environment from a tall warm window up left, a thin cold strip right and a dim room.\n\nPhysics: each ring has mass; outer rings are heavier. Released, it is driven by a spring of 95 with the force capped, damped at 8, so it travels at its own speed and drops into place with one small overshoot. While dragged, add a sine force that repeats every 36 degrees so it catches and lets go. Shake off a little stone dust at each click and jolt the camera by a hair.\n\nRight code: light starts at the centre, runs up the lined-up column, then round every groove in about 1.6 seconds behind a bright front, daylight drops by half, the petals slide out along their own edges on a soft spring, and a faceted gem floats up. Wrong code: red light for half a second, all rings shudder, then spin back to zero in opposite directions.\n\nAccess: one real text input with inputmode numeric and one-time-code autocomplete, shown as figures cut into the wall below. Typing and pasting turn the rings. Left and right choose a ring, up and down turn it, Enter tries it, Escape resets. The centre is a real button. Announce ring values, open and wrong in a status region. The verdict comes from an async verify callback, never from the page. Reduced motion: rings jump to place and the centre opens at once. Pause off screen, cap pixel ratio at 2, draw 24 frames a second at rest, and show a still image with plain fields when WebGL is missing.",
+  "size_kb": 55
+}

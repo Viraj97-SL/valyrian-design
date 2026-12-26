@@ -1,0 +1,30 @@
+{
+  "id": "quill-ink",
+  "title": "Quill and Ink",
+  "category": "Input",
+  "what": "A signature pad where a barred feather quill follows your hand and lays wet ink on laid paper. The line shines, sinks into the fibres, creeps along them and dries, and if you hesitate it leaves a blot.",
+  "touch": "Sign with a mouse, finger or pen, then stop with the nib down and watch the ink spread. Undo, clear, or save as SVG or PNG. Choose Type instead and the quill writes your name for you.",
+  "tech": "three.js, three-layer ink simulation on a 2048 px texture, baked laid paper and leather, procedural feather with split barbs, HDR finish",
+  "tags": [
+    "input",
+    "signature",
+    "form",
+    "ink",
+    "paper",
+    "quill",
+    "feather",
+    "drawing",
+    "svg export",
+    "webgl"
+  ],
+  "files": [
+    "quill-ink.js",
+    "signature.woff2",
+    "signature-OFL.txt",
+    "labels.woff2",
+    "labels-OFL.txt",
+    "still.webp"
+  ],
+  "prompt": "Build a signature pad that looks like a photograph of a quill writing on old paper, using three.js and one ES module. View: 22 degree lens, camera tilted about 20 degrees from straight above, a landscape sheet filling most of the stage. The sheet is cream laid paper: fine mould lines, wider chain lines, loose fibres, ragged edges and corners that curl a little. It lies on worn saddle-brown leather. Light is morning sun, low from the upper left, plus an environment with one tall barred window beyond the desk, placed so that wet ink facing it flashes.\n\nThe quill: a real mesh, two units long. A horn-coloured barrel, clear and glossy, cut to a nib with a slit and an ink stain, turning into pale pith. The vane is a curved surface whose rows run along the barbs, so noise on one number gives single barbs: brown and cream bars, a few splits near the edge, uneven barb ends, down at the base. It bends with a light spring behind the hand and throws a soft shadow.\n\nThe key idea: ink is one process. Keep a 2048 by 1280 half-float texture with three layers: film on top, ink moving in the paper, ink bound for good. Each step the film drains into the paper at .16 to .46 a second, moving ink spreads to neighbours only where fibre noise lets it, and it binds at .75 a second. Draw film as very smooth with a normal from its own slope, a strong fresnel and dark colour; draw bound ink as absorption, colour to the power of density, uneven with the paper. Work only on the wet rectangle. Bake paper and leather height maps to slopes once.\n\nThe line: smooth the pointer by .55, join points with quadratic curves, lay soft capsules with MAX blending so joins never show. Width is a base times nib angle (thick across 41 degrees, thin along it) times speed (fast is thin), eased by .3 a step, and pen pressure when there is any. If the nib rests for .22 seconds, a blot grows with the root of time and stops at a set size. A fast lift flicks out to a point.\n\nStates: at rest the quill lies on the sheet; over the paper it lifts and follows; pressed it touches and leans back from the stroke; after signing it is laid along the top edge, clear of the name. Undo and clear let old ink fade in a third of a second, then lay the remaining strokes again, already dry.\n\nAccess: a signature cannot be drawn with a keyboard, so offer \"Type instead\": a labelled text field whose name is written by the quill in a script font, uncovered along the slant of the letters with the same wet ink. Real buttons for undo, clear, SVG and PNG with clear focus, Control Z, and a status region. Describe the pad as empty or signed. Export strokes as true vector outlines; put the SVG in a hidden form field. Use coalesced pointer events. Reduced motion: typed names appear dry at once and the quill does not drift. Pause off screen, cap pixel ratio at 2, draw fewer frames at rest, and without WebGL use a plain canvas with the same pen and the same buttons.",
+  "size_kb": 109
+}

@@ -1,0 +1,28 @@
+{
+  "id": "balance-scales",
+  "title": "Balance Scales",
+  "category": "Input",
+  "what": "A slider for splitting one whole between two sides, as a brass balance on a green marble foot. Move the split and coins leap from pan to pan, each landing with a knock that swings the beam, sways the chains and slowly settles.",
+  "touch": "Pull a pan down and watch the coins follow, drag one coin across by hand, slide the figures below, or use the arrow keys. Home and End send every coin flying.",
+  "tech": "three.js, damped beam with pendulum pans, instanced chains and coins, black-card studio environment for polished brass, HDR finish",
+  "tags": [
+    "input",
+    "slider",
+    "split",
+    "budget",
+    "balance",
+    "brass",
+    "coins",
+    "physics",
+    "marble",
+    "webgl"
+  ],
+  "files": [
+    "balance-scales.js",
+    "figures.woff2",
+    "figures-OFL.txt",
+    "still.webp"
+  ],
+  "prompt": "Build a slider that divides one total between two sides, as a photograph-real brass beam balance, using three.js and one ES module. View: 22 degree lens about 17 degrees above, the whole balance large and centred. Stage: one continuous sweep of duck-egg plaster with no horizon, a soft pool of window light behind the object, the light falling off to the lower right, and the balance throwing a long soft shadow that way.\n\nThe object: a turned brass pillar with many small mouldings on a round foot of polished dark green marble edged in brass. A beam with a tapering, pierced outline and generous rounded edges sits in a fork at the top, with a crescent finial, a blued steel needle hanging down, and an enamel reading arc with fine ticks. Each end carries a hook and three real link chains holding a shallow, lightly hammered pan with a rolled rim. In the pans lie twenty gold coins with a beaded edge, a crescent and star in relief, and a reeded side.\n\nMaterials: polished metal is only as good as what it reflects, so build an environment by hand. A dim cool room, one tall bright window on the left with a glazing bar, a thin warm strip on the right, a black card beside it to draw dark edges, and a soft glow low in front so flat faces are not black. Brass is .92 .56 .19 with brown lacquer patches, roughness .1 to .35, and tiny waviness in the normals. Soften every turned profile by cutting its corners twice so each edge catches a line.\n\nThe key idea: the value is nothing but where the coins lie. Each coin is five percent. Changing the value makes the top coin leave one pan and fly to the other in .52 seconds, spinning, with 55 ms between coins. Its weight leaves when it lifts and counts only when it lands. Coins waiting to go still ride their pan.\n\nPhysics: beam angle has a spring frequency of 3.7 rad/s and damping ratio .105, so it swings four or five times before resting. Rest angle is a soft curve of the coin difference, 13 degrees at most. Every landing adds a kick of .085 rad/s, tilts the pan by where the coin fell, and makes its neighbours hop. Pans are pendulums driven by the acceleration of the beam's end. Chains bow sideways on a fast spring. Add a trace of drifting air so it is never dead still.\n\nTouch: pulling a pan down drives the beam with a stiff spring, and coins jump across until the split agrees with the hand; let go and it swings to rest. A single coin can be picked up and dropped in the other pan. The figures and names below are the true control: role slider, arrow keys, Page Up and Down, Home, End, a value text that names both sides, a clear focus ring, and a hidden field for forms. Send input on each step and change on release.\n\nReduced motion: coins and beam go straight to their new place. Pause off screen, cap pixel ratio at 2, draw fewer frames at rest, lower resolution if frames run slow, and fall back to a still image with the same slider when WebGL is missing.",
+  "size_kb": 64
+}

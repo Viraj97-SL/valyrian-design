@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Quill, rune dial and brass scales, and a fix for doubled work in the sealed letter
 - Compass, spellbook and moon phases, and keyring labels that scale
 - Frost window, ember ring, crystal ball
 - Seven more pieces: door knocker, gold coin, crystal button, molten title, gold leaf, night sea, crystal cavern
