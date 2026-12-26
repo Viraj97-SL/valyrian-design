@@ -183,6 +183,32 @@ function signed(px, w, h) {
 }
 
 /**
+ * Smooth in motion, sharp at rest. Slow frames lower the resolution, but only while something moves and never in the first
+ * second, when shaders compile; 0.3 s after it comes to rest every pixel is back, and pictures at rest are rationed.
+ */
+function pacer(fps = 30, heavy = true) {
+  let age = 0, still = 0, run = 0, low = 1, was = 1, n = 0, bad = 0, sum = 0, mean = 0, given = false, shown = 0, gap = 0, late = 0, back = 9;
+  const P = {
+    scale: 1, get calm() { return P.scale === 1; },
+    /** Pixels per CSS pixel: 2 at most, 1.5 for heavy shaders on a phone, and 2.6 million in all. */
+    ratio(w, h, least = 0) { const phone = heavy && Math.min(innerWidth, innerHeight) < 600 && matchMedia('(pointer:coarse)').matches; return Math.min(Math.max(devicePixelRatio || 1, least), phone ? 1.5 : 2, Math.sqrt(2.6e6 / (w * h))) * P.scale; },
+    /** Is the next picture at rest due? Slow machines get fewer of them. */
+    due(now, every = Math.max(gap, 1000 / fps / low)) { if (now - shown < every - 4) return false; shown = now; return true; },
+    /** After each picture: seconds since the last one, and whether anything moves. True when the size has to change. */
+    tick(raw, moving, limit = 1 / 42) {
+      raw = Math.min(raw, .5); age += raw; still = moving ? 0 : still + raw; run = moving ? run + raw : 0; back += raw;
+      if (!moving || given || age < 1) n = bad = sum = 0;
+      else { n++; sum += raw; if (raw > limit) bad++;
+        if (n === 24 || sum > .7) { const m = sum / n; if (bad > n * .6) { if (mean && m > mean * .9 && m < .036) { low = was; given = true; } // fewer pixels did not help: the screen itself is slow
+          else if (low > .5) { was = low; mean = m; low = Math.max(.5, low * Math.min(.85, Math.sqrt(limit * .7 / m))); } } n = bad = sum = 0; } }
+      if (still > .6) { late = raw > Math.max(gap / 1000, 1 / fps / low) * 1.3 ? Math.max(0, late) + 1 : Math.min(0, late) - 1; // even that is too much: leave the machine half its time, and ask again later
+        if (late > 3) { gap = Math.min(160, raw * 2000); late = 0; } else if (late < -24) { gap *= .6; late = 0; } }
+      const want = moving ? run > (back < 2 ? .4 : .1) ? low : P.scale : still > .28 ? 1 : P.scale; if (want === P.scale) return false; if (!moving) back = 0; P.scale = want; return true;
+    } };
+  return P;
+}
+
+/**
  * options: { text, font='400 1em Georgia, serif', letterSpacing=0 (em), tag='h1', start=.16 (share already gilded),
  *            table, ground, clay, gold: linear [r,g,b], allText='Gild it all', againText='Start again', doneText='Gilded' }
  * api:     gild() gild everything, clear() back to bare clay, rub(x0,y0,x1,y1) in 0..1 of the element, setText(t), progress, destroy()
@@ -235,9 +261,9 @@ export function mount(element, options = {}) {
     }
     setup();
 
-    let W = 1, H = 1, ratio = 1, eye = [0, 0, 5], cam = new Float32Array(9), tan = [1, 1], VP = new Float32Array(16), bakedFor = '', lean = [0, 0];
+    const pace = pacer(); let W = 1, H = 1, eye = [0, 0, 5], cam = new Float32Array(9), tan = [1, 1], VP = new Float32Array(16), bakedFor = '', lean = [0, 0];
     function layout() {
-      W = Math.max(1, element.clientWidth); H = Math.max(1, element.clientHeight); const dpr = Math.min(devicePixelRatio || 1, 2) * ratio, w = Math.max(1, Math.round(W * dpr)), h = Math.max(1, Math.round(H * dpr));
+      W = Math.max(1, element.clientWidth); H = Math.max(1, element.clientHeight); const dpr = pace.ratio(W, H), w = Math.max(1, Math.round(W * dpr)), h = Math.max(1, Math.round(H * dpr));
       if (canvas.width !== w || canvas.height !== h || !tex.scene) { canvas.width = w; canvas.height = h; [tex.scene, tex.bloom].forEach(t => t && gl.deleteTexture(t)); tex.scene = mk(w, h, F16); tex.bloom = mk(Math.max(1, w >> 1), Math.max(1, h >> 1), F16, null, true); }
     }
     function aimCamera() {
@@ -320,8 +346,8 @@ export function mount(element, options = {}) {
     let shapeWait = 0;
     function draw() {
       if (!tex.base || gl.isContextLost()) return; aimCamera(); const active = over || auto || clearing || sweep > 0 || idle < .5;
-      // at rest the loose leaf only stirs, so its shape is rebuilt at a third of the rate
-      if (stale > 1 || active || ++shapeWait % 3 === 0 || manual) { pass(P.shape, [tex.h, tex.k], { uBase: tex.base, uMat: tex.mat, uS: tex.s0, uExt: ext, uTime: calmNow() ? 1 : time }); mips(tex.h); mips(tex.k); pass(P.relief, tex.n, { uH: tex.h, uSize: [2 * ext[0], 2 * ext[1]] }); mips(tex.n); stale = 0; }
+      // at rest the loose leaf only stirs, so its shape is rebuilt at half the rate
+      if (stale > 1 || active || ++shapeWait % 2 === 0 || manual) { pass(P.shape, [tex.h, tex.k], { uBase: tex.base, uMat: tex.mat, uS: tex.s0, uExt: ext, uTime: calmNow() ? 1 : time }); mips(tex.h); mips(tex.k); pass(P.relief, tex.n, { uH: tex.h, uSize: [2 * ext[0], 2 * ext[1]] }); mips(tex.n); stale = 0; }
       pass(P.main, tex.scene, { uH: tex.h, uN: tex.n, uK: tex.k, uMat: tex.mat, uExt: ext, uHalf: half, uEye: eye, uCam: cam, uTan: tan, uTime: time, uTable: o.table, uGold: o.gold, uGround: o.ground, uClay: o.clay });
       let n = 0; for (const f of fl) if (f.life > 0) { fd.set([f.x, f.y, f.z, f.s, f.a[0], f.a[1], f.a[2], Math.max(1, Math.round(Math.min(1, f.life * 5) * 100)) + f.seed], n++ * 8); }
       if (n) { gl.enable(gl.BLEND); gl.useProgram(P.flake.p); const u = P.flake.u; gl.uniformMatrix4fv(u.uVP, false, VP); gl.uniform3fv(u.uEye, eye); gl.uniform3fv(u.uGold, o.gold); gl.bindVertexArray(flakeVao); gl.bindBuffer(gl.ARRAY_BUFFER, flakeBuf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, fd, 0, n * 8);
@@ -329,10 +355,10 @@ export function mount(element, options = {}) {
       pass(P.down, tex.bloom, { uT: tex.scene, uCut: 1.6 }); mips(tex.bloom); pass(P.grade, null, { uT: tex.scene, uB: tex.bloom, uRes: [canvas.width, canvas.height], uTime: time });
     }
 
-    let raf = 0, last = 0, seen = true, manual = false, sum = 0, cnt = 0; const REST = 40;
+    let raf = 0, last = 0, seen = true, manual = false; const REST = 40, moving = () => down || auto || clearing || sweep > 0 || fl.some(f => f.life > 0) || over && Math.hypot(handTo[0] - hand[0], handTo[1] - hand[1]) > .01;
     const advance = d => { const n = Math.max(1, Math.ceil(d / .017)); for (let i = 0; i < n; i++) step(d / n); };
-    function frame(now) { raf = requestAnimationFrame(frame); const raw = last ? (now - last) / 1000 : 1 / 60; last = now; if (raw < .5) { sum += raw; if (++cnt === 40) { if (sum / 40 > 1 / 42 && ratio > .5) { ratio = Math.max(.5, ratio * .82); layout(); } sum = cnt = 0; } } advance(Math.min(raw, .034)); draw(); if (idle > REST || (calmNow() && idle > .6)) wake(); }
-    function wake() { const on = seen && !document.hidden && !dead && !manual && !(idle > REST || (calmNow() && idle > .6)); if (on && !raf) { last = 0; raf = requestAnimationFrame(frame); } else if (!on && raf) { cancelAnimationFrame(raf); raf = 0; } }
+    function frame(now) { raf = requestAnimationFrame(frame); const go = moving(); if (!go && !pace.due(now)) return; const raw = last ? (now - last) / 1000 : 1 / 60; last = now; if (pace.tick(raw, go)) layout(); advance(Math.min(raw, .034)); draw(); if (idle > REST || (calmNow() && idle > .6)) wake(); }
+    function wake() { const on = seen && !document.hidden && !dead && !manual && !gl.isContextLost() && !(idle > REST || (calmNow() && idle > .6 && pace.calm)); if (on && !raf) { last = 0; raf = requestAnimationFrame(frame); } else if (!on && raf) { cancelAnimationFrame(raf); raf = 0; } }
     const place = e => { const r = element.getBoundingClientRect(); handTo = toBoard((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height); if (!over) hand = [...handTo]; over = true; idle = 0; wake(); };
     const onDown = e => { if (e.target === btn) return; place(e); down = true; }, onUp = e => { down = false; if (e.pointerType === 'touch') over = false; }, onMove = e => { if (e.target === btn) { over = false; return; } place(e); }, onLeave = () => { over = false; down = false; };
     // a finger that starts on the board rubs it; anywhere else the page scrolls
@@ -340,7 +366,7 @@ export function mount(element, options = {}) {
     element.addEventListener('pointermove', onMove); element.addEventListener('pointerdown', onDown); element.addEventListener('pointerup', onUp); element.addEventListener('pointerleave', onLeave); element.addEventListener('pointercancel', onLeave); element.addEventListener('touchstart', onTouch, { passive: false });
     let wait = 0; const settle = () => { const was = progress; bake(); if (was > .93) { for (const l of lines) for (let k = 0; k < 5; k++) for (let i = 0; i < 30; i++) { const y = l.y + (k / 4 - .5) * l.h * 1.25, x = l.l - .05 + (l.r - l.l + .1) * i / 30; stroke(x, y, x + (l.r - l.l + .1) / 30, y, 1.3, 1, .02, 0, true); } } wake(); if (!raf) draw(); };
     const ro = new ResizeObserver(() => { layout(); if (`${W}x${H}` !== bakedFor) { clearTimeout(wait); wait = setTimeout(settle, 160); } else if (!raf) draw(); }), io = new IntersectionObserver(e => { seen = e[e.length - 1].isIntersecting; wake(); }), vis = () => wake();
-    const lost = e => { e.preventDefault(); cancelAnimationFrame(raf); raf = 0; }, back = () => { setup(); layout(); settle(); };
+    const lost = e => { e.preventDefault(); wake(); canvas.style.visibility = 'hidden'; element.style.backgroundImage = `url("${new URL('./still.webp', import.meta.url)}")`; }, back = () => { for (const x of ['EXT_color_buffer_float', 'OES_texture_float_linear', 'EXT_texture_filter_anisotropic']) gl.getExtension(x); canvas.style.visibility = ''; element.style.backgroundImage = ''; setup(); layout(); settle(); };
     canvas.addEventListener('webglcontextlost', lost); canvas.addEventListener('webglcontextrestored', back); document.addEventListener('visibilitychange', vis);
     const begin = () => { if (dead) return; layout(); bake(); draw(); ro.observe(element); io.observe(element); wake(); };
     Promise.race([document.fonts?.load(o.font.replace(/1em/, '40px'), o.text) ?? 0, new Promise(r => setTimeout(r, 1500))]).catch(() => {}).then(begin);

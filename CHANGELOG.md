@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Pieces stay sharp at rest, draw far fewer pixels on large screens, idle at 30 frames a second or less, and survive a lost graphics context. `tests/browser/pieces.mjs` measures this
 - Second film: The last move, a marble chess game that ends in checkmate, with its Blender scene
 - Rain on a window you can wipe
 - Balloon words, drawer menu and sand garden

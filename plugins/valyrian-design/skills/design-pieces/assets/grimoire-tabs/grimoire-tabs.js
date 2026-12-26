@@ -64,6 +64,32 @@ const COMMON = `const vec3 SUN=vec3(-.7360,.5060,-.4487); const float PW=${LEN.t
       s*=1.-best*.80*up[k]; } return s; }`
 const PHOTO = `uniform sampler2D a,b; vec3 photo(vec2 t){ vec2 u=t/vec2(${IN[0]},${IN[1]}), w=t/vec2(${OUT[0]},${OUT[1]}); vec3 c=texture2D(b,w*.5+.5).rgb; w=smoothstep(1.,.88,abs(u)); return mix(c,texture2D(a,clamp(u,-1.,1.)*.5+.5).rgb,w.x*w.y)*2.; }`
 
+/**
+ * Smooth in motion, sharp at rest. Slow frames lower the resolution, but only while something moves and never in the first
+ * second, when shaders compile; 0.3 s after it comes to rest every pixel is back, and pictures at rest are rationed.
+ */
+function pacer(fps = 30, heavy = true) {
+  let age = 0, still = 0, run = 0, low = 1, was = 1, n = 0, bad = 0, sum = 0, mean = 0, given = false, shown = 0, gap = 0, late = 0, back = 9;
+  const P = {
+    scale: 1, get calm() { return P.scale === 1; },
+    /** Pixels per CSS pixel: 2 at most, 1.5 for heavy shaders on a phone, and 2.6 million in all. */
+    ratio(w, h, least = 0) { const phone = heavy && Math.min(innerWidth, innerHeight) < 600 && matchMedia('(pointer:coarse)').matches; return Math.min(Math.max(devicePixelRatio || 1, least), phone ? 1.5 : 2, Math.sqrt(2.6e6 / (w * h))) * P.scale; },
+    /** Is the next picture at rest due? Slow machines get fewer of them. */
+    due(now, every = Math.max(gap, 1000 / fps / low)) { if (now - shown < every - 4) return false; shown = now; return true; },
+    /** After each picture: seconds since the last one, and whether anything moves. True when the size has to change. */
+    tick(raw, moving, limit = 1 / 42) {
+      raw = Math.min(raw, .5); age += raw; still = moving ? 0 : still + raw; run = moving ? run + raw : 0; back += raw;
+      if (!moving || given || age < 1) n = bad = sum = 0;
+      else { n++; sum += raw; if (raw > limit) bad++;
+        if (n === 24 || sum > .7) { const m = sum / n; if (bad > n * .6) { if (mean && m > mean * .9 && m < .036) { low = was; given = true; } // fewer pixels did not help: the screen itself is slow
+          else if (low > .5) { was = low; mean = m; low = Math.max(.5, low * Math.min(.85, Math.sqrt(limit * .7 / m))); } } n = bad = sum = 0; } }
+      if (still > .6) { late = raw > Math.max(gap / 1000, 1 / fps / low) * 1.3 ? Math.max(0, late) + 1 : Math.min(0, late) - 1; // even that is too much: leave the machine half its time, and ask again later
+        if (late > 3) { gap = Math.min(160, raw * 2000); late = 0; } else if (late < -24) { gap *= .6; late = 0; } }
+      const want = moving ? run > (back < 2 ? .4 : .1) ? low : P.scale : still > .28 ? 1 : P.scale; if (want === P.scale) return false; if (!moving) back = 0; P.scale = want; return true;
+    } };
+  return P;
+}
+
 export function mount(element, options = {}) {
   const o = { items: ITEMS, selected: 0, label: 'Chapters', fallback: url('./still.webp'), ...options }
   const N = o.items.length, reduce = matchMedia('(prefers-reduced-motion: reduce)'), uid = 'gr' + Math.random().toString(36).slice(2, 7)
@@ -206,7 +232,7 @@ export function mount(element, options = {}) {
       if (l.p >= 1) { l.p = 1; if (l.v > .25) l.v *= -.10; else { l.v = 0; l.done = true } } if (l.p < 0) { l.p = 0; l.v = 0 } if (!l.done) all = false }
     if (all) end() }
 
-  let raf = 0, last = 0, time = 0, seen = true, W = 1, H = 1, pr = 2, slow = 0, skip = 0, ready = false
+  let raf = 0, last = 0, time = 0, seen = true, W = 1, H = 1, gone = false, ready = false; const pace = pacer(20, false)
   const kv = new THREE.Vector4()
   function render() {
     const idle = reduce.matches ? 0 : 1, t = time * idle; shared.lamp.value = 1 + idle * (.05 * Math.sin(t * 2.1) * Math.sin(t * 1.3) + .03 * Math.sin(t * 5.7) * Math.sin(t * .9)); ribbons.forEach((r, i) => drape(r, i, t))
@@ -216,18 +242,17 @@ export function mount(element, options = {}) {
     renderer.clear(); renderer.render(scene, camera) }
   const busy = () => job || ribbons.some((r, i) => Math.abs(r.v) + Math.abs(r.sv) > .01)
   function frame(now) {
-    raf = 0; if (dead || !seen || document.hidden || !ready) return; const dt = Math.min(.05, (now - (last || now)) / 1000), b = busy()
-    if (!b && !reduce.matches && dt < .045 && skip++ < 4) { raf = requestAnimationFrame(frame); return } skip = 0
-    last = now; time += dt; for (let i = 0; i < 6; i++) step(dt / 6); render()
-    if (b && dt > .024 && pr > 1) { if (++slow > 20) { pr = Math.max(1, pr - .5); slow = 0; size() } } else slow = Math.max(0, slow - 1)
-    if (!reduce.matches || b) raf = requestAnimationFrame(frame); else last = 0 }
-  const wake = () => { if (!raf && !dead && seen && ready && !document.hidden) { last = 0; raf = requestAnimationFrame(frame) } }
+    raf = 0; if (dead || !seen || document.hidden || !ready) return; const real = last ? (now - last) / 1000 : 0, dt = Math.min(.05, real), b = busy()
+    if (!b && !reduce.matches && !pace.due(now)) { raf = requestAnimationFrame(frame); return } raf = -1 /* a wake() from in here must not start a second loop */;
+    last = now; time += dt; if (pace.tick(real, !!b)) size(); for (let i = 0; i < 6; i++) step(dt / 6); render()
+    if (!reduce.matches || b || !pace.calm) raf = requestAnimationFrame(frame); else raf = last = 0 }
+  const wake = () => { if (!raf && !dead && seen && !gone && ready && !document.hidden) { last = 0; raf = requestAnimationFrame(frame) } }
 
   /* ----------------------------------------------------------------------- layout */
   const v = new THREE.Vector3(), tan = p => { v.copy(p).applyMatrix4(inv); return [v.x / -v.z, v.y / -v.z] }, px = (x, y, z) => { v.set(x, y, z).project(camera); return [(v.x + 1) / 2 * W, (1 - v.y) / 2 * H] }
   // the 3x3 that takes the unit square to four points (tl, tr, br, bl)
   const quad = ([a, b, c, d]) => { const dx1 = b[0] - c[0], dx2 = d[0] - c[0], dx3 = a[0] - b[0] + c[0] - d[0], dy1 = b[1] - c[1], dy2 = d[1] - c[1], dy3 = a[1] - b[1] + c[1] - d[1], q = dx1 * dy2 - dx2 * dy1, g = (dx3 * dy2 - dx2 * dy3) / q, h = (dx1 * dy3 - dx3 * dy1) / q; return new THREE.Matrix3().set(b[0] - a[0] + g * b[0], d[0] - a[0] + h * d[0], a[0], b[1] - a[1] + g * b[1], d[1] - a[1] + h * d[1], a[1], g, h, 1) }
-  const size = () => { renderer.setPixelRatio(Math.min(pr, devicePixelRatio || 1)); renderer.setSize(W, H, false) }
+  const size = () => { renderer.setPixelRatio(pace.ratio(W, H)); renderer.setSize(W, H, false) }
   function resize() {
     W = Math.max(1, root.clientWidth); H = Math.max(1, root.clientHeight); size(); const asp = W / H, tall = asp < 1.02
     const hy = tall ? Math.max(1.55, .97 / asp) / D : Math.max(1.60, 1.86 / asp) / D, ox = tall ? .79 / D : .04 / D, oy = (tall ? -.36 : -.37) / D
@@ -244,7 +269,7 @@ export function mount(element, options = {}) {
 
   // a sideways swipe across the pages turns to the next or the last section
   let sw = null; on(root, 'pointerdown', e => { if (e.button || rail.contains(e.target)) return; sw = { x: e.clientX, y: e.clientY, id: e.pointerId } }); on(window, 'pointerup', e => { if (!sw || sw.id !== e.pointerId) return; const dx = e.clientX - sw.x, dy = e.clientY - sw.y; sw = null; if (e.pointerType === 'mouse' && String(getSelection())) return; if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.6) { const to = clamp(sel - Math.sign(dx), 0, N - 1); if (to !== sel) select(to) } })
-  on(document, 'visibilitychange', wake); on(reduce, 'change', wake); on(canvas, 'webglcontextlost', e => e.preventDefault()); on(canvas, 'webglcontextrestored', () => { gen++; wake() })
+  on(document, 'visibilitychange', wake); on(reduce, 'change', wake); on(canvas, 'webglcontextlost', e => { e.preventDefault(); gone = true; cancelAnimationFrame(raf); raf = 0; canvas.style.visibility = 'hidden'; root.classList.add('flat'); root.style.removeProperty('--on'); [...pages.flatMap(p => [p.recto, p.verso]), ...tabs].forEach(e => { e.style.transform = e.style.width = e.style.height = '' }) }); on(canvas, 'webglcontextrestored', () => { gone = false; canvas.style.visibility = ''; root.classList.remove('flat'); root.style.setProperty('--on', 0); gen++; resize() })
   const ro = new ResizeObserver(resize); ro.observe(root); const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; wake() }); io.observe(root)
   const tl = new THREE.TextureLoader(), tex = f => tl.loadAsync(url(f)).then(t => { keep(t); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.wrapS = t.wrapT = THREE.MirroredRepeatWrapping; return t })
   resize()

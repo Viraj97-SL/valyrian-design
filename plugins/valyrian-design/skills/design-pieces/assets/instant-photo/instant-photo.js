@@ -91,6 +91,32 @@ const CSS = `.ip{position:relative;overflow:hidden;background:#d9c3a3;isolation:
 .ip.flat{background:#d9c3a3 var(--ip-table) center/cover}.ip.flat .ip-print{left:50%;top:46%;width:min(66%,300px);aspect-ratio:2/2.43;transform:translate(-50%,-50%) rotate(-4deg);background:#f3f0e8;border-radius:4px;box-shadow:0 14px 26px -10px #3a241399,0 2px 4px #3a241355;cursor:pointer}
 .ip-print img{position:absolute;left:5.25%;top:4.9%;width:89.5%;height:73.6%;object-fit:cover;background:#a8aea9;filter:grayscale(1) contrast(.12) brightness(1.15);transition:filter var(--ip-dev,12s) ease-in-out}.ip-print.done img{filter:none}.ip-print i{position:absolute;inset:80% 4% 3%;display:grid;place-items:center;font:normal 500 clamp(20px,9cqw,30px)/1 var(--ip-hand);color:#20283f}`;
 
+/**
+ * Smooth in motion, sharp at rest. Slow frames lower the resolution, but only while something moves and never in the first
+ * second, when shaders compile; 0.3 s after it comes to rest every pixel is back, and pictures at rest are rationed.
+ */
+function pacer(fps = 30, heavy = true) {
+  let age = 0, still = 0, run = 0, low = 1, was = 1, n = 0, bad = 0, sum = 0, mean = 0, given = false, shown = 0, gap = 0, late = 0, back = 9;
+  const P = {
+    scale: 1, get calm() { return P.scale === 1; },
+    /** Pixels per CSS pixel: 2 at most, 1.5 for heavy shaders on a phone, and 2.6 million in all. */
+    ratio(w, h, least = 0) { const phone = heavy && Math.min(innerWidth, innerHeight) < 600 && matchMedia('(pointer:coarse)').matches; return Math.min(Math.max(devicePixelRatio || 1, least), phone ? 1.5 : 2, Math.sqrt(2.6e6 / (w * h))) * P.scale; },
+    /** Is the next picture at rest due? Slow machines get fewer of them. */
+    due(now, every = Math.max(gap, 1000 / fps / low)) { if (now - shown < every - 4) return false; shown = now; return true; },
+    /** After each picture: seconds since the last one, and whether anything moves. True when the size has to change. */
+    tick(raw, moving, limit = 1 / 42) {
+      raw = Math.min(raw, .5); age += raw; still = moving ? 0 : still + raw; run = moving ? run + raw : 0; back += raw;
+      if (!moving || given || age < 1) n = bad = sum = 0;
+      else { n++; sum += raw; if (raw > limit) bad++;
+        if (n === 24 || sum > .7) { const m = sum / n; if (bad > n * .6) { if (mean && m > mean * .9 && m < .036) { low = was; given = true; } // fewer pixels did not help: the screen itself is slow
+          else if (low > .5) { was = low; mean = m; low = Math.max(.5, low * Math.min(.85, Math.sqrt(limit * .7 / m))); } } n = bad = sum = 0; } }
+      if (still > .6) { late = raw > Math.max(gap / 1000, 1 / fps / low) * 1.3 ? Math.max(0, late) + 1 : Math.min(0, late) - 1; // even that is too much: leave the machine half its time, and ask again later
+        if (late > 3) { gap = Math.min(160, raw * 2000); late = 0; } else if (late < -24) { gap *= .6; late = 0; } }
+      const want = moving ? run > (back < 2 ? .4 : .1) ? low : P.scale : still > .28 ? 1 : P.scale; if (want === P.scale) return false; if (!moving) back = 0; P.scale = want; return true;
+    } };
+  return P;
+}
+
 export function mount(element, options = {}) {
   const o = { photos: [{ src: url('oranges.webp'), caption: 'oranges, Sunday', alt: 'Oranges in a blue bowl in morning sun' }, { src: url('sea.webp'), caption: 'last light, day four', alt: 'A small sailing boat on the sea at sunset' }, { src: url('pool.webp'), caption: 'first swim!', alt: 'A red and white float in a tiled pool' }], index: 0, duration: 16, developed: false, font: '"Instant Hand", "Segoe Script", cursive', labels: {}, ...options };
   const T = { shake: 'Shake', next: 'Next', prev: 'Back', group: 'Instant photos', developing: 'developing', ...o.labels }, calm = matchMedia('(prefers-reduced-motion: reduce)'), ac = new AbortController(), on = (t, e, f, p) => t.addEventListener(e, f, { signal: ac.signal, ...p }), make = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x) e.textContent = x; return e; };
@@ -131,9 +157,9 @@ export function mount(element, options = {}) {
     const settle = (q, rank) => { q.x = q.jx * (rank ? 1.5 : .2); q.z = q.jz * (rank ? 1.4 : .2); q.a = rank ? q.ja * 1.3 : -.085; q.y = pose(rank); };
     order.forEach((k, r) => settle(prints[k], r)); const drop = q => { q.y = 2.9; q.x = .55; q.z = -.5; q.a = .55; q.tx = .35; q.tz = -.3; q.vy = -1; q.fall = 1; }; if (prints[index] && !calm.matches && !o.developed) drop(prints[index]);
 
-    let grab = null, energy = 0, flap = 0, px = 0, py = 0, cx = 0, cy = 0, scale = 1, vw = 1, vh = 1; const E = new THREE.Euler(0, 0, 0, 'YXZ'), M = new THREE.Matrix4(), LOOK = new THREE.Vector3(.02, 0, .15), v = new THREE.Vector3(), PITCH = 62 * Math.PI / 180, DIST = 13;
+    const pace = pacer(20, false); let grab = null, energy = 0, flap = 0, px = 0, py = 0, cx = 0, cy = 0, vw = 1, vh = 1; const E = new THREE.Euler(0, 0, 0, 'YXZ'), M = new THREE.Matrix4(), LOOK = new THREE.Vector3(.02, 0, .15), v = new THREE.Vector3(), PITCH = 62 * Math.PI / 180, DIST = 13;
     const place = (a, b) => { cam.position.set(LOOK.x + Math.sin(a) * Math.cos(PITCH + b) * DIST, Math.sin(PITCH + b) * DIST, LOOK.z + Math.cos(a) * Math.cos(PITCH + b) * DIST); cam.lookAt(LOOK); cam.updateMatrixWorld(); };
-    function resize() { vw = Math.max(1, element.clientWidth); vh = Math.max(1, element.clientHeight); renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2) * scale); renderer.setSize(vw, vh, false); renderer.getDrawingBufferSize(S.uRes.value); cam.aspect = vw / vh; cam.fov = 2 * Math.atan(Math.max(3.22, 2.9 / cam.aspect) / 2 / DIST) * 180 / Math.PI; cam.updateProjectionMatrix(); place(0, 0);
+    function resize() { vw = Math.max(1, element.clientWidth); vh = Math.max(1, element.clientHeight); renderer.setPixelRatio(pace.ratio(vw, vh)); renderer.setSize(vw, vh, false); renderer.getDrawingBufferSize(S.uRes.value); cam.aspect = vw / vh; cam.fov = 2 * Math.atan(Math.max(3.22, 2.9 / cam.aspect) / 2 / DIST) * 180 / Math.PI; cam.updateProjectionMatrix(); place(0, 0);
       let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { v.set(a * W / 2, .08, b * H / 2).applyAxisAngle(v.clone().set(0, 1, 0), -.085).project(cam); const x = (v.x * .5 + .5) * vw, y = (.5 - v.y * .5) * vh; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } Object.assign(btn.style, { left: `${x0}px`, top: `${y0}px`, width: `${x1 - x0}px`, height: `${y1 - y0}px` }); }
     const ground = (x, y) => { v.set(x / vw * 2 - 1, 1 - y / vh * 2, .5).unproject(cam).sub(cam.position); const k = (.5 - cam.position.y) / v.y; return [cam.position.x + v.x * k, cam.position.z + v.z * k]; };
 
@@ -168,9 +194,9 @@ export function mount(element, options = {}) {
     on(btn, 'pointerup', release); on(btn, 'pointercancel', release); on(btn, 'click', () => { if (!eat) api.shake(); });
     on(element, 'pointermove', e => { const r = element.getBoundingClientRect(); px = (e.clientX - r.left) / r.width * 2 - 1; py = (e.clientY - r.top) / r.height * 2 - 1; }); on(element, 'pointerleave', () => { px = py = 0; });
 
-    let last = 0, seen = true, manual = false, slow = 0, frames = 0, odd = 0;
-    function frame(now) { raf = requestAnimationFrame(frame); const raw = last ? (now - last) / 1000 : 1 / 60, q = prints[index], idle = !grab && !flap && Math.abs(px - cx) + Math.abs(py - cy) < .01 && prints.every(p => !p.out && !p.fall && Math.abs(p.vx) + Math.abs(p.vy) + Math.abs(p.va) + p.vb.length() < .02); if (idle && (odd = (odd + 1) % 3)) return;   // only chemistry and daylight are moving
-      last = now; if (raw < .5 && !idle) { slow += raw; if (++frames === 40) { if (slow / 40 > 1 / 42 && scale > .55) { scale = Math.max(.55, scale * .85); resize(); } slow = frames = 0; } } let left = Math.min(raw, .1); while (left > 1e-4) { const d = Math.min(left, 1 / 120); step(d); left -= d; } render(); }
+    let last = 0, seen = true, manual = false;
+    function frame(now) { raf = requestAnimationFrame(frame); const raw = last ? (now - last) / 1000 : 1 / 60, q = prints[index], idle = !grab && !flap && Math.abs(px - cx) + Math.abs(py - cy) < .01 && prints.every(p => !p.out && !p.fall && Math.abs(p.vx) + Math.abs(p.vy) + Math.abs(p.va) + p.vb.length() < .02); if (idle && !pace.due(now)) return;   // only chemistry and daylight are moving
+      last = now; if (pace.tick(raw, !idle)) resize(); let left = Math.min(raw, .1); while (left > 1e-4) { const d = Math.min(left, 1 / 120); step(d); left -= d; } render(); }
     function wake() { const run = up && seen && !document.hidden && !dead && !manual; if (run && !raf) { last = 0; raf = requestAnimationFrame(frame); } else if (!run && raf) { cancelAnimationFrame(raf); raf = 0; } }
     const ro = new ResizeObserver(() => { resize(); still(); }), io = new IntersectionObserver(x => { seen = x[x.length - 1].isIntersecting; wake(); }); ro.observe(element); io.observe(element); on(document, 'visibilitychange', wake);
     on(canvas, 'webglcontextlost', e => { e.preventDefault(); cancelAnimationFrame(raf); raf = 0; if (!dead) { const old = stage; stage = flat(); old.destroy(); } });

@@ -58,6 +58,32 @@ function studio(renderer) { // overcast day: tall window left, white wall right,
   const g = new THREE.PMREMGenerator(renderer), t = g.fromScene(s, .006).texture; g.dispose(); geo.dispose(); return t
 }
 
+/**
+ * Smooth in motion, sharp at rest. Slow frames lower the resolution, but only while something moves and never in the first
+ * second, when shaders compile; 0.3 s after it comes to rest every pixel is back, and pictures at rest are rationed.
+ */
+function pacer(fps = 30, heavy = true) {
+  let age = 0, still = 0, run = 0, low = 1, was = 1, n = 0, bad = 0, sum = 0, mean = 0, given = false, shown = 0, gap = 0, late = 0, back = 9;
+  const P = {
+    scale: 1, get calm() { return P.scale === 1; },
+    /** Pixels per CSS pixel: 2 at most, 1.5 for heavy shaders on a phone, and 2.6 million in all. */
+    ratio(w, h, least = 0) { const phone = heavy && Math.min(innerWidth, innerHeight) < 600 && matchMedia('(pointer:coarse)').matches; return Math.min(Math.max(devicePixelRatio || 1, least), phone ? 1.5 : 2, Math.sqrt(2.6e6 / (w * h))) * P.scale; },
+    /** Is the next picture at rest due? Slow machines get fewer of them. */
+    due(now, every = Math.max(gap, 1000 / fps / low)) { if (now - shown < every - 4) return false; shown = now; return true; },
+    /** After each picture: seconds since the last one, and whether anything moves. True when the size has to change. */
+    tick(raw, moving, limit = 1 / 42) {
+      raw = Math.min(raw, .5); age += raw; still = moving ? 0 : still + raw; run = moving ? run + raw : 0; back += raw;
+      if (!moving || given || age < 1) n = bad = sum = 0;
+      else { n++; sum += raw; if (raw > limit) bad++;
+        if (n === 24 || sum > .7) { const m = sum / n; if (bad > n * .6) { if (mean && m > mean * .9 && m < .036) { low = was; given = true; } // fewer pixels did not help: the screen itself is slow
+          else if (low > .5) { was = low; mean = m; low = Math.max(.5, low * Math.min(.85, Math.sqrt(limit * .7 / m))); } } n = bad = sum = 0; } }
+      if (still > .6) { late = raw > Math.max(gap / 1000, 1 / fps / low) * 1.3 ? Math.max(0, late) + 1 : Math.min(0, late) - 1; // even that is too much: leave the machine half its time, and ask again later
+        if (late > 3) { gap = Math.min(160, raw * 2000); late = 0; } else if (late < -24) { gap *= .6; late = 0; } }
+      const want = moving ? run > (back < 2 ? .4 : .1) ? low : P.scale : still > .28 ? 1 : P.scale; if (want === P.scale) return false; if (!moving) back = 0; P.scale = want; return true;
+    } };
+  return P;
+}
+
 export function mount(element, options = {}) {
   const o = { labels: ['Left', 'Right'], value: 50, step: 5, total: 100, format: n => n + '%', label: 'Share', name: '', disabled: false, fallback: './still.webp', sound: false, ...options }
   const COINS = clamp(Math.round(o.total / o.step), 2, 28), reduce = matchMedia('(prefers-reduced-motion: reduce)'); let dead = false
@@ -66,8 +92,8 @@ export function mount(element, options = {}) {
   root.innerHTML = `<style>
   @font-face{font-family:"Balance Face";src:url("${new URL('./figures.woff2', import.meta.url)}") format("woff2");font-display:block}
   .balance{position:absolute;inset:0;overflow:hidden;background:#7f8f8d;font-family:"Balance Face",Georgia,serif;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
-  .balance canvas,.balance>img{position:absolute;inset:0;width:100%;height:100%;display:block}.balance>img{object-fit:cover}.balance canvas{touch-action:none}
-  .balance .rail{position:absolute;left:50%;transform:translate(-50%,-50%);display:flex;justify-content:space-between;outline:0;border-radius:8px;touch-action:none;cursor:ew-resize;color:#172120}
+  .balance canvas,.balance>img{position:absolute;inset:0;width:100%;height:100%;display:block}.balance>img{object-fit:cover}.balance canvas{touch-action:pan-y}
+  .balance .rail{position:absolute;left:50%;transform:translate(-50%,-50%);display:flex;justify-content:space-between;outline:0;border-radius:8px;touch-action:pan-y;cursor:ew-resize;color:#172120}
   .balance .side{width:7.4em;text-align:center;font-size:clamp(14px,calc(var(--u,200px)*.088),26px);line-height:1.1;letter-spacing:.02em;text-shadow:0 1px 0 #ffffff80}
   .balance .side b{display:block;font-weight:500;font-size:1.75em;font-variant-numeric:lining-nums tabular-nums;letter-spacing:0}
   .balance .rail:focus-visible{outline:2px solid #28302f;outline-offset:3px;box-shadow:0 0 0 3px #ffffff38}
@@ -208,7 +234,7 @@ export function mount(element, options = {}) {
       dir.subVectors(a, b).normalize().applyQuaternion(p.g.quaternion); qa.setFromUnitVectors(up, dir); for (let i = 0; i < LINKS; i++) { const u = (i + .5) / LINKS, s = Math.sin(Math.PI * u), sway = (p.bow + .0025 * Math.sin(st.t * 2.1 + ci * 2 + pi) * (reduce.matches ? 0 : 1)) * s + p.bow * .5 * Math.sin(TAU * 2 * u + st.t * 30)
         a3.lerpVectors(a, b, u); a3.addScaledVector(side, sway); a3.y -= .010 * s; a3.applyMatrix4(p.g.matrix); q1.copy(qa); if (i % 2) q1.multiply(qb); m4.compose(a3, q1, one); links.setMatrixAt(k++, m4) } })); links.instanceMatrix.needsUpdate = true }
 
-  let W = 1, H = 1, scale = 1, slow = 0, raf = 0, last = 0, seen = true; const size = new THREE.Vector2(), v3 = V(0, 0, 0)
+  const pace = pacer(); let W = 1, H = 1, raf = 0, last = 0, seen = true; const size = new THREE.Vector2(), v3 = V(0, 0, 0)
   function render() {
     place(); drawCoins(); drawChains(); renderer.setRenderTarget(hdr); renderer.render(scene, camera)
     bright.uniforms.d.value.set(1 / hdr.width, 1 / hdr.height); draw(bright, hdr.texture, g1); blur.uniforms.d.value.set(1.6 / g1.width, 0); draw(blur, g1.texture, g2); blur.uniforms.d.value.set(0, 1.6 / g1.height); draw(blur, g2.texture, g1)
@@ -217,14 +243,13 @@ export function mount(element, options = {}) {
   const lively = () => st.pull || st.hold || Math.abs(st.v) > .012 || Math.abs(rest() - st.th) > .006 || pans.some(p => Math.abs(p.va) + Math.abs(p.vb) > .02) || coins.some(c => c.air || c.held || c.hop > 0 || c.slide > 0)
   function frame(now) {
     raf = 0; if (dead || !seen || document.hidden) return; const real = (now - (last || now)) / 1000, dt = Math.min(.05, real), busy = lively()
-    if (!busy && real > 0 && real < .030) { raf = requestAnimationFrame(frame); return }
-    last = now; raf = -1 /* a wake() from in here must not start a second loop */; const n = Math.max(1, Math.ceil(dt * 360)); for (let i = 0; i < n; i++) step(dt / n); render()
-    if (busy && real > 0) { slow = real > .024 ? slow + 1 : Math.max(0, slow - 1); if (slow > 24 && scale > .55) { slow = 0; scale *= .8; resize() } }
-    if (!reduce.matches || lively()) raf = requestAnimationFrame(frame); else raf = last = 0
+    if (!busy && !pace.due(now)) { raf = requestAnimationFrame(frame); return }
+    last = now; raf = -1 /* a wake() from in here must not start a second loop */; if (pace.tick(real, !!busy)) resize(); const n = Math.max(1, Math.ceil(dt * 360)); for (let i = 0; i < n; i++) step(dt / n); render()
+    if (!reduce.matches || lively() || !pace.calm) raf = requestAnimationFrame(frame); else raf = last = 0
   }
   const wake = () => { if (!raf && !dead && seen && !document.hidden) { last = 0; raf = requestAnimationFrame(frame) } }
   function resize() {
-    W = Math.max(1, root.clientWidth); H = Math.max(1, root.clientHeight); renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1) * scale); renderer.setSize(W, H, false); renderer.getDrawingBufferSize(size); hdr.setSize(size.x, size.y); g1.setSize(Math.ceil(size.x / 4), Math.ceil(size.y / 4)); g2.setSize(g1.width, g1.height)
+    W = Math.max(1, root.clientWidth); H = Math.max(1, root.clientHeight); renderer.setPixelRatio(pace.ratio(W, H)); renderer.setSize(W, H, false); renderer.getDrawingBufferSize(size); hdr.setSize(size.x, size.y); g1.setSize(Math.ceil(size.x / 4), Math.ceil(size.y / 4)); g2.setSize(g1.width, g1.height)
     const T = Math.tan(11 * Math.PI / 180), asp = W / H, d = Math.max(3.12 / (2 * T), 3.02 / (2 * T * asp)), el = .30, cy = 1.0; camera.aspect = asp; camera.position.set(.05 * d, cy + Math.sin(el) * d, Math.cos(el) * d); camera.lookAt(0, cy, 0); camera.updateProjectionMatrix(); camera.updateMatrixWorld()
     const u = H / (2 * T * d); root.style.setProperty('--u', u + 'px'); v3.set(0, 0, .92).project(camera); rail.style.top = (1 - v3.y) / 2 * H + 'px'; const fs = clamp(u * .088, 14, 26); rail.style.width = Math.min(W - 8, u * 2.04 * 1.02 + fs * 7.4) + 'px'; wake()
   }
@@ -234,6 +259,7 @@ export function mount(element, options = {}) {
   const at = e => { const b = root.getBoundingClientRect(); nd.set((e.clientX - b.left) / b.width * 2 - 1, 1 - (e.clientY - b.top) / b.height * 2); ray.setFromCamera(nd, camera); ray.ray.intersectPlane(plane, hit); return hit }
   const grabbed = e => { const p = at(e); heap.boundingSphere = null; const h = ray.intersectObject(heap)[0]; if (h && !coins[h.instanceId].air) return { coin: coins[h.instanceId] }; for (const k of [0, 1]) { const g = pans[k].g.position; if (Math.abs(p.x - g.x) < PAN + .06 && p.y < TOP + .12 && p.y > g.y - HANG - .22) return { pan: k } } return null }
   let press = null
+  on(canvas, 'touchstart', e => { if (e.cancelable && !o.disabled && grabbed(e.touches[0])) e.preventDefault() }, { passive: false }) // a finger on a coin or a pan moves it; anywhere else the page scrolls
   on(canvas, 'pointerdown', e => { if (e.button || o.disabled) return; const g = grabbed(e); if (!g) return; e.preventDefault(); rail.focus({ preventScroll: true, focusVisible: false }); canvas.setPointerCapture(e.pointerId); press = { id: e.pointerId, was: right, ...g, y0: hit.y, th0: st.th }
     if (g.coin) { const c = g.coin; pans[c.side].n--; c.held = true; c.home = c.side; c.want = V(hit.x, hit.y + .05, .1); st.hold = c; st.v += (c.side ? -1 : 1) * .03 } else st.pull = { th: st.th, k: g.pan }; canvas.style.cursor = 'grabbing'; wake() })
   on(window, 'pointermove', e => {
@@ -244,7 +270,7 @@ export function mount(element, options = {}) {
     if (g.coin) { const c = g.coin, side = c.pos.x > 0 ? 1 : 0, home = c.home; fly(c, side); c.t = side === home ? .35 : .3; if (reduce.matches) { c.air = false; c.wait = 0; c.t = 1; pans[side].n++; st.th = rest(); st.v = 0 } if (side !== home) { right += side ? 1 : -1; show(); tell('input') } }
     if (right !== g.was) tell('change'); wake() }
   on(window, 'pointerup', drop); on(window, 'pointercancel', drop)
-  on(document, 'visibilitychange', () => wake()); on(reduce, 'change', () => wake()); on(canvas, 'webglcontextlost', e => { e.preventDefault(); cancelAnimationFrame(raf); raf = 1 }); on(canvas, 'webglcontextrestored', () => { const old = scene.environment; scene.environment = own(studio(renderer)); old.dispose(); raf = 0; wake() })
+  on(document, 'visibilitychange', () => wake()); on(reduce, 'change', () => wake()); on(canvas, 'webglcontextlost', e => { e.preventDefault(); cancelAnimationFrame(raf); raf = 1; canvas.style.visibility = 'hidden'; root.classList.add('flat'); root.style.background = `center/cover url("${o.fallback}")` }); on(canvas, 'webglcontextrestored', () => { canvas.style.visibility = root.style.background = ''; root.classList.remove('flat'); const old = scene.environment; scene.environment = own(studio(renderer)); old.dispose(); raf = 0; wake() })
   const ro = new ResizeObserver(() => resize()); ro.observe(root); const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; wake() }); io.observe(root)
   place(); coins.forEach(c => seat(c, c.pos, c.q)); resize()
 

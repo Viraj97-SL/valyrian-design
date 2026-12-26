@@ -149,6 +149,32 @@ const CSS = `
 .dk-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}`;
 
 /**
+ * Smooth in motion, sharp at rest. Slow frames lower the resolution, but only while something moves and never in the first
+ * second, when shaders compile; 0.3 s after it comes to rest every pixel is back, and pictures at rest are rationed.
+ */
+function pacer(fps = 30, heavy = true) {
+  let age = 0, still = 0, run = 0, low = 1, was = 1, n = 0, bad = 0, sum = 0, mean = 0, given = false, shown = 0, gap = 0, late = 0, back = 9;
+  const P = {
+    scale: 1, get calm() { return P.scale === 1; },
+    /** Pixels per CSS pixel: 2 at most, 1.5 for heavy shaders on a phone, and 2.6 million in all. */
+    ratio(w, h, least = 0) { const phone = heavy && Math.min(innerWidth, innerHeight) < 600 && matchMedia('(pointer:coarse)').matches; return Math.min(Math.max(devicePixelRatio || 1, least), phone ? 1.5 : 2, Math.sqrt(2.6e6 / (w * h))) * P.scale; },
+    /** Is the next picture at rest due? Slow machines get fewer of them. */
+    due(now, every = Math.max(gap, 1000 / fps / low)) { if (now - shown < every - 4) return false; shown = now; return true; },
+    /** After each picture: seconds since the last one, and whether anything moves. True when the size has to change. */
+    tick(raw, moving, limit = 1 / 42) {
+      raw = Math.min(raw, .5); age += raw; still = moving ? 0 : still + raw; run = moving ? run + raw : 0; back += raw;
+      if (!moving || given || age < 1) n = bad = sum = 0;
+      else { n++; sum += raw; if (raw > limit) bad++;
+        if (n === 24 || sum > .7) { const m = sum / n; if (bad > n * .6) { if (mean && m > mean * .9 && m < .036) { low = was; given = true; } // fewer pixels did not help: the screen itself is slow
+          else if (low > .5) { was = low; mean = m; low = Math.max(.5, low * Math.min(.85, Math.sqrt(limit * .7 / m))); } } n = bad = sum = 0; } }
+      if (still > .6) { late = raw > Math.max(gap / 1000, 1 / fps / low) * 1.3 ? Math.max(0, late) + 1 : Math.min(0, late) - 1; // even that is too much: leave the machine half its time, and ask again later
+        if (late > 3) { gap = Math.min(160, raw * 2000); late = 0; } else if (late < -24) { gap *= .6; late = 0; } }
+      const want = moving ? run > (back < 2 ? .4 : .1) ? low : P.scale : still > .28 ? 1 : P.scale; if (want === P.scale) return false; if (!moving) back = 0; P.scale = want; return true;
+    } };
+  return P;
+}
+
+/**
  * options: { label='Knock', onKnock (may return a promise: the door waits for it), waitSeconds=2.6 (without a promise),
  *            staySeconds=4.5 (0 keeps it answered), sound=false, words={struck,waiting,answered,failed}, fallback }
  * events:  door-knocker:knock {strength}, door-knocker:state {state}, door-knocker:answered
@@ -259,9 +285,9 @@ export function mount(element, options = {}) {
     const blit = (m, t) => { quad.material = m; renderer.setRenderTarget(t); renderer.render(quad, qc); };
 
     /* ---- size and framing ---- */
-    let scale = 1, vw = 1, vh = 1; const v = new THREE.Vector3();
+    const pace = pacer(); let vw = 1, vh = 1; const v = new THREE.Vector3();
     function resize() {
-      vw = Math.max(1, element.clientWidth); vh = Math.max(1, element.clientHeight); const dpr = Math.min(devicePixelRatio || 1, 2) * scale; renderer.setPixelRatio(dpr); renderer.setSize(vw, vh, false);
+      vw = Math.max(1, element.clientWidth); vh = Math.max(1, element.clientHeight); const dpr = pace.ratio(vw, vh); renderer.setPixelRatio(dpr); renderer.setSize(vw, vh, false);
       const W = Math.max(1, vw * dpr | 0), H = Math.max(1, vh * dpr | 0); full.setSize(W, H); glow.setSize(Math.max(1, W >> 2), Math.max(1, H >> 2)); grade.uniforms.uRes.value.set(W, H); dm.uniforms.uPx.value = H / (2 * Math.tan(cam.fov * Math.PI / 360));
       cam.aspect = vw / vh; const tall = Math.max(5.35, 3.15 / cam.aspect), wide = tall * cam.aspect, fit = Math.min(1, 11.0 / wide); cam.fov = 2 * Math.atan(Math.min(tall * fit, 7.3) / 2 / DIST) * 180 / Math.PI; cam.updateProjectionMatrix(); dm.uniforms.uPx.value = H / (2 * Math.tan(cam.fov * Math.PI / 360));
       cam.position.copy(eye0); cam.lookAt(at); cam.updateMatrixWorld(); let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
@@ -316,9 +342,10 @@ export function mount(element, options = {}) {
       for (const [f0, f1, g, len] of [[150, 62, 1, .28], [410, 385, .16, .5], [1130, 1118, .06, .7], [1870, 1866, .03, .5]]) { const s = audio.createOscillator(), a = audio.createGain(); s.frequency.setValueAtTime(f0, t); s.frequency.exponentialRampToValueAtTime(f1, t + .06); a.gain.setValueAtTime(g, t); a.gain.exponentialRampToValueAtTime(.0005, t + len); s.connect(a).connect(out); s.start(t); s.stop(t + len); }
       const b = audio.createBuffer(1, 2400, audio.sampleRate), c = b.getChannelData(0); for (let i = 0; i < 2400; i++) c[i] = (Math.random() * 2 - 1) * Math.exp(-i / 320); const s = audio.createBufferSource(); s.buffer = b; const g = audio.createGain(); g.gain.value = .35; s.connect(g).connect(out); s.start(t); } catch {} }
 
-    /* ---- clock: only while seen; trades resolution for speed ---- */
-    let raf = 0, last = 0, seen = true, manual = false, up = false, slow = 0, frames = 0;
-    function frame(now) { raf = requestAnimationFrame(frame); const raw = last ? (now - last) / 1000 : 1 / 60; last = now; if (raw < .5) { slow += raw; if (++frames === 40) { const avg = slow / 40; slow = frames = 0; if (avg > 1 / 42 && scale > .55) { scale = Math.max(.55, scale * .85); resize(); } } } step(Math.min(raw, 1 / 20)); render(); }
+    /* ---- clock: only while seen; trades resolution for speed until it rests ---- */
+    let raf = 0, last = 0, seen = true, manual = false, up = false; // the lamp's flicker, the motes and the slow lean of the camera go on at rest
+    const moving = () => hold || raise > 0 || state === 'waiting' && feetT < 1.8 || Math.abs(vel) + Math.abs(sv) + Math.abs(shv) > .02 || Math.abs(px - cx) + Math.abs(py - cy) > .02 || dust.some(p => p.life > 0 && !p.big) || Math.abs((state === 'answered' ? 1 : 0) - eyes) > .02;
+    function frame(now) { raf = requestAnimationFrame(frame); const go = moving(); if (!go && !pace.due(now)) return; const raw = last ? (now - last) / 1000 : 1 / 60; last = now; if (pace.tick(raw, go)) resize(); step(Math.min(raw, 1 / 20)); render(); }
     function wake() { const go = up && seen && !document.hidden && !dead && !manual; if (go && !raf) { last = 0; raf = requestAnimationFrame(frame); } else if (!go && raf) { cancelAnimationFrame(raf); raf = 0; } }
     function ready() { if (waiting || dead || up) return; up = true; surround(); resize(); step(1 / 60); render(); canvas.style.opacity = 1; wake(); element.dataset.ready = ''; }
     const ro = new ResizeObserver(() => { resize(); if (up && !raf) render(); }), io = new IntersectionObserver(x => { seen = x[x.length - 1].isIntersecting; wake(); }); ro.observe(element); io.observe(element); on(document, 'visibilitychange', wake);

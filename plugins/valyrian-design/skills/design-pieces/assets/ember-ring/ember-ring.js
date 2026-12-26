@@ -143,6 +143,32 @@ const CSS = `
 @media (prefers-reduced-motion:reduce){.er canvas{transition:none}}`;
 
 /**
+ * Smooth in motion, sharp at rest. Slow frames lower the resolution, but only while something moves and never in the first
+ * second, when shaders compile; 0.3 s after it comes to rest every pixel is back, and pictures at rest are rationed.
+ */
+function pacer(fps = 30, heavy = true) {
+  let age = 0, still = 0, run = 0, low = 1, was = 1, n = 0, bad = 0, sum = 0, mean = 0, given = false, shown = 0, gap = 0, late = 0, back = 9;
+  const P = {
+    scale: 1, get calm() { return P.scale === 1; },
+    /** Pixels per CSS pixel: 2 at most, 1.5 for heavy shaders on a phone, and 2.6 million in all. */
+    ratio(w, h, least = 0) { const phone = heavy && Math.min(innerWidth, innerHeight) < 600 && matchMedia('(pointer:coarse)').matches; return Math.min(Math.max(devicePixelRatio || 1, least), phone ? 1.5 : 2, Math.sqrt(2.6e6 / (w * h))) * P.scale; },
+    /** Is the next picture at rest due? Slow machines get fewer of them. */
+    due(now, every = Math.max(gap, 1000 / fps / low)) { if (now - shown < every - 4) return false; shown = now; return true; },
+    /** After each picture: seconds since the last one, and whether anything moves. True when the size has to change. */
+    tick(raw, moving, limit = 1 / 42) {
+      raw = Math.min(raw, .5); age += raw; still = moving ? 0 : still + raw; run = moving ? run + raw : 0; back += raw;
+      if (!moving || given || age < 1) n = bad = sum = 0;
+      else { n++; sum += raw; if (raw > limit) bad++;
+        if (n === 24 || sum > .7) { const m = sum / n; if (bad > n * .6) { if (mean && m > mean * .9 && m < .036) { low = was; given = true; } // fewer pixels did not help: the screen itself is slow
+          else if (low > .5) { was = low; mean = m; low = Math.max(.5, low * Math.min(.85, Math.sqrt(limit * .7 / m))); } } n = bad = sum = 0; } }
+      if (still > .6) { late = raw > Math.max(gap / 1000, 1 / fps / low) * 1.3 ? Math.max(0, late) + 1 : Math.min(0, late) - 1; // even that is too much: leave the machine half its time, and ask again later
+        if (late > 3) { gap = Math.min(160, raw * 2000); late = 0; } else if (late < -24) { gap *= .6; late = 0; } }
+      const want = moving ? run > (back < 2 ? .4 : .1) ? low : P.scale : still > .28 ? 1 : P.scale; if (want === P.scale) return false; if (!moving) back = 0; P.scale = want; return true;
+    } };
+  return P;
+}
+
+/**
  * options: { value=0, max=100, indeterminate=false, label='Loading', showValue=true, busyText='Heating', doneText='Forged', interactive=true, small='auto'|true|false, fallback }
  * api:     set(value), value, indeterminate, strike(angle?, strength=1) (angle in turns, clockwise from the top), destroy()
  * events:  progress {value}, complete, cooled
@@ -184,10 +210,10 @@ export function mount(element, options = {}) {
   function run() {
     const T = new Float32Array(N), V = new Float32Array(N), ox = new Float32Array(N), heat = new Float32Array(N * 2), lamps = new Float32Array(LAMPS * 4), sa = new Float32Array(SPARKS * 4), sb = new Float32Array(SPARKS * 2), sparks = [];
     const s = { heat, lamps, sa, sb, sparks: 0, uScale: 1, uLift: 0, uTime: 0, uSmall: 0, uTotal: 0, uFocus: 0, uCalm: calm.matches ? 0 : 1 };
-    let W = 1, H = 1, ratio = 1, shown = value / o.max, vel = 0, head = 0, age = done ? 99 : -1, small = false, spit = 0, cooled = done, waves = [];
+    const pace = pacer(); let W = 1, H = 1, fed = 0, was = value, shown = value / o.max, vel = 0, head = 0, age = done ? 99 : -1, small = false, spit = 0, cooled = done, waves = [];
     if (done) ox.fill(1); else for (let i = 0; i < N; i++) T[i] = (i + .5) / N < shown ? .8 : 0;
     function resize() {
-      const w = Math.max(1, element.clientWidth), h = Math.max(1, element.clientHeight), dpr = Math.min(devicePixelRatio || 1, 2) * ratio; small = o.small === 'auto' ? Math.min(w, h) <= 160 : !!o.small;
+      const w = Math.max(1, element.clientWidth), h = Math.max(1, element.clientHeight), dpr = pace.ratio(w, h); small = o.small === 'auto' ? Math.min(w, h) <= 160 : !!o.small;
       element.toggleAttribute('data-small', small); W = canvas.width = Math.max(1, Math.round(w * dpr)); H = canvas.height = Math.max(1, Math.round(h * dpr));
       const k = small ? Math.min(w / 2.62, h / 2.34) : Math.min(h * .315, w * .37); s.uScale = k * dpr; s.uLift = small ? -.02 : o.showValue ? .10 : .02; s.uSmall = small ? 1 : 0;
       hit.style.width = `${k * 2.36}px`; hit.style.height = `${k * 2.06}px`; hit.style.marginTop = `${-s.uLift * k}px`; num.style.top = `${h / 2 + k * (1.22 - s.uLift)}px`;
@@ -232,13 +258,14 @@ export function mount(element, options = {}) {
     listen(hit, 'pointermove', e => { const t = turnAt(e), sp = Math.min(60, Math.hypot(e.clientX - px, e.clientY - py)); px = e.clientX; py = e.clientY; if (!o.interactive || small || t.r < .62 || t.r > 1.1) return;     // a passing hand fans it
       for (let j = -5; j <= 5; j++) { const i = (Math.floor(t.a * N) + j + N) % N; if (T[i] > .12) T[i] = Math.min(1.2, T[i] + sp * .006 * Math.exp(-j * j * .12)); } if (sp > 12 && T[Math.floor(t.a * N) % N] > .4) fly(t.a, .7, 1); wake(); });
 
-    let raf = 0, last = 0, seen = true, held = false, sum = 0, count = 0;
+    let raf = 0, last = 0, seen = true, held = false; // work in progress comes in steps, so it rests only a second after the last one
+    const moving = now => { if (value !== was) { was = value; fed = now; } return busy || waves.length > 0 || Math.abs(vel) > .002 || now - fed < 1300; };
     const asleep = () => !busy && !waves.length && !sparks.length && (done ? cooled && age > 14 : value === 0 && s.uTotal < .004) && s.uFocus < .01 && !hit.matches(':focus-visible');
     const show = () => F.draw(ctx, W, H, s);
     function frame(now) {
-      raf = requestAnimationFrame(frame); const raw = last ? (now - last) / 1000 : 1 / 60; last = now;
-      if (raw < .4) { sum += raw; if (++count === 40) { if (sum / 40 > 1 / 42 && ratio > .5) { ratio = Math.max(.5, ratio * .82); resize(); } sum = count = 0; } }
-      let dt = Math.min(raw, .05); while (dt > 0) { tick(Math.min(dt, 1 / 60)); dt -= 1 / 60; } show(); if (asleep()) { cancelAnimationFrame(raf); raf = 0; }              // cold iron costs nothing
+      raf = requestAnimationFrame(frame); const go = moving(now); if (!go && !pace.due(now)) return; const raw = last ? (now - last) / 1000 : 1 / 60; last = now;
+      if (pace.tick(raw, go)) resize();
+      let dt = Math.min(raw, .05); while (dt > 0) { tick(Math.min(dt, 1 / 60)); dt -= 1 / 60; } show(); if (asleep() && pace.calm) { cancelAnimationFrame(raf); raf = 0; }              // cold iron costs nothing
     }
     wake = () => { const go = seen && !document.hidden && !dead && !held; if (go && !raf) { last = 0; raf = requestAnimationFrame(frame); } else if (!go && raf) { cancelAnimationFrame(raf); raf = 0; } };
     const ro = new ResizeObserver(() => { resize(); if (!raf) show(); }), io = new IntersectionObserver(e => { seen = e.at(-1).isIntersecting; wake(); });

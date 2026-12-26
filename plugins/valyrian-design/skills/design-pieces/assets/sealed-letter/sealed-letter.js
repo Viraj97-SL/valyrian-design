@@ -97,6 +97,32 @@ const DEFAULT = {
   foot: ['If the light is out, I am only sleeping.', 'Ysolde Marrow']
 }
 
+/**
+ * Smooth in motion, sharp at rest. Slow frames lower the resolution, but only while something moves and never in the first
+ * second, when shaders compile; 0.3 s after it comes to rest every pixel is back, and pictures at rest are rationed.
+ */
+function pacer(fps = 30, heavy = true) {
+  let age = 0, still = 0, run = 0, low = 1, was = 1, n = 0, bad = 0, sum = 0, mean = 0, given = false, shown = 0, gap = 0, late = 0, back = 9;
+  const P = {
+    scale: 1, get calm() { return P.scale === 1; },
+    /** Pixels per CSS pixel: 2 at most, 1.5 for heavy shaders on a phone, and 2.6 million in all. */
+    ratio(w, h, least = 0) { const phone = heavy && Math.min(innerWidth, innerHeight) < 600 && matchMedia('(pointer:coarse)').matches; return Math.min(Math.max(devicePixelRatio || 1, least), phone ? 1.5 : 2, Math.sqrt(2.6e6 / (w * h))) * P.scale; },
+    /** Is the next picture at rest due? Slow machines get fewer of them. */
+    due(now, every = Math.max(gap, 1000 / fps / low)) { if (now - shown < every - 4) return false; shown = now; return true; },
+    /** After each picture: seconds since the last one, and whether anything moves. True when the size has to change. */
+    tick(raw, moving, limit = 1 / 42) {
+      raw = Math.min(raw, .5); age += raw; still = moving ? 0 : still + raw; run = moving ? run + raw : 0; back += raw;
+      if (!moving || given || age < 1) n = bad = sum = 0;
+      else { n++; sum += raw; if (raw > limit) bad++;
+        if (n === 24 || sum > .7) { const m = sum / n; if (bad > n * .6) { if (mean && m > mean * .9 && m < .036) { low = was; given = true; } // fewer pixels did not help: the screen itself is slow
+          else if (low > .5) { was = low; mean = m; low = Math.max(.5, low * Math.min(.85, Math.sqrt(limit * .7 / m))); } } n = bad = sum = 0; } }
+      if (still > .6) { late = raw > Math.max(gap / 1000, 1 / fps / low) * 1.3 ? Math.max(0, late) + 1 : Math.min(0, late) - 1; // even that is too much: leave the machine half its time, and ask again later
+        if (late > 3) { gap = Math.min(160, raw * 2000); late = 0; } else if (late < -24) { gap *= .6; late = 0; } }
+      const want = moving ? run > (back < 2 ? .4 : .1) ? low : P.scale : still > .28 ? 1 : P.scale; if (want === P.scale) return false; if (!moving) back = 0; P.scale = want; return true;
+    } };
+  return P;
+}
+
 export function mount(element, options = {}) {
   const o = { sealLabel: 'Break the seal and open the letter', foldLabel: 'Fold the letter', fallback: './still.webp', open: false, ...options, letter: { ...DEFAULT, ...options.letter } }
   const reduce = matchMedia('(prefers-reduced-motion: reduce)'), uid = 'sl' + Math.random().toString(36).slice(2, 8)
@@ -253,7 +279,7 @@ export function mount(element, options = {}) {
   const at = (s, flip) => { let j = rows.findIndex(r => r >= s); if (j < 1) j = 1; const f = (s - rows[j - 1]) / (rows[j] - rows[j - 1]), l = (a) => a[j - 1] + (a[j] - a[j - 1]) * f; return M4(0, l(cy), l(cz), l(ct), flip) }
 
   const st = { a: Math.PI, b: Math.PI, va: 0, vb: 0, ga: Math.PI, gb: Math.PI, pull: 0, vp: 0, gp: 0, gap: 0, broken: false, heal: 0, cam: 0, vc: 0, px: 0, py: 0, gx: 0, gy: 0, drag: null, shake: 0 }
-  let relTop, relBot, w = 1, h = 1, P = 1, K = 1, zShut = 5, zOpen = 7, raf = 0, last = 0, time = 0, seen = true, keyboard = false, frames = 0
+  const pace = pacer(); let gone = false, relTop, relBot, w = 1, h = 1, P = 1, K = 1, zShut = 5, zOpen = 7, raf = 0, last = 0, time = 0, seen = true, keyboard = false, frames = 0
   const sTop = BOT + MID + (MID / 2 - SEAL.y), sBot = BOT - (SEAL.y + MID / 2) // where each half grips
   { curve(Math.PI, Math.PI, 0, 0); const z = Math.max(...cz) + THICK / 2 + .001, s = new THREE.Matrix4().makeRotationZ(-.09).setPosition(0, SEAL.y, z); relTop = at(sTop).invert().multiply(s); relBot = at(sBot).invert().multiply(s) }
 
@@ -323,10 +349,11 @@ export function mount(element, options = {}) {
   }
   const still = () => reduce.matches && !st.drag && Math.abs(st.va) + Math.abs(st.vb) + Math.abs(st.vp) + Math.abs(st.vc) + Math.abs(st.gx - st.px) + Math.abs(st.gy - st.py) < .003 && Math.abs(st.gp - st.pull) < .003
   // once open, the page holds perfectly still so text can be read and selected without shimmer
-  function frame(now) { raf = 0; if (dead || !seen || document.hidden) return; const dt = Math.min(.05, (now - (last || now)) / 1000); last = now; const settled = isOpen && st.cam > .985 && Math.abs(st.va) + Math.abs(st.vb) + Math.abs(st.vc) < .004 && crumbs.every(c => c.life > 3.6); if (!settled) time += dt; for (let i = 0; i < 5; i++) step(dt / 5); render(); if (settled || still()) last = 0; else if (!raf) raf = requestAnimationFrame(frame) }
-  const wake = () => { if (!raf && !dead && seen && !document.hidden) { last = 0; raf = requestAnimationFrame(frame) } }
+  const held = () => isOpen && st.cam > .985 && Math.abs(st.va) + Math.abs(st.vb) + Math.abs(st.vc) < .004 && crumbs.every(c => c.life > 3.6)
+  function frame(now) { raf = 0; if (dead || !seen || document.hidden) return; const go = isOpen ? !held() : st.drag || st.auto || Math.abs(st.va) + Math.abs(st.vb) + Math.abs(st.vc) + Math.abs(st.vp) > .01 || Math.abs(st.gx - st.px) + Math.abs(st.gy - st.py) + Math.abs(st.gp - st.pull) > .01 || st.cam > .002; if (!go && !pace.due(now)) { raf = requestAnimationFrame(frame); return } raf = -1 /* a wake() from in here must not start a second loop */; const real = last ? (now - last) / 1000 : 0, dt = Math.min(.05, real); last = now; if (pace.tick(real, !!go)) size(); const settled = held(); if (!settled) time += dt; for (let i = 0; i < 5; i++) step(dt / 5); render(); const more = !(settled || still()) || !pace.calm; if (!more) raf = last = 0; else raf = requestAnimationFrame(frame) }
+  const wake = () => { if (!raf && !dead && seen && !gone && !document.hidden) { last = 0; raf = requestAnimationFrame(frame) } }
   function size() {
-    w = Math.max(1, root.clientWidth); h = Math.max(1, root.clientHeight); renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1)); renderer.setSize(w, h, false); const v = renderer.getDrawingBufferSize(new THREE.Vector2()); hdr.setSize(v.x, v.y); g1.setSize(Math.ceil(v.x / 4), Math.ceil(v.y / 4)); g2.setSize(Math.ceil(v.x / 4), Math.ceil(v.y / 4))
+    w = Math.max(1, root.clientWidth); h = Math.max(1, root.clientHeight); renderer.setPixelRatio(pace.ratio(w, h)); renderer.setSize(w, h, false); const v = renderer.getDrawingBufferSize(new THREE.Vector2()); hdr.setSize(v.x, v.y); g1.setSize(Math.ceil(v.x / 4), Math.ceil(v.y / 4)); g2.setSize(Math.ceil(v.x / 4), Math.ceil(v.y / 4))
     camera.aspect = w / h; camera.updateProjectionMatrix(); const T = Math.tan(13 * Math.PI / 180); P = h / 2 / T; zShut = Math.max(MID / (.50 * 2 * T), W / (.80 * 2 * T * camera.aspect)); zOpen = Math.max(LEN / (.91 * 2 * T), W / (.93 * 2 * T * camera.aspect)); K = P / zOpen
     root.style.setProperty('--w', W * K + 'px'); article.style.perspective = root.style.perspective = P + 'px'
     const dim = (el, hh) => { el.style.width = W * K + 'px'; el.style.height = hh * K + 'px' }; dim(leaf.head, TOP); dim(leaf.body, MID); dim(leaf.foot, BOT); dim(leaf.cover, TOP); wake()
@@ -340,7 +367,7 @@ export function mount(element, options = {}) {
   on(seal, 'pointerup', up); on(seal, 'pointercancel', () => { up(); st.gp = 0 })
   on(seal, 'click', e => { if (seal.dataset.skip) { seal.dataset.skip = ''; return } if (isOpen || st.auto) return; keyboard = !e.detail; if (reduce.matches) return open(); st.gp = 1; st.auto = true; wake() })
   on(fold, 'click', e => { keyboard = !e.detail; close() }); on(root, 'keydown', e => { if (e.key === 'Escape' && isOpen) { e.preventDefault(); keyboard = true; close() } })
-  on(document, 'visibilitychange', wake); on(reduce, 'change', wake); on(canvas, 'webglcontextlost', e => e.preventDefault()); on(canvas, 'webglcontextrestored', () => { trash.forEach(r => r.redraw?.()); wake() })
+  on(document, 'visibilitychange', wake); on(reduce, 'change', wake); on(canvas, 'webglcontextlost', e => { e.preventDefault(); gone = true; cancelAnimationFrame(raf); raf = 0; canvas.style.visibility = 'hidden'; if (!isOpen) root.style.background = `center/cover url("${o.fallback}")` }); on(canvas, 'webglcontextrestored', () => { gone = false; canvas.style.visibility = root.style.background = ''; const old = scene.environment; scene.environment = keep(studio(renderer)); old.dispose(); trash.forEach(r => r.redraw?.()); wake() })
   const ro = new ResizeObserver(size); ro.observe(root); const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; wake() }); io.observe(root)
   size(); if (o.open) { isOpen = st.broken = true; Object.assign(st, { a: REST_T, b: REST_B, ga: REST_T, gb: REST_B, cam: 1 }); seal.setAttribute('aria-expanded', 'true') }
 

@@ -37,6 +37,32 @@ const CAGE = `
     return max(v,dots);
   }`;
 
+/**
+ * Smooth in motion, sharp at rest. Slow frames lower the resolution, but only while something moves and never in the first
+ * second, when shaders compile; 0.3 s after it comes to rest every pixel is back, and pictures at rest are rationed.
+ */
+function pacer(fps = 30, heavy = true) {
+  let age = 0, still = 0, run = 0, low = 1, was = 1, n = 0, bad = 0, sum = 0, mean = 0, given = false, shown = 0, gap = 0, late = 0, back = 9;
+  const P = {
+    scale: 1, get calm() { return P.scale === 1; },
+    /** Pixels per CSS pixel: 2 at most, 1.5 for heavy shaders on a phone, and 2.6 million in all. */
+    ratio(w, h, least = 0) { const phone = heavy && Math.min(innerWidth, innerHeight) < 600 && matchMedia('(pointer:coarse)').matches; return Math.min(Math.max(devicePixelRatio || 1, least), phone ? 1.5 : 2, Math.sqrt(2.6e6 / (w * h))) * P.scale; },
+    /** Is the next picture at rest due? Slow machines get fewer of them. */
+    due(now, every = Math.max(gap, 1000 / fps / low)) { if (now - shown < every - 4) return false; shown = now; return true; },
+    /** After each picture: seconds since the last one, and whether anything moves. True when the size has to change. */
+    tick(raw, moving, limit = 1 / 42) {
+      raw = Math.min(raw, .5); age += raw; still = moving ? 0 : still + raw; run = moving ? run + raw : 0; back += raw;
+      if (!moving || given || age < 1) n = bad = sum = 0;
+      else { n++; sum += raw; if (raw > limit) bad++;
+        if (n === 24 || sum > .7) { const m = sum / n; if (bad > n * .6) { if (mean && m > mean * .9 && m < .036) { low = was; given = true; } // fewer pixels did not help: the screen itself is slow
+          else if (low > .5) { was = low; mean = m; low = Math.max(.5, low * Math.min(.85, Math.sqrt(limit * .7 / m))); } } n = bad = sum = 0; } }
+      if (still > .6) { late = raw > Math.max(gap / 1000, 1 / fps / low) * 1.3 ? Math.max(0, late) + 1 : Math.min(0, late) - 1; // even that is too much: leave the machine half its time, and ask again later
+        if (late > 3) { gap = Math.min(160, raw * 2000); late = 0; } else if (late < -24) { gap *= .6; late = 0; } }
+      const want = moving ? run > (back < 2 ? .4 : .1) ? low : P.scale : still > .28 ? 1 : P.scale; if (want === P.scale) return false; if (!moving) back = 0; P.scale = want; return true;
+    } };
+  return P;
+}
+
 export function mount(element, options = {}) {
   const o = { ...DEFAULTS, ...options };
   if (getComputedStyle(element).position === 'static') element.style.position = 'relative';
@@ -50,12 +76,14 @@ export function mount(element, options = {}) {
   let on = !!o.checked, dead = false, gfx = null, U = null, focus = 0, focusTo = 0, hover = 0, hoverTo = 0;
   const show = () => { button.setAttribute('aria-checked', String(on)); element.dataset.state = on ? 'on' : 'off'; };
 
-  const film = darkroom(element, { fov: 24, film: 'aces', bloom: 0.36, threshold: 1.5, vignette: 0.62, manual: o.manual, update,
+  let film = darkroom(element, { fov: 24, film: 'aces', bloom: 0.36, threshold: 1.5, vignette: 0.62, manual: o.manual, update,
+    busy: () => drag || auto > 0 || since < 1.6 || Math.hypot(swing.x.v, swing.x.x * 2.5) + Math.hypot(swing.z.v, swing.z.x * 2.5) > 0.12 || Math.hypot(body.x.v, body.x.x * 5.8) > 0.08 || Math.abs(hoverTo - hover) + Math.abs(focusTo - focus) > 0.02,
+    lost() { film.destroy(); film = gfx = null; start = drag = null; paint = fallback(element, button); paint(on); }, // the photograph takes over, and still works
     resize(camera, w, h) {
       const d = Math.max(12.1, 6.9 / Math.min(1.2, w / h)); camera.position.set(0, -0.55, d); camera.lookAt(0, -0.03, 0);
       const px = h / (2 * Math.tan((camera.fov * Math.PI) / 360) * d); button.style.width = `${1.9 * px}px`; button.style.height = `${4.2 * px}px`; button.style.top = `${h / 2 - 1.95 * px}px`;
     } });
-  const paint = film ? null : fallback(element, button); show(); paint?.(on);
+  let paint = film ? null : fallback(element, button); show(); paint?.(on);
   if (film) film.grade.exposure.value = 1.25;
 
   /* ---- motion ---- */
@@ -319,7 +347,7 @@ const FILM = {
     return pow(clamp(c,0.,1.),vec3(2.2));}`,
 };
 
-function darkroom(host, { fov = 28, film = 'aces', bloom = 0.35, threshold = 1.1, vignette = 0.55, manual = false,
+function darkroom(host, { fov = 28, film = 'aces', bloom = 0.35, threshold = 1.1, vignette = 0.55, manual = false, busy = () => true, lost,
   warp = '', warpHead = '', warpUniforms = {}, update, before, resize }) {
   const canvas = document.createElement('canvas');
   Object.assign(canvas.style, { position: 'absolute', inset: 0, width: '100%', height: '100%', display: 'block', pointerEvents: 'none' });
@@ -362,10 +390,10 @@ function darkroom(host, { fov = 28, film = 'aces', bloom = 0.35, threshold = 1.1
     c+=(n-.5)*.022*(1.-.6*dot(c,vec3(.33)));gl_FragColor=vec4(c,1.);`,
   `uniform sampler2D t,b;uniform float bloom,time,exposure;uniform vec2 res;${warpHead}${FILM[film]}`);
 
-  let w = 0, h = 0, scale = 1, raf = 0, last = 0, time = 0, seen = true, dead = false, slow = 0;
+  const pace = pacer(); let w = 0, h = 0, raf = 0, last = 0, time = 0, seen = true, dead = false;
   function size() {
     const r = host.getBoundingClientRect(); if (!r.width || !r.height) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2) * scale;
+    const dpr = pace.ratio(r.width, r.height);
     w = Math.max(2, Math.round(r.width * dpr)); h = Math.max(2, Math.round(r.height * dpr));
     renderer.setPixelRatio(1); renderer.setSize(w, h, false); main.setSize(w, h);
     chain.forEach((c, i) => c.forEach((t) => t.setSize(Math.max(1, w >> (i + 1)), Math.max(1, h >> (i + 1)))));
@@ -383,17 +411,17 @@ function darkroom(host, { fov = 28, film = 'aces', bloom = 0.35, threshold = 1.1
   }
   function loop(now) {
     raf = 0; if (dead || !seen || document.hidden) return;
+    const moving = busy(); if (!moving && !pace.due(now)) { raf = requestAnimationFrame(loop); return; }
     const gap = last ? now - last : 16; last = now;
+    if (pace.tick(gap / 1000, moving)) size();
     draw(Math.min(gap / 1000, 0.05));
-    // If the machine cannot hold the frame rate, give up pixels before smoothness.
-    slow = slow * 0.95 + (gap > 24 ? 0.05 : 0);
-    if (slow > 0.6 && scale > 0.5) { scale -= 0.17; slow = 0; size(); }
-    raf = requestAnimationFrame(loop);
+    if (!raf) raf = requestAnimationFrame(loop);
   }
   const wake = () => { if (!manual && !raf && !dead && seen && !document.hidden) { last = 0; raf = requestAnimationFrame(loop); } };
   const ro = new ResizeObserver(() => { size(); if (manual && w) draw(0); }); ro.observe(host);
   const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; wake(); }); io.observe(host);
   document.addEventListener('visibilitychange', wake);
+  canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); if (!dead) lost?.(); });
   return { renderer, scene, camera, canvas, grade: grade.u, pass, size, wake, tick: draw,
     advance(s) { for (; s > 1e-6; s -= 1 / 60) { const dt = Math.min(s, 1 / 60); time += dt; update(dt, time); } },
     destroy() {

@@ -34,6 +34,32 @@ const SOAK = `precision highp float; varying vec2 vUv; uniform sampler2D src,pap
   float s=min(dt*6.,.10); M+=acc.x*s; float drink=min(c.r,(.16+.30*c.r)*dt*(.7+.7*pp.a)); float W=c.r-drink; M+=drink; float fix=M*(1.-exp(-dt*.75)); M-=fix; gl_FragColor=vec4(max(W,0.),max(M,0.),c.b+fix,max(c.a*(1.-.0*dt),c.r))*keep; }`
 
 /* -------------------------------------------------------------------------------- mount */
+/**
+ * Smooth in motion, sharp at rest. Slow frames lower the resolution, but only while something moves and never in the first
+ * second, when shaders compile; 0.3 s after it comes to rest every pixel is back, and pictures at rest are rationed.
+ */
+function pacer(fps = 30, heavy = true) {
+  let age = 0, still = 0, run = 0, low = 1, was = 1, n = 0, bad = 0, sum = 0, mean = 0, given = false, shown = 0, gap = 0, late = 0, back = 9;
+  const P = {
+    scale: 1, get calm() { return P.scale === 1; },
+    /** Pixels per CSS pixel: 2 at most, 1.5 for heavy shaders on a phone, and 2.6 million in all. */
+    ratio(w, h, least = 0) { const phone = heavy && Math.min(innerWidth, innerHeight) < 600 && matchMedia('(pointer:coarse)').matches; return Math.min(Math.max(devicePixelRatio || 1, least), phone ? 1.5 : 2, Math.sqrt(2.6e6 / (w * h))) * P.scale; },
+    /** Is the next picture at rest due? Slow machines get fewer of them. */
+    due(now, every = Math.max(gap, 1000 / fps / low)) { if (now - shown < every - 4) return false; shown = now; return true; },
+    /** After each picture: seconds since the last one, and whether anything moves. True when the size has to change. */
+    tick(raw, moving, limit = 1 / 42) {
+      raw = Math.min(raw, .5); age += raw; still = moving ? 0 : still + raw; run = moving ? run + raw : 0; back += raw;
+      if (!moving || given || age < 1) n = bad = sum = 0;
+      else { n++; sum += raw; if (raw > limit) bad++;
+        if (n === 24 || sum > .7) { const m = sum / n; if (bad > n * .6) { if (mean && m > mean * .9 && m < .036) { low = was; given = true; } // fewer pixels did not help: the screen itself is slow
+          else if (low > .5) { was = low; mean = m; low = Math.max(.5, low * Math.min(.85, Math.sqrt(limit * .7 / m))); } } n = bad = sum = 0; } }
+      if (still > .6) { late = raw > Math.max(gap / 1000, 1 / fps / low) * 1.3 ? Math.max(0, late) + 1 : Math.min(0, late) - 1; // even that is too much: leave the machine half its time, and ask again later
+        if (late > 3) { gap = Math.min(160, raw * 2000); late = 0; } else if (late < -24) { gap *= .6; late = 0; } }
+      const want = moving ? run > (back < 2 ? .4 : .1) ? low : P.scale : still > .28 ? 1 : P.scale; if (want === P.scale) return false; if (!moving) back = 0; P.scale = want; return true;
+    } };
+  return P;
+}
+
 export function mount(element, options = {}) {
   const o = { label: 'Sign here', name: '', ink: '#1d2440', width: 1, tools: true, fileName: 'signature', fallback: './still.webp', words: {}, ...options }
   const words = { undo: 'Undo', clear: 'Clear', svg: 'SVG', png: 'PNG', type: 'Type instead', draw: 'Draw instead', yourName: 'Your name', save: 'Save as', ...o.words }
@@ -225,7 +251,7 @@ export function mount(element, options = {}) {
     const lx = -(q.v.dot(ax)) * .10 - q.dv.dot(ax) * .10, lz = -(q.v.dot(az)) * .10 - q.dv.dot(az) * .10; q.bv.x += ((clamp(lx, -.3, .3) - q.b.x) * 170 - q.bv.x * 7.5) * dt; q.bv.y += ((clamp(lz, -.3, .3) - q.b.y) * 170 - q.bv.y * 7.5) * dt; q.b.addScaledVector(q.bv, dt)
     ay.copy(q.d); az.set(-.22, -.10, 1).addScaledVector(ay, -ay.dot(az)).normalize(); az.addScaledVector(ay, -az.dot(ay)).normalize(); ax.crossVectors(ay, az)
   }
-  let W = 1, H = 1, scale = 1, slow = 0, raf = 0, last = 0, seen = true; const size = new THREE.Vector2()
+  const pace = pacer(25); let W = 1, H = 1, raf = 0, last = 0, seen = true; const size = new THREE.Vector2()
   let skip = 0
   function advance(dt) {
     drain()
@@ -240,20 +266,19 @@ export function mount(element, options = {}) {
     renderer.setRenderTarget(hdr); renderer.render(scene, camera); bright.uniforms.d.value.set(1 / hdr.width, 1 / hdr.height); draw(bright, hdr.texture, g1); blur.uniforms.d.value.set(1.4 / g1.width, 0); draw(blur, g1.texture, g2); blur.uniforms.d.value.set(0, 1.4 / g1.height); draw(blur, g2.texture, g1)
     final.uniforms.g.value = g1.texture; final.uniforms.s.value = Math.floor(time * 24) % 97; draw(final, hdr.texture, null) }
   const lively = () => pen.down || script || fade > 0 || q.v.length() > .01 || q.dv.length() > .02 || q.bv.length() > .02
-  function frame(now) { raf = 0; if (dead || !seen || document.hidden) return; const real = (now - (last || now)) / 1000, dt = Math.min(.05, real), busy = lively(); if (!busy && real > 0 && real < .040) { raf = requestAnimationFrame(frame); return } last = now; raf = -1 /* a wake() from in here must not start a second loop */; if (reduce.matches && !q.active && !script) { const h = empty() ? home : aside; q.p.copy(h.p); q.d.copy(h.d); q.v.set(0, 0, 0); q.dv.set(0, 0, 0) } advance(dt); render()
-    if (busy && real > 0) { slow = real > .024 ? slow + Math.min(8, real / .024) : Math.max(0, slow - 1); if (slow > 48 && scale > .45) { slow = 0; scale *= real > .08 ? .62 : .8; resize() } }
-    if (!reduce.matches || lively() || wet > 0) raf = requestAnimationFrame(frame); else raf = last = 0 }
+  function frame(now) { raf = 0; if (dead || !seen || document.hidden) return; const real = (now - (last || now)) / 1000, dt = Math.min(.05, real), busy = lively(); if (!busy && !pace.due(now)) { raf = requestAnimationFrame(frame); return } last = now; raf = -1 /* a wake() from in here must not start a second loop */; if (pace.tick(real, !!busy)) resize(); if (reduce.matches && !q.active && !script) { const h = empty() ? home : aside; q.p.copy(h.p); q.d.copy(h.d); q.v.set(0, 0, 0); q.dv.set(0, 0, 0) } advance(dt); render()
+    if (!reduce.matches || lively() || wet > 0 || !pace.calm) raf = requestAnimationFrame(frame); else raf = last = 0 }
   function wake() { if (!raf && !dead && seen && !document.hidden && renderer) { last = 0; raf = requestAnimationFrame(frame) } }
   const v3 = V(0, 0, 0)
   function resize() {
-    W = Math.max(1, root.clientWidth); H = Math.max(1, root.clientHeight); renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1) * scale); renderer.setSize(W, H, false); renderer.getDrawingBufferSize(size); hdr.setSize(size.x, size.y); g1.setSize(Math.ceil(size.x / 4), Math.ceil(size.y / 4)); g2.setSize(g1.width, g1.height)
+    W = Math.max(1, root.clientWidth); H = Math.max(1, root.clientHeight); renderer.setPixelRatio(pace.ratio(W, H)); renderer.setSize(W, H, false); renderer.getDrawingBufferSize(size); hdr.setSize(size.x, size.y); g1.setSize(Math.ceil(size.x / 4), Math.ceil(size.y / 4)); g2.setSize(g1.width, g1.height)
     const T = Math.tan(11 * Math.PI / 180), asp = W / H, d = Math.max(2.72 / (2 * T), 3.44 / (2 * T * asp)), el = .36, cy = -.10; camera.aspect = asp; camera.position.set(0, cy - Math.sin(el) * d, Math.cos(el) * d); camera.up.set(0, 1, 0); camera.lookAt(0, cy, 0); camera.updateProjectionMatrix(); camera.updateMatrixWorld()
     let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const [x, y] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { v3.set(x * PW / 2, y * PH / 2, 0).project(camera); const X_ = (v3.x + 1) / 2 * W, Y_ = (1 - v3.y) / 2 * H; x0 = Math.min(x0, X_); x1 = Math.max(x1, X_); y0 = Math.min(y0, Y_); y1 = Math.max(y1, Y_) } Object.assign(pad.style, { left: x0 + 'px', top: y0 + 'px', width: x1 - x0 + 'px', height: y1 - y0 + 'px' }); wake() }
   const ray = new THREE.Raycaster(), nd = new THREE.Vector2(), plane = new THREE.Plane(V(0, 0, 1), -.012), hit = V(0, 0, 0)
   sheetAt = e => { const b = root.getBoundingClientRect(); nd.set((e.clientX - b.left) / b.width * 2 - 1, 1 - (e.clientY - b.top) / b.height * 2); ray.setFromCamera(nd, camera); ray.ray.intersectPlane(plane, hit); return [clamp(hit.x, -PW / 2 + .03, PW / 2 - .03), clamp(hit.y, -PH / 2 + .03, PH / 2 - .03)] }
   onMove = (e, down, leave) => { if (script) return; const [x, y] = sheetAt(e); q.want.x = x; q.want.y = y; q.down = pen.down; q.active = !leave; if (down) { q.p.set(x, y, Math.min(q.p.z, .02)); q.v.set(0, 0, 0) } wake() }
   pointers()
-  on(document, 'visibilitychange', () => wake()); on(reduce, 'change', () => wake()); on(canvas, 'webglcontextlost', e => { e.preventDefault(); cancelAnimationFrame(raf); raf = 1 }); on(canvas, 'webglcontextrestored', () => { bake(); const old = scene.environment; scene.environment = own(studio()); old.dispose(); raf = 0; redraw(true) })
+  on(document, 'visibilitychange', () => wake()); on(reduce, 'change', () => wake()); on(canvas, 'webglcontextlost', e => { e.preventDefault(); cancelAnimationFrame(raf); raf = 1; canvas.style.visibility = 'hidden'; root.style.background = `center/cover url("${o.fallback}")` }); on(canvas, 'webglcontextrestored', () => { canvas.style.visibility = root.style.background = ''; bake(); const old = scene.environment; scene.environment = own(studio()); old.dispose(); raf = 0; redraw(true) })
   const ro = new ResizeObserver(() => resize()); ro.observe(root); const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; wake() }); io.observe(root); wipe(); step(.001); q.p.copy(home.p); q.v.set(0, 0, 0); resize()
 
   return Object.assign(api, {

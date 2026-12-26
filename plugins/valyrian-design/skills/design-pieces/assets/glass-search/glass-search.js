@@ -78,6 +78,32 @@ const CSS = `.gs{position:relative;overflow:hidden;isolation:isolate;background:
 @media (forced-colors:active){.gs-bar:focus-within,.gs-list li[aria-selected=true]{outline:3px solid Highlight}}`;
 const FLOWERS = [['Anemone', 'March to May'], ['Aster', 'August to October'], ['Camellia', 'January to April'], ['Cornflower', 'June to August'], ['Cosmos', 'July to October'], ['Iceland poppy', 'April to June'], ['Field poppy', 'May to July'], ['Himalayan poppy', 'June'], ['Welsh poppy', 'May to September'], ['Ranunculus', 'March to June'], ['Peony', 'May to June'], ['Sweet pea', 'June to August'], ['Snake lily', 'April'], ['Sea holly', 'July to September'], ['Dog rose', 'June'], ['Foxglove', 'May to July']].map(([label, note]) => ({ label, note }));
 
+/**
+ * Smooth in motion, sharp at rest. Slow frames lower the resolution, but only while something moves and never in the first
+ * second, when shaders compile; 0.3 s after it comes to rest every pixel is back, and pictures at rest are rationed.
+ */
+function pacer(fps = 30, heavy = true) {
+  let age = 0, still = 0, run = 0, low = 1, was = 1, n = 0, bad = 0, sum = 0, mean = 0, given = false, shown = 0, gap = 0, late = 0, back = 9;
+  const P = {
+    scale: 1, get calm() { return P.scale === 1; },
+    /** Pixels per CSS pixel: 2 at most, 1.5 for heavy shaders on a phone, and 2.6 million in all. */
+    ratio(w, h, least = 0) { const phone = heavy && Math.min(innerWidth, innerHeight) < 600 && matchMedia('(pointer:coarse)').matches; return Math.min(Math.max(devicePixelRatio || 1, least), phone ? 1.5 : 2, Math.sqrt(2.6e6 / (w * h))) * P.scale; },
+    /** Is the next picture at rest due? Slow machines get fewer of them. */
+    due(now, every = Math.max(gap, 1000 / fps / low)) { if (now - shown < every - 4) return false; shown = now; return true; },
+    /** After each picture: seconds since the last one, and whether anything moves. True when the size has to change. */
+    tick(raw, moving, limit = 1 / 42) {
+      raw = Math.min(raw, .5); age += raw; still = moving ? 0 : still + raw; run = moving ? run + raw : 0; back += raw;
+      if (!moving || given || age < 1) n = bad = sum = 0;
+      else { n++; sum += raw; if (raw > limit) bad++;
+        if (n === 24 || sum > .7) { const m = sum / n; if (bad > n * .6) { if (mean && m > mean * .9 && m < .036) { low = was; given = true; } // fewer pixels did not help: the screen itself is slow
+          else if (low > .5) { was = low; mean = m; low = Math.max(.5, low * Math.min(.85, Math.sqrt(limit * .7 / m))); } } n = bad = sum = 0; } }
+      if (still > .6) { late = raw > Math.max(gap / 1000, 1 / fps / low) * 1.3 ? Math.max(0, late) + 1 : Math.min(0, late) - 1; // even that is too much: leave the machine half its time, and ask again later
+        if (late > 3) { gap = Math.min(160, raw * 2000); late = 0; } else if (late < -24) { gap *= .6; late = 0; } }
+      const want = moving ? run > (back < 2 ? .4 : .1) ? low : P.scale : still > .28 ? 1 : P.scale; if (want === P.scale) return false; if (!moving) back = 0; P.scale = want; return true;
+    } };
+  return P;
+}
+
 export function mount(element, options = {}) {
   const o = { items: FLOWERS, label: 'Search flowers', placeholder: '', value: '', limit: 4, image: url('poppies.webp'), caption: ['Iceland poppies', 'Plate 12'], empty: 'Nothing by that name', filter: null, ...options };
   const calm = matchMedia('(prefers-reduced-motion: reduce)'), ac = new AbortController(), on = (t, e, f, p) => t.addEventListener(e, f, { signal: ac.signal, ...p }), make = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }, uid = 'gs' + Math.random().toString(36).slice(2, 8);
@@ -122,14 +148,14 @@ export function mount(element, options = {}) {
     const GX = 220, GY = 56, P = [], I = []; for (let j = 0; j <= GY; j++) for (let i = 0; i <= GX; i++) { const e = t => { const s = t * 2 - 1; return Math.sign(s) * (1 - (1 - Math.abs(s)) ** 1.9); }; P.push(e(i / GX), e(j / GY)); } for (let j = 0; j < GY; j++) for (let i = 0; i < GX; i++) { const a = j * (GX + 1) + i, b = a + GX + 1; I.push(a, b, a + 1, a + 1, b, b + 1); }   // finer towards the shoulders, where light bends most
     const grid = buffer(gl.ARRAY_BUFFER, new Float32Array(P)), index = buffer(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(I)); gl.enableVertexAttribArray(0);
     const half = !!gl.getExtension('EXT_color_buffer_float') || !!gl.getExtension('EXT_color_buffer_half_float'), store = half ? 1 : 1 / 6, tPage = gl.createTexture(), tC = gl.createTexture(), fb = gl.createFramebuffer(), sheet = make('canvas'), ink = sheet.getContext('2d');
-    const boxes = new Float32Array(MAX * 4), geo = new Float32Array(MAX * 4), photo = new Image(); let up = false, raf = 0, scale = 1, dpr = 1, cw = 1, ch = 1, time = 0, eye = 0, eyeTo = 0, live = true, last = 0, seen = true, manual = false, slow = 0, frames = 0, odd = 0;
+    const boxes = new Float32Array(MAX * 4), geo = new Float32Array(MAX * 4), photo = new Image(), pace = pacer(20); let up = false, raf = 0, dpr = 1, cw = 1, ch = 1, time = 0, eye = 0, eyeTo = 0, live = true, last = 0, seen = true, manual = false;
     const B = { lift: 0, v: 0, glow: 0 }, R = rows.map(() => ({ y: 0, v: 0, lift: 0, vl: 0, glow: 0, on: false, wait: 0 })); canvas.style.cssText = 'opacity:0;transition:opacity .5s'; element.insertBefore(canvas, bar);
 
     function print() { // the sheet itself: white stock, the photograph inside a margin, a line of small type
       const { w, h } = L, k = Math.min(2, dpr); sheet.width = Math.round(w * k); sheet.height = Math.round(h * k); ink.setTransform(k, 0, 0, k, 0, 0); ink.fillStyle = '#f3f1ea'; ink.fillRect(0, 0, w, h); const m = clamp(Math.min(w, h) * .042, 14, 38), foot = o.caption ? clamp(m * 1.5, 38, 56) : m, pw = w - 2 * m, ph = h - m - foot, s = Math.max(pw / photo.naturalWidth, ph / photo.naturalHeight), sw = pw / s, sh = ph / s; ink.imageSmoothingQuality = 'high';
       ink.drawImage(photo, clamp((photo.naturalWidth - sw) * .5, 0, 1e5), clamp((photo.naturalHeight - sh) * .42, 0, 1e5), sw, sh, m, m, pw, ph); if (o.caption) { ink.fillStyle = '#23261f'; ink.font = '500 13px "Glass Sans",sans-serif'; ink.textBaseline = 'middle'; ink.fillText(o.caption[0] || '', m, h - foot / 2); ink.textAlign = 'right'; ink.fillText(o.caption[1] || '', w - m, h - foot / 2); ink.textAlign = 'left'; }
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tPage); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, sheet); gl.generateMipmap(gl.TEXTURE_2D); for (const [a, b] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, a, b); }
-    function size() { dpr = clamp(devicePixelRatio || 1, 1.25, 2) * scale; canvas.width = Math.round(L.w * dpr); canvas.height = Math.round(L.h * dpr); cw = Math.max(1, canvas.width >> 1); ch = Math.max(1, canvas.height >> 1); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tC); half ? gl.texImage2D(gl.TEXTURE_2D, 0, gl.R16F, cw, ch, 0, gl.RED, gl.HALF_FLOAT, null) : gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, cw, ch, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); for (const [a, b] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, a, b); gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tC, 0); }
+    function size() { dpr = pace.ratio(L.w, L.h, 1.25); canvas.width = Math.round(L.w * dpr); canvas.height = Math.round(L.h * dpr); cw = Math.max(1, canvas.width >> 1); ch = Math.max(1, canvas.height >> 1); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tC); half ? gl.texImage2D(gl.TEXTURE_2D, 0, gl.R16F, cw, ch, 0, gl.RED, gl.HALF_FLOAT, null) : gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, cw, ch, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); for (const [a, b] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, a, b); gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tC, 0); }
     function render() {
       const th = L.bh * .40, st = L.sh * .30; boxes.fill(0); for (let i = 0; i < MAX; i++) geo[i * 4 + 3] = -1; const s = 1 + B.lift * .0011; boxes.set([L.x, L.y, L.bw / 2 * s, L.bh / 2 * s], 0); geo.set([L.bh * .37, th, B.lift + 1, B.glow], 0);
       R.forEach((r, i) => { if (r.y < .02) return; const y = lineY(i, r), z = 1 + r.lift * .0011; boxes.set([L.x, y, L.sw / 2 * z, L.sh / 2 * z], 4 * (i + 1)); geo.set([L.sh * .36, st, r.lift + 1, r.glow], 4 * (i + 1)); });
@@ -144,8 +170,8 @@ export function mount(element, options = {}) {
       R.forEach((r, i) => { const use = i < n; if (use !== r.on) { r.on = use; r.wait = quiet ? 0 : use ? i * .035 : (R.length - 1 - i) * .012; } if (r.wait > 0) { r.wait -= dt; busy = true; } else spring(r, 'y', 'v', use ? 1 : 0, use ? 190 : 260, use ? 21 : 30); if (r.y < 0) { r.y = 0; r.v = 0; } const a = use && i === active && none.hidden; spring(r, 'lift', 'vl', a ? 11 : use ? 1 : 0, 260, 17); r.lift = Math.max(0, r.lift); ease(r, a ? 1 : 0); });
       const d = eyeTo - eye; eye += d * Math.min(1, dt * 9); if (Math.abs(d) > .5) busy = true; return busy; }
     const pen = make('canvas').getContext('2d'), caret = () => { if (document.activeElement !== input) return; const st = getComputedStyle(input); pen.font = `${st.fontWeight} ${st.fontSize} ${st.fontFamily}`; const left = L.x - L.bw / 2 + input.offsetLeft; eyeTo = left + Math.min(input.clientWidth, pen.measureText(input.value.slice(0, input.selectionStart ?? 0)).width); poke(); };
-    function frame(now) { raf = 0; const raw = last ? (now - last) / 1000 : 1 / 60; if (!live && (odd = (odd + 1) % 3)) { go(); return; } last = now; if (raw < .5 && live) { slow += raw; if (++frames === 40) { if (slow / 40 > 1 / 42 && scale > .55) { scale = Math.max(.55, scale * .85); size(); } slow = frames = 0; } } let left = Math.min(raw, .1); while (left > 1e-4) { const d = Math.min(left, 1 / 120); live = step(d); left -= d; } render(); go(); }
-    const able = () => up && seen && !document.hidden && !dead && !manual; function go() { if (!raf && able() && (live || !calm.matches)) raf = requestAnimationFrame(frame); }
+    function frame(now) { raf = 0; const raw = last ? (now - last) / 1000 : 1 / 60; if (!live && !pace.due(now)) { go(); return; } last = now; if (pace.tick(raw, live)) size(); let left = Math.min(raw, .1); while (left > 1e-4) { const d = Math.min(left, 1 / 120); live = step(d); left -= d; } render(); go(); }
+    const able = () => up && seen && !document.hidden && !dead && !manual; function go() { if (!raf && able() && (live || !calm.matches || !pace.calm)) raf = requestAnimationFrame(frame); }
     function wake() { if (!able()) { cancelAnimationFrame(raf); raf = 0; } else if (!raf) { last = 0; go(); } } const poke = () => { live = true; wake(); };
     const start = async () => { await fontReady; if (dead || !stage) return; up = true; resize(); canvas.style.opacity = 1; element.dataset.ready = ''; eye = eyeTo = L.x - L.bw * .3; wake(); }, resize = () => { measure(); if (!up) return; size(); print(); caret(); show(); step(1 / 120); render(); live = true; wake(); };
     photo.crossOrigin = 'anonymous'; photo.onload = () => start(); photo.onerror = () => { if (!dead && stage) { stage.destroy(); stage = null; flat(); } }; photo.src = o.image;

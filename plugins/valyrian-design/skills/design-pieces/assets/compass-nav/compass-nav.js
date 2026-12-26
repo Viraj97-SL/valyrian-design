@@ -103,6 +103,32 @@ function needleGeo() {
   return join(g, t, w)
 }
 
+/**
+ * Smooth in motion, sharp at rest. Slow frames lower the resolution, but only while something moves and never in the first
+ * second, when shaders compile; 0.3 s after it comes to rest every pixel is back, and pictures at rest are rationed.
+ */
+function pacer(fps = 30, heavy = true) {
+  let age = 0, still = 0, run = 0, low = 1, was = 1, n = 0, bad = 0, sum = 0, mean = 0, given = false, shown = 0, gap = 0, late = 0, back = 9;
+  const P = {
+    scale: 1, get calm() { return P.scale === 1; },
+    /** Pixels per CSS pixel: 2 at most, 1.5 for heavy shaders on a phone, and 2.6 million in all. */
+    ratio(w, h, least = 0) { const phone = heavy && Math.min(innerWidth, innerHeight) < 600 && matchMedia('(pointer:coarse)').matches; return Math.min(Math.max(devicePixelRatio || 1, least), phone ? 1.5 : 2, Math.sqrt(2.6e6 / (w * h))) * P.scale; },
+    /** Is the next picture at rest due? Slow machines get fewer of them. */
+    due(now, every = Math.max(gap, 1000 / fps / low)) { if (now - shown < every - 4) return false; shown = now; return true; },
+    /** After each picture: seconds since the last one, and whether anything moves. True when the size has to change. */
+    tick(raw, moving, limit = 1 / 42) {
+      raw = Math.min(raw, .5); age += raw; still = moving ? 0 : still + raw; run = moving ? run + raw : 0; back += raw;
+      if (!moving || given || age < 1) n = bad = sum = 0;
+      else { n++; sum += raw; if (raw > limit) bad++;
+        if (n === 24 || sum > .7) { const m = sum / n; if (bad > n * .6) { if (mean && m > mean * .9 && m < .036) { low = was; given = true; } // fewer pixels did not help: the screen itself is slow
+          else if (low > .5) { was = low; mean = m; low = Math.max(.5, low * Math.min(.85, Math.sqrt(limit * .7 / m))); } } n = bad = sum = 0; } }
+      if (still > .6) { late = raw > Math.max(gap / 1000, 1 / fps / low) * 1.3 ? Math.max(0, late) + 1 : Math.min(0, late) - 1; // even that is too much: leave the machine half its time, and ask again later
+        if (late > 3) { gap = Math.min(160, raw * 2000); late = 0; } else if (late < -24) { gap *= .6; late = 0; } }
+      const want = moving ? run > (back < 2 ? .4 : .1) ? low : P.scale : still > .28 ? 1 : P.scale; if (want === P.scale) return false; if (!moving) back = 0; P.scale = want; return true;
+    } };
+  return P;
+}
+
 export function mount(element, options = {}) {
   const o = { items: ITEMS, selected: 0, label: 'Sections', fallback: url('./still.webp'), follow: true, ...options }
   const N = o.items.length, links = o.items.some(i => i.href), reduce = matchMedia('(prefers-reduced-motion: reduce)')
@@ -231,7 +257,7 @@ export function mount(element, options = {}) {
     if (st.sweep > -2) { st.sweep += dt * 2.3; if (st.sweep > 1.3) st.sweep = -2 }
     st.glint += ((st.sweep > -2 ? Math.max(0, 1 - Math.abs(st.sweep + .45) * 2.2) : 0) - st.glint) * Math.min(1, dt * 14)
   }
-  let raf = 0, last = 0, time = 0, seen = true, W = 1, H = 1, pr = 2, slow = 0, skip = 0, ready = false
+  let raf = 0, last = 0, time = 0, seen = true, W = 1, H = 1, gone = false, room = null, ready = false; const pace = pacer(30, false)
   function render() {
     const i = reduce.matches ? 0 : 1, t = time * i // ship's motion: slow, tiny, never quite repeating
     const sx = i * (.010 * Math.sin(t * .83) + .005 * Math.sin(t * 1.37 + 1)), sz = i * (.012 * Math.sin(t * .67 + 2) + .005 * Math.sin(t * 1.61))
@@ -239,18 +265,18 @@ export function mount(element, options = {}) {
     cardG.rotation.set(st.cx - sx * 1.6, -st.card - i * .010 * Math.sin(t * .51), st.cz - sz * 1.6); needle.rotation.set(st.cx * .7 - sx * 1.3, -st.th - i * (.007 * Math.sin(t * 1.9) + .004 * Math.sin(t * 3.3 + 1)), st.cz * .7 - sz * 1.3)
     glassM.uniforms.glint.value = st.glint; glassM.uniforms.sweep.value = st.sweep; renderer.clear(); renderer.render(scene, camera)
   }
-  const busy = () => st.drag || Math.abs(st.v) + Math.abs(st.rv) + Math.abs(st.goal - st.ring) > .004 || st.sweep > -2 || Math.abs(st.vx) + Math.abs(st.vz) + Math.abs(st.cvx) + Math.abs(st.cvz) > .004
+  const turning = () => st.drag || Math.hypot(st.v, wrap(st.ring - st.th) * 5.2) + Math.abs(st.rv) > .08 // how fast it goes and how far it still has to swing
+  const busy = () => st.drag || Math.abs(st.v) + Math.abs(st.rv) + Math.abs(st.goal - st.ring) > .012 || st.sweep > -2 || Math.abs(st.vx) + Math.abs(st.vz) + Math.abs(st.cvx) + Math.abs(st.cvz) > .03
   function frame(now) {
     raf = 0; if (dead || !seen || document.hidden || !ready) return
-    const dt = Math.min(.05, (now - (last || now)) / 1000), b = busy()
-    if (!b && !reduce.matches && dt < .030 && skip++ < 3) { raf = requestAnimationFrame(frame); return } skip = 0 // at rest the drift needs only about 30 pictures a second
-    last = now; time += dt; for (let i = 0; i < 6; i++) step(dt / 6); render()
-    if (b && dt > .024 && pr > 1) { if (++slow > 24) { pr = Math.max(1, pr - .5); slow = 0; size() } } else slow = Math.max(0, slow - 1)
-    if (!reduce.matches || b) raf = requestAnimationFrame(frame); else last = 0 }
-  const wake = () => { if (!raf && !dead && seen && ready && !document.hidden) { last = 0; raf = requestAnimationFrame(frame) } }
+    const real = last ? (now - last) / 1000 : 0, dt = Math.min(.05, real), b = busy()
+    if (!b && !reduce.matches && !pace.due(now)) { raf = requestAnimationFrame(frame); return } raf = -1 /* a wake() from in here must not start a second loop */; // at rest the drift needs only about 30 pictures a second
+    last = now; time += dt; if (pace.tick(real, !!turning())) size(); for (let i = 0; i < 6; i++) step(dt / 6); render()
+    if (!reduce.matches || b || !pace.calm) raf = requestAnimationFrame(frame); else raf = last = 0 }
+  const wake = () => { if (!raf && !dead && seen && !gone && ready && !document.hidden) { last = 0; raf = requestAnimationFrame(frame) } }
 
   const v = new THREE.Vector3(), put = (x, y, z) => { v.set(x, y, z).project(camera); return [(v.x + 1) / 2 * W, (1 - v.y) / 2 * H] }
-  const size = () => { renderer.setPixelRatio(Math.min(pr, devicePixelRatio || 1)); renderer.setSize(W, H, false) }
+  const size = () => { renderer.setPixelRatio(pace.ratio(W, H)); renderer.setSize(W, H, false) }
   function resize() {
     W = Math.max(1, root.clientWidth); H = Math.max(1, root.clientHeight); size()
     const asp = W / H, hy = Math.max(2.36 / D, 2.45 / D / asp), off = -.30 / D; camera.fov = 2 * Math.atan(hy) / RAD; camera.aspect = asp; camera.updateProjectionMatrix(); camera.projectionMatrix.elements[9] = off / hy; camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
@@ -267,12 +293,12 @@ export function mount(element, options = {}) {
     if (reduce.matches) st.th = st.ring; const near = Math.round(st.ring / TAU * N); if (near !== d.near && d.near != null) element.dispatchEvent(new CustomEvent('compass-nav:pass', { detail: { index: (near % N + N) % N } })); d.near = near; wake() })
   const up = e => { const d = st.drag; if (!d || d.id !== e.pointerId) return; st.drag = null; grip.classList.remove('held'); let a = st.ring + st.rv * .12; if (d.moved < .03) a = d.a; const i = ((Math.round(a / TAU * N) % N) + N) % N, was = sel; select(i); if (links && o.follow && i !== was && o.items[i].href?.startsWith('#')) history.replaceState(null, '', o.items[i].href) }
   on(grip, 'pointerup', up); on(grip, 'pointercancel', up)
-  on(document, 'visibilitychange', wake); on(reduce, 'change', wake); on(canvas, 'webglcontextlost', e => e.preventDefault()); on(canvas, 'webglcontextrestored', wake)
+  on(document, 'visibilitychange', wake); on(reduce, 'change', wake); on(canvas, 'webglcontextlost', e => { e.preventDefault(); gone = true; cancelAnimationFrame(raf); raf = 0; canvas.style.visibility = 'hidden'; root.classList.add('flat'); tabs.forEach(t => { t.style.transform = '' }); root.style.background = `center/cover url("${o.fallback}")` }); on(canvas, 'webglcontextrestored', () => { gone = false; canvas.style.visibility = root.style.background = ''; if (room) lightRoom(room); root.classList.remove('flat'); resize() })
   const ro = new ResizeObserver(resize); ro.observe(root); const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; wake() }); io.observe(root)
 
   const tl = new THREE.TextureLoader(), tex = f => tl.loadAsync(url(f)).then(t => { keep(t); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.wrapS = t.wrapT = THREE.MirroredRepeatWrapping; /* the sheet runs on past the plate */ return t })
   const loaded = Promise.all([tex('./table.webp'), tex('./chart.webp'), tex('./room.webp'), document.fonts.load('italic 40px "Compass Fell"').catch(() => 0)]).then(([a, b, r]) => {
-    if (dead) return; plateM.uniforms.a.value = a; plateM.uniforms.b.value = b; lightRoom(r); cardT.image = drawCard(1536, '"Compass Fell",Georgia,serif'); cardT.needsUpdate = true; ready = true; resize(); render(); canvas.style.opacity = 1; wake() })
+    if (dead) return; plateM.uniforms.a.value = a; plateM.uniforms.b.value = b; lightRoom(room = r); cardT.image = drawCard(1536, '"Compass Fell",Georgia,serif'); cardT.needsUpdate = true; ready = true; resize(); render(); canvas.style.opacity = 1; wake() })
   resize()
   return Object.assign(api, { ready: loaded, state: st,
     /** hold one exact moment, for stills and tests */

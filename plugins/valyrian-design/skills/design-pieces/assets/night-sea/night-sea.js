@@ -167,6 +167,32 @@ const CSS = `
 .ns-pause[aria-pressed=true] i{border-width:7px 0 7px 12px;border-color:transparent transparent transparent currentColor;width:0;height:0}`;
 
 /**
+ * Smooth in motion, sharp at rest. Slow frames lower the resolution, but only while something moves and never in the first
+ * second, when shaders compile; 0.3 s after it comes to rest every pixel is back, and pictures at rest are rationed.
+ */
+function pacer(fps = 30, heavy = true) {
+  let age = 0, still = 0, run = 0, low = 1, was = 1, n = 0, bad = 0, sum = 0, mean = 0, given = false, shown = 0, gap = 0, late = 0, back = 9;
+  const P = {
+    scale: 1, get calm() { return P.scale === 1; },
+    /** Pixels per CSS pixel: 2 at most, 1.5 for heavy shaders on a phone, and 2.6 million in all. */
+    ratio(w, h, least = 0) { const phone = heavy && Math.min(innerWidth, innerHeight) < 600 && matchMedia('(pointer:coarse)').matches; return Math.min(Math.max(devicePixelRatio || 1, least), phone ? 1.5 : 2, Math.sqrt(2.6e6 / (w * h))) * P.scale; },
+    /** Is the next picture at rest due? Slow machines get fewer of them. */
+    due(now, every = Math.max(gap, 1000 / fps / low)) { if (now - shown < every - 4) return false; shown = now; return true; },
+    /** After each picture: seconds since the last one, and whether anything moves. True when the size has to change. */
+    tick(raw, moving, limit = 1 / 42) {
+      raw = Math.min(raw, .5); age += raw; still = moving ? 0 : still + raw; run = moving ? run + raw : 0; back += raw;
+      if (!moving || given || age < 1) n = bad = sum = 0;
+      else { n++; sum += raw; if (raw > limit) bad++;
+        if (n === 24 || sum > .7) { const m = sum / n; if (bad > n * .6) { if (mean && m > mean * .9 && m < .036) { low = was; given = true; } // fewer pixels did not help: the screen itself is slow
+          else if (low > .5) { was = low; mean = m; low = Math.max(.5, low * Math.min(.85, Math.sqrt(limit * .7 / m))); } } n = bad = sum = 0; } }
+      if (still > .6) { late = raw > Math.max(gap / 1000, 1 / fps / low) * 1.3 ? Math.max(0, late) + 1 : Math.min(0, late) - 1; // even that is too much: leave the machine half its time, and ask again later
+        if (late > 3) { gap = Math.min(160, raw * 2000); late = 0; } else if (late < -24) { gap *= .6; late = 0; } }
+      const want = moving ? run > (back < 2 ? .4 : .1) ? low : P.scale : still > .28 ? 1 : P.scale; if (want === P.scale) return false; if (!moving) back = 0; P.scale = want; return true;
+    } };
+  return P;
+}
+
+/**
  * options: { hour=.35 (0 moonrise .. 1 first light), weather=.45 (0 calm .. 1 storm), glow=.6 (sea sparkle in the wake),
  *            wake=1, moonSide=-.09 (radians from the middle), pausable=true, pauseLabel, fallback='./still.webp' }
  * api:     hour, weather (get and set; both glide), pause(), play(), paused, strike() one flash of lightning, destroy()
@@ -190,7 +216,7 @@ export function mount(element, options = {}) {
 
   function start() {
     const PATCH = [-30, 5.5, 60, 60], WN = 384, SW = 1024, SH = 384, GX = 260, GY = 230;
-    let P, vao, seaVao, fbo, sceneFbo, depth, t = {}, W = 1, H = 1, ratio = 1;
+    let P, vao, seaVao, fbo, sceneFbo, depth, t = {}, W = 1, H = 1; const pace = pacer();
     const aniso = gl.getExtension('EXT_texture_filter_anisotropic');
     const link = (vs, fs, attr = 'a') => { const p = gl.createProgram(); for (const [k, s] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) { const h = gl.createShader(k); gl.shaderSource(h, s); gl.compileShader(h); if (!gl.getShaderParameter(h, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(gl.getShaderInfoLog(h)); gl.attachShader(p, h); gl.deleteShader(h); }
       gl.bindAttribLocation(p, 0, attr); gl.linkProgram(p); const u = {}; for (let i = 0, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i < n; i++) { const a = gl.getActiveUniform(p, i), k = a.name.replace('[0]', ''); u[k] = gl.getUniformLocation(p, a.name); } return { p, u }; };
@@ -217,7 +243,7 @@ export function mount(element, options = {}) {
 
     let cam = new Float32Array(9), VP = new Float32Array(16), eye = [0, 5, 0], tan = [1, 1], horizon = .5;
     function layout() {
-      W = Math.max(1, element.clientWidth); H = Math.max(1, element.clientHeight); const d = Math.min(devicePixelRatio || 1, 2) * ratio, w = Math.max(1, Math.round(W * d)), h = Math.max(1, Math.round(H * d)); if (canvas.width === w && canvas.height === h && t.scene) return;
+      W = Math.max(1, element.clientWidth); H = Math.max(1, element.clientHeight); const d = pace.ratio(W, H), w = Math.max(1, Math.round(W * d)), h = Math.max(1, Math.round(H * d)); if (canvas.width === w && canvas.height === h && t.scene) return;
       canvas.width = w; canvas.height = h; [t.scene, t.bloom].forEach(x => x && gl.deleteTexture(x)); t.scene = mk(w, h, F16); t.bloom = mk(Math.max(1, w >> 2), Math.max(1, h >> 2), F16, { mip: true });
       gl.bindFramebuffer(gl.FRAMEBUFFER, sceneFbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t.scene, 0); gl.bindRenderbuffer(gl.RENDERBUFFER, depth); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, w, h); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, depth);
     }
@@ -256,12 +282,12 @@ export function mount(element, options = {}) {
       pass(P.down, t.bloom, { uT: t.scene, uCut: .55 }); mips(t.bloom); pass(P.grade, null, { uT: t.scene, uB: t.bloom, uRes: [canvas.width, canvas.height], uTime: time, uExp: light.exp });
     }
 
-    let raf = 0, last = 0, seen = true, manual = false, sum = 0, cnt = 0; const gliding = () => Math.abs(hourTo - hour) > .0004 || Math.abs(weatherTo - weather) > .0004;
-    function frame(now) { raf = requestAnimationFrame(frame); const raw = last ? (now - last) / 1000 : 1 / 60; last = now; if (raw < .5) { sum += raw; if (++cnt === 40) { if (sum / 40 > 1 / 42 && ratio > .5) { ratio = Math.max(.5, ratio * .82); layout(); } sum = cnt = 0; } } step(Math.min(raw, .034)); draw(); if (paused && !gliding()) wake(); }
-    function wake() { const on = seen && !document.hidden && !dead && !manual && (!paused || gliding()); if (on && !raf) { last = 0; raf = requestAnimationFrame(frame); } else if (!on && raf) { cancelAnimationFrame(raf); raf = 0; } }
+    let raf = 0, last = 0, seen = true, manual = false; const gliding = () => Math.abs(hourTo - hour) > .0004 || Math.abs(weatherTo - weather) > .0004;
+    function frame(now) { raf = requestAnimationFrame(frame); const go = gliding(); if (!go && !to && !pace.due(now, 1000 / 30)) return; const raw = last ? (now - last) / 1000 : 1 / 60; last = now; if (pace.tick(raw, !paused || go, 1 / 24)) layout(); /* the sea never rests, so it keeps its speed; a paused sea is sharp */ step(Math.min(raw, .034)); draw(); if (paused && !gliding() && pace.calm) wake(); }
+    function wake() { const on = seen && !document.hidden && !dead && !manual && !gl.isContextLost() && (!paused || gliding() || !pace.calm); if (on && !raf) { last = 0; raf = requestAnimationFrame(frame); } else if (!on && raf) { cancelAnimationFrame(raf); raf = 0; } }
     const move = e => { if (e.target === btn) { to = hand = null; return; } const r = element.getBoundingClientRect(); to = toSea((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height); }, leave = () => { to = hand = null; };
     element.addEventListener('pointermove', move, { passive: true }); element.addEventListener('pointerdown', move, { passive: true }); element.addEventListener('pointerleave', leave); element.addEventListener('pointercancel', leave);
-    const ro = new ResizeObserver(() => { layout(); if (!raf) draw(); }), io = new IntersectionObserver(e => { seen = e[e.length - 1].isIntersecting; wake(); }), vis = () => wake(), lost = e => { e.preventDefault(); cancelAnimationFrame(raf); raf = 0; }, back = () => { setup(); layout(); skyAge = 99; wake(); if (!raf) draw(); };
+    const ro = new ResizeObserver(() => { layout(); if (!raf) draw(); }), io = new IntersectionObserver(e => { seen = e[e.length - 1].isIntersecting; wake(); }), vis = () => wake(), lost = e => { e.preventDefault(); wake(); canvas.style.visibility = 'hidden'; element.style.backgroundImage = `url("${o.fallback}")`; }, back = () => { for (const x of ['EXT_color_buffer_float', 'OES_texture_float_linear', 'EXT_texture_filter_anisotropic']) gl.getExtension(x); canvas.style.visibility = ''; element.style.backgroundImage = ''; setup(); layout(); skyAge = 99; wake(); if (!raf) draw(); };
     canvas.addEventListener('webglcontextlost', lost); canvas.addEventListener('webglcontextrestored', back); document.addEventListener('visibilitychange', vis);
     layout(); ro.observe(element); io.observe(element); wake();
     /** Step the clock by hand: for tests and frame-exact recording. */

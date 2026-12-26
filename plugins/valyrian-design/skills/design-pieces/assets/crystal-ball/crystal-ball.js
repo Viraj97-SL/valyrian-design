@@ -132,6 +132,32 @@ const SIZE = 144;
 let face = null; const letters = () => face ??= new FontFace('Fraunces Vision', `url("${url('./fraunces-italic.woff2')}")`).load().then(f => document.fonts.add(f)).catch(() => {});
 
 /**
+ * Smooth in motion, sharp at rest. Slow frames lower the resolution, but only while something moves and never in the first
+ * second, when shaders compile; 0.3 s after it comes to rest every pixel is back, and pictures at rest are rationed.
+ */
+function pacer(fps = 30, heavy = true) {
+  let age = 0, still = 0, run = 0, low = 1, was = 1, n = 0, bad = 0, sum = 0, mean = 0, given = false, shown = 0, gap = 0, late = 0, back = 9;
+  const P = {
+    scale: 1, get calm() { return P.scale === 1; },
+    /** Pixels per CSS pixel: 2 at most, 1.5 for heavy shaders on a phone, and 2.6 million in all. */
+    ratio(w, h, least = 0) { const phone = heavy && Math.min(innerWidth, innerHeight) < 600 && matchMedia('(pointer:coarse)').matches; return Math.min(Math.max(devicePixelRatio || 1, least), phone ? 1.5 : 2, Math.sqrt(2.6e6 / (w * h))) * P.scale; },
+    /** Is the next picture at rest due? Slow machines get fewer of them. */
+    due(now, every = Math.max(gap, 1000 / fps / low)) { if (now - shown < every - 4) return false; shown = now; return true; },
+    /** After each picture: seconds since the last one, and whether anything moves. True when the size has to change. */
+    tick(raw, moving, limit = 1 / 42) {
+      raw = Math.min(raw, .5); age += raw; still = moving ? 0 : still + raw; run = moving ? run + raw : 0; back += raw;
+      if (!moving || given || age < 1) n = bad = sum = 0;
+      else { n++; sum += raw; if (raw > limit) bad++;
+        if (n === 24 || sum > .7) { const m = sum / n; if (bad > n * .6) { if (mean && m > mean * .9 && m < .036) { low = was; given = true; } // fewer pixels did not help: the screen itself is slow
+          else if (low > .5) { was = low; mean = m; low = Math.max(.5, low * Math.min(.85, Math.sqrt(limit * .7 / m))); } } n = bad = sum = 0; } }
+      if (still > .6) { late = raw > Math.max(gap / 1000, 1 / fps / low) * 1.3 ? Math.max(0, late) + 1 : Math.min(0, late) - 1; // even that is too much: leave the machine half its time, and ask again later
+        if (late > 3) { gap = Math.min(160, raw * 2000); late = 0; } else if (late < -24) { gap *= .6; late = 0; } }
+      const want = moving ? run > (back < 2 ? .4 : .1) ? low : P.scale : still > .28 ? 1 : P.scale; if (want === P.scale) return false; if (!moving) back = 0; P.scale = want; return true;
+    } };
+  return P;
+}
+
+/**
  * options: { answers=[...], answer=(question)=>string|Promise<string> (overrides the list), label='Ask the crystal ball',
  *            hold=6.5 (seconds an answer stays), glow='#ffbe5c', mist='#7fa4d8', font (CSS family for the answer), fallback }
  * api:     ask(question='') -> Promise<string>, answer (last one), busy, stir(x, y, dx, dy), destroy()
@@ -197,8 +223,8 @@ export function mount(element, options = {}) {
     }
     make();
 
-    let W = 1, H = 1, scale = 1, css_ = 1, ratio = 1; const lift = .02;
-    function resize() { const w = Math.max(1, element.clientWidth), h = Math.max(1, element.clientHeight), dpr = Math.min(devicePixelRatio || 1, 2) * ratio; W = canvas.width = Math.round(w * dpr); H = canvas.height = Math.round(h * dpr); css_ = Math.min(h * .262, w * .40); scale = css_ * dpr;
+    let W = 1, H = 1, scale = 1, css_ = 1; const pace = pacer(); const lift = .02;
+    function resize() { const w = Math.max(1, element.clientWidth), h = Math.max(1, element.clientHeight), dpr = pace.ratio(w, h); W = canvas.width = Math.round(w * dpr); H = canvas.height = Math.round(h * dpr); css_ = Math.min(h * .262, w * .40); scale = css_ * dpr;
       ball.style.width = ball.style.height = `${css_ * 2}px`; ball.style.aspectRatio = 'auto'; ball.style.top = `${h / 2 - (CENTRE + lift) * css_}px`; }
     const bind = (prog, list) => { gl.useProgram(prog.p); list.forEach(([n, t, three], i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(three ? gl.TEXTURE_3D : gl.TEXTURE_2D, t); gl.uniform1i(prog.u[n], i); }); return prog.u; };
     const into = f => { gl.bindFramebuffer(gl.FRAMEBUFFER, f.fbo); gl.drawArrays(gl.TRIANGLES, 0, 3); };
@@ -232,13 +258,13 @@ export function mount(element, options = {}) {
     listen(ball, 'pointermove', e => { const b = ball.getBoundingClientRect(), t = clamp((e.timeStamp - ot) / 1000, 1 / 240, .1), dx = e.clientX - ox, dy = e.clientY - oy; ox = e.clientX; oy = e.clientY; ot = e.timeStamp; if (hand.down) moved += Math.hypot(dx, dy); if (Math.abs(dx) > b.width * .6) return; stir((e.clientX - b.left) / b.width * 2 - 1, 1 - (e.clientY - b.top) / b.height * 2, dx / b.width / t * .7, -dy / b.height / t * .7); });
     for (const t of ['pointerup', 'pointercancel']) listen(ball, t, () => { hand.down = false; }); listen(ball, 'pointerleave', () => { hand.on = false; });
 
-    let raf = 0, lastT = 0, seen = true, held = false, sum = 0, count = 0;
-    function frame(now) { raf = requestAnimationFrame(frame); const raw = lastT ? (now - lastT) / 1000 : 1 / 60; lastT = now;
-      if (raw < .4) { sum += raw; if (++count === 40) { if (sum / 40 > 1 / 42 && ratio > .5) { ratio = Math.max(.5, ratio * .82); resize(); } sum = count = 0; } }
+    let raf = 0, lastT = 0, seen = true, held = false; const moving = () => hand.down || hand.k > .05 || phase === 'gather' || phase === 'fade' || phase === 'show' && age < 1.7 || Math.abs(look.tx - look.x) + Math.abs(look.ty - look.y) > .02;
+    function frame(now) { raf = requestAnimationFrame(frame); const busy = moving(); if (!busy && !pace.due(now)) return; const raw = lastT ? (now - lastT) / 1000 : 1 / 60; lastT = now;
+      if (pace.tick(raw, busy)) resize();
       let dt = Math.min(raw, .05); while (dt > .001) { tick(Math.min(dt, 1 / 50)); dt -= 1 / 50; } view(); }
     function wake() { const on = seen && !document.hidden && !dead && !held && !gl.isContextLost(); if (on && !raf) { lastT = 0; raf = requestAnimationFrame(frame); } else if (!on && raf) { cancelAnimationFrame(raf); raf = 0; } }
     const ro = new ResizeObserver(() => { resize(); if (!raf && !gl.isContextLost()) view(); }), io = new IntersectionObserver(e => { seen = e.at(-1).isIntersecting; wake(); });
-    listen(document, 'visibilitychange', wake); listen(canvas, 'webglcontextlost', e => { e.preventDefault(); wake(); }); listen(canvas, 'webglcontextrestored', () => { gl.getExtension('EXT_color_buffer_float'); make(); resize(); wake(); });
+    listen(document, 'visibilitychange', wake); listen(canvas, 'webglcontextlost', e => { e.preventDefault(); canvas.style.opacity = 0; element.style.backgroundImage = `url("${o.fallback}")`; wake(); }); listen(canvas, 'webglcontextrestored', () => { gl.getExtension('EXT_color_buffer_float'); make(); if (last && phase !== 'idle') write(last); resize(); canvas.style.opacity = ''; element.style.backgroundImage = ''; wake(); });
     resize(); ro.observe(element); io.observe(element); for (let i = 0; i < 30; i++) tick(1 / 30); wake();
     api.advance = t => { held = true; wake(); for (let i = Math.max(1, Math.round(t * 60)); i--;) tick(1 / 60); view(); }; api.resume = () => { held = false; wake(); };
     return { wake, write, stir, destroy() { cancelAnimationFrame(raf); raf = 0; ro.disconnect(); io.disconnect(); gl.getExtension('WEBGL_lose_context')?.loseContext(); } };

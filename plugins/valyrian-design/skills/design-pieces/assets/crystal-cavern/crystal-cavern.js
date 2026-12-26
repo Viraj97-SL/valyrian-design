@@ -157,6 +157,32 @@ function grow(seed) {
 }
 
 /**
+ * Smooth in motion, sharp at rest. Slow frames lower the resolution, but only while something moves and never in the first
+ * second, when shaders compile; 0.3 s after it comes to rest every pixel is back, and pictures at rest are rationed.
+ */
+function pacer(fps = 30, heavy = true) {
+  let age = 0, still = 0, run = 0, low = 1, was = 1, n = 0, bad = 0, sum = 0, mean = 0, given = false, shown = 0, gap = 0, late = 0, back = 9;
+  const P = {
+    scale: 1, get calm() { return P.scale === 1; },
+    /** Pixels per CSS pixel: 2 at most, 1.5 for heavy shaders on a phone, and 2.6 million in all. */
+    ratio(w, h, least = 0) { const phone = heavy && Math.min(innerWidth, innerHeight) < 600 && matchMedia('(pointer:coarse)').matches; return Math.min(Math.max(devicePixelRatio || 1, least), phone ? 1.5 : 2, Math.sqrt(2.6e6 / (w * h))) * P.scale; },
+    /** Is the next picture at rest due? Slow machines get fewer of them. */
+    due(now, every = Math.max(gap, 1000 / fps / low)) { if (now - shown < every - 4) return false; shown = now; return true; },
+    /** After each picture: seconds since the last one, and whether anything moves. True when the size has to change. */
+    tick(raw, moving, limit = 1 / 42) {
+      raw = Math.min(raw, .5); age += raw; still = moving ? 0 : still + raw; run = moving ? run + raw : 0; back += raw;
+      if (!moving || given || age < 1) n = bad = sum = 0;
+      else { n++; sum += raw; if (raw > limit) bad++;
+        if (n === 24 || sum > .7) { const m = sum / n; if (bad > n * .6) { if (mean && m > mean * .9 && m < .036) { low = was; given = true; } // fewer pixels did not help: the screen itself is slow
+          else if (low > .5) { was = low; mean = m; low = Math.max(.5, low * Math.min(.85, Math.sqrt(limit * .7 / m))); } } n = bad = sum = 0; } }
+      if (still > .6) { late = raw > Math.max(gap / 1000, 1 / fps / low) * 1.3 ? Math.max(0, late) + 1 : Math.min(0, late) - 1; // even that is too much: leave the machine half its time, and ask again later
+        if (late > 3) { gap = Math.min(160, raw * 2000); late = 0; } else if (late < -24) { gap *= .6; late = 0; } }
+      const want = moving ? run > (back < 2 ? .4 : .1) ? low : P.scale : still > .28 ? 1 : P.scale; if (want === P.scale) return false; if (!moving) back = 0; P.scale = want; return true;
+    } };
+  return P;
+}
+
+/**
  * options: { scroll=false | true (page) | element, progress=0 (0..1 along the way), drift=true (fly by itself when not scrolled),
  *            warm, cool, lamp: linear [r,g,b] colours, mist=1, glow=1, seed=7, pausable=true, pauseLabel, fallback }
  * api:     progress (get and set; glides), pause(), play(), paused, destroy()
@@ -180,7 +206,7 @@ export function mount(element, options = {}) {
   engine = start(); return api;
 
   function start() {
-    const cave = grow(o.seed), mesh = solid(), DUST = 520; let P, vao, rockVao, gemVao, dustVao, fbo, msFbo, colB, depB, t = {}, W = 1, H = 1, ratio = 1, order = [], samples = 0;
+    const cave = grow(o.seed), mesh = solid(), DUST = 520; let P, vao, rockVao, gemVao, dustVao, fbo, msFbo, colB, depB, t = {}, W = 1, H = 1, order = [], samples = 0; const pace = pacer();
     const big = cave.gems.filter(g => g.r > .24);
     const link = (vs, fs, attrs = ['a']) => { const p = gl.createProgram(); for (const [k, s] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) { const h = gl.createShader(k); gl.shaderSource(h, s); gl.compileShader(h); if (!gl.getShaderParameter(h, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(gl.getShaderInfoLog(h)); gl.attachShader(p, h); gl.deleteShader(h); }
       attrs.forEach((a, i) => gl.bindAttribLocation(p, i, a)); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS) && !gl.isContextLost()) throw new Error(gl.getProgramInfoLog(p)); const u = {}; for (let i = 0, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i < n; i++) { const a = gl.getActiveUniform(p, i); u[a.name.replace('[0]', '')] = gl.getUniformLocation(p, a.name); } return { p, u }; };
@@ -217,8 +243,8 @@ export function mount(element, options = {}) {
 
     let mw = 1, mh = 1;
     function layout() {
-      W = Math.max(1, element.clientWidth); H = Math.max(1, element.clientHeight); const dpr = Math.min(devicePixelRatio || 1, 2), d = dpr * ratio, w = Math.max(1, Math.round(W * d)), h = Math.max(1, Math.round(H * d)); if (canvas.width === w && canvas.height === h && t.scene) return; canvas.width = w; canvas.height = h; for (const k of ['scene', 'joined', 'mist', 'bloom', 'back']) if (t[k]) gl.deleteTexture(t[k]);
-      t.back = mk(Math.max(1, w >> 1), Math.max(1, h >> 1), { mip: true }); t.scene = mk(w, h); t.joined = mk(w, h); const q = Math.min(.5, 420 / Math.max(W, H)) * Math.sqrt(ratio); mw = Math.max(2, Math.round(W * q)); mh = Math.max(2, Math.round(H * q)); t.mist = mk(mw, mh, { near: true }); t.bloom = mk(Math.max(1, w >> 2), Math.max(1, h >> 2), { mip: true });
+      W = Math.max(1, element.clientWidth); H = Math.max(1, element.clientHeight); const d = pace.ratio(W, H), w = Math.max(1, Math.round(W * d)), h = Math.max(1, Math.round(H * d)); if (canvas.width === w && canvas.height === h && t.scene) return; canvas.width = w; canvas.height = h; for (const k of ['scene', 'joined', 'mist', 'bloom', 'back']) if (t[k]) gl.deleteTexture(t[k]);
+      t.back = mk(Math.max(1, w >> 1), Math.max(1, h >> 1), { mip: true }); t.scene = mk(w, h); t.joined = mk(w, h); const q = Math.min(.5, 420 / Math.max(W, H)) * Math.sqrt(pace.scale); mw = Math.max(2, Math.round(W * q)); mh = Math.max(2, Math.round(H * q)); t.mist = mk(mw, mh, { near: true }); t.bloom = mk(Math.max(1, w >> 2), Math.max(1, h >> 2), { mip: true });
       samples = d < 1.5 ? Math.min(4, gl.getParameter(gl.MAX_SAMPLES)) : 0; gl.bindFramebuffer(gl.FRAMEBUFFER, msFbo); for (const [b, f, a] of [[colB, gl.RGBA16F, gl.COLOR_ATTACHMENT0], [depB, gl.DEPTH_COMPONENT24, gl.DEPTH_ATTACHMENT]]) { gl.bindRenderbuffer(gl.RENDERBUFFER, b); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, samples, f, w, h); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, a, gl.RENDERBUFFER, b); }
     }
 
@@ -252,12 +278,12 @@ export function mount(element, options = {}) {
 
     function resolve() { gl.disable(gl.DEPTH_TEST); gl.bindFramebuffer(gl.READ_FRAMEBUFFER, msFbo); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, fbo); gl.framebufferTexture2D(gl.DRAW_FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t.scene, 0); gl.blitFramebuffer(0, 0, canvas.width, canvas.height, 0, 0, canvas.width, canvas.height, gl.COLOR_BUFFER_BIT, gl.NEAREST); }
 
-    let raf = 0, last = 0, seen = true, manual = false, sum = 0, cnt = 0, busy = 0; const moving = () => Math.abs(goal - at) > .0006 || Math.abs(vel) > .002 || busy > 0;
-    function frame(now) { raf = requestAnimationFrame(frame); const raw = last ? (now - last) / 1000 : 1 / 60; last = now; if (raw < .5) { sum += raw; if (++cnt === 40) { if (sum / 40 > 1 / 42 && ratio > .5) { ratio = Math.max(.5, ratio * .82); layout(); } sum = cnt = 0; } } const d = Math.min(raw, .034); busy -= raw; step(d / 2); step(d / 2); draw(); if (paused && !moving()) wake(); }
-    function wake() { const on = seen && !document.hidden && !dead && !manual && (!paused || moving()); if (on && !raf) { last = 0; raf = requestAnimationFrame(frame); } else if (!on && raf) { cancelAnimationFrame(raf); raf = 0; } }
+    let raf = 0, last = 0, seen = true, manual = false, busy = 0; const moving = () => Math.abs(goal - at) > .0006 || Math.abs(vel) > .002 || busy > 0;
+    function frame(now) { raf = requestAnimationFrame(frame); const go = moving(); if (!go && !pace.due(now)) return; const raw = last ? (now - last) / 1000 : 1 / 60; last = now; if (pace.tick(raw, go)) layout(); const d = Math.min(raw, .034); busy -= raw; step(d / 2); step(d / 2); draw(); if (paused && !moving() && pace.calm) wake(); }
+    function wake() { const on = seen && !document.hidden && !dead && !manual && !gl.isContextLost() && (!paused || moving() || !pace.calm); if (on && !raf) { last = 0; raf = requestAnimationFrame(frame); } else if (!on && raf) { cancelAnimationFrame(raf); raf = 0; } }
     const place = (x, y) => { pt[0] = x * 2 - 1; pt[1] = 1 - y * 2; lookTo = calm.matches ? [0, 0] : [...pt]; over = true; busy = 1.2; wake(); }, move = e => { const r = element.getBoundingClientRect(); place((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height); }, leave = () => { over = false; busy = 1.5; };
     const src = target ? window : element; src.addEventListener('pointermove', move, { passive: true }); src.addEventListener('pointerdown', move, { passive: true }); element.addEventListener('pointerleave', leave); document.documentElement.addEventListener('pointerleave', leave);
-    const ro = new ResizeObserver(() => { layout(); if (!raf) draw(); }), io = new IntersectionObserver(e => { seen = e[e.length - 1].isIntersecting; wake(); }), vis = () => wake(), lost = e => { e.preventDefault(); cancelAnimationFrame(raf); raf = 0; }, back = () => { setup(); layout(); wake(); if (!raf) draw(); };
+    const ro = new ResizeObserver(() => { layout(); if (!raf) draw(); }), io = new IntersectionObserver(e => { seen = e[e.length - 1].isIntersecting; wake(); }), vis = () => wake(), lost = e => { e.preventDefault(); wake(); canvas.style.visibility = 'hidden'; element.style.backgroundImage = `url("${o.fallback}")`; }, back = () => { for (const x of ['EXT_color_buffer_float', 'OES_texture_float_linear', 'EXT_texture_filter_anisotropic']) gl.getExtension(x); canvas.style.visibility = ''; element.style.backgroundImage = ''; setup(); layout(); wake(); if (!raf) draw(); };
     canvas.addEventListener('webglcontextlost', lost); canvas.addEventListener('webglcontextrestored', back); document.addEventListener('visibilitychange', vis);
     layout(); ro.observe(element); io.observe(element); wake();
     /** Step the clock by hand: for tests and frame-exact recording. */

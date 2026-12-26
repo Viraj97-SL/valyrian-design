@@ -166,6 +166,32 @@ void main(){
   gl_FragColor=vec4(min(col,vec3(30.)),1.);
 }`;
 
+/**
+ * Smooth in motion, sharp at rest. Slow frames lower the resolution, but only while something moves and never in the first
+ * second, when shaders compile; 0.3 s after it comes to rest every pixel is back, and pictures at rest are rationed.
+ */
+function pacer(fps = 30, heavy = true) {
+  let age = 0, still = 0, run = 0, low = 1, was = 1, n = 0, bad = 0, sum = 0, mean = 0, given = false, shown = 0, gap = 0, late = 0, back = 9;
+  const P = {
+    scale: 1, get calm() { return P.scale === 1; },
+    /** Pixels per CSS pixel: 2 at most, 1.5 for heavy shaders on a phone, and 2.6 million in all. */
+    ratio(w, h, least = 0) { const phone = heavy && Math.min(innerWidth, innerHeight) < 600 && matchMedia('(pointer:coarse)').matches; return Math.min(Math.max(devicePixelRatio || 1, least), phone ? 1.5 : 2, Math.sqrt(2.6e6 / (w * h))) * P.scale; },
+    /** Is the next picture at rest due? Slow machines get fewer of them. */
+    due(now, every = Math.max(gap, 1000 / fps / low)) { if (now - shown < every - 4) return false; shown = now; return true; },
+    /** After each picture: seconds since the last one, and whether anything moves. True when the size has to change. */
+    tick(raw, moving, limit = 1 / 42) {
+      raw = Math.min(raw, .5); age += raw; still = moving ? 0 : still + raw; run = moving ? run + raw : 0; back += raw;
+      if (!moving || given || age < 1) n = bad = sum = 0;
+      else { n++; sum += raw; if (raw > limit) bad++;
+        if (n === 24 || sum > .7) { const m = sum / n; if (bad > n * .6) { if (mean && m > mean * .9 && m < .036) { low = was; given = true; } // fewer pixels did not help: the screen itself is slow
+          else if (low > .5) { was = low; mean = m; low = Math.max(.5, low * Math.min(.85, Math.sqrt(limit * .7 / m))); } } n = bad = sum = 0; } }
+      if (still > .6) { late = raw > Math.max(gap / 1000, 1 / fps / low) * 1.3 ? Math.max(0, late) + 1 : Math.min(0, late) - 1; // even that is too much: leave the machine half its time, and ask again later
+        if (late > 3) { gap = Math.min(160, raw * 2000); late = 0; } else if (late < -24) { gap *= .6; late = 0; } }
+      const want = moving ? run > (back < 2 ? .4 : .1) ? low : P.scale : still > .28 ? 1 : P.scale; if (want === P.scale) return false; if (!moving) back = 0; P.scale = want; return true;
+    } };
+  return P;
+}
+
 export function mount(element, options = {}) {
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const off = []; const on = (t, n, f, o) => { t.addEventListener(n, f, o); off.push(() => t.removeEventListener(n, f, o)); };
@@ -202,13 +228,13 @@ export function mount(element, options = {}) {
 
   // ---- light: one wide window behind-left so the glass is lit from its far side, a warm strip right ----
   const cube = keep(new THREE.WebGLCubeRenderTarget(512, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }));
-  const env = studio(renderer, [
+  let env; const light = () => studio(renderer, [
     { at: [-3.4, 7, -5], size: [6.5, 3.6], color: [.86, .94, 1], power: 10 },
     { at: [6.8, 4, -1.5], size: [1.1, 7], color: [1, .74, .44], power: 9 },
     { at: [-7, 3, 4], size: [1, 6], color: [.75, .88, 1], power: 7 },
     { at: [1.5, 9, 3.2], size: [3, 1.2], color: [1, .96, .9], power: 5 },
   ], 0x0a0808, s => { const c = new THREE.CubeCamera(.1, 100, cube); c.update(renderer, s); });
-  scene.environment = env.texture;
+  env = light(); scene.environment = env.texture;
   const key = new THREE.SpotLight(0xffe6cf, 330, 0, .42, .9, 2); key.position.set(-4.4, 9.4, -3.6); key.target.position.set(0, 0, 0); key.castShadow = true; key.shadow.intensity = .82;
   key.shadow.mapSize.set(1024, 1024); key.shadow.camera.near = 5; key.shadow.camera.far = 16; key.shadow.radius = 7; key.shadow.bias = -.0006;
   const lamp = new THREE.PointLight(0xffb070, 42, 16, 2); lamp.position.set(4.5, 3.4, 3);
@@ -289,8 +315,10 @@ export function mount(element, options = {}) {
 
   // ---- frame ----
   let raf = 0, before = 0, visible = true, clock = 0, size = [1, 1], base = 11;
+  const pace = pacer(); let gone = false; const lively = () => mode !== 'rest' || reveal < 1 || Math.abs(yawV) > .01 || Math.abs(focus - warm) > .02 || Math.abs(eye.back) > .02;
   function frame(now) {
-    raf = 0; const dt = Math.min(1 / 30, Math.max(.001, (now - before) / 1000)); before = now; clock += dt;
+    raf = 0; const go = lively(now); if (!go && !pace.due(now)) { wake(); return; }
+    const raw = Math.max(.001, (now - before) / 1000), dt = Math.min(1 / 30, raw); before = now; if (pace.tick(raw, go)) resize(); clock += dt;
     if (mode === 'held') { // a heavy thing on a short spring: it lags, swings and tips as the hand moves
       const k = 210, c = 19; s[7] += ((hand.x - s[0]) * k - s[7] * c) * dt; s[9] += ((hand.z - s[2]) * k - s[9] * c) * dt; s[8] += ((1.5 - s[1]) * k - s[8] * c) * dt;
       for (const i of [0, 1, 2]) s[i] += s[7 + i] * dt; s[10] += (s[9] * .55 - s[10] * 1.6) * dt * 5; s[12] += (-s[7] * .55 - s[12] * 1.6) * dt * 5; s[11] += (.35 - s[11]) * dt * 2;
@@ -317,16 +345,17 @@ export function mount(element, options = {}) {
     v2.copy(v).project(camera); const px = size[1] / (2 * Math.tan(camera.fov * Math.PI / 360) * camera.position.distanceTo(v)) * 1.0; button.style.width = button.style.height = px * 2 + 'px'; button.style.transform = `translate(${(v2.x + 1) / 2 * size[0] - px}px,${(1 - v2.y) / 2 * size[1] - px}px)`;
     wake();
   }
-  function wake() { if (!raf && visible && !document.hidden) raf = requestAnimationFrame(frame); }
+  function wake() { if (!raf && visible && !gone && !document.hidden) raf = requestAnimationFrame(frame); }
   function resize() {
     const W = element.clientWidth || 1, H = element.clientHeight || 1; size = [W, H];
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(W, H, false); const b = renderer.getDrawingBufferSize(new THREE.Vector2()); lens.resize(b.x, b.y);
+    renderer.setPixelRatio(pace.ratio(W, H)); renderer.setSize(W, H, false); const b = renderer.getDrawingBufferSize(new THREE.Vector2()); lens.resize(b.x, b.y);
     camera.aspect = W / H; camera.updateProjectionMatrix(); base = Math.max(7.9, 2.7 / (2 * Math.tan(camera.fov * Math.PI / 360) * camera.aspect)); wake();
   }
   const ro = new ResizeObserver(resize); ro.observe(element); resize();
   const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; before = performance.now(); wake(); }); io.observe(element);
   on(document, 'visibilitychange', () => { before = performance.now(); wake(); });
-  on(canvas, 'webglcontextlost', e => { e.preventDefault(); visible = false; });
+  on(canvas, 'webglcontextlost', e => { e.preventDefault(); gone = true; canvas.style.visibility = 'hidden'; element.style.background = `center/cover url("${new URL('./still.webp', import.meta.url)}")`; });
+  on(canvas, 'webglcontextrestored', () => { gone = false; env = light(); scene.environment = env.texture; canvas.style.visibility = ''; element.style.background = ''; before = performance.now(); wake(); });
   before = performance.now(); wake();
   return {
     throw: toss, get value() { return value; },

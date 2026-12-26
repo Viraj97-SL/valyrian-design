@@ -80,6 +80,32 @@ const CSS = `.mb{position:relative;overflow:hidden;background:#b7beb1;isolation:
 .mb-c{position:absolute;left:0;right:0;bottom:max(14px,2.6vh);margin:0;text-align:center;font-weight:500;font-size:clamp(14px,2vmin,17px);line-height:1.2;color:#262c23;padding:0 16px}.mb-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .mb.flat{display:grid;grid-template-rows:1fr auto}.mb.flat .mb-bars{display:flex;align-items:flex-end;justify-content:center;gap:4%;padding:60px 6% 0;height:auto;border-bottom:14px solid #a4967f}.mb.flat li{flex:0 1 74px;height:100%;display:flex;align-items:flex-end}.mb.flat .mb-bars button{position:relative;width:100%;height:calc(var(--h)*100%);min-height:2px;border-radius:3px 3px 0 0;background:linear-gradient(90deg,#d9d5cb,#fbf9f4 32%,#cdc8bc 78%,#b1ab9d),repeating-linear-gradient(#0000 0 20%,#b9853f 20% 21%)}.mb.flat li[data-a] button{background:linear-gradient(90deg,#33302e,#5a5551 32%,#24211f 78%,#171514)}.mb.flat .mb-v{position:absolute;top:auto;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);opacity:1;font-size:16px}.mb.flat .mb-l{top:auto;bottom:-34px;left:50%;transform:translateX(-50%)}.mb.flat .mb-c{position:static;padding:40px 16px 18px}`;
 
+/**
+ * Smooth in motion, sharp at rest. Slow frames lower the resolution, but only while something moves and never in the first
+ * second, when shaders compile; 0.3 s after it comes to rest every pixel is back, and pictures at rest are rationed.
+ */
+function pacer(fps = 30, heavy = true) {
+  let age = 0, still = 0, run = 0, low = 1, was = 1, n = 0, bad = 0, sum = 0, mean = 0, given = false, shown = 0, gap = 0, late = 0, back = 9;
+  const P = {
+    scale: 1, get calm() { return P.scale === 1; },
+    /** Pixels per CSS pixel: 2 at most, 1.5 for heavy shaders on a phone, and 2.6 million in all. */
+    ratio(w, h, least = 0) { const phone = heavy && Math.min(innerWidth, innerHeight) < 600 && matchMedia('(pointer:coarse)').matches; return Math.min(Math.max(devicePixelRatio || 1, least), phone ? 1.5 : 2, Math.sqrt(2.6e6 / (w * h))) * P.scale; },
+    /** Is the next picture at rest due? Slow machines get fewer of them. */
+    due(now, every = Math.max(gap, 1000 / fps / low)) { if (now - shown < every - 4) return false; shown = now; return true; },
+    /** After each picture: seconds since the last one, and whether anything moves. True when the size has to change. */
+    tick(raw, moving, limit = 1 / 42) {
+      raw = Math.min(raw, .5); age += raw; still = moving ? 0 : still + raw; run = moving ? run + raw : 0; back += raw;
+      if (!moving || given || age < 1) n = bad = sum = 0;
+      else { n++; sum += raw; if (raw > limit) bad++;
+        if (n === 24 || sum > .7) { const m = sum / n; if (bad > n * .6) { if (mean && m > mean * .9 && m < .036) { low = was; given = true; } // fewer pixels did not help: the screen itself is slow
+          else if (low > .5) { was = low; mean = m; low = Math.max(.5, low * Math.min(.85, Math.sqrt(limit * .7 / m))); } } n = bad = sum = 0; } }
+      if (still > .6) { late = raw > Math.max(gap / 1000, 1 / fps / low) * 1.3 ? Math.max(0, late) + 1 : Math.min(0, late) - 1; // even that is too much: leave the machine half its time, and ask again later
+        if (late > 3) { gap = Math.min(160, raw * 2000); late = 0; } else if (late < -24) { gap *= .6; late = 0; } }
+      const want = moving ? run > (back < 2 ? .4 : .1) ? low : P.scale : still > .28 ? 1 : P.scale; if (want === P.scale) return false; if (!moving) back = 0; P.scale = want; return true;
+    } };
+  return P;
+}
+
 export function mount(element, options = {}) {
   const o = { data: [{ label: 'Jan', value: 18 }, { label: 'Feb', value: 26 }, { label: 'Mar', value: 41 }, { label: 'Apr', value: 64 }, { label: 'May', value: 52 }, { label: 'Jun', value: 37 }], title: 'Visitors a month, in thousands', format: v => String(v), step: 0, highlight: 'max', accent: '#2b2826', stage: '#b9c0b3', labels: {}, ...options };
   const T = { label: 'Item', value: 'Value', ...o.labels }, calm = matchMedia('(prefers-reduced-motion: reduce)'), ac = new AbortController(), on = (t, e, f, p) => t.addEventListener(e, f, { signal: ac.signal, ...p }), make = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
@@ -116,10 +142,10 @@ export function mount(element, options = {}) {
       for (let k = 0; k <= Math.round(top / step); k++) { const y = k * step / top * tall, v = +(k * step).toPrecision(12); if (k) fixed.push(mesh(turn([{ p: [[.0105, -.085, 1, 0], [.0105, .085, 1, 0]], m: 1 }], 16).rotateZ(Math.PI / 2).translate(x, y, 0), mBrass)); const e = make('i', 'mb-t', fmt(v)); over.append(e); ticks.push({ e, p: new THREE.Vector3(x - .13, y, 0) }); } }
     function people() { S.uBar.value.forEach(v => v.set(0, 0, 0, 0)); bars = data.map((x, i) => { const m = mat(2, { uMe: { value: i }, uTurn: { value: i * 1.7 }, uSeed: { value: (i * .381966 + .11) % 1 }, uMine: { value: 0 } }), b = { i, m, mesh: mesh(new THREE.BufferGeometry(), m), y: 0, vy: 0, lift: 0, vl: 0, turn: i * 1.7, vt: 0, wait: i * .10 }; wear(b); b.mesh.position.x = xOf(i); b.y = -b.len - .05; return b; }); }
 
-    let vw = 1, vh = 1, px = 0, py = 0, cx = 0, cy = 0, scale = 1; const LOOK = new THREE.Vector3(), v = new THREE.Vector3(), DIST = 46, PITCH = .20;
+    let vw = 1, vh = 1, px = 0, py = 0, cx = 0, cy = 0; const pace = pacer(20, false); const LOOK = new THREE.Vector3(), v = new THREE.Vector3(), DIST = 46, PITCH = .20;
     const place = (a, b) => { const e = PITCH + b; cam.position.set(LOOK.x + Math.sin(a) * Math.cos(e) * DIST, LOOK.y + Math.sin(e) * DIST, Math.cos(a) * Math.cos(e) * DIST); cam.lookAt(LOOK); cam.updateMatrixWorld(); };
     const at = (x, y, z) => { v.set(x, y, z).project(cam); return [(v.x * .5 + .5) * vw, (.5 - v.y * .5) * vh]; };
-    function resize() { vw = Math.max(1, element.clientWidth); vh = Math.max(1, element.clientHeight); renderer.setPixelRatio(clamp(devicePixelRatio || 1, 1.25, 2) * scale); renderer.setSize(vw, vh, false); renderer.getDrawingBufferSize(S.uRes.value); cam.aspect = vw / vh; const wide = (n() * GAP + .95) / (1 - Math.min(.4, 70 / vw)), foot = Math.min(.25, 52 / vh), t = clamp((wide / cam.aspect) * (1 - foot) - 3.6, 2.45, 5.6); if (Math.abs(t - tall) > .04) { tall = t; if (bars.length && !old) { bars.forEach(wear); furnish(); } }
+    function resize() { vw = Math.max(1, element.clientWidth); vh = Math.max(1, element.clientHeight); renderer.setPixelRatio(pace.ratio(vw, vh, 1.25)); renderer.setSize(vw, vh, false); renderer.getDrawingBufferSize(S.uRes.value); cam.aspect = vw / vh; const wide = (n() * GAP + .95) / (1 - Math.min(.4, 70 / vw)), foot = Math.min(.25, 52 / vh), t = clamp((wide / cam.aspect) * (1 - foot) - 3.6, 2.45, 5.6); if (Math.abs(t - tall) > .04) { tall = t; if (bars.length && !old) { bars.forEach(wear); furnish(); } }
       const need = Math.max((tall + .98 + BASE * -1 + .28) / (1 - foot), wide / cam.aspect); LOOK.set(-20 * need / vh, (tall + .62 + BASE - .22) / 2 - need * foot / 2, 0); cam.fov = 2 * Math.atan(need / 2 / DIST) * 180 / Math.PI; cam.updateProjectionMatrix(); place(0, 0); label(true); }
     const clear = () => { bars.forEach(b => { scene.remove(b.mesh); b.mesh.geometry.dispose(); b.m.dispose(); }); bars = []; };
     function layout() { clear(); resize(); furnish(); people(); over.style.opacity = 1; label(true); }
@@ -137,8 +163,8 @@ export function mount(element, options = {}) {
     }
     const render = () => renderer.render(scene, cam), still = () => { if (up && !raf && !dead && !manual) { step_(1 / 60); render(); } };
     on(element, 'pointermove', e => { const r = element.getBoundingClientRect(); px = (e.clientX - r.left) / r.width * 2 - 1; py = (e.clientY - r.top) / r.height * 2 - 1; }); on(element, 'pointerleave', () => { px = py = 0; });
-    let last = 0, seen = true, manual = false, slow = 0, frames = 0, odd = 0, live = true;
-    function frame(now) { raf = requestAnimationFrame(frame); if (!live && Math.abs(px - cx) + Math.abs(py - cy) < .01 && (odd = (odd + 1) % 3)) return; const raw = last ? (now - last) / 1000 : 1 / 60; last = now; if (raw < .5 && live) { slow += raw; if (++frames === 40) { if (slow / 40 > 1 / 42 && scale > .55) { scale = Math.max(.55, scale * .85); resize(); } slow = frames = 0; } } let left = Math.min(raw, .1); while (left > 1e-4) { const d = Math.min(left, 1 / 120); live = step_(d); left -= d; } render(); }
+    let last = 0, seen = true, manual = false, live = true;
+    function frame(now) { raf = requestAnimationFrame(frame); if (!live && Math.abs(px - cx) + Math.abs(py - cy) < .01 && !pace.due(now)) return; const raw = last ? (now - last) / 1000 : 1 / 60; last = now; if (pace.tick(raw, live)) resize(); let left = Math.min(raw, .1); while (left > 1e-4) { const d = Math.min(left, 1 / 120); live = step_(d); left -= d; } render(); }
     function wake() { const go = up && seen && !document.hidden && !dead && !manual; if (go && !raf) { last = 0; raf = requestAnimationFrame(frame); } else if (!go && raf) { cancelAnimationFrame(raf); raf = 0; } }
     const ro = new ResizeObserver(() => { if (up) { resize(); still(); } }), io = new IntersectionObserver(x => { seen = x[x.length - 1].isIntersecting; wake(); }); ro.observe(element); io.observe(element); on(document, 'visibilitychange', wake); on(canvas, 'webglcontextlost', e => { e.preventDefault(); if (!dead && stage) { const s = stage; stage = null; s.destroy(); flat(); } });
     /** Freeze the clock and step it by hand, for tests and recording. */

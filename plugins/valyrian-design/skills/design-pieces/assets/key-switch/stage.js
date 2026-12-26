@@ -8,7 +8,7 @@
  *  2. A small depth picture lets the plate shift with the camera, so the whole view has parallax.
  *     The camera slides sideways while the plane of focus stays put (a lens shift), which is exact for both.
  *  3. Everything is graded together at the end: bloom, vignette, film curve, grain.
- * It draws only when something changes and gives up resolution before it gives up frames.
+ * It draws only when something changes, and gives up resolution before frames, but only until it comes to rest.
  */
 import * as THREE from '../_shared/three.module.min.js';
 
@@ -19,6 +19,32 @@ export const DECODE = /* glsl */`vec3 open(vec3 e){ e=min(pow(e,vec3(2.2)),vec3(
 export const NOISE = /* glsl */`
 float h2(vec2 p){ vec3 q=fract(p.xyx*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
 float n2(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y); }`;
+
+/**
+ * Smooth in motion, sharp at rest. Slow frames lower the resolution, but only while something moves and never in the first
+ * second, when shaders compile; 0.3 s after it comes to rest every pixel is back, and pictures at rest are rationed.
+ */
+function pacer(fps = 30, heavy = true) {
+  let age = 0, still = 0, run = 0, low = 1, was = 1, n = 0, bad = 0, sum = 0, mean = 0, given = false, shown = 0, gap = 0, late = 0, back = 9;
+  const P = {
+    scale: 1, get calm() { return P.scale === 1; },
+    /** Pixels per CSS pixel: 2 at most, 1.5 for heavy shaders on a phone, and 2.6 million in all. */
+    ratio(w, h, least = 0) { const phone = heavy && Math.min(innerWidth, innerHeight) < 600 && matchMedia('(pointer:coarse)').matches; return Math.min(Math.max(devicePixelRatio || 1, least), phone ? 1.5 : 2, Math.sqrt(2.6e6 / (w * h))) * P.scale; },
+    /** Is the next picture at rest due? Slow machines get fewer of them. */
+    due(now, every = Math.max(gap, 1000 / fps / low)) { if (now - shown < every - 4) return false; shown = now; return true; },
+    /** After each picture: seconds since the last one, and whether anything moves. True when the size has to change. */
+    tick(raw, moving, limit = 1 / 42) {
+      raw = Math.min(raw, .5); age += raw; still = moving ? 0 : still + raw; run = moving ? run + raw : 0; back += raw;
+      if (!moving || given || age < 1) n = bad = sum = 0;
+      else { n++; sum += raw; if (raw > limit) bad++;
+        if (n === 24 || sum > .7) { const m = sum / n; if (bad > n * .6) { if (mean && m > mean * .9 && m < .036) { low = was; given = true; } // fewer pixels did not help: the screen itself is slow
+          else if (low > .5) { was = low; mean = m; low = Math.max(.5, low * Math.min(.85, Math.sqrt(limit * .7 / m))); } } n = bad = sum = 0; } }
+      if (still > .6) { late = raw > Math.max(gap / 1000, 1 / fps / low) * 1.3 ? Math.max(0, late) + 1 : Math.min(0, late) - 1; // even that is too much: leave the machine half its time, and ask again later
+        if (late > 3) { gap = Math.min(160, raw * 2000); late = 0; } else if (late < -24) { gap *= .6; late = 0; } }
+      const want = moving ? run > (back < 2 ? .4 : .1) ? low : P.scale : still > .28 ? 1 : P.scale; if (want === P.scale) return false; if (!moving) back = 0; P.scale = want; return true;
+    } };
+  return P;
+}
 
 /**
  * o.view   { pos, look, fov (degrees, vertical), aspect, focus (distance that does not shift) }, z is up
@@ -68,17 +94,17 @@ export function createStage(element, o) {
       vec2 q=(vUv-uC)*vec2(min(1.5,max(uAsp,.75)),1.); c*=1.-uK.y*smoothstep(.25,1.05,length(q)); c=ACESFilmicToneMapping(c); c=sRGBTransferOETF(vec4(c,1.)).rgb;
       float n=fract(sin(dot(gl_FragCoord.xy+fract(uTime)*61.,vec2(12.9898,78.233)))*43758.5453); gl_FragColor=vec4(c+(n-.5)*uK.z,1.); }` }));
 
-  let scale = 1, vw = 1, vh = 1, raf = 0, last = 0, seen = true, manual = false, busy = 2, skip = 0, slow = 0, frames = 0;
+  const pace = pacer(o.fps || 20, false); let vw = 1, vh = 1, raf = 0, last = 0, seen = true, manual = false, busy = 2;
   function aim() { const z = H0 * frame.zoom, a = vw / vh, x = frame.x * H0, y = frame.y * H0; U.uView.value.set(x, y, z * a, z); U.uShift.value.set(shift.x, shift.y);
     cam.position.copy(home).addScaledVector(right, shift.x).addScaledVector(above, shift.y); cam.updateMatrixWorld(); const n = v.focus * .4, sx = shift.x / v.focus, sy = shift.y / v.focus; cam.projectionMatrix.makePerspective((x - z * a - sx) * n, (x + z * a - sx) * n, (y + z - sy) * n, (y - z - sy) * n, n, v.focus * 3, cam.coordinateSystem, cam.reversedDepth); cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert(); }
-  function resize() { vw = Math.max(1, element.clientWidth); vh = Math.max(1, element.clientHeight); const dpr = Math.min(devicePixelRatio || 1, 2) * scale; renderer.setPixelRatio(dpr); renderer.setSize(vw, vh, false); const W = Math.max(1, vw * dpr | 0), H = Math.max(1, vh * dpr | 0); full.setSize(W, H); glow.setSize(Math.max(1, W >> 2), Math.max(1, H >> 2)); grade.uniforms.uAsp.value = vw / vh; Object.assign(frame, o.frame(vw / vh, vw, vh)); aim(); api.pixels = H; o.onResize?.(vw, vh); }
+  function resize() { vw = Math.max(1, element.clientWidth); vh = Math.max(1, element.clientHeight); const dpr = pace.ratio(vw, vh); renderer.setPixelRatio(dpr); renderer.setSize(vw, vh, false); const W = Math.max(1, vw * dpr | 0), H = Math.max(1, vh * dpr | 0); full.setSize(W, H); glow.setSize(Math.max(1, W >> 2), Math.max(1, H >> 2)); grade.uniforms.uAsp.value = vw / vh; Object.assign(frame, o.frame(vw / vh, vw, vh)); aim(); api.pixels = H; o.onResize?.(vw, vh); }
   const blit = (m, to) => { quad.material = m; renderer.setRenderTarget(to); renderer.render(qs, cam); };
   function render() { aim(); renderer.setRenderTarget(full); renderer.clear(); renderer.render(scene, cam); blit(bright, glow); blit(grade, null); }
   function tick(dt) { U.uTime.value += dt; busy = o.step(dt); }
-  function loop(now) { raf = requestAnimationFrame(loop); const raw = last ? (now - last) / 1000 : 1 / 60; if (busy === 1 && (skip = (skip + 1) % 3)) return; last = now;
-    if (raw < .5 && busy === 2) { slow += raw; if (++frames === 40) { const mean = slow / 40; slow = frames = 0; if (mean > 1 / 42 && scale > .55) { scale = Math.max(.55, scale * .85); resize(); } } }
+  function loop(now) { raf = requestAnimationFrame(loop); const raw = last ? (now - last) / 1000 : 1 / 60; if (busy !== 2 && !pace.due(now)) return; last = now;
+    if (pace.tick(raw, busy === 2)) resize();
     // fixed small steps: springs behave the same on slow and fast screens
-    let left = Math.min(raw, .06); while (left > 1e-4) { const d = Math.min(left, 1 / 120); tick(d); left -= d; } render(); if (busy === 0) { cancelAnimationFrame(raf); raf = 0; } }
+    let left = Math.min(raw, .06); while (left > 1e-4) { const d = Math.min(left, 1 / 120); tick(d); left -= d; } render(); if (busy === 0 && pace.calm) { cancelAnimationFrame(raf); raf = 0; } }
   function wake() { const go = up && seen && !document.hidden && !dead && !manual; if (go && !raf) { last = 0; busy = 2; raf = requestAnimationFrame(loop); } else if (!go && raf) { cancelAnimationFrame(raf); raf = 0; } }
   function ready() { if (dead || up || waiting > 0) return; up = true; later.forEach(f => f()); resize(); tick(1 / 60); render(); canvas.style.opacity = 1; element.dataset.ready = ''; o.onReady?.(); wake(); }
   const ro = new ResizeObserver(() => { if (up) { resize(); if (!raf) render(); } }), io = new IntersectionObserver(x => { seen = x[x.length - 1].isIntersecting; wake(); }); ro.observe(element); io.observe(element); document.addEventListener('visibilitychange', wake);

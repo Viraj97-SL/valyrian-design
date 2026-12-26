@@ -187,6 +187,32 @@ const CSS = `
 const DROPS = 72, SIZE = 384, clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
 /**
+ * Smooth in motion, sharp at rest. Slow frames lower the resolution, but only while something moves and never in the first
+ * second, when shaders compile; 0.3 s after it comes to rest every pixel is back, and pictures at rest are rationed.
+ */
+function pacer(fps = 30, heavy = true) {
+  let age = 0, still = 0, run = 0, low = 1, was = 1, n = 0, bad = 0, sum = 0, mean = 0, given = false, shown = 0, gap = 0, late = 0, back = 9;
+  const P = {
+    scale: 1, get calm() { return P.scale === 1; },
+    /** Pixels per CSS pixel: 2 at most, 1.5 for heavy shaders on a phone, and 2.6 million in all. */
+    ratio(w, h, least = 0) { const phone = heavy && Math.min(innerWidth, innerHeight) < 600 && matchMedia('(pointer:coarse)').matches; return Math.min(Math.max(devicePixelRatio || 1, least), phone ? 1.5 : 2, Math.sqrt(2.6e6 / (w * h))) * P.scale; },
+    /** Is the next picture at rest due? Slow machines get fewer of them. */
+    due(now, every = Math.max(gap, 1000 / fps / low)) { if (now - shown < every - 4) return false; shown = now; return true; },
+    /** After each picture: seconds since the last one, and whether anything moves. True when the size has to change. */
+    tick(raw, moving, limit = 1 / 42) {
+      raw = Math.min(raw, .5); age += raw; still = moving ? 0 : still + raw; run = moving ? run + raw : 0; back += raw;
+      if (!moving || given || age < 1) n = bad = sum = 0;
+      else { n++; sum += raw; if (raw > limit) bad++;
+        if (n === 24 || sum > .7) { const m = sum / n; if (bad > n * .6) { if (mean && m > mean * .9 && m < .036) { low = was; given = true; } // fewer pixels did not help: the screen itself is slow
+          else if (low > .5) { was = low; mean = m; low = Math.max(.5, low * Math.min(.85, Math.sqrt(limit * .7 / m))); } } n = bad = sum = 0; } }
+      if (still > .6) { late = raw > Math.max(gap / 1000, 1 / fps / low) * 1.3 ? Math.max(0, late) + 1 : Math.min(0, late) - 1; // even that is too much: leave the machine half its time, and ask again later
+        if (late > 3) { gap = Math.min(160, raw * 2000); late = 0; } else if (late < -24) { gap *= .6; late = 0; } }
+      const want = moving ? run > (back < 2 ? .4 : .1) ? low : P.scale : still > .28 ? 1 : P.scale; if (want === P.scale) return false; if (!moving) back = 0; P.scale = want; return true;
+    } };
+  return P;
+}
+
+/**
  * options: { value=0, max=100, indeterminate=false, label='Loading', image (what waits behind the glass; default a crown),
  *            imageAlt='', showValue=true, busyText='Thawing', doneText='Clear', touch=true, fallback }
  * api:     set(value), value, indeterminate, freeze(), warm(x, y, strength) with x and y from -1 to 1, destroy()
@@ -240,9 +266,9 @@ export function mount(element, options = {}) {
       gl.bindFramebuffer(gl.FRAMEBUFFER, G.a.fbo); gl.clearColor(busy ? 1 : value >= o.max ? 0 : 1, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
     }
     make();
-    let W = 1, H = 1, scale = 1, ratio = 1, lift = 0;
+    let W = 1, H = 1, scale = 1, lift = 0; const pace = pacer();
     function resize() {
-      const w = Math.max(1, element.clientWidth), h = Math.max(1, element.clientHeight), dpr = Math.min(devicePixelRatio || 1, 2) * ratio;
+      const w = Math.max(1, element.clientWidth), h = Math.max(1, element.clientHeight), dpr = pace.ratio(w, h);
       W = canvas.width = Math.round(w * dpr); H = canvas.height = Math.round(h * dpr);
       const s = Math.min(h * .258, w * .312); scale = s * dpr; lift = o.showValue ? .085 : 0;
       pane.style.width = pane.style.height = `${s * 2}px`; pane.style.marginTop = `${-lift * s}px`;
@@ -314,18 +340,18 @@ export function mount(element, options = {}) {
     const up = e => { hand.press = 0; if (e.pointerType !== 'mouse') hand.on = 0; };
     listen(pane, 'pointerup', up); listen(pane, 'pointercancel', up); listen(element, 'pointerleave', () => { hand.on = hand.press = 0; look.tx = look.ty = 0; });
 
-    /* ---- run only while seen; half rate once nothing moves; give up pixels when frames run slow */
-    let raf = 0, last = 0, seen = true, held = false, sum = 0, count = 0, skip = false;
+    /* ---- run only while seen; half rate once nothing moves; give up pixels while it moves when frames run slow */
+    let raf = 0, last = 0, seen = true, held = false;
     function frame(now) {
-      raf = requestAnimationFrame(frame); const quiet = !busy && !hand.on && !drops.length && Math.abs(frost.v) < 1e-3 && now - moved > 9000; if (quiet && (skip = !skip)) return;
+      raf = requestAnimationFrame(frame); const quiet = !busy && !hand.press && Math.abs(frost.v) < 1e-3 && Math.abs(look.tx - look.x) + Math.abs(look.ty - look.y) < .02 && now - moved > 1300; if (quiet && !pace.due(now)) return; // work in progress comes in steps, so it rests only a second after the last one
       const raw = last ? (now - last) / 1000 : 1 / 60; last = now;
-      if (!quiet && raw < .4) { sum += raw; if (++count === 40) { if (sum / 40 > 1 / 42 && ratio > .5) { ratio = Math.max(.5, ratio * .82); resize(); } sum = count = 0; } }
+      if (pace.tick(raw, !quiet)) resize();
       step(Math.min(raw, .05));
     }
     let moved = performance.now();
     function wake() { moved = performance.now(); const go = seen && !document.hidden && !dead && !held && !gl.isContextLost(); if (go && !raf) { last = 0; raf = requestAnimationFrame(frame); } else if (!go && raf) { cancelAnimationFrame(raf); raf = 0; } }
     const ro = new ResizeObserver(() => { resize(); if (!raf && !gl.isContextLost()) step(0); }), io = new IntersectionObserver(e => { seen = e.at(-1).isIntersecting; wake(); });
-    listen(document, 'visibilitychange', wake); listen(canvas, 'webglcontextlost', e => { e.preventDefault(); wake(); }); listen(canvas, 'webglcontextrestored', () => { gl.getExtension('EXT_color_buffer_float'); make(); still = 0; resize(); wake(); });
+    listen(document, 'visibilitychange', wake); listen(canvas, 'webglcontextlost', e => { e.preventDefault(); canvas.style.opacity = 0; element.style.backgroundImage = `url("${o.fallback}")`; wake(); }); listen(canvas, 'webglcontextrestored', () => { gl.getExtension('EXT_color_buffer_float'); make(); still = 0; resize(); canvas.style.opacity = ''; element.style.backgroundImage = ''; wake(); });
     resize(); ro.observe(element); io.observe(element); wake();
     api.advance = s => { held = true; wake(); for (let i = Math.max(1, Math.round(s * 60)); i--;) { if (i) { gl.bindVertexArray(G.vao); time += 1 / 60; simulate(1 / 60); clear += ((busy ? .4 : frost.shown) - clear) / 30; reward += ((!busy && frost.shown > .985 ? 1 : 0) - reward) / 38; } else step(1 / 60); } };
     api.resume = () => { held = false; wake(); };

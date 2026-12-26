@@ -90,6 +90,32 @@ function studio(renderer) { // black room; a tall softbox, a hard strip for edge
   const g = new THREE.PMREMGenerator(renderer), t = g.fromScene(s, .008).texture; g.dispose(); return t
 }
 
+/**
+ * Smooth in motion, sharp at rest. Slow frames lower the resolution, but only while something moves and never in the first
+ * second, when shaders compile; 0.3 s after it comes to rest every pixel is back, and pictures at rest are rationed.
+ */
+function pacer(fps = 30, heavy = true) {
+  let age = 0, still = 0, run = 0, low = 1, was = 1, n = 0, bad = 0, sum = 0, mean = 0, given = false, shown = 0, gap = 0, late = 0, back = 9;
+  const P = {
+    scale: 1, get calm() { return P.scale === 1; },
+    /** Pixels per CSS pixel: 2 at most, 1.5 for heavy shaders on a phone, and 2.6 million in all. */
+    ratio(w, h, least = 0) { const phone = heavy && Math.min(innerWidth, innerHeight) < 600 && matchMedia('(pointer:coarse)').matches; return Math.min(Math.max(devicePixelRatio || 1, least), phone ? 1.5 : 2, Math.sqrt(2.6e6 / (w * h))) * P.scale; },
+    /** Is the next picture at rest due? Slow machines get fewer of them. */
+    due(now, every = Math.max(gap, 1000 / fps / low)) { if (now - shown < every - 4) return false; shown = now; return true; },
+    /** After each picture: seconds since the last one, and whether anything moves. True when the size has to change. */
+    tick(raw, moving, limit = 1 / 42) {
+      raw = Math.min(raw, .5); age += raw; still = moving ? 0 : still + raw; run = moving ? run + raw : 0; back += raw;
+      if (!moving || given || age < 1) n = bad = sum = 0;
+      else { n++; sum += raw; if (raw > limit) bad++;
+        if (n === 24 || sum > .7) { const m = sum / n; if (bad > n * .6) { if (mean && m > mean * .9 && m < .036) { low = was; given = true; } // fewer pixels did not help: the screen itself is slow
+          else if (low > .5) { was = low; mean = m; low = Math.max(.5, low * Math.min(.85, Math.sqrt(limit * .7 / m))); } } n = bad = sum = 0; } }
+      if (still > .6) { late = raw > Math.max(gap / 1000, 1 / fps / low) * 1.3 ? Math.max(0, late) + 1 : Math.min(0, late) - 1; // even that is too much: leave the machine half its time, and ask again later
+        if (late > 3) { gap = Math.min(160, raw * 2000); late = 0; } else if (late < -24) { gap *= .6; late = 0; } }
+      const want = moving ? run > (back < 2 ? .4 : .1) ? low : P.scale : still > .28 ? 1 : P.scale; if (want === P.scale) return false; if (!moving) back = 0; P.scale = want; return true;
+    } };
+  return P;
+}
+
 export function mount(element, options = {}) {
   const o = { items: ITEMS, selected: 0, label: 'Sections', stage: [.052, .086, .064], fallback: './still.webp', sound: false, ...options }
   const N = o.items.length, links = o.items.some(i => i.href), reduce = matchMedia('(prefers-reduced-motion: reduce)')
@@ -172,7 +198,7 @@ export function mount(element, options = {}) {
 
   /* --------------------------------------------------------------------- physics */
   const st = { th: -keys[sel].phi, v: 0, goal: -keys[sel].phi, drag: null, beam: 1, spin: false, tilt: 0, vtilt: 0 }
-  let clinks = 0, raf = 0, last = 0, time = 0, seen = true, audio = null
+  const pace = pacer(); let gone = false, clinks = 0, raf = 0, last = 0, time = 0, seen = true, audio = null
   const wrap = a => a - TAU * Math.round(a / TAU)
   whenChosen = same => {
     const near = st.th + wrap(-keys[sel].phi - st.th); st.goal = near; const k = keys[sel]
@@ -216,10 +242,10 @@ export function mount(element, options = {}) {
       e.style.width = w + 'px'; e.style.height = hh + 'px'; e.style.transform = `translate(${(tx + bx) / 2 - w / 2}px,${ty}px)`; e.style.zIndex = Math.round(100 + z * 50); e.firstChild.style.opacity = .80 + .20 * clamp((z / RING + 1) / 1.4, 0, 1) })
   }
   const busy = () => st.drag || Math.abs(st.v) > .002 || Math.abs(st.goal - st.th) > .002 || st.beam < .98 || all.some(k => Math.abs(k.va) + Math.abs(k.vb) + Math.abs(k.vt) > .004)
-  function frame(now) { raf = 0; if (dead || !seen || document.hidden) return; const dt = Math.min(.05, (now - (last || now)) / 1000); last = now; time += dt; for (let i = 0; i < 8; i++) step(dt / 8); render(); if (!reduce.matches || busy()) raf = requestAnimationFrame(frame); else last = 0 }
-  const wake = () => { if (!raf && !dead && seen && !document.hidden) { last = 0; raf = requestAnimationFrame(frame) } }
+  function frame(now) { raf = 0; if (dead || !seen || document.hidden) return; const go = st.drag || st.press || Math.abs(st.v) > .02 || Math.abs(st.goal - st.th) > .01 || st.beam < .98 || all.some(k => Math.abs(k.va) + Math.abs(k.vb) + Math.abs(k.vt) > .08); if (!go && !pace.due(now)) { raf = requestAnimationFrame(frame); return } raf = -1 /* a wake() from in here must not start a second loop */; const real = last ? (now - last) / 1000 : 0, dt = Math.min(.05, real); last = now; if (pace.tick(real, !!go)) resize(); time += dt; for (let i = 0; i < 8; i++) step(dt / 8); render(); if (!reduce.matches || busy() || !pace.calm) raf = requestAnimationFrame(frame); else raf = last = 0 }
+  const wake = () => { if (!raf && !dead && seen && !gone && !document.hidden) { last = 0; raf = requestAnimationFrame(frame) } }
   function resize() {
-    W = Math.max(1, root.clientWidth); H = Math.max(1, root.clientHeight); renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1)); renderer.setSize(W, H, false); renderer.getDrawingBufferSize(size2); hdr.setSize(size2.x, size2.y); sharp.setSize(size2.x, size2.y); g1.setSize(Math.ceil(size2.x / 4), Math.ceil(size2.y / 4)); g2.setSize(Math.ceil(size2.x / 4), Math.ceil(size2.y / 4))
+    W = Math.max(1, root.clientWidth); H = Math.max(1, root.clientHeight); renderer.setPixelRatio(pace.ratio(W, H)); renderer.setSize(W, H, false); renderer.getDrawingBufferSize(size2); hdr.setSize(size2.x, size2.y); sharp.setSize(size2.x, size2.y); g1.setSize(Math.ceil(size2.x / 4), Math.ceil(size2.y / 4)); g2.setSize(Math.ceil(size2.x / 4), Math.ceil(size2.y / 4))
     const T = Math.tan(12 * Math.PI / 180), asp = W / H, d = Math.max(1.95 / (.80 * 2 * T), 1.92 / (.95 * 2 * T * asp)) + RING * .6, el = .27, cy = -.52; camera.aspect = asp; camera.position.set(0, cy + Math.sin(el) * d, Math.cos(el) * d); camera.lookAt(0, cy, 0); camera.updateProjectionMatrix(); camera.updateMatrixWorld(); for (const m of [crevice, final]) m.uniforms.c.value.set(.5, 30, .5 / T, d - RING * .55); // near, far, focal, focus
     scene.fog.near = d - RING; scene.fog.far = d + 2.4; root.style.setProperty('--u', H / (2 * T * (d - RING)) + 'px'); wake()
   }
@@ -234,7 +260,7 @@ export function mount(element, options = {}) {
   })
   const up = e => { if (!st.press || e.pointerId !== st.press.id) return; st.press = null; if (st.drag) { st.drag = null; const land = st.th + clamp(st.v, -9, 9) * .22; let best = 0, bd = 9; keys.forEach((k, i) => { const d = Math.abs(wrap(-k.phi - land)); if (d < bd) { bd = d; best = i } }); if (best === sel) { st.goal = st.th + wrap(-keys[sel].phi - st.th); wake() } else { select(best); if (links && o.follow !== false) { const h = o.items[best].href; if (h?.startsWith('#')) location.hash = h } } setTimeout(() => { dragged = false }) } }
   on(window, 'pointerup', up); on(window, 'pointercancel', up)
-  on(document, 'visibilitychange', wake); on(reduce, 'change', wake); on(canvas, 'webglcontextlost', e => e.preventDefault()); on(canvas, 'webglcontextrestored', wake)
+  on(document, 'visibilitychange', wake); on(reduce, 'change', wake); on(canvas, 'webglcontextlost', e => { e.preventDefault(); gone = true; cancelAnimationFrame(raf); raf = 0; canvas.style.visibility = 'hidden'; root.style.background = `center/cover url("${o.fallback}")` }); on(canvas, 'webglcontextrestored', () => { gone = false; canvas.style.visibility = root.style.background = ''; const old = scene.environment; scene.environment = keep(studio(renderer)); old.dispose(); wake() })
   const ro = new ResizeObserver(resize); ro.observe(root); const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; wake() }); io.observe(root); resize()
 
   return Object.assign(api, {

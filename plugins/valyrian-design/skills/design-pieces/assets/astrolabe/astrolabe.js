@@ -19,6 +19,32 @@ const RINGS = [
 ];
 const DRAG = .34, COULOMB = .05, COUPLE = .85, CENTRE = 2.02; // friction numbers; height of the pivot
 
+/**
+ * Smooth in motion, sharp at rest. Slow frames lower the resolution, but only while something moves and never in the first
+ * second, when shaders compile; 0.3 s after it comes to rest every pixel is back, and pictures at rest are rationed.
+ */
+function pacer(fps = 30, heavy = true) {
+  let age = 0, still = 0, run = 0, low = 1, was = 1, n = 0, bad = 0, sum = 0, mean = 0, given = false, shown = 0, gap = 0, late = 0, back = 9;
+  const P = {
+    scale: 1, get calm() { return P.scale === 1; },
+    /** Pixels per CSS pixel: 2 at most, 1.5 for heavy shaders on a phone, and 2.6 million in all. */
+    ratio(w, h, least = 0) { const phone = heavy && Math.min(innerWidth, innerHeight) < 600 && matchMedia('(pointer:coarse)').matches; return Math.min(Math.max(devicePixelRatio || 1, least), phone ? 1.5 : 2, Math.sqrt(2.6e6 / (w * h))) * P.scale; },
+    /** Is the next picture at rest due? Slow machines get fewer of them. */
+    due(now, every = Math.max(gap, 1000 / fps / low)) { if (now - shown < every - 4) return false; shown = now; return true; },
+    /** After each picture: seconds since the last one, and whether anything moves. True when the size has to change. */
+    tick(raw, moving, limit = 1 / 42) {
+      raw = Math.min(raw, .5); age += raw; still = moving ? 0 : still + raw; run = moving ? run + raw : 0; back += raw;
+      if (!moving || given || age < 1) n = bad = sum = 0;
+      else { n++; sum += raw; if (raw > limit) bad++;
+        if (n === 24 || sum > .7) { const m = sum / n; if (bad > n * .6) { if (mean && m > mean * .9 && m < .036) { low = was; given = true; } // fewer pixels did not help: the screen itself is slow
+          else if (low > .5) { was = low; mean = m; low = Math.max(.5, low * Math.min(.85, Math.sqrt(limit * .7 / m))); } } n = bad = sum = 0; } }
+      if (still > .6) { late = raw > Math.max(gap / 1000, 1 / fps / low) * 1.3 ? Math.max(0, late) + 1 : Math.min(0, late) - 1; // even that is too much: leave the machine half its time, and ask again later
+        if (late > 3) { gap = Math.min(160, raw * 2000); late = 0; } else if (late < -24) { gap *= .6; late = 0; } }
+      const want = moving ? run > (back < 2 ? .4 : .1) ? low : P.scale : still > .28 ? 1 : P.scale; if (want === P.scale) return false; if (!moving) back = 0; P.scale = want; return true;
+    } };
+  return P;
+}
+
 export function mount(element, options = {}) {
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const off = []; const on = (t, n, f, o) => { t.addEventListener(n, f, o); off.push(() => t.removeEventListener(n, f, o)); };
@@ -40,7 +66,7 @@ export function mount(element, options = {}) {
   try { renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' }); }
   catch { return fallback(element, ui, sliders, off, emit); }
   const canvas = renderer.domElement;
-  canvas.style.cssText = `display:block;width:100%;height:100%;touch-action:${options.touchAction || 'none'};cursor:grab`;
+  canvas.style.cssText = `display:block;width:100%;height:100%;touch-action:${options.touchAction || 'pan-y'};cursor:grab`;
   canvas.setAttribute('aria-hidden', 'true');
   element.append(canvas, ui);
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.25;
@@ -51,7 +77,7 @@ export function mount(element, options = {}) {
   const lens = new Lens(renderer, { range: 5.5, blur: 6, bloom: .55, threshold: 1.9, vignette: .55, grain: .025 });
 
   // ---- light: one tall softbox left, a thin cold strip behind right, a lamp low right ----
-  const env = studio(renderer, [
+  let env; const light = () => studio(renderer, [
     { at: [-7, 4.5, 4.5], size: [4.2, 6.5], color: [1, .95, .87], power: 7 },
     { at: [6.5, 3, -4.5], size: [.9, 8], color: [.72, .86, 1], power: 15 },
     { at: [5.5, -1.2, 5], size: [2.2, 1.6], color: [1, .55, .22], power: 5 },
@@ -60,7 +86,7 @@ export function mount(element, options = {}) {
     { at: [-9, .5, -1], size: [4, 5], color: [1, .8, .58], power: 1.5 },
     { at: [-3, 1, -8], size: [1.2, 5], color: [1, .7, .42], power: 3 },
   ], 0x090807);
-  scene.environment = env.texture; scene.environmentIntensity = 1;
+  env = light(); scene.environment = env.texture; scene.environmentIntensity = 1;
   const key = new THREE.SpotLight(0xffe9cc, 330, 0, .34, .8, 2);
   key.position.set(-5.2, 8.2, 5.4); key.target.position.set(.1, 1.3, 0); key.castShadow = true;
   key.shadow.mapSize.set(2048, 2048); key.shadow.camera.near = 5; key.shadow.camera.far = 18; key.shadow.radius = 5; key.shadow.bias = -.0004; key.shadow.normalBias = .012;
@@ -140,6 +166,8 @@ export function mount(element, options = {}) {
     const [x, y, b] = at(e); const d = last ? [x - last[0], y - last[1]] : [0, 0]; last = [x, y];
     ptr.set(x / b.width * 2 - 1, 1 - y / b.height * 2); over = true; return d;
   };
+  // a finger that starts on a ring turns it; anywhere else the page scrolls
+  on(canvas, 'touchstart', e => { last = null; track(e.touches[0]); scene.updateMatrixWorld(); if (e.cancelable && pickRing()) e.preventDefault(); }, { passive: false });
   on(canvas, 'pointerdown', e => {
     if (e.button) return; last = null; track(e); scene.updateMatrixWorld();
     const h = pickRing(), i = h ? h.object.userData.i : 0;
@@ -214,8 +242,10 @@ export function mount(element, options = {}) {
     if (over) { v.set(ptr.x, ptr.y, .5).unproject(camera).sub(camera.position).normalize(); v.multiplyScalar((2.1 - camera.position.z) / v.z).add(camera.position); glint.position.lerp(v, Math.min(1, dt * 10)); }
     glint.intensity += ((over ? 9 : 0) - glint.intensity) * Math.min(1, dt * 5);
   }
+  const pace = pacer(); let gone = false; const lively = () => grab || moving || moved.some(x => x) || brush.some(x => x) || rings.some(r => Math.abs(r.speed - (calm.matches ? 0 : r.rest)) > .06);
   function frame(now) {
-    raf = 0; const dt = Math.min(1 / 30, Math.max(.001, (now - before) / 1000)); before = now; clock += dt;
+    raf = 0; const go = lively(now); if (!go && !pace.due(now)) { wake(); return; }
+    const raw = Math.max(.001, (now - before) / 1000), dt = Math.min(1 / 30, raw); before = now; if (pace.tick(raw, go)) resize(); clock += dt;
     if (over && !grab) { const h = pickRing(); hover = h ? h.object.userData.i : -1; if (h) rings[hover].brushAt = rings[hover].group.worldToLocal(h.point); } else hover = -1;
     physics(dt); tick(dt); pose(dt);
     lens.render(scene, camera, calm.matches ? 0 : clock);
@@ -227,11 +257,11 @@ export function mount(element, options = {}) {
     }
     wake();
   }
-  function wake() { if (!raf && visible && !document.hidden) raf = requestAnimationFrame(frame); }
+  function wake() { if (!raf && visible && !gone && !document.hidden) raf = requestAnimationFrame(frame); }
   const angles = () => Object.fromEntries(rings.map(r => [r.id, deg(r)]));
   function resize() {
     const w = element.clientWidth || 1, h = element.clientHeight || 1; size = [w, h];
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(w, h, false);
+    renderer.setPixelRatio(pace.ratio(w, h)); renderer.setSize(w, h, false);
     const b = renderer.getDrawingBufferSize(new THREE.Vector2()); lens.resize(b.x, b.y);
     camera.aspect = w / h; // stand further back on narrow stages so the object always fits
     const dist = Math.max(12.6, 4.0 / (2 * Math.tan(camera.fov * Math.PI / 360) * camera.aspect) * 1.12);
@@ -241,7 +271,8 @@ export function mount(element, options = {}) {
   const ro = new ResizeObserver(resize); ro.observe(element); resize();
   const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; before = performance.now(); wake(); }); io.observe(element);
   on(document, 'visibilitychange', () => { before = performance.now(); wake(); });
-  on(canvas, 'webglcontextlost', e => { e.preventDefault(); visible = false; });
+  on(canvas, 'webglcontextlost', e => { e.preventDefault(); gone = true; canvas.style.visibility = 'hidden'; element.style.background = `center/cover url("${new URL('./still.webp', import.meta.url)}")`; });
+  on(canvas, 'webglcontextrestored', () => { gone = false; env = light(); scene.environment = env.texture; canvas.style.visibility = ''; element.style.background = ''; before = performance.now(); wake(); });
   describe(); before = performance.now(); wake();
 
   return {

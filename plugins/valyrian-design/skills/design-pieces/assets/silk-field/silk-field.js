@@ -65,6 +65,32 @@ void main(){ vec4 s=soft(tS,(u-.5)/1.06+.5,uPx); vec2 xy=(u-.5)*vec2(uAsp,1.); v
 const CSS = `.sf{position:relative;isolation:isolate;overflow:hidden;background:var(--sf-base)}.sf>canvas.sf-c{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:-1}.sf.flat{background:var(--sf-base) var(--sf-rest) center/cover;background-blend-mode:luminosity}
 .sf-pause{position:absolute;right:max(14px,1.6vw);bottom:max(14px,1.6vw);width:44px;height:44px;padding:0;border:0;border-radius:50%;background:#1a0d08b3;color:#fff6ec;cursor:pointer;display:grid;place-items:center;transition:background .2s;-webkit-tap-highlight-color:transparent}.sf-pause:hover{background:#1a0d08}.sf-pause:focus-visible{outline:2px solid #fff6ec;outline-offset:3px;box-shadow:0 0 0 7px #1a0d08b3}.sf-pause svg{width:16px;height:16px;fill:currentColor;display:block}`;
 
+/**
+ * Smooth in motion, sharp at rest. Slow frames lower the resolution, but only while something moves and never in the first
+ * second, when shaders compile; 0.3 s after it comes to rest every pixel is back, and pictures at rest are rationed.
+ */
+function pacer(fps = 30, heavy = true) {
+  let age = 0, still = 0, run = 0, low = 1, was = 1, n = 0, bad = 0, sum = 0, mean = 0, given = false, shown = 0, gap = 0, late = 0, back = 9;
+  const P = {
+    scale: 1, get calm() { return P.scale === 1; },
+    /** Pixels per CSS pixel: 2 at most, 1.5 for heavy shaders on a phone, and 2.6 million in all. */
+    ratio(w, h, least = 0) { const phone = heavy && Math.min(innerWidth, innerHeight) < 600 && matchMedia('(pointer:coarse)').matches; return Math.min(Math.max(devicePixelRatio || 1, least), phone ? 1.5 : 2, Math.sqrt(2.6e6 / (w * h))) * P.scale; },
+    /** Is the next picture at rest due? Slow machines get fewer of them. */
+    due(now, every = Math.max(gap, 1000 / fps / low)) { if (now - shown < every - 4) return false; shown = now; return true; },
+    /** After each picture: seconds since the last one, and whether anything moves. True when the size has to change. */
+    tick(raw, moving, limit = 1 / 42) {
+      raw = Math.min(raw, .5); age += raw; still = moving ? 0 : still + raw; run = moving ? run + raw : 0; back += raw;
+      if (!moving || given || age < 1) n = bad = sum = 0;
+      else { n++; sum += raw; if (raw > limit) bad++;
+        if (n === 24 || sum > .7) { const m = sum / n; if (bad > n * .6) { if (mean && m > mean * .9 && m < .036) { low = was; given = true; } // fewer pixels did not help: the screen itself is slow
+          else if (low > .5) { was = low; mean = m; low = Math.max(.5, low * Math.min(.85, Math.sqrt(limit * .7 / m))); } } n = bad = sum = 0; } }
+      if (still > .6) { late = raw > Math.max(gap / 1000, 1 / fps / low) * 1.3 ? Math.max(0, late) + 1 : Math.min(0, late) - 1; // even that is too much: leave the machine half its time, and ask again later
+        if (late > 3) { gap = Math.min(160, raw * 2000); late = 0; } else if (late < -24) { gap *= .6; late = 0; } }
+      const want = moving ? run > (back < 2 ? .4 : .1) ? low : P.scale : still > .28 ? 1 : P.scale; if (want === P.scale) return false; if (!moving) back = 0; P.scale = want; return true;
+    } };
+  return P;
+}
+
 export function mount(element, options = {}) {
   const o = { color: '#aec6d6', speed: 1, relief: 1, scale: 2.1, quiet: 0, interactive: true, control: true, labels: {}, ...options }, T = { pause: 'Pause the background', ...o.labels };
   const calm = matchMedia('(prefers-reduced-motion: reduce)'), ac = new AbortController(), on = (t, e, f, p) => t.addEventListener(e, f, { signal: ac.signal, ...p });
@@ -82,23 +108,23 @@ export function mount(element, options = {}) {
     const prog = fs => { const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, fs]]) { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(x)); gl.attachShader(p, x); } gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p)); const U = {}; return { p, u: n => n in U ? U[n] : U[n] = gl.getUniformLocation(p, n) }; };
     const P = [prog(HEIGHT), prog(SLOPE), prog(SHADE)], vao = gl.createVertexArray(); gl.bindVertexArray(vao);
     const tex = () => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); return t; };
-    const tHand = tex(), tH = tex(), tS = tex(), fH = gl.createFramebuffer(), fS = gl.createFramebuffer(); let lw = 1, lh = 1, vw = 1, vh = 1, asp = 1, scale = 1, time = 11.4;
+    const pace = pacer(), tHand = tex(), tH = tex(), tS = tex(), fH = gl.createFramebuffer(), fS = gl.createFramebuffer(); let lw = 1, lh = 1, vw = 1, vh = 1, asp = 1, time = 11.4;
     const z = Math.hypot(.80, .42, .40), LIGHT = [-.80 / z, .42 / z, .40 / z];
 
     /* the hand: a small sheet of springs. dx,dy = how far the cloth has been pulled, pz = how hard it is pressed */
-    const N = GX * GY, dx = new Float32Array(N), dy = new Float32Array(N), ux = new Float32Array(N), uy = new Float32Array(N), pz = new Float32Array(N), out = new Float32Array(N * 4); let hand = null, busy = 0;
+    const N = GX * GY, dx = new Float32Array(N), dy = new Float32Array(N), ux = new Float32Array(N), uy = new Float32Array(N), pz = new Float32Array(N), out = new Float32Array(N * 4); let hand = null, busy = 0, quick = false;
     gl.bindTexture(gl.TEXTURE_2D, tHand); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, GX, GY, 0, gl.RGBA, gl.FLOAT, out);
     function cloth(dt) {
-      const h = hand, sx = asp * o.scale / (GX - 1), sy = o.scale / (GY - 1), down = h ? (h.down ? 1 : .55) : 0, R = h && h.down ? .44 : .34; let most = 0;
+      const h = hand, sx = asp * o.scale / (GX - 1), sy = o.scale / (GY - 1), down = h ? (h.down ? 1 : .55) : 0, R = h && h.down ? .44 : .34; let most = 0, fast = 0;
       const mx = h ? clamp((h.x - h.lx), -.12, .12) : 0, my = h ? clamp((h.y - h.ly), -.12, .12) : 0; if (h) { h.lx += mx; h.ly += my; }
       for (let j = 0; j < GY; j++) for (let i = 0; i < GX; i++) { const k = j * GX + i, l = i ? k - 1 : k, r = i < GX - 1 ? k + 1 : k, d = j ? k - GX : k, t = j < GY - 1 ? k + GX : k; let g = 0; if (h) { const X = i * sx - h.x, Y = j * sy - h.y; g = Math.exp(-(X * X + Y * Y) / (R * R)); }
         // neighbours pull hard, the table holds on weakly: so it follows, then creeps home
         ux[k] += ((dx[l] + dx[r] + dx[d] + dx[t] - 4 * dx[k]) * 62 - dx[k] * 1.5 - ux[k] * 3.1) * dt; uy[k] += ((dy[l] + dy[r] + dy[d] + dy[t] - 4 * dy[k]) * 62 - dy[k] * 1.5 - uy[k] * 3.1) * dt;
-        const grip = g * down * .8 / (1 + 2.4 * Math.hypot(dx[k], dy[k])); dx[k] += ux[k] * dt + mx * grip; dy[k] += uy[k] * dt + my * grip; pz[k] += (g * down * .85 - pz[k]) * Math.min(1, dt * (g * down > pz[k] ? 9 : 2.2)); most = Math.max(most, Math.abs(dx[k]) + Math.abs(dy[k]) + pz[k]); }
+        const grip = g * down * .8 / (1 + 2.4 * Math.hypot(dx[k], dy[k])); dx[k] += ux[k] * dt + mx * grip; dy[k] += uy[k] * dt + my * grip; pz[k] += (g * down * .85 - pz[k]) * Math.min(1, dt * (g * down > pz[k] ? 9 : 2.2)); most = Math.max(most, Math.abs(dx[k]) + Math.abs(dy[k]) + pz[k]); fast = Math.max(fast, Math.abs(ux[k]) + Math.abs(uy[k])); }
       for (let j = 0; j < GY; j++) for (let i = 0; i < GX; i++) { const k = j * GX + i, l = i ? k - 1 : k, r = i < GX - 1 ? k + 1 : k, d = j ? k - GX : k, t = j < GY - 1 ? k + GX : k, squeeze = -((dx[r] - dx[l]) / (2 * sx) + (dy[t] - dy[d]) / (2 * sy)); out[k * 4] = dx[k]; out[k * 4 + 1] = dy[k]; out[k * 4 + 2] = pz[k]; out[k * 4 + 3] = clamp(squeeze * 1.6 - .12, 0, 1); }
-      busy = most > .003 ? 1 : 0; gl.bindTexture(gl.TEXTURE_2D, tHand); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, GX, GY, gl.RGBA, gl.FLOAT, out);
+      busy = most > .003 ? 1 : 0; quick = fast > .06; gl.bindTexture(gl.TEXTURE_2D, tHand); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, GX, GY, gl.RGBA, gl.FLOAT, out);
     }
-    function resize() { vw = Math.max(1, element.clientWidth); vh = Math.max(1, element.clientHeight); asp = vw / vh; const d = Math.min(devicePixelRatio || 1, 1.5) * scale; canvas.width = Math.max(1, vw * d | 0); canvas.height = Math.max(1, vh * d | 0); const long = Math.min(640, Math.max(vw, vh)); lw = Math.max(8, Math.round(asp >= 1 ? long : long * asp)); lh = Math.max(8, Math.round(asp >= 1 ? long / asp : long));
+    function resize() { vw = Math.max(1, element.clientWidth); vh = Math.max(1, element.clientHeight); asp = vw / vh; const d = Math.min(pace.ratio(vw, vh), 1.5 * pace.scale); canvas.width = Math.max(1, vw * d | 0); canvas.height = Math.max(1, vh * d | 0); const long = Math.min(640, Math.max(vw, vh)); lw = Math.max(8, Math.round(asp >= 1 ? long : long * asp)); lh = Math.max(8, Math.round(asp >= 1 ? long / asp : long));
       for (const [t, f] of [[tH, fH], [tS, fS]]) { gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, lw, lh, 0, gl.RGBA, gl.HALF_FLOAT, null); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); } }
     function pass(k, target, w, h, input) { const { p, u } = P[k]; gl.useProgram(p); gl.bindFramebuffer(gl.FRAMEBUFFER, target); gl.viewport(0, 0, w, h); gl.bindTexture(gl.TEXTURE_2D, input); gl.uniform1f(u('uAsp'), asp); gl.uniform1f(u('uTime'), time); gl.uniform1f(u('uScale'), o.scale * (k < 2 ? 1.06 : 1));                                 // the small passes see a little past the edge
       gl.uniform1f(u('uRelief'), o.relief); gl.uniform2f(u('uPx'), 1 / lw, 1 / lh); gl.uniform2f(u('uRes'), w, h); gl.uniform3fv(u('uL'), LIGHT); gl.uniform3fv(u('uColor'), color); gl.uniform1f(u('uQuiet'), o.quiet); gl.drawArrays(gl.TRIANGLES, 0, 3); }
@@ -108,9 +134,9 @@ export function mount(element, options = {}) {
     if (o.interactive) { const at = e => { const r = element.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * asp * o.scale, (1 - (e.clientY - r.top) / r.height) * o.scale]; };
       on(element, 'pointermove', e => { if (paused) return; const [x, y] = at(e); if (!hand) hand = { x, y, lx: x, ly: y, down: e.buttons > 0 }; hand.x = x; hand.y = y; }, { passive: true }); on(element, 'pointerdown', e => { if (paused) return; const [x, y] = at(e); hand = { x, y, lx: x, ly: y, down: true }; }, { passive: true }); on(window, 'pointerup', e => { if (hand) { hand.down = false; if (e.pointerType !== 'mouse') hand = null; } }); on(window, 'pointercancel', () => { hand = null; }); on(element, 'pointerleave', () => { hand = null; }); }
 
-    let raf = 0, last = 0, seen = true, manual = false, slow = 0, frames = 0, half = 0;
-    function frame(now) { raf = requestAnimationFrame(frame); if (!hand && !busy && (half ^= 1)) return;                // untouched, it moves so slowly that every other frame is plenty
-      const raw = last ? (now - last) / 1000 : 1 / 60; last = now; if (raw < .5 && (hand || busy)) { slow += raw; if (++frames === 40) { if (slow / 40 > 1 / 42 && scale > .5) { scale = Math.max(.5, scale * .82); resize(); } slow = frames = 0; } } let left = Math.min(raw, .08); while (left > 1e-4) { const d = Math.min(left, 1 / 60); step(d); left -= d; } render(); }
+    let raf = 0, last = 0, seen = true, manual = false;
+    function frame(now) { raf = requestAnimationFrame(frame); if (!quick && !(hand && Math.hypot(hand.x - hand.lx, hand.y - hand.ly) > .002) && !pace.due(now)) return;                // untouched, it moves so slowly that 30 pictures a second are plenty
+      const raw = last ? (now - last) / 1000 : 1 / 60; last = now; if (pace.tick(raw, quick)) resize(); let left = Math.min(raw, .08); while (left > 1e-4) { const d = Math.min(left, 1 / 60); step(d); left -= d; } render(); }
     function wake() { const go = seen && !document.hidden && !dead && !manual && !paused; if (go && !raf) { last = 0; raf = requestAnimationFrame(frame); } else if (!go && raf) { cancelAnimationFrame(raf); raf = 0; } }
     const still = () => { if (!raf && !dead) render(); }, ro = new ResizeObserver(() => { resize(); still(); }), io = new IntersectionObserver(x => { seen = x[x.length - 1].isIntersecting; wake(); });
     on(canvas, 'webglcontextlost', e => { e.preventDefault(); cancelAnimationFrame(raf); raf = 0; if (!dead) { const s = stage; stage = null; s.destroy(); element.classList.add('flat'); btn.remove(); } }); on(document, 'visibilitychange', wake);

@@ -117,7 +117,7 @@ export function mount(element, options = {}) {
         const a = (force - resist(x) - (x <= 0 ? 0 : 1.15 * v)) * 21; v += a * dt; x += v * dt;
         if (by && !fired && x > .46) { fired = true; flash = 1; emit('press', by); click(.7, 2300); }
         if (x >= 1) { if (v > 2.5) click(1, 900); x = 1; v = v > 1.2 ? -v * .16 : 0; }
-        if (x <= 0) { if (v < -2.5) click(.55, 1500); x = 0; v = v < -1.2 ? -v * .30 : 0; } }
+        if (x <= 0) { if (v < -2.5) click(.55, 1500); x = 0; v = v < -1.2 ? -v * .30 : 0; } if (!by && x < .01 && Math.abs(v) < .9) x = v = 0; } // home: without this it hops on the spot for ever
       // off-centre fingers tip the cap; the stem has a little play
       const m = calm.matches ? 0 : 1, load = Math.min(1, force / 60) * m, wx = at.y * .030 * load, wy = at.x * .030 * load; for (let k = 0; k < 1; k++) { tvx += (900 * (wx - tx) - 22 * tvx) * dt; tx += tvx * dt; tvy += (900 * (wy - ty) - 22 * tvy) * dt; ty += tvy * dt; }
       moving.position.set(0, 0, pivot.z - x * TRAVEL); moving.rotation.set(tx, ty, 0); PU.uDown.value = x;

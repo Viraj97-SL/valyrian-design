@@ -133,6 +133,32 @@ function studio(renderer) { // late sun through a high window: one tall warm pan
   const g = new THREE.PMREMGenerator(renderer), t = g.fromScene(s, .01).texture; g.dispose(); geo.dispose(); return t
 }
 
+/**
+ * Smooth in motion, sharp at rest. Slow frames lower the resolution, but only while something moves and never in the first
+ * second, when shaders compile; 0.3 s after it comes to rest every pixel is back, and pictures at rest are rationed.
+ */
+function pacer(fps = 30, heavy = true) {
+  let age = 0, still = 0, run = 0, low = 1, was = 1, n = 0, bad = 0, sum = 0, mean = 0, given = false, shown = 0, gap = 0, late = 0, back = 9;
+  const P = {
+    scale: 1, get calm() { return P.scale === 1; },
+    /** Pixels per CSS pixel: 2 at most, 1.5 for heavy shaders on a phone, and 2.6 million in all. */
+    ratio(w, h, least = 0) { const phone = heavy && Math.min(innerWidth, innerHeight) < 600 && matchMedia('(pointer:coarse)').matches; return Math.min(Math.max(devicePixelRatio || 1, least), phone ? 1.5 : 2, Math.sqrt(2.6e6 / (w * h))) * P.scale; },
+    /** Is the next picture at rest due? Slow machines get fewer of them. */
+    due(now, every = Math.max(gap, 1000 / fps / low)) { if (now - shown < every - 4) return false; shown = now; return true; },
+    /** After each picture: seconds since the last one, and whether anything moves. True when the size has to change. */
+    tick(raw, moving, limit = 1 / 42) {
+      raw = Math.min(raw, .5); age += raw; still = moving ? 0 : still + raw; run = moving ? run + raw : 0; back += raw;
+      if (!moving || given || age < 1) n = bad = sum = 0;
+      else { n++; sum += raw; if (raw > limit) bad++;
+        if (n === 24 || sum > .7) { const m = sum / n; if (bad > n * .6) { if (mean && m > mean * .9 && m < .036) { low = was; given = true; } // fewer pixels did not help: the screen itself is slow
+          else if (low > .5) { was = low; mean = m; low = Math.max(.5, low * Math.min(.85, Math.sqrt(limit * .7 / m))); } } n = bad = sum = 0; } }
+      if (still > .6) { late = raw > Math.max(gap / 1000, 1 / fps / low) * 1.3 ? Math.max(0, late) + 1 : Math.min(0, late) - 1; // even that is too much: leave the machine half its time, and ask again later
+        if (late > 3) { gap = Math.min(160, raw * 2000); late = 0; } else if (late < -24) { gap *= .6; late = 0; } }
+      const want = moving ? run > (back < 2 ? .4 : .1) ? low : P.scale : still > .28 ? 1 : P.scale; if (want === P.scale) return false; if (!moving) back = 0; P.scale = want; return true;
+    } };
+  return P;
+}
+
 export function mount(element, options = {}) {
   const o = { digits: 4, code: null, verify: null, label: 'Enter the code', name: '', light: '#4fc3f2', openLabel: 'Open', fallback: './still.webp', sound: false, autoTry: true, ...options }
   const N = clamp(o.digits, 2, 4) | 0, reduce = matchMedia('(prefers-reduced-motion: reduce)'); let dead = false
@@ -140,7 +166,7 @@ export function mount(element, options = {}) {
   root.innerHTML = `<style>
   @font-face{font-family:"Rune Dial Figures";src:url("${new URL('./figures.woff2', import.meta.url)}") format("woff2");font-display:block}
   .rune-dial{position:absolute;inset:0;overflow:hidden;background:#8b7b67;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
-  .rune-dial canvas,.rune-dial>img{position:absolute;inset:0;width:100%;height:100%;display:block}.rune-dial>img{object-fit:cover}.rune-dial canvas{touch-action:none;cursor:default}
+  .rune-dial canvas,.rune-dial>img{position:absolute;inset:0;width:100%;height:100%;display:block}.rune-dial>img{object-fit:cover}.rune-dial canvas{touch-action:pan-y;cursor:default}
   .rune-dial .field{position:absolute;left:50%;transform:translateX(-50%);display:block;height:max(44px,calc(var(--u,0px)*.24));width:calc(var(--u,0px)*.23*${N});min-width:${N * 44}px}
   .rune-dial .figs{position:absolute;inset:0;display:flex;pointer-events:none;font:500 max(24px,calc(var(--u,0px)*.17))/1 "Rune Dial Figures",Georgia,serif;font-feature-settings:"lnum";color:#120a04}
   .rune-dial .figs i{flex:1;display:grid;place-items:center;font-style:normal;text-shadow:0 1px 0 #ffeccb70,0 0 1px #120a04;border-radius:4px;transition:color .5s,text-shadow .5s,opacity .3s}
@@ -283,7 +309,7 @@ export function mount(element, options = {}) {
     let any = false; for (let k = 0; k < DN; k++) if (dl[k] > 0) { any = true; dl[k] = Math.max(0, dl[k] - dt * .9); const q = dv[k]; q[1] -= .22 * dt; for (let a = 0; a < 3; a++) dp[k * 3 + a] += q[a] * dt } st.dust = any
     return moving
   }
-  let W = 1, H = 1, scale = 1, slow = 0, raf = 0, last = 0, seen = true, sleepT = 0; const size = new THREE.Vector2(), v3 = new THREE.Vector3(), cam0 = new THREE.Vector3(), look = new THREE.Vector3()
+  const pace = pacer(25); let W = 1, H = 1, raf = 0, last = 0, seen = true, sleepT = 0; const size = new THREE.Vector2(), v3 = new THREE.Vector3(), cam0 = new THREE.Vector3(), look = new THREE.Vector3()
   const ptr = { x: 0, y: 0, sx: 0, sy: 0 }
   function render() {
     U.uTime.value = reduce.matches ? 0 : st.t; U.uFlow.value = st.alarm > 0 ? st.alarm * 1.1 : st.flow; U.uOpen.value = smoothstep(st.open, 0, 1) + (st.flow > 1 ? .15 : 0); U.uAlarm.value = st.alarm > 0 ? 1 : 0
@@ -303,14 +329,13 @@ export function mount(element, options = {}) {
   const lively = () => rings.some(r => r.drag != null || Math.abs(r.v) > .003 || Math.abs(r.goal - r.th) > .0006) || st.alarm > 0 || st.due || st.dust || /ing$|wrong/.test(st.mode) || Math.abs(st.vo) > .002 || Math.abs(ptr.x - ptr.sx) + Math.abs(ptr.y - ptr.sy) > .004
   function frame(now) {
     raf = 0; if (dead || !seen || document.hidden) return; const real = (now - (last || now)) / 1000, dt = Math.min(.05, real), busy = lively(); 
-    if (!busy && real > 0 && real < .040) { raf = requestAnimationFrame(frame); return } // at rest only the light breathes: 24 pictures a second is plenty
-    last = now; raf = -1 /* a wake() from in here must not start a second loop */; const n = Math.max(1, Math.ceil(dt * 480)); for (let i = 0; i < n; i++) step(dt / n); render()
-    if (busy && real > 0) { slow = real > .024 ? slow + 1 : Math.max(0, slow - 1); if (slow > 24 && scale > .55) { slow = 0; scale *= .8; resize() } }
-    if (!reduce.matches || lively()) raf = requestAnimationFrame(frame); else raf = last = 0
+    if (!busy && !pace.due(now)) { raf = requestAnimationFrame(frame); return } // at rest only the light breathes: 24 pictures a second is plenty
+    last = now; raf = -1 /* a wake() from in here must not start a second loop */; if (pace.tick(real, !!busy)) resize(); const n = Math.max(1, Math.ceil(dt * 480)); for (let i = 0; i < n; i++) step(dt / n); render()
+    if (!reduce.matches || lively() || !pace.calm) raf = requestAnimationFrame(frame); else raf = last = 0
   }
   wake = () => { if (!raf && !dead && seen && !document.hidden) { last = 0; raf = requestAnimationFrame(frame) } }
   function resize() {
-    W = Math.max(1, root.clientWidth); H = Math.max(1, root.clientHeight); renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1) * scale); renderer.setSize(W, H, false); renderer.getDrawingBufferSize(size); hdr.setSize(size.x, size.y); g1.setSize(Math.ceil(size.x / 4), Math.ceil(size.y / 4)); g2.setSize(g1.width, g1.height)
+    W = Math.max(1, root.clientWidth); H = Math.max(1, root.clientHeight); renderer.setPixelRatio(pace.ratio(W, H)); renderer.setSize(W, H, false); renderer.getDrawingBufferSize(size); hdr.setSize(size.x, size.y); g1.setSize(Math.ceil(size.x / 4), Math.ceil(size.y / 4)); g2.setSize(g1.width, g1.height)
     const T = Math.tan(12 * Math.PI / 180), asp = W / H, d = Math.max(3.02 / (2 * T), 2.42 / (2 * T * asp)); camera.aspect = asp; camera.updateProjectionMatrix(); look.set(0, -.155, 0); cam0.set(.20 * d, -.155 - .20 * d, d * .960); camera.position.copy(cam0); camera.lookAt(look); camera.updateMatrixWorld()
     const u = H / (2 * T * d); root.style.setProperty('--u', u + 'px'); v3.set(0, -1.335, 0).project(camera); field.style.left = (v3.x + 1) / 2 * W + 'px'; field.style.top = (1 - v3.y) / 2 * H - field.offsetHeight / 2 + 'px'
     v3.set(0, 0, 0).project(camera); const b = IRIS * 2 * u; Object.assign(btn.style, { width: b + 'px', height: b + 'px', transform: `translate(${(v3.x + 1) / 2 * W - b / 2}px,${(1 - v3.y) / 2 * H - b / 2}px)` }); dustM.uniforms.s.value = size.y * .010; wake()
@@ -320,6 +345,7 @@ export function mount(element, options = {}) {
   const ray = new THREE.Raycaster(), plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0), hit = new THREE.Vector3(), nd = new THREE.Vector2()
   const at = e => { const b = root.getBoundingClientRect(); nd.set((e.clientX - b.left) / b.width * 2 - 1, 1 - (e.clientY - b.top) / b.height * 2); ray.setFromCamera(nd, camera); ray.ray.intersectPlane(plane, hit); const r = Math.hypot(hit.x, hit.y); return { r, a: Math.atan2(hit.y, hit.x), i: rings.findIndex((_, i) => r > RINGS[i][0] - .006 && r < RINGS[i][1] + .006) } }
   let grab = null
+  on(canvas, 'touchstart', e => { if (e.cancelable && st.mode === 'closed' && at(e.touches[0]).i >= 0) e.preventDefault() }, { passive: false }) // a finger on a ring turns it; anywhere else the page scrolls
   on(canvas, 'pointerdown', e => { if (e.button || st.mode !== 'closed') return; const p = at(e); if (p.i < 0) return; e.preventDefault(); canvas.setPointerCapture(e.pointerId); const r = rings[p.i]; grab = { id: e.pointerId, i: p.i, a: p.a, x: e.clientX, y: e.clientY, moved: 0 }; r.drag = r.th; st.at = p.i; st.due = 0; canvas.style.cursor = 'grabbing'; input.removeAttribute('aria-invalid'); show(); wake() })
   on(window, 'pointermove', e => {
     if (e.pointerType === 'mouse' && !reduce.matches) { ptr.x = clamp(e.clientX / innerWidth * 2 - 1, -1, 1); ptr.y = clamp(e.clientY / innerHeight * 2 - 1, -1, 1) }
@@ -330,7 +356,7 @@ export function mount(element, options = {}) {
     let n = Math.round((r.th + clamp(r.v, -14, 14) * .05) / STEP); if (grab.moved < .02) { const p = at(e); let d = Math.PI / 2 - p.a; d -= TAU * Math.round(d / TAU); n = Math.round(r.th / STEP) + Math.round(d / STEP) } // a tap brings the tapped sign to the pointer
     r.goal = n * STEP; r.d = (n % 10 + 10) % 10; r.set = true; grab = null; if (reduce.matches) { r.th = r.goal; r.v = 0 } input.value = st.typed = rings.every(q => q.set) ? code() : ''; live.textContent = `Ring ${i + 1}: ${r.d}`; show(); changed(); if (o.autoTry && rings.every(q => q.set)) st.due = st.t + .9; wake() }
   on(window, 'pointerup', drop); on(window, 'pointercancel', drop)
-  on(document, 'visibilitychange', () => wake()); on(reduce, 'change', () => wake()); on(canvas, 'webglcontextlost', e => { e.preventDefault(); cancelAnimationFrame(raf); raf = 1 }); on(canvas, 'webglcontextrestored', () => { const old = scene.environment; scene.environment = own(studio(renderer)); old.dispose(); cutDial.cut(); cutWall.cut(); st.first = false; raf = 0; wake() })
+  on(document, 'visibilitychange', () => wake()); on(reduce, 'change', () => wake()); on(canvas, 'webglcontextlost', e => { e.preventDefault(); cancelAnimationFrame(raf); raf = 1; canvas.style.visibility = 'hidden'; root.classList.add('flat'); btn.style.cssText = ''; root.style.background = `center/cover url("${o.fallback}")` }); on(canvas, 'webglcontextrestored', () => { canvas.style.visibility = root.style.background = ''; root.classList.remove('flat'); resize(); const old = scene.environment; scene.environment = own(studio(renderer)); old.dispose(); cutDial.cut(); cutWall.cut(); st.first = false; raf = 0; wake() })
   const ro = new ResizeObserver(() => resize()); ro.observe(root); const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; wake() }); io.observe(root); resize()
 
   return Object.assign(api, {

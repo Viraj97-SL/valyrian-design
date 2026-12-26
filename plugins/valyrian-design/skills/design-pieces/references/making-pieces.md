@@ -36,7 +36,7 @@ Use a spring for anything with weight: stiffness decides how fast, damping how l
 2. Build the object still. Work on light and material until a screenshot could be a photograph.
 3. Add the behaviour. Look at it at rest, half way and at the end.
 4. Add the control: a real button, slider, tab list or progress bar underneath, keyboard, focus, announcements, reduced motion, a still image without WebGL.
-5. Stop it when it is off screen or the tab is hidden. Lower the resolution when frames run slow. Check that only one animation loop ever runs: a handler that wakes the loop from inside a frame can start a second, and each one doubles the work.
+5. Stop it when it is off screen or the tab is hidden. Lower the resolution only while something moves and frames run slow, and return to full sharpness when it rests. Cap the canvas at about 2.6 million pixels. Show the still image if the graphics context is lost. Copy `pacer` from `price-tag/price-tag.js`. Check that only one animation loop ever runs: a handler that wakes the loop from inside a frame can start a second, and each one doubles the work.
 6. Restart a piece that still looks flat after three rounds. Polishing does not fix weak light.
 
 ## Files

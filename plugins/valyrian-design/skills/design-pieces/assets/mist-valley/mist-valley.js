@@ -166,6 +166,32 @@ const CSS = `
 .mv-hold[aria-pressed=true] i{inset:13px 13px 13px 17px;border-width:9px 0 9px 14px;border-color:transparent transparent transparent currentColor;width:0;height:0}`;
 
 /**
+ * Smooth in motion, sharp at rest. Slow frames lower the resolution, but only while something moves and never in the first
+ * second, when shaders compile; 0.3 s after it comes to rest every pixel is back, and pictures at rest are rationed.
+ */
+function pacer(fps = 30, heavy = true) {
+  let age = 0, still = 0, run = 0, low = 1, was = 1, n = 0, bad = 0, sum = 0, mean = 0, given = false, shown = 0, gap = 0, late = 0, back = 9;
+  const P = {
+    scale: 1, get calm() { return P.scale === 1; },
+    /** Pixels per CSS pixel: 2 at most, 1.5 for heavy shaders on a phone, and 2.6 million in all. */
+    ratio(w, h, least = 0) { const phone = heavy && Math.min(innerWidth, innerHeight) < 600 && matchMedia('(pointer:coarse)').matches; return Math.min(Math.max(devicePixelRatio || 1, least), phone ? 1.5 : 2, Math.sqrt(2.6e6 / (w * h))) * P.scale; },
+    /** Is the next picture at rest due? Slow machines get fewer of them. */
+    due(now, every = Math.max(gap, 1000 / fps / low)) { if (now - shown < every - 4) return false; shown = now; return true; },
+    /** After each picture: seconds since the last one, and whether anything moves. True when the size has to change. */
+    tick(raw, moving, limit = 1 / 42) {
+      raw = Math.min(raw, .5); age += raw; still = moving ? 0 : still + raw; run = moving ? run + raw : 0; back += raw;
+      if (!moving || given || age < 1) n = bad = sum = 0;
+      else { n++; sum += raw; if (raw > limit) bad++;
+        if (n === 24 || sum > .7) { const m = sum / n; if (bad > n * .6) { if (mean && m > mean * .9 && m < .036) { low = was; given = true; } // fewer pixels did not help: the screen itself is slow
+          else if (low > .5) { was = low; mean = m; low = Math.max(.5, low * Math.min(.85, Math.sqrt(limit * .7 / m))); } } n = bad = sum = 0; } }
+      if (still > .6) { late = raw > Math.max(gap / 1000, 1 / fps / low) * 1.3 ? Math.max(0, late) + 1 : Math.min(0, late) - 1; // even that is too much: leave the machine half its time, and ask again later
+        if (late > 3) { gap = Math.min(160, raw * 2000); late = 0; } else if (late < -24) { gap *= .6; late = 0; } }
+      const want = moving ? run > (back < 2 ? .4 : .1) ? low : P.scale : still > .28 ? 1 : P.scale; if (want === P.scale) return false; if (!moving) back = 0; P.scale = want; return true;
+    } };
+  return P;
+}
+
+/**
  * Mist valley background.
  * options: { hour=.78 (0 night .. 1 sunrise), scroll=false | true | scrolling element, stir=1, thickness=1, weather=21 (seed), controls=true, pauseLabel='Pause the mist', pines='./pines.webp', fallback='./still.webp' }
  * api:     hour, pause(), play(), paused, destroy()
@@ -306,9 +332,9 @@ export function mount(element, options = {}) {
       const c = tmp.set(0, 6, -105); sunCam.position.copy(c).addScaledVector(light.uSunDir.value, 950); sunCam.up.set(0, 1, 0); sunCam.lookAt(c); sunCam.updateMatrixWorld(true); sunCam.updateProjectionMatrix(); sunMat.multiplyMatrices(sunCam.projectionMatrix, sunCam.matrixWorldInverse); renderer.setRenderTarget(shadow); renderer.clear(); renderer.render(depthScene, sunCam); }
 
     // ---- loop
-    let ratio = 1, W = 1, H = 1, frameNo = 0, fresh = 3, mirrorAge = 9;
-    function resize() { W = Math.max(1, element.clientWidth); H = Math.max(1, element.clientHeight); const dpr = Math.min(window.devicePixelRatio || 1, 2) * ratio; renderer.setPixelRatio(dpr); renderer.setSize(W, H, false); const w = Math.max(1, Math.floor(W * dpr)), h = Math.max(1, Math.floor(H * dpr)); main.setSize(w, h); joined.setSize(w, h); mirror.setSize(Math.max(1, w >> 1), Math.max(1, h >> 1)); bright.setSize(Math.max(1, w >> 2), Math.max(1, h >> 2)); uRes.value.set(w, h);
-      const q = Math.min(.5, 760 / Math.max(W, H)) * Math.sqrt(ratio); mistSize.set(Math.max(2, Math.round(W * q)), Math.max(2, Math.round(H * q))); mistA.setSize(mistSize.x, mistSize.y); mistB.setSize(mistSize.x, mistSize.y);
+    const pace = pacer(); let W = 1, H = 1, frameNo = 0, fresh = 3, mirrorAge = 9;
+    function resize() { W = Math.max(1, element.clientWidth); H = Math.max(1, element.clientHeight); const dpr = pace.ratio(W, H); renderer.setPixelRatio(dpr); renderer.setSize(W, H, false); const w = Math.max(1, Math.floor(W * dpr)), h = Math.max(1, Math.floor(H * dpr)); main.setSize(w, h); joined.setSize(w, h); mirror.setSize(Math.max(1, w >> 1), Math.max(1, h >> 1)); bright.setSize(Math.max(1, w >> 2), Math.max(1, h >> 2)); uRes.value.set(w, h);
+      const q = Math.min(.5, 760 / Math.max(W, H)) * Math.sqrt(pace.scale); mistSize.set(Math.max(2, Math.round(W * q)), Math.max(2, Math.round(H * q))); mistA.setSize(mistSize.x, mistSize.y); mistB.setSize(mistSize.x, mistSize.y);
       const a = W / H; camera.aspect = a; camera.fov = a < 1 ? 46 : 36; camera.lookAt(tmp.set(0, 3.6 + 100 * (a < 1 ? .10 : .085), -100)); camera.updateProjectionMatrix(); camera.updateMatrixWorld(true); inv.multiplyMatrices(camera.matrixWorld, camera.projectionMatrixInverse); fresh = 3; }
     function step(dt) {
       if (!paused) { const s = calm.matches ? .25 : 1; light.uTime.value += dt * s; uDrift.value += dt * s * 1.15; stirStep(dt); } uWind.value = calm.matches ? 0 : 1;
@@ -321,11 +347,11 @@ export function mount(element, options = {}) {
       for (let i = 0; i < n; i++) { const m = mistM.uniforms; m.uFrame.value = frameNo++ % 64; m.uKeep.value = fresh > 0 ? (fresh > 2 ? 0 : .6) : .88; if (fresh > 0) fresh--; m.tPrev.value = mistA.texture; blit(mistM, mistB); [mistA, mistB] = [mistB, mistA]; }
       joinM.uniforms.tMist.value = mistA.texture; blit(joinM, joined); blit(brightM, bright); blit(gradeM, null);
     }
-    let raf = 0, last = 0, seen = true, dead = false, manual = false, sum = 0, cnt = 0, settle = 0;
-    function frame(now) { raf = requestAnimationFrame(frame); const raw = last ? (now - last) / 1000 : 1 / 60; last = now; if (raw < .5) { sum += raw; if (++cnt === 40) { if (sum / 40 > 1 / 42 && ratio > .5) { ratio = Math.max(.5, ratio * .82); resize(); } sum = cnt = 0; } } step(Math.min(raw, .05)); render(); if (paused && hour === goal && ++settle > 40) wake(); }
-    function wake() { const on = seen && !document.hidden && !dead && !manual && !(paused && hour === goal && settle > 40); if (on && !raf) { last = 0; raf = requestAnimationFrame(frame); } else if (!on && raf) { cancelAnimationFrame(raf); raf = 0; } }
+    let raf = 0, last = 0, seen = true, dead = false, manual = false, gone = false, settle = 0;
+    function frame(now) { raf = requestAnimationFrame(frame); const still = hour === goal; if (still && !(lastP && now - lastP.t < 300) && !pace.due(now, 1000 / 30)) return; const raw = last ? (now - last) / 1000 : 1 / 60; last = now; let n = 1; if (pace.tick(raw, !paused || !still, 1 / 24)) { resize(); n = 4; } /* mist never rests, so it keeps its speed; a paused valley is sharp */ step(Math.min(raw, .05)); render(n); if (paused && hour === goal && ++settle > 40 && pace.calm) wake(); }
+    function wake() { const on = seen && !document.hidden && !dead && !manual && !(paused && hour === goal && settle > 40 && pace.calm) && !gone; if (on && !raf) { last = 0; raf = requestAnimationFrame(frame); } else if (!on && raf) { cancelAnimationFrame(raf); raf = 0; } }
     const nudge = () => { settle = 0; wake(); };
-    const ro = new ResizeObserver(() => { resize(); nudge(); if (!raf) render(8); }), io = new IntersectionObserver(e => { seen = e[e.length - 1].isIntersecting; wake(); }), vis = () => wake(), lost = e => { e.preventDefault(); cancelAnimationFrame(raf); raf = 0; }, back = () => { shadowDirty = true; fresh = 3; nudge(); };
+    const ro = new ResizeObserver(() => { resize(); nudge(); if (!raf) render(8); }), io = new IntersectionObserver(e => { seen = e[e.length - 1].isIntersecting; wake(); }), vis = () => wake(), lost = e => { e.preventDefault(); gone = true; wake(); canvas.style.visibility = 'hidden'; element.style.backgroundImage = `url("${o.fallback}")`; }, back = () => { gone = false; canvas.style.visibility = ''; element.style.backgroundImage = ''; shadowDirty = true; fresh = 3; nudge(); };
     canvas.addEventListener('webglcontextlost', lost); canvas.addEventListener('webglcontextrestored', back); document.addEventListener('visibilitychange', vis);
     setLight(hour); resize(); ro.observe(element); io.observe(element); wake();
     /** Step the clock by hand: for tests and frame-exact recording. */

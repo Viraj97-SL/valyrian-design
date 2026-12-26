@@ -94,6 +94,32 @@ const CSS = `
 .cs-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}`;
 
 /**
+ * Smooth in motion, sharp at rest. Slow frames lower the resolution, but only while something moves and never in the first
+ * second, when shaders compile; 0.3 s after it comes to rest every pixel is back, and pictures at rest are rationed.
+ */
+function pacer(fps = 30, heavy = true) {
+  let age = 0, still = 0, run = 0, low = 1, was = 1, n = 0, bad = 0, sum = 0, mean = 0, given = false, shown = 0, gap = 0, late = 0, back = 9;
+  const P = {
+    scale: 1, get calm() { return P.scale === 1; },
+    /** Pixels per CSS pixel: 2 at most, 1.5 for heavy shaders on a phone, and 2.6 million in all. */
+    ratio(w, h, least = 0) { const phone = heavy && Math.min(innerWidth, innerHeight) < 600 && matchMedia('(pointer:coarse)').matches; return Math.min(Math.max(devicePixelRatio || 1, least), phone ? 1.5 : 2, Math.sqrt(2.6e6 / (w * h))) * P.scale; },
+    /** Is the next picture at rest due? Slow machines get fewer of them. */
+    due(now, every = Math.max(gap, 1000 / fps / low)) { if (now - shown < every - 4) return false; shown = now; return true; },
+    /** After each picture: seconds since the last one, and whether anything moves. True when the size has to change. */
+    tick(raw, moving, limit = 1 / 42) {
+      raw = Math.min(raw, .5); age += raw; still = moving ? 0 : still + raw; run = moving ? run + raw : 0; back += raw;
+      if (!moving || given || age < 1) n = bad = sum = 0;
+      else { n++; sum += raw; if (raw > limit) bad++;
+        if (n === 24 || sum > .7) { const m = sum / n; if (bad > n * .6) { if (mean && m > mean * .9 && m < .036) { low = was; given = true; } // fewer pixels did not help: the screen itself is slow
+          else if (low > .5) { was = low; mean = m; low = Math.max(.5, low * Math.min(.85, Math.sqrt(limit * .7 / m))); } } n = bad = sum = 0; } }
+      if (still > .6) { late = raw > Math.max(gap / 1000, 1 / fps / low) * 1.3 ? Math.max(0, late) + 1 : Math.min(0, late) - 1; // even that is too much: leave the machine half its time, and ask again later
+        if (late > 3) { gap = Math.min(160, raw * 2000); late = 0; } else if (late < -24) { gap *= .6; late = 0; } }
+      const want = moving ? run > (back < 2 ? .4 : .1) ? low : P.scale : still > .28 ? 1 : P.scale; if (want === P.scale) return false; if (!moving) back = 0; P.scale = want; return true;
+    } };
+  return P;
+}
+
+/**
  * options: { label='Add to basket', count=0, max=99, say=(n) => `${n} in your basket` }
  * events:  citrus-slice:add {count}, citrus-slice:settle {count} when the drop has arrived
  */
@@ -126,9 +152,9 @@ export function mount(element, options = {}) {
     NAMES.forEach((n, i) => { const m = new Image(); m.onload = () => { imgs[i] = m; done(); }; m.onerror = () => { if (!dead && stage) { stage.destroy(); stage = flat(); } }; m.src = url(n.toLowerCase() + '.webp'); }); document.fonts.load('600 40px "Citrus Slice"').then(done, done);
 
     /* ---- framing. On a wide stage the pool lies front left in the sun; on a tall one it moves under the orange ---- */
-    let scale = 1, vw = 1, vh = 1, view = [0, 0, 1, 1], pool = [-1.22, -1.30], label = [0, 0, 1, 1], tall = false;
+    const pace = pacer(); let vw = 1, vh = 1, view = [0, 0, 1, 1], pool = [-1.22, -1.30], label = [0, 0, 1, 1], tall = false;
     function resize() {
-      vw = Math.max(1, element.clientWidth); vh = Math.max(1, element.clientHeight); const dpr = Math.min(devicePixelRatio || 1, 2) * scale; canvas.width = Math.max(1, vw * dpr | 0); canvas.height = Math.max(1, vh * dpr | 0);
+      vw = Math.max(1, element.clientWidth); vh = Math.max(1, element.clientHeight); const dpr = pace.ratio(vw, vh); canvas.width = Math.max(1, vw * dpr | 0); canvas.height = Math.max(1, vh * dpr | 0);
       const a = vw / vh / ASPECT; tall = a < .8; let h = tall ? Math.min(1.5, Math.max(1.12, .56 / a)) : 1.0, w = h * a; const cx = .492, cy = tall ? .40 : .505; view = [cx - w / 2, Math.max(-.25, cy - h / 2), cx + w / 2, Math.max(-.25, cy - h / 2) + h]; const lh = tall ? .42 : .36, lw = lh * 4 / 1.28 * 1.02;
       if (tall) { pool = [-.04, -1.50]; label = [pool[0] - lw * wide / 2, -2.18, lw, lh]; } else { const y = -1.40; pool = [-1.30, y]; label = [-1.07, y - lh * .53 + .012, lw, lh]; }
       const X = u => (u - view[0]) / w * vw, Y = v => (1 - (v - view[1]) / h) * vh; Object.assign(btn.style, { left: `${X(tall ? .25 : .19)}px`, top: `${Y(.98)}px`, width: `${X(.74) - X(tall ? .25 : .19)}px`, height: `${Y(tall ? -.10 : .03) - Y(.98)}px` });
@@ -167,13 +193,13 @@ export function mount(element, options = {}) {
       for (const s of spray) if (s.wait <= 0) { const a = project(s.p), b = project(s.p.map((x, i) => x + s.v[i] * .012)), dx = (b[0] - a[0]) * ASPECT, dy = b[1] - a[1], r = s.r * a[2]; n = put(n, a[0], a[1], Math.max(r, .0011), clamp(s.r / .007, .35, 1) * smooth(2.2, 1.7, s.age), 1 + Math.min(5, Math.hypot(dx, dy) / r * .5), Math.atan2(dy, dx), .5, 0); }
       if (n) { gl.useProgram(B.p); B.u('uView', ...view); B.u('uK', k); B.u('uTime', t); gl.bindVertexArray(vaoB); gl.bindBuffer(gl.ARRAY_BUFFER, ibuf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, inst, 0, n * 8); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n); }
     }
-    /* ---- clock: draws only while something moves; trades resolution for speed ---- */
-    let raf = 0, last = 0, seen = true, manual = false, sum = 0, frames = 0;
-    function frame(now_) { raf = requestAnimationFrame(frame); const raw = last ? (now_ - last) / 1000 : 1 / 60; last = now_; if (raw < .5) { sum += raw; if (++frames === 40) { if (sum / 40 > 1 / 42 && scale > .5) { scale = Math.max(.5, scale * .82); resize(); } sum = frames = 0; } } step(Math.min(raw, 1 / 20)); render(); if (busy < 0) { cancelAnimationFrame(raf); raf = 0; } }
+    /* ---- clock: draws only while something moves; trades resolution for speed until it rests ---- */
+    let raf = 0, last = 0, seen = true, manual = false;
+    function frame(now_) { raf = requestAnimationFrame(frame); const go = press || Math.abs(kv) + Math.abs(k - want) > .004 || spray.length > 0 || runners.length > 0 || flip < 1 || Math.abs(poolV) > .01; if (!go && !pace.due(now_)) return; const raw = last ? (now_ - last) / 1000 : 1 / 60; last = now_; if (pace.tick(raw, go)) resize(); step(Math.min(raw, 1 / 20)); render(); if (busy < 0 && pace.calm) { cancelAnimationFrame(raf); raf = 0; } }
     function wake() { const go = up && seen && !document.hidden && !dead && !manual; if (go && !raf) { last = 0; raf = requestAnimationFrame(frame); } else if (!go && raf) { cancelAnimationFrame(raf); raf = 0; } }
     function ready() { up = true; resize(); step(1 / 60); render(); canvas.style.opacity = 1; element.dataset.ready = ''; wake(); }
     const ro = new ResizeObserver(() => { if (up) { resize(); render(); } }), io = new IntersectionObserver(x => { seen = x[x.length - 1].isIntersecting; wake(); }); ro.observe(element); io.observe(element); on(document, 'visibilitychange', wake); on(btn, 'focus', () => { busy = 1; wake(); }); on(btn, 'blur', () => { busy = 1; wake(); });
-    on(canvas, 'webglcontextlost', e => { e.preventDefault(); up = false; wake(); }); on(canvas, 'webglcontextrestored', () => { text = null; setup(); ready(); });
+    on(canvas, 'webglcontextlost', e => { e.preventDefault(); up = false; canvas.style.opacity = 0; element.style.backgroundImage = `url("${url('fallback.webp')}")`; wake(); }); on(canvas, 'webglcontextrestored', () => { text = null; setup(); ready(); });
     /** Freeze the clock and step it by hand, for tests and recording. */
     api.advance = s => { manual = true; wake(); for (let n = Math.max(1, Math.round(s * 60)); n--;) step(1 / 60); render(); }; api.resume = () => { manual = false; busy = 1; wake(); };
     return { destroy() { cancelAnimationFrame(raf); raf = 0; up = false; ro.disconnect(); io.disconnect(); gl.getExtension('WEBGL_lose_context')?.loseContext(); canvas.remove(); } };

@@ -53,7 +53,7 @@ void main(){
  * texture first. `glass` is then drawn on top and may read that texture (tBehind)
  * with a bent lookup: that is what makes thin glass refract what is behind it.
  */
-function createStudio(host, { envGLSL, camera, exposure = 1, bloom = .5, threshold = 1.4, vignette = .5, maxDpr = 2 }) {
+function createStudio(host, { envGLSL, camera, lost, exposure = 1, bloom = .5, threshold = 1.4, vignette = .5 }) {
   const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
   renderer.toneMapping = THREE.NoToneMapping;
   renderer.autoClear = false;
@@ -74,7 +74,7 @@ function createStudio(host, { envGLSL, camera, exposure = 1, bloom = .5, thresho
   });
   envScene.add(new THREE.Mesh(new THREE.SphereGeometry(10, 48, 32), envMat));
   const pmrem = new THREE.PMREMGenerator(renderer);
-  const envRT = pmrem.fromScene(envScene, 0, .1, 100);
+  let envRT = pmrem.fromScene(envScene, 0, .1, 100);
   scene.environment = envRT.texture;
   pmrem.dispose();
 
@@ -95,10 +95,10 @@ function createStudio(host, { envGLSL, camera, exposure = 1, bloom = .5, thresho
   });
   const blit = (mat, target) => { quad.material = mat; renderer.setRenderTarget(target); renderer.render(quad, quadCam); };
 
-  let ratio = 1, onResize = () => {};
+  let onResize = () => {}, busy = () => true; const pace = pacer();
   function resize() {
     const w = Math.max(1, host.clientWidth), h = Math.max(1, host.clientHeight);
-    const dpr = Math.min(window.devicePixelRatio || 1, maxDpr) * ratio;
+    const dpr = pace.ratio(w, h);
     renderer.setPixelRatio(dpr); renderer.setSize(w, h, false);
     const W = Math.max(1, Math.floor(w * dpr)), H = Math.max(1, Math.floor(h * dpr));
     behind.setSize(W, H); full.setSize(W, H); bright.setSize(Math.max(1, W >> 2), Math.max(1, H >> 2));
@@ -114,30 +114,28 @@ function createStudio(host, { envGLSL, camera, exposure = 1, bloom = .5, thresho
     blit(gradeMat, null);
   }
 
-  // Loop: runs only while on screen and visible, and trades resolution for frame rate.
-  let raf = 0, last = 0, seen = true, dead = false, step = () => {}, slow = 0, frames = 0;
+  // Loop: runs only while on screen and visible, and trades resolution for frame rate until things rest.
+  let raf = 0, last = 0, seen = true, dead = false, step = () => {};
   function frame(now) {
-    raf = requestAnimationFrame(frame);
+    raf = requestAnimationFrame(frame); const moving = busy(now); if (!moving && !pace.due(now)) return;
     const raw = last ? (now - last) / 1000 : 1 / 60; last = now;
     const dt = Math.min(raw, 1 / 20);
-    if (raw < .5) { slow += raw; if (++frames === 40) {
-      const avg = slow / 40; frames = slow = 0;
-      if (avg > 1 / 42 && ratio > .5) { ratio = Math.max(.5, ratio * .82); resize(); }
-    } }
+    if (pace.tick(raw, moving)) resize();
     shared.uTime.value += dt; step(dt, raw); render();
   }
-  function wake() { const on = seen && !document.hidden && !dead;
+  function wake() { const on = seen && !document.hidden && !dead && !gone;
     if (on && !raf) { last = 0; raf = requestAnimationFrame(frame); } else if (!on && raf) { cancelAnimationFrame(raf); raf = 0; } }
   const ro = new ResizeObserver(() => { resize(); if (!raf) render(); });
   const io = new IntersectionObserver(e => { seen = e[e.length - 1].isIntersecting; wake(); });
   const onVis = () => wake();
-  const onLost = e => { e.preventDefault(); cancelAnimationFrame(raf); raf = 0; };
-  const onBack = () => { dead = false; wake(); };
+  let gone = false; // while the graphics card is away, the still stands in; what was drawn once is drawn again when it returns
+  const onLost = e => { e.preventDefault(); if (!canvas.isConnected) return; gone = true; wake(); canvas.style.visibility = 'hidden'; lost?.(true); };
+  const onBack = () => { gone = false; const p = new THREE.PMREMGenerator(renderer); envRT = p.fromScene(envScene, 0, .1, 100); scene.environment = envRT.texture; p.dispose(); canvas.style.visibility = ''; lost?.(false); wake(); };
   canvas.addEventListener('webglcontextlost', onLost); canvas.addEventListener('webglcontextrestored', onBack);
 
   return {
     renderer, scene, glass, camera, canvas, shared, grade: gradeMat.uniforms,
-    start(fn, fit) { step = fn; onResize = fit || onResize; resize(); ro.observe(host); io.observe(host); document.addEventListener('visibilitychange', onVis); wake(); },
+    start(fn, fit, active) { step = fn; onResize = fit || onResize; busy = active || busy; resize(); ro.observe(host); io.observe(host); document.addEventListener('visibilitychange', onVis); wake(); },
     /** Freeze the clock and step it by hand: for tests and frame-exact recording. */
     advance(seconds) { dead = true; wake(); const n = Math.max(1, Math.round(seconds * 60)); for (let i = 0; i < n; i++) { shared.uTime.value += 1 / 60; step(seconds / n, seconds / n); } render(); },
     resume() { dead = false; wake(); },
@@ -393,8 +391,8 @@ class Bed {
 /* ---------- the control ---------- */
 
 const CSS = `
-.hg{position:relative;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;background:#0b100f center/cover no-repeat;color:#e6d3ac;font-family:inherit}
-.hg-grab{position:absolute;left:50%;top:6%;width:min(74%,64vh);height:72%;transform:translateX(-50%);border-radius:50%;cursor:grab;outline:none}
+.hg{position:relative;overflow:hidden;touch-action:pan-y;-webkit-user-select:none;user-select:none;background:#0b100f center/cover no-repeat;color:#e6d3ac;font-family:inherit}
+.hg-grab{position:absolute;left:50%;top:6%;width:min(74%,64vh);height:72%;transform:translateX(-50%);border-radius:50%;cursor:grab;outline:none;touch-action:none}
 .hg-grab:active{cursor:grabbing}
 .hg-bar{position:absolute;left:50%;bottom:clamp(14px,3.6%,34px);transform:translateX(-50%);display:flex;align-items:center;gap:18px}
 .hg-time{min-width:5.2ch;text-align:right;font-size:clamp(22px,3.4vh,32px);line-height:1;font-variant-numeric:tabular-nums lining-nums;letter-spacing:.02em;text-shadow:0 1px 0 #000}
@@ -405,6 +403,32 @@ const CSS = `
 .hg-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}`;
 
 const minutesText = n => `${n} minute${n === 1 ? '' : 's'}`;
+
+/**
+ * Smooth in motion, sharp at rest. Slow frames lower the resolution, but only while something moves and never in the first
+ * second, when shaders compile; 0.3 s after it comes to rest every pixel is back, and pictures at rest are rationed.
+ */
+function pacer(fps = 30, heavy = true) {
+  let age = 0, still = 0, run = 0, low = 1, was = 1, n = 0, bad = 0, sum = 0, mean = 0, given = false, shown = 0, gap = 0, late = 0, back = 9;
+  const P = {
+    scale: 1, get calm() { return P.scale === 1; },
+    /** Pixels per CSS pixel: 2 at most, 1.5 for heavy shaders on a phone, and 2.6 million in all. */
+    ratio(w, h, least = 0) { const phone = heavy && Math.min(innerWidth, innerHeight) < 600 && matchMedia('(pointer:coarse)').matches; return Math.min(Math.max(devicePixelRatio || 1, least), phone ? 1.5 : 2, Math.sqrt(2.6e6 / (w * h))) * P.scale; },
+    /** Is the next picture at rest due? Slow machines get fewer of them. */
+    due(now, every = Math.max(gap, 1000 / fps / low)) { if (now - shown < every - 4) return false; shown = now; return true; },
+    /** After each picture: seconds since the last one, and whether anything moves. True when the size has to change. */
+    tick(raw, moving, limit = 1 / 42) {
+      raw = Math.min(raw, .5); age += raw; still = moving ? 0 : still + raw; run = moving ? run + raw : 0; back += raw;
+      if (!moving || given || age < 1) n = bad = sum = 0;
+      else { n++; sum += raw; if (raw > limit) bad++;
+        if (n === 24 || sum > .7) { const m = sum / n; if (bad > n * .6) { if (mean && m > mean * .9 && m < .036) { low = was; given = true; } // fewer pixels did not help: the screen itself is slow
+          else if (low > .5) { was = low; mean = m; low = Math.max(.5, low * Math.min(.85, Math.sqrt(limit * .7 / m))); } } n = bad = sum = 0; } }
+      if (still > .6) { late = raw > Math.max(gap / 1000, 1 / fps / low) * 1.3 ? Math.max(0, late) + 1 : Math.min(0, late) - 1; // even that is too much: leave the machine half its time, and ask again later
+        if (late > 3) { gap = Math.min(160, raw * 2000); late = 0; } else if (late < -24) { gap *= .6; late = 0; } }
+      const want = moving ? run > (back < 2 ? .4 : .1) ? low : P.scale : still > .28 ? 1 : P.scale; if (want === P.scale) return false; if (!moving) back = 0; P.scale = want; return true;
+    } };
+  return P;
+}
 
 /**
  * Hourglass duration slider.
@@ -509,7 +533,7 @@ export function mount(element, options = {}) {
   /* ---------- the object ---------- */
   function build() {
     const camera = new THREE.PerspectiveCamera(24, 1, .5, 40);
-    const S = createStudio(element, { envGLSL: ENV, camera, exposure: 1.02, bloom: .34, threshold: 1.5, vignette: .62 });
+    const S = createStudio(element, { envGLSL: ENV, camera, lost: away => { element.style.backgroundImage = away ? `url("${o.fallback}")` : ''; }, exposure: 1.02, bloom: .34, threshold: 1.5, vignette: .62 });
     const { scene, glass, shared, renderer } = S;
     renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.VSMShadowMap;
     const PIVOT = 1.66;
@@ -637,7 +661,7 @@ export function mount(element, options = {}) {
     S.start(step, (w, h) => {
       const a = w / h; const need = 3.35, wide = 2.95; const vf = 24 * Math.PI / 180; const dist = Math.max(need / 2 / Math.tan(vf / 2), wide / 2 / (Math.tan(vf / 2) * a));
       camera.position.set(.0, 2.05, dist + .4); camera.lookAt(0, 1.31, 0);
-    });
+    }, () => pointer || settle > 0 || Math.abs(omega) > .02 || Math.abs(target - theta) > .01 || Math.abs(sandGoal - sand) > .004); // sand that runs by itself for minutes is at rest too
     const advance = S.advance; S.advance = s => { manual = true; const n = Math.max(1, Math.round(s * 60)); for (let i = 0; i < n; i++) { clock(s / n); } advance(s); };
     api.advance = S.advance; api.resume = () => { manual = false; clockLast = performance.now(); S.resume(); };
     for (let i = 0; i < 30; i++) step(1 / 60);

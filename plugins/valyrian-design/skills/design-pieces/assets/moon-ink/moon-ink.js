@@ -143,6 +143,32 @@ function edt(grid, w, h) {
 }
 
 /**
+ * Smooth in motion, sharp at rest. Slow frames lower the resolution, but only while something moves and never in the first
+ * second, when shaders compile; 0.3 s after it comes to rest every pixel is back, and pictures at rest are rationed.
+ */
+function pacer(fps = 30, heavy = true) {
+  let age = 0, still = 0, run = 0, low = 1, was = 1, n = 0, bad = 0, sum = 0, mean = 0, given = false, shown = 0, gap = 0, late = 0, back = 9;
+  const P = {
+    scale: 1, get calm() { return P.scale === 1; },
+    /** Pixels per CSS pixel: 2 at most, 1.5 for heavy shaders on a phone, and 2.6 million in all. */
+    ratio(w, h, least = 0) { const phone = heavy && Math.min(innerWidth, innerHeight) < 600 && matchMedia('(pointer:coarse)').matches; return Math.min(Math.max(devicePixelRatio || 1, least), phone ? 1.5 : 2, Math.sqrt(2.6e6 / (w * h))) * P.scale; },
+    /** Is the next picture at rest due? Slow machines get fewer of them. */
+    due(now, every = Math.max(gap, 1000 / fps / low)) { if (now - shown < every - 4) return false; shown = now; return true; },
+    /** After each picture: seconds since the last one, and whether anything moves. True when the size has to change. */
+    tick(raw, moving, limit = 1 / 42) {
+      raw = Math.min(raw, .5); age += raw; still = moving ? 0 : still + raw; run = moving ? run + raw : 0; back += raw;
+      if (!moving || given || age < 1) n = bad = sum = 0;
+      else { n++; sum += raw; if (raw > limit) bad++;
+        if (n === 24 || sum > .7) { const m = sum / n; if (bad > n * .6) { if (mean && m > mean * .9 && m < .036) { low = was; given = true; } // fewer pixels did not help: the screen itself is slow
+          else if (low > .5) { was = low; mean = m; low = Math.max(.5, low * Math.min(.85, Math.sqrt(limit * .7 / m))); } } n = bad = sum = 0; } }
+      if (still > .6) { late = raw > Math.max(gap / 1000, 1 / fps / low) * 1.3 ? Math.max(0, late) + 1 : Math.min(0, late) - 1; // even that is too much: leave the machine half its time, and ask again later
+        if (late > 3) { gap = Math.min(160, raw * 2000); late = 0; } else if (late < -24) { gap *= .6; late = 0; } }
+      const want = moving ? run > (back < 2 ? .4 : .1) ? low : P.scale : still > .28 ? 1 : P.scale; if (want === P.scale) return false; if (!moving) back = 0; P.scale = want; return true;
+    } };
+  return P;
+}
+
+/**
  * Moon ink.
  * options: { text, font='700 1em Georgia, serif', letterSpacing=0.01 (em), tag='p', radius=.62, showText='Light the whole line', hideText='Let it go dark', fallback }
  * api:     reveal(on), revealed, setText(text), aim(x, y) in 0..1 of the element, destroy()
@@ -183,10 +209,10 @@ export function mount(element, options = {}) {
     function setup() { P = { height: link(HEIGHT), normal: link(NORMAL), main: link(MAIN) }; vao = gl.createVertexArray(); gl.bindVertexArray(vao); const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); tex = {}; }
     setup();
 
-    let W = 1, H = 1, view = [1, 1], ratio = 1, dprNow = 1, bakedFor = '';
+    const pace = pacer(); let W = 1, H = 1, view = [1, 1], dprNow = 1, bakedFor = '';
     function layout() {
       W = Math.max(1, element.clientWidth); H = Math.max(1, element.clientHeight); dprNow = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.max(1, Math.round(W * dprNow * ratio)); canvas.height = Math.max(1, Math.round(H * dprNow * ratio));
+      const r = pace.ratio(W, H); canvas.width = Math.max(1, Math.round(W * r)); canvas.height = Math.max(1, Math.round(H * r));
       const a = W / H; const hv = a < .8 ? 1.75 : 1.42; view = [hv * a, hv]; const hw = Math.min(1.72, view[0] * (a < .8 ? .86 : .80)); half = [hw, a < .8 ? 1.02 : Math.min(.90, hw * .95)];
     }
     // text -> coverage -> signed distance -> depth of cut
@@ -210,7 +236,7 @@ export function mount(element, options = {}) {
     }
     function bake() {
       if (dead || gl.isContextLost()) return;
-      const scale = Math.min(1, 2048 / (canvas.width / ratio * (half[0] + pad[0]) / view[0])); const w = Math.max(64, Math.round(W * dprNow * (half[0] + pad[0]) / view[0] * scale)), h = Math.max(64, Math.round(H * dprNow * (half[1] + pad[1]) / view[1] * scale));
+      const scale = Math.min(1, 2048 / (canvas.width / pace.scale * (half[0] + pad[0]) / view[0])); const w = Math.max(64, Math.round(W * dprNow * (half[0] + pad[0]) / view[0] * scale)), h = Math.max(64, Math.round(H * dprNow * (half[1] + pad[1]) / view[1] * scale));
       const cut = carve(w, h); bakedFor = `${W}x${H}x${dprNow}`; Object.values(tex).forEach(t => gl.deleteTexture(t)); gl.bindVertexArray(vao);
       gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); const text = mkTex(w, h, gl.R16F, gl.RED, gl.FLOAT, cut.data); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
       const height = mkTex(w, h, gl.RGBA16F, gl.RGBA, gl.HALF_FLOAT, null), fb = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.viewport(0, 0, w, h);
@@ -238,15 +264,15 @@ export function mount(element, options = {}) {
       gl.uniform2f(u.uRes, canvas.width, canvas.height); gl.uniform2fv(u.uHalf, half); gl.uniform2fv(u.uPad, pad); gl.uniform2fv(u.uView, view); gl.uniform3f(u.uAim, ax, ay, .07); gl.uniform3f(u.uMoon, ax * .35 - 2.1, ay * .35 + 3.1, 3.0);
       gl.uniform1f(u.uPool, o.radius * Math.min(1, view[0] / 1.4) + e * (Math.max(half[0], half[1]) * .72)); gl.uniform1f(u.uPower, 6.4 * (1 - .10 * e)); gl.uniform1f(u.uTime, time); gl.uniform1f(u.uGlowLod, glowLod); gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
-    let sum = 0, cnt = 0;
-    function frame(now) { raf = requestAnimationFrame(frame); const raw = last ? (now - last) / 1000 : 1 / 60; last = now; if (raw < .5) { sum += raw; if (++cnt === 40) { if (sum / 40 > 1 / 42 && ratio > .5) { ratio = Math.max(.5, ratio * .82); layout(); } sum = cnt = 0; } } const d = Math.min(raw, .05); step(d / 2); step(d / 2); draw(); }
-    function wake() { const on = seen && !document.hidden && !dead && !hold; if (on && !raf) { last = 0; raf = requestAnimationFrame(frame); } else if (!on && raf) { cancelAnimationFrame(raf); raf = 0; } }
+    const moving = () => Math.abs(ov) > .02 || !away && Math.hypot(gx - mx, gy - my) > .02;
+    function frame(now) { raf = requestAnimationFrame(frame); const go = moving(); if (!go && !pace.due(now)) return; const raw = last ? (now - last) / 1000 : 1 / 60; last = now; if (pace.tick(raw, go)) layout(); const d = Math.min(raw, .05); step(d / 2); step(d / 2); draw(); }
+    function wake() { const on = seen && !document.hidden && !dead && !hold && !gl.isContextLost(); if (on && !raf) { last = 0; raf = requestAnimationFrame(frame); } else if (!on && raf) { cancelAnimationFrame(raf); raf = 0; } }
     const aim = (x, y) => { away = 0; gx = (x * 2 - 1) * view[0]; gy = (1 - y * 2) * view[1]; };
     const onMove = e => { const r = element.getBoundingClientRect(); aim((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height); }, onLeave = () => { away = 1; };
     element.addEventListener('pointermove', onMove); element.addEventListener('pointerdown', onMove); element.addEventListener('pointerleave', onLeave);
     let wait = 0; const ro = new ResizeObserver(() => { layout(); if (`${W}x${H}x${dprNow}` !== bakedFor) { clearTimeout(wait); wait = setTimeout(() => { bake(); if (!raf) draw(); }, tex.n ? 160 : 0); } });
     const io = new IntersectionObserver(e => { seen = e[e.length - 1].isIntersecting; wake(); }); const vis = () => wake();
-    const lost = e => { e.preventDefault(); cancelAnimationFrame(raf); raf = 0; }, back = () => { setup(); bake(); wake(); };
+    const lost = e => { e.preventDefault(); wake(); canvas.style.visibility = 'hidden'; element.style.backgroundImage = `url("${o.fallback}")`; }, back = () => { for (const x of ['EXT_color_buffer_float', 'OES_texture_float_linear', 'EXT_texture_filter_anisotropic']) gl.getExtension(x); canvas.style.visibility = ''; element.style.backgroundImage = ''; setup(); bake(); wake(); };
     canvas.addEventListener('webglcontextlost', lost); canvas.addEventListener('webglcontextrestored', back); document.addEventListener('visibilitychange', vis);
     layout(); bake(); ro.observe(element); io.observe(element); wake();
     // a web font may arrive later than the first cut

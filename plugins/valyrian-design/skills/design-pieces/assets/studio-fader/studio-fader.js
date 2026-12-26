@@ -87,7 +87,7 @@ export function mount(element, options = {}) {
   function build() {
     const V3 = THREE.Vector3, u = (x = 0) => ({ value: x }), W = { uEye: u(new V3(...VIEW.pos)), uRight: u(new V3()), uUp: u(new V3()), uFwd: u(new V3()), uLamp: u(new THREE.Color()), uHome: u(new THREE.Matrix4()), uSlide: u(0), uNeedle: u(0), uFocusF: u(0), uFocusK: u(0), tPrint: u(null), tCard: u(null) };
     const st = createStage(element, { view: VIEW, calm, plate: { src: url('desk.webp'), wide: url('room.webp'), wideFov: 62, depth: url('depth.webp'), near: DEPTH[0], far: DEPTH[1], extra: { tGlow: url('lamp.webp'), tRatio: url('cap-shade.webp'), tWhite: url('light.webp') }, uniforms: W, glsl: SHADE },
-      frame: a => ({ zoom: Math.max(.99, .92 / a), x: 0, y: -.035 }), grade: { exposure: 1, bloom: .26, knee: [1.8, 5], vignette: .36, center: [.5, .55] }, step, onResize: place, onLost: flat, onFound: () => { element.classList.remove('flat'); element.style.backgroundImage = ''; } });
+      frame: a => ({ zoom: Math.max(.99, .92 / a), x: 0, y: -.035 }), grade: { exposure: 1, bloom: .26, knee: [1.8, 5], vignette: .36, center: [.5, .55] }, step, fps: 30, onResize: place, onLost: flat, onFound: () => { element.classList.remove('flat'); element.style.backgroundImage = ''; } });
     stage = st; const { scene, keep, shift } = st, light = st.pano(url('around.webp'), 'float az=atan(d.x,d.y); c=mix(c,vec3(dot(c,vec3(.33))),.7); c+=vec3(1.,.97,.92)*.42*(1.-smoothstep(.35,.62,abs(az-.55)))*smoothstep(.42,.55,d.z)*(1.-smoothstep(.72,.90,d.z)); c*=1.-.8*(1.-smoothstep(.30,.42,abs(abs(az)-2.75)))*smoothstep(-.02,.06,d.z)*(1.-smoothstep(.7,.9,d.z))*step(max(c.r,c.b),2.);');
     W.uRight.value.setFromMatrixColumn(st.cam.matrixWorld, 0); W.uUp.value.setFromMatrixColumn(st.cam.matrixWorld, 1); W.uFwd.value.setFromMatrixColumn(st.cam.matrixWorld, 2).negate();
     const h = .5 * Math.tan(VIEW.fov * PI / 360); st.cam.projectionMatrix.makePerspective(-h * VIEW.aspect, h * VIEW.aspect, h, -h, .5, 60, st.cam.coordinateSystem); W.uHome.value.copy(st.cam.projectionMatrix).multiply(st.cam.matrixWorld.clone().invert());
@@ -142,7 +142,7 @@ export function mount(element, options = {}) {
       const hum = .78 + .34 * smooth(-.86, .86, nx); W.uLamp.value.copy(lampC).multiplyScalar(hum * 5.);
       const f1 = F.input.matches(':focus-visible') ? 1 : 0, f2 = N.input.matches(':focus-visible') ? 1 : 0; W.uFocusF.value = lerp(W.uFocusF.value, f1, dt * 15); W.uFocusK.value = lerp(W.uFocusK.value, f2, dt * 15);
       const sx = px * .75 * m0, sy = -py * .45 * m0; shift.x = lerp(shift.x, sx, dt * 3.2); shift.y = lerp(shift.y, sy, dt * 3.2);
-      const move = F.held || N.held || F.led || N.led || F.v || N.v || Math.abs(tv) + Math.abs(tilt - lean) > .001 || Math.abs(sx - shift.x) + Math.abs(sy - shift.y) > .004 || Math.abs(nv) + Math.abs(want - nx) > .004 || Math.abs(f1 - W.uFocusF.value) + Math.abs(f2 - W.uFocusK.value) > .01; return move || (o.level && m0) ? 2 : 0;
+      const move = F.held || N.held || F.led || N.led || F.v || N.v || Math.abs(tv) + Math.abs(tilt - lean) > .001 || Math.abs(sx - shift.x) + Math.abs(sy - shift.y) > .004 || !o.level && Math.abs(nv) + Math.abs(want - nx) > .004 || Math.abs(f1 - W.uFocusF.value) + Math.abs(f2 - W.uFocusK.value) > .01; return move ? 2 : o.level && m0 ? 1 : 0;
     }
 
     /* ---- hands ---- */

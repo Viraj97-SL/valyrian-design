@@ -162,6 +162,32 @@ const CSS = `
 .pb-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}`;
 
 /**
+ * Smooth in motion, sharp at rest. Slow frames lower the resolution, but only while something moves and never in the first
+ * second, when shaders compile; 0.3 s after it comes to rest every pixel is back, and pictures at rest are rationed.
+ */
+function pacer(fps = 30, heavy = true) {
+  let age = 0, still = 0, run = 0, low = 1, was = 1, n = 0, bad = 0, sum = 0, mean = 0, given = false, shown = 0, gap = 0, late = 0, back = 9;
+  const P = {
+    scale: 1, get calm() { return P.scale === 1; },
+    /** Pixels per CSS pixel: 2 at most, 1.5 for heavy shaders on a phone, and 2.6 million in all. */
+    ratio(w, h, least = 0) { const phone = heavy && Math.min(innerWidth, innerHeight) < 600 && matchMedia('(pointer:coarse)').matches; return Math.min(Math.max(devicePixelRatio || 1, least), phone ? 1.5 : 2, Math.sqrt(2.6e6 / (w * h))) * P.scale; },
+    /** Is the next picture at rest due? Slow machines get fewer of them. */
+    due(now, every = Math.max(gap, 1000 / fps / low)) { if (now - shown < every - 4) return false; shown = now; return true; },
+    /** After each picture: seconds since the last one, and whether anything moves. True when the size has to change. */
+    tick(raw, moving, limit = 1 / 42) {
+      raw = Math.min(raw, .5); age += raw; still = moving ? 0 : still + raw; run = moving ? run + raw : 0; back += raw;
+      if (!moving || given || age < 1) n = bad = sum = 0;
+      else { n++; sum += raw; if (raw > limit) bad++;
+        if (n === 24 || sum > .7) { const m = sum / n; if (bad > n * .6) { if (mean && m > mean * .9 && m < .036) { low = was; given = true; } // fewer pixels did not help: the screen itself is slow
+          else if (low > .5) { was = low; mean = m; low = Math.max(.5, low * Math.min(.85, Math.sqrt(limit * .7 / m))); } } n = bad = sum = 0; } }
+      if (still > .6) { late = raw > Math.max(gap / 1000, 1 / fps / low) * 1.3 ? Math.max(0, late) + 1 : Math.min(0, late) - 1; // even that is too much: leave the machine half its time, and ask again later
+        if (late > 3) { gap = Math.min(160, raw * 2000); late = 0; } else if (late < -24) { gap *= .6; late = 0; } }
+      const want = moving ? run > (back < 2 ? .4 : .1) ? low : P.scale : still > .28 ? 1 : P.scale; if (want === P.scale) return false; if (!moving) back = 0; P.scale = want; return true;
+    } };
+  return P;
+}
+
+/**
  * options: { label='Turn the flask', stopperLabel='Lift the stopper', degrees=-28, open=false, words={open,closed} }
  * events:  perfume-bottle:turn {degrees}, perfume-bottle:stopper {open}
  */
@@ -204,9 +230,9 @@ export function mount(element, options = {}) {
     }
     setup(); ['sun.webp', 'sky.webp'].forEach((f, i) => { const im = new Image(); im.onload = () => { if (dead) return; imgs[i] = im; if (!--waiting) { upload(0); upload(1); ready(); } }; im.onerror = () => { if (!dead && stage) { stage.destroy(); stage = flat(); } }; im.src = url(f); });
 
-    let scale = 1, vw = 1, vh = 1, W = 1, H = 1, view = [0, 0, 1, 1];
+    const pace = pacer(); let vw = 1, vh = 1, W = 1, H = 1, view = [0, 0, 1, 1];
     function resize() {
-      vw = Math.max(1, element.clientWidth); vh = Math.max(1, element.clientHeight); const dpr = Math.min(devicePixelRatio || 1, 2) * scale; W = canvas.width = Math.max(1, vw * dpr | 0); H = canvas.height = Math.max(1, vh * dpr | 0); full.forEach(f => f.free()); full = [target(W, H, true), target(W, H, true)]; still = 0;
+      vw = Math.max(1, element.clientWidth); vh = Math.max(1, element.clientHeight); const dpr = pace.ratio(vw, vh); W = canvas.width = Math.max(1, vw * dpr | 0); H = canvas.height = Math.max(1, vh * dpr | 0); full.forEach(f => f.free()); full = [target(W, H, true), target(W, H, true)]; still = 0;
       const a = vw / vh / ASPECT, h = a < 1 ? 1 : Math.max(.82, 1 / a), w = h * a, cx = w > 1 ? .5 : clamp(.505, w / 2, 1 - w / 2), cy = clamp(.522, h / 2, 1 - h / 2); view = [cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2];
       const X = u => (u - view[0]) / w * vw, Y = v => (1 - (v - view[1]) / h) * vh, box = (n, u0, v0, u1, v1) => Object.assign(n.style, { left: `${X(u0)}px`, top: `${Y(v1)}px`, width: `${X(u1) - X(u0)}px`, height: `${Y(v0) - Y(v1)}px` }); box(turn, .355, .14, .645, .665); box(stop, .42, .665, .58, .90);
     }
@@ -228,7 +254,7 @@ export function mount(element, options = {}) {
       if (lift > .46 && lv > 0 && lift - lv * dt <= .46 && !slow) { ring = .7; ringT = 0; }                          // the wand leaves the liquid
       ringT += dt; ring *= Math.exp(-dt * 1.7); stir += (Math.min(1, Math.abs(lvx) * .45 + Math.abs(lvy) * .3) - stir) * Math.min(1, dt * 4); lx = clamp(lx, -.42, .42); ly = clamp(ly, -.3, .3);
       const f = turn.matches(':focus-visible') ? 1 : 0, fo = focus; focus += (f - focus) * Math.min(1, dt * 12); if (Math.abs(f - focus) < .004) focus = f;
-      moving = Math.abs(yaw - last_) * 90 + Math.abs(lvx) * 4 + Math.abs(lvy) * 4 + Math.abs(lv) * 6 + (Math.abs(svx) + Math.abs(svy)) * 5 * Math.min(1, lift * 9) + ring * 3 + stir + Math.abs(focus - fo) * 60; last_ = yaw; say();
+      moving = Math.abs(yaw - last_) / dt * 1.5 + Math.abs(lvx) * 4 + Math.abs(lvy) * 4 + Math.abs(lv) * 6 + (Math.abs(svx) + Math.abs(svy)) * 5 * Math.min(1, lift * 9) + ring * 3 + stir + Math.abs(focus - fo) * 60; last_ = yaw; say();
     }
     const halton = (i, b) => { let f = 1, r = 0; while (i > 0) { f /= b; r += f * (i % b); i = i / b | 0; } return r; };
     function render() {
@@ -240,12 +266,12 @@ export function mount(element, options = {}) {
       if (first) first = false; else { gl.enable(gl.BLEND); gl.blendColor(0, 0, 0, k); gl.blendFunc(gl.CONSTANT_ALPHA, gl.ONE_MINUS_CONSTANT_ALPHA); } gl.drawArrays(gl.TRIANGLES, 0, 3); gl.disable(gl.BLEND);
       bind(0, full[0].t); gl.generateMipmap(gl.TEXTURE_2D); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.useProgram(P.grade.p); P.grade.i('t', 0); P.grade.u('uRes', W, H); P.grade.u('uTime', frameN % 64); gl.drawArrays(gl.TRIANGLES, 0, 3); return true;
     }
-    let raf = 0, last = 0, seen_ = true, manual = false, sum = 0, frames = 0, frameN = 0, first = true;
-    function frame(now) { raf = requestAnimationFrame(frame); const raw = last ? (now - last) / 1000 : 1 / 60; last = now; if (raw < .5) { sum += raw; if (++frames === 30) { if (sum / 30 > 1 / 42 && scale > .5) { scale = Math.max(.5, scale * .82); resize(); first = true; } sum = frames = 0; } } step(Math.min(raw, 1 / 20)); if (!render() && quiet > 15) { cancelAnimationFrame(raf); raf = 0; last = 0; } }
+    let raf = 0, last = 0, seen_ = true, manual = false, frameN = 0, first = true;
+    function frame(now) { raf = requestAnimationFrame(frame); const busy = held || moving > .04; if (!busy && !pace.due(now)) return; const raw = last ? (now - last) / 1000 : 1 / 60; last = now; if (pace.tick(raw, busy)) { resize(); first = true; } step(Math.min(raw, 1 / 20)); if (!render() && quiet > 15) { cancelAnimationFrame(raf); raf = 0; last = 0; } }
     function wake() { const go = up && seen_ && !document.hidden && !dead && !manual; if (go && !raf) { last = 0; raf = requestAnimationFrame(frame); } else if (!go && raf) { cancelAnimationFrame(raf); raf = 0; } }
     function ready() { up = true; resize(); first = true; step(1 / 60); render(); canvas.style.opacity = 1; element.dataset.ready = ''; wake(); }
     const ro = new ResizeObserver(() => { if (!up) return; resize(); first = true; quiet = 0; render(); wake(); }), io = new IntersectionObserver(x => { seen_ = x[x.length - 1].isIntersecting; quiet = 0; wake(); }); ro.observe(element); io.observe(element); on(document, 'visibilitychange', wake); on(turn, 'focus', () => wakeUp()); on(turn, 'blur', () => wakeUp());
-    on(canvas, 'webglcontextlost', e => { e.preventDefault(); up = false; wake(); }); on(canvas, 'webglcontextrestored', () => { setup(); ready(); });
+    on(canvas, 'webglcontextlost', e => { e.preventDefault(); up = false; canvas.style.opacity = 0; element.style.backgroundImage = `url("${url('still.webp')}")`; wake(); }); on(canvas, 'webglcontextrestored', () => { gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float'); setup(); ready(); });
     /** Freeze the clock and step it by hand, for tests and recording. `polish` averages extra frames. */
     api.advance = (s, polish = 0) => { manual = true; wake(); for (let n = Math.max(1, Math.round(s * 60)); n--;) step(1 / 60); if (polish) { const m = moving; moving = 0; still = 0; first = true; for (let i = 0; i < polish; i++) render(); moving = m; } else render(); }; api.resume = () => { manual = false; wake(); };
     return { destroy() { cancelAnimationFrame(raf); raf = 0; up = false; ro.disconnect(); io.disconnect(); gl.getExtension('WEBGL_lose_context')?.loseContext(); canvas.remove(); } };

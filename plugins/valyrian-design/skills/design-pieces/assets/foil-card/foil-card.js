@@ -220,6 +220,32 @@ const roundRect = (w, h, r) => { const s = new THREE.Shape(), x = w / 2, y = h /
 const archPath = (P, w, y0, y1) => { const s = new P(); s.moveTo(-w, y0); s.lineTo(w, y0); s.lineTo(w, y1); s.absarc(0, y1, w, 0, Math.PI, false); s.lineTo(-w, y0); return s }
 
 /* ---------------------------------------------------------------------- mount */
+/**
+ * Smooth in motion, sharp at rest. Slow frames lower the resolution, but only while something moves and never in the first
+ * second, when shaders compile; 0.3 s after it comes to rest every pixel is back, and pictures at rest are rationed.
+ */
+function pacer(fps = 30, heavy = true) {
+  let age = 0, still = 0, run = 0, low = 1, was = 1, n = 0, bad = 0, sum = 0, mean = 0, given = false, shown = 0, gap = 0, late = 0, back = 9;
+  const P = {
+    scale: 1, get calm() { return P.scale === 1; },
+    /** Pixels per CSS pixel: 2 at most, 1.5 for heavy shaders on a phone, and 2.6 million in all. */
+    ratio(w, h, least = 0) { const phone = heavy && Math.min(innerWidth, innerHeight) < 600 && matchMedia('(pointer:coarse)').matches; return Math.min(Math.max(devicePixelRatio || 1, least), phone ? 1.5 : 2, Math.sqrt(2.6e6 / (w * h))) * P.scale; },
+    /** Is the next picture at rest due? Slow machines get fewer of them. */
+    due(now, every = Math.max(gap, 1000 / fps / low)) { if (now - shown < every - 4) return false; shown = now; return true; },
+    /** After each picture: seconds since the last one, and whether anything moves. True when the size has to change. */
+    tick(raw, moving, limit = 1 / 42) {
+      raw = Math.min(raw, .5); age += raw; still = moving ? 0 : still + raw; run = moving ? run + raw : 0; back += raw;
+      if (!moving || given || age < 1) n = bad = sum = 0;
+      else { n++; sum += raw; if (raw > limit) bad++;
+        if (n === 24 || sum > .7) { const m = sum / n; if (bad > n * .6) { if (mean && m > mean * .9 && m < .036) { low = was; given = true; } // fewer pixels did not help: the screen itself is slow
+          else if (low > .5) { was = low; mean = m; low = Math.max(.5, low * Math.min(.85, Math.sqrt(limit * .7 / m))); } } n = bad = sum = 0; } }
+      if (still > .6) { late = raw > Math.max(gap / 1000, 1 / fps / low) * 1.3 ? Math.max(0, late) + 1 : Math.min(0, late) - 1; // even that is too much: leave the machine half its time, and ask again later
+        if (late > 3) { gap = Math.min(160, raw * 2000); late = 0; } else if (late < -24) { gap *= .6; late = 0; } }
+      const want = moving ? run > (back < 2 ? .4 : .1) ? low : P.scale : still > .28 ? 1 : P.scale; if (want === P.scale) return false; if (!moving) back = 0; P.scale = want; return true;
+    } };
+  return P;
+}
+
 export function mount(element, options = {}) {
   const o = { label: 'Fortune card, The Slack Tide', front: 'Picture side: a full moon behind a tower, above a running tide.', back: 'Verse side: What the tide takes from the tower it carries home to the patient.', turnOnPress: true, fallback: './still.webp', stage: [.115, .034, .040], ...options }
   const reduce = matchMedia('(prefers-reduced-motion: reduce)')
@@ -327,7 +353,7 @@ export function mount(element, options = {}) {
   /* ---------------------------------------------------------------- physics */
   // Turning is a heavy flywheel on a soft spring; tilting is a light, quick spring.
   const s = { yaw: 0, vy: 0, goal: 0, tx: 0, ty: 0, vtx: 0, vty: 0, gx: 0, gy: 0, roll: 0, lift: 0, vl: 0, drag: null, glow: 1 }
-  let W = 1, H = 1, raf = 0, last = 0, seen = true, dead = false, time = 0, moved = false
+  const pace = pacer(); let gone = false, W = 1, H = 1, raf = 0, last = 0, seen = true, dead = false, time = 0, moved = false
   const sideOf = g => Math.abs(Math.round(g / Math.PI)) % 2 ? 'back' : 'front'
   const announce = () => { const n = sideOf(s.goal); if (n !== side) { side = n; label(); live.textContent = o[side]; element.dispatchEvent(new CustomEvent('foil-card:turn', { bubbles: true, detail: { side } })) } }
   function turn(dir = 1) { s.goal = (Math.round(s.goal / Math.PI) + dir) * Math.PI; if (reduce.matches) { s.yaw = s.goal; s.vy = 0; canvas.animate([{ opacity: .1 }, { opacity: 1 }], 320) } else { s.vy += dir * 2.2; s.vl += 2.2 } announce(); wake() }
@@ -342,9 +368,9 @@ export function mount(element, options = {}) {
   }
   function frame(now) {
     raf = 0; if (dead || !seen || document.hidden) return
-    const dt = Math.min(.05, (now - (last || now)) / 1000); last = now; time += dt
+    const go = moving(); if (!go && !pace.due(now)) { raf = requestAnimationFrame(frame); return } raf = -1 /* a wake() from in here must not start a second loop */; const real = last ? (now - last) / 1000 : 0, dt = Math.min(.05, real); last = now; if (pace.tick(real, !!go)) size(); time += dt
     for (let i = 0; i < 4; i++) step(dt / 4)
-    render(); if (!reduce.matches || moving()) raf = requestAnimationFrame(frame); else last = 0
+    render(); if (!reduce.matches || moving() || !pace.calm) raf = requestAnimationFrame(frame); else raf = last = 0
   }
   const moving = () => s.drag || Math.abs(s.vy) + Math.abs(s.vtx) + Math.abs(s.vty) + Math.abs(s.vl) > .002 || Math.abs(s.goal - s.yaw) > .002
   function render() {
@@ -363,9 +389,9 @@ export function mount(element, options = {}) {
     for (const k of [1, 2.4]) { blur.uniforms.t.value = g1.texture; blur.uniforms.d.value.set(k / g1.width, 0); draw(blur, g2); blur.uniforms.t.value = g2.texture; blur.uniforms.d.value.set(0, k / g1.height); draw(blur, g1) }
     final.uniforms.t.value = hdr.texture; final.uniforms.g.value = g1.texture; final.uniforms.s.value = Math.floor(t * 24) % 97; draw(final, null)
   }
-  const wake = () => { if (!raf && !dead && seen && !document.hidden) { last = 0; raf = requestAnimationFrame(frame) } }
+  const wake = () => { if (!raf && !dead && seen && !gone && !document.hidden) { last = 0; raf = requestAnimationFrame(frame) } }
   function size() {
-    W = Math.max(1, root.clientWidth); H = Math.max(1, root.clientHeight); renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1)); renderer.setSize(W, H, false)
+    W = Math.max(1, root.clientWidth); H = Math.max(1, root.clientHeight); renderer.setPixelRatio(pace.ratio(W, H)); renderer.setSize(W, H, false)
     const v = renderer.getDrawingBufferSize(new THREE.Vector2()); hdr.setSize(v.x, v.y); g1.setSize(Math.ceil(v.x / 4), Math.ceil(v.y / 4)); g2.setSize(Math.ceil(v.x / 4), Math.ceil(v.y / 4))
     camera.aspect = W / H; const t = Math.tan(12 * Math.PI / 180); const z = Math.max(2 / (.68 * 2 * t), 1.2 / (.68 * 2 * t * camera.aspect)); camera.position.set(0, 0, z); camera.updateProjectionMatrix()
     const px = H / (2 * t * z); btn.style.width = px * 1.2 + 'px'; btn.style.height = px * 2 + 'px'; wake()
@@ -398,7 +424,7 @@ export function mount(element, options = {}) {
   function askTilt() { const D = window.DeviceOrientationEvent; if (asked || !D?.requestPermission) return; asked = true; D.requestPermission().then(r => { if (r === 'granted') on(window, 'deviceorientation', tilt) }).catch(() => {}) }
   if (window.DeviceOrientationEvent && !DeviceOrientationEvent.requestPermission) on(window, 'deviceorientation', tilt)
   on(document, 'visibilitychange', wake); on(reduce, 'change', wake)
-  on(canvas, 'webglcontextrestored', () => { [...trash].forEach(r => r.redraw?.()); wake() }); on(canvas, 'webglcontextlost', e => e.preventDefault())
+  on(canvas, 'webglcontextrestored', () => { gone = false; canvas.style.visibility = root.style.background = ''; const old = scene.environment; scene.environment = keep(studio(renderer)); old.dispose(); [...trash].forEach(r => r.redraw?.()); wake() }); on(canvas, 'webglcontextlost', e => { e.preventDefault(); gone = true; cancelAnimationFrame(raf); raf = 0; canvas.style.visibility = 'hidden'; root.style.background = `center/cover url("${o.fallback}")` })
   const ro = new ResizeObserver(size); ro.observe(root); const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; wake() }); io.observe(root)
   size()
 
