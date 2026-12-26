@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Window blinds</title>
+<style>
+  @font-face { font-family: "Blind Serif"; src: url("instrumentserif.woff2") format("woff2"); font-display: swap; }
+  html, body { margin: 0; height: 100%; background: #d9bd98; }
+  #stage { height: 100vh; height: 100dvh; min-height: 520px; font-family: "Blind Serif", Georgia, serif; -webkit-user-select: none; user-select: none; }
+  .words { padding: clamp(36px, 11vh, 120px) 0 0 clamp(20px, 7vw, 120px); width: min(34rem, calc(100% - 100px)); }
+  h1 { font-weight: 400; font-size: clamp(2.8rem, 6.4vw, 5.6rem); line-height: .98; letter-spacing: -.01em; margin: 0 0 .3em; text-wrap: balance; }
+  p { font-size: clamp(1.35rem, 1.9vw, 1.7rem); line-height: 1.35; margin: 0; max-width: 25rem; }
+</style>
+</head>
+<body>
+<main id="stage" data-piece>
+  <div class="words">
+    <h1>Late light, slow work</h1>
+    <p>Drag to open the blinds. Sample text for a studio that keeps its own hours.</p>
+  </div>
+</main>
+<script type="module">
+  import { mount } from './window-blinds.js';
+  const stage = document.getElementById('stage');
+  stage.piece = mount(stage);
+</script>
+</body>
+</html>
