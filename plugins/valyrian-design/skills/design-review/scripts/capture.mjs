@@ -14,7 +14,7 @@ const outAt = args.indexOf('--out');
 const out = resolve(outAt >= 0 ? args[outAt + 1] ?? '' : 'design/shots');
 const target = args.find((a, i) => !a.startsWith('--') && (outAt < 0 || i !== outAt + 1));
 if (!target || (outAt >= 0 && !args[outAt + 1])) { console.error('Usage: node capture.mjs <url-or-html-file> [--out folder]'); process.exit(2); }
-const url = /^https?:\/\//.test(target) ? target : existsSync(target) ? pathToFileURL(resolve(target)).href : null;
+const url = /^(?:https?|file):\/\//.test(target) ? target : existsSync(target) ? pathToFileURL(resolve(target)).href : null;
 if (!url) { console.error(`Not an http(s) address or an existing file: ${target}`); process.exit(2); }
 
 const local = createRequire(join(process.cwd(), 'noop.js'));
@@ -28,7 +28,7 @@ if (!pw) { console.error('Playwright not found. Ask before running: npm i -D pla
 const { chromium } = local(pw);
 const axe = load('axe-core');
 
-const VIEWS = [['phone', 390, 844], ['tablet', 768, 1024], ['desktop', 1440, 900]];
+const VIEWS = [['phone', 390, 844], ['tablet', 768, 1024], ['between', 900, 800], ['desktop', 1440, 900]];
 const errors = [];
 const warnings = [];
 mkdirSync(out, { recursive: true });

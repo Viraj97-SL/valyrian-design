@@ -43,4 +43,4 @@ These are starting points from craft, not rules.
 
 ## Loading
 
-Self-host WOFF2 and subset it. Preload only the file used in the first screen. Set `font-display: swap` with a fallback adjusted by `size-adjust`, so text does not jump. Ship the licence text next to the font files.
+Self-host WOFF2 and subset it. Preload only the file used in the first screen. Set `font-display: swap` with a fallback adjusted by `size-adjust`, so text does not jump. Ship the licence text next to the font files. If the licence declares a Reserved Font Name, a subset or converted file counts as modified and needs another name.

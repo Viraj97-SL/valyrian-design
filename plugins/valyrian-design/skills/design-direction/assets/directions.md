@@ -9,7 +9,7 @@
 - **Layout:** {{structure and what is allowed to be large}}
 - **Type:** {{faces, each with its job}}
 - **Colour:** {{colours, each with its reason}}
-- **Signature moment:** {{the one memorable thing}}
+- **Signature moment:** {{the one memorable thing, or "none"}}
 - **Risk:** {{what could go wrong}}
 - **Sample:** samples/a.html
 

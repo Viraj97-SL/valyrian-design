@@ -28,13 +28,13 @@ node scripts/capture.mjs http://localhost:3000 --out /path/to/project/design/sho
 ```
 
 - `check.mjs` reads source. Levels are error, warning, hint and info. Hints are possible clichés, never failures.
-- `capture.mjs` takes phone, tablet, desktop, reduced-motion and no-script screenshots, and measures overflow, target size and line length. It runs axe if `axe-core` is installed. Run it from the project folder, so it finds the project's Playwright. If Playwright is missing, ask before installing it.
+- `capture.mjs` takes screenshots at four widths, with reduced motion and without scripts, and measures overflow, target size and line length. It runs axe if `axe-core` is installed. Run it from the project folder, so it finds the project's Playwright. If Playwright is missing, ask before installing it.
 
 Treat results as leads. A static check cannot see everything, and it can be wrong. Confirm each one before reporting it.
 
 ## 3. Look at the screenshots
 
-Open every one. Start with the phone. Read `references/rubric.md` and answer its questions from what you see.
+Open every one. Start with the phone. If the page animates on load, also capture it in the first second, since a half-finished animation can say something false. Read `references/rubric.md` and answer its questions from what you see.
 
 If you built the page yourself, you will be too kind to it. When subagents are available, give the screenshots, brief and rubric to a fresh one, without your opinion of the work. Otherwise, list the three weakest things before anything good.
 

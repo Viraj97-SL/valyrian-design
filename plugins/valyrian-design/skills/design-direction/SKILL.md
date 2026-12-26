@@ -30,7 +30,7 @@ Templates are in `assets/`. Copy them into a `design/` folder in the project.
 
 ### 1. Brief → `design/brief.md`
 
-Find out what only this subject has. Ask at most four short questions, in one message, and only for what the project does not already tell you. Read the README, existing content and data first.
+Find out what only this subject has. Ask at most four short questions, in one message, and only for what the project does not already tell you. Read the README, existing content and data first. In a code project, look past the README to changelogs, decision records, test results and failed experiments. That is where the unusual true facts are.
 
 Pick a **mode**, because it sets density, type and motion limits: `product`, `marketing`, `editorial` or `luxury`. Read `references/modes.md`.
 
@@ -48,9 +48,9 @@ If you cannot open a page, say you are working from memory and mark it. Never de
 
 Read `references/direction.md` and `references/cliches.md` first. They explain how to find ideas and how to test whether they are yours or the default. Use `references/layout.md`, `references/colour.md` and `references/typography.md` while building the samples. For product mode, read `references/product.md` too.
 
-Write three directions that differ in **idea, layout and type**. Three palettes on one layout is one direction. Build each as a small standalone HTML page. For marketing, editorial and luxury, show the opening, one real content section and a control. For a product, show the densest real screen with one task in progress, including what it looks like after the user acts. Put them in `design/samples/`. Use the same content in all three, so the user is comparing design and not copy.
+Write three directions that differ in **idea, layout and type**. Three palettes on one layout is one direction. Build each as a small standalone HTML page. For marketing, editorial and luxury, show the opening, one real content section and a control. For a product, show the densest real screen with one task in progress, including what it looks like after the user acts. Put them in `design/samples/`. Use the same facts and main message in all three, so the user is comparing design and not copy. A direction may arrange them differently, or show one extra item its idea depends on.
 
-Look at each sample in a browser before showing it, at phone and desktop width. If you cannot render, say so.
+Look at each sample in a browser before showing it, at phone, desktop and in-between widths. Around 900px is where labels and columns most often collide. If you cannot render, say so.
 
 ### 4. The user chooses → `design/decision.md`
 
@@ -84,10 +84,10 @@ Building one section first matters: a wrong radius or a weak heading costs one e
 If Node is available, run this from the skill folder, giving the project path:
 
 ```bash
-node scripts/gates.mjs /path/to/project --require 4
+node scripts/gates.mjs /path/to/project --require 3
 ```
 
-It reports open gates and exits with an error if gate 4 or anything before it is incomplete. It reads files only, so it cannot tell whether a person really made the choice. That part is on you.
+Use 3 before showing the samples and 4 before starting the visual system. It lists every gate and exits with an error if the one you name, or any before it, is incomplete. It reads files only, so it cannot tell whether a person really made the choice. That part is on you.
 
 ## Reference files
 

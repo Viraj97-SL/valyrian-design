@@ -8,7 +8,7 @@ A direction is an **idea with consequences**. "Clean and modern" has no conseque
 2. **Write down the obvious page.** The one you would make for any similar brief. Name its palette, type, hero and section order. This is what you are now not allowed to submit by accident.
 3. **Turn items from the list into ideas.** One sentence each: "What if the page behaved like ___?" Write at least six and discard the weak ones.
 4. **Choose three that disagree.** They should bet on different things: for example one on the work itself, one on a voice, one on a structure.
-5. **Follow the consequences.** For each, decide layout, type, colour, image, motion and the one signature moment. If a choice does not follow from the idea, question it.
+5. **Follow the consequences.** For each, decide layout, type, colour, image, motion and, if the idea has one, the signature moment. "None" is an honest answer, and better than a gimmick. If a choice does not follow from the idea, question it.
 
 ## Tests
 
@@ -18,8 +18,10 @@ A direction is an **idea with consequences**. "Clean and modern" has no conseque
 - **Reason test.** Can you defend each typeface and the accent colour in one line, without "clean", "modern", "elegant" or "premium"?
 - **Honesty test.** Did the content you have earn this layout, or does it need photographs and numbers that do not exist?
 
+- **Costume test.** A metaphor should organise the content, not dress it up. If a logbook page has fake paper and staples but nothing is logged, keep the structure and lose the costume.
+
 ## Writing it down
 
-Each direction needs a name, the idea in one sentence, what it bets on, layout, type with reasons, colour with reasons, the signature moment, what could go wrong, and the path of the rendered sample.
+Each direction needs a name, the idea in one sentence, what it bets on, layout, type with reasons, colour with reasons, the signature moment or "none", what could go wrong, and the path of the rendered sample.
 
 Say honestly which is the safest and which is the boldest. Offering one good direction and two weak ones takes the choice away from the user.
