@@ -63,6 +63,7 @@ KB is the piece's own files. Pieces marked three.js share one more file of about
 | `frost-thaw` | Loader | Progress that can go back | 621 |  |  |
 | `potion` | Loader | Progress, short waits | 95 | yes |  |
 | `balloon-words` | Text | Celebration heading | 99 |  |  |
+| `embroidered-title` | Text | Crafted heading that sews itself in | 175 |  |  |
 | `gold-leaf` | Text | Heading uncovered by rubbing | 210 |  |  |
 | `letterpress-title` | Text | Heading in any words, for print, craft or events | 235 |  |  |
 | `molten-title` | Text | Opening title with a build-up | 211 |  |  |
