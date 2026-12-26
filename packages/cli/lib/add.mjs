@@ -42,12 +42,15 @@ export function planAdd(items, names, { project, cwd, to, flag }) {
 
   for (const name of names) {
     const item = typeof name === 'object' ? name : items(name);
-    if (!item) throw new UserError(`No piece, template, pattern or theme called "${name}". Try: valyrian-design search <words>`);
+    if (!item) throw new UserError(`No piece, site, template, pattern or theme called "${name}". Try: valyrian-design search <words>`);
     if (item.kind === 'piece') {
       for (const f of item.files) put(path.join(at.served, item.id, f), runtimeFile(item, f));
       if (usesShared(item)) for (const f of readdirSync(`${PIECES}_shared`, { withFileTypes: true }).filter((d) => d.isFile()).map((d) => d.name)) copy(`${PIECES}_shared/${f}`, path.join(at.served, '_shared', f));
       for (const [file, text] of Object.entries(wrapper(item, ctx))) put(path.join(project.root, at.components, file), text);
       snippets.push({ id: item.id, text: snippet(item, ctx, exists) });
+    } else if (item.kind === 'site') {
+      for (const f of item.files) copy(item.dir + f, path.join(at.served, 'sites', item.id, f));
+      snippets.push({ id: item.id, text: `A whole site: ${at.base}/sites/${item.id}/index.html\nEvery word, price and person in it is a sample. To make it yours:\n${item.adapt.map((a) => `- ${a}`).join('\n')}\nThe pictures are made by https://github.com/Viraj97-SL/valyrian-design/blob/main/plugins/valyrian-design/skills/design-templates/assets/sites/${item.id}/scene.py` });
     } else if (item.kind === 'theme') {
       const dir = path.join(at.served, 'themes');
       const { css, files: used } = themeFonts(item.theme);

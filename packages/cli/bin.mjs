@@ -63,7 +63,7 @@ export function main(argv, { cwd = process.cwd(), out = (s) => process.stdout.wr
       else out(Object.entries(info).filter(([, v]) => v.length).map(([k, v]) => `${k}: ${Array.isArray(v) ? v.join(', ') : v}`).join('\n'));
     } else if (command === 'prompt') {
       const i = one(args[0]);
-      if (!i.prompt) throw new UserError(`Only pieces come with a prompt. "${i.id}" is a ${i.kind}.`);
+      if (!i.prompt) throw new UserError(`Only pieces and sites come with a prompt. "${i.id}" is a ${i.kind}.`);
       out(i.prompt);
     } else if (command === 'theme') {
       const i = args[0] && (items.get(`theme/${args[0].replace(/^theme\//, '')}`));

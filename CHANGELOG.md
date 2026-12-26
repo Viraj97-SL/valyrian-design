@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Whole sites with rendered pictures, starting with an engineer's portfolio you can operate. The gallery, install command and MCP server all offer them
 - A shadcn registry for the 14 pieces made only of text files, so `npx shadcn add Viraj97-SL/valyrian-design/wax-seal` works in a React project
 - A camera dial with click stops and a brass reception bell
 - `design-review` visits the page the way a person does: pictures down the scroll and in the first second, one contact sheet per width, weight, layout shift, blank canvases, broken images and text contrast measured from pixels, with limits for CI
