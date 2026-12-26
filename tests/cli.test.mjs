@@ -4,10 +4,10 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { main } from '../packages/cli/bin.mjs';
-import { planAdd, runtimeFile } from '../packages/cli/lib/add.mjs';
+import { registry, stale } from '../packages/cli/build-registry.mjs';
+import { planAdd, runtimeFile, usesShared } from '../packages/cli/lib/add.mjs';
 import { findItem, loadCatalog, searchItems } from '../packages/cli/lib/catalog.mjs';
 import { detect, findRoot, isInside, safeTarget } from '../packages/cli/lib/project.mjs';
-import { SAMPLES } from '../packages/cli/lib/samples.mjs';
 import { suggest } from '../packages/cli/lib/suggest.mjs';
 import { FORMATS, renderTheme, themeFonts } from '../packages/cli/lib/themes.mjs';
 import { events } from '../packages/cli/lib/wrappers.mjs';
@@ -102,7 +102,7 @@ test('every piece builds every wrapper, and every import it needs comes with it'
 test('every piece that cannot start empty has sample values', () => {
   for (const p of all('piece')) {
     const body = /(?:type|interface)\s+\w*Props\w*[^{]*\{([\s\S]*?)\n\}/.exec(readFileSync(p.tsx, 'utf8'))?.[1] ?? '';
-    for (const [, prop] of body.replaceAll('\r', '').matchAll(/^ {2}(\w+):/gm)) assert.ok(prop in (SAMPLES[p.id] ?? {}), `${p.id} needs a sample "${prop}"`);
+    for (const [, prop] of body.replaceAll('\r', '').matchAll(/^ {2}(\w+):/gm)) assert.ok(prop in (p.sample ?? {}), `${p.id}/piece.json needs "sample": { "${prop}": ... }`);
   }
 });
 test('events are found for wrappers to pass on', () => {
@@ -258,4 +258,24 @@ test('the command runs as a program', () => {
   const r = run(fileURLToPath(new URL('../packages/cli/bin.mjs', import.meta.url)), ['list', '--category', 'Loader']);
   assert.equal(r.status, 0, r.stderr);
   assert.match(r.stdout, /espresso-pour/);
+});
+
+test('the shadcn registry is up to date', () => {
+  const r = run(fileURLToPath(new URL('../packages/cli/build-registry.mjs', import.meta.url)), ['--check']);
+  assert.equal(r.status, 0, r.stderr);
+  assert.deepEqual(stale(), []);
+});
+test('the registry lists only files that survive as text, with three.js beside every piece that needs it', () => {
+  const made = registry();
+  const { items: listed } = JSON.parse(made.get('registry.json'));
+  assert.ok(listed.some((i) => i.name === 'wax-seal'));
+  for (const item of listed) {
+    for (const f of item.files) {
+      assert.ok(made.has(f.path) || existsSync(ROOT + f.path), f.path);
+      assert.match(f.path, /\.(js|tsx|txt)$/, `${item.name}: ${f.path}`);
+      assert.match(f.target, /^(~\/public\/valyrian\/|@components\/valyrian\/)[\w./-]+$/);
+    }
+    const needs = usesShared(items.get(`piece/${item.name}`));
+    for (const f of ['three.module.min.js', 'three-LICENSE.txt']) assert.equal(item.files.some((x) => x.target === `~/public/valyrian/_shared/${f}`), needs, `${item.name} ${f}`);
+  }
 });

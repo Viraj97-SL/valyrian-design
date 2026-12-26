@@ -20,6 +20,20 @@ npx github:Viraj97-SL/valyrian-design add wax-seal
 
 `add` takes `--to <dir>`, `--react`, `--vue`, `--svelte`, `--html`, `--dry-run` and `--force`.
 
+## With the shadcn command
+
+`registry.json` at the root lists the pieces that shadcn can carry, for a React project that already has `components.json`:
+
+```bash
+npx shadcn@latest add Viraj97-SL/valyrian-design/wax-seal
+```
+
+shadcn reads files from GitHub as text, so images and fonts would arrive broken. Only the pieces whose runtime is all text are listed, and their `still.webp` (the picture shown without WebGL) is left out. For every other piece, use `add` above. Its component is marked `'use client'` and loads the runtime from `/valyrian`.
+
+**three.js.** A piece that uses it brings `public/valyrian/_shared/three.module.min.js` and its licence. It is not the npm package: the runtime imports that file by a relative path and your bundler never sees it. All pieces share the one copy, and adding a second piece leaves it as it is. If your project also uses `three` from npm, the two are separate and the browser loads both.
+
+`registry.json` and `packages/cli/shadcn/` are generated. After changing a piece, run `npm run build:registry`; `npm test` fails when they are out of date.
+
 ## Where files go
 
 | Project | Runtime files | Wrapper |
