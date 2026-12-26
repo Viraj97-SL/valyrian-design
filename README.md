@@ -2,17 +2,29 @@
 
 **Scroll films and tactile 3D pieces for websites, and the design knowledge to use them well, as a Claude plugin.**
 
+**From the left side to the right side.** The same bike shop, with the same services, prices and booking form, taken through the [upgrade skill](plugins/valyrian-design/skills/design-upgrade/SKILL.md), which also checks that nothing was lost.
+
+[![Before: a purple gradient page with emoji cards. After: a wheel on a truing stand, real tools and a plain price list](showcase/before-after.webp)](examples/upgrade)
+
+We wrote the "before" page for this example, to be as typical as possible. A fair test on sites we did not write is still to come.
+
+## Films
+
 [![Harrow, a sword cooling from white heat to finished steel as you scroll](showcase/harrow.webp)](examples/cinema/harrow)
 
 [![The last move, a marble chess game that ends in checkmate as you scroll](showcase/last-move.webp)](examples/cinema/last-move)
 
 Scrolling plays these films. They were modelled, lit and rendered in code, and the [scenes, the page engine and the method](plugins/valyrian-design/skills/design-cinema/SKILL.md) are here.
 
-**Whole sites**, built the same way. In this one you drag the brass gate, and the precision and recall are counted again from the beads:
+## Whole sites
+
+Built the same way. In this one you drag the brass gate, and the precision and recall are counted again from the beads:
 
 [![An engineer's portfolio as a workbench of instruments, with a sorting tray, a balance and a card index](showcase/sites/engineer-portfolio.webp)](plugins/valyrian-design/skills/design-templates/assets/sites/engineer-portfolio)
 
-**Single pieces**, each a real control:
+## Pieces
+
+Single objects, each a real control:
 
 | [![Dragon egg](plugins/valyrian-design/skills/design-pieces/assets/dragon-egg/still.webp)](plugins/valyrian-design/skills/design-pieces/assets/dragon-egg) | [![Wax seal](plugins/valyrian-design/skills/design-pieces/assets/wax-seal/still.webp)](plugins/valyrian-design/skills/design-pieces/assets/wax-seal) | [![Keyring](plugins/valyrian-design/skills/design-pieces/assets/keyring/still.webp)](plugins/valyrian-design/skills/design-pieces/assets/keyring) |
 |---|---|---|
@@ -42,6 +54,7 @@ Then open the address it prints. It needs Node 22 or later and installs nothing.
 
 | | |
 |---|---|
+| [**Upgrade**](plugins/valyrian-design/skills/design-upgrade/SKILL.md) | Makes a working site look expensive in small, reversible steps, with 16 moves ranked by effect and risk, and a script that reports any link, field, heading or tag that went missing |
 | [**Films**](plugins/valyrian-design/skills/design-cinema/SKILL.md) | How to make a cinematic scroll page: camera, light, material, rendering, compression, with a working engine and Blender scene |
 | [**Pieces**](plugins/valyrian-design/skills/design-pieces/SKILL.md) | 63 interactive pieces: buttons, navigation, cards, inputs, loaders, text, backgrounds and 3D objects |
 | [**Handbook**](plugins/valyrian-design/skills/design-handbook/references) | Theory from zero, with worked examples, exercises and sources |
@@ -129,6 +142,10 @@ Build a landing page for my pottery studio. Use the library and patterns, and ma
 
 ```text
 Teach me why my colours look muddy, using my own site as the example.
+```
+
+```text
+This site works but looks AI-made. Make it look expensive, and do not break the booking form.
 ```
 
 ```text

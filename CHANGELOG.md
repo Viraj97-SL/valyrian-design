@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `design-upgrade`: a skill for the site that already works and looks AI-made, with a worked example, an inventory script that proves nothing was lost and side-by-side pictures
 - The engineer portfolio has sharper pictures, its own picture for phones and all its content in one file
 - Any words sewn in satin stitch on denim
 - A letterpress ticket you tear along its perforation
