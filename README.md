@@ -14,6 +14,8 @@ We wrote the "before" page for this example, to be as typical as possible. A fai
 
 [![The last move, a marble chess game that ends in checkmate as you scroll](showcase/last-move.webp)](examples/cinema/last-move)
 
+[![First light, a green coffee bean that roasts, breaks into grounds and ends as a steaming cup as you scroll](showcase/first-light.webp)](examples/cinema/first-light)
+
 Scrolling plays these films. They were modelled, lit and rendered in code, and the [scenes, the page engine and the method](plugins/valyrian-design/skills/design-cinema/SKILL.md) are here.
 
 ## Whole sites
