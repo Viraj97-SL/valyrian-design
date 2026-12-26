@@ -5,6 +5,8 @@
   "job": "Progress, short waits",
   "what": "A corked round flask in a brass cradle fills with glowing liquor as work gets done. It turns from jade to amber as the end comes near, sheds coloured light on the table, and settles with one slow swell of light when it is ready.",
   "touch": "Drag the flask to rock it and watch the liquid lag, climb the glass and settle; a passing pointer nudges it too. Set a value from code, or switch to the stirred indeterminate mode.",
+  "stage": true,
+  "edge": true,
   "tech": "three.js, liquid traced in a fragment shader with refraction and one internal reflection, 3D noise volume, two-pass refractive glass, spring slosh model",
   "tags": [
     "progress",

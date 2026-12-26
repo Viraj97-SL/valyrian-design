@@ -5,6 +5,8 @@
   "job": "Set and run a timer",
   "what": "A blown-glass hourglass in brass and walnut that sets a timer by being tipped. Sand rides with the glass, breaks into a slide when it gets too steep, and pours from bulb to bulb; let go and it swings upright and runs for exactly the time you chose.",
   "touch": "Drag around the glass to turn it: the further it tips, the longer the time. Let go to run it. Pause lays it on its side. Arrow keys, Page Up, Page Down, Home, End and Space also work.",
+  "stage": true,
+  "edge": true,
   "tech": "three.js, solid procedural walnut and brass, a fragment-shader ray march for the sand, two-pass refractive glass, volume-conserving sand solver",
   "tags": [
     "slider",

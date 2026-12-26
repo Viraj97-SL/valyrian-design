@@ -7,7 +7,9 @@
  * amount exact, and a fragment shader on the inner wall walks through the hollow
  * bulb until it meets that surface. Glass is a second pass that bends the first.
  */
+// stage: any CSS colour; the dark set gives way to a plain sweep of it, with the live shadow. edge: 'fade' melts it into the page.
 import * as THREE from '../_shared/three.module.min.js';
+import { colour, unfilmAces, hex, ink, fade } from './stage-option.js';
 
 /* ---------- studio: renderer, light, two-pass glass pipeline, lifecycle ---------- */
 
@@ -395,7 +397,7 @@ const CSS = `
 .hg-grab{position:absolute;left:50%;top:6%;width:min(74%,64vh);height:72%;transform:translateX(-50%);border-radius:50%;cursor:grab;outline:none;touch-action:none}
 .hg-grab:active{cursor:grabbing}
 .hg-bar{position:absolute;left:50%;bottom:clamp(14px,3.6%,34px);transform:translateX(-50%);display:flex;align-items:center;gap:18px}
-.hg-time{min-width:5.2ch;text-align:right;font-size:clamp(22px,3.4vh,32px);line-height:1;font-variant-numeric:tabular-nums lining-nums;letter-spacing:.02em;text-shadow:0 1px 0 #000}
+.hg-time{min-width:5.2ch;text-align:right;font-size:clamp(22px,3.4vh,32px);line-height:1;font-variant-numeric:tabular-nums lining-nums;letter-spacing:.02em;text-shadow:0 1px 0 var(--hg-halo,#000)}
 .hg-play{min-width:92px;min-height:44px;padding:0 20px;border:1px solid #c79a4c88;border-radius:3px;cursor:pointer;font:inherit;font-size:17px;color:#f0d9a6;background:#0a0f0ecc}
 .hg-play:hover{background:#c79a4c;color:#1a1208}.hg-play:active{background:#e2bb70;color:#1a1208}
 .hg-play:focus-visible{outline:2px solid #ffe2a0;outline-offset:4px}
@@ -441,6 +443,10 @@ export function mount(element, options = {}) {
   const clampV = v => Math.min(o.max, Math.max(o.min, Math.round(v / o.step) * o.step));
   const emit = (name, detail) => element.dispatchEvent(new CustomEvent(name, { detail, bubbles: true }));
 
+  // a stage colour of the caller's own: the dark set gives way to a plain sweep of that colour, with the live shadow
+  const own = colour(options.stage), before = [element.style.background, element.style.color]; let unfade = () => {};
+  if (own) { element.style.background = hex(own); element.style.color = ink(own, '#e6d3ac'); element.style.setProperty('--hg-halo', 'transparent'); }
+  if (o.edge === 'fade') element.style.background = 'transparent';
   element.classList.add('hg');
   const css = document.createElement('style'); css.textContent = CSS;
   const grab = document.createElement('div'); grab.className = 'hg-grab';
@@ -523,17 +529,18 @@ export function mount(element, options = {}) {
   const api = {
     get value() { return value; }, set value(v) { setValue(v, { silent: true }); sandGoal = value / o.max; if (mode !== 'running') mode = 'idle'; },
     get remaining() { return remaining; }, get state() { return mode; }, start, pause,
-    destroy() { clearInterval(timer); studio?.destroy(); [css, grab, bar, live].forEach(n => n.remove()); element.classList.remove('hg'); element.style.backgroundImage = ''; },
+    destroy() { clearInterval(timer); studio?.destroy(); [css, grab, bar, live].forEach(n => n.remove()); element.classList.remove('hg'); element.style.backgroundImage = ''; unfade(); [element.style.background, element.style.color] = before; element.style.removeProperty('--hg-halo'); },
   };
 
   let studio = null;
-  try { studio = build(); } catch (err) { console.warn('hourglass: no WebGL, showing the still', err); element.style.backgroundImage = `url("${o.fallback}")`; }
+  try { studio = build(); } catch (err) { console.warn('hourglass: no WebGL, showing the still', err); [element.style.background, element.style.color] = before; element.style.backgroundImage = `url("${o.fallback}")`; }
   return api;
 
   /* ---------- the object ---------- */
   function build() {
     const camera = new THREE.PerspectiveCamera(24, 1, .5, 40);
-    const S = createStudio(element, { envGLSL: ENV, camera, lost: away => { element.style.backgroundImage = away ? `url("${o.fallback}")` : ''; }, exposure: 1.02, bloom: .34, threshold: 1.5, vignette: .62 });
+    const S = createStudio(element, { envGLSL: ENV, camera, lost: away => { element.style.backgroundImage = away ? `url("${o.fallback}")` : ''; }, exposure: 1.02, bloom: .34, threshold: own ? 8 : 1.5, vignette: own ? 0 : .62 });
+    if (o.edge === 'fade') unfade = fade(S.canvas, element.clientWidth < 600 ? { wide: true, x: .035, y: .05, bottom: .035 } : { wide: true, x: .14, y: .1, bottom: .05 });
     const { scene, glass, shared, renderer } = S;
     renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.VSMShadowMap;
     const PIVOT = 1.66;
@@ -553,14 +560,17 @@ export function mount(element, options = {}) {
       float r = length(p.xy-vec2(-.1,.2)); float n = fbm(vec3(p.xy*2.2,1.)), f = vnoise(vec3(p.xy*46.,2.));
       albedo = vec3(.090,.118,.108)*(.7+.6*n)*(.92+.16*f)*mix(.16,1.,exp(-r*r*.16)); rough = .42+.35*n; bump = .0012*f+.003*n;
       gAlpha = smoothstep(4.6,2.2,p.y)*smoothstep(9.,4.,abs(p.x));`));
-    floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
-    scene.background = new THREE.Color(0x040706);
+    floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; if (own) floor.material = new THREE.ShadowMaterial({ color: 0x000000, opacity: .42, transparent: true }); scene.add(floor);
+    scene.background = own ? new THREE.Color(...unfilmAces(own, 1.02)) : new THREE.Color(0x040706);
     // backdrop glow behind the object, so the glass has something to bend
     const back = new THREE.Mesh(new THREE.PlaneGeometry(24, 12), new THREE.ShaderMaterial({ depthWrite: false, fog: false,
       vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }',
       fragmentShader: `varying vec2 vUv; ${NOISE_GLSL} void main(){ vec2 q = (vUv-vec2(.51,.40))*vec2(24.,12.); float g = exp(-dot(q*vec2(.30,.40),q*vec2(.30,.40)));
         vec3 c = mix(vec3(.0035,.0060,.0056), vec3(.050,.082,.076), g); c *= .92+.16*fbm(vec3(q*.8,3.)); gl_FragColor = vec4(c,1.); }` }));
-    back.position.set(0, 4.2, -5.4); scene.add(back);
+    back.position.set(0, 4.2, -5.4); if (!own) scene.add(back);
+    else { // on a plain sweep the foot needs its own shade where it touches
+      const contact = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 2.6).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, vertexShader: 'varying vec3 vQ; void main(){ vQ = position; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'varying vec3 vQ; void main(){ float r = length(vQ.xz); gl_FragColor = vec4(0.,0.,0., .55*exp(-max(r-.78,0.)/.09) + .12*exp(-max(r-.78,0.)/.4)); }' }));
+      contact.position.set(0, .003, -.62); scene.add(contact); }
 
     // stand: walnut foot and column behind the glass, brass pivot
     const stand = new THREE.Group(); scene.add(stand);

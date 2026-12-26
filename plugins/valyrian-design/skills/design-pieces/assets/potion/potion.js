@@ -7,7 +7,9 @@
  * way and leaves through the far wall into the light setup. The surface itself is
  * two damped springs plus ripples, so it lags, overshoots and settles like water.
  */
+// stage: any CSS colour; the dark set gives way to a plain sweep of it, with the live shadow. edge: 'fade' melts it into the page.
 import * as THREE from '../_shared/three.module.min.js';
+import { colour, unfilmAces, hex, ink, fade } from './stage-option.js';
 
 /* ---------- studio: renderer, light, two-pass glass pipeline, lifecycle ---------- */
 
@@ -406,6 +408,10 @@ export function mount(element, options = {}) {
   const o = { value: 0, max: 100, indeterminate: false, label: 'Loading', color: '#0fd6a0', doneColor: '#ffab2e', showValue: true, busyText: 'Brewing', doneText: 'Ready', fallback: new URL('./still.webp', import.meta.url).href, ...options };
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const emit = (n, detail) => element.dispatchEvent(new CustomEvent(n, { detail, bubbles: true }));
+  // a stage colour of the caller's own: the dark set gives way to a plain sweep of that colour, with the live shadow
+  const own = colour(options.stage), before = [element.style.background, element.style.color]; let unfade = () => {};
+  if (own) { element.style.background = hex(own); element.style.color = ink(own, '#e9d6c4'); }
+  if (o.edge === 'fade') element.style.background = 'transparent';
   element.classList.add('pt');
   const css = document.createElement('style'); css.textContent = CSS;
   const hit = document.createElement('div'); hit.className = 'pt-hit'; hit.setAttribute('role', 'progressbar'); hit.setAttribute('aria-label', o.label); hit.setAttribute('aria-valuemin', '0'); hit.setAttribute('aria-valuemax', o.max);
@@ -432,16 +438,17 @@ export function mount(element, options = {}) {
     set, get value() { return value; }, set value(v) { set(v); },
     get indeterminate() { return busy; }, set indeterminate(b) { busy = !!b; if (busy) done = false; describe(); },
     stir: (x, z = 0) => stir(x, z),
-    destroy() { studio?.fog?.dispose(); studio?.destroy(); [css, hit, num, live].forEach(n => n.remove()); element.classList.remove('pt'); element.style.backgroundImage = ''; },
+    destroy() { studio?.fog?.dispose(); studio?.destroy(); [css, hit, num, live].forEach(n => n.remove()); element.classList.remove('pt'); element.style.backgroundImage = ''; unfade(); [element.style.background, element.style.color] = before; },
   };
   value = Math.min(o.max, Math.max(0, o.value)); done = !busy && value >= o.max; describe();
-  try { studio = build(); } catch (err) { console.warn('potion: no WebGL, showing the still', err); element.style.backgroundImage = `url("${o.fallback}")`; }
+  try { studio = build(); } catch (err) { console.warn('potion: no WebGL, showing the still', err); [element.style.background, element.style.color] = before; element.style.backgroundImage = `url("${o.fallback}")`; }
   return api;
 
   /* ---------- the object ---------- */
   function build() {
     const camera = new THREE.PerspectiveCamera(24, 1, .5, 40);
-    const S = createStudio(element, { envGLSL: ENV, camera, lost: away => { element.style.backgroundImage = away ? `url("${o.fallback}")` : ''; }, exposure: 1.02, bloom: .55, threshold: 1.0, vignette: .6 });
+    const S = createStudio(element, { envGLSL: ENV, camera, lost: away => { element.style.backgroundImage = away ? `url("${o.fallback}")` : ''; }, exposure: 1.02, bloom: .55, threshold: own ? 8 : 1.0, vignette: own ? 0 : .6 });
+    if (o.edge === 'fade') unfade = fade(S.canvas, element.clientWidth < 600 ? { wide: true, x: .035, y: .05, bottom: .035 } : { wide: true, x: .14, y: .1, bottom: .05 });
     const { scene, glass, shared, renderer } = S;
     renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.VSMShadowMap;
     const CY = 1.10;                                                     // centre of the flask above the table
@@ -460,7 +467,7 @@ export function mount(element, options = {}) {
       float r = length(p.xy-vec2(-.1,.1)); float n = fbm(vec3(p.xy*1.9,1.)), f = vnoise(vec3(p.xy*46.,2.)), v = pow(1.-abs(2.*fbm(vec3(p.xy*1.1+4.,3.))-1.),14.);
       albedo = mix(vec3(.085,.050,.066),vec3(.17,.12,.125),v*.12)*(.65+.7*n)*(.93+.14*f)*mix(.14,1.,exp(-r*r*.16)); rough = .30+.35*n; bump = .0007*f+.002*n;
       gAlpha = smoothstep(4.6,2.2,p.y)*smoothstep(9.,4.,abs(p.x));`);
-    const floor = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), floorMat); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), floorMat); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; if (own) floor.material = new THREE.ShadowMaterial({ color: 0x000000, opacity: .42, transparent: true }); scene.add(floor);
     const caustic = new THREE.Mesh(new THREE.PlaneGeometry(6, 6), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { ...pool, uTime: shared.uTime, uLift: { value: 0 } },
       vertexShader: 'varying vec2 vQ; void main(){ vQ = position.xy; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }',
       fragmentShader: `varying vec2 vQ; uniform vec3 uPool; uniform float uTime, uLift; ${NOISE_GLSL}
@@ -470,12 +477,12 @@ export function mount(element, options = {}) {
           float ring = exp(-pow((r-.74)/.20,2.)), fall = 1./(1.+pow(r/.62,3.6)), edge = smoothstep(3.,1.6,r);
           vec3 c = uPool*(fall*.55+(web*.85+.15)*(ring*.55+fall*.55))*edge; gl_FragColor = vec4(c,1.); }` }));
     caustic.rotation.x = -Math.PI / 2; caustic.position.y = .003; scene.add(caustic);
-    scene.background = new THREE.Color(0x030203);
+    scene.background = own ? new THREE.Color(...unfilmAces(own, 1.02)) : new THREE.Color(0x030203);
     const back = new THREE.Mesh(new THREE.PlaneGeometry(24, 12), new THREE.ShaderMaterial({ depthWrite: false, uniforms: { ...pool },
       vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }',
       fragmentShader: `varying vec2 vUv; uniform vec3 uPool; ${NOISE_GLSL} void main(){ vec2 q = (vUv-vec2(.51,.40))*vec2(24.,12.); float g = exp(-dot(q*vec2(.30,.42),q*vec2(.30,.42)));
         vec3 c = mix(vec3(.0050,.0028,.0045), vec3(.092,.044,.066), g)+uPool*g*.012; c *= .9+.2*fbm(vec3(q*.8,3.)); gl_FragColor = vec4(c,1.); }` }));
-    back.position.set(0, 4.2, -5.4); scene.add(back);
+    back.position.set(0, 4.2, -5.4); if (!own) scene.add(back);
 
     // cradle: a brass ring on three bowed legs
     const ringY = CY - .50; const ring = add(scene, new THREE.TorusGeometry(.655, .036, 24, 140), brass, 0, ringY); ring.rotation.x = Math.PI / 2;
