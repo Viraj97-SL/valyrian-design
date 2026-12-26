@@ -1,5 +1,5 @@
 // Collects the metadata comment of every demo and template into catalog.json, the patterns
-// table in design-patterns/SKILL.md, and index.html. Use --check in CI.
+// tables in the skills, and the two gallery pages. Use --check in CI.
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
@@ -21,6 +21,21 @@ export function catalog() {
     return { id: f.slice(0, -5), skill, path, ...meta, category: SAME[meta.category] ?? meta.category };
   })).sort((a, b) => rank(a.category) - rank(b.category) || a.title.localeCompare(b.title));
 }
+const PIECE_ORDER = ['Button', '3D', 'Navigation', 'Card', 'Input', 'Loader', 'Text', 'Background'];
+const pieceRank = (c) => (PIECE_ORDER.includes(c) ? PIECE_ORDER.indexOf(c) : PIECE_ORDER.length);
+export function pieces() {
+  const dir = `${SKILLS}/design-pieces/assets`;
+  return readdirSync(root + dir).filter((d) => !d.startsWith('_')).map((d) => ({ ...JSON.parse(readFileSync(`${root}${dir}/${d}/piece.json`, 'utf8')), path: `${dir}/${d}` }))
+    .sort((a, b) => pieceRank(a.category) - pieceRank(b.category) || a.title.localeCompare(b.title));
+}
+export function films() {
+  return readdirSync(`${root}examples/cinema`).map((d) => {
+    const path = `examples/cinema/${d}`;
+    const raw = /<!--\s*valyrian:\s*(\{.*\})\s*-->/.exec(readFileSync(`${root}${path}/index.html`, 'utf8'))?.[1];
+    if (!raw) throw new Error(`${path} has no valyrian metadata comment`);
+    return { id: d, path, ...JSON.parse(raw) };
+  });
+}
 const rank = (c) => (ORDER.includes(c) ? ORDER.indexOf(c) : ORDER.length);
 
 function html(items) {
@@ -35,6 +50,15 @@ function html(items) {
     .replace('{{groups}}', [...groups].map(([g, list]) => `<section id="${slug(g)}"><h2>${esc(g)}</h2><ul>${list.map(card).join('\n')}</ul></section>`).join('\n'));
 }
 
+function home(list, reels, pages) {
+  const kinds = ['All', ...new Set(list.map((p) => p.category))];
+  return readFileSync(`${root}showcase/home.html`, 'utf8')
+    .replaceAll('{{pieces}}', list.length).replaceAll('{{pages}}', pages)
+    .replace('{{filter}}', kinds.map((k, i) => `<button type="button" aria-pressed="${i === 0}">${esc(k)}</button>`).join(''))
+    .replace('{{films}}', reels.map((f) => `<a class="film" href="${f.path}/index.html"><img src="${f.path}/${f.poster}" alt="" width="1280" height="720"><b>${esc(f.title)}</b><span>${esc(f.use)}</span></a>`).join('\n'))
+    .replace('{{list}}', list.map((p) => `<li data-kind="${esc(p.category)}"><a href="${p.path}/index.html"><img src="${p.path}/still.webp" alt="" width="1200" height="900" loading="lazy"><b>${esc(p.title)}</b></a><p>${esc(p.what)}</p><p class="do">${esc(p.touch)}</p><button type="button" data-prompt="${p.path}/piece.json">Copy the prompt</button></li>`).join('\n'));
+}
+
 export function outputs() {
   const items = catalog();
   const between = (path, rows) => [path, readFileSync(root + path, 'utf8').replace(/<!-- table:start -->[\s\S]*?<!-- table:end -->/, () => `<!-- table:start -->\n${rows.join('\n')}\n<!-- table:end -->`)];
@@ -44,10 +68,12 @@ export function outputs() {
   const guideFor = (id) => { const g = guides.find(([, text]) => text.includes(`${id}.html`)); if (!g) throw new Error(`no guide mentions ${id}.html`); return g[0]; };
   return {
     'showcase/catalog.json': `${JSON.stringify(items, null, 2)}\n`,
-    'index.html': html(items),
+    'pages.html': html(items),
+    'index.html': home(pieces(), films(), items.length),
     ...Object.fromEntries([
       between(`${SKILLS}/design-patterns/SKILL.md`, ['| Page in `assets/` | Kind | Use |', '|---|---|---|', ...of('design-patterns').map((i) => `| \`${i.id}.html\` | ${i.category} | ${cell(i.use)} |`)]),
       between(`${SKILLS}/design-templates/SKILL.md`, ['| File in `assets/` | Use | Guide |', '|---|---|---|', ...of('design-templates').map((i) => `| \`${i.id}.html\` | ${cell(i.use)} | \`references/${guideFor(i.id)}\` |`)]),
+      between(`${SKILLS}/design-pieces/SKILL.md`, ['| Folder in `assets/` | Kind | What it is |', '|---|---|---|', ...pieces().map((p) => `| \`${p.id}\` | ${p.category} | ${cell(p.what)} |`)]),
     ]),
   };
 }

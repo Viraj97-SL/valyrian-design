@@ -1,0 +1,21 @@
+{
+  "id": "mist-valley",
+  "title": "Mist valley",
+  "category": "Background",
+  "what": "A dark lake between black pine slopes at first light. Mist lies on the water and hangs in torn shelves on the hillsides, and the low sun breaks through the trees in long shafts that move as the mist does.",
+  "touch": "Scroll to move the hour from a moonlit night to sunrise. Sweep the pointer to push the mist aside and watch it slowly close again. The button in the corner stops all movement.",
+  "tech": "three.js, 5,000 instanced pines baked in Blender Cycles, volumetric ray march with sun shadow map, temporal blending, depth-aware upsampling, planar reflection",
+  "tags": [
+    "background",
+    "mist",
+    "volumetric",
+    "god rays",
+    "pines",
+    "lake",
+    "dawn",
+    "scroll",
+    "webgl"
+  ],
+  "size_kb": 319,
+  "prompt": "Build a living background in three.js: mist over a dark lake between pine slopes at first light. Ship an ES module with mount(element, options) returning hour, pause(), play() and destroy(). It must look like a photograph, not layered shapes.\n\nLand: a height function gives a narrow lake, banks, steep valley walls and a V-shaped gap where the sun comes up. Build it as a mesh whose rows spread out with distance from 9 to 1900 metres. Put a small islet with a handful of tall pines just left of centre, 66 metres away; it is the subject. Frame the edges with larger, nearer pines.\n\nPines: model five irregular conifers with real needles in Blender, render them once with transparent background, light from behind the shoulder in the red channel and sky light in green, and save one WebP atlas. Plant about 5,000 as instanced cards, near ones first, with sharpened alpha-to-coverage edges and a very slight sway.\n\nWater: draw the scene mirrored at half size, then sample it with small noise ripples, blurred downward. Keep it nearly still with a few patches of breeze. Use Fresnel with a dark base.\n\nMist: draw the scene with a depth texture. At about half the CSS resolution, march 38 steps per pixel spaced exponentially up to that depth. Density is three octaves of a tiling 48-cubed noise texture: a bank on the water 2 to 9 metres deep whose top swells and sinks, torn shelves 6 to 25 metres up the slopes, and thin haze. At each step look up an orthographic shadow map drawn from the sun, 2048 by 1024, so trees and ridges cut real shafts. Use a forward phase function (g 0.74) for the sun and cool ambient light elsewhere. Jitter the steps, blend 88% of the previous frame, then upsample by comparing depths so nothing bleeds over tree edges.\n\nHours: define key light setups for moonlit night, blue hour, first sun and sunrise, each with light direction, light, ambient, horizon, zenith and exposure, and blend between them. The moon fades out before the sun fades in. Night has soft stars and a moon in the gap. Warm light only where the sun reaches; shadows stay blue.\n\nStirring: keep a 40 by 26 grid of velocity, push and clearing over the picture. The pointer adds to it; it drifts, spreads and forgets over about seven seconds, and bends the noise lookup.\n\nFinish with bloom from bright pixels, ACES, light vignette and fine grain.\n\nAccess and care: hide the canvas from screen readers. Provide a 44 pixel pause button with aria-pressed. With reduced motion, drift at a quarter speed, stop the sway and soften stirring. Stop when off screen, hidden, or paused and settled. Cap DPR at 2 and lower resolution if frames run slow. Without WebGL show a still image. Let the page tie the hour to its scroll position or set it directly."
+}

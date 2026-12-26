@@ -1,6 +1,6 @@
 # Third-party material
 
-The `valyrian-design` plugin contains no third-party code or images. Its open themes and chart ramps use colour values from daisyUI, Catppuccin, Rosé Pine, Nord, Dracula, Solarized, Everforest, Kanagawa, Tokyo Night, Radix Colors, d3-scale-chromatic and ColorBrewer. Versions and changes are listed in `design-library/references/open-themes.md`, and full licence texts are in `design-library/licenses/`.
+`design-pieces/assets/_shared/` holds [three.js](https://github.com/mrdoob/three.js) r187 (MIT), bundled and minified, with its licence beside it. Pieces that draw letters embed EB Garamond or Cormorant Garamond under the SIL Open Font License, with the licence in the piece folder. Everything else in the `valyrian-design` plugin, including every picture, was made for it. Its open themes and chart ramps use colour values from daisyUI, Catppuccin, Rosé Pine, Nord, Dracula, Solarized, Everforest, Kanagawa, Tokyo Night, Radix Colors, d3-scale-chromatic and ColorBrewer. Versions and changes are listed in `design-library/references/open-themes.md`, and full licence texts are in `design-library/licenses/`.
 
 This product includes color specifications and designs developed by Cynthia Brewer (http://colorbrewer.org/).
 
@@ -8,7 +8,7 @@ The separate `valyrian-react-kit` plugin holds 298 components copied under the M
 
 `design-library/fonts/` holds 57 font families from [google/fonts](https://github.com/google/fonts), each under the SIL Open Font License 1.1 with its licence file beside it. The files are subsets converted to WOFF2: Latin, plus Sinhala and Tamil for those two families. None of the families included declares a Reserved Font Name. If you copy a font, copy its licence file too.
 
-`examples/` includes fonts from [google/fonts](https://github.com/google/fonts), each under the SIL Open Font License 1.1 with its licence file beside it: Archivo, Hanken Grotesk, Literata and Sofia Sans.
+`examples/` includes fonts from [google/fonts](https://github.com/google/fonts), each under the SIL Open Font License 1.1 with its licence file beside it: Archivo, Bodoni Moda, Hanken Grotesk, Literata and Sofia Sans.
 
 `assets/DESIGN.md` in the design-direction skill is our own template. It follows the structure of the [DESIGN.md format](https://github.com/google-labs-code/design.md) by Google (Apache-2.0).
 

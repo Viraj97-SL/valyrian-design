@@ -1,0 +1,59 @@
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { get } from 'node:http';
+import { dirname, resolve } from 'node:path';
+import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { films, pieces } from '../scripts/build-showcase.mjs';
+import { server } from '../scripts/serve.mjs';
+
+const root = fileURLToPath(new URL('../', import.meta.url));
+const read = (p) => readFileSync(root + p, 'utf8');
+const OUTSIDE = /(?:src|href)=["']https?:|(?:from|import\(|fetch\()\s*["'`]https?:|url\(["']?https?:/i;
+
+test('piece ids are unique', () => { const l = pieces(); assert.equal(new Set(l.map((p) => p.id)).size, l.length); });
+for (const p of pieces()) {
+  test(`piece ${p.id}: complete, self-contained, a sensible size`, () => {
+    assert.ok(p.path.endsWith(`/${p.id}`));
+    for (const k of ['title', 'category', 'what', 'touch', 'tech', 'tags']) assert.ok(p[k]?.length, k);
+    assert.ok(p.prompt.length > 600, 'the prompt must describe how to build it');
+    for (const f of ['index.html', `${p.id}.js`, `${p.id}.tsx`, 'still.webp']) assert.ok(existsSync(`${root}${p.path}/${f}`), f);
+    const files = readdirSync(root + p.path);
+    assert.ok(files.reduce((n, f) => n + statSync(`${root}${p.path}/${f}`).size, 0) < 900_000, 'too large');
+    for (const f of files.filter((f) => /\.(js|html)$/.test(f))) {
+      const text = read(`${p.path}/${f}`);
+      assert.doesNotMatch(text, OUTSIDE, f);
+      for (const [, u] of text.matchAll(/(?:from\s*|import\(|new URL\()\s*["'](\.\.?\/[^"']+)["']/g)) assert.ok(existsSync(resolve(root, p.path, u)), `${f} needs ${u}`);
+    }
+    const source = files.filter((f) => f.endsWith('.js')).map((f) => read(`${p.path}/${f}`)).join('\n');
+    assert.match(source, /export (?:async )?function mount|export \{[^}]*mount/);
+    assert.match(source, /prefers-reduced-motion/);
+    assert.match(source, /destroy/);
+    if (/font\/woff2|\.woff2/.test(source)) assert.ok(files.some((f) => f.endsWith('-OFL.txt')), 'font licence missing');
+  });
+}
+for (const f of films()) {
+  test(`film ${f.id}: two full sets of frames, stills and a light download`, () => {
+    for (const set of ['d', 'm']) {
+      const frames = readdirSync(`${root}${f.path}/frames/${set}`);
+      assert.ok(frames.length >= 100, `${set} has ${frames.length} frames`);
+      assert.ok(frames.reduce((n, x) => n + statSync(`${root}${f.path}/frames/${set}/${x}`).size, 0) < 5_500_000, `${set} is too heavy`);
+    }
+    const page = read(`${f.path}/index.html`);
+    assert.doesNotMatch(page, OUTSIDE);
+    assert.match(page, /prefers-reduced-motion/);
+    for (const [, u] of page.matchAll(/(?:src|href)="([^"#$:]+)"/g)) assert.ok(existsSync(resolve(root, f.path, u)), u);
+  });
+}
+test('the front page points only at files that exist', () => {
+  for (const [, u] of read('index.html').matchAll(/(?:src|href|data-prompt)="([^"#:]+)"|url\("([^"]+)"\)/g)) if (u) assert.ok(existsSync(resolve(dirname(`${root}index.html`), u)), u);
+});
+test('the local server stays inside the repository', async () => {
+  await new Promise((r) => { server.listen(0, '127.0.0.1', r); });
+  const status = (path) => new Promise((ok, no) => { get({ host: '127.0.0.1', port: server.address().port, path }, (r) => { r.resume(); ok(r.statusCode); }).on('error', no); });
+  try {
+    assert.equal(await status('/'), 200);
+    assert.equal(await status('/README.md'), 200);
+    for (const p of ['/../../etc/passwd', '/%2e%2e/%2e%2e/etc/passwd', '/..%2f..%2fetc/passwd', '/.git/config', '/%00', '/%', '/nothing']) assert.equal(await status(p), 404, p);
+  } finally { server.close(); server.closeAllConnections(); }
+});

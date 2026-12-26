@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Moon ink</title>
+<style>
+@font-face{font-family:"Moon Ink";src:url("cormorantgaramond.woff2") format("woff2");font-weight:300 700;font-display:swap}
+html,body{margin:0;height:100%;background:#07090d;overflow:hidden}
+body{font-family:"Moon Ink","Palatino Linotype",Palatino,Georgia,serif}
+#stage{width:100vw;height:100vh;height:100dvh}
+</style>
+</head>
+<body>
+<main id="stage" data-piece></main>
+<script type="module">
+import { mount } from './moon-ink.js';
+const stage = document.getElementById('stage');
+stage.piece = mount(stage, { text: 'What the dark keeps, the moon gives back', font: '700 1em "Moon Ink", Georgia, serif', tag: 'h1' });
+if (location.search.includes('hold')) stage.piece.advance?.(0.02);
+</script>
+</body>
+</html>

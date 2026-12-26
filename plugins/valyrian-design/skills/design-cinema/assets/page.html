@@ -1,0 +1,194 @@
+<!doctype html>
+<!-- The page engine. Copy it, put your frames in frames/d and frames/m, and change type, layout, words and the live layer. -->
+<!-- example: {"title":"Harrow","use":"A sword cools from white heat to finished steel as you scroll.","poster":"frames/d/f119.webp"} -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Harrow, a sword by Hale and Thorne</title>
+<meta name="description" content="One sword, from white heat to cold steel. Scroll to cool it.">
+<link rel="preload" as="image" href="frames/d/f000.webp" media="(min-aspect-ratio: 9/10)">
+<link rel="preload" as="image" href="frames/m/f000.webp" media="(max-aspect-ratio: 9/10)">
+<style>
+@font-face{font-family:"Bodoni Moda";src:url(fonts/bodonimoda.woff2) format("woff2");font-weight:400 900;font-display:swap}
+@font-face{font-family:"Hanken Grotesk";src:url(fonts/hankengrotesk.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{--ink:#05070b;--bone:#ece7dd;--ash:#a9adb3;--ember:#ff8a2b;--edge:clamp(1.25rem,4vw,4rem);color-scheme:dark}
+*{box-sizing:border-box}
+html{background:var(--ink)}
+body{margin:0;color:var(--bone);font:400 clamp(1.0625rem,1vw + .8rem,1.3rem)/1.5 "Hanken Grotesk",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,p,dl,dd,figure{margin:0}
+a{color:inherit;text-underline-offset:.25em;text-decoration-thickness:1px}
+:focus-visible{outline:2px solid var(--ember);outline-offset:5px}
+h1,h2,.name{font-family:"Bodoni Moda",Didot,"Times New Roman",serif;font-weight:470;font-variation-settings:"opsz" 22;letter-spacing:-.03em;line-height:.95;text-wrap:balance}
+h1,h2{font-size:clamp(2.9rem,7.2vw,8.2rem)}
+.skip{position:fixed;left:-99rem;z-index:9;background:var(--bone);color:var(--ink);padding:.8rem 1.2rem}.skip:focus{left:1rem;top:1rem}
+.bar{position:fixed;inset:0 0 auto;z-index:4;display:flex;justify-content:space-between;align-items:center;padding:1.25rem var(--edge)}
+.bar b{font:500 1.125rem "Bodoni Moda",Didot,serif}
+.bar a{padding:.7rem 0}
+@media (max-width:24rem){.bar{font-size:.95rem;white-space:nowrap}.bar b{font-size:1rem}}
+
+/* The film. A tall section whose child stays in place; how far you are through it is the time. */
+.film{height:760svh;position:relative}
+.stage{position:sticky;top:0;height:100svh;overflow:clip;background:var(--ink)}
+.stage canvas,.stage .still{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+/* The big name sits UNDER the picture. "lighten" lets it show through the dark air but not through the bright steel. */
+.name{position:absolute;inset:0;display:grid;place-items:center;font-size:26.5vw;letter-spacing:-.045em;font-variation-settings:"opsz" 96;font-weight:400;color:#35506e;opacity:var(--name,0);transform:scale(calc(1.06 - .06*var(--name,0)));white-space:nowrap;padding-bottom:.04em}
+#film{mix-blend-mode:lighten}
+#embers{pointer-events:none}
+.beat{position:absolute;max-width:min(38rem,84vw);opacity:var(--o,0);transform:translate3d(0,calc((1 - var(--o,0))*var(--d,1)*2.2rem),0);will-change:transform,opacity}
+.beat p{margin-top:1.4rem;max-width:27rem;color:#d9d6cf}
+.beat:not(.on){visibility:hidden}
+.b1{left:var(--edge);top:15svh}
+.b0{right:var(--edge);bottom:11svh;max-width:min(23rem,60vw)}.b0 p{margin:0}
+.b2{right:var(--edge);bottom:13svh}.b3{left:var(--edge);top:17svh}.b4{right:var(--edge);bottom:12svh}.b5{right:var(--edge);top:50%;translate:0 -50%}
+.b2,.b4,.b5{max-width:min(32rem,46vw)}
+.b2 h2,.b3 h2,.b4 h2,.b5 h2{font-size:clamp(2.6rem,5.4vw,6.2rem)}
+.b6{inset:auto var(--edge) 6svh;max-width:none;display:flex;flex-wrap:wrap;gap:1.5rem 4rem;align-items:end;justify-content:space-between}
+.b6 dl{display:flex;flex-wrap:wrap;gap:1rem 3.25rem}
+dt{color:var(--ash);font-size:1rem}dd{font-size:1.5rem;font-variant-numeric:tabular-nums}
+.btn{display:inline-flex;align-items:center;min-height:3.4rem;padding:0 1.9rem;border-radius:99px;background:var(--bone);color:var(--ink);font:600 1.0625rem "Hanken Grotesk",sans-serif;text-decoration:none;border:0;cursor:pointer;transition:background-color .2s}
+.btn:hover{background:#fff}
+.heat{position:absolute;left:31vw;top:1.25rem;height:3.1rem;display:flex;gap:.9rem;align-items:center;font-variant-numeric:tabular-nums;font-size:1.25rem;opacity:var(--h,1)}
+.heat i{display:block;width:2px;height:2.4rem;background:linear-gradient(to top,var(--ember) var(--t,100%),rgb(255 255 255/.22) 0)}
+
+/* After the film */
+.after{position:relative;background:var(--ink);padding:clamp(5rem,14vh,10rem) var(--edge)}
+.making{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:clamp(3rem,9vh,8rem) 1.5rem}
+.making figure img{display:block;width:100%;height:auto}
+.making figure:nth-child(1){grid-column:1/9}.making figure:nth-child(2){grid-column:7/13}.making figure:nth-child(3){grid-column:1/7}
+figcaption{margin-top:1.1rem;max-width:30rem;color:#d0cdc6}
+.ask{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2.5rem clamp(2rem,8vw,9rem);align-items:start;border-top:1px solid #27303c}
+form{display:grid;gap:1.4rem}
+label{display:block;margin-bottom:.45rem}
+input,textarea{width:100%;font:inherit;color:inherit;background:#0f141c;border:1px solid #66717f;border-radius:4px;padding:.85rem 1rem}
+textarea{min-height:7.5rem;resize:vertical}
+[aria-invalid=true]{border-color:#ff9d7a}
+.err{color:#ffb59a;margin-top:.4rem}.err:empty{display:none}
+footer{padding:2.5rem var(--edge) 3rem;color:var(--ash);font-size:1rem;display:flex;flex-wrap:wrap;gap:1rem 3rem;justify-content:space-between}
+footer p{max-width:44rem}
+
+@media (max-width:760px){
+  .b1{top:12svh}.b0{left:auto;right:var(--edge);bottom:6svh;max-width:52vw}
+  .b2,.b3,.b4,.b5{left:var(--edge);right:var(--edge);top:auto;bottom:9svh;max-width:none;translate:none}
+  .b3{top:12svh;bottom:auto}
+  .heat{left:var(--edge);top:auto;bottom:6svh;text-shadow:0 0 1.2rem #05070b,0 0 .4rem #05070b}
+  .b2{bottom:20svh}
+  /* On a narrow screen the words cross the picture, so darken the air behind them. */
+  .stage::after{content:'';position:absolute;inset:auto 0 0;height:46svh;background:linear-gradient(to top,rgb(5 7 11/.86),transparent);z-index:0}
+  .beat,.heat{z-index:1}
+  .b3::before{content:'';position:absolute;inset:-14svh -2rem -3rem;background:linear-gradient(to bottom,rgb(5 7 11/.88) 60%,transparent);z-index:-1}
+  .name{font-size:27vw}
+  .b6{bottom:4svh}.b6 dl{display:grid;grid-template-columns:1fr 1fr;gap:.6rem 5.5rem;width:100%}dd{font-size:1.25rem}
+  .making figure:nth-child(n){grid-column:1/-1}.ask{grid-template-columns:minmax(0,1fr)}
+}
+/* No scripts, or motion turned off: the same story as a sequence of still pictures. */
+.still-mode .film{height:auto}.still-mode .stage{position:static;height:auto;overflow:visible;display:grid;gap:4rem;padding:7rem var(--edge) 0}
+.still-mode .stage canvas,.still-mode .heat,.still-mode .name{display:none}
+.still-mode .stage .still{position:static;height:auto}
+.still-mode .beat{position:static;opacity:1;visibility:visible;transform:none;translate:none;max-width:44rem}
+.js:not(.still-mode) .still{display:none}
+</style>
+<script>
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+document.documentElement.className=calm.matches?'js still-mode':'js';
+calm.addEventListener('change',()=>location.reload());
+</script>
+<noscript><style>.film{height:auto!important}.stage{position:static!important;height:auto!important;display:grid;gap:4rem;padding:7rem var(--edge) 0}.stage canvas,.heat,.name{display:none!important}.stage .still{position:static!important;height:auto!important}.beat{position:static!important;opacity:1!important;visibility:visible!important;transform:none!important;translate:none!important}</style></noscript>
+</head>
+<body>
+<a class="skip" href="#making">Skip the film</a>
+<header class="bar"><b>Hale and Thorne</b><a href="#ask">Ask about a sword</a></header>
+<main>
+<section class="film" id="film-section" aria-label="A sword cooling from white heat to finished steel">
+  <div class="stage">
+    <div class="name" aria-hidden="true">Harrow</div>
+    <canvas id="film" role="img" aria-label="The camera follows a glowing blade as it cools, passes the bronze guard and a red gemstone, then draws back to show the whole sword."></canvas>
+    <canvas id="embers" aria-hidden="true"></canvas>
+    <img class="still" src="frames/d/f012.webp" alt="A blade glowing orange, straight from the forge" width="1280" height="720" loading="lazy">
+    <div class="beat b1" data-in="-1" data-out=".13"><h1>Steel remembers the fire</h1></div>
+    <div class="beat b0" data-in="-1" data-out=".10"><p>This is Harrow. Eleven weeks ago it was a bar the length of your hand. Scroll to cool it.</p></div>
+    <div class="beat b2" data-in=".17" data-out=".31"><h2>Hot, it moves like clay</h2><p>Every blow lands in the first forty seconds. After that the bar goes back in the fire.</p></div>
+    <img class="still" src="frames/d/f052.webp" alt="Cold steel with a flowing pattern like wood grain" width="1280" height="720" loading="lazy">
+    <div class="beat b3" data-in=".36" data-out=".53"><h2>Cold, it shows its grain</h2><p>Two steels, folded and welded until they flow. A weak acid darkens one and leaves the other bright.</p></div>
+    <img class="still" src="frames/d/f074.webp" alt="The bronze guard, curved towards the blade" width="1280" height="720" loading="lazy">
+    <div class="beat b4" data-in=".575" data-out=".69"><h2>Bronze where hands go</h2><p>The guard is cast, then filed by eye. It will darken everywhere except where you touch it.</p></div>
+    <img class="still" src="frames/d/f093.webp" alt="A red gemstone set in the pommel" width="1280" height="720" loading="lazy">
+    <div class="beat b5" data-in=".745" data-out=".845"><h2>One garnet, for no reason</h2><p>It balances nothing and does nothing. Every sword we make has one.</p></div>
+    <img class="still" src="frames/d/f119.webp" alt="The finished sword, lying across the frame" width="1280" height="720" loading="lazy">
+    <div class="beat b6" data-in=".915" data-out="2"><dl><div><dt>Length</dt><dd>112 cm</dd></div><div><dt>Weight</dt><dd>1,180 g</dd></div><div><dt>Made</dt><dd>Once</dd></div></dl><a class="btn" href="#ask">Ask about the next one</a></div>
+    <div class="heat" aria-hidden="true"><i></i><span id="temp">1,140 °C</span></div>
+  </div>
+</section>
+
+<section class="after" id="making">
+  <div class="making">
+    <figure><img src="stills/grain.webp" alt="Close view of the folded steel, light running along the ridge" width="1280" height="720" loading="lazy"><figcaption>No two blades fold the same way. We photograph the pattern before the sword leaves, so it can always be told from a copy.</figcaption></figure>
+    <figure><img src="stills/grip.webp" alt="The grip, wrapped in oxblood leather with bronze wire" width="1280" height="720" loading="lazy"><figcaption>Oxblood leather over cord, with one turn of wire for every five of cord. It is meant to be held, so it is meant to wear.</figcaption></figure>
+    <figure><img src="stills/tip.webp" alt="The tip of the blade" width="1280" height="720" loading="lazy"><figcaption>We leave the edge blunt. Harrow was made to be looked at for a few hundred years.</figcaption></figure>
+  </div>
+</section>
+<section class="after ask" id="ask">
+  <div><h2>We start two more in spring</h2><p style="margin-top:1.4rem;max-width:28rem;color:#d0cdc6">Tell us what it is for. A wedding, a stage, a wall, a promise. We answer by letter.</p></div>
+  <form novalidate>
+    <div><label for="who">Your name</label><input id="who" name="who" autocomplete="name" aria-describedby="who-e"><p class="err" id="who-e"></p></div>
+    <div><label for="where">Email or postal address</label><input id="where" name="where" autocomplete="email" aria-describedby="where-e"><p class="err" id="where-e"></p></div>
+    <div><label for="why">What is it for?</label><textarea id="why" name="why"></textarea></div>
+    <div><button class="btn">Write to the forge</button></div><p id="sent" role="status"></p>
+  </form>
+</section>
+</main>
+<footer><p>Hale and Thorne, Harrow and everything said about them are invented. Every image is a 3D render made for this page with Blender.</p><p>Set in Bodoni Moda and Hanken Grotesk.</p></footer>
+
+<script>
+if(!document.documentElement.classList.contains('still-mode')){
+const N=120,$=s=>document.querySelector(s),sec=$('#film-section'),cv=$('#film'),ctx=cv.getContext('2d',{alpha:false}),em=$('#embers'),ex=em.getContext('2d'),root=sec.style;
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),smooth=t=>t*t*(3-2*t);
+/* Hold on the moments that matter, travel quickly between them: [scroll, film time]. */
+const BEATS=[[0,0],[.10,.07],[.17,.16],[.30,.25],[.38,.40],[.52,.50],[.585,.605],[.68,.635],[.75,.775],[.84,.80],[.95,1],[1,1]];
+const time=p=>{for(let i=1;i<BEATS.length;i++){const[a,x]=BEATS[i-1],[b,y]=BEATS[i];if(p<=b)return x+(y-x)*smooth(clamp((p-a)/(b-a)))}return 1};
+const HEAT=[[0,1],[.10,.9],[.30,.42],[.43,0]],heat=t=>{for(let i=1;i<HEAT.length;i++){const[a,x]=HEAT[i-1],[b,y]=HEAT[i];if(t<=b)return x+(y-x)*smooth(clamp((t-a)/(b-a)))}return 0};
+
+/* Frames load coarse to fine, so a fast scroll always finds a neighbour to show. */
+let set,imgs,W,H,run=0;
+function load(){const want=innerWidth/innerHeight<.9?'m':'d';if(want===set)return;set=want;imgs=[];const id=++run,q=[0,N-1];
+ for(let s=32;s>=1;s/=2)for(let i=0;i<N;i+=s)if(!q.includes(i))q.push(i);
+ const next=()=>{if(id!==run||!q.length)return;const i=q.shift(),im=new Image();im.src=`frames/${set}/f${String(i).padStart(3,'0')}.webp`;im.decode().then(()=>{if(id===run){imgs[i]=im;dirty=true}}).catch(()=>{}).finally(next)};
+ for(let k=0;k<6;k++)next()}
+const near=i=>{for(let d=0;d<N;d++){if(imgs[i-d])return imgs[i-d];if(imgs[i+d])return imgs[i+d]}};
+function draw(im){const s=Math.max(W/im.naturalWidth,H/im.naturalHeight),w=im.naturalWidth*s,h=im.naturalHeight*s;ctx.drawImage(im,(W-w)/2,(H-h)/2,w,h)}
+function size(){const r=Math.min(devicePixelRatio||1,1.75);W=cv.width=em.width=Math.round(cv.clientWidth*r);H=cv.height=em.height=Math.round(cv.clientHeight*r);load();dirty=true}
+
+/* Embers: born from the blade while it is hot, pushed by the pointer and by the scroll. */
+const E=[],ptr={x:-1e4,y:-1e4,vx:0,vy:0};let vel=0;
+addEventListener('pointermove',e=>{const r=em.width/em.clientWidth,x=e.clientX*r,y=e.clientY*r;if(ptr.x>-1e3){ptr.vx+=(x-ptr.x)*.12;ptr.vy+=(y-ptr.y)*.12}ptr.x=x;ptr.y=y},{passive:true});
+function embers(h,dt){ex.clearRect(0,0,W,H);const u=W/1440+.45;
+ for(let k=0;k<3&&E.length<150;k++)if(Math.random()<h*dt*26){const s=Math.random();E.push({x:s*W,y:H*(1-.98*s)+(Math.random()-.5)*H*.2,vx:(Math.random()-.4)*46*u,vy:-(30+Math.random()*95)*u,l:0,m:1.4+Math.random()*2.8,r:(.5+Math.random()**3*2.3)*u,p:Math.random()*9})}
+ ex.globalCompositeOperation='lighter';
+ for(let i=E.length-1;i>=0;i--){const e=E[i];e.l+=dt;if(e.l>e.m){E.splice(i,1);continue}
+  const dx=e.x-ptr.x,dy=e.y-ptr.y,q=Math.exp(-(dx*dx+dy*dy)/(2*(110*u)**2));e.vx+=ptr.vx*q*2.2;e.vy+=ptr.vy*q*2.2;
+  e.vx+=Math.sin(e.p+e.l*3.1)*42*u*dt;e.vx*=1-.6*dt;e.vy*=1-.25*dt;const mx=e.vx*dt,my=(e.vy-vel*5200*u)*dt;e.x+=mx;e.y+=my;
+  const a=Math.min(1,e.l*5)*(1-e.l/e.m)**1.2*(.55+.45*Math.sin(e.p*7+e.l*22)),len=Math.hypot(mx,my);
+  ex.strokeStyle=`rgba(255,${130+90*(1-e.l/e.m)|0},${40+60*(1-e.l/e.m)|0},${a})`;ex.lineWidth=e.r*1.5;ex.lineCap='round';ex.beginPath();ex.moveTo(e.x,e.y);ex.lineTo(e.x-mx*1.6-(len<.5?.5:0),e.y-my*1.6);ex.stroke();
+  if(e.r>1.3*u){ex.fillStyle=`rgba(255,110,20,${a*.13})`;ex.beginPath();ex.arc(e.x,e.y,e.r*6,0,7);ex.fill()}}
+ ptr.vx*=.82;ptr.vy*=.82}
+
+const beats=[...document.querySelectorAll('.beat')].map(el=>({el,a:+el.dataset.in,b:+el.dataset.out}));
+let cur=-1,dirty=true,last=0,shown=-1;
+function tick(now){requestAnimationFrame(tick);const dt=Math.min(.05,(now-last)/1000);last=now;
+ const box=sec.getBoundingClientRect();if(box.bottom<0)return;
+ const goal=clamp(-box.top/(box.height-innerHeight));if(cur<0)cur=goal;const before=cur;cur+=(goal-cur)*(1-Math.exp(-dt*9));if(Math.abs(goal-cur)<.00004)cur=goal;vel=vel*.8+(cur-before)*.2;
+ const t=time(cur),f=t*(N-1),i=Math.floor(f),h=heat(t);
+ if((dirty||Math.abs(f-shown)>.004)&&W){const A=near(Math.round(f));if(A){draw(A);shown=f;dirty=false}
+  for(const b of beats){const o=Math.min(smooth(clamp((cur-b.a)/.03)),1-smooth(clamp((cur-b.b)/.03)));b.el.classList.toggle('on',o>.01);b.el.style.setProperty('--o',o.toFixed(3));b.el.style.setProperty('--d',cur>b.b?-1:1)}
+  root.setProperty('--name',smooth(clamp((cur-.87)/.07)).toFixed(3));root.setProperty('--t',(h*100).toFixed(1)+'%');root.setProperty('--h',(1-smooth(clamp((cur-.37)/.04))).toFixed(3));
+  $('#temp').textContent=Math.round(20+1120*h**.75).toLocaleString('en-GB')+' °C'}
+ if(h>.02||E.length)embers(h,dt)}
+/* Tabbing into the button at the end of the film must bring it into view. */
+sec.addEventListener('focusin',()=>{if(cur<.95)scrollTo(0,sec.offsetTop+sec.offsetHeight-innerHeight)});
+addEventListener('resize',size);size();requestAnimationFrame(tick);
+}
+document.querySelector('form').addEventListener('submit',e=>{e.preventDefault();let first;for(const[id,msg]of[['who','Tell us who is asking.'],['where','Give us somewhere to write back to.']]){const i=document.getElementById(id),bad=!i.value.trim();i.setAttribute('aria-invalid',bad);document.getElementById(id+'-e').textContent=bad?msg:'';if(bad)first??=i}
+ if(first){first.focus();return}document.getElementById('sent').textContent='This is a demonstration, so nothing was sent. On a real site your letter would be on its way.'});
+</script>
+</body>
+</html>

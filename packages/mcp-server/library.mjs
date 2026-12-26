@@ -6,6 +6,8 @@ import { fileURLToPath } from 'node:url';
 const repo = fileURLToPath(new URL('../../', import.meta.url));
 const SKILLS = `${repo}plugins/valyrian-design/skills`;
 
+const SOURCE = 'https://github.com/Viraj97-SL/valyrian-design/tree/main/plugins/valyrian-design/skills/design-pieces/assets';
+
 export function loadLibrary() {
   const guides = new Map();
   const put = (id, kind, path) => {
@@ -22,7 +24,11 @@ export function loadLibrary() {
       if (f.endsWith('.md') && f !== 'rules.md') put(`${short}/${f.slice(0, -3)}`, short === 'handbook' ? 'chapter' : short === 'patterns' ? 'pattern' : 'guide', `${SKILLS}/${skill}/references/${f}`);
     }
     for (const f of list('assets')) {
-      if (f.endsWith('.html')) put(`example/${f.slice(0, -5)}`, 'example', `${SKILLS}/${skill}/assets/${f}`);
+      const piece = `${SKILLS}/${skill}/assets/${f}/piece.json`;
+      if (short === 'pieces' && existsSync(piece)) {
+        const p = JSON.parse(readFileSync(piece, 'utf8'));
+        guides.set(`piece/${f}`, { id: `piece/${f}`, kind: 'piece', title: `${p.title}. ${p.category}. ${p.what} (${p.tags.join(', ')})`, text: `# ${p.title}\n\n${p.what}\n\nTouch: ${p.touch}\nTechnique: ${p.tech}\nSource: ${SOURCE}/${f}\n\n## Prompt\n\n${p.prompt}` });
+      } else if (f.endsWith('.html')) put(`example/${f.slice(0, -5)}`, 'example', `${SKILLS}/${skill}/assets/${f}`);
       else if (f === 'themes.css') put('library/themes-css', 'tokens', `${SKILLS}/${skill}/assets/${f}`);
       else if (f.endsWith('.md')) put(`template/${f.slice(0, -3)}`, 'template', `${SKILLS}/${skill}/assets/${f}`);
     }
@@ -37,7 +43,7 @@ export function search({ guides, rules }, query) {
   const score = (title, body) => words.reduce((n, w) => n + (title.toLowerCase().includes(w) ? 5 : 0) + Math.min(body.toLowerCase().split(w).length - 1, 4), 0);
   const best = (list, limit) => list.filter((x) => x.score > 0).sort((a, b) => b.score - a.score || a.id.localeCompare(b.id)).slice(0, limit).map(({ score: _, ...x }) => x);
   return [
-    ...best([...guides.values()].map((g) => ({ id: g.id, kind: g.kind, title: g.title, score: score(`${g.id} ${g.title}`, g.kind === 'example' ? '' : g.text) })), 10),
+    ...best([...guides.values()].map((g) => ({ id: g.id, kind: g.kind, title: g.title, score: score(`${g.id} ${g.title}`, ['example', 'piece'].includes(g.kind) ? '' : g.text) })), 10),
     ...best([...rules.values()].map((r) => ({ id: r.id, kind: 'rule', title: r.rule, score: score(`${r.id} ${r.rule}`, '') })), 4),
   ];
 }

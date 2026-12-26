@@ -1,26 +1,41 @@
 # valyrian-design
 
-**Design knowledge, working examples and a process for building sites that do not look AI-made.**
+**Scroll films and tactile 3D pieces for websites, and the design knowledge to use them well, as a Claude plugin.**
 
-**103 working pages, 298 React and Tailwind components, a 15-chapter handbook, 101 themes and 57 font families**, for you to read and for your AI agent to build from.
+[![Harrow, a sword cooling from white heat to finished steel as you scroll](showcase/harrow.webp)](examples/cinema/harrow)
 
-| [![Product stage](showcase/hero-product-stage.jpg)](plugins/valyrian-design/skills/design-patterns/assets/hero-product-stage.html) | [![Tidal island house](showcase/luxury-hotel.jpg)](plugins/valyrian-design/skills/design-templates/assets/luxury-hotel.html) | [![Pictured operations screen](showcase/app-dashboard.jpg)](plugins/valyrian-design/skills/design-templates/assets/app-dashboard.html) |
+Scrolling plays this film. It was modelled, lit and rendered in code, and the [scene, the page engine and the method](plugins/valyrian-design/skills/design-cinema/SKILL.md) are here.
+
+| [![Dragon egg](plugins/valyrian-design/skills/design-pieces/assets/dragon-egg/still.webp)](plugins/valyrian-design/skills/design-pieces/assets/dragon-egg) | [![Wax seal](plugins/valyrian-design/skills/design-pieces/assets/wax-seal/still.webp)](plugins/valyrian-design/skills/design-pieces/assets/wax-seal) | [![Keyring](plugins/valyrian-design/skills/design-pieces/assets/keyring/still.webp)](plugins/valyrian-design/skills/design-pieces/assets/keyring) |
 |---|---|---|
-| [![Five machines, five songs](showcase/music-artist.jpg)](plugins/valyrian-design/skills/design-templates/assets/music-artist.html) | [![Scroll sequence](showcase/scroll-sequence.jpg)](plugins/valyrian-design/skills/design-patterns/assets/scroll-sequence.html) | [![Phone app shown working](showcase/mobile-app-landing.jpg)](plugins/valyrian-design/skills/design-templates/assets/mobile-app-landing.html) |
-| [![Same yard, four years](showcase/hero-before-after.jpg)](plugins/valyrian-design/skills/design-patterns/assets/hero-before-after.html) | [![A valley you can light](showcase/webgl-globe-or-terrain.jpg)](plugins/valyrian-design/skills/design-patterns/assets/webgl-globe-or-terrain.html) | [![Data scientist who makes you guess](showcase/portfolio-data-scientist.jpg)](plugins/valyrian-design/skills/design-templates/assets/portfolio-data-scientist.html) |
-| [![Lookbook you can lay flat](showcase/fashion-label.jpg)](plugins/valyrian-design/skills/design-templates/assets/fashion-label.html) | [![Scroll is the clock](showcase/data-story.jpg)](plugins/valyrian-design/skills/design-templates/assets/data-story.html) | [![A home sold by its daylight](showcase/property-listing.jpg)](plugins/valyrian-design/skills/design-templates/assets/property-listing.html) |
+| [![Hourglass](plugins/valyrian-design/skills/design-pieces/assets/hourglass/still.webp)](plugins/valyrian-design/skills/design-pieces/assets/hourglass) | [![Lantern](plugins/valyrian-design/skills/design-pieces/assets/lantern/still.webp)](plugins/valyrian-design/skills/design-pieces/assets/lantern) | [![Potion](plugins/valyrian-design/skills/design-pieces/assets/potion/still.webp)](plugins/valyrian-design/skills/design-pieces/assets/potion) |
+| [![Foil card](plugins/valyrian-design/skills/design-pieces/assets/foil-card/still.webp)](plugins/valyrian-design/skills/design-pieces/assets/foil-card) | [![Astrolabe](plugins/valyrian-design/skills/design-pieces/assets/astrolabe/still.webp)](plugins/valyrian-design/skills/design-pieces/assets/astrolabe) | [![Mist valley](plugins/valyrian-design/skills/design-pieces/assets/mist-valley/still.webp)](plugins/valyrian-design/skills/design-pieces/assets/mist-valley) |
 
-Every picture is one HTML file, drawn in code, with no libraries. To browse them all, clone the repo and open `index.html`.
+These are still pictures of live 3D. You press, pull, throw or tilt each one, and each is also a real control with a keyboard, a reduced-motion version and a copy-ready prompt.
+
+**See them move:**
+
+```bash
+git clone --depth 1 https://github.com/Viraj97-SL/valyrian-design.git
+```
+
+```bash
+cd valyrian-design && npm start
+```
+
+Then open the address it prints. It needs Node 22 or later and installs nothing.
 
 ## What is inside
 
 | | |
 |---|---|
+| [**Films**](plugins/valyrian-design/skills/design-cinema/SKILL.md) | How to make a cinematic scroll page: camera, light, material, rendering, compression, with a working engine and Blender scene |
+| [**Pieces**](plugins/valyrian-design/skills/design-pieces/SKILL.md) | 13 interactive pieces: buttons, navigation, cards, inputs, loaders, text, backgrounds and 3D objects |
 | [**Handbook**](plugins/valyrian-design/skills/design-handbook/references) | Theory from zero, with worked examples, exercises and sources |
 | [**Library**](plugins/valyrian-design/skills/design-library) | 40 original themes with 22 dark companions, 61 open themes such as Catppuccin and daisyUI, 60 palettes, 68 colour ramps, 40 font systems, 57 open-licence font families |
-| [**Patterns**](plugins/valyrian-design/skills/design-patterns/SKILL.md) | 67 page parts: heroes, scrollytelling, WebGL, 3D, type, marquee, navigation, forms, pickers, kanban, chat, maps, charts, dashboards |
-| [**Templates**](plugins/valyrian-design/skills/design-templates/SKILL.md) | 31 whole pages: portfolios, SaaS, AI and API products, apps, dashboards, shops, restaurant, hotel, fashion, law, clinic, property, museum, music, charity, course, blog, wedding, articles, docs, events |
-| [**React kit**](plugins/valyrian-react-kit/README.md) | A separate plugin: 298 credited components from shadcn/ui, Magic UI, Motion Primitives, Cult UI, Kibo UI and HyperUI |
+| [**Patterns**](plugins/valyrian-design/skills/design-patterns/SKILL.md) | 67 flat page parts, for structure and behaviour: heroes, scrollytelling, WebGL, 3D, type, marquee, navigation, forms, pickers, kanban, chat, maps, charts, dashboards |
+| [**Templates**](plugins/valyrian-design/skills/design-templates/SKILL.md) | 31 whole pages, for structure: portfolios, SaaS, AI and API products, apps, dashboards, shops, restaurant, hotel, fashion, law, clinic, property, museum, music, charity, course, blog, wedding, articles, docs, events |
+| [**React kit**](plugins/valyrian-react-kit/README.md) | A separate plugin: 298 React and Tailwind components, credited, from shadcn/ui, Magic UI, Motion Primitives, Cult UI, Kibo UI and HyperUI |
 | [**Direction**](plugins/valyrian-design/skills/design-direction/SKILL.md) | A process: brief, three rendered directions, your choice, tokens, storyboard |
 | [**Review**](plugins/valyrian-design/skills/design-review/SKILL.md) | Opens the finished page and checks what a visitor would notice |
 
@@ -73,6 +88,14 @@ The skills use the open [Agent Skills](https://agentskills.io) format, so other 
 ## Use
 
 Ask for what you want in ordinary words:
+
+```text
+Make a scroll film for my coffee roastery: green bean to black, one continuous shot.
+```
+
+```text
+Make the submit button on this page a wax seal, and match it to our colours.
+```
 
 ```text
 Design a portfolio for a marine biologist. Show me directions before you build.

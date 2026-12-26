@@ -1,0 +1,20 @@
+{
+  "id": "fate-die",
+  "title": "Fate die",
+  "category": "3D",
+  "what": "A twenty-sided die of smoked glass with gold poured into its numerals and a slow storm inside. Throw it across the leather and it tumbles, rebounds and stops on a number nobody chose.",
+  "touch": "Drag it and let go to throw. Tap it, or press Enter, for a quick toss.",
+  "tech": "three.js, ray-traced refraction with a volumetric interior, own rigid-body solver, crypto-random fair throws, depth of field pass",
+  "tags": [
+    "dice",
+    "d20",
+    "glass",
+    "refraction",
+    "physics",
+    "random",
+    "webgl",
+    "button"
+  ],
+  "size_kb": 180,
+  "prompt": "Build one throwable twenty-sided die with three.js: smoked glass, gold numerals, something swirling inside, on a round tray of tooled oxblood leather with a walnut and brass rim. No text around it. It must look photographed.\n\nGLASS. Do not fake it with transparency. Use a real icosahedron with rolled edges and ball corners (radius 0.06 of the circumradius) and trace rays in its fragment shader: reflect off the surface with Fresnel, refract in (index 1.52), find the exit among the twenty planes, bounce up to five times with total internal reflection, refract out. Rays that leave see a studio cube map or the leather below. Blend the two nearest planes near an edge so inner edges glint. Absorb light along the path so the glass is smoky. March the first segment in 20 steps through tiling 3D noise: teal and violet wisps, thin pale veins, gold dust.\n\nNUMERALS. Serif numbers in a texture, one cell each, dots under 6 and 9, opposite faces add to 21. On the surface they are gold poured into a cut: metal reflections, a bevel from a blurred copy, a dark line round the lip. Rays inside the die also hit them, so you see the backs of far numbers through the glass.\n\nLIGHT. A large cool window behind left, a warm strip right, a small overhead bar. One shadow spotlight from behind; the shadow is soft, and holds a bright focused streak of light that passed through the glass. ACES, slight depth of field, grain.\n\nPHYSICS. Own rigid body: twelve rounded corners against floor and round wall, 240 steps a second, gravity 27, bounce 0.52, friction 0.32, moment of inertia 0.29, felt that eats rolling. While held, the die hangs from the pointer on a spring (210, damping 19) and tips as it moves. The smoke keeps its own rotation and lags behind the glass, so it goes on swirling after the die stops.\n\nFAIRNESS. Draw the number first with crypto.getRandomValues, rejecting values that would bias it. Then simulate throws with slightly different spin until one truly lands on it, and play that one. Never swap a number.\n\nSETTLING. The camera steps back in flight, then rises over the die; the tray turns like a dish until the number stands upright; that numeral glows.\n\nCONTROL. A real button follows the die: drag and release to throw, tap, Enter or Space to toss. Focus draws a thin gold circle of light on the leather. A status region says \"Fate says 17\". Dispatch \"throw\" and \"settle\" with the value. Reduced motion: no flight, the result simply lies there. No WebGL: still image and the number on a brass plate. Pause off screen, cap pixel ratio at 2, free everything in destroy()."
+}

@@ -1,0 +1,20 @@
+{
+  "id": "wax-seal",
+  "title": "Wax Seal",
+  "category": "Button",
+  "what": "A submit button that is a pool of molten sealing wax on a cotton envelope. Press it and a brass stamp swings in, sinks, squeezes the wax up round its edge and lifts to leave a luna moth in crisp relief.",
+  "touch": "Press it; hold to push deeper. Press again to melt it. In the demo every third letter fails and the wax cracks.",
+  "tech": "three.js, a live height-field texture shared by wax, paper and shadows, custom softbox environment, HDR finish",
+  "tags": [
+    "button",
+    "submit",
+    "wax",
+    "brass",
+    "paper",
+    "loading state",
+    "error state",
+    "webgl"
+  ],
+  "size_kb": 267,
+  "prompt": "Build a submit button that looks like a photograph of a wax seal, using three.js and one ES module. View: camera about 55 degrees above a cream cotton envelope, 26 degree lens, the wax filling half the stage height. The pointed flap of the envelope runs underneath the wax and throws a hairline shadow. The key idea: treat the wax as a height field. Each frame, a fragment shader paints wax height into a float texture of about 1400 px. A disc mesh whose rings follow the wax outline is lifted by that texture, normals come from its slope, and the paper reads the same texture for contact darkness, a soft ray-marched shadow and a red bounce of light. The outline is a circle with low sine lobes and two slow runs of wax. Molten height is a fat rounded lip with an almost level middle and small travelling waves. Stamped height is a flat floor plus relief inside the die, and a lumpy ridge of displaced wax outside it. Draw the crest once on a 2D canvas as separate layers (hind wings, fore wings, engraved veins, body, antennae, crescent, motto, beads). Turn each layer into a bevel with an exact distance transform, sum them, and blur slightly, because wax never holds a sharp edge. Use an original emblem. Materials: deep crimson dielectric, index 1.47, roughness 0.045 when liquid rising to about 0.3 when set, with faint orange-peel. Add wrapped red light on thin edges. The die is lathe-turned brass with tool lines and tarnish; the handle is lacquered walnut. While the wax is wet, mirror the die in it. Paper uses a tileable fibre height map. Light it with one large softbox behind and above, a warm strip left, a cool strip right, and one low key light from back left. Finish with ACES tone mapping, light grain, a vignette and bloom only on true highlights. Motion: on press the stamp slides over the wax in about 0.25 s, falls on a spring (stiffness 240, damping 15), sinks, and the rim bulges on a loose spring (150, 9) so it overshoots. Holding pushes deeper. If the submit returns a promise the stamp stays down until it settles. On lift the wax grips for 0.16 s, then lets go with a small rock. Gloss cools to satin over 3 s. States: idle, pressing, sealed, error, reset. On error break the wax into nine jagged rigid shards that slide apart and tip. On reset it melts back. Write the label in ink on the paper, wiped on from left to right. Accessibility: a real button over the wax, an accessible name that follows the state, aria-busy while pressing, a polite status region, Enter and Space, and a gold leaf ring in the paper for keyboard focus. With reduced motion, skip the stamp and fade between shapes. Without WebGL show a still with the same working button. Pause when hidden or off screen, cap pixel ratio at 2."
+}

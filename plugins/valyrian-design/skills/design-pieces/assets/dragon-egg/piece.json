@@ -1,0 +1,19 @@
+{
+  "id": "dragon-egg",
+  "title": "Dragon egg",
+  "category": "3D",
+  "what": "An egg of iridescent scales, dark until a hand comes near. Hold it and light cracks across the shell, the whole thing trembles, and an eye opens inside and looks at you.",
+  "touch": "Move slowly over it to warm it, then press and hold until it hatches. Let go early to calm it.",
+  "tech": "three.js instanced scales, heat-diffusion grid, thin-film iridescence, Voronoi fissure shader, spring hinges, bloom and depth of field pass",
+  "tags": [
+    "hold to confirm",
+    "iridescent",
+    "scales",
+    "glow",
+    "eye",
+    "webgl",
+    "button"
+  ],
+  "size_kb": 159,
+  "prompt": "Build one press-and-hold control with three.js: a dragon egg of overlapping scales, lying in dark ash. No text, no cards. It must look like a film prop under studio light.\n\nOBJECT. An egg 3 units tall and 2.2 wide, heavier below, leaning five degrees. Cover it with about 430 separate scales as one InstancedMesh, placed on a golden-angle spiral spaced by true surface area so the order looks like a pinecone with no seam. Each scale is a real plate: pointed tip upwards, a keel down the middle, cupped, thin rounded rim, separate underside, hinged at its base. Vary size, tilt and tint a little.\n\nMATERIAL. MeshPhysicalMaterial, dark teal to aubergine, metalness 0.82, iridescence 1 with film thickness between 215 and 450 varying along each scale and with noise, so colour slides from green to violet as light moves. Growth rings and fine rays in a normal map, light clearcoat. Inside sits a molten core with slow noise. Fire colour runs from deep red to orange to pale yellow; never plain white.\n\nLIGHT. A big cool softbox high left, two thin rim strips behind (warm right, cold left), nearly nothing in front. One shadow spotlight. Dusty violet backdrop. Point lights inside the egg spill firelight on the ash as it wakes.\n\nWARMTH. Keep a 48 by 24 heat grid wrapped round the egg. The pointer adds heat where it touches; heat spreads to neighbours and cools at 0.62 per second. Every frame each scale reads its heat and lifts on its own spring (stiffness 190, damping 15), so gaps open and light leaks from under the neighbours. At rest: only slow breathing.\n\nHOLD. Pressing fills a value from 0 to 1 in 2.4 seconds; letting go drains it twice as fast. Bright fissures (borders of 3D Voronoi cells) spread from the exact point of touch and widen. The egg trembles, faster and wider with the square of the value; embers rise. At 1: a flash, a wave that ruffles the scales once, a burst of embers. Then the front scales slide aside like an iris and a wet amber eye with a slit pupil looks at the pointer, blinks once and closes. After 3.6 seconds the egg is dark and ready again.\n\nCONTROL. A real button shaped and placed over the egg, labelled, described as \"Press and hold to wake it. Let go to calm it.\" Space or Enter hold as well. Keyboard focus warms the scales so the egg itself shows focus. A status region says Waking, Calming, An eye opens, Still again. Dispatch \"progress\" with the value on each change of 0.01 and \"hatch\" once. Losing focus, a cancelled pointer or a hidden tab counts as letting go. With reduced motion: no trembling, embers or shock wave; light and eye still answer, slowly. Without WebGL: a still image that brightens as you hold. Pause off screen, cap pixel ratio at 2, free everything in destroy()."
+}

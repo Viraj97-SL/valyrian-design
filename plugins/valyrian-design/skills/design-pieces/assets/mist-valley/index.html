@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mist valley</title>
+<style>
+html{background:#0c1118;scrollbar-width:none}
+body{margin:0;height:420vh}
+#stage{position:fixed;inset:0;height:100dvh}
+</style>
+</head>
+<body>
+<main id="stage" data-piece></main>
+<script type="module">
+import { mount } from './mist-valley.js';
+const stage = document.getElementById('stage');
+const hold = location.search.includes('hold');
+// Open a little after first light; scrolling back up returns to night.
+if (!hold && !scrollY) scrollTo(0, (document.documentElement.scrollHeight - innerHeight) * 0.8);
+stage.piece = mount(stage, { scroll: !hold, hour: 0.8 });
+if (hold) stage.piece.advance?.(0.02);
+</script>
+</body>
+</html>

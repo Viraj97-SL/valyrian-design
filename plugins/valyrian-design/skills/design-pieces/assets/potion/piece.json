@@ -1,0 +1,21 @@
+{
+  "id": "potion",
+  "title": "Potion",
+  "category": "Loader",
+  "what": "A corked round flask in a brass cradle fills with glowing liquor as work gets done. It turns from jade to amber as the end comes near, sheds coloured light on the table, and settles with one slow swell of light when it is ready.",
+  "touch": "Drag the flask to rock it and watch the liquid lag, climb the glass and settle; a passing pointer nudges it too. Set a value from code, or switch to the stirred indeterminate mode.",
+  "tech": "three.js, liquid traced in a fragment shader with refraction and one internal reflection, 3D noise volume, two-pass refractive glass, spring slosh model",
+  "tags": [
+    "progress",
+    "loader",
+    "liquid",
+    "glass",
+    "potion",
+    "brass",
+    "glow",
+    "physics",
+    "webgl"
+  ],
+  "size_kb": 95,
+  "prompt": "Build a progress indicator that is a real flask of glowing liquid, in three.js, as an ES module with mount(element, options) returning set(value), indeterminate, stir(x, z) and destroy(). Stage: a dark plum room with a polished dark table, one flask about 65% of the height, and only a small percentage below it.\n\nObject: a round-bottomed flask with a sphere of radius 0.76 flowing into a neck of radius 0.15 and a rolled lip. A cork with pits sits in the neck, four turns of twisted cord bind it, and it rests in a patinated brass ring on three curved legs.\n\nLight: one GLSL function describes a large softbox upper left, two tall strips behind and a small candle-coloured light right. Use it for PMREM on the solids and directly for sharp reflections in glass and liquid. Add a soft shadow light. Put a point light inside the flask in the liquid's colour so it lights the brass, cork and table, and draw a slowly moving caustic web under it. Grade with ACES, grain, vignette and bloom from bright pixels only.\n\nLiquid: draw it on the inner wall mesh and trace each view ray. In air, march to the surface; reflect by Fresnel and refract with index 1.34. Inside, march about 30 short steps, reflect once off the underside of the surface when the angle is steep, add emission from curling ridged noise read from a tiling 3D texture, and absorb by colour. Leave through the far wall into the light function so the flask acts as a lens. Add a meniscus that climbs the glass, a thin wet line, faint haze above, and up to 22 bubbles traced as spheres with bright rims.\n\nGlass: a second pass samples the first with an offset growing toward the edge, plus two Fresnel reflections, tint by path length, and light piped along the wall in the liquid's colour.\n\nPhysics: the flask is a spring (stiffness 95, damping 6.5; 150 and 17 while held, tilt limit 0.5 radians). The surface slope is a second spring (stiffness 62, damping 1.55) driven by the flask's angular acceleration, so it lags and rocks four or five times. Ripples gain energy from motion and popping bubbles and die at 1.7 per second. The level springs to its goal (34, 11.5) and is mapped through the flask's volume, so 50% holds half the liquid. From 72% the colour turns from jade to amber, rising from below. At 100% the glow swells once and settles.\n\nIndeterminate: hold the level near half and stir it into a rotating dish.\n\nAccess: role=progressbar with a label, min, max, aria-valuenow and valuetext; drop valuenow when indeterminate and announce completion once. With reduced motion, damp the slosh, stop the idle sway and send few bubbles. Pause when hidden, cap DPR at 2, reduce resolution when slow, and show a still without WebGL."
+}

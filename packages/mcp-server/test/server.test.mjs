@@ -41,3 +41,7 @@ test('handbook, themes and whole pages can be found and fetched', async () => {
   assert.match((await call('get_design', { id: 'handbook/03-colour' })).text, /OKLCH/);
   assert.match((await call('get_design', { id: 'library/themes-css' })).text, /data-theme/);
 });
+test('pieces can be found, and come with their prompt', async () => {
+  assert.match((await call('search_design', { query: 'wax seal button' })).text, /piece\/wax-seal \[piece\]/);
+  assert.match((await call('get_design', { id: 'piece/wax-seal' })).text, /## Prompt\n\n.{200}/);
+});

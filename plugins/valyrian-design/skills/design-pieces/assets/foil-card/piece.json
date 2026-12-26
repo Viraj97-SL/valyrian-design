@@ -1,0 +1,21 @@
+{
+  "id": "foil-card",
+  "title": "The Slack Tide",
+  "category": "Card",
+  "what": "A thick cotton fortune card with a window cut into it. Behind the window a moon, a tower and three running tides sit on separate sheets of paper, and the foil sky throws colour only when the angle changes.",
+  "touch": "Move over it to tilt it and part the layers. Press, or flick it sideways, to turn it over and read the verse.",
+  "tech": "three.js, GLSL height-field artwork pressed into normal maps at load, stencil portal, diffraction grating shader, shadow map, spring physics",
+  "tags": [
+    "card",
+    "foil",
+    "holographic",
+    "letterpress",
+    "parallax",
+    "flip",
+    "tilt",
+    "gyroscope",
+    "webgl"
+  ],
+  "size_kb": 175,
+  "prompt": "Build one thick collectible card as a real object in three.js, floating in front of a dark oxblood plaster wall and filling about two thirds of the stage height.\n\nObject: 1.2 by 2.0 units, 0.09 thick, corners rounded, edges bevelled. The stock is warm white cotton. The trimmed edges are gilded: metalness 1, roughness about 0.3, fine streaks running along the edge. The front has an arched window with a gilded reveal.\n\nArtwork: write it as GLSL height fields, not flat pictures. Each function returns height, foil, colour, alpha and occlusion. At start-up render each once into two textures, taking normals from finite differences, so every line is a dent with a soft shoulder. Press a double border, beads, a sunburst and a title into the front. The back is flooded with indigo ink and has foil tide scales and a short verse pressed into a cream oval.\n\nDepth: treat the window as a stencil portal. Behind it place seven sheets from 0.03 to 0.33 deep: three rows of scrolling waves, a stone tower with lit windows on a rock, clouds, a cratered moon, an engraved sky. Let one spotlight cast soft shadows from sheet to sheet, so the layers part when the card tilts.\n\nFoil: do not paint a rainbow. Treat it as a diffraction grating ruled in a pinwheel around the moon. For each of four lights take H = L + V, compute wavelength = dot(H, rulingDirection) * 1500 nm for orders one to three, turn it into RGB with smooth lobes, and fade it by dot(H, grooveDirection). Break it into tiny plates. Add it to a metallic reflection of a custom studio: black room, large warm softbox upper left, cool strip on the right, warm strip on the left edge.\n\nMotion: tilt follows the pointer or the device through a quick spring (stiffness 95, damping 11, limit about 30 degrees). Turning is a separate, heavier spring (stiffness 30, damping 5, about 20 percent overshoot). Dragging sideways rotates the card directly. On release add velocity times 0.22 seconds to the angle and settle on the nearest side, so a hard flick can spin it more than once. Lift the card toward the camera while it is edge on, and soften its wall shadow with that lift. At rest it drifts slightly and the tower windows flicker.\n\nFinish: half-float buffer with 4x MSAA, bloom only above white, vignette, grain, ACES.\n\nControl: a real button lies over the card. Enter, Space or a click turns it. Arrow keys tilt it and Escape levels it. Its label says which side is showing and a polite live region announces each turn. Focus is a thin gold line set away from the card with a warm glow. With reduced motion, remove the drift, reduce the tilt and replace the spin with a short fade. Pause when hidden or off screen, cap pixel ratio at 2, show a still image without WebGL, and release everything on destroy."
+}

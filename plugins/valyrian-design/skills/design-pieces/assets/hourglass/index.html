@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hourglass</title>
+<style>
+html,body{margin:0;height:100%;background:#0b100f;overflow:hidden}
+body{font-family:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif}
+#stage{width:100vw;height:100vh;height:100dvh}
+</style>
+</head>
+<body>
+<main id="stage" data-piece></main>
+<script type="module">
+import { mount } from './hourglass.js';
+const stage = document.getElementById('stage');
+stage.piece = mount(stage, { value: 25, label: 'Timer length in minutes' });
+if (location.search.includes('hold')) stage.piece.advance?.(0.02); else stage.piece.start();
+</script>
+</body>
+</html>

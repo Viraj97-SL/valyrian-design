@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>valyrian-design</title>
+<meta name="description" content="Scroll films and {{pieces}} interactive 3D pieces for websites, with the source and the prompt for each.">
+<style>
+@font-face{font-family:"Bodoni Moda";src:url("examples/cinema/harrow/fonts/bodonimoda.woff2") format("woff2");font-weight:400 900;font-display:swap}
+@font-face{font-family:"Hanken Grotesk";src:url("examples/cinema/harrow/fonts/hankengrotesk.woff2") format("woff2");font-weight:100 900;font-display:swap}
+:root{color-scheme:dark;--ink:#07080b;--bone:#ece7dd;--ash:#b3aea5;--line:#6d6961;--edge:clamp(1.1rem,4vw,4rem)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--ink);color:var(--bone);font:1.0625rem/1.55 "Hanken Grotesk",system-ui,sans-serif}
+a{color:inherit;text-underline-offset:.25em}
+h1,h2,b{font-family:"Bodoni Moda",Didot,serif;font-weight:470;font-variation-settings:"opsz" 22;letter-spacing:-.025em;line-height:1;text-wrap:balance}
+h1{font-size:clamp(3rem,9.5vw,10rem);margin:0;max-width:9ch}
+h2{font-size:clamp(2.2rem,5vw,4.75rem);margin:0}
+p{margin:0}
+:focus-visible{outline:2px solid #ff9b45;outline-offset:5px}
+.open{position:relative;min-height:min(94svh,64rem);display:grid;align-content:space-between;gap:3rem;padding:clamp(1.5rem,4vh,3rem) var(--edge) clamp(2rem,6vh,4rem);background:#0b0705 url("examples/cinema/harrow/frames/d/f012.webp") center/cover}
+.open p{max-width:25rem;justify-self:end;text-shadow:0 0 1rem #1b0c04,0 0 .3rem #1b0c04}
+.films{display:grid;gap:clamp(3rem,8vw,7rem);padding:clamp(3rem,9vw,8rem) var(--edge)}
+.film{display:block;text-decoration:none}.film img{display:block;width:100%;height:auto}
+.film b{display:block;font-size:clamp(2.2rem,5vw,4.75rem);margin-top:1.25rem}.film span{color:var(--ash)}.film:hover b{text-decoration:underline;text-decoration-thickness:1px}
+.pieces{padding:0 var(--edge) 6rem}
+.kinds{display:flex;flex-wrap:wrap;gap:.5rem;margin:1.75rem 0 2.5rem}
+button{font:inherit;color:inherit;background:none;border:1px solid var(--line);border-radius:99px;min-height:44px;padding:0 1.15rem;cursor:pointer}
+button[aria-pressed=true]{background:var(--bone);color:var(--ink);border-color:var(--bone)}
+ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,23rem),1fr));gap:3.5rem 1.5rem}
+li a{display:block;text-decoration:none}li img{display:block;width:100%;height:auto}
+li b{display:block;font-size:1.9rem;margin:1rem 0 .5rem}li a:hover b{text-decoration:underline;text-decoration-thickness:1px}
+li .do{color:var(--ash);margin:.5rem 0 1rem}
+#local{border:1px solid var(--line);padding:1rem 1.25rem;margin:1.75rem 0 0;max-width:44rem}
+footer{border-top:1px solid #2b2a28;padding:2.5rem var(--edge) 4rem;display:flex;flex-wrap:wrap;gap:1rem 2.5rem;color:var(--ash)}
+footer a{padding:.5rem 0}
+</style>
+</head>
+<body>
+<header class="open"><h1>Things worth touching</h1><p>Scroll films and single pieces for websites, lit and built like real objects. Take the source, or copy the prompt and make your own.</p></header>
+<main>
+<section class="films" aria-label="Films">
+{{films}}
+</section>
+<section class="pieces" aria-labelledby="p">
+<h2 id="p">{{pieces}} pieces</h2>
+<p id="local" hidden>You opened this file directly, and browsers then block the 3D pieces. Run <code>npm start</code> in this folder and open the address it prints.</p>
+<div class="kinds" role="group" aria-label="Kind of piece">{{filter}}</div>
+<ul>
+{{list}}
+</ul>
+</section>
+</main>
+<footer><a href="pages.html">{{pages}} flat page parts and layouts</a><a href="https://github.com/Viraj97-SL/valyrian-design">Source and handbook on GitHub</a><p style="padding:.5rem 0">Names and brands in the examples are invented.</p></footer>
+<p id="said" role="status" style="position:absolute;clip-path:inset(50%)"></p>
+<script>
+document.querySelector('#local').hidden = location.protocol !== 'file:';
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.dataset.prompt) {
+    try {
+      const { prompt } = await (await fetch(b.dataset.prompt)).json();
+      await navigator.clipboard.writeText(prompt);
+      b.textContent = document.querySelector('#said').textContent = 'Prompt copied';
+      setTimeout(() => { b.textContent = 'Copy the prompt'; }, 2000);
+    } catch { location.href = b.dataset.prompt; }
+    return;
+  }
+  for (const o of b.parentElement.children) o.setAttribute('aria-pressed', o === b);
+  for (const li of document.querySelectorAll('li')) li.hidden = b.textContent !== 'All' && li.dataset.kind !== b.textContent;
+});
+</script>
+</body>
+</html>

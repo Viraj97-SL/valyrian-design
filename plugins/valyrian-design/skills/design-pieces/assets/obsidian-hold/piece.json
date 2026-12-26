@@ -1,0 +1,19 @@
+{
+  "id": "obsidian-hold",
+  "title": "Obsidian Hold",
+  "category": "Button",
+  "what": "Hold-to-confirm on a knapped slab of polished obsidian. Lava runs outward from your finger through real hairline cracks, flares when it has crossed the stone, and sets as gold seams.",
+  "touch": "Press and hold anywhere on the stone. Let go early and it cools and closes.",
+  "tech": "three.js, height-field stone, Dijkstra over a crack network for lava arrival times, V-cut lettering from a distance field, heat-haze post pass",
+  "tags": [
+    "button",
+    "hold to confirm",
+    "obsidian",
+    "lava",
+    "destructive action",
+    "progress",
+    "webgl"
+  ],
+  "size_kb": 190,
+  "prompt": "Build a hold-to-confirm button that looks like a photograph of a slab of polished obsidian on honed grey stone, using three.js and one ES module. Camera about 53 degrees above, 24 degree lens, slab filling half the stage height. Geometry: treat the slab as a height field baked once into a float texture. The top is flat with a barely visible lapidary wave. The rim is knapped: walk round a rounded rectangle and strike about 48 shallow bowl-shaped flakes with different bite, width and depth, taking the minimum height, so sharp ridges appear where flakes meet. Add faint concentric ripples to each flake. Use a mesh whose rings hug the rim so the edge is dense. Material: near-black dielectric, index 1.52, roughness 0.035 on top, smoky brown translucency where the glass is thin, faint gold-sheen flow bands. Reflections make it: one large cool softbox behind that fades across the top from bright left to black right, warm and cool side cards, a long front card and a lit-table card for the steep flakes. Label: cut it into the stone. Draw capitals to a canvas, make a distance field, use it as a V-cut with pale matte walls. Keep lava thin near letters so the words are always readable. Cracks: borders of a jittered, domain-warped cell pattern at two scales, some borders left out. When the finger lands, run Dijkstra from that exact point over a 220 by 150 grid, cost 1 along cracks and 7 through glass, and upload arrival distances as a texture. Lava exists wherever arrival is behind the front, so it forks at junctions and never teleports. Add a small star of fresh cracks under the finger. Colour it with a heat ramp from deep red to yellow-white, flow noise moving outward, thin core, red glow in the glass, a light that warms the table, a few rising sparks, and heat haze as a screen-space bend above the slab. Behaviour: hold 1.7 seconds, measured by the clock and not by frames. The slab sinks slightly under the hand on a spring. Release early and the heat decays in about 0.3 seconds while cracks close. Complete and it flares on a soft spring, then cools into raised gold seams and the label is recut as Confirmed. Reset lets the seams fade. Accessibility: a real button with a description saying how long to hold; Space or Enter held down works the same, Escape or blur cancels. A bare click from a screen reader or switch runs the hold by itself and a second click cancels it. Announce confirmed and cancelled in a polite status region. Keyboard focus is a line of fire-light round the rim. With reduced motion remove haze, sparks, flicker and flare but keep the spreading light, because it is the progress. Without WebGL show a still with a plain fill. Pause when hidden, cap pixel ratio at 2."
+}

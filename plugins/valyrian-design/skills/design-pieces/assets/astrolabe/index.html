@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Astrolabe</title>
+<style>
+  html, body { height: 100%; margin: 0; background: #071311; }
+  #stage { height: 100vh; height: 100dvh; overflow: hidden; }
+</style>
+<div id="stage"></div>
+<script type="module">
+  import { mount } from './astrolabe.js';
+  mount(document.getElementById('stage'));
+</script>
+</html>

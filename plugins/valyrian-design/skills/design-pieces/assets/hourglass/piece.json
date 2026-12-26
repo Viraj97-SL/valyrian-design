@@ -1,0 +1,21 @@
+{
+  "id": "hourglass",
+  "title": "Hourglass",
+  "category": "Input",
+  "what": "A blown-glass hourglass in brass and walnut that sets a timer by being tipped. Sand rides with the glass, breaks into a slide when it gets too steep, and pours from bulb to bulb; let go and it swings upright and runs for exactly the time you chose.",
+  "touch": "Drag around the glass to turn it: the further it tips, the longer the time. Let go to run it. Pause lays it on its side. Arrow keys, Page Up, Page Down, Home, End and Space also work.",
+  "tech": "three.js, solid procedural walnut and brass, a fragment-shader ray march for the sand, two-pass refractive glass, volume-conserving sand solver",
+  "tags": [
+    "slider",
+    "timer",
+    "duration",
+    "glass",
+    "sand",
+    "brass",
+    "walnut",
+    "physics",
+    "webgl"
+  ],
+  "size_kb": 123,
+  "prompt": "Build a duration slider that is a real hourglass, in three.js, as an ES module with mount(element, options) and destroy(). Stage: a dark ink-green room, one hourglass filling about 65% of the height, no text except the remaining time and a Start or Pause button.\n\nObject: two blown bulbs joined by a neck bound in brass wire, held between moulded walnut plates by four turned brass posts. A walnut column behind it carries a brass pivot at the neck so the whole frame can turn. Round every edge. Carve the walnut from 3D noise (rings, fibre, pores, clearcoat 0.8). Brass: metalness 1, roughness 0.15 to 0.45 driven by noise, dark patina in patches, fine scratches.\n\nLight: write one GLSL function envLight(direction) with a large warm-white softbox upper left, a cool tall strip behind right, a thin strip behind left and a small amber practical low right. Render it to PMREM for the solids and evaluate it directly in the glass shader for sharp reflections. Add a matching key light with soft shadows. Grade with ACES, slight vignette, fine grain, small bloom above 1.5.\n\nGlass: draw the solids to a texture, then draw the wall sampling that texture with an offset that grows as (1 - N.V)^2.6. Add Fresnel reflections from the outer and inner surface, green absorption by path length, a dark band near the edge, faint waviness and a few seed bubbles.\n\nSand: do not use particles for the bulk. Each bulb stores a surface plane plus a cone (heap below, crater above). The plane rides with the glass until it is more than 32 degrees from level, then avalanches back. Find the plane height by bisection over 2600 sample points so volume never changes. In the fragment shader on the inner wall, march the ray until it meets the sand, then shade grains at three scales with dark garnet, quartz and small glints. The falling stream is a thin line with accelerating streaks; add about 100 bouncing grains where it lands.\n\nBehaviour: dragging around the pivot sets the angle; minutes = max * (angle / 150 degrees)^2.2, so short times are precise. Hold with stiffness 260, damping 27. On release spring upright with stiffness 46, damping 7.6 so it rocks once or twice, then run on real time. Pause turns it 90 degrees. Finishing rocks it gently and warms the brass.\n\nAccess: the drag area is role=slider with aria-valuenow in minutes and valuetext such as \"12 minutes, running\". Arrows step 1, Page keys 5, Home and End go to the limits, Space starts or pauses. Focus warms the brass and underlines the time. Announce start, pause and end politely. With reduced motion, damp the spring critically and drop idle sway. Stop rendering when hidden, cap DPR at 2, lower resolution if frames run slow, and show a still if WebGL is missing."
+}

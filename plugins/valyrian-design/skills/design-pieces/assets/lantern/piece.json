@@ -1,0 +1,20 @@
+{
+  "id": "lantern",
+  "title": "Lantern",
+  "category": "Button",
+  "what": "A theme switch: an old brass and glass lantern on a chain, in a moonlit room. Pull the ring and the flame catches, the room turns amber, and the shadows of the cage swing across the plaster.",
+  "touch": "Drag the ring down until it clicks, or just press the lantern. Pull again and it dies to an ember and a thread of smoke.",
+  "tech": "three.js, analytic light tracing through the moving cage, Verlet pull chain on a sprung switch, double pendulum, shader flame, glass and smoke",
+  "tags": [
+    "switch",
+    "theme toggle",
+    "dark mode",
+    "brass",
+    "glass",
+    "flame",
+    "pendulum",
+    "webgl"
+  ],
+  "size_kb": 142,
+  "prompt": "Build a theme switch that looks like a film still of an old brass and glass lantern hanging on a chain in front of a plaster wall, using three.js and one ES module. Camera at eye level, 24 degree lens, lantern and pull ring filling about 70 percent of the stage height. Object: turn every part on a lathe with eased corners. A stepped tray with a row of beads and small ball feet, six baluster posts, two guard rings, a pierced dome lid with two rows of sixteen holes, a chimney with a cap, a loop, and alternating chain links going up out of frame. Inside stand a small oil burner, a wick and a blown glass chimney with wavy walls. The brass has noise-driven tarnish, lathe lines, roughness 0.2 to 0.6 and a little green in the worst places. Glass is additive reflection only, plus soot near the top that catches light. Below hangs a chain of eleven beads with a brass ring. Off: moonlight comes through a paned window from the front left. Draw the panes on limewashed blue-grey plaster, with the lantern's own soft shadow in them, and put the same window in the reflection map. On: do not fake the wall light with a gradient. For every wall pixel, take the ray back to the flame in the lantern's moving space, find where it crosses the cage, and test the posts, guard rings, tray, lid and pierced holes. Soften each edge by the size of the flame. Shadows then swing, stretch and blur correctly, and dots of light fall above the lid. Light is warm, about 1, 0.5, 0.17, with inverse-square falloff and a low bounce; dim the moon as the eye adapts. Let warm light rim the brass. Flame: a shader teardrop, blue at the wick, bright core, orange skin. On lighting it starts as a bead, dips, then grows on a spring and overshoots. It leans against the swing. On putting out it collapses fast, the wick glows red for about three seconds, and smoke climbs the glass and leaves the chimney. Physics: Verlet beads with 240 steps a second. Pulling first straightens the chain, then draws a sprung switch; at 0.15 units it clicks once and re-arms only after returning. The click tugs the lantern: a long pendulum (stiffness 6.4, damping 0.34), a looser hinge at the hook (34, 1.5), a small vertical bounce and a twist. At rest it drifts by a hair. Accessibility: one real button with role switch, aria-checked and a clear name. Dragging, a click, Space, Enter and a screen reader click all work, and the state changes even if no frame is drawn. Keyboard focus is a chalk circle on the wall. With reduced motion, only fade the light. Without WebGL, show a still that dims. Pause when hidden, cap pixel ratio at 2."
+}

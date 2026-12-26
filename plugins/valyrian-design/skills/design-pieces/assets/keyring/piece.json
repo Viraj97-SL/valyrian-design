@@ -1,0 +1,22 @@
+{
+  "id": "keyring",
+  "title": "The Warden's Ring",
+  "category": "Navigation",
+  "what": "Section navigation as an iron ring of old keys. Choose one and the ring swings it round to the front while the others lag, sway and knock together; the chosen key makes a full turn and settles into the light above its name.",
+  "touch": "Click a key, use the arrow keys, or drag the ring and let it coast. Brush the pointer past a key to set it swinging.",
+  "tech": "three.js, procedural key geometry, pendulums on an accelerating pivot, pair collisions, screen-space crevice shading, depth of field",
+  "tags": [
+    "navigation",
+    "tabs",
+    "tablist",
+    "keys",
+    "brass",
+    "iron",
+    "pendulum",
+    "physics",
+    "carousel",
+    "webgl"
+  ],
+  "size_kb": 122,
+  "prompt": "Build site navigation as a warden's ring of old keys, in three.js, against a dark bottle-green plaster wall. It must look like a product photograph.\n\nObject: a forged iron ring, radius 0.74, lying level under a twisted square stem that leaves the top of the frame. See it from about 15 degrees above. Five large keys hang from it on steel links, evenly spaced, each one a section. Between them hang five small nameless keys. Give each large key its own bow: a barred gate, four linked loops, an eight-point star in a hoop, a plain worn kidney, a heart holding three leaves. Turn the shanks on a lathe with collars and a pin tip. Cut the bits from bevelled plate with ward slots. Lengths must differ.\n\nMetal: brass, bronze, steel and iron with metalness 1 and roughness 0.19 to 0.40. Mix in dark patina and rust from 3D noise. Find edges on screen by comparing how fast the normal and the position change, and polish them. Add a faint hammered normal.\n\nLight: a black studio with a tall warm softbox at the left, a hard cool strip at the right and a low ember strip. One shadowed spot from upper left. A narrow warm beam always points at the front position and brightens as a key arrives. After rendering, darken crevices using depth, since reflections cannot reach them. Focus on the front key and let the far keys and wall go soft. Slight bloom, vignette, grain, ACES.\n\nPhysics: turn the ring by the shortest way with stiffness 20, damping 5.2 and acceleration limited to 9.5 rad/s2, so it feels heavy and overshoots a little. Treat each key as a pendulum on a moving pivot: a'' = -(g/L) sin a - (R/L) ringAcceleration cos a, with damping about 1. Add an outward swing from ring speed squared, and a twist spring of stiffness 22, damping 4.4. When neighbours meet, exchange velocity with restitution 0.52, small keys giving way more, and add some twist. Expect around ten knocks per turn. The chosen key also makes one full turn about its shank. At rest everything sways very slightly.\n\nInput: click a key or its name. Drag to spin the ring; on release it picks the nearest key from its speed. Moving the pointer past a key pushes it. An optional struck-metal sound is off by default.\n\nControl: use a nav with links and aria-current when items have hrefs, otherwise a tablist with aria-selected, roving tabindex and linked panels. Left, Right, Home and End move. Each label is HTML, at least 14 pixels, placed under where its key hangs at rest so it never swings. The chosen label is warm gold. Focus is a gold outline on the label. With reduced motion, move straight to the new position with a short fade. Pause when hidden, cap pixel ratio at 2, and show a still with plain links when WebGL is missing."
+}

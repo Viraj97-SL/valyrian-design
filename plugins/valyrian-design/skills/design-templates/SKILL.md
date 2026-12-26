@@ -3,7 +3,7 @@ name: design-templates
 description: Complete example websites and app screens as single HTML files, from navigation to footer, covering portfolios, SaaS, AI and API product pages, agency, luxury hotel, restaurant, architecture, fashion, law, clinic and property sites, museum, music, charity, course, blog and invitation pages, dashboards, analytics and CRM apps, shops, magazine articles, data stories, documentation and events. Use this skill when the user wants a whole page or site quickly, asks for a template or starting point, or needs to see how sections, states and phone layouts fit together.
 license: MIT
 metadata:
-  version: "0.3.0"
+  version: "0.4.0"
 ---
 
 # Templates

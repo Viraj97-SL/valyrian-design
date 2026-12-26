@@ -1,0 +1,19 @@
+{
+  "id": "astrolabe",
+  "title": "Astrolabe",
+  "category": "3D",
+  "what": "Four engraved brass rings hang one inside another around a star that keeps the seconds. Flick one and the rest are dragged along by friction, then the whole instrument sinks back into slow time.",
+  "touch": "Drag or flick any ring; or press Tab to choose a ring and turn it with the arrow keys.",
+  "tech": "three.js, engraving height maps drawn at load, custom studio environment, coupled-friction physics, depth of field pass",
+  "tags": [
+    "brass",
+    "gimbal",
+    "inertia",
+    "engraving",
+    "clock",
+    "webgl",
+    "slider"
+  ],
+  "size_kb": 127,
+  "prompt": "Build one interactive 3D object with three.js: a brass armillary astrolabe on a quiet stage. It must read as a product photograph.\n\nOBJECT. Four nested brass rings hang one inside another like gimbals; each pivots inside the ring outside it, and the pivot axis alternates between horizontal and vertical. From outside in: a flat meridian ring with 360 degree ticks and numerals every ten degrees; an upright band with twelve invented signs; a flat hour ring with Roman numerals; a flat ring with moon phases. Mean radii 1.42, 1.2, 0.98, 0.76. At the centre an eight-pointed ground star with one long point, set with a lapis cabochon. The outer ring sits in a half-circle cradle on a turned brass foot. Blued-steel pins at every pivot. Every ring has a rounded-rectangle section, so each edge has a bevel that catches light.\n\nMATERIAL. Engrave with a height map: draw ticks, text and signs on a canvas, dark is deep. Derive everything from that one map: normals from its slope, near-black dirt in the cuts, brown tarnish in noise patches, brighter and smoother metal along worn edges, fine turning lines along the ring. MeshPhysicalMaterial, metalness 1, roughness 0.2 to 0.5 from the map.\n\nLIGHT. Dark studio environment made of glowing rectangles run through PMREM: a tall warm softbox high left (power 7), a thin cold strip behind right (15), a small amber lamp low right (5), a dim wide fill behind the camera so front faces are never black. Add one shadow-casting spotlight from the softbox side. Deep green stone floor that curves up into the wall. Slight depth of field, ACES tone, light grain.\n\nPHYSICS. Each ring has angle, speed and inertia in proportion to radius cubed (1, 0.6, 0.33, 0.17). While dragged, project the grabbed point to the screen, find how many pixels it moves per radian, and pull the ring towards the pointer with a spring (stiffness 420, damping 27). On release it keeps its speed. Neighbouring rings are coupled by viscous friction (0.85 times the smaller inertia times the speed difference), so a flick runs inwards and outwards. Air drag 0.34, dry friction 0.05. Friction pulls towards a slow resting speed (0.03 to 0.1 radians per second, alternating direction). Hovering brushes a little speed into a ring. The star steps once a second to the real seconds, with a stiff spring that shivers on landing. A small warm light follows the pointer.\n\nCONTROL. Four focusable sliders over the canvas, one per ring, with value in degrees. Arrow keys push the ring, Shift pushes harder, Home squares it up. Keyboard focus makes the cuts of that ring glow amber. Dispatch \"turn\" with ring, angle and speed at most ten times a second, and \"settle\" when all is calm. With reduced motion: no drift, no coasting, keys move the ring a fixed step. Without WebGL show a still image and keep the sliders. Pause off screen and in hidden tabs, cap pixel ratio at 2, free everything in destroy()."
+}

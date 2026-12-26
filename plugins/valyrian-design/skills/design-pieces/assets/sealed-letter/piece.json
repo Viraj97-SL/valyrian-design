@@ -1,0 +1,21 @@
+{
+  "id": "sealed-letter",
+  "title": "The Lamp Room Letter",
+  "category": "Card",
+  "what": "A folded sheet of heavy cotton paper held shut by crimson wax. The seal snaps along a ragged crack, crumbs scatter, and the sheet opens flap by flap with daylight sliding over the creases. The writing is real, selectable HTML.",
+  "touch": "Drag the seal until it gives, or just press it. Read, select the words, then choose \"Fold the letter\" to watch it close and the wax heal.",
+  "tech": "three.js, arc-length paper curve with weighted hinges, CSS matrix3d text locked to the WebGL camera, wax height field, area-like soft shadows",
+  "tags": [
+    "card",
+    "disclosure",
+    "message",
+    "letter",
+    "paper",
+    "wax",
+    "fold",
+    "selectable text",
+    "webgl"
+  ],
+  "size_kb": 249,
+  "prompt": "Build a disclosure that looks like a real letter photographed from above on dark slate. Use three.js for the object and ordinary HTML for the words. One object, nothing else on the page.\n\nPaper: a sheet 1.46 by 2.02 units with a deckled edge, 0.0085 thick, folded into three panels: 0.64 bottom, 0.84 middle, 0.54 top. Warm off-white cotton, roughness 0.94, a normal map made from noise with crossing fibres and faint laid lines, and worn lighter creases. Model the sheet as one curve. Walk along its length and add up angle, spending nearly all of it in two narrow creases, then sweep it sideways into a mesh with front, back and rim. Give the top crease a longer arc so that flap lies above the bottom one. Let a little warm light pass through any flap that stands up.\n\nWax: an uneven poured blob, radius 0.185, with a rolled rim and a sunken stamp of a lamp tower between two moons. Build it from one height function used for both geometry and normal map. Very dark crimson base, roughness about 0.3, thin clearcoat, and a red glow where the wax is thin.\n\nLight: a black studio with a four-pane window softbox upper left and a faint candle strip on the right. Use a cluster of three shadowed spots so shadows have a soft edge. Rake the light low so creases and fibres show, and move it by about 12 degrees while the letter opens.\n\nAction: dragging the seal raises tension with resistance and a hairline crack grows from both sides. Past about 70 percent it snaps; if released earlier it springs back. A press does the same by itself. Each half stays stuck to its own flap and shows a rough broken face. Twenty crumbs fly, bounce and fade. The top flap opens on a weak spring (stiffness 15, damping 3.6), the bottom one follows when the first passes 80 degrees. Bend each flap by its angular speed so it lags and flops. They land, bounce slightly and rest 9 to 10 degrees above flat. The camera pulls back to frame the page. Folding reverses all this, then the crack glows orange and heals.\n\nText: three HTML blocks, one per panel. Give each its panel's matrix as CSS matrix3d under a perspective equal to the camera's, hide back faces, and clip the middle block where flaps still cover it. Multiply the ink onto the paper. When the page is open, stop all motion so text can be selected.\n\nControl: the seal is a real button with aria-expanded and aria-controls. Enter and Space work, Escape folds. With the keyboard, focus moves into the letter and returns to the seal. A \"Fold the letter\" button sits at the foot of the page. With reduced motion, fade between folded and open. Pause off screen, cap pixel ratio at 2, and show a photo plus a plain sheet without WebGL."
+}

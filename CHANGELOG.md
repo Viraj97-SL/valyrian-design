@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.4.0
+
+- New skill `design-cinema`: scroll films, with a page engine, a Blender scene and the method
+- First film: Harrow, 120 rendered frames each for desktop and phone
+- New skill `design-pieces`: interactive 3D pieces in eight categories, each with source, a React wrapper and a prompt
+- `npm start` shows everything locally
+- Films and pieces take the front page. The flat page parts move to `pages.html`
+- The MCP server finds pieces and returns their prompts
+
 ## 0.3.0
 
 - 34 more page parts, 67 in all, and 18 more templates, 31 in all
