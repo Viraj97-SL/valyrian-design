@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- A letterpress ticket you tear along its perforation
 - A beeswax candle that burns down as work gets done
 - Backdrops: a tiled pool with moving light, and low sun through wooden blinds
 - Eight pieces take the page's own colour with `stage`, and melt into it with `edge: 'fade'`: wax seal, wood toggle, terrazzo tabs, marble bars, ceramic card, clay loader, enamel line and paper globe
