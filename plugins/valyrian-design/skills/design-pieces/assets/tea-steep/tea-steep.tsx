@@ -16,7 +16,7 @@ export type TeaSteepProps = {
 
 export function TeaSteep({ value, label, done, showValue, onDone, className, style }: TeaSteepProps) {
   const host = useRef<HTMLDivElement>(null);
-  const api = useRef<ReturnType<typeof mount>>();
+  const api = useRef<ReturnType<typeof mount> | null>(null);
   const heard = useRef(onDone);
   heard.current = onDone;
 

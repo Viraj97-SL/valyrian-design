@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef } from 'react';
+// @ts-ignore plain ES module, no types needed
 import { mount } from './candle-timer.js';
 
 export type CandleTimerProps = {
@@ -15,7 +16,7 @@ export type CandleTimerProps = {
 
 export function CandleTimer({ value, label, done, showValue, onDone, className, style }: CandleTimerProps) {
   const host = useRef<HTMLDivElement>(null);
-  const api = useRef<ReturnType<typeof mount>>();
+  const api = useRef<ReturnType<typeof mount> | null>(null);
   const heard = useRef(onDone);
   heard.current = onDone;
 
