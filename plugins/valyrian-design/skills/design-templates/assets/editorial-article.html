@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>There are five notes in every bell</title>
+<!-- valyrian: {"title":"Article with figures you can hear","category":"Template","use":"A long magazine article where the figures do part of the explaining.","tags":["editorial","long-form","figures","audio","magazine"],"tech":"Grid with named lines, inline SVG, Web Audio, scroll-driven rope"} -->
+<style>
+/* Copy the font files you need next to your CSS, with their -OFL.txt files. */
+@font-face{font-family:"Besley";src:url("../../design-library/fonts/besley.woff2") format("woff2");font-weight:400 900;font-display:swap}
+@font-face{font-family:"Source Serif 4";src:url("../../design-library/fonts/sourceserif4.woff2") format("woff2");font-weight:200 900;font-display:swap}
+@font-face{font-family:"Source Serif 4";src:url("../../design-library/fonts/sourceserif4-italic.woff2") format("woff2");font-weight:200 900;font-style:italic;font-display:swap}
+
+/* RESTYLE HERE. Limewash, bronze, and the red, white and blue wool of a bell rope. */
+:root{
+  --wall:#e3e8ee; --ink:#1a2238; --soft:#4e586f; --rule:#b9c2ce;
+  --bronze:#b07d35; --bronze-dark:#76501d; --bronze-light:#d9ae68; --cut:#f0cf94;
+  --red:#b3242c; --blue:#22489a; --night:#182445; --on-night:#e9edf6; --on-night-soft:#b4bed6;
+  --display:"Besley","Clarendon","Rockwell",Georgia,serif;
+  --text:"Source Serif 4",Charter,Georgia,serif;
+  --measure:36rem; --side:15rem;
+}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html{color-scheme:light;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--wall);color:var(--ink);font:1.1875rem/1.62 var(--text);font-optical-sizing:auto;hanging-punctuation:first}
+h1,h2,h3,p,figure,ul,ol,dl,dd,blockquote{margin:0;padding:0}
+h1,h2,h3{font-family:var(--display);text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:inherit;text-underline-offset:.18em;text-decoration-thickness:1px}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px;border-radius:3px}
+.skip{position:absolute;left:1rem;top:.5rem;z-index:9;background:var(--ink);color:#fff;padding:.7rem 1rem}
+.skip:not(:focus),.sr{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.btn{font:600 1rem/1.2 var(--display);min-height:48px;padding:.4rem 1.3rem;border:2px solid currentColor;border-radius:999px;background:none}
+.btn:hover{background:var(--ink);color:#fff;border-color:var(--ink)}
+.night .btn:hover{background:#fff;color:var(--night);border-color:#fff}
+
+/* ROPE. The striped grip travels down as you read: a progress mark that belongs to the subject. */
+.rope{display:none}
+@media(min-width:76rem){
+  .rope{display:block;position:fixed;z-index:3;left:2.6rem;top:0;bottom:0;width:6px;background:repeating-linear-gradient(-38deg,#c9b48c 0 5px,#a88f61 5px 7px)}
+  .rope i{position:absolute;left:-7px;width:20px;height:9rem;top:0;border-radius:10px;background:repeating-linear-gradient(-30deg,var(--red) 0 14px,#fff 14px 28px,var(--blue) 28px 42px)}
+}
+@media(prefers-reduced-motion:no-preference){@supports(animation-timeline:scroll()){.rope i{animation:pull linear both;animation-timeline:scroll(root)}}}
+@keyframes pull{to{transform:translateY(calc(100vh - 9rem))}}
+
+/* OPENING. The bell is far too big for the page, as it is for the room. */
+.open{position:relative;min-height:min(100svh,60rem);overflow:hidden;display:grid;grid-template-rows:auto 1fr}
+.mast{display:flex;align-items:center;gap:1rem 2.5rem;padding:1rem clamp(1.25rem,8vw,9rem);position:relative;z-index:2}
+.mast b{font:900 1.5rem var(--display);letter-spacing:-.03em}.mast a{min-height:44px;display:inline-flex;align-items:center}
+.open svg{position:absolute;right:-13vw;top:-3vw;height:118%;width:auto}
+.title{position:relative;z-index:1;align-self:end;padding:2rem clamp(1.25rem,8vw,9rem) clamp(2.5rem,6vw,5rem)}
+.title h1{font-size:clamp(3rem,1.2rem + 7vw,7.25rem);font-weight:900;line-height:.93;letter-spacing:-.045em;max-width:8ch}
+.title p{font-size:clamp(1.25rem,1.1rem + .7vw,1.625rem);line-height:1.38;max-width:25ch;margin-top:2.25rem}
+.title .by{font-size:1.0625rem;color:var(--soft);margin-top:1.5rem;max-width:none}
+
+/* TEXT GRID. Named lines let any child choose: text, side note, wide, or the whole page. */
+article{display:grid;grid-template-columns:[full-start] minmax(1.25rem,1fr) [wide-start text-start] minmax(0,var(--measure)) [text-end] minmax(0,3.5rem) [side-start] minmax(0,var(--side)) [side-end wide-end] minmax(1.25rem,1fr) [full-end];row-gap:0}
+article>*{grid-column:text}
+article>p+p,article>.side+p{margin-top:1.15em}
+article>h2{font-size:clamp(1.9rem,1.5rem + 1.6vw,2.75rem);font-weight:850;line-height:1.05;letter-spacing:-.03em;margin:clamp(3.5rem,7vw,5.5rem) 0 1.4rem}
+article>.first{font-size:1.4375rem;line-height:1.5}
+.side{grid-column:side;font-size:1rem;line-height:1.45;color:var(--soft);align-self:start;padding-top:.4rem;border-top:3px solid var(--bronze);margin-bottom:-12rem}
+.side b{color:var(--ink);font-family:var(--display);font-weight:750;display:block}
+.wide{grid-column:wide;margin:clamp(2.5rem,5vw,4rem) 0}.full{grid-column:full;margin:clamp(3.5rem,7vw,6rem) 0}
+figcaption{font-size:1rem;line-height:1.5;color:var(--soft);max-width:60ch}
+.pull{grid-column:wide;font:850 clamp(1.9rem,1.2rem + 3vw,3.75rem)/1.06 var(--display);letter-spacing:-.035em;margin:clamp(3rem,6vw,5rem) 0;color:var(--red);max-width:19ch;text-wrap:balance}
+@media(max-width:63.99rem){
+  article{grid-template-columns:[full-start] minmax(1.25rem,1fr) [wide-start text-start side-start] minmax(0,var(--measure)) [text-end side-end wide-end] minmax(1.25rem,1fr) [full-end]}
+  .side{margin:1.75rem 0;padding:.5rem 0 0}
+}
+
+/* FIGURE 1: five partials */
+.parts{list-style:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1rem;margin:0 0 1.25rem}
+.parts button{display:grid;justify-items:center;width:100%;border:0;background:none;padding:.75rem .25rem 1rem;text-align:center;border-radius:12px}
+.parts button:hover{background:#fff}
+.parts svg{width:100%;max-width:9.5rem;height:auto;overflow:visible}
+.parts .ring{fill:none;stroke:var(--bronze);stroke-width:7}.parts .rest{fill:none;stroke:var(--rule);stroke-width:2;stroke-dasharray:3 5}
+.parts b{font:800 1.3125rem/1.1 var(--display);letter-spacing:-.02em;margin-top:.5rem}
+.parts span{font-size:1rem;line-height:1.35;color:var(--soft);margin-top:.25rem}
+.parts .on .ring{stroke:var(--red)}
+@media(prefers-reduced-motion:no-preference){.parts .on .ring{animation:hum 190ms ease-in-out 12 alternate}}
+@keyframes hum{from{transform:scale(1,.965)}to{transform:scale(.965,1)}}
+.parts .ring{transform-origin:70px 70px}
+.sound{display:flex;flex-wrap:wrap;gap:.75rem 1.25rem;align-items:center;margin-bottom:1.25rem}
+@media(max-width:47.99rem){.parts{grid-template-columns:1fr;gap:0;border-top:1px solid var(--rule)}.parts li{border-bottom:1px solid var(--rule)}.parts button{grid-template-columns:4.5rem 1fr;justify-items:start;text-align:left;gap:0 1.25rem;padding:.75rem 0}.parts svg{grid-row:1/3}.parts b{align-self:end}}
+
+/* FIGURE 2: tuning */
+.tune{display:grid;gap:1.5rem clamp(1.5rem,4vw,4rem);align-items:center}
+@media(min-width:48rem){.tune{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}.tune figcaption{grid-column:1/-1}}
+.tune svg{display:block;width:100%;height:auto;font:600 15px var(--display);fill:var(--ink)}
+.tune input{width:100%;height:44px;margin:0;accent-color:var(--red);cursor:pointer}
+.tune label{font:700 1.125rem var(--display);display:block}
+.ends{display:flex;justify-content:space-between;font-size:1rem;color:var(--soft)}
+.tune .sound{margin:1rem 0 0}
+
+/* FIGURE 3: the blue line */
+.night{background:var(--night);color:var(--on-night);padding:clamp(3rem,6vw,5.5rem) 0 clamp(2.5rem,5vw,4.5rem)}
+.night :focus-visible{outline-color:#fff}
+.night .in{width:min(76rem,100% - 2.5rem);margin-inline:auto}
+.night h3{font-size:clamp(1.75rem,1.3rem + 2vw,3rem);font-weight:850;letter-spacing:-.03em;line-height:1.05;max-width:22ch}
+.night figcaption{color:var(--on-night-soft);margin-top:1.25rem}
+.pickbell{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:1.5rem 0 1rem;border:0;padding:0}
+.pickbell span{margin-right:.5rem}
+.pickbell button{width:48px;height:48px;border-radius:50%;border:2px solid #6d7ca6;background:none;font:750 1.125rem var(--display)}
+.pickbell button:hover{border-color:#fff}
+.pickbell button[aria-pressed=true]{background:var(--cut);color:var(--ink);border-color:var(--cut)}
+.pickbell .btn{width:auto;height:auto;border-radius:999px;margin-left:auto;font-size:1rem}
+#line svg{display:block;width:100%;height:auto;font:600 13px var(--display)}
+.other{fill:none;stroke:#55659a;stroke-width:1.4}.mine{fill:none;stroke:var(--cut);stroke-width:5;stroke-linejoin:round;stroke-linecap:round}.treble{fill:none;stroke:#e6707a;stroke-width:2.6;stroke-linejoin:round}
+#head{fill:#fff;opacity:0}
+
+/* FIGURE 4: how long */
+.long{list-style:none;border-top:3px solid var(--ink)}
+.long li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 2rem;align-items:baseline;border-bottom:1px solid var(--rule);padding:.5rem 0}
+.long b{font-family:var(--display);font-weight:850;letter-spacing:-.04em;line-height:1.05;text-align:right}
+.long li:nth-child(1) b{font-size:1.375rem}.long li:nth-child(2) b{font-size:1.875rem}.long li:nth-child(3) b{font-size:2.5rem}.long li:nth-child(4) b{font-size:clamp(3.5rem,2rem + 7vw,8rem);color:var(--red)}
+.long small{display:block;font-size:1rem;color:var(--soft)}
+@media(max-width:35rem){.long li:nth-child(4){grid-template-columns:1fr}.long li:nth-child(4) b{text-align:left}}
+
+.words{grid-column:wide;display:grid;grid-template-columns:repeat(auto-fit,minmax(11rem,1fr));gap:1.5rem 2rem;border-top:3px solid var(--ink);padding-top:1.5rem;margin-top:4rem;font-size:1.0625rem;line-height:1.5}
+.words h2{grid-column:1/-1;font-size:1.5rem;font-weight:850;letter-spacing:-.02em}
+.words dt{font:750 1.125rem var(--display)}
+.end{padding:3rem clamp(1.25rem,8vw,9rem) 4rem;margin-top:4rem;border-top:1px solid var(--rule);display:grid;gap:2rem 4rem;font-size:1.0625rem}
+@media(min-width:56rem){.end{grid-template-columns:1fr 1fr}}
+.end h2{font-size:1.25rem;margin-bottom:.5rem}.end ul{list-style:none}.end li{padding:.6rem 0;border-top:1px solid var(--rule)}.end li a{font:700 1.25rem/1.25 var(--display);text-decoration:none}.end li a:hover{text-decoration:underline}.end li span{display:block;color:var(--soft)}
+@media(max-width:63.99rem){.open svg{width:72vw;height:auto;right:-20vw}}
+@media(max-width:47.99rem){
+  .open{min-height:0;grid-template-rows:auto auto auto}
+  .open svg{position:static;grid-row:2;width:134%;margin:0 0 -14%;justify-self:start}
+  .title{grid-row:3}
+}
+@media print{.rope,.sound,.pickbell,.mast a{display:none}}
+</style>
+</head>
+<body>
+<a class="skip" href="#text">Skip to the article</a>
+<div class="rope" aria-hidden="true"><i></i></div>
+
+<header class="open">
+  <div class="mast"><b>Overtone</b><a href="#more">More articles</a></div>
+  <svg viewBox="-64 -26 128 142" aria-hidden="true">
+    <defs>
+      <linearGradient id="br" x1="0" x2="1"><stop offset="0" stop-color="#5d3d13"/><stop offset=".22" stop-color="#b07d35"/><stop offset=".42" stop-color="#e6c07c"/><stop offset=".62" stop-color="#b07d35"/><stop offset="1" stop-color="#7d551f"/></linearGradient>
+      <path id="half" d="M0 0H19C27 0 28.300 5 28.800 12C30 35 33 54 39 69C44 81 51 88 55 95.500L54.300 98.500L49 100C46 97.500 44 91 41.300 84.500C35 69 29.800 50 27.300 32C26.300 24 26 18 25 12.500C24 7.500 22 5 17 5H0z"/>
+      <path id="solid" d="M0 0H19C27 0 28.300 5 28.800 12C30 35 33 54 39 69C44 81 51 88 55 95.500L54.300 98.500L49 100H0z"/>
+    </defs>
+    <!-- timber headstock and iron straps -->
+    <path d="M-64-26H64V-9H-64z" fill="#5a4632"/><path d="M-64-26H64v3H-64z" fill="#7a624a"/><path d="M-14-26h5V0h-5zM9-26h5V0H9z" fill="#2a3140"/><path d="M-9-9h18v9H-9z" fill="#76501d"/>
+    <!-- left half as you see it, right half sliced open -->
+    <path d="M0 5H17C22 5 24 7.500 25 12.500C26 18 26.300 24 27.300 32C29.800 50 35 69 41.300 84.500C44 91 46 97.500 49 100H0z" fill="#26304c"/>
+    <g transform="scale(-1 1)"><use href="#solid" fill="url(#br)"/><g fill="none" stroke="#5d3d13" stroke-width=".7" opacity=".75"><path d="M0 14H28.900M0 17H29.100M0 62H36.300M0 64.500H37.200M0 84H46M0 86.500H48.500"/></g></g>
+    <use href="#half" fill="var(--cut)"/><path d="M0 0H19C27 0 28.300 5 28.800 12C30 35 33 54 39 69C44 81 51 88 55 95.500" fill="none" stroke="#76501d" stroke-width=".8"/>
+    <path d="M0 5V100" stroke="#5d3d13" stroke-width=".6"/>
+    <!-- clapper -->
+    <path d="M-1 5h4l1.600 74h-4z" fill="#8791a6" transform="rotate(-9 1 5)"/><g transform="rotate(-9 1 5)"><circle cx="3" cy="86" r="7.500" fill="#a6b0c4"/><path d="M1 92h4l.6 15H.6z" fill="#8791a6"/></g>
+  </svg>
+  <div class="title"><h1>There are five notes in every bell</h1><p>One blow, and the metal sings a chord. Persuading that chord to agree with itself takes a lathe, an ear and some nerve.</p><p class="by">Words by Ottoline Marsh. Eleven minutes, with sound if you want it.</p></div>
+</header>
+
+<main id="text"><article>
+  <p class="first">The new treble arrived at Marrick St Anne on the back of a cattle trailer, wrapped in two duvets. It weighed about as much as a grand piano and was roughly the height of the churchwarden’s dog. Somebody’s nephew tapped it with a spanner. Everyone in the lane stopped talking.</p>
+  <p>What they heard was one note, or thought they did. That is the first odd thing about bells. A string makes a tidy ladder of tones, each a whole number of times the lowest, and the ear folds them into one. A bell is a curved wall of bronze, thick in some places and thin in others, and it has no reason to be tidy at all.</p>
+  <aside class="side"><b>What it is made of</b>Bell metal is bronze with a lot of tin, a little under a quarter of the mix. More tin makes it ring longer, and also makes it brittle enough to crack.</aside>
+  <p>Strike one and it bends into several shapes at once. Each shape has its own pitch. Founders have named the five that matter most, and they have the sound of a family you would not want to share a car with: the hum, the prime, the tierce, the quint and the nominal.</p>
+
+  <figure class="wide" aria-labelledby="f1">
+    <ul class="parts" id="parts"><li><button type="button" data-part="0"><svg viewBox="0 0 140 140" aria-hidden="true"><circle class="rest" cx="70" cy="70" r="52"></circle><path class="ring" d="M131.0 70.0L130.6 75.3L129.5 80.5L127.8 85.5L125.3 90.1L122.4 94.4L118.9 98.3L115.1 101.6L111.0 104.4L106.8 106.8L102.4 108.6L98.1 110.1L93.8 111.1L89.5 111.9L85.4 112.4L81.4 112.7L77.6 112.9L73.8 113.0L70.0 113.0L66.2 113.0L62.4 112.9L58.6 112.7L54.6 112.4L50.5 111.9L46.3 111.1L41.9 110.1L37.6 108.6L33.2 106.8L29.0 104.4L24.9 101.6L21.1 98.3L17.6 94.4L14.7 90.1L12.2 85.5L10.5 80.5L9.4 75.3L9.0 70.0L9.4 64.7L10.5 59.5L12.2 54.5L14.7 49.9L17.6 45.6L21.1 41.7L24.9 38.4L29.0 35.6L33.2 33.2L37.6 31.4L41.9 29.9L46.2 28.9L50.5 28.1L54.6 27.6L58.6 27.3L62.4 27.1L66.2 27.0L70.0 27.0L73.8 27.0L77.6 27.1L81.4 27.3L85.4 27.6L89.5 28.1L93.8 28.9L98.1 29.9L102.4 31.4L106.8 33.2L111.0 35.6L115.1 38.4L118.9 41.7L122.4 45.6L125.3 49.9L127.8 54.5L129.5 59.5L130.6 64.7L131.0 70.0Z"></path></svg><b>Hum</b><span>An octave below</span></button></li><li><button type="button" data-part="1"><svg viewBox="0 0 140 140" aria-hidden="true"><circle class="rest" cx="70" cy="70" r="52"></circle><path class="ring" d="M122.0 70.0L123.4 74.7L124.2 79.6L124.6 84.6L124.3 89.8L123.4 94.9L121.8 99.9L119.5 104.7L116.6 109.1L113.1 113.1L109.1 116.6L104.7 119.5L99.9 121.8L94.9 123.4L89.8 124.3L84.6 124.6L79.6 124.2L74.7 123.4L70.0 122.0L65.6 120.2L61.5 118.2L57.7 115.9L54.2 113.4L50.9 110.9L47.9 108.3L45.0 105.7L42.3 103.0L39.6 100.4L37.0 97.7L34.3 95.0L31.7 92.1L29.1 89.1L26.6 85.8L24.1 82.3L21.8 78.5L19.8 74.4L18.0 70.0L16.6 65.3L15.8 60.4L15.4 55.4L15.7 50.2L16.6 45.1L18.2 40.1L20.5 35.3L23.4 30.9L26.9 26.9L30.9 23.4L35.3 20.5L40.1 18.2L45.1 16.6L50.2 15.7L55.4 15.4L60.4 15.8L65.3 16.6L70.0 18.0L74.4 19.8L78.5 21.8L82.3 24.1L85.8 26.6L89.1 29.1L92.1 31.7L95.0 34.3L97.7 37.0L100.4 39.6L103.0 42.3L105.7 45.0L108.3 47.9L110.9 50.9L113.4 54.2L115.9 57.7L118.2 61.5L120.2 65.6L122.0 70.0Z"></path></svg><b>Prime</b><span>The note itself</span></button></li><li><button type="button" data-part="2"><svg viewBox="0 0 140 140" aria-hidden="true"><circle class="rest" cx="70" cy="70" r="52"></circle><path class="ring" d="M131.0 70.0L130.5 75.3L128.9 80.4L126.4 85.1L123.1 89.3L119.2 93.0L115.0 96.0L110.7 98.5L106.4 100.5L102.3 102.3L98.4 103.9L94.8 105.5L91.5 107.2L88.3 109.2L85.1 111.5L81.8 114.1L78.2 116.8L74.3 119.5L70.0 122.0L65.3 124.1L60.2 125.6L54.9 126.4L49.5 126.2L44.3 125.0L39.5 122.8L35.2 119.7L31.6 115.8L28.7 111.3L26.7 106.3L25.5 101.2L25.0 96.0L25.0 91.0L25.4 86.2L25.9 81.8L26.5 77.7L26.9 73.8L27.0 70.0L26.9 66.2L26.5 62.3L25.9 58.2L25.4 53.8L25.0 49.0L25.0 44.0L25.5 38.8L26.7 33.7L28.7 28.7L31.6 24.2L35.2 20.3L39.5 17.2L44.3 15.0L49.5 13.8L54.9 13.6L60.2 14.4L65.3 15.9L70.0 18.0L74.3 20.5L78.2 23.2L81.8 25.9L85.1 28.5L88.3 30.8L91.5 32.8L94.8 34.5L98.4 36.1L102.3 37.7L106.4 39.5L110.7 41.5L115.0 44.0L119.2 47.0L123.1 50.7L126.4 54.9L128.9 59.6L130.5 64.7L131.0 70.0Z"></path></svg><b>Tierce</b><span>A minor third above</span></button></li><li><button type="button" data-part="3"><svg viewBox="0 0 140 140" aria-hidden="true"><circle class="rest" cx="70" cy="70" r="52"></circle><path class="ring" d="M122.0 70.0L124.1 74.7L125.6 79.8L126.4 85.1L126.2 90.5L125.0 95.7L122.8 100.5L119.7 104.8L115.8 108.4L111.3 111.3L106.3 113.3L101.2 114.5L96.0 115.0L91.0 115.0L86.2 114.6L81.8 114.1L77.7 113.5L73.8 113.1L70.0 113.0L66.2 113.1L62.3 113.5L58.2 114.1L53.8 114.6L49.0 115.0L44.0 115.0L38.8 114.5L33.7 113.3L28.7 111.3L24.2 108.4L20.3 104.8L17.2 100.5L15.0 95.7L13.8 90.5L13.6 85.1L14.4 79.8L15.9 74.7L18.0 70.0L20.5 65.7L23.2 61.8L25.9 58.2L28.5 54.9L30.8 51.7L32.8 48.5L34.5 45.2L36.1 41.6L37.7 37.7L39.5 33.6L41.5 29.3L44.0 25.0L47.0 20.8L50.7 16.9L54.9 13.6L59.6 11.1L64.7 9.5L70.0 9.0L75.3 9.5L80.4 11.1L85.1 13.6L89.3 16.9L93.0 20.8L96.0 25.0L98.5 29.3L100.5 33.6L102.3 37.7L103.9 41.6L105.5 45.2L107.2 48.5L109.2 51.7L111.5 54.9L114.1 58.2L116.8 61.8L119.5 65.7L122.0 70.0Z"></path></svg><b>Quint</b><span>A fifth above</span></button></li><li><button type="button" data-part="4"><svg viewBox="0 0 140 140" aria-hidden="true"><circle class="rest" cx="70" cy="70" r="52"></circle><path class="ring" d="M131.0 70.0L130.2 75.3L128.0 80.2L124.6 84.6L120.3 88.3L115.7 91.3L111.1 93.8L106.9 95.9L103.4 98.0L100.4 100.4L98.0 103.4L95.9 106.9L93.8 111.1L91.3 115.7L88.3 120.3L84.6 124.6L80.2 128.0L75.3 130.2L70.0 131.0L64.7 130.2L59.8 128.0L55.4 124.6L51.7 120.3L48.7 115.7L46.3 111.1L44.1 106.9L42.0 103.4L39.6 100.4L36.6 98.0L33.1 95.9L28.9 93.8L24.3 91.3L19.7 88.3L15.4 84.6L12.0 80.2L9.8 75.3L9.0 70.0L9.8 64.7L12.0 59.8L15.4 55.4L19.7 51.7L24.3 48.7L28.9 46.3L33.1 44.1L36.6 42.0L39.6 39.6L42.0 36.6L44.1 33.1L46.2 28.9L48.7 24.3L51.7 19.7L55.4 15.4L59.8 12.0L64.7 9.8L70.0 9.0L75.3 9.8L80.2 12.0L84.6 15.4L88.3 19.7L91.3 24.3L93.8 28.9L95.9 33.1L98.0 36.6L100.4 39.6L103.4 42.0L106.9 44.1L111.1 46.2L115.7 48.7L120.3 51.7L124.6 55.4L128.0 59.8L130.2 64.7L131.0 70.0Z"></path></svg><b>Nominal</b><span>An octave above</span></button></li></ul>
+    <div class="sound"><button class="btn" type="button" id="all">Strike the whole bell</button><span>Press a ring to hear that note alone.</span></div>
+    <figcaption id="f1">Looking up into the mouth of the bell. The dotted circle is the rim at rest and the bronze line is how it bends, exaggerated many times. Under each name is its pitch compared with the note you would sing.</figcaption>
+  </figure>
+
+  <p>Look at the tierce. It is a minor third, the interval at the start of a great many sad songs, and it is why a church bell can sound mournful at a wedding. Nobody chose it. It falls out of the shape that bells settled into over centuries, and later attempts to build one with a cheerful major third had to give the bell a visible bulge.</p>
+  <p>The strangest is the note you actually hear. Ask a roomful of people to sing the pitch of a bell and most will sing something near the prime. Yet you can remove the prime with a filter and they will still sing it. The ear takes the upper tones, works out what ought to be underneath, and fills in the answer. Ringers call it the strike note. It is loudest in your head.</p>
+
+  <p class="pull">You can take bronze away. You cannot put it back.</p>
+
+  <h2>The lathe that turns the bell and not the tool</h2>
+  <p>A bell comes out of its mould slightly wrong, always, and slightly sharp if the founder was careful. Then it goes mouth up on a turntable the width of a room, and a fixed blade shaves the inside while the bell goes round. Dull grey curls fall into the crown.</p>
+  <p>Where you cut decides what moves. The same thickness taken off near the lip and off at the waist pulls the five notes down by different amounts. Every cut shifts all five, so tuning is a conversation in which everyone answers at once.</p>
+  <aside class="side"><b>What a cent is</b>A hundredth of the step between two neighbouring piano keys. Most people notice a slip of about ten when two notes sound together.</aside>
+  <p>Maud Ferrier, who tuned the Marrick treble, has a rule for the last half hour. “Stop while you still want to do one more,” she says. Every tuner has met the bell that was perfect at four o’clock and flat by ten past.</p>
+
+  <figure class="wide tune" aria-labelledby="f2">
+    <div id="profile"><svg viewBox="-2 -4 66 110" style="max-height:26rem" aria-hidden="true"><use href="#half" fill="var(--bronze)"></use><path d="M41.300 84.500C35 69 29.800 50 27.300 32" fill="none" stroke="var(--red)" stroke-width="0.00" stroke-linecap="round" transform="translate(0.00 0)"></path><path d="M0-3V104" stroke="var(--soft)" stroke-width=".4" stroke-dasharray="2 1.500"></path></svg></div>
+    <div><div id="cents"><svg viewBox="0 0 560 250" role="img" aria-label="Hum 34 cents, Prime -14 cents, Tierce 22 cents, Quint 41 cents, Nominal 28 cents"><path d="M260 6V216" stroke="var(--ink)" stroke-width="2"></path><text x="260" y="240" text-anchor="middle">In tune</text><text x="489.6" y="240" text-anchor="middle" fill="var(--soft)">40 cents sharp</text><text x="0" y="29" font-size="18">Hum</text><path d="M260 24H450.4" stroke="var(--bronze)" stroke-width="3"></path><circle cx="450.4" cy="24" r="5" fill="none" stroke="var(--rule)" stroke-width="2"></circle><circle cx="450.4" cy="24" r="10" fill="var(--red)"></circle><text x="0" y="71" font-size="18">Prime</text><path d="M260 66H181.6" stroke="var(--bronze)" stroke-width="3"></path><circle cx="181.6" cy="66" r="5" fill="none" stroke="var(--rule)" stroke-width="2"></circle><circle cx="181.6" cy="66" r="10" fill="var(--red)"></circle><text x="0" y="113" font-size="18">Tierce</text><path d="M260 108H383.2" stroke="var(--bronze)" stroke-width="3"></path><circle cx="383.2" cy="108" r="5" fill="none" stroke="var(--rule)" stroke-width="2"></circle><circle cx="383.2" cy="108" r="10" fill="var(--red)"></circle><text x="0" y="155" font-size="18">Quint</text><path d="M260 150H489.6" stroke="var(--bronze)" stroke-width="3"></path><circle cx="489.6" cy="150" r="5" fill="none" stroke="var(--rule)" stroke-width="2"></circle><circle cx="489.6" cy="150" r="10" fill="var(--red)"></circle><text x="0" y="197" font-size="18">Nominal</text><path d="M260 192H416.8" stroke="var(--bronze)" stroke-width="3"></path><circle cx="416.8" cy="192" r="5" fill="none" stroke="var(--rule)" stroke-width="2"></circle><circle cx="416.8" cy="192" r="10" fill="var(--red)"></circle></svg></div>
+      <label for="shave">Shave the inside</label><input type="range" id="shave" min="0" max="100" value="0" aria-describedby="f2"><div class="ends"><span>As cast</span><span>Tuned</span></div>
+      <div class="sound"><button class="btn" type="button" id="hear">Hear it now</button><span id="shave-say" role="status">The tierce is 22 cents sharp.</span></div></div>
+    <figcaption id="f2">The five notes drop into line as metal comes off. The red strip is what has been cut, drawn five times thicker than it was. The starting errors are an example, not measurements from a real bell.</figcaption>
+  </figure>
+
+  <h2>Then six people have to ring it</h2>
+  <p>In most of the world a bell plays a tune. In English towers it does not, because it cannot. The bell hangs on a wheel and swings through a full circle, mouth up to mouth up, and something that heavy will not be hurried. A ringer can hold it at the top for a moment longer, or let it fall a moment early. That is all.</p>
+  <aside class="side"><b>The rope</b>The striped woollen grip is called the sally. It passes through a ringer’s hands on every other stroke, which is why it is soft. One is hanging beside this article on wide screens.</aside>
+  <p>So a bell can move one place in the order each time round, and no more. From that single limit people have built three and a half centuries of patterns. The bells start in order, highest to lowest. Each round, neighbours swap. No order may be repeated until everyone is home.</p>
+
+  <figure class="full night" aria-labelledby="f3"><div class="in">
+    <h3>Follow one bell through sixty rows, and it draws a line</h3>
+    <div class="pickbell" role="group" aria-label="Follow bell"><span>Follow bell</span><button type="button" data-bell="1" aria-pressed="false">1</button><button type="button" data-bell="2" aria-pressed="true">2</button><button type="button" data-bell="3" aria-pressed="false">3</button><button type="button" data-bell="4" aria-pressed="false">4</button><button type="button" data-bell="5" aria-pressed="false">5</button><button type="button" data-bell="6" aria-pressed="false">6</button><button class="btn" type="button" id="ringit">Ring all sixty</button></div>
+    <div id="line"><svg viewBox="0 0 1248 282" role="img" aria-label="The path of bell 2 through 60 rows of Plain Bob Minor"><path class="other" d="M24 118L44 164L64 210L84 256L104 256L124 210L144 164L164 118L184 72L204 26L224 26L244 72L264 72L284 26L304 26L324 72L344 118L364 164L384 210L404 256L424 256L444 210L464 164L484 118L504 164L524 118L544 72L564 26L584 26L604 72L624 118L644 164L664 210L684 256L704 256L724 210L744 256L764 210L784 164L804 118L824 72L844 26L864 26L884 72L904 118L924 164L944 210L964 256L984 210L1004 256L1024 256L1044 210L1064 164L1084 118L1104 72L1124 26L1144 26L1164 72L1184 118L1204 164L1224 118"></path><path class="other" d="M24 164L44 118L64 72L84 26L104 26L124 72L144 118L164 164L184 210L204 256L224 256L244 210L264 256L284 210L304 164L324 118L344 72L364 26L384 26L404 72L424 118L444 164L464 210L484 256L504 210L524 256L544 256L564 210L584 164L604 118L624 72L644 26L664 26L684 72L704 118L724 164L744 118L764 164L784 210L804 256L824 256L844 210L864 164L884 118L904 72L924 26L944 26L964 72L984 72L1004 26L1024 26L1044 72L1064 118L1084 164L1104 210L1124 256L1144 256L1164 210L1184 164L1204 118L1224 164"></path><path class="other" d="M24 210L44 256L64 256L84 210L104 164L124 118L144 72L164 26L184 26L204 72L224 118L244 164L264 118L284 164L304 210L324 256L344 256L364 210L384 164L404 118L424 72L444 26L464 26L484 72L504 72L524 26L544 26L564 72L584 118L604 164L624 210L644 256L664 256L684 210L704 164L724 118L744 164L764 118L784 72L804 26L824 26L844 72L864 118L884 164L904 210L924 256L944 256L964 210L984 256L1004 210L1024 164L1044 118L1064 72L1084 26L1104 26L1124 72L1144 118L1164 164L1184 210L1204 256L1224 210"></path><path class="other" d="M24 256L44 210L64 164L84 118L104 72L124 26L144 26L164 72L184 118L204 164L224 210L244 256L264 210L284 256L304 256L324 210L344 164L364 118L384 72L404 26L424 26L444 72L464 118L484 164L504 118L524 164L544 210L564 256L584 256L604 210L624 164L644 118L664 72L684 26L704 26L724 72L744 72L764 26L784 26L804 72L824 118L844 164L864 210L884 256L904 256L924 210L944 164L964 118L984 164L1004 118L1024 72L1044 26L1064 26L1084 72L1104 118L1124 164L1144 210L1164 256L1184 256L1204 210L1224 256"></path><path class="treble" d="M24 26L44 72L64 118L84 164L104 210L124 256L144 256L164 210L184 164L204 118L224 72L244 26L264 26L284 72L304 118L324 164L344 210L364 256L384 256L404 210L424 164L444 118L464 72L484 26L504 26L524 72L544 118L564 164L584 210L604 256L624 256L644 210L664 164L684 118L704 72L724 26L744 26L764 72L784 118L804 164L824 210L844 256L864 256L884 210L904 164L924 118L944 72L964 26L984 26L1004 72L1024 118L1044 164L1064 210L1084 256L1104 256L1124 210L1144 164L1164 118L1184 72L1204 26L1224 26"></path><path class="mine" d="M24 72L44 26L64 26L84 72L104 118L124 164L144 210L164 256L184 256L204 210L224 164L244 118L264 164L284 118L304 72L324 26L344 26L364 72L384 118L404 164L424 210L444 256L464 256L484 210L504 256L524 210L544 164L564 118L584 72L604 26L624 26L644 72L664 118L684 164L704 210L724 256L744 210L764 256L784 256L804 210L824 164L844 118L864 72L884 26L904 26L924 72L944 118L964 164L984 118L1004 164L1024 210L1044 256L1064 256L1084 210L1104 164L1124 118L1144 72L1164 26L1184 26L1204 72L1224 72"></path><circle cx="24" cy="26" r="10" fill="var(--night)"></circle><text x="24" y="31" text-anchor="middle" fill="#f0909a">1</text><circle cx="24" cy="72" r="10" fill="var(--cut)"></circle><text x="24" y="77" text-anchor="middle" fill="var(--ink)">2</text><circle cx="24" cy="118" r="10" fill="var(--night)"></circle><text x="24" y="123" text-anchor="middle" fill="#b4bed6">3</text><circle cx="24" cy="164" r="10" fill="var(--night)"></circle><text x="24" y="169" text-anchor="middle" fill="#b4bed6">4</text><circle cx="24" cy="210" r="10" fill="var(--night)"></circle><text x="24" y="215" text-anchor="middle" fill="#b4bed6">5</text><circle cx="24" cy="256" r="10" fill="var(--night)"></circle><text x="24" y="261" text-anchor="middle" fill="#b4bed6">6</text><circle cx="264" cy="26" r="10" fill="var(--night)"></circle><text x="264" y="31" text-anchor="middle" fill="#f0909a">1</text><circle cx="264" cy="72" r="10" fill="var(--night)"></circle><text x="264" y="77" text-anchor="middle" fill="#b4bed6">3</text><circle cx="264" cy="118" r="10" fill="var(--night)"></circle><text x="264" y="123" text-anchor="middle" fill="#b4bed6">5</text><circle cx="264" cy="164" r="10" fill="var(--cut)"></circle><text x="264" y="169" text-anchor="middle" fill="var(--ink)">2</text><circle cx="264" cy="210" r="10" fill="var(--night)"></circle><text x="264" y="215" text-anchor="middle" fill="#b4bed6">6</text><circle cx="264" cy="256" r="10" fill="var(--night)"></circle><text x="264" y="261" text-anchor="middle" fill="#b4bed6">4</text><circle cx="504" cy="26" r="10" fill="var(--night)"></circle><text x="504" y="31" text-anchor="middle" fill="#f0909a">1</text><circle cx="504" cy="72" r="10" fill="var(--night)"></circle><text x="504" y="77" text-anchor="middle" fill="#b4bed6">5</text><circle cx="504" cy="118" r="10" fill="var(--night)"></circle><text x="504" y="123" text-anchor="middle" fill="#b4bed6">6</text><circle cx="504" cy="164" r="10" fill="var(--night)"></circle><text x="504" y="169" text-anchor="middle" fill="#b4bed6">3</text><circle cx="504" cy="210" r="10" fill="var(--night)"></circle><text x="504" y="215" text-anchor="middle" fill="#b4bed6">4</text><circle cx="504" cy="256" r="10" fill="var(--cut)"></circle><text x="504" y="261" text-anchor="middle" fill="var(--ink)">2</text><circle cx="744" cy="26" r="10" fill="var(--night)"></circle><text x="744" y="31" text-anchor="middle" fill="#f0909a">1</text><circle cx="744" cy="72" r="10" fill="var(--night)"></circle><text x="744" y="77" text-anchor="middle" fill="#b4bed6">6</text><circle cx="744" cy="118" r="10" fill="var(--night)"></circle><text x="744" y="123" text-anchor="middle" fill="#b4bed6">4</text><circle cx="744" cy="164" r="10" fill="var(--night)"></circle><text x="744" y="169" text-anchor="middle" fill="#b4bed6">5</text><circle cx="744" cy="210" r="10" fill="var(--cut)"></circle><text x="744" y="215" text-anchor="middle" fill="var(--ink)">2</text><circle cx="744" cy="256" r="10" fill="var(--night)"></circle><text x="744" y="261" text-anchor="middle" fill="#b4bed6">3</text><circle cx="984" cy="26" r="10" fill="var(--night)"></circle><text x="984" y="31" text-anchor="middle" fill="#f0909a">1</text><circle cx="984" cy="72" r="10" fill="var(--night)"></circle><text x="984" y="77" text-anchor="middle" fill="#b4bed6">4</text><circle cx="984" cy="118" r="10" fill="var(--cut)"></circle><text x="984" y="123" text-anchor="middle" fill="var(--ink)">2</text><circle cx="984" cy="164" r="10" fill="var(--night)"></circle><text x="984" y="169" text-anchor="middle" fill="#b4bed6">6</text><circle cx="984" cy="210" r="10" fill="var(--night)"></circle><text x="984" y="215" text-anchor="middle" fill="#b4bed6">3</text><circle cx="984" cy="256" r="10" fill="var(--night)"></circle><text x="984" y="261" text-anchor="middle" fill="#b4bed6">5</text><circle cx="1224" cy="26" r="10" fill="var(--night)"></circle><text x="1224" y="31" text-anchor="middle" fill="#f0909a">1</text><circle cx="1224" cy="72" r="10" fill="var(--cut)"></circle><text x="1224" y="77" text-anchor="middle" fill="var(--ink)">2</text><circle cx="1224" cy="118" r="10" fill="var(--night)"></circle><text x="1224" y="123" text-anchor="middle" fill="#b4bed6">3</text><circle cx="1224" cy="164" r="10" fill="var(--night)"></circle><text x="1224" y="169" text-anchor="middle" fill="#b4bed6">4</text><circle cx="1224" cy="210" r="10" fill="var(--night)"></circle><text x="1224" y="215" text-anchor="middle" fill="#b4bed6">5</text><circle cx="1224" cy="256" r="10" fill="var(--night)"></circle><text x="1224" y="261" text-anchor="middle" fill="#b4bed6">6</text><circle id="head" r="9"></circle></svg></div>
+    <figcaption id="f3">Plain Bob Minor, a method for six bells, worked out by the page from its rule. Each column is one row of ringing. The pale line is the bell you chose, the red one is the treble, which never does anything but walk out and back.</figcaption>
+  </div></figure>
+
+  <p>Ringers do not read music. They learn that line, the way you learn a road, and carry it in their heads. Bell two dodges in the middle, twice at the back, once more in the middle, then leads. Everyone else has the same road and joined it at a different bend.</p>
+  <p>At Marrick the band had been ringing five for forty years, with a gap where the treble should have been. Adding one bell does not add one more thing to do. It multiplies.</p>
+
+  <figure class="wide" aria-labelledby="f4"><ol class="long">
+    <li><span>Six bells<small>720 different orders</small></span><b>22 minutes</b></li>
+    <li><span>Seven bells<small>5,040 different orders</small></span><b>3 hours</b></li>
+    <li><span>Eight bells<small>40,320 different orders</small></span><b>27 hours</b></li>
+    <li><span>Twelve bells<small>479,001,600 different orders</small></span><b>55 years</b></li></ol>
+    <figcaption id="f4" style="margin-top:1rem">How long it takes to ring every possible order once, if each bell sounds three tenths of a second after the last. Nobody has tried twelve.</figcaption></figure>
+
+  <p>They hung the treble on a Thursday. The nephew was allowed to pull it first, and let go too late, and went up a foot and a half before he remembered to open his hands. It was in tune. From the lane you could not have said what had changed, only that the sound had closed, like a drawer that had always stuck.</p>
+  <p>I asked Maud whether she listens to the five notes when she hears one of her own bells across a field. She considered it. “No,” she said. “If I can hear them separately, I’ve done it wrong.”</p>
+
+  <section class="words" aria-labelledby="w"><h2 id="w">Words used here</h2>
+    <dl><dt>Partial</dt><dd>One of the tones that together make a sound.</dd></dl><dl><dt>Treble</dt><dd>The lightest and highest bell in a ring.</dd></dl><dl><dt>Method</dt><dd>A rule that says which neighbours swap in each row.</dd></dl><dl><dt>Row</dt><dd>Every bell sounding once.</dd></dl></section>
+</article></main>
+
+<footer class="end" id="more"><div><h2>About this piece</h2><p>Marrick St Anne, its treble and everyone in the story are invented. The physics of bells, the rule for Plain Bob Minor and the arithmetic are real, and the page calculates the last two as it loads.</p></div>
+<nav aria-labelledby="m"><h2 id="m">Also in Overtone</h2><ul><li><a href="#more">Why the ice cream van is slightly flat</a><span>Six minutes</span></li><li><a href="#more">The last man who tunes fog signals</a><span>Fourteen minutes</span></li></ul></nav></footer>
+
+<script>
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+/* The five main partials of a tuned bell, as a multiple of the strike note, with the number of
+   waves round the rim. `off` is an invented starting error in cents, for the tuning figure. */
+const PARTS = [
+  { name:'Hum', ratio:.5, waves:2, say:'An octave below', off:34, len:6 },
+  { name:'Prime', ratio:1, waves:2, say:'The note itself', off:-14, len:3.2, turn:45 },
+  { name:'Tierce', ratio:1.2, waves:3, say:'A minor third above', off:22, len:3 },
+  { name:'Quint', ratio:1.5, waves:3, say:'A fifth above', off:41, len:1.6, turn:30 },
+  { name:'Nominal', ratio:2, waves:4, say:'An octave above', off:28, len:2 },
+];
+
+/* SOUND. Nothing plays until a button is pressed. */
+let ctx;
+function tone(f, len, gain, at = 0) {
+  ctx ??= new (window.AudioContext || window.webkitAudioContext)(); ctx.resume();
+  const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime + at;
+  o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(gain, t + .006); g.gain.exponentialRampToValueAtTime(.0001, t + len);
+  o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + len + .1); return o;
+}
+const bell = (f0, off = 0, vol = 1, short = 1) => PARTS.map((p, i) => tone(f0 * p.ratio * 2 ** (p.off * off / 1200), p.len * short, [.1, .1, .11, .05, .12][i] * vol));
+
+/* FIGURE 1 */
+const rim = (p, r = 52, bend = 9) => 'M' + Array.from({ length:73 }, (_, i) => { const a = i / 72 * 2 * Math.PI, q = r + bend * Math.cos(p.waves * (a - (p.turn || 0) * Math.PI / 180)); return (70 + q * Math.cos(a)).toFixed(1) + ' ' + (70 + q * Math.sin(a)).toFixed(1); }).join('L') + 'Z';
+$('#parts').innerHTML = PARTS.map((p, i) => `<li><button type="button" data-part="${i}"><svg viewBox="0 0 140 140" aria-hidden="true"><circle class="rest" cx="70" cy="70" r="52"/><path class="ring" d="${rim(p)}"/></svg><b>${p.name}</b><span>${p.say}</span></button></li>`).join('');
+const flash = list => list.forEach(b => { b.classList.remove('on'); void b.offsetWidth; b.classList.add('on'); clearTimeout(b.t); b.t = setTimeout(() => b.classList.remove('on'), 2400); });
+$('#parts').addEventListener('click', e => { const b = e.target.closest('[data-part]'); if (!b) return; const p = PARTS[b.dataset.part]; tone(294 * p.ratio, p.len, .22); flash([b]); });
+$('#all').addEventListener('click', () => { bell(294); flash($$('[data-part]')); });
+
+/* FIGURE 2 */
+function shave() {
+  const k = +$('#shave').value / 100, left = p => p.off * (1 - k), W = 560, X = c => 120 + (c + 25) / 75 * (W - 140);
+  $('#profile').innerHTML = `<svg viewBox="-2 -4 66 110" style="max-height:26rem" aria-hidden="true"><use href="#half" fill="var(--bronze)"/><path d="M41.300 84.500C35 69 29.800 50 27.300 32" fill="none" stroke="var(--red)" stroke-width="${(k * 2.6).toFixed(2)}" stroke-linecap="round" transform="translate(${(k * 1.1).toFixed(2)} 0)"/><path d="M0-3V104" stroke="var(--soft)" stroke-width=".4" stroke-dasharray="2 1.500"/></svg>`;
+  $('#cents').innerHTML = `<svg viewBox="0 0 ${W} 250" role="img" aria-label="${PARTS.map(p => `${p.name} ${Math.round(left(p))} cents`).join(', ')}"><path d="M${X(0)} 6V216" stroke="var(--ink)" stroke-width="2"/><text x="${X(0)}" y="240" text-anchor="middle">In tune</text><text x="${X(41)}" y="240" text-anchor="middle" fill="var(--soft)">40 cents sharp</text>${PARTS.map((p, i) => { const y = 24 + i * 42, c = left(p); return `<text x="0" y="${y + 5}" font-size="18">${p.name}</text><path d="M${X(0)} ${y}H${X(c)}" stroke="var(--bronze)" stroke-width="3"/><circle cx="${X(p.off)}" cy="${y}" r="5" fill="none" stroke="var(--rule)" stroke-width="2"/><circle cx="${X(c)}" cy="${y}" r="10" fill="${Math.abs(c) < 3 ? 'var(--ink)' : 'var(--red)'}"/>`; }).join('')}</svg>`;
+  const worst = PARTS.reduce((a, p) => Math.abs(left(p)) > Math.abs(left(a)) ? p : a), c = Math.round(left(worst));
+  $('#shave-say').textContent = Math.abs(c) < 3 ? 'All five agree. Stop now.' : `The ${worst.name.toLowerCase()} is ${Math.abs(c)} cents ${c > 0 ? 'sharp' : 'flat'}.`;
+}
+$('#shave').addEventListener('input', shave);
+$('#hear').addEventListener('click', () => bell(294, 1 - $('#shave').value / 100));
+
+/* FIGURE 3. Plain Bob Minor from its rule: all pairs swap, then the bells in places 1 and 6 stand still,
+   turn about; when the treble leads, places 1 and 2 stand still instead. */
+function rows() {
+  const swap = (r, still) => { r = r.slice(); for (let i = 0; i < 6; i++) if (!still.includes(i) && i + 1 < 6) { [r[i], r[i + 1]] = [r[i + 1], r[i]]; i++; } return r; };
+  const out = [[1, 2, 3, 4, 5, 6]];
+  do { const n = out.length; out.push(swap(out.at(-1), n % 12 === 0 ? [0, 1] : n % 2 ? [] : [0, 5])); } while (out.at(-1).join() !== '1,2,3,4,5,6' && out.length < 999);
+  return out;
+}
+const ROWS = rows(); let follow = 2, player = null;
+function line() {
+  const tall = innerWidth < 640, a = 20, b = tall ? 44 : 46, n = ROWS.length, put = (i, p) => { const u = 24 + i * a, v = 26 + p * b; return tall ? [v, u] : [u, v]; };
+  const track = k => 'M' + ROWS.map((r, i) => put(i, r.indexOf(k)).join(' ')).join('L'), w = 48 + (n - 1) * a, h = 52 + 5 * b;
+  let s = [1, 2, 3, 4, 5, 6].filter(k => k !== follow && k !== 1).map(k => `<path class="other" d="${track(k)}"/>`).join('');
+  s += `<path class="treble" d="${track(1)}"/><path class="mine" d="${track(follow)}"/>`;
+  for (let i = 0; i < n; i += 12) for (let p = 0; p < 6; p++) { const [x, y] = put(i, p), k = ROWS[i][p]; s += `<circle cx="${x}" cy="${y}" r="10" fill="${k === follow ? 'var(--cut)' : 'var(--night)'}"/><text x="${x}" y="${y + 5}" text-anchor="middle" fill="${k === follow ? 'var(--ink)' : k === 1 ? '#f0909a' : '#b4bed6'}">${k}</text>`; }
+  $('#line').innerHTML = `<svg viewBox="0 0 ${tall ? h : w} ${tall ? w : h}" role="img" aria-label="The path of bell ${follow} through ${n - 1} rows of Plain Bob Minor">${s}<circle id="head" r="9"/></svg>`;
+  line.put = put;
+  $$('[data-bell]').forEach(x => x.setAttribute('aria-pressed', +x.dataset.bell === follow));
+}
+function stop() { clearInterval(player); player = null; $('#ringit').textContent = 'Ring all sixty'; $('#head').style.opacity = 0; }
+$('#ringit').addEventListener('click', () => {
+  if (player) return stop();
+  const scale = [2, 1.8, 1.6, 1.5, 1.333, 1.2].map(r => r * 294); let i = 0, p = 0;     // six bells down a minor scale
+  $('#ringit').textContent = 'Stop ringing';
+  player = setInterval(() => { const k = ROWS[i][p]; bell(scale[k - 1], 0, k === follow ? .55 : .28, .3); if (k === follow) { const [x, y] = line.put(i, p), h = $('#head'); h.setAttribute('cx', x); h.setAttribute('cy', y); h.style.opacity = 1; } if (++p > 5) { p = 0; if (++i >= ROWS.length) stop(); } }, 190);
+});
+$$('[data-bell]').forEach(b => b.addEventListener('click', () => { follow = +b.dataset.bell; line(); }));
+document.addEventListener('visibilitychange', () => { if (document.hidden && player) stop(); });
+shave(); line();
+let wasTall = innerWidth < 640; addEventListener('resize', () => { if (innerWidth < 640 !== wasTall) { wasTall = !wasTall; line(); } });
+</script>
+</body>
+</html>

@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cave 4, cheese wheels by next turn</title>
+<!-- valyrian: {"title":"Data table people work in","category":"Components","use":"Ten to a few hundred rows that people sort, filter, select and act on, at a desk or on a phone","tags":["table","sort","filter","selection","density"],"tech":"One HTML table, data attributes, CSS grid on phones"} -->
+<style>
+@font-face { font-family: "Schibsted Grotesk"; src: url("../../design-library/fonts/schibstedgrotesk.woff2") format("woff2"); font-weight: 400 900; font-display: swap; }
+/* RESTYLE HERE */
+:root {
+  --cave: #2c1d14;
+  --plank: #6e4528;
+  --stone: #e7e9e4;        /* page */
+  --row: #f6f7f4;
+  --ink: #22170f;
+  --quiet: #5b5047;
+  --rule: #c9ccc4;
+  --late: #a8260a;         /* only for wheels that are late. Normal rows stay quiet. */
+  --pick: #ffdf9b;
+  --font: "Schibsted Grotesk", system-ui, sans-serif;
+  --edge: clamp(1rem, 3.5vw, 3.5rem);
+  --pad: .875rem;          /* row height. The density switch changes this one value. */
+}
+* { box-sizing: border-box; }
+html { color-scheme: light; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--stone); color: var(--ink); font: 1rem/1.4 var(--font); }
+h1, p, fieldset, legend { margin: 0; padding: 0; border: 0; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+[hidden] { display: none !important; }
+
+/* THE CAVE. Every wheel in the table, in the table's order. Size is weight, the filled part is ripeness. */
+.cave { background: var(--cave); color: #fbf3e6; padding: 1.5rem var(--edge) 0; overflow: hidden; }
+.cave header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: .5rem 3rem; }
+h1 { font-size: clamp(2.25rem, 5.6vw, 5.25rem); font-weight: 800; line-height: .95; letter-spacing: -.035em; max-width: 13ch; text-wrap: balance; }
+.cave header p { max-width: 36ch; padding-bottom: .375rem; }
+.shelf { display: flex; align-items: end; gap: clamp(.125rem, .5vw, .5rem); margin: clamp(1.5rem, 4vw, 3rem) calc(var(--edge) * -1) 0; padding-inline: var(--edge); height: clamp(3rem, 6.6vw, 9rem); justify-content: space-between; border-bottom: .75rem solid var(--plank); box-sizing: content-box; }
+.shelf i { flex: calc(var(--d)) 1 0; min-width: 0; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(closest-side, var(--cave) 34%, transparent 36%), conic-gradient(var(--rind) calc(var(--ripe) * 360deg), #5a4637 0); transition: opacity .2s; max-width: clamp(3rem, 6.6vw, 9rem); }
+.shelf .out { opacity: .16; }
+.shelf .sel { outline: 3px solid var(--pick); outline-offset: 1px; }
+
+/* CONTROLS, in one row above the table */
+.tools { display: none; }
+.js .tools { display: flex; flex-wrap: wrap; align-items: end; gap: 1rem 1.75rem; padding: 1.5rem var(--edge) .75rem; }
+.tools label.top, .tools legend { display: block; font-size: .9375rem; font-weight: 600; margin-bottom: .375rem; }
+.tools input[type=search], .tools select { height: 2.75rem; padding: 0 .75rem; border: 2px solid var(--quiet); border-radius: .375rem; background: #fff; width: 13rem; max-width: 100%; }
+.seg { display: flex; flex-wrap: wrap; gap: .25rem; }
+.seg label { position: relative; display: flex; align-items: center; gap: .5rem; min-height: 2.75rem; padding: 0 .875rem; border-radius: .375rem; background: #d6d9d2; font-weight: 500; cursor: pointer; }
+.seg label:hover { background: var(--rule); }
+.seg label:has(:checked) { background: var(--ink); color: #fff; }
+.seg label:has(:focus-visible) { outline: 3px solid var(--ink); outline-offset: 2px; }
+.seg input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.seg i { width: .875rem; height: .875rem; border-radius: 50%; background: var(--rind); box-shadow: 0 0 0 1.5px #fff; }
+.need { display: flex; align-items: center; gap: .625rem; min-height: 2.75rem; font-weight: 500; cursor: pointer; }
+.need input { width: 1.375rem; height: 1.375rem; margin: 0; accent-color: var(--ink); }
+.dense { margin-left: auto; }
+.sortby { display: none; }
+.count { padding: .25rem var(--edge) .75rem; color: var(--quiet); min-height: 2.5rem; }
+
+/* TABLE. No scrolling box around it, so position: sticky can use the page itself. */
+.wrap { padding: 0 var(--edge) 6rem; }
+table { width: 100%; border-collapse: separate; border-spacing: 0; }
+caption { text-align: left; position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+thead th { position: sticky; top: 0; z-index: 2; background: var(--stone); padding: 0; border-bottom: 3px solid var(--ink); text-align: left; vertical-align: bottom; font-weight: 600; }
+thead button { display: inline-flex; align-items: center; gap: .375rem; width: 100%; min-height: 3rem; padding: 0 .75rem; border: 0; background: none; font-weight: 600; text-align: left; }
+thead button:hover { background: var(--rule); }
+thead .num button { justify-content: flex-end; }
+thead button::after { content: ""; flex: none; width: .625rem; height: .75rem; background: currentColor; clip-path: polygon(50% 0, 100% 40%, 0 40%, 0 60%, 100% 60%, 50% 100%, 0 60%, 0 40%); opacity: .45; }
+thead [aria-sort] button { font-weight: 800; }
+thead [aria-sort]::after { content: none; }
+thead [aria-sort=ascending] button::after { opacity: 1; clip-path: polygon(50% 8%, 100% 78%, 0 78%); }
+thead [aria-sort=descending] button::after { opacity: 1; clip-path: polygon(0 22%, 100% 22%, 50% 92%); }
+thead button:focus-visible { outline-offset: -3px; }
+tbody :is(td, th) { padding: var(--pad) .75rem; border-bottom: 1px solid var(--rule); font-weight: 400; text-align: left; }
+tbody th { font-weight: 700; }
+tbody tr:hover { background: var(--row); }
+tbody tr[aria-selected=true], tbody tr.sel { background: var(--pick); }
+/* Equal-width digits line up. This font also widens the full stop, so that one is set back to normal. */
+.num, .c-id, .c-age { font-variant-numeric: tabular-nums; }
+.num i { font-style: normal; font-variant-numeric: normal; }
+.num { text-align: right !important; }
+small { font-size: .9375rem; color: var(--quiet); }
+.c-k span { color: var(--quiet); }
+.c-tick { width: 3rem; padding: 0 !important; }
+.tick { display: grid; place-items: center; width: 2.75rem; min-height: 2.5rem; cursor: pointer; }
+.tick input { width: 1.25rem; height: 1.25rem; margin: 0; accent-color: var(--ink); cursor: pointer; }
+html:not(.js) .c-tick { display: none; }
+/* Ripeness is a bar to a target, drawn beside its number. */
+.ripe { display: inline-block; width: clamp(3rem, 11vw, 11rem); height: .625rem; margin-right: .75rem; border-radius: .3125rem; background: linear-gradient(var(--ink), var(--ink)) 0 0 / calc(var(--ripe) * 100%) 100% no-repeat #cbcfc6; vertical-align: .0625rem; }
+.c-turn { white-space: nowrap; }
+.today { font-weight: 700 !important; }
+.late { font-weight: 700 !important; color: var(--late); }
+.late::before { content: "!"; display: inline-grid; place-items: center; width: 1.25rem; height: 1.25rem; margin-right: .5rem; border-radius: 50%; background: var(--late); color: #fff; font-size: .875rem; line-height: 1; }
+.none td { padding: 3.5rem .75rem; border: 0; }
+.none b { display: block; font-size: 1.75rem; letter-spacing: -.02em; }
+.btn { min-height: 2.75rem; padding: 0 1.125rem; border: 0; border-radius: .375rem; background: var(--ink); color: #fff; font-weight: 600; }
+.btn:hover { background: var(--plank); }
+.none .btn { margin-top: 1rem; }
+
+/* ACTIONS appear at the bottom, over the page, so ticking a row never moves the rows. */
+.act { position: fixed; z-index: 3; inset: auto 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; padding: .75rem var(--edge); padding-bottom: max(.75rem, env(safe-area-inset-bottom)); background: var(--cave); color: #fbf3e6; }
+.act p { margin-right: auto; font-weight: 600; font-size: 1.125rem; }
+.act .btn { background: var(--pick); color: var(--ink); }
+.act .btn:hover { background: #fff; }
+.act .plain { background: none; color: inherit; text-decoration: underline; text-underline-offset: .2em; }
+.act .plain:hover { background: var(--plank); }
+.act :focus-visible { outline-color: #fff; }
+
+@media (max-width: 58rem) { .c-shelf, .c-lost { display: none; } .c-age small { display: none; } }
+/* PHONE. The same table, laid out as a list. Roles in the HTML keep it a table for screen readers. */
+@media (max-width: 40rem) {
+  .dense, thead { display: none; }
+  .js .sortby { display: block; flex: 1 1 9rem; }
+  .tools > div:first-child { flex: 1 1 9rem; }
+  .tools input[type=search], .tools select { width: 100%; }
+  .js .tools { gap: 1rem; }
+  table, tbody { display: block; }
+  tbody tr { display: grid; grid-template: "tick id turn" "tick k k" "tick age age" "tick kg lost" / 2.75rem 1fr auto; gap: .125rem .75rem; padding: .875rem var(--edge) .875rem calc(var(--edge) - .75rem); margin-inline: calc(var(--edge) * -1); border-bottom: 1px solid var(--rule); }
+  html:not(.js) tbody tr { grid-template: "id turn" "k k" "age age" "kg lost" / 1fr auto; }
+  tbody :is(td, th) { padding: 0; border: 0; }
+  .c-tick { grid-area: tick; width: auto; } .tick { min-height: 100%; place-items: start center; padding-top: .25rem; }
+  .c-id { grid-area: id; font-size: 1.375rem; line-height: 1.15; } .c-k { grid-area: k; }
+  .c-turn { grid-area: turn; align-self: center; }
+  .c-age { grid-area: age; display: flex; align-items: center; margin-top: .375rem; } .c-age small { display: inline; } .ripe { flex: 1; }
+  .c-kg { grid-area: kg; text-align: left !important; } .c-lost { grid-area: lost; display: block; text-align: right !important; }
+  .c-lost::before { content: "Lost "; color: var(--quiet); }
+  .none { display: block !important; }
+  .act { gap: .5rem; } .act p { font-size: 1rem; } .act .btn { padding-inline: .75rem; }
+  .shelf i:nth-child(n + 13) { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .shelf i { transition: none; } }
+@media (forced-colors: active) { tr.sel { outline: 3px solid Highlight; } .ripe { border: 1px solid; } }
+</style>
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<main>
+  <div class="cave">
+    <header><h1>Two wheels are late for turning</h1><p>Cave 4 holds 24 wheels. Each circle below is one wheel, larger when heavier, and filled as it ripens. Sample data.</p></header>
+    <div class="shelf" id="shelf" aria-hidden="true"><i data-id="428" style="--d:2.98;--ripe:0.80;--rind:#e39a2d"></i><i data-id="460" style="--d:2.83;--ripe:1.00;--rind:#e39a2d"></i><i data-id="418" style="--d:3.02;--ripe:0.42;--rind:#e39a2d"></i><i data-id="442" style="--d:2.95;--ripe:0.46;--rind:#e39a2d"></i><i data-id="434" style="--d:1.64;--ripe:0.90;--rind:#8fa3b5"></i><i data-id="458" style="--d:1.70;--ripe:0.60;--rind:#8fa3b5"></i><i data-id="482" style="--d:1.70;--ripe:0.61;--rind:#8fa3b5"></i><i data-id="422" style="--d:1.70;--ripe:0.63;--rind:#8fa3b5"></i><i data-id="448" style="--d:1.22;--ripe:0.52;--rind:#efe3bd"></i><i data-id="472" style="--d:1.22;--ripe:0.42;--rind:#efe3bd"></i><i data-id="412" style="--d:3.11;--ripe:0.08;--rind:#e39a2d"></i><i data-id="440" style="--d:3.45;--ripe:0.67;--rind:#9c4f1d"></i><i data-id="464" style="--d:3.48;--ripe:0.43;--rind:#9c4f1d"></i><i data-id="430" style="--d:3.35;--ripe:0.78;--rind:#9c4f1d"></i><i data-id="454" style="--d:3.48;--ripe:0.14;--rind:#9c4f1d"></i><i data-id="476" style="--d:3.07;--ripe:0.32;--rind:#e39a2d"></i><i data-id="416" style="--d:3.52;--ripe:0.29;--rind:#9c4f1d"></i><i data-id="446" style="--d:1.70;--ripe:0.42;--rind:#8fa3b5"></i><i data-id="470" style="--d:1.70;--ripe:0.37;--rind:#8fa3b5"></i><i data-id="424" style="--d:1.18;--ripe:0.92;--rind:#efe3bd"></i><i data-id="452" style="--d:2.97;--ripe:0.65;--rind:#e39a2d"></i><i data-id="478" style="--d:3.36;--ripe:0.96;--rind:#9c4f1d"></i><i data-id="436" style="--d:2.90;--ripe:1.00;--rind:#e39a2d"></i><i data-id="466" style="--d:2.92;--ripe:0.61;--rind:#e39a2d"></i></div>
+  </div>
+  <form class="tools" id="tools" onsubmit="return false">
+    <div><label class="top" for="q">Find a wheel or shelf</label><input type="search" id="q" autocomplete="off"></div>
+    <div class="sortby"><label class="top" for="sortby">Sort by</label><select id="sortby"><option value="turn asc">Next turn</option><option value="age desc">Oldest first</option><option value="kg desc">Heaviest first</option><option value="lost desc">Lost most</option><option value="id asc">Wheel number</option></select></div>
+    <fieldset><legend>Cheese</legend><div class="seg"><label><input type="radio" name="k" value="" checked>All</label><label style="--rind:#e39a2d"><input type="radio" name="k" value="Harrowdale"><i></i>Harrowdale</label><label style="--rind:#9c4f1d"><input type="radio" name="k" value="Smithy"><i></i>Smithy</label><label style="--rind:#8fa3b5"><input type="radio" name="k" value="Low Fold Blue"><i></i>Low Fold Blue</label><label style="--rind:#efe3bd"><input type="radio" name="k" value="Pale Moss"><i></i>Pale Moss</label></div></fieldset>
+    <label class="need"><input type="checkbox" id="need"> Needs turning by tomorrow</label>
+    <fieldset class="dense"><legend>Rows</legend><div class="seg"><label><input type="radio" name="d" value=".875rem" checked>Roomy</label><label><input type="radio" name="d" value=".25rem">Tight</label></div></fieldset>
+  </form>
+  <p class="count" id="count" role="status">24 wheels</p>
+  <div class="wrap">
+    <table role="table" id="table">
+      <caption>Cheese wheels in cave 4</caption>
+      <thead><tr><th class="c-tick" scope="col"><span style="position:absolute;clip-path:inset(50%)">Select</span></th><th scope="col" class="c-id" data-key="id">Wheel</th><th scope="col" class="c-k" data-key="k">Cheese</th><th scope="col" class="c-age" data-key="age">Age and ripeness</th><th scope="col" class="c-kg num" data-key="kg">Weight</th><th scope="col" class="c-lost num" data-key="lost">Lost</th><th scope="col" class="c-shelf" data-key="shelf">Shelf</th><th scope="col" class="c-turn" data-key="turn" aria-sort="ascending">Next turn</th></tr></thead>
+      <tbody>
+<tr data-id="428" data-k="Harrowdale" data-age="289" data-kg="8.9" data-lost="7.4" data-shelf="B2" data-turn="-2" style="--ripe:0.80;--rind:#e39a2d"><td class="c-tick"></td><th scope="row" class="c-id">428</th><td class="c-k"><b>Harrowdale</b> <span>Cow</span></td><td class="c-age" data-label="Age"><span class="ripe" aria-hidden="true"></span><span>289<small> of 360 days</small></span></td><td class="c-kg num" data-label="Weight">8<i>.</i>9<small> kg</small></td><td class="c-lost num" data-label="Lost">7<i>.</i>4<small> %</small></td><td class="c-shelf" data-label="Shelf">B2</td><td class="c-turn late">2 days late</td></tr>
+<tr data-id="460" data-k="Harrowdale" data-age="363" data-kg="8" data-lost="10.9" data-shelf="A5" data-turn="-1" style="--ripe:1.00;--rind:#e39a2d"><td class="c-tick"></td><th scope="row" class="c-id">460</th><td class="c-k"><b>Harrowdale</b> <span>Cow</span></td><td class="c-age" data-label="Age"><span class="ripe" aria-hidden="true"></span><span>363<small> of 360 days</small></span></td><td class="c-kg num" data-label="Weight">8<i>.</i>0<small> kg</small></td><td class="c-lost num" data-label="Lost">10<i>.</i>9<small> %</small></td><td class="c-shelf" data-label="Shelf">A5</td><td class="c-turn late">1 day late</td></tr>
+<tr data-id="418" data-k="Harrowdale" data-age="150" data-kg="9.1" data-lost="5.3" data-shelf="C1" data-turn="0" style="--ripe:0.42;--rind:#e39a2d"><td class="c-tick"></td><th scope="row" class="c-id">418</th><td class="c-k"><b>Harrowdale</b> <span>Cow</span></td><td class="c-age" data-label="Age"><span class="ripe" aria-hidden="true"></span><span>150<small> of 360 days</small></span></td><td class="c-kg num" data-label="Weight">9<i>.</i>1<small> kg</small></td><td class="c-lost num" data-label="Lost">5<i>.</i>3<small> %</small></td><td class="c-shelf" data-label="Shelf">C1</td><td class="c-turn today">Today</td></tr>
+<tr data-id="442" data-k="Harrowdale" data-age="165" data-kg="8.7" data-lost="6" data-shelf="C3" data-turn="0" style="--ripe:0.46;--rind:#e39a2d"><td class="c-tick"></td><th scope="row" class="c-id">442</th><td class="c-k"><b>Harrowdale</b> <span>Cow</span></td><td class="c-age" data-label="Age"><span class="ripe" aria-hidden="true"></span><span>165<small> of 360 days</small></span></td><td class="c-kg num" data-label="Weight">8<i>.</i>7<small> kg</small></td><td class="c-lost num" data-label="Lost">6<i>.</i>0<small> %</small></td><td class="c-shelf" data-label="Shelf">C3</td><td class="c-turn today">Today</td></tr>
+<tr data-id="434" data-k="Low Fold Blue" data-age="108" data-kg="2.7" data-lost="10.4" data-shelf="D2" data-turn="1" style="--ripe:0.90;--rind:#8fa3b5"><td class="c-tick"></td><th scope="row" class="c-id">434</th><td class="c-k"><b>Low Fold Blue</b> <span>Ewe</span></td><td class="c-age" data-label="Age"><span class="ripe" aria-hidden="true"></span><span>108<small> of 120 days</small></span></td><td class="c-kg num" data-label="Weight">2<i>.</i>7<small> kg</small></td><td class="c-lost num" data-label="Lost">10<i>.</i>4<small> %</small></td><td class="c-shelf" data-label="Shelf">D2</td><td class="c-turn">Tomorrow</td></tr>
+<tr data-id="458" data-k="Low Fold Blue" data-age="72" data-kg="2.9" data-lost="6" data-shelf="D4" data-turn="1" style="--ripe:0.60;--rind:#8fa3b5"><td class="c-tick"></td><th scope="row" class="c-id">458</th><td class="c-k"><b>Low Fold Blue</b> <span>Ewe</span></td><td class="c-age" data-label="Age"><span class="ripe" aria-hidden="true"></span><span>72<small> of 120 days</small></span></td><td class="c-kg num" data-label="Weight">2<i>.</i>9<small> kg</small></td><td class="c-lost num" data-label="Lost">6<i>.</i>0<small> %</small></td><td class="c-shelf" data-label="Shelf">D4</td><td class="c-turn">Tomorrow</td></tr>
+<tr data-id="482" data-k="Low Fold Blue" data-age="73" data-kg="2.9" data-lost="7.6" data-shelf="D6" data-turn="1" style="--ripe:0.61;--rind:#8fa3b5"><td class="c-tick"></td><th scope="row" class="c-id">482</th><td class="c-k"><b>Low Fold Blue</b> <span>Ewe</span></td><td class="c-age" data-label="Age"><span class="ripe" aria-hidden="true"></span><span>73<small> of 120 days</small></span></td><td class="c-kg num" data-label="Weight">2<i>.</i>9<small> kg</small></td><td class="c-lost num" data-label="Lost">7<i>.</i>6<small> %</small></td><td class="c-shelf" data-label="Shelf">D6</td><td class="c-turn">Tomorrow</td></tr>
+<tr data-id="422" data-k="Low Fold Blue" data-age="76" data-kg="2.9" data-lost="7.7" data-shelf="D1" data-turn="2" style="--ripe:0.63;--rind:#8fa3b5"><td class="c-tick"></td><th scope="row" class="c-id">422</th><td class="c-k"><b>Low Fold Blue</b> <span>Ewe</span></td><td class="c-age" data-label="Age"><span class="ripe" aria-hidden="true"></span><span>76<small> of 120 days</small></span></td><td class="c-kg num" data-label="Weight">2<i>.</i>9<small> kg</small></td><td class="c-lost num" data-label="Lost">7<i>.</i>7<small> %</small></td><td class="c-shelf" data-label="Shelf">D1</td><td class="c-turn">In 2 days</td></tr>
+<tr data-id="448" data-k="Pale Moss" data-age="31" data-kg="1.5" data-lost="7.1" data-shelf="A4" data-turn="2" style="--ripe:0.52;--rind:#efe3bd"><td class="c-tick"></td><th scope="row" class="c-id">448</th><td class="c-k"><b>Pale Moss</b> <span>Goat</span></td><td class="c-age" data-label="Age"><span class="ripe" aria-hidden="true"></span><span>31<small> of 60 days</small></span></td><td class="c-kg num" data-label="Weight">1<i>.</i>5<small> kg</small></td><td class="c-lost num" data-label="Lost">7<i>.</i>1<small> %</small></td><td class="c-shelf" data-label="Shelf">A4</td><td class="c-turn">In 2 days</td></tr>
+<tr data-id="472" data-k="Pale Moss" data-age="25" data-kg="1.5" data-lost="5" data-shelf="A6" data-turn="2" style="--ripe:0.42;--rind:#efe3bd"><td class="c-tick"></td><th scope="row" class="c-id">472</th><td class="c-k"><b>Pale Moss</b> <span>Goat</span></td><td class="c-age" data-label="Age"><span class="ripe" aria-hidden="true"></span><span>25<small> of 60 days</small></span></td><td class="c-kg num" data-label="Weight">1<i>.</i>5<small> kg</small></td><td class="c-lost num" data-label="Lost">5<i>.</i>0<small> %</small></td><td class="c-shelf" data-label="Shelf">A6</td><td class="c-turn">In 2 days</td></tr>
+<tr data-id="412" data-k="Harrowdale" data-age="29" data-kg="9.7" data-lost="0.8" data-shelf="A1" data-turn="3" style="--ripe:0.08;--rind:#e39a2d"><td class="c-tick"></td><th scope="row" class="c-id">412</th><td class="c-k"><b>Harrowdale</b> <span>Cow</span></td><td class="c-age" data-label="Age"><span class="ripe" aria-hidden="true"></span><span>29<small> of 360 days</small></span></td><td class="c-kg num" data-label="Weight">9<i>.</i>7<small> kg</small></td><td class="c-lost num" data-label="Lost">0<i>.</i>8<small> %</small></td><td class="c-shelf" data-label="Shelf">A1</td><td class="c-turn">In 3 days</td></tr>
+<tr data-id="440" data-k="Smithy" data-age="361" data-kg="11.9" data-lost="9.1" data-shelf="B3" data-turn="3" style="--ripe:0.67;--rind:#9c4f1d"><td class="c-tick"></td><th scope="row" class="c-id">440</th><td class="c-k"><b>Smithy</b> <span>Cow</span></td><td class="c-age" data-label="Age"><span class="ripe" aria-hidden="true"></span><span>361<small> of 540 days</small></span></td><td class="c-kg num" data-label="Weight">11<i>.</i>9<small> kg</small></td><td class="c-lost num" data-label="Lost">9<i>.</i>1<small> %</small></td><td class="c-shelf" data-label="Shelf">B3</td><td class="c-turn">In 3 days</td></tr>
+<tr data-id="464" data-k="Smithy" data-age="233" data-kg="12.1" data-lost="5.9" data-shelf="B5" data-turn="3" style="--ripe:0.43;--rind:#9c4f1d"><td class="c-tick"></td><th scope="row" class="c-id">464</th><td class="c-k"><b>Smithy</b> <span>Cow</span></td><td class="c-age" data-label="Age"><span class="ripe" aria-hidden="true"></span><span>233<small> of 540 days</small></span></td><td class="c-kg num" data-label="Weight">12<i>.</i>1<small> kg</small></td><td class="c-lost num" data-label="Lost">5<i>.</i>9<small> %</small></td><td class="c-shelf" data-label="Shelf">B5</td><td class="c-turn">In 3 days</td></tr>
+<tr data-id="430" data-k="Smithy" data-age="420" data-kg="11.2" data-lost="10.6" data-shelf="C2" data-turn="4" style="--ripe:0.78;--rind:#9c4f1d"><td class="c-tick"></td><th scope="row" class="c-id">430</th><td class="c-k"><b>Smithy</b> <span>Cow</span></td><td class="c-age" data-label="Age"><span class="ripe" aria-hidden="true"></span><span>420<small> of 540 days</small></span></td><td class="c-kg num" data-label="Weight">11<i>.</i>2<small> kg</small></td><td class="c-lost num" data-label="Lost">10<i>.</i>6<small> %</small></td><td class="c-shelf" data-label="Shelf">C2</td><td class="c-turn">In 4 days</td></tr>
+<tr data-id="454" data-k="Smithy" data-age="75" data-kg="12.1" data-lost="1.6" data-shelf="C4" data-turn="4" style="--ripe:0.14;--rind:#9c4f1d"><td class="c-tick"></td><th scope="row" class="c-id">454</th><td class="c-k"><b>Smithy</b> <span>Cow</span></td><td class="c-age" data-label="Age"><span class="ripe" aria-hidden="true"></span><span>75<small> of 540 days</small></span></td><td class="c-kg num" data-label="Weight">12<i>.</i>1<small> kg</small></td><td class="c-lost num" data-label="Lost">1<i>.</i>6<small> %</small></td><td class="c-shelf" data-label="Shelf">C4</td><td class="c-turn">In 4 days</td></tr>
+<tr data-id="476" data-k="Harrowdale" data-age="114" data-kg="9.4" data-lost="3.6" data-shelf="B6" data-turn="4" style="--ripe:0.32;--rind:#e39a2d"><td class="c-tick"></td><th scope="row" class="c-id">476</th><td class="c-k"><b>Harrowdale</b> <span>Cow</span></td><td class="c-age" data-label="Age"><span class="ripe" aria-hidden="true"></span><span>114<small> of 360 days</small></span></td><td class="c-kg num" data-label="Weight">9<i>.</i>4<small> kg</small></td><td class="c-lost num" data-label="Lost">3<i>.</i>6<small> %</small></td><td class="c-shelf" data-label="Shelf">B6</td><td class="c-turn">In 4 days</td></tr>
+<tr data-id="416" data-k="Smithy" data-age="159" data-kg="12.4" data-lost="3.4" data-shelf="B1" data-turn="5" style="--ripe:0.29;--rind:#9c4f1d"><td class="c-tick"></td><th scope="row" class="c-id">416</th><td class="c-k"><b>Smithy</b> <span>Cow</span></td><td class="c-age" data-label="Age"><span class="ripe" aria-hidden="true"></span><span>159<small> of 540 days</small></span></td><td class="c-kg num" data-label="Weight">12<i>.</i>4<small> kg</small></td><td class="c-lost num" data-label="Lost">3<i>.</i>4<small> %</small></td><td class="c-shelf" data-label="Shelf">B1</td><td class="c-turn">In 5 days</td></tr>
+<tr data-id="446" data-k="Low Fold Blue" data-age="50" data-kg="2.9" data-lost="4.4" data-shelf="D3" data-turn="5" style="--ripe:0.42;--rind:#8fa3b5"><td class="c-tick"></td><th scope="row" class="c-id">446</th><td class="c-k"><b>Low Fold Blue</b> <span>Ewe</span></td><td class="c-age" data-label="Age"><span class="ripe" aria-hidden="true"></span><span>50<small> of 120 days</small></span></td><td class="c-kg num" data-label="Weight">2<i>.</i>9<small> kg</small></td><td class="c-lost num" data-label="Lost">4<i>.</i>4<small> %</small></td><td class="c-shelf" data-label="Shelf">D3</td><td class="c-turn">In 5 days</td></tr>
+<tr data-id="470" data-k="Low Fold Blue" data-age="44" data-kg="2.9" data-lost="4.1" data-shelf="D5" data-turn="5" style="--ripe:0.37;--rind:#8fa3b5"><td class="c-tick"></td><th scope="row" class="c-id">470</th><td class="c-k"><b>Low Fold Blue</b> <span>Ewe</span></td><td class="c-age" data-label="Age"><span class="ripe" aria-hidden="true"></span><span>44<small> of 120 days</small></span></td><td class="c-kg num" data-label="Weight">2<i>.</i>9<small> kg</small></td><td class="c-lost num" data-label="Lost">4<i>.</i>1<small> %</small></td><td class="c-shelf" data-label="Shelf">D5</td><td class="c-turn">In 5 days</td></tr>
+<tr data-id="424" data-k="Pale Moss" data-age="55" data-kg="1.4" data-lost="10" data-shelf="A2" data-turn="6" style="--ripe:0.92;--rind:#efe3bd"><td class="c-tick"></td><th scope="row" class="c-id">424</th><td class="c-k"><b>Pale Moss</b> <span>Goat</span></td><td class="c-age" data-label="Age"><span class="ripe" aria-hidden="true"></span><span>55<small> of 60 days</small></span></td><td class="c-kg num" data-label="Weight">1<i>.</i>4<small> kg</small></td><td class="c-lost num" data-label="Lost">10<i>.</i>0<small> %</small></td><td class="c-shelf" data-label="Shelf">A2</td><td class="c-turn">In 6 days</td></tr>
+<tr data-id="452" data-k="Harrowdale" data-age="233" data-kg="8.8" data-lost="8.7" data-shelf="B4" data-turn="6" style="--ripe:0.65;--rind:#e39a2d"><td class="c-tick"></td><th scope="row" class="c-id">452</th><td class="c-k"><b>Harrowdale</b> <span>Cow</span></td><td class="c-age" data-label="Age"><span class="ripe" aria-hidden="true"></span><span>233<small> of 360 days</small></span></td><td class="c-kg num" data-label="Weight">8<i>.</i>8<small> kg</small></td><td class="c-lost num" data-label="Lost">8<i>.</i>7<small> %</small></td><td class="c-shelf" data-label="Shelf">B4</td><td class="c-turn">In 6 days</td></tr>
+<tr data-id="478" data-k="Smithy" data-age="519" data-kg="11.3" data-lost="11.7" data-shelf="C6" data-turn="6" style="--ripe:0.96;--rind:#9c4f1d"><td class="c-tick"></td><th scope="row" class="c-id">478</th><td class="c-k"><b>Smithy</b> <span>Cow</span></td><td class="c-age" data-label="Age"><span class="ripe" aria-hidden="true"></span><span>519<small> of 540 days</small></span></td><td class="c-kg num" data-label="Weight">11<i>.</i>3<small> kg</small></td><td class="c-lost num" data-label="Lost">11<i>.</i>7<small> %</small></td><td class="c-shelf" data-label="Shelf">C6</td><td class="c-turn">In 6 days</td></tr>
+<tr data-id="436" data-k="Harrowdale" data-age="368" data-kg="8.4" data-lost="12.5" data-shelf="A3" data-turn="7" style="--ripe:1.00;--rind:#e39a2d"><td class="c-tick"></td><th scope="row" class="c-id">436</th><td class="c-k"><b>Harrowdale</b> <span>Cow</span></td><td class="c-age" data-label="Age"><span class="ripe" aria-hidden="true"></span><span>368<small> of 360 days</small></span></td><td class="c-kg num" data-label="Weight">8<i>.</i>4<small> kg</small></td><td class="c-lost num" data-label="Lost">12<i>.</i>5<small> %</small></td><td class="c-shelf" data-label="Shelf">A3</td><td class="c-turn">In 7 days</td></tr>
+<tr data-id="466" data-k="Harrowdale" data-age="218" data-kg="8.5" data-lost="6.7" data-shelf="C5" data-turn="7" style="--ripe:0.61;--rind:#e39a2d"><td class="c-tick"></td><th scope="row" class="c-id">466</th><td class="c-k"><b>Harrowdale</b> <span>Cow</span></td><td class="c-age" data-label="Age"><span class="ripe" aria-hidden="true"></span><span>218<small> of 360 days</small></span></td><td class="c-kg num" data-label="Weight">8<i>.</i>5<small> kg</small></td><td class="c-lost num" data-label="Lost">6<i>.</i>7<small> %</small></td><td class="c-shelf" data-label="Shelf">C5</td><td class="c-turn">In 7 days</td></tr>
+      </tbody>
+    </table>
+  </div>
+</main>
+<div class="act" id="act" role="region" aria-label="Selected wheels" hidden><p id="act-n"></p><button class="btn" type="button" id="turned">Mark as turned</button><button class="btn plain" type="button" id="clear">Clear</button></div>
+<script>
+const $ = (id) => document.getElementById(id);
+const table = $('table'), tbody = table.tBodies[0], rows = [...tbody.rows], shelf = $('shelf');
+const wheel = new Map([...shelf.children].map((i) => [i.dataset.id, i]));
+const picked = new Set();
+let sort = { key: 'turn', dir: 'asc' }, last = null;
+
+// Explicit roles: CSS that turns a table into a grid makes some browsers forget it is a table.
+table.tHead.setAttribute('role', 'rowgroup'); tbody.setAttribute('role', 'rowgroup');
+[...table.rows].forEach((r) => r.setAttribute('role', 'row'));
+rows.forEach((r) => {
+  [...r.cells].forEach((c) => c.setAttribute('role', c.tagName === 'TH' ? 'rowheader' : 'cell'));
+  r.cells[0].innerHTML = `<label class="tick"><input type="checkbox" aria-label="Select wheel ${r.dataset.id}"></label>`;
+});
+// Headings become buttons, so sorting works from the keyboard and is announced as a button.
+[...table.tHead.rows[0].cells].forEach((c) => {
+  c.setAttribute('role', 'columnheader');
+  if (c.dataset.key) c.innerHTML = `<button type="button">${c.textContent}</button>`;
+});
+table.tHead.rows[0].cells[0].innerHTML = '<label class="tick"><input type="checkbox" id="all" aria-label="Select all shown wheels"></label>';
+
+const shown = () => rows.filter((r) => !r.hidden);
+function render(announce = true) {
+  // 1. filter
+  const q = $('q').value.trim().toLowerCase(), k = $('tools').elements.k.value, need = $('need').checked;
+  rows.forEach((r) => {
+    const d = r.dataset;
+    r.hidden = !((!q || `${d.id} ${d.k} ${d.shelf}`.toLowerCase().includes(q)) && (!k || d.k === k) && (!need || d.turn <= 1));
+    // A row people cannot see must not stay selected, or "mark as turned" would surprise them.
+    if (r.hidden) picked.delete(d.id);
+  });
+  // 2. sort. Equal values fall back to the wheel number, so the order never shuffles.
+  const text = /^(k|shelf)$/.test(sort.key), s = sort.dir === 'asc' ? 1 : -1;
+  rows.sort((a, b) => s * (text ? a.dataset[sort.key].localeCompare(b.dataset[sort.key], 'en', { numeric: true }) : a.dataset[sort.key] - b.dataset[sort.key]) || a.dataset.id - b.dataset.id);
+  tbody.append(...rows);
+  [...table.tHead.rows[0].cells].forEach((c) => c.dataset.key === sort.key ? c.setAttribute('aria-sort', sort.dir + 'ending') : c.removeAttribute('aria-sort'));
+  const opt = `${sort.key} ${sort.dir}`; if ([...$('sortby').options].some((o) => o.value === opt)) $('sortby').value = opt;
+  // 3. the cave shows the same order. Wheels glide to their new place (first, last, invert, play).
+  const from = new Map([...wheel.values()].map((w) => [w, w.offsetLeft]));
+  rows.forEach((r) => { const w = wheel.get(r.dataset.id); w.classList.toggle('out', r.hidden); shelf.append(w); });
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) from.forEach((x, w) => { const dx = x - w.offsetLeft; if (dx) w.animate([{ transform: `translateX(${dx}px)` }, { transform: 'none' }], { duration: 450, easing: 'cubic-bezier(.3,.7,.2,1)' }); });
+  // 4. count and empty
+  const n = shown().length;
+  if (announce) $('count').textContent = n === rows.length ? `${n} wheels` : `${n} of ${rows.length} wheels`;
+  tbody.querySelector('.none')?.remove();
+  if (!n) { tbody.insertAdjacentHTML('beforeend', '<tr class="none"><td colspan="8"><b>No wheel matches</b>Try fewer filters. All 24 wheels are still in the cave.<br><button class="btn" type="button">Clear the filters</button></td></tr>'); tbody.querySelector('.none button').onclick = () => { $('tools').reset(); render(); $('q').focus(); }; }
+  select();
+}
+function select() {
+  const vis = shown();
+  rows.forEach((r) => { const on = picked.has(r.dataset.id); r.classList.toggle('sel', on); r.querySelector('input').checked = on; wheel.get(r.dataset.id).classList.toggle('sel', on); });
+  $('all').checked = vis.length > 0 && picked.size === vis.length;
+  $('all').indeterminate = picked.size > 0 && picked.size < vis.length;
+  $('act').hidden = !picked.size;
+  const kg = rows.filter((r) => picked.has(r.dataset.id)).reduce((n, r) => n + Number(r.dataset.kg), 0);
+  $('act-n').textContent = `${picked.size} ${picked.size === 1 ? 'wheel' : 'wheels'}, ${kg.toFixed(1)} kg to lift`;
+}
+table.tHead.addEventListener('click', (e) => {
+  const c = e.target.closest('th'); if (!c?.dataset.key || !e.target.closest('button')) return;
+  sort = { key: c.dataset.key, dir: sort.key === c.dataset.key && sort.dir === 'asc' ? 'desc' : 'asc' };
+  render(false);
+});
+$('sortby').addEventListener('change', (e) => { const [key, dir] = e.target.value.split(' '); sort = { key, dir }; render(false); });
+let timer; $('q').addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(render, 150); });
+$('tools').addEventListener('change', (e) => {
+  if (e.target.name === 'd') document.documentElement.style.setProperty('--pad', e.target.value);
+  else if (e.target.name === 'k' || e.target.id === 'need') render();
+});
+$('all').addEventListener('change', (e) => { shown().forEach((r) => e.target.checked ? picked.add(r.dataset.id) : picked.delete(r.dataset.id)); select(); });
+// Shift and click takes the whole range between two ticks.
+tbody.addEventListener('click', (e) => {
+  if (!e.target.matches('input')) return;
+  const vis = shown(), i = vis.indexOf(e.target.closest('tr')), on = e.target.checked;
+  const from = e.shiftKey && last ? vis.indexOf(last) : i;
+  vis.slice(Math.min(i, from < 0 ? i : from), Math.max(i, from) + 1).forEach((r) => on ? picked.add(r.dataset.id) : picked.delete(r.dataset.id));
+  last = vis[i]; select();
+});
+$('clear').addEventListener('click', () => { picked.clear(); select(); $('q').focus(); });
+$('turned').addEventListener('click', () => {
+  const n = picked.size;
+  rows.filter((r) => picked.has(r.dataset.id)).forEach((r) => { r.dataset.turn = 7; const c = r.querySelector('.c-turn'); c.textContent = 'In 7 days'; c.classList.remove('late', 'today'); });
+  picked.clear(); render(false);
+  $('count').textContent = `${n} ${n === 1 ? 'wheel' : 'wheels'} marked as turned. Next turn in 7 days.`;
+  // The heading is a finding, so it has to be worked out again when the data changes.
+  const late = rows.filter((r) => r.dataset.turn < 0).length;
+  document.querySelector('h1').textContent = late ? `${['No', 'One', 'Two'][late]} ${late === 1 ? 'wheel is' : 'wheels are'} late for turning` : 'No wheel is late for turning';
+  $('q').focus({ preventScroll: true });
+});
+render(false);
+</script>
+</body>
+</html>

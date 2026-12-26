@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which pass? Brack Street Lido</title>
+<!-- valyrian: {"title":"Pricing that works out the answer","category":"Components","use":"Plans whose best choice depends on how much someone uses them: ask for the usage, then show every cost on one scale","tags":["pricing","comparison","calculator","table"],"tech":"Range input, container units, responsive table"} -->
+<style>
+@font-face { font-family: Anybody; src: url("../../design-library/fonts/anybody.woff2") format("woff2"); font-weight: 100 900; font-stretch: 50% 150%; font-display: swap; }
+@font-face { font-family: Onest; src: url("../../design-library/fonts/onest.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+/* RESTYLE HERE */
+:root {
+  --ink: #062f4f;
+  --deck: #f3f8f8;         /* poolside tiles */
+  --grout: #d3e2e5;
+  --water: #62cfe6;
+  --water-2: #8adff0;
+  --tile: #0d6f94;         /* the line on the pool floor */
+  --rope: #d3222a;
+  --cap: #ffd21c;          /* the cheapest pass. Nothing else is this colour. */
+  --quiet: #3b5a6d;
+  --display: Anybody, "Arial Black", system-ui, sans-serif;
+  --text: Onest, system-ui, sans-serif;
+  --edge: clamp(1.25rem, 4.5vw, 5rem);
+  --lane: clamp(5.75rem, 12.5svh, 7.25rem);
+}
+* { box-sizing: border-box; }
+html { color-scheme: light; -webkit-text-size-adjust: 100%; }
+body { margin: 0; color: var(--ink); background: var(--deck); font: 1.0625rem/1.5 var(--text); }
+h1, h2, h3, p, ul, ol, dl, dd { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+a { color: inherit; text-underline-offset: .2em; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* DECK */
+.deck { padding: 1.5rem var(--edge) 2.25rem; background: linear-gradient(var(--grout) 2px, transparent 2px) 0 0 / 4rem 4rem, linear-gradient(90deg, var(--grout) 2px, transparent 2px) 0 0 / 4rem 4rem, var(--deck); }
+.deck > p:first-child { font-weight: 700; }
+h1 { font-family: var(--display); font-weight: 850; font-stretch: 118%; font-size: clamp(2.125rem, 6.1vw, 6.25rem); line-height: 1.02; letter-spacing: -.03em; margin: clamp(1.5rem, 4vw, 3rem) 0 clamp(1.5rem, 3vw, 2.5rem); text-wrap: balance; }
+.ask { display: none; }
+.js .ask { display: grid; gap: 1.5rem clamp(2rem, 5vw, 5rem); align-items: end; }
+.count { display: flex; align-items: baseline; gap: .75rem; }
+.count output { font-family: var(--display); font-weight: 850; font-stretch: 100%; font-size: 3.5rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.count label { font-weight: 700; font-size: 1.25rem; }
+.swims { position: relative; }
+input[type=range] { appearance: none; display: block; width: calc(100% + 2.5rem); margin: 0 -1.25rem; height: 3rem; background: none; cursor: ew-resize; touch-action: pan-y; }
+input[type=range]::-webkit-slider-runnable-track { height: 6px; background: var(--ink); }
+input[type=range]::-moz-range-track { height: 6px; background: var(--ink); }
+input[type=range]::-webkit-slider-thumb { appearance: none; width: 2.5rem; height: 2.5rem; margin-top: calc(3px - 1.25rem); border: 6px solid var(--ink); border-radius: 50%; background: var(--cap); }
+input[type=range]::-moz-range-thumb { width: 2rem; height: 2rem; border: 6px solid var(--ink); border-radius: 50%; background: var(--cap); }
+/* The map under the slider shows where the advice changes, so people see how close they are to it. */
+.map { display: flex; margin-top: .25rem; }
+.map span { padding: .375rem .5rem .375rem .625rem; border-left: 3px solid var(--ink); font-size: .9375rem; line-height: 1.25; flex: var(--w) 0 0; min-width: 0; }
+.map .on { font-weight: 700; background: var(--cap); }
+.ask .tick { display: flex; gap: .75rem; align-items: center; min-height: 2.75rem; font-weight: 500; max-width: 26rem; cursor: pointer; }
+.ask .tick input { flex: none; width: 1.75rem; height: 1.75rem; margin: 0; accent-color: var(--ink); }
+@media (min-width: 60rem) { .js .ask { grid-template-columns: 1fr minmax(0, 24rem); } }
+
+/* THE POOL. Each lane is a pass. The distance swum is the cost of a month, and every lane uses one scale,
+   from £0 to twenty single swims. A shorter swim is a cheaper month. */
+.pool { position: relative; background: var(--water); border-block: .75rem solid #fff; box-shadow: 0 0 0 3px var(--ink); overflow: hidden; }
+.pool .ripple { position: absolute; inset: 0; width: 100%; height: 100%; }
+.lanes { position: relative; }
+.lane { position: relative; height: var(--lane); container: lane / inline-size; }
+.lane + .lane { border-top: .625rem solid transparent; height: calc(var(--lane) + .625rem); }
+.lane + .lane::before { content: ""; position: absolute; inset: -.625rem 0 auto; height: .625rem; background: repeating-linear-gradient(90deg, var(--rope) 0 1.375rem, #fff 1.375rem 2.75rem); border-block: 1px solid var(--ink); }
+.lane::after { content: ""; position: absolute; left: calc(var(--edge) + var(--name)); right: var(--edge); top: 50%; height: .875rem; margin-top: -.4375rem; background: var(--tile); opacity: .26; }
+.lanes { --name: 11.5rem; }
+.lane h3 { position: absolute; z-index: 1; left: var(--edge); top: 50%; translate: 0 -50%; width: 10.5rem; font-size: 1.1875rem; line-height: 1.15; font-weight: 750; }
+.lane h3 small { display: block; margin-top: .25rem; font-size: .9375rem; font-weight: 500; }
+/* The swimmer moves by transform. 100cqi is the lane's own width, so no measuring in script. */
+.swim { position: absolute; z-index: 1; left: calc(var(--edge) + var(--name)); top: 50%; translate: calc(var(--p) * (100cqi - 2 * var(--edge) - var(--name) - 11.5rem)) -50%; display: flex; align-items: center; gap: .625rem; transition: translate .55s cubic-bezier(.3, .7, .2, 1); }
+.swim svg { width: 6.75rem; margin-left: -1.75rem; flex: none; }
+.swim b { font-family: var(--display); font-weight: 850; font-stretch: 92%; font-size: 1.75rem; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.wake { position: absolute; z-index: 0; left: calc(var(--edge) + var(--name)); right: calc(var(--edge) + 11.5rem); top: 50%; height: 2.5rem; margin-top: -1.25rem; background: linear-gradient(90deg, rgb(255 255 255 / .15), rgb(255 255 255 / .85)); clip-path: polygon(0 34%, 100% 42%, 100% 58%, 0 66%); transform-origin: 0 50%; transform: scaleX(var(--p)); transition: transform .55s cubic-bezier(.3, .7, .2, 1); }
+.swim .hat { fill: #fff; }
+.best .swim .hat { fill: var(--cap); }
+.best .swim b { background: var(--cap); padding: .375rem .625rem; box-shadow: 0 0 0 3px var(--ink); }
+.lane.off h3, .lane.off .swim { opacity: .86; }
+
+/* VERDICT */
+.verdict { padding: clamp(1.75rem, 4vw, 3rem) var(--edge); background: var(--ink); color: #fff; }
+.verdict h2 { font-family: var(--display); font-weight: 850; font-stretch: 100%; font-size: clamp(1.75rem, 4.2vw, 4rem); line-height: 1; letter-spacing: -.02em; text-wrap: balance; }
+.verdict p { margin-top: 1rem; max-width: 62ch; font-size: 1.1875rem; min-height: 3em; }
+.verdict .buy { display: inline-block; margin-top: 1.25rem; padding: .875rem 1.5rem; background: var(--cap); color: var(--ink); font-weight: 700; text-decoration: none; }
+.verdict .buy:hover { background: #fff; }
+.verdict :focus-visible { outline-color: #fff; }
+
+/* DIFFERENCES */
+.diff { padding: clamp(3rem, 7vw, 6rem) var(--edge); background: #fff; }
+.diff h2, .same h2 { font-family: var(--display); font-weight: 850; font-stretch: 100%; font-size: clamp(1.75rem, 3.6vw, 3.25rem); line-height: 1; letter-spacing: -.02em; }
+.diff > p { margin: 1rem 0 2rem; max-width: 60ch; color: var(--quiet); }
+table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+th, td { padding: 1rem 1.25rem 1rem 0; text-align: left; vertical-align: top; border-top: 1px solid var(--grout); }
+thead th { border: 0; font-size: 1.375rem; line-height: 1.15; vertical-align: bottom; padding-bottom: 1.25rem; }
+thead th span { display: block; margin-top: .25rem; font-weight: 500; font-size: 1.0625rem; }
+tbody th { font-weight: 700; width: 17%; }
+thead td { border: 0; }
+tbody tr:last-child { background: var(--deck); }
+tbody tr:last-child > * { padding-block: 1.25rem; }
+tbody tr:last-child > :first-child { box-shadow: -100vw 0 var(--deck), 100vw 0 var(--deck); clip-path: inset(0 0 0 -100vw); }
+.diff { overflow: hidden; }
+.now { display: none; }
+[data-best] .now { display: block; width: fit-content; font-style: normal; background: var(--cap); padding: .125rem .5rem; margin-bottom: .5rem; font-size: 1rem; font-weight: 700; }
+
+.same { display: grid; gap: 1.5rem 4rem; padding: clamp(2.5rem, 6vw, 5rem) var(--edge); background: var(--water-2); }
+.same li { padding-block: .625rem; border-top: 2px solid var(--ink); font-size: 1.125rem; }
+.same ul { columns: 2 16rem; column-gap: 3rem; }
+.same li { break-inside: avoid; }
+@media (min-width: 60rem) { .same { grid-template-columns: 1fr 2fr; } }
+.fine { padding: 1.25rem var(--edge) 2.5rem; font-size: .9375rem; color: var(--quiet); }
+
+@media (max-width: 47.99rem) {
+  :root { --lane: 7rem; }
+  .lanes { --name: 0rem; }
+  .lane h3 { top: .625rem; translate: none; width: auto; font-size: 1.0625rem; }
+  .lane h3 small { display: inline; margin-left: .375rem; font-size: .9375rem; }
+  .lane::after { top: 64%; } .swim, .wake { top: 66%; }
+  .swim { translate: calc(var(--p) * (100cqi - 2 * var(--edge) - 11rem)) -50%; }
+  .wake { right: calc(var(--edge) + 11rem); }
+  .swim svg { width: 5.5rem; margin-left: -1rem; } .swim b { font-size: 1.375rem; }
+  /* The table turns: each question becomes a heading, with the four passes beneath it.
+     The roles in the HTML keep it a table for screen readers after display changes. */
+  table, tbody, tr { display: block; }
+  thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  tbody tr { display: grid; grid-template-columns: 1fr 1fr; gap: .875rem 1rem; padding-block: 1.25rem; border-top: 3px solid var(--ink); }
+  tbody tr > * { padding: 0 !important; border: 0; }
+  tbody th { grid-column: 1 / -1; width: auto; font-size: 1.1875rem; }
+  td::before { content: attr(data-pass); display: block; font-size: .9375rem; font-weight: 700; }
+  tbody tr:last-child { margin-inline: calc(var(--edge) * -1); padding-inline: var(--edge); }
+  tbody tr:last-child > :first-child { box-shadow: none; clip-path: none; }
+}
+@media (prefers-reduced-motion: reduce) { .swim, .wake { transition: none; } }
+@media (forced-colors: active) { .map .on { outline: 2px solid Highlight; } .best .swim b { outline: 2px solid Highlight; } }
+</style>
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<main>
+  <div class="deck">
+    <p>Brack Street Lido, passes and prices</p>
+    <h1>How often will you really swim?</h1>
+    <form class="ask" onsubmit="return false">
+      <div>
+        <p class="count"><output id="n" for="swims">6</output><label for="swims">swims a month</label></p>
+        <div class="swims">
+          <input type="range" id="swims" min="1" max="20" value="6">
+          <p class="map" id="map" aria-hidden="true"></p>
+        </div>
+      </div>
+      <label class="tick"><input type="checkbox" id="early"> I can come before 10:00 or after 19:00</label>
+    </form>
+  </div>
+
+  <section class="pool" aria-label="Cost of a month, by pass">
+    <svg class="ripple" aria-hidden="true"><defs><pattern id="w" width="190" height="120" patternUnits="userSpaceOnUse"><path d="M14 24q14-9 28 0t28 0M104 40q12-8 24 0t24 0M58 72q14-9 28 0t28 0M150 88q10-7 20 0M8 104q12-8 24 0t24 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".38"/></pattern></defs><rect width="100%" height="100%" fill="url(#w)"/></svg>
+    <!-- --p is cost divided by the end of the scale. The numbers here are for six swims, so the page reads without scripts. -->
+    <div class="lanes" id="lanes">
+      <div class="lane" data-pass="single" style="--p:.3"><h3>Pay each time <small>£6.50 a swim</small></h3><i class="wake"></i><div class="swim"><svg viewBox="0 0 132 60" aria-hidden="true"><g fill="none" stroke="#c9805c" stroke-linecap="round"><path d="M44 25C30 24 18 20 4 22M44 35C30 37 18 34 6 40" stroke-width="7.5"/><path d="M80 17C92 5 108 8 124 15" stroke-width="7"/><path d="M76 43C66 54 54 55 44 50" stroke-width="7"/></g><path d="M40 23c14-5 30-9 44-6 5 7 5 19 0 26-14 3-30-1-44-6-2-4-2-10 0-14z" fill="#c9805c"/><path d="M40 23c8-3 17-5.500 26-6.500-2 9-2 18 0 27-9-1-18-3.500-26-6.500-2-4-2-10 0-14z" fill="#062f4f"/><circle class="hat" cx="98" cy="30" r="13" stroke="#062f4f" stroke-width="2.5"/><path d="M88 30h22" stroke="#062f4f" stroke-width="1.5" opacity=".5"/></svg><b>£39.00</b></div></div>
+      <div class="lane best" data-pass="ten" style="--p:.24"><h3>Ten-swim card <small>£52, lasts a year</small></h3><i class="wake"></i><div class="swim"><b>£31.20</b></div></div>
+      <div class="lane off" data-pass="quiet" style="--p:.1846"><h3>Quiet hours <small>£24 a month</small></h3><i class="wake"></i><div class="swim"><b>£24.00</b></div></div>
+      <div class="lane" data-pass="any" style="--p:.2923"><h3>Any time <small>£38 a month</small></h3><i class="wake"></i><div class="swim"><b>£38.00</b></div></div>
+    </div>
+  </section>
+
+  <section class="verdict" aria-labelledby="v">
+    <div role="status">
+      <h2 id="v">Buy the ten-swim card.</h2>
+      <p id="why">Six swims a month cost £31.20 on the card. Paying each time would be £39.00. If you can come before 10:00 or after 19:00, the quiet hours pass is cheaper still.</p>
+    </div>
+    <a class="buy" id="buy" href="#differences">See what the card includes</a>
+  </section>
+
+  <section class="diff" id="differences" tabindex="-1" aria-labelledby="d">
+    <h2 id="d">Only the things that differ</h2>
+    <p>Rows where all four passes give the same answer are left out. They are listed once, further down.</p>
+    <table role="table">
+      <thead role="rowgroup"><tr role="row">
+        <td role="cell"></td>
+        <th role="columnheader" scope="col" data-col="single"><i class="now">Cheapest for you</i>Pay each time<span>£6.50 a swim</span></th>
+        <th role="columnheader" scope="col" data-col="ten" data-best><i class="now">Cheapest for you</i>Ten-swim card<span>£52 once</span></th>
+        <th role="columnheader" scope="col" data-col="quiet"><i class="now">Cheapest for you</i>Quiet hours<span>£24 a month</span></th>
+        <th role="columnheader" scope="col" data-col="any"><i class="now">Cheapest for you</i>Any time<span>£38 a month</span></th>
+      </tr></thead>
+      <tbody role="rowgroup">
+        <tr role="row"><th role="rowheader" scope="row">When you can swim</th><td role="cell" data-pass="Pay each time">Any session with space</td><td role="cell" data-pass="Ten-swim card">Any session with space</td><td role="cell" data-pass="Quiet hours">06:30 to 10:00 and 19:00 to 21:00</td><td role="cell" data-pass="Any time">Any session, with a place held for you</td></tr>
+        <tr role="row"><th role="rowheader" scope="row">What you pay today</th><td role="cell" data-pass="Pay each time">£6.50</td><td role="cell" data-pass="Ten-swim card">£52</td><td role="cell" data-pass="Quiet hours">£24, no joining fee</td><td role="cell" data-pass="Any time">£38, no joining fee</td></tr>
+        <tr role="row"><th role="rowheader" scope="row">Bringing a friend</th><td role="cell" data-pass="Pay each time">They pay £6.50</td><td role="cell" data-pass="Ten-swim card">Uses one of your ten</td><td role="cell" data-pass="Quiet hours">They pay £6.50</td><td role="cell" data-pass="Any time">Two free visits a month</td></tr>
+        <tr role="row"><th role="rowheader" scope="row">If you stop coming</th><td role="cell" data-pass="Pay each time">You pay nothing</td><td role="cell" data-pass="Ten-swim card">Unused swims end after a year</td><td role="cell" data-pass="Quiet hours">You keep paying until you cancel</td><td role="cell" data-pass="Any time">You keep paying until you cancel</td></tr>
+        <tr role="row"><th role="rowheader" scope="row">How to cancel</th><td role="cell" data-pass="Pay each time">Nothing to cancel</td><td role="cell" data-pass="Ten-swim card">Refund on unused swims, first 14 days</td><td role="cell" data-pass="Quiet hours">Online, before the next payment</td><td role="cell" data-pass="Any time">Online, before the next payment</td></tr>
+        <tr role="row"><th role="rowheader" scope="row">Wrong choice if</th><td role="cell" data-pass="Pay each time">You swim more than eight times a year</td><td role="cell" data-pass="Ten-swim card">You swim fewer than eight times a year</td><td role="cell" data-pass="Quiet hours">You swim four times a month or less</td><td role="cell" data-pass="Any time">You swim seven times a month or less</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="same" aria-labelledby="s">
+    <h2 id="s">The same on every pass</h2>
+    <ul><li>Heated water, 27 degrees all year</li><li>Hot showers and hairdryers</li><li>Lockers, with your own coin back</li><li>Lifeguards at every session</li><li>Free for children under four</li><li>Lessons cost extra, £9 each</li></ul>
+  </section>
+  <p class="fine">Brack Street Lido and its prices are invented for this demo. A month is worked out as swims times price. The card counts £5.20 a swim.</p>
+</main>
+<script>
+// Change the plans here. Everything on the page is worked out from this list.
+const PASSES = {
+  single: { cost: (n) => 6.5 * n, order: 'Pay each time.', buy: 'Book one swim' },
+  ten: { cost: (n) => 5.2 * n, order: 'Buy the ten-swim card.', buy: 'Buy the ten-swim card, £52' },
+  quiet: { cost: () => 24, order: 'Take the quiet hours pass.', buy: 'Start quiet hours, £24 a month', short: 'Quiet hours', early: true },
+  any: { cost: () => 38, order: 'Take the any time pass.', buy: 'Start any time, £38 a month', short: 'Any time' },
+};
+PASSES.ten.short = 'Ten-swim card';
+const END = PASSES.single.cost(20);
+const $ = (id) => document.getElementById(id);
+const pounds = (v) => '£' + v.toFixed(2);
+// Copy the drawing of the swimmer into the other lanes, so the HTML holds it once.
+const swimmer = document.querySelector('.swim svg');
+document.querySelectorAll('.swim').forEach((s) => { if (!s.querySelector('svg')) s.prepend(swimmer.cloneNode(true)); });
+
+const cheapest = (n, early) => Object.keys(PASSES).filter((k) => early || !PASSES[k].early).sort((a, b) => PASSES[a].cost(n) - PASSES[b].cost(n))[0];
+
+let timer;
+function draw() {
+  const n = Number($('swims').value), early = $('early').checked, best = cheapest(n, early);
+  $('n').textContent = n;
+  $('swims').setAttribute('aria-valuetext', `${n} swims a month. Cheapest: ${PASSES[best].short ?? 'pay each time'}`);
+  for (const lane of $('lanes').children) {
+    const key = lane.dataset.pass, cost = PASSES[key].cost(n);
+    lane.style.setProperty('--p', cost / END);
+    lane.querySelector('b').textContent = pounds(cost);
+    lane.classList.toggle('best', key === best);
+    lane.classList.toggle('off', !!PASSES[key].early && !early);
+  }
+  document.querySelectorAll('[data-col]').forEach((c) => c.toggleAttribute('data-best', c.dataset.col === best));
+  // Runs of the same answer become one stretch of the map.
+  const runs = [];
+  for (let i = 1; i <= 20; i++) { const k = cheapest(i, early); if (runs.at(-1)?.k === k) runs.at(-1).to = i; else runs.push({ k, from: i, to: i }); }
+  $('map').innerHTML = runs.map((r) => `<span class="${r.k === best ? 'on' : ''}" style="--w:${r.to - r.from + 1}">${r.from} to ${r.to}: ${PASSES[r.k].short}</span>`).join('');
+  // The verdict is announced once the slider rests, not at every step.
+  clearTimeout(timer); timer = setTimeout(() => {
+    const cost = PASSES[best].cost(n), single = PASSES.single.cost(n);
+    let why = `${n} ${n === 1 ? 'swim' : 'swims'} a month ${n === 1 ? 'costs' : 'cost'} ${pounds(cost)} this way. Paying each time would be ${pounds(single)}.`;
+    if (n <= 2) why += ' New to it? Pay for one swim first. The card can wait until you know you like cold mornings.';
+    else if (!early && n >= 5) why += ` If you can come before 10:00 or after 19:00, the quiet hours pass is ${pounds(cost - 24)} cheaper still.`;
+    else if (best === 'ten') why += early ? ' From five swims a month, quiet hours costs less.' : ' From eight swims a month, the any time pass costs less.';
+    else why += ' It keeps charging in months when you do not swim, so set a reminder.';
+    if ($('v').textContent !== PASSES[best].order) $('v').textContent = PASSES[best].order;
+    $('why').textContent = why; $('buy').textContent = PASSES[best].buy;
+  }, 250);
+}
+$('swims').addEventListener('input', draw); $('early').addEventListener('change', draw); draw();
+</script>
+</body>
+</html>

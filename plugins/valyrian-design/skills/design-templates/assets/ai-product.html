@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Heard: a list of birds you can defend</title>
+<!-- valyrian: {"title":"AI product that shows its doubt","category":"Template","use":"Landing page for an AI product where trust matters more than magic, and the visitor should test the limits","tags":["ai","landing","audio","product-demo","trust"],"tech":"Canvas spectrogram, Web Audio synthesis, variable font weight as data, vanilla JS"} -->
+<meta name="description" content="Heard names the birds in a night of recordings and marks every name it is unsure of, so a surveyor can check those and sign the rest.">
+<style>
+@font-face{font-family:"Besley";src:url("../../design-library/fonts/besley.woff2") format("woff2");font-weight:400 900;font-display:swap}
+@font-face{font-family:"Hanken Grotesk";src:url("../../design-library/fonts/hankengrotesk.woff2") format("woff2");font-weight:100 900;font-display:swap}
+/* ---------- Knobs ---------- */
+:root{
+  --lichen:#d3dfc9;       /* the page */
+  --sheet:#eef3e8;        /* recordings and forms are printed on this */
+  --moss:#1d2a19;         /* text, and everything the software is sure of */
+  --moss-soft:#4a5a43;    /* 5.4:1 on lichen */
+  --robin:#a93a0f;        /* doubt. If it is this colour, a person should look */
+  --head:"Besley","Rockwell","Clarendon",Georgia,serif;
+  --body:"Hanken Grotesk","Helvetica Neue",Arial,sans-serif;
+  --edge:clamp(1.125rem,4vw,4.5rem);
+  /* The rule behind the page: heavier type means more certain. */
+  --sure:900; --fair:700; --shaky:500; --no:400;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--lichen);color:var(--moss);font:400 1.125rem/1.52 var(--body)}
+h1,h2,h3,p,ul,ol,dl,dd,figure,fieldset{margin:0;padding:0;border:0}
+ul,ol{list-style:none}
+h1,h2,h3{font-family:var(--head);text-wrap:balance}
+p{text-wrap:pretty}
+a{color:inherit;text-underline-offset:.2em}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--robin);outline-offset:3px}
+.skip{position:absolute;left:1rem;top:-5rem;background:var(--moss);color:#fff;padding:.75rem 1rem;z-index:9}
+.skip:focus{top:.5rem}
+[hidden]{display:none!important}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.6rem;background:var(--moss);color:var(--sheet);border:2px solid var(--moss);border-radius:.2rem;padding:.7rem 1.3rem;font-weight:650;cursor:pointer;text-decoration:none;line-height:1.3;min-height:3rem}
+.btn:hover{background:#0f180c}.btn:active{translate:0 1px}
+.line{background:none;color:var(--moss)}.line:hover{background:rgb(29 42 25/.09)}
+
+header{display:flex;flex-wrap:wrap;align-items:baseline;gap:.1rem 1.8rem;padding:1rem var(--edge)}
+header .brand{font:900 1.5rem/1.2 var(--head);text-decoration:none;margin-right:auto;letter-spacing:-.02em}
+header a:not(.brand){text-decoration:none;padding:.35rem 0}
+header a:not(.brand):hover{text-decoration:underline}
+
+/* ---------- Opening ---------- */
+.open{padding:clamp(1rem,3vw,3rem) var(--edge) clamp(1.5rem,3vw,2.75rem);display:grid;grid-template-columns:minmax(0,1fr) minmax(16rem,25rem);gap:1rem 4rem;align-items:end}
+h1{font-size:clamp(2.75rem,6.4vw,6.75rem);line-height:.98;letter-spacing:-.035em;font-weight:var(--sure)}
+h1 span{font-weight:var(--no);letter-spacing:-.045em}
+
+/* The recording runs edge to edge. On phones it scrolls sideways, like the paper it copies. */
+.reel{background:var(--sheet);overflow-x:auto;position:relative;scrollbar-width:thin;scrollbar-color:var(--moss) transparent}
+.strip{position:relative;height:clamp(19rem,44vh,27rem);min-width:72rem;overflow:hidden}
+.strip svg,.strip canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.strip svg path{fill:none;stroke:var(--moss);stroke-linecap:round;stroke-linejoin:round}
+.js .strip svg{display:none}
+.khz span{position:absolute;left:.75rem;font-size:.875rem;color:var(--moss-soft);translate:0 -50%;background:var(--sheet);padding-inline:.2rem}
+.hit{position:absolute;background:none;border:2px solid var(--moss);padding:0;cursor:pointer;border-radius:0;text-align:left}
+.hit span{position:absolute;left:-2px;bottom:100%;background:var(--moss);color:var(--sheet);font-size:.9375rem;font-weight:650;line-height:1.25;padding:.15rem .45rem;white-space:nowrap}
+.hit.end span{left:auto;right:-2px}
+.hit.low span{bottom:auto;top:100%}
+.hit.ask{border:2px dashed var(--robin)}
+.hit.ask span{background:var(--sheet);color:var(--robin);outline:2px dashed var(--robin);outline-offset:-2px;font-weight:500}
+.hit:hover,.hit.on{background:rgb(169 58 15/.13)}
+.head-line{position:absolute;top:0;bottom:0;left:0;width:2px;background:var(--robin);opacity:0;will-change:transform}
+.deck{display:grid;grid-template-columns:auto minmax(16rem,1.1fr) minmax(0,1.3fr);gap:1.25rem clamp(1.5rem,4vw,4rem);align-items:start;padding:1.5rem var(--edge) 0}
+.deck .btn{min-width:11.5rem}
+.gate label{display:flex;justify-content:space-between;gap:1rem;font-weight:650}
+.gate output{font-variant-numeric:tabular-nums}
+input[type=range]:focus-visible{outline-offset:-2px}
+input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:2.5rem;margin:0;background:none;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:4px;background:linear-gradient(90deg,var(--moss-soft) 0 var(--p),var(--moss) 0)}
+input[type=range]::-moz-range-track{height:4px;background:var(--moss)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:34px;margin-top:-15px;background:var(--moss);border-radius:.15rem;border:0}
+input[type=range]::-moz-range-thumb{width:14px;height:34px;background:var(--moss);border-radius:.15rem;border:0}
+.gate small{display:flex;justify-content:space-between;font-size:.9375rem;color:var(--moss-soft)}
+.tally{font-size:clamp(1.25rem,1.9vw,1.75rem);line-height:1.25;font-family:var(--head);font-weight:500;letter-spacing:-.015em;min-height:3.8em}
+.tally b{font-weight:900}
+.tally em{font-style:normal;color:var(--robin);font-weight:700}
+html:not(.js) :is(.gate,.deck .btn,.clip canvas,.play){display:none}
+
+/* ---------- How sure: weight, order and height all say the same thing ---------- */
+section{padding:clamp(4.5rem,10vw,10rem) var(--edge) 0}
+h2{font-size:clamp(2rem,4.2vw,4.25rem);line-height:1.02;letter-spacing:-.03em;font-weight:800}
+.lead{max-width:36rem;margin-top:1.1rem;font-size:1.1875rem}
+.trust{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 clamp(1rem,2.5vw,2.5rem);margin-top:clamp(2rem,4vw,4rem)}
+.trust>li{border-top:var(--bar) solid var(--moss);padding-top:1rem;margin-top:calc(var(--n)*clamp(1.5rem,4.2vw,4.5rem))}
+.trust h3{font-size:clamp(1.4rem,2.3vw,2.25rem);line-height:1.1;letter-spacing:-.02em;font-weight:var(--w)}
+.trust p{margin-top:.9rem;max-width:22rem}
+.trust li:last-child{border-top-style:dashed;border-color:var(--robin)}
+.trust li:last-child h3{color:var(--robin)}
+
+/* ---------- The checking desk ---------- */
+.desk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2.5rem clamp(2rem,6vw,6rem);align-items:start;margin-top:clamp(2rem,4vw,4rem)}
+.clip{background:var(--sheet);padding:clamp(1rem,2vw,1.75rem)}
+.clip canvas{display:block;width:100%;height:10.5rem;border-bottom:2px solid var(--moss)}
+.clip .q{display:flex;justify-content:space-between;gap:1rem;align-items:center;margin-top:1rem}
+.clip h3{font-size:1.5rem;line-height:1.15;font-weight:700;letter-spacing:-.015em}
+.opts{display:grid;gap:.6rem;margin-top:1rem}
+.opts button{display:block;width:100%;text-align:left;background:none;border:2px solid var(--moss);border-radius:.2rem;padding:.75rem 1rem;cursor:pointer;line-height:1.35}
+.opts button b{display:block;font-weight:700;font-size:1.1875rem}
+.opts button:hover{background:var(--lichen)}
+.play{flex:none;min-height:2.75rem;padding:.45rem 1rem}
+.done p{margin-top:.75rem}.done .btn{margin-top:1.25rem}
+.sheet h3{font-size:1.375rem;font-weight:700;letter-spacing:-.01em}
+table{width:100%;border-collapse:collapse;margin-top:1rem;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:.6rem .75rem .6rem 0;border-top:1px solid #8a9b80;vertical-align:baseline}
+thead th{border:0;font-weight:500;color:var(--moss-soft);padding-top:0;font-size:1rem}
+tbody th{font-weight:var(--w,700)}
+td:last-child,th:last-child{padding-right:0;text-align:right}
+tr.wait>*{color:var(--robin)}
+tr.new>*{animation:mark 1.6s ease-out}
+@keyframes mark{from{background:var(--sheet)}}
+.sheet>p{margin-top:1rem;color:var(--moss-soft)}
+
+/* ---------- One night ---------- */
+.night{background:var(--moss);color:var(--sheet);margin-top:clamp(5rem,11vw,11rem);padding-block:clamp(4rem,8vw,8rem)}
+.night :focus-visible{outline-color:#fff}
+.night ol{display:grid;grid-template-columns:3fr 8fr 2fr 4fr;gap:0;margin-top:clamp(2.5rem,5vw,5rem)}
+/* Column widths follow the hours each part takes, so the long quiet stretch looks long. */
+.night li{border-top:10px solid var(--c);padding:1.1rem 1.5rem 0 0}
+.night li h3{font-size:1.375rem;line-height:1.15;font-weight:700}
+.night li p{margin-top:.5rem;max-width:21rem;color:#d6e0cd}
+
+.facts{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:2rem clamp(2rem,6vw,6rem)}
+.facts dl{display:grid;gap:1.6rem}
+.facts dt{font:700 1.375rem/1.2 var(--head);letter-spacing:-.01em}
+.facts dd{margin-top:.4rem;max-width:40rem}
+
+.try{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2.5rem clamp(2rem,6vw,6rem);align-items:start;padding-bottom:clamp(4.5rem,10vw,10rem)}
+.cost{font:900 clamp(3.5rem,8vw,8rem)/.9 var(--head);letter-spacing:-.05em;display:block}
+.try form{background:var(--sheet);padding:clamp(1.25rem,2.5vw,2.25rem);display:grid;gap:1.25rem}
+.drop{display:grid;place-content:center;justify-items:center;gap:.3rem;text-align:center;border:2px dashed var(--moss);min-height:9rem;padding:1rem;cursor:pointer;position:relative}
+.drop input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.drop:has(:focus-visible){outline:3px solid var(--robin);outline-offset:3px}
+.drop b{font-weight:700;overflow-wrap:anywhere}
+.drop.over{background:var(--lichen)}
+.f label{font-weight:700;display:block;margin-bottom:.3rem}
+.f input{width:100%;min-height:3.25rem;border:2px solid var(--moss);border-radius:.2rem;background:#fff;padding:.6rem .8rem}
+.f input[aria-invalid=true]{border-color:var(--robin)}
+.err{color:var(--robin);font-weight:700}.err:empty{display:none}
+footer{background:var(--sheet);padding:1.75rem var(--edge) 2.25rem;display:flex;flex-wrap:wrap;gap:.75rem 2.5rem;justify-content:space-between}
+footer p{max-width:46rem}
+
+@media (max-width:1000px){.deck{grid-template-columns:auto minmax(0,1fr)}.tally{grid-column:1/-1;min-height:2.6em}}
+@media (max-width:820px){
+  .open,.desk,.facts,.try{grid-template-columns:minmax(0,1fr)}
+  .trust{grid-template-columns:minmax(0,1fr)}
+  /* The staircase turns on its side: each step down is a step in from the left. */
+  .trust>li{margin-top:1.75rem;margin-left:calc(var(--n)*1.25rem)}
+  .night ol{grid-template-columns:minmax(0,1fr)}
+  .night li{border-top:0;border-left:10px solid var(--c);padding:.2rem 0 var(--h) 1.1rem}
+}
+@media (max-width:600px){
+  h1{font-size:clamp(2.45rem,11.4vw,4rem)}
+  header .brand{flex-basis:100%}
+  .deck{grid-template-columns:minmax(0,1fr)}
+  .strip{min-width:78rem;height:17.5rem}
+  .tally{min-height:5.2em}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}tr.new>*{animation:none}}
+/* On very wide screens everything grows together, so lines and gaps keep their proportions. */
+@media (min-width:1900px){html{font-size:125%}}
+</style>
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header>
+  <a class="brand" href="#top">Heard</a>
+  <a href="#trust">What to trust</a><a href="#desk">Try checking</a><a href="#cost">Price</a>
+</header>
+<main id="main">
+<div class="open" id="top">
+  <h1>It names the birds, <span>and says when it is guessing.</span></h1>
+  <p>Heard listens to a night of field recordings and gives surveyors a species list they can put their name to. Below are 24 seconds of a wood at dawn.</p>
+</div>
+<div class="reel" tabindex="0" role="region" aria-label="Recording with the calls it found. Scrolls sideways on small screens." id="reel">
+  <div class="strip" id="strip">
+    <svg viewBox="0 0 2400 400" preserveAspectRatio="none" aria-hidden="true"><path stroke-width="2" d="M627 124L630 209M632 124L636 209M637 124L641 209M642 124L646 209M647 124L651 209M653 124L656 209M658 124L661 209M663 124L666 209M668 124L672 209M673 124L677 209M678 124L682 209M684 124L687 209M689 124L692 209M694 124L697 209M699 124L703 209M704 124L708 209M709 124L713 209M714 124L718 209M720 124L723 209M725 124L728 209M730 124L733 209M735 124L739 209"/><path stroke-width="3" d="M848 76L858 49M861 102L872 107M876 76L886 49M889 102L900 107M903 76L913 49M916 102L927 107M931 76L941 49M944 102L955 107M959 76L969 49M972 102L983 107M989 53L996 68L1004 86L1011 110L1019 138M1369 267L1379 204M1381 252L1391 271M1394 238L1404 258M1407 224L1417 244M1420 210L1430 231M1433 196L1443 218M1446 181L1456 204M1459 267L1469 271M1472 252L1482 258M2033 142L2045 182M2049 150L2061 190"/><path stroke-width="6" d="M79 367L84 368L89 368L94 368L99 369M115 374L123 375L132 375L140 375L149 376M218 120L227 204M245 169L254 227M272 120L281 204M299 120L307 204M325 169L334 227M352 120L361 204M379 120L388 204M406 169L415 227M432 120L441 204M459 120L468 204M1031 367L1036 368L1041 368L1046 368L1051 369M1067 374L1076 375L1084 375L1092 375L1101 376M1160 267L1168 262L1175 263L1183 271L1190 284M1216 213L1224 246L1233 269L1241 279L1250 280M1287 249L1298 247L1309 254L1320 273L1331 302M1493 284L1499 268L1505 255L1512 248L1518 244M1523 244L1529 251L1535 261L1541 278L1547 298M1553 289L1562 282L1571 281L1580 289L1589 302M1607 289L1620 231M1623 240L1627 243L1631 252L1635 270L1639 293M1644 276L1654 213M1686 289L1699 231M1703 240L1707 243L1711 252L1715 270L1719 293M1724 276L1734 213M1765 289L1778 231M1782 240L1786 243L1790 252L1794 270L1798 293M1803 276L1813 213M2099 172L2110 212M2115 180L2127 220M2131 188L2143 228M2148 195L2160 235M2164 203L2176 243M2180 210L2192 250M2197 218L2209 258"/><path stroke-width="4.5" d="M516 222L524 107M528 160L536 213M540 98L547 178M551 191L559 142M563 129L571 107M575 222L583 213M587 160L595 178M599 98L607 142M611 191L619 107M746 93L755 204M759 107L768 142M772 120L780 204M784 133L793 142M797 147L806 204M810 160L819 142M1131 71L1136 66L1141 69L1147 84L1152 107M1198 151L1210 89M1258 80L1267 151M1271 98L1281 169M1845 213L1855 124M1858 195L1867 141M1870 176L1880 158M1883 157L1893 175M1896 139L1906 192M1909 120L1919 209M1922 213L1932 124M1935 195L1945 141M1948 176L1958 158M1961 157L1971 175M1974 139L1983 192M1986 120L1996 209M1999 213L2009 124M2066 157L2078 197M2082 165L2094 205M2213 225L2225 265M2229 233L2241 273M2246 240L2258 280M2276 262L2289 238L2302 219L2315 207L2328 200M2336 200L2347 225L2358 245L2370 260L2381 271"/></svg>
+    <canvas id="cv" aria-hidden="true"></canvas>
+    <div class="khz" aria-hidden="true"><span style="top:77.8%">2 kHz</span><span style="top:55.6%">4 kHz</span><span style="top:33.3%">6 kHz</span><span style="top:11.1%">8 kHz</span></div>
+    <div class="head-line" id="ph"></div>
+  </div>
+</div>
+<div class="deck">
+  <button class="btn" id="play" type="button">Play the dawn</button>
+  <div class="gate">
+    <label for="gate"><span>Only write a name if it is at least</span><output id="gout" for="gate">80% sure</output></label>
+    <input type="range" id="gate" min="50" max="98" value="80">
+    <small><span>Names everything</span><span>Asks about everything</span></small>
+  </div>
+  <p class="tally" id="tally" role="status">At 80% it names <b>six</b> calls and gets them all right. It hands you the other <em>five</em>.</p>
+</div>
+
+<section id="trust">
+  <h2>What we would trust it with</h2>
+  <p class="lead">The heavier the type, the surer we are. This is also how names are set in the reports it writes.</p>
+  <ul class="trust">
+    <li style="--n:0;--w:var(--sure);--bar:14px"><h3>Common songs, near the recorder</h3><p>Around 140 species that sing often and sound like nothing else. Sign these off.</p></li>
+    <li style="--n:1;--w:var(--fair);--bar:9px"><h3>The same songs in light rain or wind</h3><p>Usually right. It drops its own score when the background gets loud, so more of them reach you.</p></li>
+    <li style="--n:2;--w:var(--shaky);--bar:5px"><h3>Lookalikes, such as blackcap and garden warbler</h3><p>People argue about these too. It gives you both names and the reason it cannot choose.</p></li>
+    <li style="--n:3;--w:var(--no);--bar:3px"><h3>How many birds there were</h3><p>It cannot tell. One wren singing 300 times and 300 wrens look alike to it. Nor can it prove a bird was absent.</p></li>
+  </ul>
+</section>
+
+<section id="desk">
+  <h2>Three calls need your ear</h2>
+  <p class="lead">This is the whole of your part. Listen, look, choose. Saying you can’t tell is a proper answer, and the report prints it.</p>
+  <div class="desk">
+    <div class="clip" id="clip">
+      <canvas id="mini" role="img" aria-label="Picture of the call"></canvas>
+      <div class="q"><h3 id="qh" tabindex="-1">Garden warbler, or blackcap?</h3><button class="btn line play" id="hear" type="button">Listen</button></div>
+      <div class="opts" id="opts"><p>With scripts on, you choose here between the two likely names, or say that you can’t tell.</p></div>
+    </div>
+    <div class="sheet">
+      <h3>Hollin Edge, 14 May, 04:31</h3>
+      <table>
+        <thead><tr><th scope="col">Species</th><th scope="col">Calls</th><th scope="col">Named by</th></tr></thead>
+        <tbody id="tb">
+          <tr><th scope="row" style="--w:900">Cuckoo</th><td>2</td><td>Heard, 96%</td></tr>
+          <tr><th scope="row" style="--w:900">Wren</th><td>1</td><td>Heard, 95%</td></tr>
+          <tr><th scope="row" style="--w:850">Chiffchaff</th><td>1</td><td>Heard, 93%</td></tr>
+          <tr><th scope="row" style="--w:800">Song thrush</th><td>1</td><td>Heard, 91%</td></tr>
+          <tr><th scope="row" style="--w:700">Robin</th><td>1</td><td>Heard, 88%</td></tr>
+          <tr><th scope="row" style="--w:550">Goldcrest</th><td>1</td><td>Heard, 74%</td></tr>
+          <tr><th scope="row" style="--w:500">Willow warbler</th><td>1</td><td>Heard, 71%</td></tr>
+          <tr class="wait"><th scope="row" style="--w:400">Waiting for you</th><td id="left">3</td><td>Nobody yet</td></tr>
+        </tbody>
+      </table>
+      <p>Names written at 65% and above. Sample survey, with birds made on a synthesiser.</p>
+    </div>
+  </div>
+</section>
+
+<section class="night" id="night">
+  <h2>Eight hours of sound, one morning of work</h2>
+  <ol>
+    <li style="--c:#8fae7d;--h:1.5rem"><h3>Evening</h3><p>Strap the recorder to a tree at chest height. Walk away.</p></li>
+    <li style="--c:#4d6644;--h:8rem"><h3>Night</h3><p>It records from an hour before dusk to two hours after dawn. Nothing is sent anywhere, because there is no signal in a good wood.</p></li>
+    <li style="--c:#8fae7d;--h:1.5rem"><h3>Breakfast</h3><p>Your laptop reads the card.</p></li>
+    <li style="--c:#f08a55;--h:2.5rem"><h3>Before lunch</h3><p>You check the calls it was unsure of, then sign. This part is yours and we do not intend to remove it.</p></li>
+  </ol>
+</section>
+
+<section class="facts">
+  <h2>Questions your planning officer will ask</h2>
+  <dl>
+    <div><dt>Can we hear the evidence?</dt><dd>Yes. Every name in the report links to its clip, with the time, place and score. The clips are ordinary audio files and outlive us.</dd></div>
+    <div><dt>Does it record people?</dt><dd>It can’t avoid hearing them. Speech is found first and deleted before anything is saved, and the report says how many minutes were removed.</dd></div>
+    <div><dt>Did our recordings train it?</dt><dd>No, and there is no box to untick. If you want to donate clips, you send them to us yourself.</dd></div>
+    <div><dt>What happens when it is updated?</dt><dd>Your survey keeps the version it started with until you close it. Two nights in one report are never judged by two different models.</dd></div>
+  </dl>
+</section>
+
+<section class="try" id="cost">
+  <div>
+    <span class="cost">£18</span>
+    <p class="lead">for each night surveyed, however long the night. You pay when you sign a report. Unsigned surveys cost nothing.</p>
+    <p class="lead">Not sure it knows your wood? Send one recording. We return the list, with its mistakes left in.</p>
+  </div>
+  <form id="form" novalidate>
+    <div><div class="drop" id="drop"><b id="fname">Choose a recording</b><span id="fnote">or drop it here. WAV, FLAC or MP3, up to 500 MB</span><input type="file" id="file" accept="audio/*,.wav,.flac,.mp3" aria-label="Recording" aria-describedby="fnote file-e"></div><p class="err" id="file-e" role="alert"></p></div>
+    <div class="f"><label for="mail">Where should the list go?</label><input id="mail" type="email" autocomplete="email" aria-describedby="mail-e"><p class="err" id="mail-e"></p></div>
+    <button class="btn">Send one recording</button>
+  </form>
+</section>
+</main>
+<footer><p>Heard is a fictional product. The scores, species and survey are sample data, and the calls are synthetic sketches, not real birdsong.</p><a href="#top">Back to the wood</a></footer>
+
+<script>
+(() => {
+/* Each call is a list of notes: [start s, length s, from kHz, to kHz, loudness, bend].
+   The picture, the sound and the boxes are all made from this one list. */
+const SING = {
+  cuckoo: () => [[0, .2, .74, .7, 1], [.36, .34, .58, .55, 1]],
+  chiffchaff: () => Array.from({ length: 10 }, (_, i) => [i * .27, .09, i % 3 === 1 ? 5.2 : 6.3, i % 3 === 1 ? 3.9 : 4.4, .9]),
+  wren: () => [...Array.from({ length: 9 }, (_, i) => [i * .12, .08, 4 + (i * 37 % 5) * .7, 6.6 - (i * 23 % 4) * .8, .8]), ...Array.from({ length: 22 }, (_, i) => [1.12 + i * .052, .036, 6.2, 4.3, .95]), ...Array.from({ length: 6 }, (_, i) => [2.32 + i * .13, .09, 6.9 - i * .3, 4.4 + (i % 2) * 1.4, .8])],
+  robin: () => [[0, .22, 7.4, 6.6, .7, .8], [.3, .3, 3, 2.6, .9, .5], [.68, .12, 5.6, 7, .7], [.86, .34, 4.2, 2.7, .9, -.9], [1.28, .1, 7.2, 5.6, .7], [1.42, .1, 6.8, 5.2, .7], [1.58, .44, 3.4, 2.2, .85, .9]],
+  thrush: () => [0, .8, 1.6].flatMap((t) => [[t, .13, 2.5, 3.8, 1], [t + .17, .16, 3.6, 2.4, 1, .6], [t + .38, .1, 2.8, 4.2, .9]]),
+  goldcrest: () => [...Array.from({ length: 5 }, (_, i) => [[i * .28, .1, 7.3, 7.9, .5], [i * .28 + .13, .11, 6.7, 6.6, .5]]).flat(), [1.42, .3, 7.8, 5.9, .55, .4]],
+  willow: () => Array.from({ length: 14 }, (_, i) => [i * .165, .12, 5.8 - i * .17, 4.9 - i * .17, .5 + Math.sin(i / 14 * 3.1) * .45, .3]),
+  blackcap: () => [...Array.from({ length: 9 }, (_, i) => [i * .13, .1, 3 + (i * 29 % 7) * .32, 4.4 - (i * 17 % 6) * .3, .5]), [1.25, .26, 2.6, 3.5, 1, .4], [1.56, .24, 3.5, 2.3, 1, .4], [1.86, .36, 2.5, 2.2, 1, .6]],
+  dunnock: () => Array.from({ length: 13 }, (_, i) => [i * .13, .1, 4.2 + (i * 19 % 6) * .42, 6.2 - (i * 31 % 6) * .38, .62, .2]),
+  gate: () => [[0, .52, 3.1, 4.5, .8, .5], [.6, .46, 4.5, 2.9, .8, -.4]]
+};
+/* What it heard, what it called it, how sure it was, and what it really was. */
+const CALLS = [
+  ['cuckoo', .8, 'Cuckoo', 97], ['chiffchaff', 2.2, 'Chiffchaff', 93], ['wren', 5.2, 'Wren', 95], ['goldcrest', 8.55, 'Goldcrest', 74], ['cuckoo', 10.4, 'Cuckoo', 96], ['robin', 11.4, 'Robin', 88],
+  ['blackcap', 13.8, 'Garden warbler', 58, 'a blackcap'], ['thrush', 16.2, 'Song thrush', 91], ['dunnock', 18.6, 'Wren', 63, 'a dunnock'], ['willow', 20.5, 'Willow warbler', 71], ['gate', 22.95, 'Great tit', 54, 'a gate hinge']
+].map(([kind, t, name, sure, truth]) => ({ kind, t, name, sure, truth, notes: SING[kind]() }));
+const LONG = 24.2, TOP = 9; /* seconds shown, kHz shown */
+/* Where a note is, at 0 to 1 through itself. The bend lifts or drops the middle. */
+const pitch = ([, , a, b, , bend = 0], k) => a + (b - a) * k + Math.sin(k * Math.PI) * bend * .55;
+const $ = (id) => document.getElementById(id), NUM = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'all eleven'];
+const rnd = ((s) => () => (s = s * 16807 % 2147483647) / 2147483647)(9);
+
+/* ---------- Picture ---------- */
+function paint(cv, calls, from, long) {
+  const w = cv.clientWidth, h = cv.clientHeight, r = Math.min(2, devicePixelRatio || 1); if (!w) return;
+  cv.width = w * r; cv.height = h * r; const c = cv.getContext('2d'); c.scale(r, r);
+  const X = (t) => (t - from) / long * w, Y = (f) => (1 - f / TOP) * h;
+  /* Air: a faint grain everywhere, thicker near the ground where wind and roads live. */
+  for (let i = 0; i < w * h / 75; i++) { const k = rnd(), low = i % 3 === 0; c.fillStyle = `rgb(29 42 25/${low ? .1 + rnd() * .16 : .035 + rnd() * .05})`; c.fillRect(rnd() * w, low ? h - k * k * h * .13 : k * h, 2 + rnd() * 9, 1.2); }
+  for (const call of calls) for (const n of call.notes) {
+    const steps = Math.max(5, Math.ceil(n[1] / long * w / 1.6));
+    /* Three passes: smear, body, core. The faint copy an octave up is the harmonic. */
+    for (const [mult, a, tall] of [[1, .1, 15], [2, .13, 6], [1, .3, 7.5], [1, .85, 3.6]]) for (let i = 0; i <= steps; i++) {
+      const k = i / steps, f = pitch(n, k) * mult; if (f > TOP) continue;
+      const loud = n[4] * Math.sin(Math.PI * Math.min(1, .12 + k * .9)) ** .5;
+      c.fillStyle = `rgb(29 42 25/${a * loud})`; const t = tall * (.75 + rnd() * .5) * h / 380;
+      c.fillRect(X(call.t + n[0] + n[1] * k) - 1, Y(f) - t / 2, 2.2, t);
+    }
+  }
+}
+/* ---------- Boxes: real buttons, so they can be reached and played from a keyboard ---------- */
+const strip = $('strip');
+CALLS.forEach((c) => {
+  const f = c.notes.flatMap((n) => [n[2], n[3], pitch(n, .5)]), end = Math.max(...c.notes.map((n) => n[0] + n[1]));
+  c.end = end; const hi = Math.min(TOP, Math.max(...f) + .45), lo = Math.max(.1, Math.min(...f) - .4);
+  const b = c.box = document.createElement('button'); b.type = 'button';
+  b.style.cssText = `left:${(c.t - .1) / LONG * 100}%;width:${(end + .2) / LONG * 100}%;top:${(1 - hi / TOP) * 100}%;height:${(hi - lo) / TOP * 100}%`;
+  b.append(document.createElement('span')); b.addEventListener('click', () => play(c)); strip.append(b);
+});
+function gate() {
+  const g = +$('gate').value; let right = 0, wrong = [], ask = 0;
+  for (const c of CALLS) { const sure = c.sure >= g; if (!sure) ask++; else if (c.truth) wrong.push(c); else right++;
+    c.box.className = `hit${sure ? '' : ' ask'}${c.t > 19 ? ' end' : ''}${c.kind === 'goldcrest' ? ' low' : ''}`;
+    c.box.firstChild.textContent = sure ? `${c.name} ${c.sure}%` : `${c.name}? ${c.sure}%`; }
+  $('gout').value = `${g}% sure`; $('gate').style.setProperty('--p', (g - 50) / 48 * 100 + '%');
+  const n = right + wrong.length, B = (t) => `<b>${t}</b>`, E = (t) => `<em>${t}</em>`;
+  $('tally').innerHTML = (n ? `At ${g}% it names ${B(NUM[n])} ${n === 1 ? 'call' : 'calls'} and ` + (wrong.length ? `gets ${E(NUM[wrong.length] + ' wrong')}, including ${wrong.at(-1).truth} it took for a ${wrong.at(-1).name.toLowerCase()}.` : `gets ${n === 1 ? 'it' : 'them all'} right.`) : `At ${g}% it names nothing at all.`) + (ask ? ` It hands you ${n ? 'the other ' : ''}${E(NUM[ask])}.` : ' It asks you nothing.');
+}
+$('gate').addEventListener('input', gate); gate();
+
+/* ---------- Sound, made from the same notes. Starts only when asked. ---------- */
+let ctx, bus, raf = 0, started, mode = null;
+function stop() { cancelAnimationFrame(raf); if (bus) { bus.gain.setTargetAtTime(0, ctx.currentTime, .02); const b = bus; setTimeout(() => b.disconnect(), 200); bus = null; } $('ph').style.opacity = 0; $('play').textContent = 'Play the dawn'; $('hear').textContent = 'Listen'; CALLS.forEach((c) => c.box.classList.remove('on')); mode = null; }
+function play(only) {
+  const same = mode === (only || 'all'); stop(); if (same) return;
+  try { ctx ??= new AudioContext(); } catch { return; } ctx.resume();
+  mode = only || 'all'; bus = ctx.createGain(); bus.gain.value = .16; bus.connect(ctx.destination);
+  const at = ctx.currentTime + .06, from = only ? only.t : 0, long = only ? only.end + .15 : LONG;
+  for (const c of only ? [only] : CALLS) for (const n of c.notes) {
+    const o = ctx.createOscillator(), g = ctx.createGain(), t = at + c.t - from + n[0];
+    o.frequency.setValueAtTime(n[2] * 1000, t); for (let i = 1; i <= 6; i++) o.frequency.linearRampToValueAtTime(pitch(n, i / 6) * 1000, t + n[1] * i / 6);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(n[4] * (c.kind === 'cuckoo' ? 1.6 : .8), t + Math.min(.02, n[1] / 3)); g.gain.linearRampToValueAtTime(0, t + n[1]);
+    o.connect(g).connect(bus); o.start(t); o.stop(t + n[1] + .01);
+  }
+  if (!only) $('play').textContent = 'Stop';
+  started = performance.now() + 60; $('ph').style.opacity = 1;
+  const reel = $('reel');
+  raf = requestAnimationFrame(function f(now) {
+    const s = (now - started) / 1000; if (s > long) return stop();
+    const x = Math.max(0, from + s) / LONG * strip.clientWidth; $('ph').style.transform = `translateX(${x}px)`;
+    if (reel.scrollWidth > reel.clientWidth && !only) reel.scrollLeft = x - reel.clientWidth * .4;
+    CALLS.forEach((c) => c.box.classList.toggle('on', from + s >= c.t && from + s <= c.t + c.end && (!only || c === only)));
+    raf = requestAnimationFrame(f);
+  });
+}
+$('play').addEventListener('click', () => play());
+
+/* ---------- The checking desk ---------- */
+const by = (k) => CALLS.find((c) => c.kind === k);
+const TASKS = [
+  { c: by('blackcap'), q: 'Garden warbler, or blackcap?', o: [['Garden warbler', 'Rambles on at one level, no clear ending.'], ['Blackcap', 'Starts scratchy, finishes on loud clear whistles.']] },
+  { c: by('dunnock'), q: 'Wren, or dunnock?', o: [['Wren', 'Very loud, with a fast rattle in the middle.'], ['Dunnock', 'A short even warble, no rattle.']] },
+  { c: by('gate'), q: 'Great tit, or something else?', o: [['Great tit', 'Two notes, repeated many times.'], ['Not a bird', 'Two slow slides, once. There is a gate by the stile.']] }
+];
+let step = 0, unknown = 0;
+function row(name, who, w, cls) { const tr = document.createElement('tr'), th = document.createElement('th'); tr.className = cls || 'new'; th.scope = 'row'; th.textContent = name; th.style.setProperty('--w', w); tr.append(th); for (const t of ['1', who]) { const td = document.createElement('td'); td.textContent = t; tr.append(td); } return tr; }
+function task(focus) {
+  const t = TASKS[step], box = $('opts'); $('qh').textContent = t.q;
+  paint($('mini'), [t.c], t.c.t - .15, t.c.end + .3);
+  box.replaceChildren(...[...t.o, ['I can’t tell', 'It goes in the report as unidentified.']].map(([n, why], i) => { const b = document.createElement('button'), s = document.createElement('b'); b.type = 'button'; s.textContent = n; b.append(s, why); b.addEventListener('click', () => pick(n, i)); return b; }));
+  if (focus) $('qh').focus();
+}
+function pick(name, i) {
+  stop(); const wait = $('tb').lastElementChild;
+  if (i === 2) unknown++;
+  wait.before(i === 2 ? row('Unidentified', 'Nobody', 400) : row(name, 'You', 700));
+  step++; $('left').textContent = TASKS.length - step;
+  if (step < TASKS.length) return task(true);
+  wait.remove(); const d = $('clip'); d.dataset.html ??= d.innerHTML; const end = document.createElement('div'); end.className = 'done';
+  end.innerHTML = '<h3 tabindex="-1">Ready for your signature</h3><p></p><button class="btn" type="button">Check them again</button>';
+  end.children[1].textContent = unknown ? `${unknown === 1 ? 'One call stays' : NUM[unknown][0].toUpperCase() + NUM[unknown].slice(1) + ' calls stay'} unidentified, and the report says so. That does not weaken it. A list with no gaps is the one people question.` : 'All eleven calls have a name, eight from Heard and three from you. The report shows which is which.';
+  end.lastChild.addEventListener('click', () => { [...$('tb').querySelectorAll('.new')].forEach((r) => r.remove()); step = unknown = 0; $('tb').append(wait); $('left').textContent = 3; end.replaceWith(...kids); task(true); });
+  const kids = [...d.children]; d.replaceChildren(end); end.firstChild.focus();
+}
+$('hear').addEventListener('click', () => { const was = mode; play(TASKS[step].c); if (mode && mode !== was) $('hear').textContent = 'Stop'; });
+
+/* ---------- One recording, please ---------- */
+const file = $('file'), drop = $('drop'); let picked = null;
+function choose(f) {
+  picked = null; const bad = !f ? '' : !/\.(wav|flac|mp3)$/i.test(f.name) ? 'That is not a WAV, FLAC or MP3 file.' : f.size > 5e8 ? 'That file is over 500 MB. A ten-minute piece is enough.' : '';
+  $('file-e').textContent = bad; if (f && !bad) picked = f;
+  $('fname').textContent = picked ? picked.name : 'Choose a recording'; $('fnote').textContent = picked ? `${(picked.size / 1e6).toFixed(1)} MB. Choose again to replace it` : 'or drop it here. WAV, FLAC or MP3, up to 500 MB';
+}
+file.addEventListener('change', () => choose(file.files[0]));
+['dragenter', 'dragover'].forEach((e) => drop.addEventListener(e, () => drop.classList.add('over')));
+['dragleave', 'drop'].forEach((e) => drop.addEventListener(e, () => drop.classList.remove('over')));
+$('form').addEventListener('submit', (e) => {
+  e.preventDefault(); /* TEMPLATE: connect your own endpoint. */ const okMail = /^\S+@\S+\.\S+$/.test($('mail').value.trim());
+  if (!picked && !$('file-e').textContent) $('file-e').textContent = 'Choose a recording first.';
+  $('mail').setAttribute('aria-invalid', !okMail); $('mail-e').textContent = okMail ? '' : 'We need a full address to send the list to.';
+  if (!picked) return file.focus(); if (!okMail) return $('mail').focus();
+  const d = document.createElement('div'); d.tabIndex = -1; d.innerHTML = '<h3 style="font-size:1.6rem;font-weight:800">Got it.</h3><p style="margin-top:.6rem">This is a template, so the file has not left your computer. Connect your upload here, and tell people how long the list takes.</p>'; $('form').replaceChildren(d); d.focus();
+});
+
+let W = 0; const size = () => { if (strip.clientWidth === W) return; W = strip.clientWidth; paint($('cv'), CALLS, 0, LONG); if (step < 3) paint($('mini'), [TASKS[step].c], TASKS[step].c.t - .15, TASKS[step].c.end + .3); };
+size(); task(); new ResizeObserver(size).observe(strip);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Low Water, a rock pool field station</title>
+<!-- valyrian: {"title":"Four card systems and one bento","category":"Components","use":"Choosing a card by what people do with it: compare, browse, scan or select, and sizing bento cells by their content","tags":["cards","bento","container queries","subgrid"],"tech":"CSS grid, subgrid, container queries, a few lines of script"} -->
+<style>
+@font-face { font-family: "Bricolage Grotesque"; src: url("../../design-library/fonts/bricolagegrotesque.woff2") format("woff2"); font-weight: 200 800; font-stretch: 75% 100%; font-display: swap; }
+/* RESTYLE HERE */
+:root {
+  --rock: #16292c;         /* behind the pools, and all text on light */
+  --foam: #d5efe6;         /* page */
+  --deep: #0c5f6b;
+  --shallow: #8fd8d0;
+  --weed: #d9cf52;
+  --anemone: #f9b7a4;
+  --alarm: #ffdf6b;
+  --quiet: #38545a;        /* secondary text on --foam and white */
+  --font: "Bricolage Grotesque", "Trebuchet MS", system-ui, sans-serif;
+  --gap: clamp(.5rem, .9vw, .875rem);
+  --edge: clamp(1rem, 4vw, 4.5rem);
+}
+* { box-sizing: border-box; }
+html { color-scheme: light; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--foam); color: var(--rock); font: 1.0625rem/1.45 var(--font); }
+h1, h2, h3, p, ul, dl, dd, dt, figure, fieldset { margin: 0; padding: 0; border: 0; }
+ul { list-style: none; }
+h1, h2, h3 { font-weight: 700; line-height: 1.02; text-wrap: balance; }
+svg { display: block; }
+a { color: inherit; text-underline-offset: .18em; }
+button { font: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+
+/* ---------- THE BENTO: dark rock with pools in it. The gaps are the rock. ---------- */
+.shore { background: var(--rock); color: var(--foam); padding: 1.25rem var(--edge) clamp(2rem, 4vw, 3.5rem); }
+.shore header { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 2rem; margin-bottom: 1rem; }
+.shore h1 { font-size: 1.75rem; font-stretch: 80%; margin-right: auto; }
+.toggle { display: none; min-height: 2.75rem; padding: 0 1.125rem; border: 2px solid var(--foam); border-radius: 1.375rem; background: none; color: inherit; font-weight: 600; }
+.js .toggle { display: block; }
+.toggle:hover, .toggle[aria-pressed=true] { background: var(--foam); color: var(--rock); }
+.bento { display: grid; gap: var(--gap); grid-template: "tide" "path" "animal" "temp" "found" "bring" / minmax(0, 1fr); }
+.pool { position: relative; display: flex; flex-direction: column; overflow: hidden; padding: clamp(1.125rem, 1.8vw, 1.75rem); color: var(--rock); border-radius: var(--r, 1.75rem); }
+.pool h2 { font-size: 1.1875rem; font-weight: 600; }
+.pool .big { font-weight: 800; font-stretch: 75%; letter-spacing: -.005em; line-height: .86; }
+/* Each corner is water-worn differently. The four radii are the only decoration the cells have. */
+.tide { grid-area: tide; background: var(--deep); color: #fff; --r: 2.5rem 1.25rem 3.5rem 1.5rem; min-height: 26rem; }
+.path { grid-area: path; background: var(--alarm); --r: 1.25rem 2.75rem 1.5rem 1.5rem; }
+.animal { grid-area: animal; background: var(--anemone); --r: 1.5rem 4rem 1.75rem 2.75rem; min-height: 28rem; }
+.temp { grid-area: temp; background: var(--shallow); --r: 1.5rem 1.5rem 3rem 1.25rem; justify-content: space-between; min-height: 10rem; }
+.found { grid-area: found; background: #fff; --r: 1.25rem 1.5rem 1.5rem 3rem; }
+.bring { grid-area: bring; background: var(--weed); --r: 1.5rem 1.25rem 2.75rem 1.25rem; }
+
+.tide .now { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem 2rem; margin-top: .75rem; }
+.tide .big { font-size: clamp(5rem, 13vw, 11.5rem); }
+.tide .until { font-size: clamp(1.125rem, 1.7vw, 1.5rem); max-width: 16ch; line-height: 1.25; }
+.curve { position: relative; flex: 1; min-height: 9.5rem; margin: 3rem calc(clamp(1.125rem, 1.8vw, 1.75rem) * -1) calc(clamp(1.125rem, 1.8vw, 1.75rem) * -1); }
+.curve svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.curve span { position: absolute; left: calc(var(--x) * 1%); top: calc(var(--y) * 1%); translate: -50% -140%; font-weight: 600; white-space: nowrap; font-size: .9375rem; }
+/* Its reason floats, so the curve keeps its height when the button is pressed. */
+@media (min-width: 40rem) { .js .tide .why { position: absolute; right: 1rem; top: 0; } }
+.path strong { margin-bottom: .625rem; }
+.path strong { display: block; font-size: clamp(1.75rem, 2.6vw, 2.5rem); line-height: 1; margin-top: .625rem; font-stretch: 85%; }
+.animal h2 { font-size: clamp(2rem, 3.2vw, 3rem); font-weight: 800; font-stretch: 80%; line-height: .9; position: relative; z-index: 1; }
+.animal p:not(.why) { position: relative; z-index: 1; margin-top: .75rem; max-width: 28ch; }
+.animal svg { position: absolute; left: -6%; bottom: -5%; width: 112%; height: 72%; }
+.temp .big { font-size: clamp(4.5rem, 6.5vw, 6rem); }
+.temp sup { font-size: .5em; vertical-align: .55em; line-height: 0; margin-left: .04em; }
+.found dl { display: grid; grid-template-columns: max-content 1fr; gap: .3125rem .875rem; margin-top: 1rem; align-items: center; }
+.found dd { display: flex; align-items: center; gap: .5rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.found dd::before { content: ""; height: 1.25rem; width: calc((100% - 2.25rem) * var(--v) / 64); min-width: 3px; background: var(--deep); border-radius: 0 .375rem .375rem 0; }
+.bring ul { margin-top: .75rem; font-size: 1.1875rem; font-weight: 600; line-height: 1.55; }
+
+/* The reasons. Visible without scripts; behind the button with them. */
+.why { margin-top: auto; padding-top: 1rem; position: relative; z-index: 2; }
+.why span { display: block; padding: .625rem .875rem; border-radius: .875rem; background: var(--rock); color: var(--foam); font-size: .9375rem; line-height: 1.35; max-width: 40ch; }
+.js .bento:not(.explain) .why { display: none; }
+
+@media (min-width: 40rem) {
+  .bento { grid-template: "tide tide" auto "path animal" auto "temp animal" auto "found bring" auto / 1fr 1fr; }
+}
+@media (min-width: 64rem) {
+  .bento { grid-template: "tide tide animal" minmax(24rem, 1fr) "path temp animal" auto "found found bring" auto / minmax(0, 6fr) minmax(0, 2.4fr) minmax(0, 4.4fr); }
+}
+
+/* ---------- FOUR CARD SYSTEMS ---------- */
+.sys { padding: clamp(3.5rem, 8vw, 7.5rem) var(--edge) 0; }
+.sys:last-of-type { padding-bottom: clamp(4rem, 9vw, 8rem); }
+.sys > header { display: grid; gap: .75rem 3rem; align-items: end; margin-bottom: clamp(1.75rem, 3.5vw, 3rem); }
+.sys > header h2 { font-size: clamp(2.5rem, 6vw, 5.25rem); font-weight: 800; font-stretch: 78%; letter-spacing: -.02em; line-height: .92; }
+.sys > header p { max-width: 46ch; color: var(--quiet); }
+@media (min-width: 60rem) { .sys > header { grid-template-columns: 7fr 5fr; } }
+
+/* 1. COMPARE. Subgrid puts every date, time and title on a shared line, so the eye moves sideways. */
+.walks { display: grid; gap: var(--gap); grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
+.walk { position: relative; display: grid; grid-row: span 5; grid-template-rows: subgrid; row-gap: 0; padding: 1.5rem; background: #fff; border-radius: 1.75rem; overflow: hidden; }
+.walk .day { font-size: clamp(3.25rem, 5vw, 4.5rem); font-weight: 800; font-stretch: 75%; line-height: .9; letter-spacing: -.02em; }
+.walk .when { font-weight: 600; padding-block: .625rem 1.5rem; }
+.walk h3 { font-size: 1.5rem; }
+.walk .what { padding-block: .625rem 1.25rem; color: var(--quiet); }
+/* The whole card is clickable, but the link is only its title, so a screen reader hears a name, not a paragraph. */
+.walk h3 a { text-decoration: none; }
+.walk h3 a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.walk:hover h3 a { text-decoration: underline; text-decoration-thickness: 2px; }
+.walk:has(a:focus-visible) { outline: 3px solid var(--rock); outline-offset: 3px; }
+.walk a:focus-visible { outline: none; }
+/* Water in the card stands at the real height of that tide. Lower is better. */
+.walk .left { position: relative; align-self: end; margin: 0 -1.5rem -1.5rem; padding: 1rem 1.5rem 1.125rem; padding-top: calc(var(--h) * 4.5rem + 1rem); font-weight: 600; background: linear-gradient(var(--shallow), var(--shallow)) bottom / 100% calc(100% - .0625rem) no-repeat; }
+.walk .left::before { content: ""; position: absolute; inset: -.6875rem 0 auto; height: .75rem; background: radial-gradient(1rem .75rem at 50% 100%, var(--shallow) 98%, transparent) 0 0 / 2rem 100%; }
+.walk.full .left { font-weight: 400; }
+.walk.full .day { color: var(--quiet); }
+
+/* 2. BROWSE. No box: the drawing is the card. All four are drawn to one scale. */
+.species { --cm: clamp(1.15rem, 1.95vw, 2.1rem); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), auto)); gap: 2.5rem 2rem; align-items: end; }
+.kind svg { width: calc(var(--size) * var(--cm)); height: auto; margin-bottom: 1.25rem; }
+.kind h3 { font-size: 1.375rem; padding-top: .875rem; border-top: 3px solid var(--rock); }
+.kind p { color: var(--quiet); max-width: 28ch; margin-top: .25rem; }
+.kind b { color: var(--rock); font-weight: 600; }
+
+/* 3. SCAN. The card asks how wide its own container is, not the window. Same HTML in a list or a sidebar. */
+.log { display: grid; gap: var(--gap); }
+@media (min-width: 60rem) { .log { grid-template-columns: 2fr 1fr; align-items: start; } }
+.lane { container: lane / inline-size; background: #fff; border-radius: 1.75rem; padding: .5rem; }
+.sight { display: grid; grid-template-columns: 4.5rem 1fr; gap: 0 1rem; align-items: center; padding: .75rem; }
+.sight + .sight { border-top: 1px solid var(--foam); }
+.sight .thumb { grid-row: span 3; display: grid; place-items: center; width: 4.5rem; height: 4.5rem; border-radius: 1.25rem .75rem 1.5rem .875rem; background: var(--foam); overflow: hidden; }
+.sight .thumb svg { width: 76%; height: 76%; }
+.sight h3 { font-size: 1.125rem; line-height: 1.2; }
+.sight p { font-size: .9375rem; color: var(--quiet); }
+.sight .care { grid-column: 2; color: var(--rock); font-weight: 600; }
+@container lane (min-width: 36rem) {
+  .sight { grid-template-columns: 4.5rem 1.2fr 1fr max-content; }
+  .sight .thumb { grid-row: 1; }
+  .sight .care { grid-column: 2 / -1; }
+}
+.empty { display: grid; align-content: center; gap: .75rem; padding: 1.75rem; border: 3px dashed var(--quiet); border-radius: 1.75rem; min-height: 100%; }
+.empty h3 { font-size: 1.5rem; }
+
+/* 4. SELECT. The card is the label of a real checkbox, so every way of ticking it works. */
+.kit { display: grid; gap: var(--gap); grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
+.pick { position: relative; display: grid; grid-template-columns: 1fr auto; gap: .5rem 1rem; align-content: start; padding: 1.5rem; border-radius: 1.75rem; border: 3px solid var(--quiet); cursor: pointer; }
+.pick:hover { border-color: var(--rock); }
+.pick b { font-size: 1.375rem; line-height: 1.1; }
+.pick input { appearance: none; width: 1.75rem; height: 1.75rem; margin: 0; border: 3px solid var(--rock); border-radius: .5rem; display: grid; place-items: center; cursor: pointer; }
+.pick input::before { content: ""; width: .5rem; height: .875rem; border: solid var(--foam); border-width: 0 4px 4px 0; rotate: 42deg; translate: 0 -.125rem; opacity: 0; }
+.pick span { grid-column: 1 / -1; color: var(--quiet); }
+.pick .cost { font-weight: 700; color: inherit; margin-top: .5rem; }
+.pick:has(:checked) { background: var(--deep); border-color: var(--deep); color: #fff; }
+.pick:has(:checked) span { color: #fff; }
+.pick :checked { background: #fff; border-color: #fff; }
+.pick :checked::before { opacity: 1; border-color: var(--deep); }
+.pick:has(:focus-visible) { outline: 3px solid var(--rock); outline-offset: 3px; }
+.pick input:focus-visible { outline: none; }
+.total { margin-top: 1.5rem; font-size: clamp(1.5rem, 3vw, 2.25rem); font-weight: 700; font-stretch: 85%; line-height: 1.15; }
+@media (forced-colors: active) { .pool, .walk, .lane { border: 1px solid; } .pick input { appearance: auto; } }
+</style>
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<div class="shore">
+  <header><h1>Low Water field station</h1><button class="toggle" type="button" aria-pressed="false" aria-controls="bento">Why is each one this size?</button></header>
+  <main class="bento" id="bento">
+    <section class="pool tide">
+      <h2>Low tide this morning</h2>
+      <div class="now"><p class="big">05:42</p>
+      <p class="until">Pools are safe to visit from 03:40 to 07:40</p></div>
+      <div class="curve">
+        <!-- Units are hours across and metres down, so the path can be printed by any server. -->
+        <svg viewBox="0 0 24 5.6" preserveAspectRatio="none" aria-hidden="true"><g transform="matrix(1 0 0 -1 0 5.6)"><path d="M0 4.41L0.25 4.32L0.5 4.20L0.75 4.05L1 3.88L1.25 3.69L1.5 3.47L1.75 3.25L2 3.01L2.25 2.76L2.5 2.50L2.75 2.25L3 1.99L3.25 1.75L3.5 1.51L3.75 1.30L4 1.09L4.25 0.91L4.5 0.76L4.75 0.63L5 0.52L5.25 0.45L5.5 0.41L5.75 0.40L6 0.42L6.25 0.48L6.5 0.57L6.75 0.69L7 0.84L7.25 1.02L7.5 1.21L7.75 1.43L8 1.67L8.25 1.92L8.5 2.18L8.75 2.45L9 2.71L9.25 2.97L9.5 3.23L9.75 3.47L10 3.70L10.25 3.91L10.5 4.09L10.75 4.25L11 4.39L11.25 4.49L11.5 4.56L11.75 4.59L12 4.60L12.25 4.57L12.5 4.51L12.75 4.42L13 4.30L13.25 4.16L13.5 3.99L13.75 3.80L14 3.60L14.25 3.37L14.5 3.14L14.75 2.90L15 2.65L15.25 2.40L15.5 2.16L15.75 1.93L16 1.70L16.25 1.50L16.5 1.31L16.75 1.14L17 1.00L17.25 0.88L17.5 0.79L17.75 0.73L18 0.70L18.25 0.71L18.5 0.74L18.75 0.80L19 0.88L19.25 1.00L19.5 1.13L19.75 1.29L20 1.47L20.25 1.67L20.5 1.87L20.75 2.09L21 2.32L21.25 2.55L21.5 2.78L21.75 3.01L22 3.23L22.25 3.43L22.5 3.63L22.75 3.81L23 3.97L23.25 4.10L23.5 4.22L23.75 4.30L24 4.36L24 0H0z" fill="#8fd8d0" opacity=".38"/><path d="M3.67 0h4V5.6h-4z" fill="#ffdf6b" opacity=".22"/><path d="M0 4.41L0.25 4.32L0.5 4.20L0.75 4.05L1 3.88L1.25 3.69L1.5 3.47L1.75 3.25L2 3.01L2.25 2.76L2.5 2.50L2.75 2.25L3 1.99L3.25 1.75L3.5 1.51L3.75 1.30L4 1.09L4.25 0.91L4.5 0.76L4.75 0.63L5 0.52L5.25 0.45L5.5 0.41L5.75 0.40L6 0.42L6.25 0.48L6.5 0.57L6.75 0.69L7 0.84L7.25 1.02L7.5 1.21L7.75 1.43L8 1.67L8.25 1.92L8.5 2.18L8.75 2.45L9 2.71L9.25 2.97L9.5 3.23L9.75 3.47L10 3.70L10.25 3.91L10.5 4.09L10.75 4.25L11 4.39L11.25 4.49L11.5 4.56L11.75 4.59L12 4.60L12.25 4.57L12.5 4.51L12.75 4.42L13 4.30L13.25 4.16L13.5 3.99L13.75 3.80L14 3.60L14.25 3.37L14.5 3.14L14.75 2.90L15 2.65L15.25 2.40L15.5 2.16L15.75 1.93L16 1.70L16.25 1.50L16.5 1.31L16.75 1.14L17 1.00L17.25 0.88L17.5 0.79L17.75 0.73L18 0.70L18.25 0.71L18.5 0.74L18.75 0.80L19 0.88L19.25 1.00L19.5 1.13L19.75 1.29L20 1.47L20.25 1.67L20.5 1.87L20.75 2.09L21 2.32L21.25 2.55L21.5 2.78L21.75 3.01L22 3.23L22.25 3.43L22.5 3.63L22.75 3.81L23 3.97L23.25 4.10L23.5 4.22L23.75 4.30L24 4.36" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></g></svg>
+        <span style="--x:23.6;--y:62">Safe</span><span style="--x:49.6;--y:17.9">High 11:55</span><span style="--x:75.4;--y:62">Low 18:06</span>
+      </div>
+      <p class="why"><span>Time needs width. The curve would be a wall if this were square.</span></p>
+    </section>
+    <section class="pool path"><h2>Getting down</h2><p><strong>Use the north steps</strong> The south steps are closed. Two are loose.</p><p class="why"><span>Safety news. Second in size, and always second in order.</span></p></section>
+    <section class="pool animal"><h2>Beadlet anemone</h2><p>Out of water it folds into a blob of red jelly. Wait for the tide and it opens.</p><svg viewBox="0 0 400 420" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><g fill="none" stroke-linecap="round"><path d="M117 210Q97.8 161 11.2 164M123.6 205.2Q45.2 143.5 29.7 133.7M135 200.9Q134.5 137.8 79.6 126.8M150.4 197.5Q105.2 123.3 101.9 101.1M169 195Q161.9 101.8 127.7 60.5M189.4 193.8Q178.4 105.5 177.6 69.3M210.6 193.8Q211.2 118.2 219.2 94.7M231 195Q260.2 111 265 79M249.6 197.5Q262.7 111.1 315.7 76.8M265 200.9Q324 133.6 330.4 118.3M276.4 205.2Q277.5 150.6 340.5 147.9M283 210Q366.6 161.6 383.1 165.1" stroke="#ff9a80" stroke-width="15"/><path d="M11.2 164h.1M29.7 133.7h.1M79.6 126.8h.1M101.9 101.1h.1M127.7 60.5h.1M177.6 69.3h.1M219.2 94.7h.1M265 79h.1M315.7 76.8h.1M330.4 118.3h.1M340.5 147.9h.1M383.1 165.1h.1" stroke="#7b1238" stroke-width="16"/></g><path d="M104 214h192c-4 60 8 120 40 206H64c32-86 44-146 40-206z" fill="#c22047"/><path d="M140 240q-4 100-34 180M182 246q0 90-10 174M224 246q0 90 10 174M264 240q4 100 32 180" stroke="#8f0f33" stroke-width="6" fill="none"/><ellipse cx="200" cy="216" rx="98" ry="27" fill="#8f0f33"/><g fill="none" stroke-linecap="round"><path d="M115.6 212.6Q70 171.2 24.4 181.8M119.7 207.6Q78 157.7 53.7 159.8M128.7 203Q105 137.3 47.7 123.7M142.3 199.1Q80.2 117.8 65.8 88.5M159.4 196.1Q169 119.5 120.2 94.9M179 194.2Q137.4 118 161 93.7M200 193.6Q234 99.9 200 58.3M221 194.2Q201.1 101.4 247.4 60.6M240.6 196.1Q288.3 122.8 276.2 101.6M257.7 199.1Q260.1 129.7 312.1 112.2M271.3 203Q336 133.3 364.9 115.6M280.3 207.6Q317.1 153.1 373.9 150.6M284.4 212.6Q320.7 171.9 354.2 183.3" stroke="#ffc3a8" stroke-width="15"/><path d="M24.4 181.8h.1M53.7 159.8h.1M47.7 123.7h.1M65.8 88.5h.1M120.2 94.9h.1M161 93.7h.1M200 58.3h.1M247.4 60.6h.1M276.2 101.6h.1M312.1 112.2h.1M364.9 115.6h.1M373.9 150.6h.1M354.2 183.3h.1" stroke="#7b1238" stroke-width="16"/><path d="M112 222q-24 -16 -51 16M126.6 222q-13.3 -19 -42.5 9M141.2 222q-8.7 -22 -34 2M155.8 222q-10.9 -25 -25.5 -5M170.4 222q-14.1 -28 -17 -12M185 222q-11.7 -31 -8.5 -19M199.6 222q-2.2 -34 0 -26M214.2 222q9.3 -31 8.5 -19M228.8 222q15.9 -28 17 -12M243.4 222q15.3 -25 25.5 -5M258 222q11.6 -22 34 2M272.6 222q12 -19 42.5 9M287.2 222q19.7 -16 51 16" stroke="#ffe0cd" stroke-width="13"/></g></svg><p class="why"><span>The animal is taller than it is wide, so its cell is too.</span></p></section>
+    <section class="pool temp"><h2>Water</h2><p class="big">11<sup>°C</sup></p><p class="why"><span>One number. Anything bigger would be padding.</span></p></section>
+    <section class="pool found"><h2>Counted this week, sample figures</h2><dl><dt>Winkles</dt><dd style="--v:64">64</dd><dt>Limpets</dt><dd style="--v:41">41</dd><dt>Anemones</dt><dd style="--v:23">23</dd><dt>Crabs</dt><dd style="--v:9">9</dd><dt>Starfish</dt><dd style="--v:2">2</dd></dl><p class="why"><span>Five bars that people compare, so they share one baseline and enough length.</span></p></section>
+    <section class="pool bring"><h2>Bring</h2><ul><li>Boots with grip</li><li>A coat, even in June</li><li>A bucket, not a net</li><li>Someone who knows where you are</li></ul><p class="why"><span>A list of four. It takes the height of four lines and no more.</span></p></section>
+  </main>
+</div>
+
+<section class="sys" aria-labelledby="s1">
+  <header><h2 id="s1">Cards you compare</h2><p>People choose one walk of three. The same fact sits at the same height on every card, and the water shows how low that tide goes.</p></header>
+  <div class="walks">
+    <article class="walk"><p class="day">Sat 4</p><p class="when">Meet 07:10, tide 0.4 m</p><h3><a href="#s1">Under the ledge</a></h3><p class="what">For steady feet. Two hours, some climbing over wet rock.</p><p class="left" style="--h:0.4">6 places left</p></article>
+    <article class="walk"><p class="day">Wed 8</p><p class="when">Meet 10:25, tide 0.9 m</p><h3><a href="#s1">Slow pools</a></h3><p class="what">Flat sand all the way. Good with small children or a stick.</p><p class="left" style="--h:0.9">11 places left</p></article>
+    <article class="walk full"><p class="day">Mon 13</p><p class="when">Meet 05:55, tide 0.2 m</p><h3><a href="#s1">The lowest tide of the month</a></h3><p class="what">Rare ground, early start. Bring a head torch.</p><p class="left" style="--h:0.2">Full. Join the waiting list</p></article>
+  </div>
+</section>
+
+<section class="sys" aria-labelledby="s2">
+  <header><h2 id="s2">Cards you browse</h2><p>Looking is the task, so the picture is the card and the box is gone. All four are drawn to one scale.</p></header>
+  <div class="species">
+    <article class="kind" style="--size:8"><svg viewBox="0 0 200 150" aria-hidden="true"><path d="M146 74Q174 54 188 92M146 85Q177 74 183 111M146 96Q180 94 178 130M146 107Q183 114 173 149M54 74Q26 54 12 92M54 85Q23 74 17 111M54 96Q20 94 22 130M54 107Q17 114 27 149" fill="none" stroke="#0d5a4d" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M58 62Q26 56 30 28M142 62Q174 56 170 28" fill="none" stroke="#0d5a4d" stroke-width="11" stroke-linecap="round"/><path d="M30 36C8 26 14 4 30 2c-3 9 0 14 5 17 3-6 9-9 13-8 5 14-6 26-18 25zM170 36c22-10 16-32 0-34 3 9 0 14-5 17-3-6-9-9-13-8-5 14 6 26 18 25z" fill="#0d5a4d"/><path d="M52 66q14-20 48-20t48 20q8 34-24 50-24 9-48 0-32-16-24-50z" fill="#147a66"/><path d="M78 74q22 10 44 0M82 92q18 8 36 0" fill="none" stroke="#7fd4b5" stroke-width="4" stroke-linecap="round"/><path d="M84 48v-9M116 48v-9" stroke="#0d5a4d" stroke-width="5"/><circle cx="84" cy="37" r="5" fill="#0b2b2c"/><circle cx="116" cy="37" r="5" fill="#0b2b2c"/></svg><h3>Shore crab</h3><p><b>8 cm across.</b> Under weed, sideways and cross.</p></article>
+    <article class="kind" style="--size:12"><svg viewBox="0 0 200 200" aria-hidden="true"><path d="M80.3,77.4Q75.2,13.5 92,8.4Q109.4,10.5 115.5,74.3Q181.6,62 189.3,77.7Q189.9,95.3 127.8,111.2Q170.9,155.4 160.4,169.4Q145,177.9 102.6,129.9Q56.4,178.7 40.9,170.5Q30.1,156.6 70.9,107.3Q10.1,96.9 10.4,79.3Q17.8,63.4 80.3,77.4z" fill="#f26b3f" stroke="#f26b3f" stroke-width="12" stroke-linejoin="round"/><path d="M99 88h.1M98 77.1h.1M90 73.8h.1M105.3 72.4h.1M97 66.1h.1M90.2 62.7h.1M103.2 61.6h.1M96.1 55.2h.1M90.3 51.7h.1M101.1 50.7h.1M95.1 44.2h.1M90.5 40.6h.1M99.1 39.9h.1M94.2 33.3h.1M93.2 22.3h.1M111.6 97.1h.1M122.3 94.4h.1M124.3 86h.1M128.1 100.9h.1M133 91.8h.1M135.3 84.4h.1M138.5 97.2h.1M143.7 89.1h.1M146.2 82.9h.1M148.9 93.4h.1M154.3 86.5h.1M157.2 81.3h.1M159.3 89.7h.1M165 83.8h.1M175.7 81.1h.1M107.9 109.1h.1M115.1 117.4h.1M123.5 115.3h.1M111.9 125.4h.1M122.3 125.7h.1M129.9 124.4h.1M120 133h.1M129.5 134h.1M136.3 133.4h.1M128 140.5h.1M136.7 142.3h.1M142.6 142.4h.1M136.1 148.1h.1M144 150.6h.1M151.2 158.9h.1M92.3 109.2h.1M85.2 117.6h.1M88.5 125.6h.1M76.8 115.7h.1M78.1 126h.1M80.6 133.3h.1M70.5 124.9h.1M71.1 134.5h.1M72.7 141h.1M64.3 134h.1M64 142.9h.1M64.7 148.7h.1M58.1 143.2h.1M56.9 151.3h.1M49.9 159.8h.1M88.3 97.3h.1M77.6 94.8h.1M72 101.4h.1M75.4 86.4h.1M66.9 92.4h.1M61.5 97.8h.1M64.4 85.1h.1M56.2 89.9h.1M51 94.3h.1M53.5 83.7h.1M45.4 87.4h.1M40.6 90.7h.1M42.5 82.3h.1M34.7 84.9h.1M24 82.5h.1" stroke="#ffd9b0" stroke-width="4.5" stroke-linecap="round"/></svg><h3>Common starfish</h3><p><b>12 cm across.</b> Near mussels, which it eats.</p></article>
+    <article class="kind" style="--size:4"><svg viewBox="0 0 200 120" aria-hidden="true"><path d="M6 114Q50 30 88 10q8-4 14 3 58 48 92 101-94 12-188 0z" fill="#5f6b3a"/><path d="M92 14Q46.9 60 10 112M92 14Q55.1 60 25 112M92 14Q63.4 60 40 112M92 14Q71.7 60 55 112M92 14Q79.9 60 70 112M92 14Q88.2 60 85 112M92 14Q96.4 60 100 112M92 14Q104.7 60 115 112M92 14Q112.9 60 130 112M92 14Q121.2 60 145 112M92 14Q129.4 60 160 112M92 14Q137.7 60 175 112M92 14Q145.9 60 190 112" fill="none" stroke="#c9cf94" stroke-width="3"/><path d="M34 78q60 14 134-1" fill="none" stroke="#2f3a1c" stroke-width="5" opacity=".6"/></svg><h3>Limpet</h3><p><b>4 cm across.</b> Clamped on bare rock. Never prise one off.</p></article>
+    <article class="kind" style="--size:2"><svg viewBox="0 0 120 130" aria-hidden="true"><path d="M52 6C74 16 106 50 108 84c2 28-20 42-50 40C24 122 8 100 14 76 20 48 40 30 52 6z" fill="#7c4a6e"/><path d="M46 20q14 10 24 6M34 42q26 18 54 6M18 72q34 22 86 0" fill="none" stroke="#e8b9d3" stroke-width="5" stroke-linecap="round"/><path d="M34 98q4-20 34-20 26 2 24 20-4 18-30 18-26-2-28-18z" fill="#2c1429"/></svg><h3>Winkle</h3><p><b>2 cm tall.</b> Everywhere. Count ten and stop.</p></article>
+  </div>
+</section>
+
+<section class="sys" aria-labelledby="s3">
+  <header><h2 id="s3">Cards you scan</h2><p>Many items, one glance each. The same card stands in the wide list and the narrow one, and changes shape by the width of its container.</p></header>
+  <div class="log">
+    <div class="lane">
+      <article class="sight"><div class="thumb"><svg viewBox="0 0 400 420" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><g fill="none" stroke-linecap="round"><path d="M117 210Q97.8 161 11.2 164M123.6 205.2Q45.2 143.5 29.7 133.7M135 200.9Q134.5 137.8 79.6 126.8M150.4 197.5Q105.2 123.3 101.9 101.1M169 195Q161.9 101.8 127.7 60.5M189.4 193.8Q178.4 105.5 177.6 69.3M210.6 193.8Q211.2 118.2 219.2 94.7M231 195Q260.2 111 265 79M249.6 197.5Q262.7 111.1 315.7 76.8M265 200.9Q324 133.6 330.4 118.3M276.4 205.2Q277.5 150.6 340.5 147.9M283 210Q366.6 161.6 383.1 165.1" stroke="#ff9a80" stroke-width="15"/><path d="M11.2 164h.1M29.7 133.7h.1M79.6 126.8h.1M101.9 101.1h.1M127.7 60.5h.1M177.6 69.3h.1M219.2 94.7h.1M265 79h.1M315.7 76.8h.1M330.4 118.3h.1M340.5 147.9h.1M383.1 165.1h.1" stroke="#7b1238" stroke-width="16"/></g><path d="M104 214h192c-4 60 8 120 40 206H64c32-86 44-146 40-206z" fill="#c22047"/><path d="M140 240q-4 100-34 180M182 246q0 90-10 174M224 246q0 90 10 174M264 240q4 100 32 180" stroke="#8f0f33" stroke-width="6" fill="none"/><ellipse cx="200" cy="216" rx="98" ry="27" fill="#8f0f33"/><g fill="none" stroke-linecap="round"><path d="M115.6 212.6Q70 171.2 24.4 181.8M119.7 207.6Q78 157.7 53.7 159.8M128.7 203Q105 137.3 47.7 123.7M142.3 199.1Q80.2 117.8 65.8 88.5M159.4 196.1Q169 119.5 120.2 94.9M179 194.2Q137.4 118 161 93.7M200 193.6Q234 99.9 200 58.3M221 194.2Q201.1 101.4 247.4 60.6M240.6 196.1Q288.3 122.8 276.2 101.6M257.7 199.1Q260.1 129.7 312.1 112.2M271.3 203Q336 133.3 364.9 115.6M280.3 207.6Q317.1 153.1 373.9 150.6M284.4 212.6Q320.7 171.9 354.2 183.3" stroke="#ffc3a8" stroke-width="15"/><path d="M24.4 181.8h.1M53.7 159.8h.1M47.7 123.7h.1M65.8 88.5h.1M120.2 94.9h.1M161 93.7h.1M200 58.3h.1M247.4 60.6h.1M276.2 101.6h.1M312.1 112.2h.1M364.9 115.6h.1M373.9 150.6h.1M354.2 183.3h.1" stroke="#7b1238" stroke-width="16"/><path d="M112 222q-24 -16 -51 16M126.6 222q-13.3 -19 -42.5 9M141.2 222q-8.7 -22 -34 2M155.8 222q-10.9 -25 -25.5 -5M170.4 222q-14.1 -28 -17 -12M185 222q-11.7 -31 -8.5 -19M199.6 222q-2.2 -34 0 -26M214.2 222q9.3 -31 8.5 -19M228.8 222q15.9 -28 17 -12M243.4 222q15.3 -25 25.5 -5M258 222q11.6 -22 34 2M272.6 222q12 -19 42.5 9M287.2 222q19.7 -16 51 16" stroke="#ffe0cd" stroke-width="13"/></g></svg></div><h3>Beadlet anemone</h3><p>Pool 3, lower shore</p><p>Sat, 06:20</p></article>
+      <article class="sight"><div class="thumb"><svg viewBox="0 0 200 150" aria-hidden="true"><path d="M146 74Q174 54 188 92M146 85Q177 74 183 111M146 96Q180 94 178 130M146 107Q183 114 173 149M54 74Q26 54 12 92M54 85Q23 74 17 111M54 96Q20 94 22 130M54 107Q17 114 27 149" fill="none" stroke="#0d5a4d" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M58 62Q26 56 30 28M142 62Q174 56 170 28" fill="none" stroke="#0d5a4d" stroke-width="11" stroke-linecap="round"/><path d="M30 36C8 26 14 4 30 2c-3 9 0 14 5 17 3-6 9-9 13-8 5 14-6 26-18 25zM170 36c22-10 16-32 0-34 3 9 0 14-5 17-3-6-9-9-13-8-5 14 6 26 18 25z" fill="#0d5a4d"/><path d="M52 66q14-20 48-20t48 20q8 34-24 50-24 9-48 0-32-16-24-50z" fill="#147a66"/><path d="M78 74q22 10 44 0M82 92q18 8 36 0" fill="none" stroke="#7fd4b5" stroke-width="4" stroke-linecap="round"/><path d="M84 48v-9M116 48v-9" stroke="#0d5a4d" stroke-width="5"/><circle cx="84" cy="37" r="5" fill="#0b2b2c"/><circle cx="116" cy="37" r="5" fill="#0b2b2c"/></svg></div><h3>Shore crab, soft shell</h3><p>Pool 7, under the ledge</p><p>Sat, 06:41</p><p class="care">Just moulted. Do not lift.</p></article>
+      <article class="sight"><div class="thumb"><svg viewBox="0 0 200 200" aria-hidden="true"><path d="M80.3,77.4Q75.2,13.5 92,8.4Q109.4,10.5 115.5,74.3Q181.6,62 189.3,77.7Q189.9,95.3 127.8,111.2Q170.9,155.4 160.4,169.4Q145,177.9 102.6,129.9Q56.4,178.7 40.9,170.5Q30.1,156.6 70.9,107.3Q10.1,96.9 10.4,79.3Q17.8,63.4 80.3,77.4z" fill="#f26b3f" stroke="#f26b3f" stroke-width="12" stroke-linejoin="round"/><path d="M99 88h.1M98 77.1h.1M90 73.8h.1M105.3 72.4h.1M97 66.1h.1M90.2 62.7h.1M103.2 61.6h.1M96.1 55.2h.1M90.3 51.7h.1M101.1 50.7h.1M95.1 44.2h.1M90.5 40.6h.1M99.1 39.9h.1M94.2 33.3h.1M93.2 22.3h.1M111.6 97.1h.1M122.3 94.4h.1M124.3 86h.1M128.1 100.9h.1M133 91.8h.1M135.3 84.4h.1M138.5 97.2h.1M143.7 89.1h.1M146.2 82.9h.1M148.9 93.4h.1M154.3 86.5h.1M157.2 81.3h.1M159.3 89.7h.1M165 83.8h.1M175.7 81.1h.1M107.9 109.1h.1M115.1 117.4h.1M123.5 115.3h.1M111.9 125.4h.1M122.3 125.7h.1M129.9 124.4h.1M120 133h.1M129.5 134h.1M136.3 133.4h.1M128 140.5h.1M136.7 142.3h.1M142.6 142.4h.1M136.1 148.1h.1M144 150.6h.1M151.2 158.9h.1M92.3 109.2h.1M85.2 117.6h.1M88.5 125.6h.1M76.8 115.7h.1M78.1 126h.1M80.6 133.3h.1M70.5 124.9h.1M71.1 134.5h.1M72.7 141h.1M64.3 134h.1M64 142.9h.1M64.7 148.7h.1M58.1 143.2h.1M56.9 151.3h.1M49.9 159.8h.1M88.3 97.3h.1M77.6 94.8h.1M72 101.4h.1M75.4 86.4h.1M66.9 92.4h.1M61.5 97.8h.1M64.4 85.1h.1M56.2 89.9h.1M51 94.3h.1M53.5 83.7h.1M45.4 87.4h.1M40.6 90.7h.1M42.5 82.3h.1M34.7 84.9h.1M24 82.5h.1" stroke="#ffd9b0" stroke-width="4.5" stroke-linecap="round"/></svg></div><h3>Common starfish, four arms</h3><p>Pool 7</p><p>Fri, 05:58</p><p class="care">Fifth arm growing back.</p></article>
+    </div>
+    <div class="lane">
+      <article class="sight"><div class="thumb"><svg viewBox="0 0 200 120" aria-hidden="true"><path d="M6 114Q50 30 88 10q8-4 14 3 58 48 92 101-94 12-188 0z" fill="#5f6b3a"/><path d="M92 14Q46.9 60 10 112M92 14Q55.1 60 25 112M92 14Q63.4 60 40 112M92 14Q71.7 60 55 112M92 14Q79.9 60 70 112M92 14Q88.2 60 85 112M92 14Q96.4 60 100 112M92 14Q104.7 60 115 112M92 14Q112.9 60 130 112M92 14Q121.2 60 145 112M92 14Q129.4 60 160 112M92 14Q137.7 60 175 112M92 14Q145.9 60 190 112" fill="none" stroke="#c9cf94" stroke-width="3"/><path d="M34 78q60 14 134-1" fill="none" stroke="#2f3a1c" stroke-width="5" opacity=".6"/></svg></div><h3>Limpet</h3><p>Pool 1</p><p>Fri, 05:40</p></article>
+      <article class="sight"><div class="thumb"><svg viewBox="0 0 120 130" aria-hidden="true"><path d="M52 6C74 16 106 50 108 84c2 28-20 42-50 40C24 122 8 100 14 76 20 48 40 30 52 6z" fill="#7c4a6e"/><path d="M46 20q14 10 24 6M34 42q26 18 54 6M18 72q34 22 86 0" fill="none" stroke="#e8b9d3" stroke-width="5" stroke-linecap="round"/><path d="M34 98q4-20 34-20 26 2 24 20-4 18-30 18-26-2-28-18z" fill="#2c1429"/></svg></div><h3>Winkles, about forty</h3><p>North steps</p><p>Fri, 05:31</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="sys" aria-labelledby="s4">
+  <header><h2 id="s4">Cards you select</h2><p>The whole card is a checkbox. A tick, a border and a filled card all change, so nobody relies on colour alone.</p></header>
+  <form onsubmit="return false">
+    <fieldset aria-labelledby="s4" class="kit">
+      <label class="pick"><b>Clear-bottomed bucket</b><input type="checkbox" name="kit" value="2" checked><span>See through the glare without wading in.</span><span class="cost">£2 a day</span></label>
+      <label class="pick"><b>Rubber boots</b><input type="checkbox" name="kit" value="3"><span>Sizes 25 to 47. Tell us at the desk.</span><span class="cost">£3 a day</span></label>
+      <label class="pick"><b>Hand lens, ten times</b><input type="checkbox" name="kit" value="1"><span>For barnacles, which are busier than they look.</span><span class="cost">£1 a day</span></label>
+    </fieldset>
+    <p class="total" role="status">1 thing to collect at the desk, £2 a day</p>
+  </form>
+</section>
+<script>
+const toggle = document.querySelector('.toggle');
+toggle.addEventListener('click', () => {
+  const on = document.getElementById('bento').classList.toggle('explain');
+  toggle.setAttribute('aria-pressed', on);
+});
+const kit = document.querySelector('.kit'), total = document.querySelector('.total');
+function sum() {
+  const on = [...kit.querySelectorAll(':checked')];
+  const cost = on.reduce((n, i) => n + Number(i.value), 0);
+  total.textContent = on.length ? `${on.length} ${on.length === 1 ? 'thing' : 'things'} to collect at the desk, £${cost} a day` : 'Nothing chosen. Most people take a bucket.';
+}
+kit.addEventListener('change', sum); sum(); // the browser may restore ticks after a reload
+</script>
+</body>
+</html>

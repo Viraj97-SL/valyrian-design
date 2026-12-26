@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Five things in a loaf</title>
+<!-- valyrian: {"title":"Chapters","category":"Scroll","use":"A long read in clearly different parts, where readers want to know where they are and jump between them","tags":["article","progress","navigation","colour","reading"],"tech":"IntersectionObserver sets one attribute; CSS custom properties carry the colour"} -->
+<style>
+@font-face { font-family: "Bricolage Grotesque"; src: url("../../design-library/fonts/bricolagegrotesque.woff2") format("woff2"); font-weight: 200 800; font-stretch: 75% 100%; font-display: swap; }
+@font-face { font-family: "Literata"; src: url("../../design-library/fonts/literata.woff2") format("woff2"); font-weight: 200 900; font-display: swap; }
+
+/* RESTYLE HERE. One block per chapter: background, text, and the colour of its picture.
+   Check text on background at 4.5:1 for every pair. */
+:root {
+  --display: "Bricolage Grotesque", "Arial Narrow", system-ui, sans-serif;
+  --text: "Literata", Georgia, serif;
+  --gutter: clamp(1.25rem, 5vw, 6rem);
+  --rail: 0rem;                   /* width kept free for the chapter list on wide screens */
+  --fade: 500ms;                  /* how long the page takes to change colour */
+}
+[data-chapter="flour"] { --bg: #e6e8ea; --ink: #24211c; --pop: #d59a2b; }
+[data-chapter="water"] { --bg: #7fcbea; --ink: #06283d; --pop: #ffffff; }
+[data-chapter="salt"]  { --bg: #f8b9c4; --ink: #40091c; --pop: #ffffff; }
+[data-chapter="time"]  { --bg: #27285e; --ink: #ecebfb; --pop: #f0d29a; }
+[data-chapter="fire"]  { --bg: #ff7433; --ink: #2a0a00; --pop: #ffd23f; }
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 0; }
+body { margin: 0; padding-bottom: 3.25rem; font: 1.1875rem/1.65 var(--text); background: var(--bg); color: var(--ink); }
+h1, h2, h3, p, ol, dl, dd, dt { margin: 0; padding: 0; }
+h1, h2, h3 { font-family: var(--display); font-weight: 800; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+
+/* Without script every chapter paints its own ground, so the colours are there from the start. */
+.chapter { background: var(--bg); color: var(--ink); position: relative; }
+/* With script the page has one ground that changes, and the chapters turn clear. No hard edge between them. */
+.live { transition: background-color var(--fade) linear, color var(--fade) linear; }
+.live .chapter { background: none; color: inherit; }
+
+.scene { position: relative; min-height: min(90svh, 64rem); display: grid; grid-template-rows: minmax(16rem, 1fr) auto; align-items: end; overflow: clip; }
+h1 + .scene { min-height: min(78svh, 56rem); }
+/* The picture keeps its shape and is slid sideways until --focus (0 to 1 across the drawing) sits mid-screen. */
+.scene svg { position: absolute; top: 0; left: 50%; height: 100%; min-width: 100%; aspect-ratio: 1600 / 760; translate: calc(var(--focus) * -100%) 0; }
+.scene > div { grid-row: 2; }
+/* Where the word would lose contrast against its picture, the picture stands on top of the word instead. */
+.scene.stands svg { position: relative; grid-row: 1; height: 100%; }
+.scene.stands { grid-template-rows: minmax(0, 1fr) auto; height: min(90svh, 64rem); }
+.scene > div { position: relative; padding: 0 var(--gutter) 1.5rem calc(var(--gutter) + var(--rail)); }
+h1 { font-size: clamp(2.5rem, 1.6rem + 3.2vw, 5.5rem); line-height: 1; letter-spacing: -.035em; padding: clamp(1.5rem, 4svh, 3rem) var(--gutter) 0 calc(var(--gutter) + var(--rail)); text-wrap: balance; }
+h2 { font-size: clamp(7rem, 32vw, 36rem); font-stretch: 75%; font-optical-sizing: none; line-height: .8; letter-spacing: -.02em; margin-left: -.035em; padding-bottom: .1em; }
+
+.read { padding: clamp(1.5rem, 5vw, 4rem) var(--gutter) clamp(5rem, 14vw, 13rem) calc(var(--gutter) + var(--rail)); }
+.read > * { max-width: 36rem; }
+.read p + p { margin-top: 1.15em; }
+.lead { font: 600 clamp(1.5rem, 1.2rem + 1.4vw, 2.4rem)/1.22 var(--display); letter-spacing: -.015em; max-width: 26em; margin-bottom: 1.25em; text-wrap: pretty; }
+.read p.lead { max-width: 22em; }
+h3 { font-size: 1.5rem; margin: 2.5rem 0 .75rem; }
+.loaf { border-top: 3px solid; }
+.loaf div { display: flex; justify-content: space-between; gap: 1rem; padding: .65rem 0; border-bottom: 1px solid; }
+.loaf dd { font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* CHAPTER LIST. One markup, two shapes: a bar at the thumb on phones, a list at the side on wide screens. */
+.chapters { position: fixed; inset: auto 0 0; z-index: 2; background: var(--bg); color: var(--ink); border-top: 2px solid; }
+.live .chapters { transition: background-color var(--fade) linear; color: inherit; }
+.chapters ol { display: grid; grid-template-columns: repeat(5, 1fr); list-style: none; }
+.chapters a { display: grid; place-items: center; position: relative; min-height: 3.25rem; padding-bottom: env(safe-area-inset-bottom); font: 600 1rem/1 var(--display); text-decoration: none; }
+.chapters a:hover { text-decoration: underline; text-underline-offset: .25em; }
+.chapters a[aria-current] { font-weight: 800; }
+/* Fill shows how much of each chapter has been read. Scale, not width, so it never causes layout. */
+.chapters a::after { content: ""; position: absolute; left: 0; right: 0; top: -2px; height: 6px; background: currentColor; transform: scaleX(var(--read, 0)); transform-origin: 0 0; }
+@media (min-width: 60rem) {
+  :root { --rail: 15rem; }
+  .chapters { position: fixed; inset: 0 auto 0 0; width: calc(var(--rail) + var(--gutter)); padding-left: var(--gutter); display: grid; align-content: start; padding-top: 2.5rem; border: 0; background: none; pointer-events: none; }
+  .chapters ol { display: grid; grid-template-columns: max-content; gap: .15rem; pointer-events: auto; }
+  .chapters a { place-items: center start; min-height: 2.5rem; padding: 0 0 0 1.1rem; font-size: 1.1875rem; }
+  .chapters a::after, .chapters a::before { top: .3rem; bottom: .3rem; right: auto; width: 5px; height: auto; transform: scaleY(var(--read, 0)); }
+  .chapters a::before { content: ""; position: absolute; left: 0; background: currentColor; opacity: .25; transform: none; }
+}
+/* From tablet size the whole picture fits, so it simply fills the space beside the chapter list. */
+@media (min-width: 40rem) {
+  .scene svg { left: var(--rail); width: calc(100% - var(--rail)); min-width: 0; aspect-ratio: auto; translate: none; }
+  .scene.stands svg { left: 0; margin-left: var(--rail); }
+}
+@media (min-width: 60rem) {
+  body { padding-bottom: 0; }
+  body:not(.live) .chapters { bottom: auto; width: calc(var(--gutter) + 8rem); padding-block: 2.5rem 1rem; background: var(--bg); }   /* without script the list needs its own ground */
+  #fire .scene svg { position: absolute; translate: 6.5vw 0; }   /* wide enough for the oven to stand beside its word */
+}
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+@media print { .chapters { display: none; } .scene { min-height: 0; } .scene svg { display: none; } }
+</style>
+</head>
+<body data-chapter="flour">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><g id="grain"><path fill="#d59a2b" d="M0-34q20 14 20 36T0 34Q-20 24-20 2T0-34z"/><path fill="none" stroke="#8a5c0e" stroke-width="3" stroke-linecap="round" d="M0-20q4 20 0 42"/><path fill="#f0c667" d="M-11-6q2-10 8-16-2 14-2 26-6-2-6-10z"/></g></defs></svg>
+
+<nav class="chapters" aria-label="Chapters">
+  <ol>
+    <li><a href="#flour" aria-current="true">Flour</a></li><li><a href="#water">Water</a></li><li><a href="#salt">Salt</a></li><li><a href="#time">Time</a></li><li><a href="#fire">Fire</a></li>
+  </ol>
+</nav>
+
+<main>
+<article>
+<section class="chapter" id="flour" data-chapter="flour">
+  <h1>Five things in a loaf</h1>
+  <header class="scene" style="--focus:.7">
+    <svg viewBox="0 0 1600 760" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><use href="#grain" transform="translate(966 476) rotate(5) scale(1.09)"/><use href="#grain" transform="translate(1389 398) rotate(242) scale(0.82)"/><use href="#grain" transform="translate(1213 449) rotate(11) scale(1.10)"/><use href="#grain" transform="translate(1143 700) rotate(288) scale(0.96)"/><use href="#grain" transform="translate(1497 668) rotate(49) scale(0.88)"/><use href="#grain" transform="translate(1545 331) rotate(108) scale(0.98)"/><use href="#grain" transform="translate(918 217) rotate(307) scale(1.15)"/><use href="#grain" transform="translate(1396 34) rotate(16) scale(1.05)"/><use href="#grain" transform="translate(809 759) rotate(28) scale(1.01)"/><use href="#grain" transform="translate(977 119) rotate(312) scale(0.91)"/><use href="#grain" transform="translate(1505 385) rotate(259) scale(0.88)"/><use href="#grain" transform="translate(877 9) rotate(209) scale(0.81)"/><use href="#grain" transform="translate(1541 191) rotate(213) scale(0.91)"/><use href="#grain" transform="translate(1236 20) rotate(265) scale(0.91)"/><use href="#grain" transform="translate(1291 637) rotate(100) scale(1.08)"/><use href="#grain" transform="translate(1027 613) rotate(47) scale(0.90)"/><use href="#grain" transform="translate(1270 206) rotate(150) scale(0.95)"/><use href="#grain" transform="translate(655 700) rotate(2) scale(1.13)"/><use href="#grain" transform="translate(1408 750) rotate(342) scale(1.12)"/><use href="#grain" transform="translate(1061 394) rotate(123) scale(0.88)"/><use href="#grain" transform="translate(1439 438) rotate(268) scale(0.86)"/><use href="#grain" transform="translate(764 595) rotate(71) scale(0.99)"/><use href="#grain" transform="translate(203 95) rotate(351) scale(1.10)"/><use href="#grain" transform="translate(1146 289) rotate(64) scale(0.93)"/><use href="#grain" transform="translate(967 595) rotate(288) scale(1.02)"/><use href="#grain" transform="translate(1112 54) rotate(153) scale(1.11)"/><use href="#grain" transform="translate(1420 602) rotate(264) scale(1.00)"/><use href="#grain" transform="translate(165 447) rotate(52) scale(1.07)"/><use href="#grain" transform="translate(1409 136) rotate(303) scale(0.84)"/><use href="#grain" transform="translate(1495 46) rotate(203) scale(1.09)"/><use href="#grain" transform="translate(1029 682) rotate(35) scale(1.06)"/><use href="#grain" transform="translate(1150 141) rotate(72) scale(1.00)"/><use href="#grain" transform="translate(427 165) rotate(173) scale(0.93)"/><use href="#grain" transform="translate(748 174) rotate(258) scale(1.04)"/><use href="#grain" transform="translate(677 554) rotate(33) scale(1.09)"/><use href="#grain" transform="translate(698 369) rotate(211) scale(1.13)"/><use href="#grain" transform="translate(625 414) rotate(99) scale(1.03)"/><use href="#grain" transform="translate(1236 576) rotate(243) scale(1.03)"/><use href="#grain" transform="translate(1538 511) rotate(41) scale(0.97)"/><use href="#grain" transform="translate(732 237) rotate(25) scale(1.05)"/><use href="#grain" transform="translate(309 402) rotate(180) scale(1.03)"/><use href="#grain" transform="translate(997 38) rotate(84) scale(0.83)"/><use href="#grain" transform="translate(862 707) rotate(313) scale(1.04)"/><use href="#grain" transform="translate(1483 544) rotate(124) scale(1.08)"/><use href="#grain" transform="translate(1211 369) rotate(15) scale(0.83)"/><use href="#grain" transform="translate(1039 232) rotate(273) scale(0.94)"/><use href="#grain" transform="translate(784 45) rotate(161) scale(0.94)"/><use href="#grain" transform="translate(1551 450) rotate(11) scale(0.83)"/><use href="#grain" transform="translate(273 28) rotate(236) scale(1.12)"/><use href="#grain" transform="translate(1360 87) rotate(120) scale(1.04)"/><use href="#grain" transform="translate(1486 133) rotate(264) scale(1.09)"/><use href="#grain" transform="translate(1214 515) rotate(85) scale(1.10)"/><use href="#grain" transform="translate(534 281) rotate(144) scale(1.13)"/><use href="#grain" transform="translate(1262 407) rotate(64) scale(0.83)"/><use href="#grain" transform="translate(1327 468) rotate(274) scale(1.11)"/><use href="#grain" transform="translate(554 368) rotate(199) scale(1.06)"/><use href="#grain" transform="translate(467 710) rotate(35) scale(1.05)"/><use href="#grain" transform="translate(1195 218) rotate(108) scale(0.94)"/><use href="#grain" transform="translate(1402 283) rotate(112) scale(0.96)"/><use href="#grain" transform="translate(842 412) rotate(307) scale(0.90)"/><use href="#grain" transform="translate(857 126) rotate(73) scale(1.07)"/><use href="#grain" transform="translate(1567 27) rotate(5) scale(0.95)"/><use href="#grain" transform="translate(1283 318) rotate(16) scale(0.95)"/><use href="#grain" transform="translate(1435 689) rotate(240) scale(1.13)"/><use href="#grain" transform="translate(1094 754) rotate(147) scale(0.92)"/><use href="#grain" transform="translate(1324 708) rotate(11) scale(1.00)"/><use href="#grain" transform="translate(429 415) rotate(85) scale(1.14)"/><use href="#grain" transform="translate(856 291) rotate(140) scale(1.15)"/><use href="#grain" transform="translate(449 100) rotate(46) scale(0.92)"/><use href="#grain" transform="translate(1333 152) rotate(336) scale(1.10)"/><use href="#grain" transform="translate(1424 218) rotate(296) scale(1.01)"/><use href="#grain" transform="translate(1206 754) rotate(3) scale(0.97)"/><use href="#grain" transform="translate(1372 561) rotate(22) scale(0.95)"/><use href="#grain" transform="translate(339 142) rotate(180) scale(0.93)"/><use href="#grain" transform="translate(1362 633) rotate(144) scale(0.94)"/><use href="#grain" transform="translate(1073 463) rotate(270) scale(0.94)"/><use href="#grain" transform="translate(511 551) rotate(142) scale(0.87)"/><use href="#grain" transform="translate(937 295) rotate(61) scale(1.02)"/><use href="#grain" transform="translate(421 533) rotate(101) scale(1.04)"/><use href="#grain" transform="translate(525 738) rotate(289) scale(0.94)"/><use href="#grain" transform="translate(464 19) rotate(122) scale(0.87)"/><use href="#grain" transform="translate(998 333) rotate(360) scale(0.86)"/><use href="#grain" transform="translate(586 759) rotate(180) scale(0.97)"/><use href="#grain" transform="translate(19 360) rotate(255) scale(1.10)"/><use href="#grain" transform="translate(142 733) rotate(347) scale(0.87)"/><use href="#grain" transform="translate(1138 426) rotate(168) scale(1.01)"/><use href="#grain" transform="translate(1567 105) rotate(324) scale(0.84)"/><use href="#grain" transform="translate(951 720) rotate(308) scale(1.12)"/><use href="#grain" transform="translate(696 110) rotate(299) scale(0.95)"/><use href="#grain" transform="translate(825 643) rotate(130) scale(0.93)"/><use href="#grain" transform="translate(337 544) rotate(184) scale(1.13)"/><use href="#grain" transform="translate(835 509) rotate(262) scale(1.08)"/><use href="#grain" transform="translate(569 467) rotate(318) scale(0.80)"/><use href="#grain" transform="translate(1311 9) rotate(176) scale(0.82)"/><use href="#grain" transform="translate(1234 88) rotate(309) scale(1.01)"/><use href="#grain" transform="translate(315 338) rotate(126) scale(1.11)"/><use href="#grain" transform="translate(275 476) rotate(40) scale(1.07)"/><use href="#grain" transform="translate(752 531) rotate(300) scale(0.84)"/><use href="#grain" transform="translate(615 191) rotate(197) scale(0.87)"/><use href="#grain" transform="translate(111 479) rotate(306) scale(0.91)"/><use href="#grain" transform="translate(1515 259) rotate(310) scale(0.89)"/><use href="#grain" transform="translate(361 664) rotate(200) scale(1.02)"/><use href="#grain" transform="translate(1581 602) rotate(27) scale(1.10)"/><use href="#grain" transform="translate(772 431) rotate(71) scale(1.12)"/><use href="#grain" transform="translate(703 653) rotate(103) scale(1.08)"/><use href="#grain" transform="translate(355 60) rotate(78) scale(1.11)"/><use href="#grain" transform="translate(1566 713) rotate(251) scale(0.92)"/><use href="#grain" transform="translate(1121 221) rotate(33) scale(0.89)"/><use href="#grain" transform="translate(1464 326) rotate(112) scale(0.80)"/><use href="#grain" transform="translate(1159 572) rotate(22) scale(0.91)"/><use href="#grain" transform="translate(936 419) rotate(308) scale(0.95)"/><use href="#grain" transform="translate(163 293) rotate(171) scale(0.85)"/><use href="#grain" transform="translate(589 36) rotate(323) scale(1.10)"/><use href="#grain" transform="translate(869 598) rotate(184) scale(0.99)"/><use href="#grain" transform="translate(1354 212) rotate(272) scale(1.01)"/><use href="#grain" transform="translate(367 453) rotate(141) scale(1.05)"/><use href="#grain" transform="translate(1056 308) rotate(64) scale(0.94)"/><use href="#grain" transform="translate(579 621) rotate(2) scale(0.95)"/><use href="#grain" transform="translate(1204 688) rotate(196) scale(1.11)"/><use href="#grain" transform="translate(908 526) rotate(171) scale(0.96)"/></svg>
+    <div><h2>Flour</h2></div>
+  </header>
+  <div class="read">
+    <p class="lead">Bread is a list so short that nothing can hide in it. Start with the powder.</p>
+    <p>A grain of wheat is a packed lunch for a seedling. Most of it is starch, the fuel. Around the starch sits protein, and wrapped around everything is bran, the coat. Milling opens the parcel. White flour keeps the middle. Wholemeal keeps the lot.</p>
+    <p>For a baker the protein matters most, though there is not much of it. Two kinds are waiting in the dry flour, one stretchy and one springy, and on their own they do nothing at all. They need water before they can find each other.</p>
+    <p>This is why bags are sold as strong or plain. Strong flour carries more protein and can hold up a tall, open loaf. Plain flour carries less and makes a tender cake, which would be ruined by the very strength that bread depends on.</p>
+    <p>Rub a little between your fingers. If it feels like silk, it was milled fine. If it feels like sand, it will drink more slowly, and you will have to wait.</p>
+  </div>
+</section>
+
+<section class="chapter" id="water" data-chapter="water">
+  <header class="scene" style="--focus:.706">
+    <svg viewBox="0 0 1600 760" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><g fill="none" stroke="#fff"><ellipse cx="1130" cy="330" rx="46" ry="19" stroke-width="8.4"/><ellipse cx="1130" cy="330" rx="92" ry="39" stroke-width="7.8"/><ellipse cx="1130" cy="330" rx="138" ry="58" stroke-width="7.1"/><ellipse cx="1130" cy="330" rx="184" ry="77" stroke-width="6.5"/><ellipse cx="1130" cy="330" rx="230" ry="97" stroke-width="5.9"/><ellipse cx="1130" cy="330" rx="276" ry="116" stroke-width="5.3"/><ellipse cx="1130" cy="330" rx="322" ry="135" stroke-width="4.7"/><ellipse cx="1130" cy="330" rx="368" ry="155" stroke-width="4.0"/><ellipse cx="1130" cy="330" rx="414" ry="174" stroke-width="3.4"/><ellipse cx="1130" cy="330" rx="460" ry="193" stroke-width="2.8"/><ellipse cx="1130" cy="330" rx="506" ry="213" stroke-width="2.2"/><ellipse cx="1130" cy="330" rx="552" ry="232" stroke-width="1.6"/><ellipse cx="620" cy="610" rx="34" ry="14" stroke-width="8.4"/><ellipse cx="620" cy="610" rx="68" ry="29" stroke-width="7.8"/><ellipse cx="620" cy="610" rx="102" ry="43" stroke-width="7.1"/><ellipse cx="620" cy="610" rx="136" ry="57" stroke-width="6.5"/><ellipse cx="620" cy="610" rx="170" ry="71" stroke-width="5.9"/><ellipse cx="1480" cy="690" rx="30" ry="13" stroke-width="8.4"/><ellipse cx="1480" cy="690" rx="60" ry="25" stroke-width="7.8"/><ellipse cx="1480" cy="690" rx="90" ry="38" stroke-width="7.1"/><ellipse cx="1480" cy="690" rx="120" ry="50" stroke-width="6.5"/></g><path fill="#06283d" d="M1130 150q34 62 34 92a34 34 0 0 1-68 0q0-30 34-92z"/></svg>
+    <div><h2>Water</h2></div>
+  </header>
+  <div class="read">
+    <p class="lead">Pour, stir, and leave it alone. The best part of kneading happens while nobody is kneading.</p>
+    <p>The moment water arrives, the two proteins join into gluten: long threads that stretch without snapping. You can feel it happen. A rough heap turns, over half an hour of doing nothing, into something smooth that pulls back when you tug it.</p>
+    <p>How much water you add decides the character of the loaf. Bakers count it against the flour. For every hundred grams of flour, sixty grams of water makes a firm dough you could shape into a plait. Seventy makes a soft one with bigger holes. Eighty makes a puddle, and a baker who smiles as if it were easy.</p>
+    <p>Temperature is the quiet control. Warm water wakes the yeast quickly. Cool water slows it down, and slow is where the flavour is.</p>
+    <p>If the dough sticks to your hands, wet them. Flour on the hands goes into the dough and changes the recipe. Water on the hands does not.</p>
+  </div>
+</section>
+
+<section class="chapter" id="salt" data-chapter="salt">
+  <header class="scene" style="--focus:.64">
+    <svg viewBox="0 0 1600 760" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><path fill="#fff" d="M1075 170l38 -22 38 22 -38 22z"/><path fill="#e88497" d="M1075 170l38 22v44l-38 -22z"/><path fill="#fbd9de" d="M1151 170l-38 22v44l38 -22z"/><path fill="#fff" d="M1500 190l35 -20 35 20 -35 20z"/><path fill="#e88497" d="M1500 190l35 20v40l-35 -20z"/><path fill="#fbd9de" d="M1569 190l-35 20v40l35 -20z"/><path fill="#fff" d="M1235 215l74 -43 74 43 -74 43z"/><path fill="#e88497" d="M1235 215l74 43v86l-74 -43z"/><path fill="#fbd9de" d="M1384 215l-74 43v86l74 -43z"/><path fill="#fff" d="M820 250l23 -13 23 13 -23 13z"/><path fill="#e88497" d="M820 250l23 13v26l-23 -13z"/><path fill="#fbd9de" d="M865 250l-23 13v26l23 -13z"/><path fill="#fff" d="M860 360l165 -95 165 95 -165 95z"/><path fill="#e88497" d="M860 360l165 95v190l-165 -95z"/><path fill="#fbd9de" d="M1189 360l-165 95v190l165 -95z"/><path fill="#fff" d="M1420 360l130 -75 130 75 -130 75z"/><path fill="#e88497" d="M1420 360l130 75v150l-130 -75z"/><path fill="#fbd9de" d="M1680 360l-130 75v150l130 -75z"/><path fill="#fff" d="M590 430l31 -18 31 18 -31 18z"/><path fill="#e88497" d="M590 430l31 18v36l-31 -18z"/><path fill="#fbd9de" d="M652 430l-31 18v36l31 -18z"/><path fill="#fff" d="M1190 470l104 -60 104 60 -104 60z"/><path fill="#e88497" d="M1190 470l104 60v120l-104 -60z"/><path fill="#fbd9de" d="M1398 470l-104 60v120l104 -60z"/><path fill="#fff" d="M700 585l64 -37 64 37 -64 37z"/><path fill="#e88497" d="M700 585l64 37v74l-64 -37z"/><path fill="#fbd9de" d="M828 585l-64 37v74l64 -37z"/><path fill="#fff" d="M1560 600l29 -17 29 17 -29 17z"/><path fill="#e88497" d="M1560 600l29 17v34l-29 -17z"/><path fill="#fbd9de" d="M1619 600l-29 17v34l29 -17z"/><path fill="#fff" d="M1380 640l52 -30 52 30 -52 30z"/><path fill="#e88497" d="M1380 640l52 30v60l-52 -30z"/><path fill="#fbd9de" d="M1484 640l-52 30v60l52 -30z"/><path fill="#fff" d="M960 680l45 -26 45 26 -45 26z"/><path fill="#e88497" d="M960 680l45 26v52l-45 -26z"/><path fill="#fbd9de" d="M1050 680l-45 26v52l45 -26z"/><path fill="#fff" d="M1130 690l26 -15 26 15 -26 15z"/><path fill="#e88497" d="M1130 690l26 15v30l-26 -15z"/><path fill="#fbd9de" d="M1182 690l-26 15v30l26 -15z"/></svg>
+    <div><h2>Salt</h2></div>
+  </header>
+  <div class="read">
+    <p class="lead">Two teaspoons in a whole loaf. Leave them out once and you will never forget them again.</p>
+    <p>Bread without salt tastes of paper. That alone would earn it a place, but salt also works with its sleeves rolled up. It tightens the gluten, so a slack dough stands taller. And it slows the yeast, so the sugars last long enough to brown the crust.</p>
+    <p>The usual measure is about two grams for every hundred grams of flour. Go far beyond that and the yeast begins to struggle. Go far below and the dough races, sags, and bakes pale.</p>
+    <p>Many bakers wait before adding it. They mix flour and water, rest the dough, and only then work in the salt. The gluten gets a head start, and the dough visibly firms up under the hand as the crystals dissolve.</p>
+    <p>Weigh it. A spoon of fine salt can hold nearly twice as much as a spoon of flakes.</p>
+  </div>
+</section>
+
+<section class="chapter" id="time" data-chapter="time">
+  <header class="scene stands" style="--focus:.8">
+    <svg viewBox="0 0 1600 660" preserveAspectRatio="xMinYMax meet" aria-hidden="true"><path fill="#8d86c9" d="M560 640a62 38 0 0 1 124 0q0 18-19 18H579q-19 0-19-18z"/><path fill="#a99bcb" d="M658 640a84 60 0 0 1 168 0q0 22-25 22H683q-25 0-25-22z"/><path fill="#c5b1c4" d="M800 640a112 90 0 0 1 224 0q0 26-34 26H834q-34 0-34-26z"/><circle fill="#27285e" fill-opacity=".16" cx="965" cy="603" r="11"/><circle fill="#27285e" fill-opacity=".16" cx="907" cy="602" r="7"/><circle fill="#27285e" fill-opacity=".16" cx="917" cy="604" r="6"/><circle fill="#27285e" fill-opacity=".16" cx="876" cy="618" r="5"/><circle fill="#27285e" fill-opacity=".16" cx="905" cy="623" r="6"/><circle fill="#27285e" fill-opacity=".16" cx="904" cy="582" r="6"/><path fill="#dfc4ae" d="M998 640a148 132 0 0 1 296 0q0 30-44 30H1042q-44 0-44-30z"/><circle fill="#27285e" fill-opacity=".16" cx="1235" cy="585" r="4"/><circle fill="#27285e" fill-opacity=".16" cx="1160" cy="578" r="13"/><circle fill="#27285e" fill-opacity=".16" cx="1162" cy="598" r="7"/><circle fill="#27285e" fill-opacity=".16" cx="1158" cy="605" r="12"/><circle fill="#27285e" fill-opacity=".16" cx="1145" cy="560" r="6"/><circle fill="#27285e" fill-opacity=".16" cx="1112" cy="553" r="6"/><circle fill="#27285e" fill-opacity=".16" cx="1103" cy="612" r="10"/><circle fill="#27285e" fill-opacity=".16" cx="1093" cy="603" r="12"/><circle fill="#27285e" fill-opacity=".16" cx="1162" cy="584" r="12"/><path fill="#f0d29a" d="M1268 640a196 192 0 0 1 392 0q0 34-59 34H1327q-59 0-59-34z"/><circle fill="#27285e" fill-opacity=".16" cx="1455" cy="597" r="6"/><circle fill="#27285e" fill-opacity=".16" cx="1460" cy="566" r="5"/><circle fill="#27285e" fill-opacity=".16" cx="1420" cy="582" r="14"/><circle fill="#27285e" fill-opacity=".16" cx="1482" cy="585" r="9"/><circle fill="#27285e" fill-opacity=".16" cx="1380" cy="535" r="10"/><circle fill="#27285e" fill-opacity=".16" cx="1514" cy="559" r="7"/><circle fill="#27285e" fill-opacity=".16" cx="1476" cy="603" r="4"/><circle fill="#27285e" fill-opacity=".16" cx="1369" cy="565" r="7"/><circle fill="#27285e" fill-opacity=".16" cx="1454" cy="598" r="13"/><circle fill="#27285e" fill-opacity=".16" cx="1439" cy="528" r="9"/><circle fill="#27285e" fill-opacity=".16" cx="1484" cy="517" r="7"/><circle fill="#27285e" fill-opacity=".16" cx="1505" cy="609" r="14"/><circle fill="#f0d29a" cx="817" cy="38" r="2"/><circle fill="#f0d29a" cx="585" cy="165" r="2"/><circle fill="#f0d29a" cx="770" cy="138" r="2"/><circle fill="#f0d29a" cx="1450" cy="263" r="2"/><circle fill="#f0d29a" cx="600" cy="160" r="2"/><circle fill="#f0d29a" cx="1385" cy="97" r="4"/><circle fill="#f0d29a" cx="1574" cy="29" r="2"/><circle fill="#f0d29a" cx="1116" cy="46" r="2"/><circle fill="#f0d29a" cx="860" cy="22" r="2"/><circle fill="#f0d29a" cx="1258" cy="57" r="3"/><circle fill="#f0d29a" cx="843" cy="214" r="3"/><circle fill="#f0d29a" cx="1357" cy="110" r="4"/><circle fill="#f0d29a" cx="1365" cy="214" r="2"/><circle fill="#f0d29a" cx="687" cy="215" r="2"/><circle fill="#f0d29a" cx="1246" cy="79" r="2"/><circle fill="#f0d29a" cx="1273" cy="71" r="2"/><circle fill="#f0d29a" cx="779" cy="262" r="3"/><circle fill="#f0d29a" cx="1268" cy="55" r="2"/><circle fill="#f0d29a" cx="1194" cy="121" r="2"/><circle fill="#f0d29a" cx="929" cy="128" r="3"/><circle fill="#f0d29a" cx="1215" cy="292" r="3"/><circle fill="#f0d29a" cx="1575" cy="150" r="3"/><circle fill="#f0d29a" cx="1404" cy="233" r="2"/><circle fill="#f0d29a" cx="985" cy="39" r="2"/><circle fill="#f0d29a" cx="1427" cy="254" r="2"/><circle fill="#f0d29a" cx="1464" cy="128" r="4"/><circle fill="#f0d29a" cx="1589" cy="267" r="2"/><circle fill="#f0d29a" cx="573" cy="27" r="2"/><circle fill="#f0d29a" cx="1129" cy="256" r="2"/><circle fill="#f0d29a" cx="1435" cy="139" r="2"/><circle fill="#f0d29a" cx="1389" cy="259" r="4"/><circle fill="#f0d29a" cx="1128" cy="160" r="3"/><circle fill="#f0d29a" cx="1104" cy="238" r="3"/><circle fill="#f0d29a" cx="699" cy="169" r="2"/><circle fill="#f0d29a" cx="824" cy="137" r="2"/><circle fill="#f0d29a" cx="910" cy="185" r="3"/><circle fill="#f0d29a" cx="834" cy="231" r="2"/><circle fill="#f0d29a" cx="876" cy="140" r="2"/><circle fill="#f0d29a" cx="1067" cy="198" r="3"/><circle fill="#f0d29a" cx="1233" cy="292" r="2"/><circle fill="#f0d29a" cx="896" cy="244" r="2"/><circle fill="#f0d29a" cx="1246" cy="138" r="4"/><circle fill="#f0d29a" cx="1514" cy="47" r="3"/><circle fill="#f0d29a" cx="1057" cy="55" r="2"/><circle fill="#f0d29a" cx="1374" cy="300" r="2"/><circle fill="#f0d29a" cx="673" cy="54" r="2"/></svg>
+    <div><h2>Time</h2></div>
+  </header>
+  <div class="read">
+    <p class="lead">Put a cloth over the bowl and go to bed. You have staff.</p>
+    <p>Yeast is alive, and it is hungry. It eats the sugars in the dough and breathes out gas. The gluten catches the gas in thousands of small rooms, and the whole mass climbs the side of the bowl.</p>
+    <p>In a warm kitchen that takes an hour or two. In a fridge it takes all night. The cold loaf rises no higher, but it tastes of far more, because slow yeast and the bacteria beside it have time to make acids and aromas that quick dough never meets.</p>
+    <p>Clocks are a poor guide. Use a finger. Press the dough: if the dent springs back at once, wait. If it returns slowly and not quite all the way, the oven should already be hot. If it stays, you slept too long, and there will be flatbread. Flatbread is also good.</p>
+    <p>Nothing else on the list costs so little or is left out so often.</p>
+  </div>
+</section>
+
+<section class="chapter" id="fire" data-chapter="fire">
+  <header class="scene stands" style="--focus:.6875">
+    <svg viewBox="0 0 1600 760" preserveAspectRatio="xMaxYMax meet" aria-hidden="true"><path fill="#2a0a00" d="M720 760V470a380 380 0 0 1 760 0v290z"/><path fill="#7d1a00" d="M780 760V480a320 320 0 0 1 640 0v280z"/><path fill="#ffd23f" d="M800 640q-10-120 50-190-6 60 34 84 0-120 80-210 0 90 56 130 10-90 60-150 6 110 70 160 24-40 20-90 70 90 60 180 30-20 36-60 50 70 20 146z"/><path fill="#ff8a1f" d="M880 640q0-70 44-110 6 40 36 50 6-70 60-120 6 60 50 84 14-50 44-76 10 60 50 90 10-20 8-46 50 60 34 128z"/><path fill="#2a0a00" d="M760 640h700v26H760z"/><path fill="#c97a2b" d="M850 640q0-104 250-104t250 104z"/><path fill="#f3c27a" d="M940 566q30-22 46-24-6 50-30 74-20-16-16-50zM1056 540q34-6 54-4-2 54-26 86-26-24-28-82zM1186 540q32 4 50 12-6 44-34 68-20-30-16-80z"/><path fill="#fff" fill-opacity=".55" d="M880 612q20-34 60-46-24 30-22 60zM1290 590q24 14 34 36l-30 4z"/></svg>
+    <div><h2>Fire</h2></div>
+  </header>
+  <div class="read">
+    <p class="lead">Ten minutes of drama, then half an hour of patience, then the hardest part: not cutting it.</p>
+    <p>Heat hits the dough and every bubble swells at once. The yeast works in a last rush, water turns to steam, and the loaf leaps. Bakers slash the top first, so that it opens where they choose.</p>
+    <p>For those first minutes the crust must stay soft, or it will set before the leap is over. That is what steam is for, and why a lidded pot does so well at home: the loaf makes its own.</p>
+    <p>After twenty-five minutes the lid comes off. The surface dries, passes the boiling point, and starts to brown. Hundreds of new flavours appear that were in none of the ingredients. Inside, the starch sets around the bubbles and the crumb becomes bread.</p>
+    <p>Listen as it cools. The crust shrinks faster than the middle and crackles. Bakers say the loaf is singing. Wait until it stops.</p>
+    <h3>The list, for one loaf</h3>
+    <dl class="loaf">
+      <div><dt>Strong white flour</dt><dd>500 g</dd></div>
+      <div><dt>Water, cool</dt><dd>350 g</dd></div>
+      <div><dt>Fine salt</dt><dd>10 g</dd></div>
+      <div><dt>Dried yeast</dt><dd>2 g</dd></div>
+      <div><dt>Time, in the fridge</dt><dd>One night</dd></div>
+      <div><dt>Fire, in a lidded pot</dt><dd>240°C, 45 minutes</dd></div>
+    </dl>
+  </div>
+</section>
+</article>
+</main>
+
+<script>
+(() => {
+  if (!('IntersectionObserver' in window)) return;
+  const page = document.body, chapters = [...document.querySelectorAll('.chapter')], links = [...document.querySelectorAll('.chapters a')];
+
+  // A line at mid-screen. Whichever chapter touches it owns the page colour. Works in both directions.
+  const watch = new IntersectionObserver((entries) => {
+    for (const e of entries) if (e.isIntersecting) {
+      page.dataset.chapter = e.target.id;                 // everything visual follows from this one attribute
+      links.forEach((a) => a.hash === `#${e.target.id}` ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
+    }
+  }, { rootMargin: '-50% 0px -50% 0px' });
+  chapters.forEach((c) => watch.observe(c));
+
+  let queued = false;
+  const measure = () => {
+    queued = false;
+    const boxes = chapters.map((c) => c.getBoundingClientRect());   // read everything first, then write
+    const end = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
+    boxes.forEach((b, i) => {
+      const read = end ? 1 : Math.max(0, Math.min(1, (innerHeight / 2 - b.top) / b.height));
+      links[i].style.setProperty('--read', scrollY < 8 ? 0 : read.toFixed(3));
+    });
+  };
+  const queue = () => { if (!queued) { queued = true; requestAnimationFrame(measure); } };
+  addEventListener('scroll', queue, { passive: true });
+  addEventListener('resize', queue);
+  measure();
+  // Turn transitions on one frame later, or a reload half-way down would fade from the first colour.
+  page.classList.add('live');
+  page.style.transition = 'none';
+  requestAnimationFrame(() => requestAnimationFrame(() => { page.style.transition = ''; }));
+})();
+</script>
+</body>
+</html>

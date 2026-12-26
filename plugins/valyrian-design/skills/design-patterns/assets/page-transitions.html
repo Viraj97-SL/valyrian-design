@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gelato Otto</title>
+<!-- valyrian: {"title":"Page transitions","category":"Transitions","use":"A small site where moving between pages should show how they relate: into a thing, along to the next, across to somewhere else","tags":["view transitions","routing","shared element","navigation"],"tech":"View Transition API with a hash router; works as plain anchors without script"} -->
+<style>
+@font-face { font-family: "Funnel Display"; src: url("../../design-library/fonts/funneldisplay.woff2") format("woff2"); font-weight: 300 800; font-display: swap; }
+
+/* RESTYLE HERE */
+:root {
+  --page: #ffffff;
+  --ink: #26140f;
+  --grow: 520ms;              /* a scoop becoming a page */
+  --slide: 380ms;             /* next and previous */
+  --swap: 200ms;              /* everything unrelated */
+  --ease: cubic-bezier(.3, 0, .1, 1);
+  --gutter: clamp(1.25rem, 5vw, 6rem);
+  --display: "Funnel Display", "Avenir Next", "Trebuchet MS", system-ui, sans-serif;
+}
+.pistachio { --c: #b5d56a; --bit: #5f7f1d; --deep: #22310a; }
+.cherry    { --c: #f2486a; --bit: #a10f33; --deep: #2b030c; }
+.lemon     { --c: #ffe25a; --bit: #fff8cf; --deep: #33290a; }
+.chocolate { --c: #7a4630; --bit: #3d1c10; --deep: #fff1e4; }
+.milk      { --c: #cfe4f5; --bit: #ffffff; --deep: #102a3d; }
+.apricot   { --c: #ff9d4d; --bit: #d9601a; --deep: #331301; }
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 500 1.125rem/1.5 var(--display); }
+h1, h2, p, ul { margin: 0; padding: 0; }
+h1, h2 { font-weight: 800; letter-spacing: -.045em; line-height: .88; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; border-radius: 4px; }
+[tabindex="-1"]:focus { outline: none; }    /* headings take focus after a page change; the reader is there already */
+
+.bar { position: relative; z-index: 2; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .25rem 2rem; padding: .75rem var(--gutter); }
+.bar a { padding-inline: .6rem; margin-inline: -.6rem; background: var(--page); border-radius: 4px; display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 700; font-size: 1.125rem; text-decoration: none; text-underline-offset: .3em; text-decoration-thickness: 3px; }
+.bar a:hover, .bar a[aria-current] { text-decoration-line: underline; }
+.bar nav { display: flex; gap: 1.75rem; }
+
+/* A scoop: one circle, a few flecks, one bite of light. Everything is background, so it scales cleanly. */
+.scoop { display: block; aspect-ratio: 1; border-radius: 50%; position: relative; overflow: hidden; background: var(--c); }
+.scoop svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: var(--bit); }
+
+/* COUNTER (home) */
+#counter { padding: 0 var(--gutter) 3rem; display: grid; align-content: space-between; min-height: calc(100svh - 4.25rem); }
+#counter h1 { text-wrap: balance; font-size: clamp(3.6rem, .5rem + 12.6vw, 17rem); padding: clamp(1rem, 4vh, 3rem) 0 clamp(1.5rem, 4vh, 3rem); margin-left: -.04em; }
+.tubs { list-style: none; display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.75rem clamp(1rem, 1.4vw, 3rem); }
+.tubs a { display: block; text-decoration: none; font-weight: 700; font-size: clamp(1.125rem, 1rem + .6vw, 1.625rem); line-height: 1.15; }
+.tubs span { display: block; margin-top: .75rem; }
+.tubs a:hover span, .tubs a:focus-visible span { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: .2em; }
+@media (min-width: 48rem) { .tubs { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 72rem) { .tubs { grid-template-columns: repeat(6, 1fr); } }
+
+/* FLAVOUR (detail): the same scoop, now so large that you are inside it. */
+.flavour { position: relative; overflow: clip; color: var(--deep); min-height: min(100svh, 70rem); display: grid; align-content: end; padding: 9rem var(--gutter) 1.5rem; }
+.flavour .scoop { position: absolute; z-index: -1; width: 146vmax; left: 50%; top: 50%; margin: -73vmax 0 0 -73vmax; }   /* 146: just over the diagonal of any window */
+/* Pieces melt away before they reach the words, so the text always stands on plain colour. */
+.flavour .scoop svg { -webkit-mask-image: linear-gradient(#000 34%, transparent 45%); mask-image: linear-gradient(#000 34%, transparent 45%); }
+.flavour h2 { font-size: clamp(3.6rem, 1rem + 14.5vw, 20rem); margin-left: -.05em; }
+.flavour p { max-width: 34ch; font-size: clamp(1.25rem, 1rem + .8vw, 1.875rem); line-height: 1.35; font-weight: 600; margin: 1.5rem 0 2.5rem; }
+.round { display: flex; flex-wrap: wrap; gap: .5rem 2rem; justify-content: space-between; font-weight: 700; }
+.round a { display: inline-flex; align-items: center; min-height: 2.75rem; font-size: 1.25rem; text-underline-offset: .25em; text-decoration-thickness: 2px; background: var(--c); }
+@media (max-width: 39.99rem) { .round { display: grid; } }
+.round a:hover { text-decoration-thickness: 5px; }
+
+/* SHOP */
+#shop { padding: clamp(1rem, 4vh, 3rem) var(--gutter) 5rem; display: grid; gap: 2.5rem 6vw; align-items: end; }
+#shop h2 { font-size: clamp(3.6rem, .5rem + 12.6vw, 17rem); margin-left: -.04em; }
+#shop p { max-width: 36ch; font-size: clamp(1.25rem, 1rem + .8vw, 1.75rem); line-height: 1.35; }
+#shop p + p { margin-top: 1rem; }
+.queue { display: flex; align-items: end; }
+.queue .scoop { flex: 1 1 0; margin-right: -4%; }
+@media (min-width: 60rem) { #shop { grid-template-columns: 1fr 1fr; } #shop h2 { grid-column: 1 / -1; } }
+
+/* With script, one view at a time. Without it every view is on the page and the links are ordinary jumps. */
+.js [data-view][hidden] { display: none !important; }
+.js .flavour { margin-top: -4.25rem; min-height: 100svh; }   /* slides under the header, so the colour reaches the top edge */
+
+/* ---------- THE TRANSITIONS ----------
+   Each kind of move has its own motion, because motion should say where you went.
+   The script puts the kind on <html data-move>: into, out, next, back, swap. */
+::view-transition { pointer-events: none; }                       /* a click during the move is never lost */
+::view-transition-group(*) { animation-timing-function: var(--ease); }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: var(--swap); }
+.bar { view-transition-name: bar; }                               /* stays put while pages move under it */
+::view-transition-group(bar) { z-index: 3; animation-duration: var(--swap); }
+
+/* Into and out: the clicked scoop grows into the page, or shrinks back to its place in the row. */
+[data-move="into"]::view-transition-group(scoop), [data-move="out"]::view-transition-group(scoop) { animation-duration: var(--grow); }
+/* The browser photographs only the visible part of a very large element. So the small scoop stays solid
+   underneath all the way, and the large one appears on top of it, or leaves from on top of it. */
+::view-transition-old(scoop), ::view-transition-new(scoop) { mix-blend-mode: normal; width: 100%; height: 100%; }
+[data-move="into"]::view-transition-old(scoop) { animation: none; opacity: 1; }
+[data-move="into"]::view-transition-new(scoop) { animation: fade-in calc(var(--grow) * .5) calc(var(--grow) * .3) linear both; }
+[data-move="out"]::view-transition-new(scoop) { animation: none; opacity: 1; }
+[data-move="out"]::view-transition-old(scoop) { animation: fade-out calc(var(--grow) * .4) linear both; z-index: 1; }
+[data-move="into"]::view-transition-old(root) { animation: none; }
+[data-move="into"]::view-transition-new(root) { animation: none; opacity: 0; }
+[data-move="into"]::view-transition-group(words) { z-index: 2; }
+[data-move="into"]::view-transition-new(words) { animation: arrive calc(var(--grow) * .6) calc(var(--grow) * .45) var(--ease) both; }
+[data-move="out"]::view-transition-old(words) { animation: fade-out 120ms both; }
+
+/* Next and back: flavours are a row, so they slide along it. */
+[data-move="next"]::view-transition-old(root) { animation: to-left var(--slide) var(--ease) both; }
+[data-move="next"]::view-transition-new(root) { animation: from-right var(--slide) var(--ease) both; }
+[data-move="back"]::view-transition-old(root) { animation: to-right var(--slide) var(--ease) both; }
+[data-move="back"]::view-transition-new(root) { animation: from-left var(--slide) var(--ease) both; }
+/* The default cross-fade blends old and new so that they add up. Sliding pages must not blend. */
+:is([data-move="next"], [data-move="back"])::view-transition-old(root), :is([data-move="next"], [data-move="back"])::view-transition-new(root) { mix-blend-mode: normal; }
+@keyframes arrive { from { opacity: 0; transform: translateY(2.5rem); } }
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes fade-out { to { opacity: 0; } }
+@keyframes to-left { to { transform: translateX(-100%); } }
+@keyframes from-right { from { transform: translateX(100%); } }
+@keyframes to-right { to { transform: translateX(100%); } }
+@keyframes from-left { from { transform: translateX(-100%); } }
+
+/* Reduced motion: the page still changes gently, but nothing travels or grows. The script also skips the shared scoop. */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-name: none !important; }
+}
+</style>
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="nuts" viewBox="0 0 100 100"><path d="M30 24l7 3-3 6-7-4zM58 17l5 5-6 4-4-6zM73 38l8 1-3 7-7-3zM44 41l6-3 3 7-7 2zM22 52l7 1-2 7-7-2zM61 58l6 4-5 6-5-5zM38 66l7-2 2 7-7 2zM76 68l6 3-4 6-6-4zM52 82l7-1 1 6-7 1zM28 78l5 4-4 4-5-4z"/></symbol>
+  <symbol id="swirl" viewBox="0 0 100 100"><path d="M8 36q18-16 36-3t46-6q-14 20-42 15T8 36zM10 60q20-14 40-1t42-8q-12 22-42 17T10 60zM24 82q16-10 28-2t26-5q-10 16-28 13T24 82z"/></symbol>
+  <symbol id="zest" viewBox="0 0 100 100"><path d="M26 28q6-7 13-3-7 0-11 6zM60 20q8 2 8 9-3-6-10-6zM72 48q2 8-4 12 2-6-1-12zM36 48q8-3 12 3-6-3-13 0zM22 62q7 2 7 9-3-6-9-6zM52 70q8-4 13 2-7-2-12 2zM44 84q6 1 7 6-4-4-9-3zM78 74q-1 7-7 8 4-3 4-8z"/></symbol>
+  <symbol id="chips" viewBox="0 0 100 100"><path d="M22 30h11v6H22zM50 18l10 4-3 6-10-4zM68 34l9-3 2 6-9 3zM40 44h12v6H40zM18 54l10 3-2 6-10-3zM64 56l10-2 1 6-10 2zM34 70l10-3 2 6-10 3zM56 78h11v6H56zM80 62l5-2 2 6-5 2z"/></symbol>
+  <symbol id="cream" viewBox="0 0 100 100"><circle cx="34" cy="28" r="11"/><circle cx="66" cy="42" r="7"/><circle cx="28" cy="62" r="6"/><circle cx="56" cy="72" r="12"/><circle cx="78" cy="66" r="4"/></symbol>
+</defs></svg>
+
+<header class="bar"><a href="#counter">Gelato Otto</a><nav aria-label="Main"><a href="#counter">Flavours</a><a href="#shop">The shop</a></nav></header>
+
+<main>
+<section data-view id="counter" data-title="Six flavours">
+  <h1 tabindex="-1">Six today. Gone by six.</h1>
+  <ul class="tubs">
+    <li><a class="pistachio" href="#pistachio"><i class="scoop"><svg><use href="#nuts"/></svg></i><span>Pistachio</span></a></li>
+    <li><a class="cherry" href="#cherry"><i class="scoop"><svg><use href="#swirl"/></svg></i><span>Sour cherry</span></a></li>
+    <li><a class="lemon" href="#lemon"><i class="scoop"><svg><use href="#zest"/></svg></i><span>Lemon</span></a></li>
+    <li><a class="chocolate" href="#chocolate"><i class="scoop"><svg><use href="#chips"/></svg></i><span>Chocolate</span></a></li>
+    <li><a class="milk" href="#milk"><i class="scoop"><svg><use href="#cream"/></svg></i><span>Just milk</span></a></li>
+    <li><a class="apricot" href="#apricot"><i class="scoop"><svg><use href="#swirl"/></svg></i><span>Apricot</span></a></li>
+  </ul>
+</section>
+
+<section data-view data-flavour id="pistachio" class="flavour pistachio" data-title="Pistachio">
+  <i class="scoop" aria-hidden="true"><svg><use href="#nuts"/></svg></i>
+  <div class="words"><h2 tabindex="-1">Pistachio</h2><p>Roasted twice, salted once. If it were bright green, we would have some explaining to do.</p></div>
+  <nav class="round" aria-label="Next to pistachio"><a href="#apricot">Before: Apricot</a><a href="#counter">All six</a><a href="#cherry">Next: Sour cherry</a></nav>
+</section>
+<section data-view data-flavour id="cherry" class="flavour cherry" data-title="Sour cherry">
+  <i class="scoop" aria-hidden="true"><svg><use href="#swirl"/></svg></i>
+  <div class="words"><h2 tabindex="-1">Sour cherry</h2><p>Stoned by hand at the back table. Now and then one gets through, so bite politely.</p></div>
+  <nav class="round" aria-label="Next to sour cherry"><a href="#pistachio">Before: Pistachio</a><a href="#counter">All six</a><a href="#lemon">Next: Lemon</a></nav>
+</section>
+<section data-view data-flavour id="lemon" class="flavour lemon" data-title="Lemon">
+  <i class="scoop" aria-hidden="true"><svg><use href="#zest"/></svg></i>
+  <div class="words"><h2 tabindex="-1">Lemon</h2><p>Water, sugar, lemon, nerve. No milk in it at all. Your left eye will close by itself.</p></div>
+  <nav class="round" aria-label="Next to lemon"><a href="#cherry">Before: Sour cherry</a><a href="#counter">All six</a><a href="#chocolate">Next: Chocolate</a></nav>
+</section>
+<section data-view data-flavour id="chocolate" class="flavour chocolate" data-title="Chocolate">
+  <i class="scoop" aria-hidden="true"><svg><use href="#chips"/></svg></i>
+  <div class="words"><h2 tabindex="-1">Chocolate</h2><p>Dark, with darker pieces in it. Children ask for the other chocolate. There is no other chocolate.</p></div>
+  <nav class="round" aria-label="Next to chocolate"><a href="#lemon">Before: Lemon</a><a href="#counter">All six</a><a href="#milk">Next: Just milk</a></nav>
+</section>
+<section data-view data-flavour id="milk" class="flavour milk" data-title="Just milk">
+  <i class="scoop" aria-hidden="true"><svg><use href="#cream"/></svg></i>
+  <div class="words"><h2 tabindex="-1">Just milk</h2><p>The one we judge other shops by. Nothing to hide behind, and nothing hidden.</p></div>
+  <nav class="round" aria-label="Next to just milk"><a href="#chocolate">Before: Chocolate</a><a href="#counter">All six</a><a href="#apricot">Next: Apricot</a></nav>
+</section>
+<section data-view data-flavour id="apricot" class="flavour apricot" data-title="Apricot">
+  <i class="scoop" aria-hidden="true"><svg><use href="#swirl"/></svg></i>
+  <div class="words"><h2 tabindex="-1">Apricot</h2><p>Three weeks a year, when the fruit is too soft to travel. After that the sixth tub is a surprise.</p></div>
+  <nav class="round" aria-label="Next to apricot"><a href="#milk">Before: Just milk</a><a href="#counter">All six</a><a href="#pistachio">Next: Pistachio</a></nav>
+</section>
+
+<section data-view id="shop" data-title="The shop">
+  <h2 tabindex="-1">Eight stools, one door</h2>
+  <div><p>We open at eleven and close when the tubs are empty. The queue goes round the fountain, not across the road.</p><p>Bring your own bowl and we fill it a little further than we should. The shop, like the fountain, is made up.</p></div>
+  <div class="queue" aria-hidden="true"><i class="scoop lemon"></i><i class="scoop cherry"></i><i class="scoop milk"></i><i class="scoop pistachio"></i><i class="scoop chocolate"></i></div>
+</section>
+</main>
+
+<script>
+(() => {
+  const root = document.documentElement;
+  const views = [...document.querySelectorAll('[data-view]')], flavours = views.filter((v) => 'flavour' in v.dataset);
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const scrolls = new Map();                                    // where each view was left
+  let here = null;
+  history.scrollRestoration = 'manual';                         // we restore it ourselves, after the view exists
+
+  const find = () => views.find((v) => `#${v.id}` === location.hash) ?? views[0];
+
+  // How are the two views related? The answer picks the motion.
+  const kind = (from, to) => {
+    const a = flavours.indexOf(from), b = flavours.indexOf(to), n = flavours.length;
+    if (from.id === 'counter' && b >= 0) return 'into';
+    if (a >= 0 && to.id === 'counter') return 'out';
+    if (a >= 0 && b >= 0) return (b - a + n) % n <= n / 2 ? 'next' : 'back';   // the row is a ring, so go the short way
+    return 'swap';
+  };
+
+  const show = (to) => {
+    views.forEach((v) => { v.hidden = v !== to; });
+    document.title = `${to.dataset.title}, Gelato Otto`;
+    document.querySelectorAll('.bar nav a').forEach((a) => {
+      const on = a.hash === `#${to.id}` || (a.hash === '#counter' && flavours.includes(to));
+      on ? a.setAttribute('aria-current', a.hash === `#${to.id}` ? 'page' : 'true') : a.removeAttribute('aria-current');
+    });
+    root.style.setProperty('--page', getComputedStyle(to).getPropertyValue('--c') || '#ffffff');
+    root.style.setProperty('--ink', getComputedStyle(to).getPropertyValue('--deep') || '#26140f');
+    scrollTo({ top: scrolls.get(to) ?? 0, behavior: 'instant' });
+    here = to;
+  };
+
+  // A name may be on one visible element only, or the whole transition is skipped.
+  // So names are given just before the snapshot and taken away afterwards.
+  const name = (el, value) => { if (el) el.style.viewTransitionName = value; return el; };
+
+  const go = async (to, returning) => {
+    const from = here;
+    if (!from || to === from) return;
+    if (!returning) scrolls.delete(to);
+    const move = kind(from, to);
+    const finish = () => {
+      const h = to.querySelector('h1, h2');
+      // Going back out, focus returns to the scoop you came from. Otherwise it goes to the new heading.
+      const link = move === 'out' && document.querySelector(`.tubs a[href="#${from.id}"]`);
+      (link || h).focus({ preventScroll: true });
+    };
+    if (!document.startViewTransition || document.hidden) { show(to); finish(); return; }
+
+    const share = !calm.matches && (move === 'into' || move === 'out');
+    const flavour = move === 'into' ? to : from;
+    const small = share && document.querySelector(`.tubs a[href="#${flavour.id}"] .scoop`), big = share && flavour.querySelector('.scoop'), words = share && flavour.querySelector('.words');
+    const [first, second] = move === 'into' ? [small, big] : [big, small];
+    root.dataset.move = move;
+    if (share) { name(first, 'scoop'); if (move === 'out') name(words, 'words'); }
+    const t = document.startViewTransition(() => {
+      if (share) { name(first, ''); name(words, move === 'into' ? 'words' : ''); }
+      show(to);
+      if (share) name(second, 'scoop');
+      finish();                                                // focus moves with the page, not after the animation
+    });
+    t.finished.catch(() => {}).finally(() => { if (here !== to) return; [small, big, words].forEach((el) => name(el || null, '')); delete root.dataset.move; });
+    t.ready.catch(() => {});                                   // interrupted by another click: fine
+  };
+
+  let leaving = 0;
+  addEventListener('scroll', () => { if (here) leaving = scrollY; }, { passive: true });
+  // Links stay ordinary links: open in a new tab, copy, bookmark and Back all work, because the address is the state.
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest?.('a[href^="#"]');
+    if (!a || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const to = views.find((v) => `#${v.id}` === a.hash);
+    if (!to) return;
+    e.preventDefault();
+    if (to === here) return;
+    scrolls.set(here, scrollY);
+    history.pushState(null, '', a.hash);
+    go(to, kind(here, to) === 'out');
+  });
+  addEventListener('popstate', () => { if (here) scrolls.set(here, leaving); go(find(), true); });
+
+  show(find());
+  // On load the browser also jumps to the #address, below the header. Ours is a page, so it starts at the top.
+  addEventListener('load', () => scrollTo({ top: 0, behavior: 'instant' }));
+})();
+</script>
+</body>
+</html>

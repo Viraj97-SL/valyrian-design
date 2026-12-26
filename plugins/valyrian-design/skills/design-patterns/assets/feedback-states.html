@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Feedback states, a choir's music shelf</title>
+<!-- valyrian: {"title":"Every state of one screen","category":"Components","use":"Any screen that loads, saves or deletes: loading, empty, error, offline, success, toast with undo, and dialogs","tags":["empty state","loading","error","offline","toast","dialog"],"tech":"One state attribute, dialog element, live regions"} -->
+<style>
+@font-face { font-family: Newsreader; src: url("../../design-library/fonts/newsreader.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
+@font-face { font-family: Newsreader; src: url("../../design-library/fonts/newsreader-italic.woff2") format("woff2"); font-weight: 200 800; font-style: italic; font-display: swap; }
+@font-face { font-family: "Hanken Grotesk"; src: url("../../design-library/fonts/hankengrotesk.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+/* RESTYLE HERE */
+:root {
+  --hall: #b7c3f7;         /* around the music */
+  --sheet: #fdfdff;
+  --ink: #14143c;
+  --quiet: #4c4d74;
+  --staff: #8f93bd;        /* stave lines */
+  --pencil: #c4123a;       /* the conductor's red pencil: something needs you */
+  --safe: #12603f;
+  --display: Newsreader, "Iowan Old Style", Georgia, serif;
+  --text: "Hanken Grotesk", system-ui, sans-serif;
+  --edge: clamp(1rem, 4vw, 4rem);
+  --row: 5.5rem;           /* one part. Every state keeps five of these, so nothing jumps. */
+}
+* { box-sizing: border-box; }
+html { color-scheme: light; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--hall); color: var(--ink); font: 1.0625rem/1.5 var(--text); }
+h1, h2, h3, p, ul, ol, fieldset, legend { margin: 0; padding: 0; border: 0; }
+ul, ol { list-style: none; }
+h1, h2 { font-family: var(--display); font-weight: 500; line-height: 1; letter-spacing: -.02em; text-wrap: balance; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+[hidden] { display: none !important; }
+.btn { min-height: 2.75rem; padding: .375rem 1.25rem; border: 2px solid var(--ink); border-radius: 1.5rem; background: none; font-weight: 600; }
+.btn:hover { background: var(--ink); color: var(--sheet); }
+.btn.solid { background: var(--ink); color: var(--sheet); }
+.btn.solid:hover { background: var(--quiet); border-color: var(--quiet); }
+.btn.danger { background: var(--pencil); border-color: var(--pencil); color: #fff; }
+.btn.danger:hover { background: #960c2b; border-color: #960c2b; }
+.btn[aria-disabled=true] { background: var(--quiet); border-color: var(--quiet); color: #fff; cursor: progress; }
+
+.top { display: grid; gap: 1.25rem 4rem; padding: clamp(1.25rem, 3vw, 2.5rem) var(--edge) clamp(1.5rem, 3vw, 2.5rem); }
+h1 { font-size: clamp(3rem, 8.4vw, 8rem); font-weight: 400; line-height: .88; letter-spacing: -.04em; }
+.switch { align-self: end; }
+.switch legend { font-weight: 600; margin-bottom: .5rem; }
+.switch div { display: flex; flex-wrap: wrap; gap: .375rem; }
+.switch label { position: relative; display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 1rem; border-radius: 1.5rem; background: rgb(253 253 255 / .55); cursor: pointer; font-weight: 500; }
+.switch input { position: absolute; inset: 0; opacity: 0; margin: 0; width: 100%; height: 100%; cursor: pointer; }
+.switch label:hover { background: var(--sheet); }
+.switch label:has(:checked) { background: var(--ink); color: var(--sheet); font-weight: 600; }
+.switch label:has(:focus-visible) { outline: 3px solid var(--ink); outline-offset: 3px; }
+html:not(.js) .switch { display: none; }
+@media (min-width: 64rem) { .top { grid-template-columns: 1fr minmax(0, 36rem); } }
+
+/* THE FOLDER */
+.desk { display: grid; gap: 1.5rem clamp(1.5rem, 3vw, 3rem); padding: 0 var(--edge) 5rem; }
+@media (min-width: 64rem) { .desk { grid-template-columns: minmax(0, 1fr) 18rem; } }
+.sheet { position: relative; background: var(--sheet); padding: clamp(1.25rem, 3vw, 2.5rem); border-radius: .25rem .25rem .25rem 4rem; }
+.sheet > header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: .75rem 1.5rem; margin-bottom: 1.25rem; }
+.sheet h2 { font-size: clamp(2rem, 4vw, 3rem); }
+.sheet header p { color: var(--quiet); }
+.strip { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; padding: .625rem 1rem; margin-bottom: 1rem; border-left: 6px solid var(--pencil); background: #f2e9f3; }
+.strip.fresh { border-color: var(--safe); background: #e3f0ea; }
+.body { position: relative; min-height: calc(var(--row) * 5); }
+
+.parts li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 1rem; align-items: center; min-height: var(--row); border-bottom: 1px solid var(--staff); }
+.parts li:first-child { border-top: 1px solid var(--staff); }
+.parts b { display: block; font-family: var(--display); font-weight: 500; font-size: 1.5rem; line-height: 1.15; }
+.parts span { color: var(--quiet); }
+.staff-line { display: none; }
+@media (min-width: 48rem) {
+  .parts li { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) auto; }
+  .staff-line { display: block; height: 3.75rem; width: 100%; max-width: 25rem; }
+}
+.parts .btn { border-color: transparent; text-decoration: underline; text-underline-offset: .2em; padding-inline: .875rem; }
+
+/* EMPTY, ERROR, SLOW. A sign from the score, large, with one line and one way on. */
+.sign { min-height: calc(var(--row) * 5); display: grid; align-content: center; justify-items: start; gap: 1rem; position: relative; overflow: clip; overflow-clip-margin: .5rem; }
+.sign svg { width: 100%; height: clamp(8rem, 20vw, 12.5rem); overflow: visible; }
+.sign h3 { font-family: var(--display); font-weight: 500; font-size: clamp(1.75rem, 3.4vw, 2.75rem); line-height: 1.05; letter-spacing: -.015em; }
+.sign p { max-width: 48ch; color: var(--quiet); }
+.sign .row { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: .25rem; }
+
+/* LOADING. Empty staves, in the shape and height of the real rows. A light passes along them. */
+.ghost li { display: grid; align-items: center; min-height: var(--row); border-bottom: 1px solid transparent; }
+.ghost svg { width: 100%; height: 3.75rem; }
+.ghost { position: relative; overflow: hidden; }
+.ghost::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 35%, var(--sheet) 50%, transparent 65%); opacity: .85; transform: translateX(-100%); animation: pass 1.6s ease-in-out 3; }
+@keyframes pass { to { transform: translateX(100%); } }
+
+/* MARGIN NOTE: the rule behind the state on show */
+.note { align-self: start; position: relative; padding-top: .5rem; }
+.note h2 { font-style: italic; font-size: 1.75rem; margin-bottom: .75rem; }
+.note li { padding: .625rem 0; border-top: 1px solid var(--ink); }
+
+/* TOASTS */
+.toasts { position: fixed; z-index: 5; inset: auto 0 0; display: grid; gap: .5rem; justify-items: center; padding: 1rem; padding-bottom: max(1rem, env(safe-area-inset-bottom)); pointer-events: none; }
+.toast { pointer-events: auto; display: flex; align-items: center; gap: .25rem 1rem; width: min(34rem, 100%); padding: .625rem .75rem .625rem 1.25rem; border-radius: 2rem; background: var(--ink); color: var(--sheet); box-shadow: 0 0 0 3px var(--sheet); }
+.toast p { flex: 1; min-width: 0; overflow-wrap: anywhere; line-height: 1.3; }
+.toast .btn { border-color: var(--sheet); flex: none; }
+.toast .btn:hover { background: var(--sheet); color: var(--ink); }
+.toast .x { width: 2.75rem; height: 2.75rem; padding: 0; border: 0; border-radius: 50%; background: none; flex: none; }
+.toast .x:hover { background: var(--quiet); }
+.toast :focus-visible { outline-color: var(--sheet); }
+.js .toast { animation: rise .24s cubic-bezier(.2, .9, .3, 1); }
+@keyframes rise { from { transform: translateY(1.25rem); opacity: 0; } }
+
+/* DIALOG */
+dialog { width: min(32rem, calc(100% - 2rem)); padding: clamp(1.5rem, 4vw, 2.25rem); border: 0; border-radius: .25rem .25rem .25rem 3rem; background: var(--sheet); color: var(--ink); }
+dialog::backdrop { background: rgb(20 20 60 / .62); }
+dialog h2 { font-size: 2.125rem; margin-bottom: .75rem; }
+dialog p { color: var(--quiet); }
+dialog .row { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.5rem; }
+dialog label { display: block; margin-top: 1.25rem; font-weight: 600; }
+dialog textarea { display: block; width: 100%; min-height: 7rem; margin-top: .375rem; padding: .75rem; border: 2px solid var(--quiet); border-radius: .25rem; font: inherit; color: inherit; background: #fff; }
+dialog .warn { margin-top: 1rem; color: var(--pencil); font-weight: 600; }
+
+@media (max-width: 40rem) { .sheet { margin-inline: calc(var(--edge) * -1); border-radius: 0 0 0 3rem; } .toast { border-radius: 1.5rem; } }
+@media (prefers-reduced-motion: reduce) { .ghost::after { display: none; } .js .toast { animation: none; } }
+@media (forced-colors: active) { .switch label:has(:checked) { outline: 3px solid Highlight; } .toast, dialog { border: 2px solid; } }
+</style>
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<main>
+  <div class="top">
+    <h1>Part Song</h1>
+    <fieldset class="switch"><legend>Show this folder when it is</legend><div id="switch">
+      <label><input type="radio" name="s" value="ready" checked>Ready</label><label><input type="radio" name="s" value="loading">Loading</label><label><input type="radio" name="s" value="slow">Slow</label><label><input type="radio" name="s" value="empty">Empty</label><label><input type="radio" name="s" value="error">Broken</label><label><input type="radio" name="s" value="offline">Offline</label>
+    </div></fieldset>
+  </div>
+  <div class="desk">
+    <section class="sheet" aria-labelledby="f">
+      <header>
+        <div><h2 id="f" tabindex="-1">Spring concert</h2><p id="meta">Five parts, altos. Updated today at 09:12</p></div>
+        <button class="btn solid" type="button" id="send">Send to the choir</button>
+      </header>
+      <div id="strip"></div>
+      <div class="body" id="body">
+        <ul class="parts" id="parts">
+          <li data-n="Morning over the quarry"><div><b>Morning over the quarry</b><span>4 pages, from bar 12</span></div><button class="btn" type="button" data-del>Remove</button></li>
+          <li data-n="Three owls"><div><b>Three owls</b><span>2 pages, unaccompanied</span></div><button class="btn" type="button" data-del>Remove</button></li>
+          <li data-n="The long table"><div><b>The long table</b><span>6 pages, split at bar 40</span></div><button class="btn" type="button" data-del>Remove</button></li>
+          <li data-n="Rain at the back door"><div><b>Rain at the back door</b><span>3 pages, hum the last line</span></div><button class="btn" type="button" data-del>Remove</button></li>
+          <li data-n="Home by eleven"><div><b>Home by eleven</b><span>5 pages, encore</span></div><button class="btn" type="button" data-del>Remove</button></li>
+        </ul>
+      </div>
+      <p style="margin-top:1.5rem"><button class="btn" type="button" id="delete">Delete this folder</button></p>
+    </section>
+    <aside class="note" aria-labelledby="n-h"><h2 id="n-h">In the margin</h2><ul id="note"><li>Loading keeps the shape of the page and says so in words after a while.</li><li>Empty, broken and offline are three different messages.</li><li>Removing a part is undone, not confirmed.</li><li>Deleting a folder is confirmed, because it cannot be undone.</li></ul></aside>
+  </div>
+</main>
+<div class="toasts" id="toasts"></div>
+<!-- Live regions must exist before their text changes, or it may not be spoken. -->
+<p id="live" role="status" style="position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden"></p>
+<p id="alert" role="alert" style="position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden"></p>
+
+<dialog id="d-delete" aria-labelledby="dd-h" aria-describedby="dd-p">
+  <h2 id="dd-h">Delete “Spring concert”?</h2>
+  <p id="dd-p">The folder and its pencil marks go for all 31 singers. This cannot be undone. The printed copies are safe.</p>
+  <!-- Buttons name what happens. The safe one comes first, so it has the focus. -->
+  <div class="row"><button class="btn" type="button" data-close>Keep the folder</button><button class="btn danger" type="button" id="really">Delete for everyone</button></div>
+</dialog>
+
+<dialog id="d-send" aria-labelledby="ds-h">
+  <form id="send-form"><h2 id="ds-h">Send to the choir</h2><p>31 singers get a link to these parts.</p>
+    <label for="msg">Add a note</label><textarea id="msg"></textarea>
+    <p class="warn" id="unsent" role="alert" hidden>Your note is not sent. Close again to throw it away.</p>
+    <div class="row"><button class="btn solid" id="do-send">Send to 31 singers</button><button class="btn" type="button" data-close>Close</button></div></form>
+</dialog>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const say = (t) => { $('live').textContent = ''; setTimeout(() => { $('live').textContent = t; }, 60); };
+
+// DRAWINGS. A stave is five lines. Notes for each part are placed from its title, so every row differs.
+const lines = (w, gap = 9, top = 12) => Array.from({ length: 5 }, (_, i) => `M0 ${top + i * gap}H${w}`).join('');
+const stave = (inside = '', w = 400) => `<svg class="staff-line" viewBox="0 0 ${w} 60" preserveAspectRatio="xMinYMid slice" aria-hidden="true"><path d="${lines(w)}" stroke="#8f93bd" stroke-width="1.2"/>${inside}</svg>`;
+const tune = (name) => [...name.replace(/ /g, '')].slice(0, 14).map((c, i) => {
+  const x = 18 + i * 27, y = 48 - (c.toLowerCase().charCodeAt(0) - 97) % 9 * 4.5, up = y > 30, open = 'aeiou'.includes(c);
+  return `<ellipse cx="${x}" cy="${y}" rx="6" ry="4.2" transform="rotate(-20 ${x} ${y})" fill="${open ? '#fdfdff' : '#14143c'}" stroke="#14143c" stroke-width="1.8"/><path d="M${x + (up ? 5.6 : -5.6)} ${y}v${up ? -27 : 27}" stroke="#14143c" stroke-width="1.8"/>`;
+}).join('');
+const draw = (li) => { if (!li.querySelector('svg')) li.querySelector('button').insertAdjacentHTML('beforebegin', stave(tune(li.dataset.n))); };
+document.querySelectorAll('#parts li').forEach(draw);
+
+const big = (inside) => `<svg viewBox="0 0 200 200" preserveAspectRatio="xMinYMid meet" aria-hidden="true"><path d="${lines(2400, 24, 52)}" stroke="#8f93bd" stroke-width="2" vector-effect="non-scaling-stroke"/>${inside}</svg>`;
+const SIGNS = {
+  // A whole rest: the written sign for "nothing here, on purpose".
+  empty: big('<path d="M176 76h64v13h-64z" fill="#14143c"/><path d="M400 52v96" stroke="#14143c" stroke-width="3"/><path d="M512 76h64v13h-64z" fill="#14143c"/>'),
+  // Red pencil over a snapped stave.
+  error: `<svg viewBox="0 0 200 200" preserveAspectRatio="xMinYMid meet" aria-hidden="true"><g fill="none" stroke="#8f93bd" stroke-width="2"><path d="M0 52h236q26 0 32-26M0 76h228q34 0 48-34M0 100h244q30 2 40 22M0 124h232q30 2 36 34M0 148h240q18 4 20 30M2400 52H372q-28 0-34 22M2400 76H380q-30 0-46-36M2400 100H366q-34 2-42 28M2400 124H378q-30 4-40 36M2400 148H374q-20 2-24 26"/></g><path d="M214 104c-4-56 70-84 118-62 52 24 48 104-6 120-50 16-112-8-114-64 0-34 34-62 70-66" fill="none" stroke="#c4123a" stroke-width="7" stroke-linecap="round"/></svg>`,
+  // A fermata: hold until told otherwise.
+  slow: big('<path d="M140 34a60 40 0 0 1 120 0" transform="translate(0 10)" fill="none" stroke="#14143c" stroke-width="9"/><circle cx="200" cy="38" r="8" fill="#14143c"/><ellipse cx="200" cy="112" rx="22" ry="15" transform="rotate(-20 200 112)" fill="#fdfdff" stroke="#14143c" stroke-width="6"/>'),
+};
+const sign = (kind, title, text, actions) => `<div class="sign">${SIGNS[kind]}<h3>${title}</h3><p>${text}</p><div class="row">${actions}</div></div>`;
+const ghost = `<ul class="ghost" aria-hidden="true">${`<li>${stave('', 2400).replace(' class="staff-line"', '')}</li>`.repeat(5)}</ul>`;
+
+const NOTES = {
+  ready: ['Removing a part is undone, not confirmed. Try it.', 'Deleting a folder is confirmed, because it cannot be undone.', 'Sending keeps the button in place and says what it is doing.'],
+  loading: ['Nothing is shown for the first 300 ms. Most loads end before that, and a flash of grey feels slower.', 'The staves have the height of the real rows, so nothing jumps.', 'After about ten seconds, words take over.'],
+  slow: ['Say it is slow before people start to wonder.', 'Offer something useful to do instead of waiting.', 'Keep loading in the background.'],
+  empty: ['Say what will live here and give the action that fills it.', 'A search with no result is a different message: it shows the search and a way to clear it.', 'No sad face. Empty is not an error.'],
+  error: ['Say what failed, what is safe, and what to do.', 'Try again comes first. It keeps focus when it fails twice.', 'The code is there for the person who answers the phone, not in the headline.'],
+  offline: ['Keep the old content on screen with its age.', 'Block only what needs the network, and say so when it is pressed.', 'Changes wait and go out later.'],
+};
+const list = $('parts'), body = $('body');
+let state = 'ready', timers = [], tries = 0;
+const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+
+function show(next, quiet) {
+  state = next; timers.forEach(clearTimeout); timers = [];
+  body.removeAttribute('aria-busy'); $('strip').innerHTML = '';
+  $('note').innerHTML = NOTES[next].map((t) => `<li>${t}</li>`).join('');
+  $('switch').querySelector(`[value=${next}]`).checked = true;
+  $('meta').textContent = { ready: `${list.children.length} parts, altos. Updated today at 09:12`, empty: 'No parts yet', offline: 'Last updated today at 09:12', error: 'Not loaded', loading: 'Loading', slow: 'Still loading' }[next];
+  if (next === 'ready' || next === 'offline') {
+    body.replaceChildren(list);
+    if (next === 'ready' && !list.children.length) return show('empty', quiet);
+    if (next === 'offline') $('strip').innerHTML = '<p class="strip">You are offline. These parts were saved this morning and can still be read.</p>';
+    if (!quiet) say(next === 'offline' ? 'You are offline. Showing saved parts.' : 'Parts loaded.');
+  } else if (next === 'loading') {
+    body.setAttribute('aria-busy', 'true');
+    body.innerHTML = '';
+    later(() => { body.innerHTML = ghost; say('Loading parts.'); }, 300);   // skip the skeleton on fast loads
+  } else if (next === 'slow') {
+    body.innerHTML = sign('slow', 'Hold on. The library is slow today', 'It has been ten seconds. The parts are still on their way. You can read last week’s copy while you wait.', '<button class="btn solid" type="button" data-act="ready">Read last week’s copy</button><button class="btn" type="button" data-act="empty">Stop loading</button>');
+    if (!quiet) say('Still loading. You can read last week’s copy.');
+  } else if (next === 'empty') {
+    body.innerHTML = sign('empty', 'Nothing to sing yet', 'Parts you add show up here for every alto, in the order you sing them.', '<button class="btn solid" type="button" data-act="refill">Add the first five parts</button>');
+    if (!quiet) say('This folder is empty.');
+  } else if (next === 'error') {
+    body.innerHTML = sign('error', 'The parts did not load', 'The library did not answer. Your folder is safe and nothing was lost.', '<button class="btn solid" type="button" data-act="retry">Try again</button><button class="btn" type="button" data-act="offline">Read the saved copy</button>') ;
+    if (!quiet) $('alert').textContent = 'The parts did not load. Try again.';
+  }
+}
+$('switch').addEventListener('change', (e) => { tries = 0; $('toasts').replaceChildren(); show(e.target.value); });
+
+const full = [...list.children];
+body.addEventListener('click', async (e) => {
+  const act = e.target.closest('[data-act]')?.dataset.act;
+  if (act === 'refill') { list.replaceChildren(...full); show('ready'); $('f').focus(); }
+  else if (act === 'retry') {
+    const b = e.target; if (b.getAttribute('aria-disabled')) return;
+    b.setAttribute('aria-disabled', 'true'); b.textContent = 'Trying…'; say('Trying again.');
+    await new Promise((r) => setTimeout(r, 1100));
+    if (state !== 'error') return;
+    if (++tries < 2) { b.removeAttribute('aria-disabled'); b.textContent = 'Try again'; b.closest('.sign').querySelector('p').textContent = 'Still no answer. This one is our fault, so trying once more is worth it. Your folder is safe. If you call, say PS-503.'; $('alert').textContent = 'Still no answer.'; }
+    else { tries = 0; show('ready'); $('f').focus(); }   // the button is gone, so focus needs a new home
+  } else if (act) { show(act); $('f').focus(); }
+});
+
+// TOAST WITH UNDO. It waits while the pointer or focus is on it, and the undo also works from the keyboard.
+function toast(text, undo) {
+  $('toasts').replaceChildren();                              // one at a time
+  const t = document.createElement('div'); t.className = 'toast';
+  t.innerHTML = `<p></p>${undo ? '<button class="btn" type="button">Undo</button>' : ''}<button class="x" type="button" aria-label="Close message"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2l12 12M14 2L2 14" stroke="currentColor" stroke-width="2.5"/></svg></button>`;
+  t.querySelector('p').textContent = text;
+  let left = undo ? 10000 : 6000, since, timer;
+  const run = () => { since = Date.now(); clearTimeout(timer); timer = setTimeout(() => t.remove(), left); };
+  const hold = () => { clearTimeout(timer); left = Math.max(2500, left - (Date.now() - since)); };
+  t.addEventListener('pointerenter', hold); t.addEventListener('pointerleave', run);
+  t.addEventListener('focusin', hold); t.addEventListener('focusout', run);
+  t.querySelector('.x').onclick = () => { clearTimeout(timer); t.remove(); $('f').focus(); };
+  if (undo) t.querySelector('.btn').onclick = () => { clearTimeout(timer); t.remove(); undo(); };
+  $('toasts').append(t); run();
+  say(text + (undo ? ' Press Control Z to undo.' : ''));
+  lastUndo = undo ? () => { clearTimeout(timer); t.remove(); undo(); } : null;
+}
+let lastUndo = null;
+document.addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key === 'z' && lastUndo && !/TEXTAREA|INPUT/.test(document.activeElement.tagName)) { e.preventDefault(); lastUndo(); }
+});
+list.addEventListener('click', (e) => {
+  if (!e.target.closest('[data-del]')) return;
+  const li = e.target.closest('li'), after = li.nextElementSibling, near = after ?? li.previousElementSibling, name = li.dataset.n;
+  li.remove();
+  // The pressed button is gone. Focus goes to the next row, never back to the top of the page.
+  if (near) near.querySelector('button').focus(); else { show('empty', true); $('f').focus(); }
+  if (list.children.length) $('meta').textContent = `${list.children.length} ${list.children.length === 1 ? 'part' : 'parts'}, altos. Changed just now`;
+  toast(state === 'offline' ? `Removed “${name}”. The choir sees it when you are back online.` : `Removed “${name}”`, () => {
+    lastUndo = null; list.insertBefore(li, after?.isConnected ? after : null); if (state !== 'offline') show('ready', true);
+    li.querySelector('button').focus(); say(`“${name}” is back.`);
+  });
+});
+document.querySelectorAll('#parts [data-del]').forEach((b) => b.setAttribute('aria-label', `Remove ${b.closest('li').dataset.n}`));
+
+// DIALOGS
+$('delete').addEventListener('click', () => $('d-delete').showModal());
+$('really').addEventListener('click', () => { $('d-delete').close(); list.replaceChildren(); lastUndo = null; show('empty', true); $('f').focus(); toast('Folder deleted for everyone.'); });
+$('send').addEventListener('click', () => {
+  if (state === 'offline') return toast('Sending needs a connection. Try again when you are online.');
+  if (state !== 'ready') return toast('There is nothing to send yet.');
+  $('unsent').hidden = true; $('d-send').showModal();
+});
+// Text people typed is worth one question before it goes.
+function leave(d) { if (d.id === 'd-send' && $('msg').value.trim() && $('unsent').hidden) { $('unsent').hidden = false; return; } $('msg').value = ''; d.close(); }
+document.querySelectorAll('dialog').forEach((d) => {
+  d.addEventListener('cancel', (e) => { e.preventDefault(); leave(d); });
+  d.querySelector('[data-close]').addEventListener('click', () => leave(d));
+});
+$('send-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const b = $('do-send'); if (b.getAttribute('aria-disabled')) return;
+  b.setAttribute('aria-disabled', 'true'); b.textContent = 'Sending…'; say('Sending.');
+  await new Promise((r) => setTimeout(r, 1200));
+  b.removeAttribute('aria-disabled'); b.textContent = 'Send to 31 singers'; $('msg').value = ''; $('d-send').close();
+  // Success people may want to read later stays on the page. A toast would take it away.
+  $('strip').innerHTML = '<p class="strip fresh">Sent to 31 singers just now. You can still change the parts. Everyone sees the latest version.</p>';
+  say('Sent to 31 singers.');
+});
+addEventListener('offline', () => show('offline')); addEventListener('online', () => show('ready'));
+show('ready', true);
+</script>
+</body>
+</html>

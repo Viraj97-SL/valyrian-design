@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Five footers with five jobs</title>
+<!-- valyrian: {"title":"Five footers","category":"Components","use":"Choosing what the end of a page is for: help, arrival, credits, a goodbye or opening hours","tags":["footer","opening hours","colophon","contact"],"tech":"CSS grid, inline SVG, a little script for local time"} -->
+<style>
+@font-face { font-family: "Figtree"; src: url("../../design-library/fonts/figtree.woff2") format("woff2"); font-weight: 300 900; font-display: swap; }
+@font-face { font-family: "Young Serif"; src: url("../../design-library/fonts/youngserif.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Familjen Grotesk"; src: url("../../design-library/fonts/familjengrotesk.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: "Gloock"; src: url("../../design-library/fonts/gloock.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Syne"; src: url("../../design-library/fonts/syne.woff2") format("woff2"); font-weight: 400 800; font-display: swap; }
+@font-face { font-family: "Big Shoulders"; src: url("../../design-library/fonts/bigshoulders.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+/* RESTYLE HERE. Each footer sets its own five values, so you can lift one out with its block of CSS. */
+:root { --edge: clamp(1rem, 4.5vw, 5rem); }
+.bus { --bg: #ff8a3c; --ink: #1c0f04; --soft: #4a2405; --font: Figtree, system-ui, sans-serif; }
+.camp { --bg: #17414f; --ink: #f6efd9; --soft: #cfe0dd; --font: "Familjen Grotesk", system-ui, sans-serif; }
+.mag { --bg: #f4b9cb; --ink: #310a1b; --soft: #5e2438; --font: Figtree, system-ui, sans-serif; }
+.solo { --bg: #1b2be0; --ink: #ffffff; --soft: #dfe3ff; --font: Syne, system-ui, sans-serif; }
+.shop { --bg: #bfe3a4; --ink: #0f2b17; --soft: #2b4a30; --font: Figtree, system-ui, sans-serif; }
+
+* { box-sizing: border-box; }
+html { color-scheme: light; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: #fff; color: #17181a; font: 1.0625rem/1.5 Figtree, system-ui, sans-serif; }
+h1, h2, h3, p, ul, ol, dl, dd, address { margin: 0; padding: 0; font-style: normal; }
+ul, ol { list-style: none; }
+a { color: inherit; text-underline-offset: .2em; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+
+/* The white part stands in for the end of the page above. */
+.stub { display: grid; gap: .5rem 3rem; align-items: end; padding: clamp(3rem, 7vw, 6rem) var(--edge) clamp(1.5rem, 3vw, 2.5rem); }
+.stub h2 { font-size: clamp(1.5rem, 2.6vw, 2.25rem); line-height: 1.1; letter-spacing: -.02em; font-weight: 700; }
+.stub p { max-width: 56ch; color: #4b4d52; }
+.top { padding: 2rem var(--edge) 0; }
+.top h1 { font-weight: 800; font-size: clamp(2.5rem, 6vw, 5.5rem); line-height: .95; letter-spacing: -.045em; max-width: 14ch; }
+@media (min-width: 56rem) { .stub { grid-template-columns: 1fr 1.4fr; } }
+footer { background: var(--bg); color: var(--ink); font-family: var(--font); }
+footer nav a, footer li a, footer small a, address a { display: inline-block; padding-block: .375rem; min-width: 1.75rem; }
+
+/* 1. HELP. People reach this footer because something went wrong, so the answer is bigger than the brand. */
+.bus { padding: clamp(2rem, 4vw, 3.5rem) var(--edge) 1.5rem; }
+.bus .help { display: grid; gap: 1.5rem clamp(2rem, 5vw, 6rem); padding-bottom: clamp(2rem, 4vw, 3.5rem); }
+.bus h3 { font-weight: 900; font-size: clamp(2.25rem, 5.4vw, 5rem); line-height: .95; letter-spacing: -.04em; text-wrap: balance; }
+.bus .tel { display: inline-block; margin-top: 1rem; font-size: clamp(1.5rem, 3vw, 2.5rem); font-weight: 700; letter-spacing: -.02em; }
+.bus .lines li { display: grid; grid-template-columns: 3.5rem 1fr; gap: 1rem; align-items: center; padding: .625rem 0; border-top: 2px solid var(--ink); }
+.bus .lines b { display: grid; place-items: center; height: 2.5rem; background: var(--ink); color: #fff; font-size: 1.25rem; font-weight: 800; border-radius: .375rem; }
+.bus .links { display: grid; grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr)); gap: 1.5rem 2rem; padding-block: 1.75rem; border-top: 2px solid var(--ink); }
+.bus .links h4 { margin: 0 0 .25rem; font-size: 1.0625rem; font-weight: 800; }
+.bus small { display: block; font-size: .9375rem; color: var(--soft); padding-top: 1rem; }
+@media (min-width: 56rem) { .bus .help { grid-template-columns: 1.1fr 1fr; align-items: end; } }
+
+/* 2. ARRIVAL. The scene is the message: get here before dark. */
+.camp { position: relative; overflow: hidden; }
+.camp svg { display: block; width: 100%; height: clamp(15rem, 32vw, 34rem); }
+.camp .sky { position: absolute; z-index: 1; left: var(--edge); right: var(--edge); top: clamp(1.75rem, 4vw, 3.5rem); }
+.camp h3 { font: 400 clamp(2.25rem, 6.2vw, 6.5rem)/.98 "Young Serif", Georgia, serif; letter-spacing: -.02em; max-width: 13ch; }
+.camp .ground { background: #0a1c22; padding: 1.75rem var(--edge) 2.25rem; display: grid; gap: 1.5rem 3rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
+.camp dt { color: var(--soft); }
+.camp dd { font-size: 1.1875rem; font-weight: 600; line-height: 1.35; }
+.camp dd a { display: inline-block; padding-block: .25rem; }
+.camp .pad { height: clamp(11rem, 16vw, 13rem); }
+
+/* 3. CREDITS. A magazine thanks its makers. The name is large because it is the last page. */
+.mag { padding: clamp(2rem, 4vw, 4rem) var(--edge) 0; overflow: hidden; }
+.mag dl { columns: 4 13rem; column-gap: 2.5rem; }
+.mag dl div { break-inside: avoid; padding-bottom: 1.25rem; }
+.mag dt { color: var(--soft); }
+.mag dd { font-weight: 600; font-size: 1.125rem; line-height: 1.35; }
+.mag .next { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 2rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--ink); }
+.mag .name { font: 400 clamp(12rem, 69vw, 110rem)/.72 Gloock, Georgia, serif; letter-spacing: -.05em; margin: .1em 0 0 -.045em; height: .5em; white-space: nowrap; }  /* cut off by the footer, as if the water had risen */
+
+/* 4. GOODBYE. One person, one sentence, one address. */
+.solo { padding: clamp(1.75rem, 3.6vw, 3rem) var(--edge); }
+.solo p { font-weight: 700; font-size: clamp(1.5rem, 3.7vw, 3.75rem); line-height: 1.12; letter-spacing: -.035em; text-wrap: balance; max-width: 26ch; }
+.solo ul { display: flex; flex-wrap: wrap; gap: 0 2rem; margin-top: 1.25rem; font-weight: 500; }
+
+/* 5. OPENING HOURS as a small chart, because "are you open now" is what people came for. */
+.shop { padding: clamp(2rem, 4vw, 3.5rem) var(--edge) 2rem; display: grid; gap: 2rem clamp(2rem, 6vw, 7rem); }
+.shop h3 { font: 900 clamp(3.25rem, 8.4vw, 8.5rem)/.9 "Big Shoulders", Impact, sans-serif; letter-spacing: -.01em; }
+.shop address { margin-top: 1.25rem; font-size: 1.125rem; }
+.shop ol { display: grid; }
+.shop li { display: grid; grid-template-columns: 6.5rem 1fr 7.5rem; gap: 1rem; align-items: center; min-height: 2.5rem; border-top: 1px solid var(--ink); }
+.shop .day { position: relative; height: 1.75rem; }
+.shop .day span { position: absolute; inset-block: 0; left: calc((var(--from) - 7) / 14 * 100%); width: calc((var(--to) - var(--from)) / 14 * 100%); background: var(--soft); border-radius: .25rem; }
+.shop .h { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.shop .now { font-weight: 800; }
+.shop .now .day span { background: var(--ink); outline: 2px solid var(--ink); outline-offset: 2px; }
+/* A line for the present moment, drawn only on today's row. */
+.shop .now .day::after { content: ""; position: absolute; inset-block: -.375rem; left: calc((var(--t) - 7) / 14 * 100%); width: 4px; margin-left: -2px; background: #ffd400; box-shadow: 0 0 0 2px var(--ink); display: var(--mark, none); }
+.shop .late { grid-column: 1 / -1; border-top: 2px solid var(--ink); padding-top: 1rem; display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem 2rem; }
+@media (min-width: 56rem) { .shop { grid-template-columns: 1fr 1.25fr; align-items: end; } }
+@media (max-width: 24rem) { .shop li { grid-template-columns: 5.25rem 1fr 7rem; gap: .375rem; } }
+</style>
+</head>
+<body>
+<main id="top">
+<div class="top"><h1>Five ways to end a page</h1></div>
+
+<section><div class="stub"><h2>Help comes first</h2><p>For services people depend on. They scroll to the bottom when they are stuck, so the phone number and today’s trouble are here before the list of links.</p></div>
+<footer class="bus">
+  <div class="help">
+    <div><h3>Bus not here yet?</h3><a class="tel" href="tel:+441632960114">01632 960 114</a><p>A person answers, 05:30 to midnight.</p></div>
+    <ul class="lines" aria-label="Trouble today, sample"><li><b>4</b><span>Skips Mill Lane until 17:00. Use the stop by the church.</span></li><li><b>11</b><span>About 12 minutes late. Snow on the pass.</span></li><li><b>All</b><span>Every other line is on time.</span></li></ul>
+  </div>
+  <nav class="links" aria-label="Tarn Valley Buses">
+    <div><h4>Travel</h4><ul><li><a href="#top">Timetables</a></li><li><a href="#top">Line map</a></li><li><a href="#top">Night buses</a></li></ul></div>
+    <div><h4>Tickets</h4><ul><li><a href="#top">Prices</a></li><li><a href="#top">Under 19</a></li><li><a href="#top">Refunds</a></li></ul></div>
+    <div><h4>Extra help</h4><ul><li><a href="#top">Ramps and seats</a></li><li><a href="#top">Travel with a guide</a></li><li><a href="#top">Lost something</a></li></ul></div>
+    <div><h4>Languages</h4><ul><li><a href="#top" lang="cy" hreflang="cy">Cymraeg</a></li><li><a href="#top" lang="pl" hreflang="pl">Polski</a></li><li><a href="#top" lang="ur" hreflang="ur" dir="rtl">اردو</a></li></ul></div>
+  </nav>
+  <small>Tarn Valley Buses is invented for this demo. <a href="#top">Privacy</a> and <a href="#top">accessibility</a>.</small>
+</footer></section>
+
+<section><div class="stub"><h2>The way there</h2><p>For places people travel to. The last screen is about arriving, so it gives the turning, the gate time and what to do if you are late.</p></div>
+<footer class="camp">
+  <div class="sky"><h3>Get here before the owls do</h3></div>
+  <div class="pad"></div>
+  <!-- slice keeps the tents in frame: on narrow screens the sides are cut, not the middle -->
+  <svg viewBox="0 0 1600 520" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <path d="M0 40h.1M72 89h.1M828 59h.1M451 44h.1M225 59h.1M1323 15h.1M348 108h.1M887 34h.1M493 10h.1M309 102h.1M22 86h.1M835 22h.1M1534 74h.1M30 141h.1M1519 19h.1M1279 168h.1M1600 87h.1M408 11h.1M1523 75h.1M1399 8h.1M1522 94h.1M815 93h.1M1484 106h.1M1298 34h.1M77 18h.1M174 52h.1M603 20h.1M606 31h.1M881 29h.1M1567 185h.1M904 81h.1M1034 43h.1M853 65h.1M911 39h.1M255 161h.1M461 77h.1M1406 65h.1M370 26h.1M1397 54h.1M544 94h.1M1 8h.1M892 63h.1M507 153h.1M789 38h.1M1046 36h.1M424 79h.1" stroke="#f6efd9" stroke-width="3.5" stroke-linecap="round"/>
+    <circle cx="1250" cy="112" r="44" fill="#f7dc9a"/><circle cx="1268" cy="100" r="40" fill="#17414f"/>
+    <path d="M0 268q160-92 330-54t300-52 330 62 330-74 310 60v320H0z" fill="#225a66"/>
+    <path d="M0 340q240-96 520-40t560-30 520 30v230H0z" fill="#123741"/>
+    <path d="M32 248l-8.370000000000001 20.46h4.65l-8.370000000000001 18.6h4.65l-9.3 22.32h33.480000000000004l-9.3 -22.32h4.65l-8.370000000000001 -18.6h4.65zM80 259l-7.11 17.380000000000003h3.95l-7.11 15.8h3.95l-7.9 18.96h28.44l-7.9 -18.96h3.95l-7.11 -15.8h3.95zM135 243l-9.63 23.540000000000003h5.3500000000000005l-9.63 21.400000000000002h5.3500000000000005l-10.700000000000001 25.68h38.52l-10.700000000000001 -25.68h5.3500000000000005l-9.63 -21.400000000000002h5.3500000000000005zM167 230l-11.52 28.16h6.4l-11.52 25.6h6.4l-12.8 30.72h46.08l-12.8 -30.72h6.4l-11.52 -25.6h6.4zM211 240l-10.169999999999998 24.86h5.6499999999999995l-10.169999999999998 22.599999999999998h5.6499999999999995l-11.299999999999999 27.119999999999997h40.67999999999999l-11.299999999999999 -27.119999999999997h5.6499999999999995l-10.169999999999998 -22.599999999999998h5.6499999999999995zM260 250l-9.72 23.76h5.4l-9.72 21.6h5.4l-10.8 25.92h38.88l-10.8 -25.92h5.4l-9.72 -21.6h5.4zM312 267l-7.38 18.04h4.1l-7.38 16.4h4.1l-8.2 19.68h29.52l-8.2 -19.68h4.1l-7.38 -16.4h4.1zM371 237l-11.16 27.28h6.2l-11.16 24.8h6.2l-12.4 29.759999999999998h44.64l-12.4 -29.759999999999998h6.2l-11.16 -24.8h6.2zM403 260l-7.92 19.36h4.4l-7.92 17.6h4.4l-8.8 21.12h31.68l-8.8 -21.12h4.4l-7.92 -17.6h4.4zM467 244l-10.98 26.84h6.1l-10.98 24.4h6.1l-12.2 29.28h43.92l-12.2 -29.28h6.1l-10.98 -24.4h6.1zM501 252l-9.81 23.98h5.45l-9.81 21.8h5.45l-10.9 26.160000000000004h39.24l-10.9 -26.160000000000004h5.45l-9.81 -21.8h5.45zM556 280l-6.39 15.62h3.55l-6.39 14.2h3.55l-7.1 17.04h25.56l-7.1 -17.04h3.55l-6.39 -14.2h3.55zM1062 273l-6.84 16.72h3.8l-6.84 15.2h3.8l-7.6 18.240000000000002h27.36l-7.6 -18.240000000000002h3.8l-6.84 -15.2h3.8zM1126 234l-11.88 29.040000000000003h6.6000000000000005l-11.88 26.400000000000002h6.6000000000000005l-13.200000000000001 31.68h47.52l-13.200000000000001 -31.68h6.6000000000000005l-11.88 -26.400000000000002h6.6000000000000005zM1163 245l-11.16 27.28h6.2l-11.16 24.8h6.2l-12.4 29.759999999999998h44.64l-12.4 -29.759999999999998h6.2l-11.16 -24.8h6.2zM1208 253l-8.73 21.34h4.85l-8.73 19.4h4.85l-9.7 23.28h34.92l-9.7 -23.28h4.85l-8.73 -19.4h4.85zM1266 238l-10.709999999999999 26.18h5.949999999999999l-10.709999999999999 23.799999999999997h5.949999999999999l-11.899999999999999 28.56h42.839999999999996l-11.899999999999999 -28.56h5.949999999999999l-10.709999999999999 -23.799999999999997h5.949999999999999zM1303 256l-8.64 21.119999999999997h4.8l-8.64 19.2h4.8l-9.6 23.04h34.56l-9.6 -23.04h4.8l-8.64 -19.2h4.8zM1358 268l-6.4799999999999995 15.84h3.5999999999999996l-6.4799999999999995 14.399999999999999h3.5999999999999996l-7.199999999999999 17.28h25.919999999999998l-7.199999999999999 -17.28h3.5999999999999996l-6.4799999999999995 -14.399999999999999h3.5999999999999996zM1406 233l-11.790000000000001 28.82h6.550000000000001l-11.790000000000001 26.200000000000003h6.550000000000001l-13.100000000000001 31.44h47.160000000000004l-13.100000000000001 -31.44h6.550000000000001l-11.790000000000001 -26.200000000000003h6.550000000000001zM1434 259l-7.74 18.919999999999998h4.3l-7.74 17.2h4.3l-8.6 20.64h30.96l-8.6 -20.64h4.3l-7.74 -17.2h4.3zM1497 262l-6.93 16.94h3.85l-6.93 15.4h3.85l-7.7 18.48h27.72l-7.7 -18.48h3.85l-6.93 -15.4h3.85zM1546 244l-8.82 21.56h4.9l-8.82 19.6h4.9l-9.8 23.52h35.28l-9.8 -23.52h4.9l-8.82 -19.6h4.9zM1584 248l-7.6499999999999995 18.7h4.25l-7.6499999999999995 17h4.25l-8.5 20.4h30.599999999999998l-8.5 -20.4h4.25l-7.6499999999999995 -17h4.25z" fill="#0b262e"/>
+    <path d="M0 392q400-52 800-24t800-6v160H0z" fill="#0f2d35"/>
+    <g transform="translate(620 418) scale(1.05)"><path d="M-60 0L0-72 60 0z" fill="#d8603a"/><path d="M0-72L-24 0h48z" fill="#ffd27a"/><path d="M0-72L4 0h20z" fill="#e9a93f"/></g><g transform="translate(792 404) scale(0.72)"><path d="M-60 0L0-72 60 0z" fill="#3f8f86"/><path d="M0-72L4 0h22z" fill="#0d2229" opacity=".5"/></g><g transform="translate(960 424) scale(1.2)"><path d="M-60 0L0-72 60 0z" fill="#c9a13b"/><path d="M0-72L-24 0h48z" fill="#ffd27a"/><path d="M0-72L4 0h20z" fill="#e9a93f"/></g>
+    <path d="M806 470l-24 9M782 470l24 9" stroke="#6b4a2c" stroke-width="7" stroke-linecap="round"/><path d="M794 432c12 13 16 21 12 29-4 9-20 9-24 0-4-8 2-15 12-29z" fill="#ff9d3c"/><path d="M794 448c6 7 7 11 5 15-2 4-8 4-10 0-2-4 1-8 5-15z" fill="#ffe08a"/>
+    <path d="M0 480q360-26 760 2t840-10v60H0z" fill="#0a1c22"/>
+  </svg>
+  <dl class="ground"><div><dt>The gate</dt><dd>Closes at 22:00. After that, park outside and walk in, 200 m.</dd></div><div><dt>The turning</dt><dd>Left after the red phone box, not at it.</dd></div><div><dt>Late or lost</dt><dd><a href="tel:+441632960187">01632 960 187</a>, until midnight</dd></div><div><dt>Fold Farm Camping</dt><dd><a href="#top">Print the map</a><br><a href="#top">Change a booking</a></dd></div></dl>
+</footer></section>
+
+<section><div class="stub"><h2>The credits</h2><p>For work made by people: a magazine, a film, an open project. It says who did what and with which materials, like the last page of a book.</p></div>
+<footer class="mag">
+  <dl><div><dt>Edited by</dt><dd>Ines Varga and Tom Oyelaran</dd></div><div><dt>Written by</dt><dd>Eleven people who live by rivers</dd></div><div><dt>Drawings</dt><dd>Pia Lindqvist, in ink and cold water</dd></div><div><dt>Type</dt><dd>Gloock and Figtree, both open licence</dd></div><div><dt>Paper</dt><dd>90 g, uncoated, recycled</dd></div><div><dt>Printed</dt><dd>1,200 copies on a slow machine</dd></div><div><dt>Read online</dt><dd><a href="#top">All fourteen issues</a></dd></div><div><dt>Write for us</dt><dd><a href="#top">What we are looking for</a></dd></div></dl>
+  <p class="next"><span>Issue 14, Floods</span><span>Issue 15, Bridges, arrives in May</span></p>
+  <p class="name" aria-label="Rill magazine">Rill</p>
+</footer></section>
+
+<section><div class="stub"><h2>The goodbye</h2><p>For one person or a tiny studio. There is nothing to organise, so it is a sentence. The time is real, and it answers when to expect a reply.</p></div>
+<footer class="solo"><p id="bye">Ilse answers letters in the morning, Lisbon time.</p><ul><li><a href="#top">Write to Ilse</a></li><li><a href="#top">Read the journal</a></li></ul></footer></section>
+
+<section><div class="stub"><h2>The opening hours</h2><p>For a shop with a door. The week is drawn to scale, today is marked, and the headline says whether to set off now.</p></div>
+<footer class="shop">
+  <div><h3 id="open">Shut on Mondays</h3><address>The Fernery, 8 Canal Walk<br><a href="#top">Bring a sick plant</a></address></div>
+  <ol id="hours"><li data-day="1"><span>Monday</span><div class="day"></div><span class="h">Shut</span></li><li data-day="2" data-from="9" data-to="17.5"><span>Tuesday</span><div class="day"><span style="--from:9;--to:17.5"></span></div><span class="h">9:00 to 17:30</span></li><li data-day="3" data-from="9" data-to="17.5"><span>Wednesday</span><div class="day"><span style="--from:9;--to:17.5"></span></div><span class="h">9:00 to 17:30</span></li><li data-day="4" data-from="9" data-to="20"><span>Thursday</span><div class="day"><span style="--from:9;--to:20"></span></div><span class="h">9:00 to 20:00</span></li><li data-day="5" data-from="9" data-to="17.5"><span>Friday</span><div class="day"><span style="--from:9;--to:17.5"></span></div><span class="h">9:00 to 17:30</span></li><li data-day="6" data-from="8" data-to="18"><span>Saturday</span><div class="day"><span style="--from:8;--to:18"></span></div><span class="h">8:00 to 18:00</span></li><li data-day="0" data-from="10" data-to="14"><span>Sunday</span><div class="day"><span style="--from:10;--to:14"></span></div><span class="h">10:00 to 14:00</span></li></ol>
+  <p class="late"><span>We shut the door ten minutes early if nobody is in.</span><span>All five places are invented.</span></p>
+</footer></section>
+</main>
+<script>
+// Time in the place itself, not in the reader's time zone.
+const at = (zone) => {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: zone, weekday: 'long', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date()).map((x) => [x.type, x.value]));
+  return { day: p.weekday, clock: p.hour + ':' + p.minute, t: Number(p.hour) + p.minute / 60 };
+};
+function tick() {
+  const l = at('Europe/Lisbon');
+  const doing = l.t < 7 ? 'is asleep. They read letters at nine' : l.t < 12.5 ? 'is at the desk and will answer today' : l.t < 14 ? 'is at lunch' : l.t < 19 ? 'has stopped answering for today' : 'has gone home. They read letters at nine';
+  document.getElementById('bye').textContent = `It is ${l.clock} in Lisbon. Ilse ${doing}.`;
+
+  const s = at('Europe/London'), rows = [...document.querySelectorAll('#hours li')];
+  const clock = (n) => Math.floor(n) + ':' + (n % 1 ? '30' : '00');
+  const i = rows.findIndex((r) => r.firstElementChild.textContent === s.day), today = rows[i];
+  rows.forEach((r) => { r.classList.toggle('now', r === today); r === today ? r.setAttribute('aria-current', 'date') : r.removeAttribute('aria-current'); });
+  const from = Number(today.dataset.from), to = Number(today.dataset.to);
+  today.style.setProperty('--t', s.t); today.style.setProperty('--mark', s.t >= 7 && s.t <= 21 ? 'block' : 'none');
+  let text;
+  if (to && s.t < from) text = `Opens at ${clock(from)} today`;
+  else if (to && s.t < to) text = `Open until ${clock(to)}`;
+  else { let n = i; do n = (n + 1) % 7; while (!rows[n].dataset.from); text = `Shut. Back ${n === (i + 1) % 7 ? 'tomorrow' : rows[n].firstElementChild.textContent} at ${clock(Number(rows[n].dataset.from))}`; }
+  if (document.getElementById('open').textContent !== text) document.getElementById('open').textContent = text;
+}
+tick(); setInterval(tick, 20000);
+</script>
+</body>
+</html>

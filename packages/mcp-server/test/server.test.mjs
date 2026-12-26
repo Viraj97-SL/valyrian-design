@@ -36,3 +36,8 @@ test('bad input is rejected', async () => {
   assert.ok((await call('search_design', { query: 'x' })).error);
   assert.ok((await call('get_design', { id: 'a'.repeat(200) })).error);
 });
+test('handbook, themes and whole pages can be found and fetched', async () => {
+  assert.match((await call('search_design', { query: 'luxury hotel' })).text, /example\/luxury-hotel \[example\]/);
+  assert.match((await call('get_design', { id: 'handbook/03-colour' })).text, /OKLCH/);
+  assert.match((await call('get_design', { id: 'library/themes-css' })).text, /data-theme/);
+});

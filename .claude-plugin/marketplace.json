@@ -1,12 +1,14 @@
 {
   "name": "valyrian-design",
-  "owner": { "name": "Viraj97-SL" },
-  "description": "The design stage that comes before AI writes your frontend.",
+  "owner": {
+    "name": "Viraj97-SL"
+  },
+  "description": "Design knowledge, examples and process for AI-built frontends.",
   "plugins": [
     {
       "name": "valyrian-design",
       "source": "./plugins/valyrian-design",
-      "description": "Design direction and design review skills for websites, products and data stories.",
+      "description": "Design knowledge, themes, working page parts and templates, plus a process that shows three rendered directions before building and reviews the finished page.",
       "category": "design"
     }
   ]

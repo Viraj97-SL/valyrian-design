@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Product stage: Ottavia, a coffee pot (fictional)</title>
+<!-- valyrian: {"title":"Product stage","category":"Heroes","use":"One physical product whose parts explain why it is good, taken apart and put back together by the reader's own scrolling","tags":["product","sticky","scroll","exploded view"],"tech":"CSS sticky, scroll-driven animation, inline SVG, no JavaScript"} -->
+<style>
+@font-face { font-family: "Funnel Display"; src: url("../../design-library/fonts/funneldisplay.woff2") format("woff2"); font-weight: 300 800; font-display: swap; }
+
+/* ---- Knobs ------------------------------------------------------------ */
+:root {
+  --ground: #f4bd17;        /* the stage; the metal picks up this colour, through --bounce */
+  --ink: #2b1605;
+  --bounce: #e9b423;        /* ground colour reflected in the metal */
+  --paper: #fffaf0;
+  --step: 100svh;           /* scroll distance per step: longer is calmer */
+  --pot: min(76svh, 52rem, 58vw); /* height of the pot on the stage */
+  --display: "Funnel Display", "Trebuchet MS", "Segoe UI", sans-serif;
+  --gutter: clamp(1.25rem, 4.5vw, 6rem);
+}
+@media (min-width: 120rem) { html { font-size: 125%; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--ground); color: var(--ink); font: 400 1.125rem/1.5 var(--display); }
+h1, h2, p, dl, dd { margin: 0; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
+
+.bar { position: absolute; inset: 0 0 auto; z-index: 3; display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1.25rem var(--gutter); }
+.bar a { min-height: 2.75rem; display: inline-flex; align-items: center; text-underline-offset: .25em; }
+.bar .maker { font-weight: 700; text-decoration: none; }
+
+/* ---- Base layout: complete without scroll animation -------------------- */
+.act { position: relative; }
+.stage { height: 100svh; min-height: 34rem; display: grid; place-items: center; position: relative; overflow: clip; }
+.stage svg { height: var(--pot); width: auto; overflow: visible; display: block; position: relative; z-index: 1; left: 3.4vw; }
+.floor { position: absolute; inset: auto 0 0; height: 17svh; background: #e6ab06; }
+
+.open { position: absolute; inset: 0 0 auto; height: 100svh; min-height: 34rem; }
+/* The name is one word. The pot stands in the gap, like an actor between two halves of the set. */
+.name { position: absolute; inset-inline: var(--gutter); top: 50%; translate: 0 -58%; display: flex; justify-content: space-between; font-weight: 800; font-size: 17.4vw; line-height: .8; letter-spacing: -.05em; }
+.name span:last-child { margin-right: .04em; } /* negative tracking lets the last letter overhang its box */
+.open .say { position: absolute; bottom: 3.2svh; left: var(--gutter); width: min(20rem, 40%); font-size: 1.25rem; line-height: 1.3; font-weight: 500; }
+.open .how { position: absolute; bottom: 3.2svh; right: var(--gutter); width: min(15rem, 30%); text-align: right; }
+
+.steps { display: grid; gap: 4rem; padding: 5rem var(--gutter); background: var(--ground); }
+.step h2 { font-weight: 800; font-size: clamp(2.25rem, 1.1rem + 3.4vw, 5rem); line-height: .94; letter-spacing: -.04em; text-wrap: balance; }
+.step p { margin-top: 1.1rem; max-width: 23rem; font-size: 1.25rem; line-height: 1.42; }
+/* Used when the page cannot or should not animate: a fixed exploded drawing beside the steps. */
+.steps .plan { display: block; height: min(58rem, 150vw); width: auto; max-width: 100%; justify-self: center; overflow: visible; }
+@media (min-width: 56rem) {
+  .steps { grid-template-columns: 1fr 1fr; column-gap: 6vw; }
+  .steps .plan { grid-area: 1 / 2 / 5 / 3; align-self: center; }
+  .step { grid-column: 1; align-self: center; }
+}
+
+.buy { position: relative; z-index: 2; background: var(--ink); color: var(--paper); padding: clamp(3.5rem, 9vw, 9rem) var(--gutter); display: grid; gap: 3rem; }
+.buy h2 { font-weight: 800; font-size: clamp(3rem, 1.6rem + 6vw, 7.5rem); line-height: .9; letter-spacing: -.045em; text-wrap: balance; max-width: 9ch; }
+.buy dl { display: grid; grid-template-columns: auto 1fr; gap: .7rem 2rem; align-self: end; font-size: 1.1875rem; }
+.buy dt { color: #e5c98d; } 
+.buy a { justify-self: start; background: var(--ground); color: var(--ink); font-weight: 700; font-size: 1.25rem; padding: 1.1rem 1.6rem; text-decoration: none; }
+.buy a:hover { background: var(--paper); }
+.buy :focus-visible { outline-color: var(--paper); }
+.buy small { font-size: 1rem; color: #e8d9bd; max-width: 30rem; }
+@media (min-width: 56rem) { .buy { grid-template-columns: 1.3fr 1fr; } .buy a { grid-row: 2; } }
+
+@media (max-width: 47.99rem) and (max-aspect-ratio: 1/1) {
+  .name { inset-inline: 0; justify-content: center; top: 5.2rem; translate: 0; font-size: 27vw; }
+  .stage { place-items: end center; padding-bottom: 9.5rem; }
+  .stage svg { height: min(56svh, 118vw); left: 0; }
+  .floor { height: 13.5rem; }
+  .open .say { width: auto; right: var(--gutter); font-size: 1.1875rem; bottom: 1.5rem; }
+  .open .how { display: none; }
+}
+/* A wide, short window (a phone on its side) has no room for the pot and the words together. */
+@media (max-height: 30rem) { .open .how { display: none; } }
+
+/* ---- The performance ----------------------------------------------------
+   animation-range is in the test on purpose: early implementations knew
+   animation-timeline but not ranges, and would play the wrong thing.       */
+@media (prefers-reduced-motion: no-preference) and (min-height: 30.01rem) {
+  @supports ((animation-timeline: view()) and (animation-range: contain 0% contain 100%)) {
+    /* The whole act is five screens tall. The stage sticks; ordinary text scrolls past it.
+       Scroll speed is never touched, so the reader is always in control. */
+    .act { view-timeline: --act block; height: calc(var(--step) * 5); }
+    .stage { position: sticky; top: 0; }
+    .steps { position: absolute; inset: var(--step) 0 0; display: block; padding: 0; background: none; pointer-events: none; }
+    .step { height: var(--step); padding-inline: var(--gutter); display: grid; align-content: center; width: min(39%, 36rem); }
+    .step:nth-child(even) { margin-left: auto; width: min(29.5%, 31rem); padding-left: 0; }
+    .steps .plan { display: none; }
+    .rig, .lid, .top, .disc, .funnel, .base, .steam, .shade { animation: linear both; animation-timeline: --act; animation-range: contain 0% contain 100%; }
+    .rig { animation-name: rig; } .top { animation-name: top; } .disc { animation-name: disc; } .lid { animation-name: lid; }
+    .funnel { animation-name: funnel; } .base { animation-name: base; } .steam { animation-name: steam; } .shade { animation-name: shade; }
+    /* The timeline has 4 screens of travel, so step n is centred at n x 25%. Parts are fully
+       apart just before 25% and come together after 78%: reading time is never moving time. */
+    @keyframes rig { 0%, 4% { transform: none; } 20%, 80% { transform: translateY(4px) scale(.78); } 97%, 100% { transform: none; } }
+    @keyframes top { 0%, 4% { transform: none; opacity: 1; } 20%, 32% { transform: translateY(-276px); opacity: 1; } 42%, 77% { transform: translateY(-276px); opacity: .28; } 82% { opacity: 1; transform: translateY(-276px); } 97%, 100% { transform: none; opacity: 1; } }
+    @keyframes lid { 0%, 20% { transform: none; } 27%, 33% { transform: rotate(34deg); } 40%, 100% { transform: none; } }
+    @keyframes disc { 0%, 4% { transform: none; opacity: 1; } 20%, 32% { transform: translateY(-160px); opacity: .28; } 42%, 58% { opacity: 1; } 67%, 77% { opacity: .28; } 80% { transform: translateY(-160px); opacity: 1; } 95%, 100% { transform: none; opacity: 1; } }
+    @keyframes funnel { 0%, 4% { transform: none; opacity: 1; } 20%, 32% { transform: translateY(-104px); opacity: .28; } 42%, 58% { opacity: 1; } 67%, 77% { opacity: .28; } 80% { transform: translateY(-104px); opacity: 1; } 94%, 100% { transform: none; opacity: 1; } }
+    @keyframes base { 0%, 4% { transform: none; opacity: 1; } 20%, 57% { transform: translateY(192px); opacity: .28; } 67%, 77% { transform: translateY(192px); opacity: 1; } 80% { transform: translateY(192px); opacity: 1; } 95%, 100% { transform: none; opacity: 1; } }
+    @keyframes shade { 0%, 4% { transform: none; opacity: 1; } 20%, 80% { transform: translateY(192px) scaleX(.8); opacity: .35; } 95%, 100% { transform: none; opacity: 1; } }
+    @keyframes steam { 0%, 93% { opacity: 0; transform: translateY(26px); } 100% { opacity: 1; transform: none; } }
+    .lid { transform-box: view-box; transform-origin: 446px 196px; }
+    .rig { transform-box: view-box; transform-origin: 300px 450px; }
+    .shade { transform-box: fill-box; transform-origin: center; }
+
+    @media (max-width: 47.99rem) and (max-aspect-ratio: 1/1) {
+      /* Phone: pot on top, words underneath. The stage paints over the words as they leave. */
+      .step, .step:nth-child(even) { width: auto; margin: 0; padding: 0 var(--gutter); align-content: end; padding-bottom: 5svh; }
+      .step h2 { font-size: 2.375rem; } .step p { font-size: 1.125rem; margin-top: .7rem; }
+      .floor { height: 100%; background: linear-gradient(transparent 62%, #e6ab06 0); }
+      /* The words would otherwise climb over the pot, so they leave before they reach it. */
+      .step { animation: leave linear both; animation-timeline: view(); animation-range: exit 4% exit 28%; }
+      @keyframes leave { to { opacity: 0; } }
+      @keyframes rig { 0%, 4% { transform: none; } 20%, 80% { transform: translateY(-138px) scale(.64); } 97%, 100% { transform: translateY(-120px) scale(.86); } }
+    }
+  }
+}
+.steam { opacity: 0; }
+</style>
+</head>
+<body>
+<header class="bar">
+  <a class="maker" href="#top">Fratelli Ombra</a>
+  <a href="#order">Order one, £48</a>
+</header>
+
+<main id="top">
+<section class="act" aria-label="Ottavia, taken apart">
+  <div class="stage">
+    <div class="floor"></div>
+    <svg viewBox="0 0 600 900" role="img" aria-label="Drawing of an eight-sided aluminium stovetop coffee pot with a black handle">
+      <defs>
+        <!-- Metal is contrast, not grey: each facet mirrors a dark room, a window and the yellow ground. -->
+        <linearGradient id="fa" x1="0" x2="1" y1="0" y2=".1"><stop offset="0" stop-color="#77716a"/><stop offset=".45" stop-color="#aaa59d"/><stop offset="1" stop-color="#d2cec7"/></linearGradient>
+        <linearGradient id="fb" x1="0" x2="1" y1="0" y2=".22"><stop offset="0" stop-color="#f4f3ef"/><stop offset=".3" stop-color="#ffffff"/><stop offset=".34" stop-color="#dedbd5"/><stop offset=".8" stop-color="#c6c2ba"/><stop offset="1" stop-color="#efede8"/></linearGradient>
+        <linearGradient id="fc" x1="0" x2="1" y1="0" y2=".18"><stop offset="0" stop-color="#8f8a82"/><stop offset=".55" stop-color="#77716a"/><stop offset=".58" stop-color="#4b4640"/><stop offset="1" stop-color="#6a645c"/></linearGradient>
+        <linearGradient id="fd" x1="0" x2="1"><stop offset="0" stop-color="#4a443d"/><stop offset=".55" stop-color="#8a7a4e"/><stop offset="1" style="stop-color:var(--bounce)"/></linearGradient>
+        <linearGradient id="glow" x1="0" x2="0" y1="0" y2="1"><stop offset=".45" style="stop-color:var(--bounce)" stop-opacity="0"/><stop offset="1" style="stop-color:var(--bounce)" stop-opacity=".62"/></linearGradient>
+        <linearGradient id="fall" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#2b1605" stop-opacity="0"/><stop offset=".72" stop-color="#2b1605" stop-opacity=".05"/><stop offset="1" stop-color="#2b1605" stop-opacity=".45"/></linearGradient>
+        <linearGradient id="bk" x1="0" x2="1" y1="0" y2=".5"><stop offset="0" stop-color="#4a3b33"/><stop offset=".25" stop-color="#1d130e"/><stop offset="1" stop-color="#0e0805"/></linearGradient>
+        <linearGradient id="cy" x1="0" x2="1"><stop offset="0" stop-color="#4f4942"/><stop offset=".16" stop-color="#a7a29a"/><stop offset=".3" stop-color="#fdfdfb"/><stop offset=".46" stop-color="#bdb8b0"/><stop offset=".7" stop-color="#6d675f"/><stop offset=".9" stop-color="#4b453e"/><stop offset="1" stop-color="#d9a81f"/></linearGradient>
+        <linearGradient id="br" x1="0" x2="1"><stop offset="0" stop-color="#7a4d0c"/><stop offset=".35" stop-color="#ffe49a"/><stop offset="1" stop-color="#8a5a10"/></linearGradient>
+        <radialGradient id="sh"><stop offset="0" stop-color="#2b1605" stop-opacity=".62"/><stop offset=".55" stop-color="#2b1605" stop-opacity=".28"/><stop offset="1" stop-color="#2b1605" stop-opacity="0"/></radialGradient>
+        <pattern id="holes" width="9" height="6" patternUnits="userSpaceOnUse"><ellipse cx="2.5" cy="1.6" rx="1.5" ry=".8" fill="#3b352f"/><ellipse cx="7" cy="4.6" rx="1.5" ry=".8" fill="#3b352f"/></pattern>
+        <pattern id="thread" width="10" height="9" patternUnits="userSpaceOnUse"><path d="M0 1.5h10" stroke="#fff" stroke-opacity=".75" stroke-width="1.6"/><path d="M0 5.5h10" stroke="#241a12" stroke-opacity=".6" stroke-width="3"/></pattern>
+
+        <g id="p-base">
+          <rect x="209" y="426" width="182" height="46" fill="url(#cy)"/><rect x="209" y="430" width="182" height="36" fill="url(#thread)"/>
+          <ellipse cx="300" cy="426" rx="91" ry="11" fill="#cbc6be"/><ellipse cx="300" cy="427" rx="80" ry="8" fill="#4d473f"/>
+          <path d="M194 470 L224 463 L300 461 L376 463 L406 470 L376 478 L224 478Z" fill="#efeee9"/>
+          <path d="M194 470 L224 476 L186 764 L138 748Z" fill="url(#fa)"/>
+          <path d="M224 476 L300 478 L300 772 L186 764Z" fill="url(#fb)"/>
+          <path d="M300 478 L376 476 L414 764 L300 772Z" fill="url(#fc)"/>
+          <path d="M376 476 L406 470 L462 748 L414 764Z" fill="url(#fd)"/>
+          <path d="M194 470 L224 476 L300 478 L376 476 L406 470 L462 748 L414 764 L300 772 L186 764 L138 748Z" fill="url(#glow)"/>
+          <path d="M224 476 L186 764 M300 478 V772 M376 476 L414 764" stroke="#fff" stroke-opacity=".75" stroke-width="1.6" fill="none"/>
+          <path d="M138 748 L186 764 L300 772 L414 764 L462 748 L459 757 L412 775 L300 783 L188 775 L141 757Z" fill="#3a2c18"/>
+          <path d="M194 470 L224 476 L300 478 L376 476 L406 470" stroke="#fff" stroke-width="2.2" fill="none"/>
+          <!-- safety valve -->
+          <ellipse cx="349" cy="560" rx="17" ry="18" fill="#2b1605" opacity=".35"/><path d="M334 548 l14 -7 14 7 v16 l-14 7 -14 -7Z" fill="url(#br)"/><circle cx="348" cy="556" r="6.5" fill="#6d430a"/><circle cx="347" cy="555" r="3" fill="#ffe9ad"/>
+        </g>
+        <g id="p-funnel">
+          <path d="M287 470 h26 v182 l-26 9Z" fill="url(#cy)"/>
+          <path d="M224 412 h152 l-6 48 q-2 12 -16 14 l-34 5 v8 h-40 v-8 l-34 -5 q-14 -2 -16 -14Z" fill="url(#cy)"/>
+          <ellipse cx="300" cy="412" rx="84" ry="11" fill="#e4e1db"/><ellipse cx="300" cy="411" rx="75" ry="8.5" fill="#2a160a"/>
+          <path d="M226 411 q22 -23 74 -24 t74 24 q-30 8 -74 8 t-74 -8Z" fill="#4a2811"/>
+          <path d="M244 404 q26 -12 56 -13" stroke="#8a5426" stroke-width="3" stroke-linecap="round" fill="none" stroke-dasharray="1 7"/>
+          <path d="M262 409 h2 m14 -6 h2 m12 5 h2 m16 -9 h2 m9 8 h2 m15 -3 h2 m10 5 h2 m-56 2 h2" stroke="#a5662f" stroke-width="3" stroke-linecap="round"/>
+        </g>
+        <g id="p-disc">
+          <path d="M218 424 v9 a82 11 0 0 0 164 0 v-9Z" fill="#c9451f"/><ellipse cx="300" cy="424" rx="82" ry="11" fill="#e8643a"/>
+          <ellipse cx="300" cy="423" rx="64" ry="8" fill="#cbc7bf"/><ellipse cx="300" cy="423" rx="60" ry="7" fill="url(#holes)"/>
+        </g>
+        <g id="p-top">
+          <!-- handle first, so the body overlaps its root -->
+          <path d="M424 214 L520 206 Q548 205 547 232 L526 424 Q522 446 502 443 L496 442 Q486 440 487 428 L502 262 Q503 250 491 251 L418 258Z" fill="url(#bk)"/>
+          <path d="M432 220 L520 212 Q538 212 538 230 L520 408" fill="none" stroke="#a48b7c" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+          <!-- spout -->
+          <path d="M158 196 L112 184 L186 296Z" fill="url(#fa)"/><path d="M158 196 L112 184 L104 177 L164 190Z" fill="#f4f3ef"/>
+          <path d="M150 192 L192 188 L236 404 L205 398Z" fill="url(#fa)"/>
+          <path d="M192 196 L300 199 L300 408 L236 405Z" fill="url(#fb)"/>
+          <path d="M300 199 L408 196 L364 405 L300 408Z" fill="url(#fc)"/>
+          <path d="M408 196 L450 190 L395 398 L364 405Z" fill="url(#fd)"/>
+          <path d="M150 192 L450 190 L395 398 L364 405 L236 405 L205 398Z" fill="url(#fall)"/>
+          <path d="M192 196 L236 405 M300 199 V408 M408 196 L364 405" stroke="#fff" stroke-opacity=".75" stroke-width="1.6" fill="none"/>
+          <!-- collar with grip ribs -->
+          <path d="M198 397 L236 404 H364 L402 397 L406 452 L372 461 H228 L194 452Z" fill="url(#cy)"/>
+          <path d="M198 397 L236 404 H364 L402 397" stroke="#fff" stroke-width="2" fill="none"/>
+          <path d="M212 408v42M224 410v44M238 412v44M254 413v44M271 413v44M289 413v44M307 413v44M325 413v44M343 413v44M360 412v44M374 410v44M387 408v42" stroke="#2b1605" stroke-opacity=".35" stroke-width="3" stroke-linecap="round"/>
+          <path d="M194 452 L228 461 H372 L406 452 L404 458 L371 468 H229 L196 458Z" fill="#40372c"/>
+        </g>
+        <g id="p-well"><path d="M146 191 L192 181 H408 L454 189 L408 198 H192Z" fill="#54493d"/><path d="M190 190 Q300 180 410 190 L396 195 H204Z" fill="#3c1c0a"/><path d="M288 194 l4 -40 h16 l4 40Z" fill="url(#cy)"/><ellipse cx="300" cy="154" rx="9" ry="3" fill="#3a332c"/></g>
+        <g id="p-lid">
+          <path d="M146 191 L262 134 H284 L192 198Z" fill="url(#fa)"/><path d="M192 198 L284 134 H300 V201Z" fill="url(#fb)"/><path d="M300 201 V134 H316 L408 198Z" fill="url(#fc)"/><path d="M408 198 L316 134 H338 L454 189Z" fill="url(#fd)"/>
+          <path d="M146 191 L192 198 L300 201 L408 198 L454 189" stroke="#fff" stroke-width="2.4" fill="none"/><path d="M284 134 L192 198 M300 134 V201 M316 134 L408 198" stroke="#fff" stroke-opacity=".7" stroke-width="1.5" fill="none"/>
+          <path d="M280 134 h40 l-6 -14 h-28Z" fill="#2a1d15"/><path d="M272 82 L286 72 H314 L328 82 L322 118 H278Z" fill="url(#bk)"/><path d="M286 72 H314 L328 82 L314 88 H286 L272 82Z" fill="#5a4a40"/><path d="M286 88 L290 118" stroke="#8f7a6c" stroke-width="2"/>
+        </g>
+        <filter id="soft" x="-1" width="3" y="-.3" height="1.6"><feGaussianBlur stdDeviation="5"/></filter>
+        <g id="p-steam" filter="url(#soft)" fill="none" stroke="#fffaf0" stroke-linecap="round" stroke-width="15"><path d="M96 160 q-22 -28 0 -54 t0 -56"/><path d="M66 150 q-16 -22 0 -42 t0 -40" stroke-width="10"/></g>
+      </defs>
+      <g class="rig">
+        <ellipse class="shade" cx="318" cy="780" rx="260" ry="30" fill="url(#sh)"/>
+        <use class="funnel" href="#p-funnel"/><use class="base" href="#p-base"/><use class="disc" href="#p-disc"/>
+        <g class="top"><use href="#p-well"/><g class="lid"><use href="#p-lid"/></g><use href="#p-top"/><use class="steam" href="#p-steam"/></g>
+      </g>
+    </svg>
+  </div>
+
+  <div class="open">
+    <h1 class="name" aria-label="Ottavia"><span aria-hidden="true">Otta</span><span aria-hidden="true">via</span></h1>
+    <p class="say">A stovetop coffee pot with eight sides, four parts and nothing to plug in.</p>
+    <p class="how">Scroll to take it apart.</p>
+  </div>
+
+  <div class="steps">
+    <div class="step"><h2>Coffee arrives upstairs</h2><p>It climbs the column and fills the top. Lift the lid and you can watch. When it turns pale and starts to splutter, take it off the heat.</p></div>
+    <div class="step"><h2>One basket, filled level</h2><p>Heap the grounds, sweep them flat and leave them loose. The orange ring seals the joint. It wears out in time, and a new one is £3.</p></div>
+    <div class="step"><h2>Water waits below</h2><p>Fill to just under the brass valve. The base is thicker than the rest, so it warms evenly and sits still on a small ring.</p></div>
+    <div class="step"><h2>Then it is one thing again</h2><p>A half turn closes it. Eight sides give a wet hand something to hold.</p></div>
+    <svg class="plan" viewBox="60 -200 500 1180" aria-hidden="true">
+      <g transform="translate(0 -276)"><use href="#p-well"/><use href="#p-lid"/><use href="#p-top"/></g>
+      <use href="#p-disc" transform="translate(0 -160)"/><use href="#p-funnel" transform="translate(0 -104)"/><use href="#p-base" transform="translate(0 192)"/>
+    </svg>
+  </div>
+</section>
+
+<section class="buy" id="order">
+  <h2>Six small cups, one pot</h2>
+  <dl><dt>Holds</dt><dd>300 ml of water</dd><dt>Stands</dt><dd>22 cm to the knob</dd><dt>Works on</dt><dd>Gas, electric and camp stoves</dd><dt>Not on</dt><dd>Induction, without a steel plate</dd></dl>
+  <a href="#order">Order Ottavia, £48</a>
+  <small>Ottavia and Fratelli Ombra are invented for this demo.</small>
+</section>
+</main>
+</body>
+</html>

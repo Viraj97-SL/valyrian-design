@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Idris Halvorsen, search engineer</title>
+<!-- valyrian: {"title":"Engineer portfolio with a live search demo","category":"Template","use":"Portfolio for an AI or software engineer whose best argument is something the visitor can operate","tags":["portfolio","engineer","explainer","canvas","interactive"],"tech":"Canvas 2D, a real graph search in vanilla JS, SVG chart, CSS grid"} -->
+<meta name="description" content="Idris Halvorsen builds search systems. Ask the field of documents a question and watch how a search finds the answer by skipping most of them.">
+<style>
+@font-face{font-family:"Schibsted Grotesk";src:url("../../design-library/fonts/schibstedgrotesk.woff2") format("woff2");font-weight:400 900;font-display:swap}
+/* ---------- Knobs. Change these first. ---------- */
+:root{
+  --field:#ffc61a;        /* the demo's ground. One loud colour, spent on the demo and nowhere else until the end */
+  --ink:#19150a;          /* a black mixed from the yellow, so the two sit together */
+  --ink-soft:#5b5443;     /* 7:1 on white */
+  --paper:#ffffff;
+  --rule:#d9d4c7;
+  --miss:#b3001b;         /* only ever means "the search got it wrong" */
+  --face:"Schibsted Grotesk","Helvetica Neue",Arial,sans-serif;
+  --edge:clamp(1.125rem,4vw,4rem);
+  --display:clamp(3.6rem,8.1vw,8.75rem);
+  --title:clamp(1.9rem,3.4vw,3.25rem);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 1.0625rem/1.55 var(--face)}
+h1,h2,h3,p,ul,ol,dl,dd,figure{margin:0;padding:0}
+ul,ol{list-style:none}
+h1,h2,h3{text-wrap:balance}
+p{text-wrap:pretty}
+a{color:inherit;text-underline-offset:.18em;text-decoration-thickness:.08em}
+a:hover{text-decoration-thickness:.16em}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.skip{position:absolute;left:var(--edge);top:-5rem;background:var(--ink);color:#fff;padding:.75rem 1rem;z-index:9}
+.skip:focus{top:.5rem}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* ---------- Opening: headline, field, control bar. One yellow sheet. ---------- */
+.open,.top{background:var(--field)}
+.top{display:flex;flex-wrap:wrap;gap:.25rem 1.75rem;align-items:baseline;padding:1rem var(--edge)}
+.top a{display:inline-block;padding:.3rem 0;text-decoration:none;font-weight:500}
+.top a:hover{text-decoration:underline}
+.top .me{font-weight:800;margin-right:auto}
+h1{font-size:var(--display);line-height:.94;letter-spacing:-.045em;font-weight:900;margin-left:-.04em}
+.lead h1{white-space:nowrap}
+.lead{display:grid;grid-template-columns:auto minmax(19rem,27rem);gap:1rem clamp(1.5rem,3vw,4rem);align-items:end;justify-content:space-between;padding:clamp(.25rem,1.5vw,1.5rem) var(--edge) 0}
+.say p{max-width:39rem;line-height:1.42;font-weight:500}
+.asks{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.9rem}
+.asks button{background:none;border:2px solid var(--ink);border-radius:2rem;padding:.35rem .8rem;font-weight:600;font-size:.9375rem;cursor:pointer;line-height:1.3}
+.asks button:hover{background:rgb(25 21 10/.1)}
+.asks button[aria-pressed=true]{background:var(--ink);color:var(--field)}
+.field{position:relative;height:clamp(20rem,54vh,40rem);margin-top:1rem;overflow:hidden;cursor:crosshair;touch-action:manipulation}
+.field:focus-visible{outline-offset:-6px}
+.field svg,.field canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.field path{stroke:var(--ink);stroke-width:5.6;stroke-linecap:round;vector-effect:non-scaling-stroke;fill:none}
+.js .field svg{display:none}
+/* The bar states the result in words. The canvas alone would tell a screen reader nothing. */
+.bar{background:var(--ink);color:#fff;display:grid;grid-template-columns:minmax(0,1fr) minmax(16rem,26rem);gap:1rem 3rem;align-items:center;padding:1.1rem var(--edge) 1.25rem}
+.found{font-size:clamp(1.25rem,2.1vw,1.875rem);line-height:1.2;font-weight:700;letter-spacing:-.015em;min-height:2.4em}
+.found b{color:var(--field);font-weight:800}
+.found.bad b{color:#ff9f9f}
+.width label{display:flex;justify-content:space-between;gap:1rem;font-weight:600}
+.width output{font-variant-numeric:tabular-nums}
+.width small{display:flex;justify-content:space-between;font-size:.875rem;color:#d5cfbf}
+input[type=range]:focus-visible{outline-offset:-2px}
+input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:2.25rem;margin:0;background:none;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:4px;background:#8c846f}
+input[type=range]::-moz-range-track{height:4px;background:#8c846f}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-11px;border-radius:50%;background:var(--field);border:0}
+input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:var(--field);border:0}
+.bar :focus-visible{outline-color:var(--field)}
+html:not(.js) .asks,html:not(.js) .width{display:none}
+
+/* ---------- Explanation ---------- */
+section{padding:clamp(4rem,9vw,8.5rem) var(--edge)}
+h2{font-size:var(--title);line-height:1.04;letter-spacing:-.03em;font-weight:800}
+.why{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:3rem clamp(2rem,7vw,7rem);align-items:start}
+.why .words{max-width:33rem}
+.why .words p{margin-top:1.15rem}
+.why .words p strong{font-weight:700}
+.chart{position:relative;max-width:52rem}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart text{font:500 15px var(--face);fill:var(--ink)}
+.chart .soft{fill:var(--ink-soft)}
+.chart figcaption{margin-top:1rem;color:var(--ink-soft);font-size:.9688rem;max-width:36rem}
+.chart .here{font-weight:800}
+
+/* ---------- Work: one long case, two short ones, two failures ---------- */
+.work{padding-top:clamp(2rem,4vw,3.5rem);border-top:4px solid var(--ink);margin-inline:var(--edge);padding-inline:0}
+.case{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:2.5rem clamp(2rem,7vw,7rem);margin-top:clamp(2.5rem,5vw,4.5rem)}
+.case h3{font-size:clamp(1.5rem,2.2vw,2.125rem);line-height:1.12;letter-spacing:-.02em;font-weight:800}
+.case .for{color:var(--ink-soft);margin-top:.5rem}
+.case dl{margin-top:1.5rem;display:grid;gap:1.1rem;max-width:33rem}
+.case dt{font-weight:700}
+.ranks{display:grid;grid-template-columns:minmax(0,1fr) clamp(2rem,6vw,5.5rem) minmax(0,1fr);align-items:end}
+.ranks h4{margin:0 0 .75rem;font-size:1rem;line-height:1.3;font-weight:700}
+.ranks li{height:2.875rem;display:flex;align-items:center;gap:.65rem;border-top:1px solid var(--rule);line-height:1.15;font-size:.9688rem}
+.ranks li::before{content:attr(data-n);font-variant-numeric:tabular-nums;color:var(--ink-soft);min-width:1ch}
+.ranks li.hit{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:700;padding-inline:.6rem;margin-inline:-.6rem}
+.ranks li.hit::before{color:var(--field)}
+.ranks svg{width:100%;height:17.25rem;display:block}
+.ranks path{fill:none;stroke:var(--ink);stroke-width:2.5;vector-effect:non-scaling-stroke}
+.ranks path.dim{stroke:#b9b2a0;stroke-width:1.25}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2.5rem clamp(2rem,7vw,7rem);margin-top:clamp(3.5rem,7vw,6rem)}
+.pair>div{border-top:1px solid var(--ink);padding-top:1.25rem}
+.pair h3{font-size:1.5rem;line-height:1.15;letter-spacing:-.015em;font-weight:800}
+.pair p{margin-top:.75rem;max-width:34rem}
+.swap{display:block;width:100%;max-width:30rem;height:auto;margin-top:1.5rem}
+.swap text{font:600 14px var(--face)}
+
+.wrong{background:#ece8dc;display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:2.5rem clamp(2rem,7vw,7rem)}
+.wrong ul{display:grid;gap:2rem}
+.wrong li h3{font-size:1.375rem;line-height:1.2;font-weight:800;letter-spacing:-.01em}
+.wrong li p{margin-top:.5rem;max-width:38rem}
+
+.notes ol{margin-top:2rem}
+.notes li{display:grid;grid-template-columns:9rem minmax(0,1fr) auto;gap:.25rem 2rem;align-items:baseline;border-top:1px solid var(--rule);padding:1.05rem 0}
+.notes li:last-child{border-bottom:1px solid var(--rule)}
+.notes a{display:block;padding:.2rem 0;font-size:clamp(1.125rem,1.7vw,1.5rem);font-weight:700;letter-spacing:-.015em;line-height:1.2;text-decoration-color:transparent}
+.notes a:hover{text-decoration-color:currentColor}
+.notes span{color:var(--ink-soft);font-variant-numeric:tabular-nums}
+
+/* ---------- Contact: the yellow comes back once ---------- */
+.talk{background:var(--field);display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:3rem clamp(2rem,7vw,7rem);align-items:start}
+.talk h2{font-size:clamp(2.5rem,5.6vw,5.25rem);line-height:.96;letter-spacing:-.04em;font-weight:900}
+.talk .bio{margin-top:1.75rem;max-width:34rem;font-size:1.125rem;font-weight:500}
+.talk .bio+.bio{margin-top:1rem}
+form{display:grid;gap:1.15rem}
+form label{font-weight:700;display:block;margin-bottom:.35rem}
+form input,form textarea{width:100%;background:#fff;border:2px solid var(--ink);border-radius:0;padding:.75rem .85rem;font-size:1.0625rem}
+form textarea{min-height:8.5rem;resize:vertical;display:block}
+form [aria-invalid=true]{border-color:var(--miss);box-shadow:0 0 0 1px var(--miss)}
+.err{color:#8f0015;font-weight:700;font-size:.9688rem;margin-top:.35rem}
+.err:empty{display:none}
+.send{justify-self:start;background:var(--ink);color:#fff;border:2px solid var(--ink);padding:.85rem 1.5rem;font-weight:700;cursor:pointer}
+.send:hover{background:#000}
+.send:active{translate:0 1px}
+.sent{border:2px solid var(--ink);padding:1.5rem;font-weight:500}
+.sent strong{display:block;font-size:1.5rem;font-weight:800;margin-bottom:.4rem}
+footer{background:var(--ink);color:#e9e4d6;padding:2rem var(--edge) 2.5rem;display:flex;flex-wrap:wrap;gap:.75rem 2rem;justify-content:space-between}
+footer p{max-width:44rem}
+footer :focus-visible{outline-color:var(--field)}
+
+@media (max-width:820px){
+  .lead{grid-template-columns:minmax(0,1fr)}
+  .wide{display:none}
+  .lead h1{white-space:normal}
+  .why,.case,.pair,.wrong,.talk{grid-template-columns:minmax(0,1fr)}
+  .bar{grid-template-columns:1fr}
+}
+@media (max-width:600px){
+  h1{font-size:clamp(2.85rem,14.6vw,5rem);line-height:.9}
+  .top .me{flex-basis:100%}
+  .top{gap:0 1.25rem}
+  /* Questions become a row the thumb can push sideways, so the field stays on the first screen. */
+  .asks{flex-wrap:nowrap;overflow-x:auto;margin:.75rem calc(var(--edge)*-1) 0;padding:.3rem var(--edge) .6rem;scrollbar-width:none}
+  .asks button{flex:none;min-height:2.75rem}
+  .field{height:min(62vh,28rem);margin-top:0}
+  .chart text{font-size:23px}
+  .notes li{grid-template-columns:1fr auto}
+  .notes li a{grid-column:1/-1;grid-row:1}
+  .ranks li{font-size:.875rem;gap:.45rem}
+}
+/* On very wide screens everything grows together, so lines and gaps keep their proportions. */
+@media (min-width:1900px){html{font-size:125%}}
+</style>
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="me" href="#top">Idris Halvorsen</a>
+  <nav aria-label="Main" style="display:contents">
+    <a href="#work">Work</a><a href="#wrong">Mistakes</a><a href="#notes">Notes</a><a href="#talk">Contact</a>
+  </nav>
+</header>
+<main id="main">
+<div class="open">
+<div class="lead">
+<h1 id="top">Good search <br class="wide">is mostly <br class="wide">skipping.</h1>
+<div class="say">
+  <p>I build search for companies with too many documents. Here are 620 from a heating firm, placed so that similar ones sit together. Ask something, or press anywhere in the yellow, and watch it find the closest without reading most of them.</p>
+  <div class="asks" role="group" aria-label="Example questions">
+    <button type="button" data-q="70,390" aria-pressed="true">Why does it bang at night?</button>
+    <button type="button" data-q="352,250" aria-pressed="false">What is error E4?</button>
+    <button type="button" data-q="800,470" aria-pressed="false">Am I still covered?</button>
+    <button type="button" data-q="905,330" aria-pressed="false">Which valve fits HX-204?</button>
+  </div>
+</div>
+</div>
+<div class="field" id="field">
+  <svg viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true"><path id="pts" d="M494 540h0M623 696h0M537 474h0M648 905h0M976 805h0M70 359h0M267 319h0M337 99h0M287 699h0M592 230h0M691 113h0M78 264h0M509 872h0M268 275h0M273 697h0M444 520h0M67 390h0M900 222h0M532 474h0M594 140h0M637 839h0M499 422h0M361 83h0M129 431h0M320 685h0M806 659h0M330 164h0M774 644h0M83 292h0M271 530h0M708 58h0M283 398h0M151 445h0M864 91h0M61 319h0M230 737h0M579 104h0M567 920h0M266 659h0M878 338h0M929 863h0M685 130h0M271 727h0M571 522h0M244 731h0M350 549h0M145 262h0M78 306h0M637 894h0M878 217h0M382 258h0M119 203h0M90 288h0M150 296h0M110 125h0M703 178h0M516 391h0M836 748h0M163 205h0M431 455h0M911 240h0M455 652h0M628 133h0M504 504h0M450 574h0M484 409h0M73 336h0M502 77h0M291 122h0M908 770h0M784 600h0M663 188h0M980 729h0M504 451h0M694 247h0M902 188h0M900 140h0M460 389h0M748 692h0M534 349h0M919 986h0M114 324h0M703 743h0M265 736h0M758 548h0M318 675h0M62 391h0M752 566h0M568 388h0M899 284h0M594 103h0M752 139h0M972 182h0M630 801h0M814 580h0M196 296h0M984 776h0M806 680h0M230 611h0M783 512h0M194 621h0M380 168h0M904 758h0M940 824h0M266 627h0M821 848h0M819 683h0M891 424h0M137 224h0M307 148h0M957 742h0M206 651h0M855 395h0M258 442h0M309 237h0M265 659h0M651 879h0M657 134h0M620 72h0M294 204h0M492 483h0M688 78h0M357 264h0M796 685h0M534 554h0M171 789h0M711 249h0M393 170h0M268 778h0M866 228h0M797 707h0M199 530h0M913 336h0M898 173h0M131 361h0M478 512h0M921 274h0M85 226h0M916 225h0M323 151h0M368 383h0M334 192h0M340 106h0M693 190h0M547 796h0M508 641h0M906 713h0M290 741h0M773 622h0M925 92h0M841 601h0M916 84h0M127 294h0M239 661h0M926 699h0M524 579h0M739 559h0M643 202h0M289 896h0M829 557h0M54 166h0M320 219h0M313 652h0M269 704h0M478 459h0M542 813h0M950 774h0M695 165h0M929 217h0M774 447h0M631 985h0M110 233h0M928 204h0M521 712h0M14 855h0M118 336h0M832 598h0M898 183h0M614 152h0M631 764h0M491 455h0M529 789h0M616 796h0M55 596h0M179 44h0M667 111h0M620 54h0M237 968h0M134 203h0M486 669h0M923 882h0M461 14h0M913 735h0M572 152h0M786 598h0M633 822h0M986 770h0M335 171h0M373 308h0M234 736h0M733 398h0M958 250h0M900 902h0M876 286h0M934 88h0M103 273h0M622 763h0M850 704h0M781 610h0M102 239h0M478 441h0M532 403h0M543 636h0M928 862h0M490 490h0M956 840h0M908 14h0M883 109h0M821 657h0M731 224h0M750 576h0M503 418h0M276 422h0M607 313h0M145 185h0M612 836h0M943 953h0M216 522h0M478 352h0M663 710h0M545 478h0M708 135h0M123 243h0M156 133h0M373 169h0M875 125h0M265 718h0M708 330h0M119 217h0M787 511h0M504 365h0M257 778h0M307 706h0M674 842h0M499 408h0M696 227h0M729 682h0M790 685h0M746 441h0M257 663h0M96 230h0M378 260h0M767 456h0M656 537h0M290 432h0M337 144h0M927 858h0M298 234h0M334 134h0M361 794h0M98 127h0M341 156h0M573 841h0M980 839h0M63 67h0M595 854h0M782 435h0M279 702h0M945 171h0M926 72h0M141 387h0M258 679h0M270 675h0M744 153h0M921 345h0M242 651h0M806 485h0M839 335h0M877 242h0M335 251h0M938 106h0M970 788h0M829 351h0M927 953h0M952 662h0M330 236h0M626 155h0M671 117h0M746 564h0M581 520h0M310 654h0M363 188h0M428 145h0M347 297h0M288 580h0M188 274h0M104 307h0M889 845h0M86 400h0M190 696h0M386 226h0M723 454h0M491 492h0M287 513h0M945 750h0M827 468h0M718 166h0M629 799h0M148 617h0M105 159h0M277 692h0M879 861h0M579 825h0M461 716h0M902 291h0M374 321h0M925 703h0M868 272h0M533 380h0M874 226h0M460 311h0M245 678h0M691 107h0M916 298h0M302 209h0M928 783h0M244 668h0M674 252h0M930 711h0M590 822h0M318 240h0M906 218h0M540 867h0M351 372h0M104 367h0M314 769h0M593 860h0M768 597h0M923 176h0M190 655h0M88 267h0M806 568h0M895 728h0M428 409h0M495 437h0M836 439h0M182 730h0M911 273h0M880 554h0M222 654h0M835 593h0M667 151h0M914 677h0M792 529h0M849 666h0M896 161h0M281 796h0M943 87h0M197 639h0M101 367h0M774 934h0M627 175h0M448 543h0M199 810h0M729 207h0M674 109h0M925 189h0M799 616h0M106 455h0M123 170h0M83 164h0M568 470h0M915 134h0M161 456h0M600 147h0M734 620h0M943 210h0M629 684h0M653 928h0M523 589h0M291 626h0M902 791h0M887 268h0M525 503h0M345 97h0M813 445h0M821 424h0M255 723h0M453 531h0M790 719h0M392 610h0M93 246h0M903 832h0M42 162h0M803 391h0M521 782h0M855 123h0M448 499h0M59 268h0M942 652h0M228 714h0M521 465h0M705 177h0M35 874h0M766 570h0M96 298h0M286 738h0M945 801h0M123 244h0M467 456h0M562 800h0M793 395h0M808 666h0M496 303h0M320 260h0M113 228h0M814 457h0M643 537h0M217 14h0M687 198h0M214 668h0M108 337h0M243 794h0M574 855h0M885 699h0M854 558h0M302 796h0M278 631h0M343 166h0M662 948h0M165 179h0M955 82h0M462 453h0M655 798h0M920 335h0M310 608h0M514 852h0M664 304h0M588 199h0M940 341h0M928 335h0M932 842h0M304 89h0M981 396h0M954 853h0M549 572h0M620 819h0M68 415h0M944 261h0M674 230h0M314 810h0M279 211h0M802 546h0M726 263h0M638 81h0M865 342h0M498 575h0M277 682h0M354 103h0M933 351h0M802 500h0M574 146h0M922 151h0M849 542h0M135 257h0M392 226h0M504 404h0M484 461h0M657 157h0M317 127h0M907 789h0M665 117h0M441 239h0M913 900h0M259 942h0M461 416h0M595 796h0M686 243h0M601 835h0M77 287h0M59 427h0M915 841h0M536 351h0M370 85h0M129 87h0M395 225h0M32 545h0M243 642h0M303 306h0M364 284h0M100 248h0M471 281h0M954 824h0M766 166h0M872 219h0M360 184h0M918 748h0M884 319h0M614 819h0M604 153h0M339 158h0M778 576h0M581 791h0M248 687h0M843 558h0M633 817h0M362 160h0M683 144h0M814 436h0M354 329h0M133 128h0M552 822h0M678 889h0M508 498h0M231 721h0M410 400h0M698 168h0M667 802h0M262 704h0M815 495h0M565 767h0M354 239h0M469 427h0M646 788h0M929 720h0M332 467h0M742 778h0M633 605h0M771 525h0M286 674h0M500 327h0M608 103h0M871 557h0M241 683h0M661 742h0M665 804h0M275 617h0M608 762h0M820 399h0M626 731h0M144 304h0M545 477h0M101 66h0M459 607h0M673 129h0M314 626h0M128 328h0M613 248h0M95 192h0M539 481h0M705 109h0M544 358h0M721 793h0M629 54h0M675 893h0M320 291h0M284 730h0M124 229h0M790 597h0M636 881h0M808 637h0M647 88h0M237 646h0M368 285h0M572 526h0M918 767h0M846 191h0M255 665h0M636 149h0M75 726h0M744 942h0M716 559h0M751 663h0M543 551h0M557 805h0M539 488h0M313 166h0M774 245h0M669 131h0M634 774h0M620 846h0M87 248h0M755 53h0M585 773h0M462 434h0M315 227h0M66 213h0M59 345h0M14 25h0M532 832h0M644 175h0M820 535h0M470 531h0M868 222h0M479 373h0M544 373h0M612 125h0M657 150h0M704 181h0M45 478h0M317 869h0M757 649h0M657 591h0M204 780h0M383 264h0M82 350h0M569 895h0M933 724h0M472 553h0M872 722h0M815 596h0M325 260h0M246 685h0M627 129h0M828 492h0M653 782h0M852 652h0M357 372h0M102 251h0M78 353h0"/></svg>
+</div>
+<div class="bar">
+  <p class="found" id="found" role="status">A search like this one usually reads fewer than <b>one in ten</b> documents.</p>
+  <div class="width">
+    <label for="ef"><span>How many leads it keeps open</span><output id="efout" for="ef">3</output></label>
+    <input type="range" id="ef" min="1" max="16" value="3">
+    <small><span>Quick, can miss</span><span>Slower, surer</span></small>
+  </div>
+</div>
+</div>
+
+<section class="why" id="why">
+  <div class="words">
+    <h2>It asks for directions.</h2>
+    <p>Every document knows a handful of its neighbours. The search starts at one document, checks that one’s neighbours, and moves to whichever is closest to your question. Then it does the same again. When no neighbour is closer, it stops.</p>
+    <p><strong>That is also how it fails.</strong> It can walk into a corner where every neighbour is further away, and stop there, sure of itself and wrong. Keeping more leads open lets it back out and try another way round.</p>
+    <p>So there is no “best” setting, only a trade between reading more and missing more. Most of my work is finding where a particular business should stand on this curve. Move the slider above and the marker moves with it.</p>
+  </div>
+  <figure class="chart">
+    <svg viewBox="0 0 640 430" role="img" aria-labelledby="ct cd" id="chart">
+      <title id="ct">Right answers against documents read</title>
+      <desc id="cd">As the search reads more documents, the share of right answers climbs steeply, then flattens close to 100 percent.</desc>
+      <g id="grid"><path d="M56 32H616M56 202H616M56 372H616" stroke="#d9d4c7"/><text x="56" y="14">Right answers</text><text x="616" y="404" text-anchor="end">Documents read</text></g>
+      <path id="curve" d="M60 215 C110 120 150 62 230 42 S480 30 610 28" fill="none" stroke="#19150a" stroke-width="4"/>
+      <g id="mark"></g>
+    </svg>
+    <figcaption id="cap">Measured in your browser on 300 random questions against the field above. The sketch you see without scripts shows the usual shape.</figcaption>
+  </figure>
+</section>
+
+<section class="work" id="work">
+  <h2>Three jobs, told properly</h2>
+  <article class="case">
+    <div>
+      <h3>The search that understood everything except part numbers</h3>
+      <p class="for">Brannock Heating, eleven weeks, with two of their engineers</p>
+      <dl>
+        <div><dt>What was wrong</dt><dd>Fitters typed “HX-204” and got valves that were similar to an HX-204. In plumbing, similar floods a kitchen.</dd></div>
+        <div><dt>What I did</dt><dd>Ran a plain word index beside the meaning-based one, and let an exact match on a part number outrank everything. The clever part stayed for real questions.</dd></div>
+        <div><dt>What I would do differently</dt><dd>Sit in the van first. Two days with a fitter would have shown me the part-number habit before I built anything.</dd></div>
+      </dl>
+    </div>
+    <div class="ranks" role="group" aria-label="Results for HX-204 before and after">
+      <div><h4>“HX-204” before</h4><ol>
+        <li data-n="1">HX-210 valve</li><li data-n="2">Valve guide</li><li data-n="3">HV-204 pump</li><li data-n="4">HX-200 seal</li><li data-n="5" class="hit">HX-204 valve</li><li data-n="6">Valve returns</li></ol></div>
+      <svg viewBox="0 0 100 276" preserveAspectRatio="none" aria-hidden="true">
+        <path class="dim" d="M0 23C50 23 50 115 100 115"/><path class="dim" d="M0 69C50 69 50 161 100 161"/><path class="dim" d="M0 161C50 161 50 69 100 69"/><path class="dim" d="M0 253C50 253 50 253 100 253"/><path d="M0 207C50 207 50 23 100 23"/></svg>
+      <div><h4>“HX-204” after</h4><ol>
+        <li data-n="1" class="hit">HX-204 valve</li><li data-n="2">HX-200 seal</li><li data-n="3">HX-210 valve</li><li data-n="4">Valve guide</li><li data-n="5">HX-204 fitting</li><li data-n="6">Valve returns</li></ol></div>
+    </div>
+  </article>
+  <div class="pair">
+    <div>
+      <h3>Replacing an index while people used it</h3>
+      <p>Orrery Archive rebuilt its index every Sunday and was offline for five hours. We built the new one beside the old, sent both the same questions for a week, compared answers, then moved a pointer.</p>
+      <svg class="swap" viewBox="0 0 480 120" role="img" aria-label="The old index keeps answering until the new one has been checked against it, then takes over with no gap.">
+        <path d="M0 34H330" stroke="#19150a" stroke-width="16"/><path d="M110 86H480" stroke="#ffc61a" stroke-width="16"/>
+        <path d="M330 20V100" stroke="#19150a" stroke-width="2"/>
+        <text x="0" y="18">Old index answers</text><text x="110" y="116">New index is built and compared</text><text x="340" y="38">Switch</text></svg>
+    </div>
+    <div>
+      <h3>Four hundred questions before any model</h3>
+      <p>A legal team asked which model to buy. I spent the first fortnight collecting 400 real questions with answers their own lawyers agreed on. The model took an afternoon to choose after that, and they still use the questions to test every upgrade.</p>
+      <p><a href="#notes">How we wrote the questions</a></p>
+    </div>
+  </div>
+</section>
+
+<section class="wrong" id="wrong">
+  <h2>Two things I got wrong</h2>
+  <ul>
+    <li><h3>I tuned for a test nobody else was taking</h3><p>I spent a month improving a public benchmark score for a client. Their users ask four-word questions with spelling mistakes. The benchmark has neither. Now the client’s own logs come first.</p></li>
+    <li><h3>I hid the doubt</h3><p>An early version of the legal search always returned ten results, even when none were any good. People trusted result one because it was result one. It now says “nothing close” and shows what it tried.</p></li>
+  </ul>
+</section>
+
+<section class="notes" id="notes">
+  <h2>Notes, mostly for myself</h2>
+  <ol>
+    <li><span>October 2026</span><a href="#notes">Writing test questions people argue about usefully</a><span>12 min</span></li>
+    <li><span>June 2026</span><a href="#notes">When a word index beats a clever one</a><span>8 min</span></li>
+    <li><span>February 2026</span><a href="#notes">Build a graph search in 90 lines, then break it</a><span>20 min</span></li>
+    <li><span>November 2025</span><a href="#notes">How to say “nothing close” without annoying anyone</a><span>5 min</span></li>
+  </ol>
+</section>
+
+<section class="talk" id="talk">
+  <div>
+    <h2>Tell me what people can’t find.</h2>
+    <p class="bio">I work alone or alongside your team, usually for six to twelve weeks, from Bergen or on site. I have room for one project from March 2027.</p>
+    <p class="bio">Before search I catalogued maps in a library, which is the same job with better furniture.</p>
+  </div>
+  <form id="form" novalidate>
+    <div><label for="who">Your name</label><input id="who" name="who" autocomplete="name" required aria-describedby="who-e"><p class="err" id="who-e"></p></div>
+    <div><label for="mail">Email address</label><input id="mail" name="mail" type="email" autocomplete="email" required aria-describedby="mail-e"><p class="err" id="mail-e"></p></div>
+    <div><label for="msg">What can’t they find?</label><textarea id="msg" name="msg" required aria-describedby="msg-e"></textarea><p class="err" id="msg-e"></p></div>
+    <button class="send">Send to Idris</button>
+  </form>
+</section>
+
+</main>
+<footer><p>Idris Halvorsen, the companies and the results on this page are fictional. The search is real, and runs in your browser.</p><a href="#top">Back to the field</a></footer>
+
+<script>
+(() => {
+const $ = (id) => document.getElementById(id), field = $('field');
+/* The dots are already in the HTML as one SVG path, so the page has a picture without scripts.
+   Read the numbers back instead of shipping the data twice. */
+const unit = [...$('pts').getAttribute('d').matchAll(/M(\d+) (\d+)/g)].map((m) => [m[1] / 1000, m[2] / 1000]);
+const N = unit.length, still = matchMedia('(prefers-reduced-motion:reduce)');
+const canvas = field.appendChild(document.createElement('canvas')), c = canvas.getContext('2d');
+canvas.setAttribute('aria-hidden', 'true');
+field.tabIndex = 0; field.setAttribute('role', 'group');
+field.setAttribute('aria-label', 'Field of 620 documents. Use the arrow keys to move the question.');
+const css = getComputedStyle(document.documentElement), INK = css.getPropertyValue('--ink').trim(), BG = css.getPropertyValue('--field').trim(), MISS = css.getPropertyValue('--miss').trim();
+const LABELS = [['noises', 105, 150], ['leaks', 270, 580], ['error codes', 340, 95], ['radiators', 500, 350], ['invoices', 610, 720], ['installation', 660, 60], ['warranty', 790, 430], ['part numbers', 905, 105], ['returns', 930, 690]];
+let W, H, tall, P = [], links = [], q = [.07, .39], run = null, t0 = 0, raf = 0;
+
+/* On a phone the field is upright, so x and y swap. Every cluster stays in view. */
+const place = ([u, v]) => tall ? [v * (W - 28) + 14, u * (H - 28) + 14] : [u * (W - 40) + 20, v * (H - 28) + 14];
+const unplace = (x, y) => tall ? [(y - 14) / (H - 28), (x - 14) / (W - 28)] : [(x - 20) / (W - 40), (y - 14) / (H - 28)];
+const d2 = (a, b) => (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2;
+
+/* Build: add documents one at a time and link each to its 4 closest so far.
+   The early ones end up with long links, which work like motorways. */
+function build() {
+  links = P.map(() => []);
+  for (let i = 1; i < N; i++) {
+    const near = [];
+    for (let j = 0; j < i; j++) near.push([d2(P[i], P[j]), j]);
+    near.sort((a, b) => a[0] - b[0]);
+    for (const [, j] of near.slice(0, 4)) { links[i].push(j); links[j].push(i); }
+  }
+  /* Cap links per document, or the early ones would be read as a list of everybody. */
+  links = links.map((l, i) => { const s = l.sort((a, b) => d2(P[i], P[a]) - d2(P[i], P[b])); return s.length > 9 ? [...s.slice(0, 6), ...s.slice(-3)] : s; });
+}
+/* Search: keep the `ef` best documents seen. Always open the closest one not yet opened. */
+function search(target, ef) {
+  const seen = new Set([0]), order = [{ i: 0, from: -1 }], open = [[d2(P[0], target), 0]];
+  let best = [[open[0][0], 0]];
+  while (open.length) {
+    open.sort((a, b) => a[0] - b[0]);
+    const [dist, i] = open.shift();
+    if (best.length >= ef && dist > best[best.length - 1][0]) break;
+    for (const j of links[i]) if (!seen.has(j)) {
+      seen.add(j); order.push({ i: j, from: i });
+      const d = d2(P[j], target);
+      if (best.length < ef || d < best[best.length - 1][0]) { open.push([d, j]); best.push([d, j]); best.sort((a, b) => a[0] - b[0]); best.length = Math.min(best.length, ef); }
+    }
+  }
+  return { order, hit: best[0][1] };
+}
+const nearest = (target) => { let b = 0, bd = 1e12; P.forEach((p, i) => { const d = d2(p, target); if (d < bd) { bd = d; b = i; } }); return b; };
+
+function dot(x, y, r, fill, line) { c.beginPath(); c.arc(x, y, r, 0, 7); if (fill) { c.fillStyle = fill; c.fill(); } if (line) { c.strokeStyle = INK; c.lineWidth = line; c.stroke(); } }
+function draw(k) { /* k runs 0 to 1 through the search */
+  c.clearRect(0, 0, W, H);
+  c.fillStyle = INK;
+  c.beginPath(); for (const [x, y] of P) { c.moveTo(x + 2.8, y); c.arc(x, y, 2.8, 0, 7); } c.fill();
+  /* Names sit on a patch of ground colour so the dots never run through the letters. */
+  c.font = `700 ${W < 600 ? 14 : 16}px "Schibsted Grotesk",Arial,sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
+  for (const [name, u, v] of LABELS) { const [x0, y] = place([u / 1000, v / 1000]), w = c.measureText(name).width / 2 + 7, x = Math.min(W - w - 4, Math.max(w + 4, x0)); c.fillStyle = BG; c.fillRect(x - w, y - 12, w * 2, 24); c.fillStyle = INK; c.fillText(name, x, y + 1); }
+  const shown = run.order.slice(0, Math.max(1, Math.ceil(run.order.length * k)));
+  c.strokeStyle = INK; c.lineWidth = 1.4; c.beginPath();
+  for (const s of shown) if (s.from >= 0) { c.moveTo(...P[s.from]); c.lineTo(...P[s.i]); }
+  c.stroke();
+  for (const s of shown) dot(...P[s.i], 5, '#fff', 1.75);
+  dot(...P[0], 7, INK);
+  const [x, y] = run.at;
+  if (k >= 1) {
+    c.strokeStyle = INK; c.lineWidth = 3; c.beginPath(); c.moveTo(x, y); c.lineTo(...P[run.hit]); c.stroke();
+    dot(...P[run.hit], 9, '#fff', 4);
+    if (run.hit !== run.truth) { c.save(); c.strokeStyle = MISS; c.lineWidth = 3.5; c.setLineDash([5, 4]); c.beginPath(); c.arc(...P[run.truth], 13, 0, 7); c.stroke(); c.restore(); }
+  }
+  /* The question itself: a thick cross with a halo, visible over any cluster. */
+  for (const [col, w] of [[BG, 11], [INK, 5]]) { c.strokeStyle = col; c.lineWidth = w; c.lineCap = 'round'; c.beginPath(); c.moveTo(x - 11, y); c.lineTo(x + 11, y); c.moveTo(x, y - 11); c.lineTo(x, y + 11); c.stroke(); }
+  c.lineCap = 'butt';
+}
+function report() {
+  const n = run.order.length, ok = run.hit === run.truth, el = $('found');
+  el.className = ok ? 'found' : 'found bad';
+  el.innerHTML = ok ? `Read <b>${n}</b> of ${N} documents and found the closest one.` : `Read <b>${n}</b> of ${N} and <b>stopped at the wrong one</b>. The dashed ring was closer.`;
+}
+function tick(t) {
+  const k = Math.min(1, (t - t0) / Math.min(1900, 500 + run.order.length * 22));
+  draw(k);
+  if (k < 1) raf = requestAnimationFrame(tick); else report();
+}
+function ask(animate = true) {
+  cancelAnimationFrame(raf);
+  const at = place(q); run = { ...search(at, +$('ef').value), at, truth: nearest(at) };
+  if (animate && !still.matches) { t0 = performance.now(); raf = requestAnimationFrame(tick); } else { draw(1); report(); }
+}
+
+/* The curve is measured here, not drawn from memory. A fixed seed keeps it steady between visits. */
+let curve = [];
+function measure() {
+  let s = 11; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const tests = Array.from({ length: 300 }, () => { const p = P[rnd() * N | 0]; return [p[0] + (rnd() - .5) * W * .09, p[1] + (rnd() - .5) * H * .14]; });
+  const truth = tests.map(nearest);
+  curve = Array.from({ length: 16 }, (_, e) => { let read = 0, right = 0; tests.forEach((t, i) => { const r = search(t, e + 1); read += r.order.length; right += r.hit === truth[i]; }); return { read: read / 300, right: right / 3 }; });
+  const top = Math.ceil(curve[15].read / 20) * 20, low = Math.max(0, Math.floor((curve[0].right - 4) / 10) * 10);
+  const X = (v) => 56 + v / top * 560, Y = (v) => 372 - (v - low) / (100 - low) * 340;
+  let g = '';
+  for (let v = low; v <= 100; v += (100 - low) > 40 ? 20 : 10) g += `<path d="M56 ${Y(v)}H616" stroke="#d9d4c7"/><text class="soft" x="46" y="${Y(v) + 5}" text-anchor="end">${v}%</text>`;
+  for (let v = 0; v <= top; v += top > 80 ? 40 : 20) g += `<text class="soft" x="${X(v)}" y="396" text-anchor="middle">${v}</text>`;
+  $('grid').innerHTML = g + '<text x="56" y="14">Right answers</text><text x="616" y="424" text-anchor="end">Documents read, of 620</text>';
+  $('curve').setAttribute('d', 'M' + curve.map((p) => `${X(p.read).toFixed(1)} ${Y(p.right).toFixed(1)}`).join('L'));
+  $('cap').textContent = 'Measured in your browser just now: 300 random questions asked against the field above, at each of 16 settings.';
+  mark.at = (i) => [X(curve[i].read), Y(curve[i].right)];
+  mark();
+}
+function mark() {
+  if (!mark.at) return;
+  const i = $('ef').value - 1, [x, y] = mark.at(i), p = curve[i], flip = x > 390;
+  $('mark').innerHTML = `<circle cx="${x}" cy="${y}" r="11" fill="#ffc61a" stroke="#19150a" stroke-width="4"/><text class="here" x="${flip ? 630 : x + 22}" y="${y + 40}" text-anchor="${flip ? 'end' : 'start'}">${Math.round(p.right)}% right, reading ${Math.round(p.read)}</text>`;
+}
+
+function size() {
+  const w = field.clientWidth, h = field.clientHeight;
+  if (w === W && h === H) return;
+  W = w; H = h; tall = H > W;
+  const r = Math.min(2, devicePixelRatio || 1); canvas.width = W * r; canvas.height = H * r; c.setTransform(r, 0, 0, r, 0, 0);
+  P = unit.map(place); build(); measure(); ask(!run);
+}
+const asks = [...document.querySelectorAll('.asks button')];
+const press = (b) => asks.forEach((a) => a.setAttribute('aria-pressed', a === b));
+asks.forEach((b) => b.addEventListener('click', () => { q = b.dataset.q.split(',').map((v) => v / 1000); press(b); ask(); }));
+field.addEventListener('click', (e) => { const r = field.getBoundingClientRect(); q = unplace(e.clientX - r.left, e.clientY - r.top); press(null); ask(); });
+field.addEventListener('keydown', (e) => {
+  const m = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (!m) return;
+  e.preventDefault(); const [x, y] = place(q); q = unplace(Math.min(W - 9, Math.max(9, x + m[0] * 24)), Math.min(H - 9, Math.max(9, y + m[1] * 24))); press(null); ask(false);
+});
+$('ef').addEventListener('input', () => { $('efout').value = $('ef').value; mark(); ask(false); });
+document.fonts.ready.then(() => { size(); new ResizeObserver(size).observe(field); });
+
+/* Contact form: says what is wrong beside each field, keeps what was typed. */
+const RULES = { who: (v) => v.trim() ? '' : 'Add your name so I know who to reply to.', mail: (v) => /^\S+@\S+\.\S+$/.test(v.trim()) ? '' : 'Add a full address, with an @ and a dot.', msg: (v) => v.trim().length > 9 ? '' : 'A sentence is enough, but I need one.' };
+const test = (id) => { const e = RULES[id]($(id).value); $(id + '-e').textContent = e; $(id).setAttribute('aria-invalid', !!e); return !e; };
+/* Check on submit, then re-check while typing. Checking on blur would move the button
+   out from under the pointer in the middle of a click. */
+Object.keys(RULES).forEach((id) => $(id).addEventListener('input', () => { if ($(id).getAttribute('aria-invalid') === 'true') test(id); }));
+$('form').addEventListener('submit', (e) => {
+  e.preventDefault(); /* TEMPLATE: post to your own endpoint here, then show this message on success. */
+  const bad = Object.keys(RULES).filter((id) => !test(id)); if (bad[0]) return $(bad[0]).focus();
+  const done = document.createElement('div'); done.className = 'sent'; done.tabIndex = -1;
+  const s = document.createElement('strong'); s.textContent = `Thank you, ${$('who').value.trim()}.`;
+  done.append(s, 'This is a template, so nothing was sent. Connect the form and this is where your visitor learns when to expect a reply.');
+  $('form').replaceWith(done); done.focus();
+});
+})();
+</script>
+</body>
+</html>

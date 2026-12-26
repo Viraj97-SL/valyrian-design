@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tanner’s Row: a street you can walk along</title>
+<!-- valyrian: {"title":"Horizontal gallery","category":"Scroll","use":"A row of things whose sideways order is real: a street, a timeline, a shelf, a set of plates","tags":["horizontal","gallery","scroll-snap","progress","pinned"],"tech":"Native overflow scroller with scroll snap; optional sticky pin driven by page scroll"} -->
+<style>
+@font-face { font-family: "Besley"; src: url("../../design-library/fonts/besley.woff2") format("woff2"); font-weight: 400 900; font-display: swap; }
+@font-face { font-family: "Figtree"; src: url("../../design-library/fonts/figtree.woff2") format("woff2"); font-weight: 300 900; font-display: swap; }
+
+/* RESTYLE HERE */
+:root {
+  --sky: #ffbf8c;
+  --sun: #ffe08f;
+  --ink: #2a1a35;
+  --kerb: #ffffff;
+  --road: #2a1a35;
+  --on-road: #fff1dc;
+  --here: #ffe08f;                                /* where you are on the plan */
+  --street: clamp(14rem, 46svh, 44rem);           /* height of the drawings; widths follow from it */
+  --gutter: clamp(1.25rem, 5vw, 6rem);
+  --display: "Besley", Rockwell, Georgia, serif;
+  --text: "Figtree", "Segoe UI", system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--road); color: var(--ink); font: 1.0625rem/1.5 var(--text); }
+h1, h2, p, ol { margin: 0; padding: 0; }
+h1, h2 { font-family: var(--display); font-weight: 900; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.hide { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+.view { background: var(--sky); display: grid; grid-template-rows: auto 1fr auto; min-height: 100svh; position: relative; overflow: clip; }
+/* The sun belongs to the sky, so it stays put while the street moves past it. */
+.view::before { content: ""; position: absolute; width: 60vmin; aspect-ratio: 1; border-radius: 50%; background: var(--sun); right: 8vw; top: 3vh; }
+.top { position: relative; display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: .75rem 4rem; padding: clamp(1.25rem, 4svh, 3rem) var(--gutter) clamp(1rem, 3svh, 2rem); }
+h1 { font-size: clamp(2.6rem, 1rem + 5.4vw, 8rem); line-height: .92; letter-spacing: -.035em; }
+.top p { max-width: 30ch; font-size: 1.1875rem; line-height: 1.4; font-weight: 500; }
+
+/* THE GALLERY. A list in a native scroller: wheel, touch, trackpad, arrow keys and scrollbar all just work. */
+.street { position: relative; align-self: end; display: flex; overflow-x: auto;
+  background: linear-gradient(transparent var(--street), var(--ink) 0 calc(var(--street) + 5px), var(--kerb) 0); overscroll-behavior-x: contain; list-style: none; padding-inline: var(--gutter);
+  scroll-snap-type: x proximity;                  /* proximity, not mandatory: items wider than the window stay reachable */
+  scroll-padding-inline: var(--gutter); }
+.street:focus-visible { outline-offset: -6px; }
+.plot { flex: none; width: calc(var(--w) / 520 * var(--street)); display: grid; grid-template-rows: var(--street) auto; scroll-snap-align: start; }
+.plot svg { display: block; width: 100%; height: 100%; font-family: var(--display); font-weight: 800; }
+.words { padding: 1.25rem 1.5rem 1.25rem 0; width: min(100%, 25rem);
+  position: sticky; left: var(--gutter); }        /* on a wide house the caption walks along with you */
+h2 { font-size: 1.4rem; line-height: 1.1; letter-spacing: -.02em; }
+h2 span { display: inline-block; min-width: 1.9em; margin-right: .25em; padding: .18em .3em .22em; border-radius: .3em; background: var(--ink); color: var(--kerb); text-align: center; font-size: .85em; }
+.words p { margin-top: .6rem; }
+.js .street { scrollbar-width: none; }            /* the plan below replaces the scrollbar, but only if script runs */
+.js .street::-webkit-scrollbar { display: none; }
+
+/* THE PLAN: links, progress and position in one strip, each plot as wide as it really is. */
+.road { position: relative; background: var(--road); color: var(--on-road); display: grid; grid-template-columns: 1fr auto; gap: .75rem 1.5rem; align-items: center; padding: .9rem var(--gutter); }
+.road :focus-visible { outline-color: var(--here); }
+.plan { position: relative; display: flex; gap: 3px; min-width: 0; }
+.plan a { flex: var(--w) 1 0; min-width: 0; height: 2.75rem; display: grid; place-items: center; color: inherit; text-decoration: none; font-weight: 700; background: #4a3358; border-radius: 4px; }
+.plan a:hover { background: #654878; }
+.plan a[aria-current] { background: var(--here); color: var(--ink); }
+.window { position: absolute; left: 0; bottom: -.45rem; height: 4px; width: 100%; background: var(--here); transform-origin: 0 0; border-radius: 2px; }
+.moves { display: flex; gap: .5rem; }
+button { font: 700 1.0625rem/1 var(--text); color: var(--ink); background: var(--on-road); border: 0; border-radius: 4px; height: 2.75rem; padding: 0 1.1rem; cursor: pointer; }
+button:hover { background: var(--here); }
+button[aria-disabled="true"] { background: #4a3358; color: #c9b9d3; cursor: default; }
+html:not(.js) :is(.moves, .window) { display: none; }
+#pin { display: none; }
+@media (max-width: 47.99rem) { :root { --street: clamp(14rem, 39svh, 24rem); } .road { grid-template-columns: 1fr; } .moves button { flex: 1; } .plan a { height: 2.25rem; } .top p { font-size: 1.0625rem; } }
+
+/* OPTIONAL PIN. The wrapper becomes as tall as the street is long; the view sticks inside it.
+   Off until the visitor asks: taking over vertical scroll is a surprise, and they may only want to pass. */
+@media (min-width: 60rem) and (min-height: 38rem) and (prefers-reduced-motion: no-preference) {
+  .js #pin { display: block; }
+  .js #pin[aria-pressed="true"] { background: var(--here); }
+  .pinned { height: calc(100svh + var(--travel) * 1px); }
+  .pinned .view { position: sticky; top: 0; height: 100svh; }
+  .pinned .street { scroll-snap-type: none; }     /* snap would fight the page scroll */
+}
+
+.after { color: var(--on-road); padding: clamp(4rem, 10vw, 9rem) var(--gutter); display: grid; gap: 1.5rem; }
+.after h2 { font-size: clamp(2rem, 1rem + 4vw, 4.5rem); line-height: 1; max-width: 16ch; }
+.after p { max-width: 46ch; font-size: 1.1875rem; }
+@media print { .street { flex-wrap: wrap; overflow: visible; } }
+</style>
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<svg class="hide" aria-hidden="true" focusable="false"><defs>
+  <pattern id="tile" width="24" height="24" patternUnits="userSpaceOnUse"><path fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="2" d="M0 0h24v24"/></pattern>
+  <symbol id="sash" viewBox="0 0 76 92"><path fill="#fff" d="M0 0h76v92H0z"/><path fill="#bfe0e4" d="M7 7h28v36H7zM41 7h28v36H41zM7 49h28v36H7zM41 49h28v36H41z"/><path fill="#fff" fill-opacity=".6" d="M7 30L30 7h5L7 36zM41 74l24-25h4L41 80z"/></symbol>
+  <symbol id="lead" viewBox="0 0 60 60" preserveAspectRatio="none"><path fill="#ffe9a8" d="M0 0h60v60H0z"/><path fill="none" stroke="#2a1a35" stroke-width="2" d="M0 0l60 60M30 0l30 30M0 30l30 30M60 0L0 60M30 0L0 30M60 30L30 60M1 1h58v58H1z"/></symbol>
+  <symbol id="leaf" viewBox="0 0 40 40"><path d="M19 38V28q-9 6-14 0 6-3 7-7-10-1-11-9 7 2 12 1-2-8 7-13 9 5 7 13 5 1 12-1-1 8-11 9 1 4 7 7-5 6-14 0v10z"/></symbol>
+</defs></svg>
+
+<main>
+<section class="walk" aria-labelledby="title">
+  <div class="view">
+    <header class="top">
+      <h1 id="title">Tanner’s Row,<br>the even side</h1>
+      <p>Eight doors on an imaginary street, drawn to one scale. Walk along it.</p>
+    </header>
+    <ol class="street" id="street" tabindex="0" aria-label="The street, scrolls sideways">
+    <li class="plot" id="no-2" style="--w:520">
+      <svg viewBox="0 0 520 520" aria-hidden="true"><path fill="#b8432c" d="M20 520V210L260 90 500 210V520z"/><path fill="#2a1a35" d="M8 204L260 76l252 128v14L260 92 8 218z"/><path fill="none" opacity=".55" stroke="#8f2f22" stroke-width="2" d="M20 230H500"/><path fill="none" opacity=".55" stroke="#8f2f22" stroke-width="2" d="M20 248H500"/><path fill="none" opacity=".55" stroke="#8f2f22" stroke-width="2" d="M20 266H500"/><path fill="none" opacity=".55" stroke="#8f2f22" stroke-width="2" d="M20 284H500"/><path fill="none" opacity=".55" stroke="#8f2f22" stroke-width="2" d="M20 302H500"/><path fill="none" opacity=".55" stroke="#8f2f22" stroke-width="2" d="M20 320H500"/><path fill="none" opacity=".55" stroke="#8f2f22" stroke-width="2" d="M20 338H500"/><path fill="none" opacity=".55" stroke="#8f2f22" stroke-width="2" d="M20 356H500"/><path fill="none" opacity=".55" stroke="#8f2f22" stroke-width="2" d="M20 374H500"/><path fill="none" opacity=".55" stroke="#8f2f22" stroke-width="2" d="M20 392H500"/><path fill="none" opacity=".55" stroke="#8f2f22" stroke-width="2" d="M20 410H500"/><path fill="none" opacity=".55" stroke="#8f2f22" stroke-width="2" d="M20 428H500"/><path fill="none" opacity=".55" stroke="#8f2f22" stroke-width="2" d="M20 446H500"/><path fill="none" opacity=".55" stroke="#8f2f22" stroke-width="2" d="M20 464H500"/><path fill="none" opacity=".55" stroke="#8f2f22" stroke-width="2" d="M20 482H500"/><path fill="none" opacity=".55" stroke="#8f2f22" stroke-width="2" d="M20 500H500"/><path fill="none" opacity=".55" stroke="#8f2f22" stroke-width="2" d="M20 518H500"/><path fill="#2a1a35" d="M70 520v-130a60 60 0 0 1 120 0v130z"/><path fill="#fff1dc" d="M200 520v-160a60 60 0 0 1 120 0v160z"/><path fill="#2a1a35" d="M210 520v-160a50 50 0 0 1 100 0v160z"/><path fill="#2a1a35" d="M330 520v-130a60 60 0 0 1 120 0v130z"/><path fill="#e0a129" d="M232 470q2-58 14-82 6-12 14-12t14 12q12 24 14 82l10 12h-76z"/><circle cx="260" cy="488" r="7" fill="#e0a129"/><path fill="none" stroke="#fff1dc" stroke-width="4" d="M260 376v-56"/><path fill="none" stroke="#f07d3c" stroke-width="3" d="M88 345v175"/><path fill="none" stroke="#f07d3c" stroke-width="3" d="M106 345v175"/><path fill="none" stroke="#f07d3c" stroke-width="3" d="M124 345v175"/><path fill="none" stroke="#f07d3c" stroke-width="3" d="M142 345v175"/><path fill="none" stroke="#f07d3c" stroke-width="3" d="M160 345v175"/><path fill="none" stroke="#f07d3c" stroke-width="3" d="M178 345v175"/><path fill="none" stroke="#f07d3c" stroke-width="3" d="M348 345v175"/><path fill="none" stroke="#f07d3c" stroke-width="3" d="M366 345v175"/><path fill="none" stroke="#f07d3c" stroke-width="3" d="M384 345v175"/><path fill="none" stroke="#f07d3c" stroke-width="3" d="M402 345v175"/><path fill="none" stroke="#f07d3c" stroke-width="3" d="M420 345v175"/><path fill="none" stroke="#f07d3c" stroke-width="3" d="M438 345v175"/><circle cx="260" cy="190" r="42" fill="#fff1dc"/><circle cx="260" cy="190" r="33" fill="#2a1a35"/><path fill="none" stroke="#fff1dc" stroke-width="4" d="M260 157v66M227 190h66"/><path fill="#fff1dc" d="M120 252h280v34h-280z"/><text x="260" y="277" fill="#2a1a35" font-size="21" text-anchor="middle" >Harl &amp; Daughters, Bells</text><path fill="#8f2f22" d="M420 40h44v150h-44z"/><path fill="#2a1a35" d="M412 32h60v14h-60z"/></svg>
+      <div class="words"><h2><span>2</span> The bell foundry</h2><p>The pit is under the middle arch. Bells were cast at night, so the furnace would not be blamed for the heat.</p></div>
+    </li>
+    <li class="plot" id="no-4" style="--w:420">
+      <svg viewBox="0 0 420 520" aria-hidden="true"><path fill="#1f5b49" d="M30 60h340v460h-340z"/><path fill="#2a1a35" d="M18 48h364v18h-364z"/><path fill="#2c7a62" d="M30 66h340v10h-340z"/><use href="#sash" x="58" y="96" width="76" height="92"/><use href="#sash" x="162" y="96" width="76" height="92"/><use href="#sash" x="266" y="96" width="76" height="92"/><use href="#sash" x="58" y="206" width="76" height="92"/><use href="#sash" x="162" y="206" width="76" height="92"/><use href="#sash" x="266" y="206" width="76" height="92"/><path fill="#fff" d="M30 330h340l22 58H8z"/><path fill="#f58ea0" d="M30 330h21.2l-2.40625 58h-24z"/><path fill="#f58ea0" d="M72.5 330h21.2l-1.71875 58h-24z"/><path fill="#f58ea0" d="M115 330h21.2l-1.03125 58h-24z"/><path fill="#f58ea0" d="M157.5 330h21.2l-0.34375 58h-24z"/><path fill="#f58ea0" d="M200 330h21.2l0.34375 58h-24z"/><path fill="#f58ea0" d="M242.5 330h21.2l1.03125 58h-24z"/><path fill="#f58ea0" d="M285 330h21.2l1.71875 58h-24z"/><path fill="#f58ea0" d="M327.5 330h21.2l2.40625 58h-24z"/><path fill="#fff" d="M8 388h24a12 12 0 0 1-24 0z"/><path fill="#f58ea0" d="M32 388h24a12 12 0 0 1-24 0z"/><path fill="#fff" d="M56 388h24a12 12 0 0 1-24 0z"/><path fill="#f58ea0" d="M80 388h24a12 12 0 0 1-24 0z"/><path fill="#fff" d="M104 388h24a12 12 0 0 1-24 0z"/><path fill="#f58ea0" d="M128 388h24a12 12 0 0 1-24 0z"/><path fill="#fff" d="M152 388h24a12 12 0 0 1-24 0z"/><path fill="#f58ea0" d="M176 388h24a12 12 0 0 1-24 0z"/><path fill="#fff" d="M200 388h24a12 12 0 0 1-24 0z"/><path fill="#f58ea0" d="M224 388h24a12 12 0 0 1-24 0z"/><path fill="#fff" d="M248 388h24a12 12 0 0 1-24 0z"/><path fill="#f58ea0" d="M272 388h24a12 12 0 0 1-24 0z"/><path fill="#fff" d="M296 388h24a12 12 0 0 1-24 0z"/><path fill="#f58ea0" d="M320 388h24a12 12 0 0 1-24 0z"/><path fill="#fff" d="M344 388h24a12 12 0 0 1-24 0z"/><path fill="#f58ea0" d="M368 388h24a12 12 0 0 1-24 0z"/><path fill="#ffe9a8" d="M50 408h186v112h-186z"/><path fill="#2a1a35" d="M262 408h84v112h-84z"/><path fill="#ffe9a8" d="M274 418h60v60h-60z"/><circle cx="326" cy="494" r="4" fill="#ffe9a8"/><path fill="#b8432c" d="M56 466a28 28 0 0 1 56 0q-7-7-14 0-7-7-14 0-7-7-14 0-7-7-14 0z"/><path fill="none" stroke="#2a1a35" stroke-width="3" d="M84 438v62q0 8 8 8t8-8"/><path fill="#2f4d9c" d="M114 466a28 28 0 0 1 56 0q-7-7-14 0-7-7-14 0-7-7-14 0-7-7-14 0z"/><path fill="none" stroke="#2a1a35" stroke-width="3" d="M142 438v62q0 8 8 8t8-8"/><path fill="#2f8f94" d="M172 466a28 28 0 0 1 56 0q-7-7-14 0-7-7-14 0-7-7-14 0-7-7-14 0z"/><path fill="none" stroke="#2a1a35" stroke-width="3" d="M200 438v62q0 8 8 8t8-8"/><path fill="none" stroke="#2a1a35" stroke-width="4" d="M50 408h186v112"/><path fill="#2a1a35" d="M346 240h40v6h-40z"/><path fill="#f58ea0" d="M356 296a26 26 0 0 1 52 0q-6-6-13 0-7-6-13 0-7-6-13 0-6-6-13 0z"/><path fill="none" stroke="#2a1a35" stroke-width="3" d="M382 246v66q0 8 8 8"/></svg>
+      <div class="words"><h2><span>4</span> The umbrella maker</h2><p>Repairs are done while you wait. In dry years the workshop makes kites, and does not like to discuss it.</p></div>
+    </li>
+    <li class="plot" id="no-6" style="--w:640">
+      <svg viewBox="0 0 640 520" aria-hidden="true"><path fill="#2f8f94" d="M20 250h600v270h-600z"/><path fill="#fff" d="M10 236h620v18h-620z"/><path fill="#e3b23c" d="M190 236a130 130 0 0 1 260 0z"/><path fill="none" stroke="#b98618" stroke-width="4" d="M320 106v130M250 128q-18 50-18 108M390 128q18 50 18 108"/><path fill="#fff" d="M312 76h16v34h-16z"/><circle cx="320" cy="68" r="12" fill="#e3b23c"/><path fill="url(#tile)" d="M20 254h600v266H20z"/><path fill="#fff" d="M46 436v-104a36 36 0 0 1 72 0v104z"/><path fill="#14535c" d="M52 430v-98a30 30 0 0 1 60 0v98z"/><path fill="none" stroke="#fff" stroke-width="3" d="M52 380h60M82 302v128"/><path fill="#fff" d="M130 436v-104a36 36 0 0 1 72 0v104z"/><path fill="#14535c" d="M136 430v-98a30 30 0 0 1 60 0v98z"/><path fill="none" stroke="#fff" stroke-width="3" d="M136 380h60M166 302v128"/><path fill="#fff" d="M428 436v-104a36 36 0 0 1 72 0v104z"/><path fill="#14535c" d="M434 430v-98a30 30 0 0 1 60 0v98z"/><path fill="none" stroke="#fff" stroke-width="3" d="M434 380h60M464 302v128"/><path fill="#fff" d="M512 436v-104a36 36 0 0 1 72 0v104z"/><path fill="#14535c" d="M518 430v-98a30 30 0 0 1 60 0v98z"/><path fill="none" stroke="#fff" stroke-width="3" d="M518 380h60M548 302v128"/><path fill="#fff" d="M222 276h196v244h-196z"/><path fill="#14535c" d="M240 520v-110a80 80 0 0 1 160 0v110z"/><path fill="#ffe9a8" d="M262 520v-133a27 27 0 0 1 54 0v133z"/><path fill="#ffe9a8" d="M326 520v-133a27 27 0 0 1 54 0v133z"/><text x="320" y="314" fill="#b8432c" font-size="25" text-anchor="middle" >Public Baths</text><path fill="none" stroke="#fff" stroke-width="6" d="M52 470q15-14 30 0t30 0 30 0 30 0M468 470q15-14 30 0t30 0 30 0 30 0"/><path fill="#fff1dc" d="M204 508h232v12h-232z"/></svg>
+      <div class="words"><h2><span>6</span> The bathhouse</h2><p>Two pools, one hot. The fish in the tiles were painted by a man who had only ever seen them cooked.</p></div>
+    </li>
+    <li class="plot" id="no-8" style="--w:860">
+      <svg viewBox="0 0 860 520" aria-hidden="true"><path fill="#fff1dc" d="M10 350h840v170h-840z"/><path fill="#2a1a35" d="M0 350L40 270H820l40 80z"/><path fill="none" stroke="#4a3358" stroke-width="3" d="M40 272L8 348"/><path fill="none" stroke="#4a3358" stroke-width="3" d="M92 272L64 348"/><path fill="none" stroke="#4a3358" stroke-width="3" d="M144 272L121 348"/><path fill="none" stroke="#4a3358" stroke-width="3" d="M196 272L177 348"/><path fill="none" stroke="#4a3358" stroke-width="3" d="M248 272L234 348"/><path fill="none" stroke="#4a3358" stroke-width="3" d="M300 272L290 348"/><path fill="none" stroke="#4a3358" stroke-width="3" d="M352 272L346 348"/><path fill="none" stroke="#4a3358" stroke-width="3" d="M404 272L403 348"/><path fill="none" stroke="#4a3358" stroke-width="3" d="M456 272L459 348"/><path fill="none" stroke="#4a3358" stroke-width="3" d="M508 272L516 348"/><path fill="none" stroke="#4a3358" stroke-width="3" d="M560 272L572 348"/><path fill="none" stroke="#4a3358" stroke-width="3" d="M612 272L628 348"/><path fill="none" stroke="#4a3358" stroke-width="3" d="M664 272L685 348"/><path fill="none" stroke="#4a3358" stroke-width="3" d="M716 272L741 348"/><path fill="none" stroke="#4a3358" stroke-width="3" d="M768 272L798 348"/><path fill="none" stroke="#4a3358" stroke-width="3" d="M820 272L854 348"/><path fill="#6fa8b8" d="M46 384h54v54h-54z"/><path fill="none" stroke="#fff" stroke-width="3" d="M46 411h54M73 384v54"/><path fill="none" stroke="#2a1a35" stroke-width="4" d="M44 382h58v58h-58z"/><path fill="#6fa8b8" d="M134 384h54v54h-54z"/><path fill="none" stroke="#fff" stroke-width="3" d="M134 411h54M161 384v54"/><path fill="none" stroke="#2a1a35" stroke-width="4" d="M132 382h58v58h-58z"/><path fill="#6fa8b8" d="M222 384h54v54h-54z"/><path fill="none" stroke="#fff" stroke-width="3" d="M222 411h54M249 384v54"/><path fill="none" stroke="#2a1a35" stroke-width="4" d="M220 382h58v58h-58z"/><path fill="#6fa8b8" d="M310 384h54v54h-54z"/><path fill="none" stroke="#fff" stroke-width="3" d="M310 411h54M337 384v54"/><path fill="none" stroke="#2a1a35" stroke-width="4" d="M308 382h58v58h-58z"/><path fill="#6fa8b8" d="M398 384h54v54h-54z"/><path fill="none" stroke="#fff" stroke-width="3" d="M398 411h54M425 384v54"/><path fill="none" stroke="#2a1a35" stroke-width="4" d="M396 382h58v58h-58z"/><path fill="#6fa8b8" d="M486 384h54v54h-54z"/><path fill="none" stroke="#fff" stroke-width="3" d="M486 411h54M513 384v54"/><path fill="none" stroke="#2a1a35" stroke-width="4" d="M484 382h58v58h-58z"/><path fill="#6fa8b8" d="M574 384h54v54h-54z"/><path fill="none" stroke="#fff" stroke-width="3" d="M574 411h54M601 384v54"/><path fill="none" stroke="#2a1a35" stroke-width="4" d="M572 382h58v58h-58z"/><path fill="#6fa8b8" d="M662 384h54v54h-54z"/><path fill="none" stroke="#fff" stroke-width="3" d="M662 411h54M689 384v54"/><path fill="none" stroke="#2a1a35" stroke-width="4" d="M660 382h58v58h-58z"/><path fill="#6fa8b8" d="M750 384h54v54h-54z"/><path fill="none" stroke="#fff" stroke-width="3" d="M750 411h54M777 384v54"/><path fill="none" stroke="#2a1a35" stroke-width="4" d="M748 382h58v58h-58z"/><path fill="none" stroke="#d18f35" stroke-width="9" d="M20 478q20-12 40 0t40 0q20-12 40 0t40 0q20-12 40 0t40 0q20-12 40 0t40 0q20-12 40 0t40 0q20-12 40 0t40 0q20-12 40 0t40 0q20-12 40 0t40 0q20-12 40 0t40 0q20-12 40 0t40 0"/><path fill="none" stroke="#8a5716" stroke-width="2" d="M20 478q20-12 40 0t40 0q20-12 40 0t40 0q20-12 40 0t40 0q20-12 40 0t40 0q20-12 40 0t40 0q20-12 40 0t40 0q20-12 40 0t40 0q20-12 40 0t40 0q20-12 40 0t40 0q20-12 40 0t40 0"/><path fill="#2a1a35" d="M690 446h0v0h0z"/><path fill="#b8432c" d="M110 232h30v46h-30z"/><path fill="#2a1a35" d="M104 226h42v8h-42z"/><path fill="#b8432c" d="M340 232h30v46h-30z"/><path fill="#2a1a35" d="M334 226h42v8h-42z"/><path fill="#b8432c" d="M570 232h30v46h-30z"/><path fill="#2a1a35" d="M564 226h42v8h-42z"/><text x="430" y="322" fill="#fff1dc" font-size="40" text-anchor="middle" textLength="420">Ropewalk</text></svg>
+      <div class="words"><h2><span>8</span> The ropewalk</h2><p>As long as the longest rope it could make. You walked backwards all day, letting hemp out from your waist.</p></div>
+    </li>
+    <li class="plot" id="no-10" style="--w:440">
+      <svg viewBox="0 0 440 520" aria-hidden="true"><path fill="#fff1dc" d="M40 300h360v220h-360z"/><path fill="#fff1dc" d="M16 160h408v140h-408z"/><path fill="#b8432c" d="M4 164L220 20 436 164z"/><path fill="#2a1a35" d="M4 164L220 20 436 164h-22L220 38 26 164z"/><path fill="none" stroke="#2a1a35" stroke-width="11" d="M16 160h408v140H16zM118 160v140M220 160v140M322 160v140M16 300l102-140M424 300L322 160M40 300h360v220H40zM40 410h360M140 410v110M300 300v220M140 300L40 410"/><use href="#lead" x="136" y="184" width="66" height="80"/><use href="#lead" x="238" y="184" width="66" height="80"/><use href="#lead" x="168" y="322" width="108" height="72"/><use href="#lead" x="192" y="86" width="56" height="56"/><path fill="#2f4d9c" d="M318 330h66v190h-66z"/><path fill="none" stroke="#fff" stroke-width="2" d="M351 330v190"/><circle cx="344" cy="430" r="4" fill="#ffe9a8"/><path fill="#ffe9a8" d="M158 430h124v78h-124z"/><path fill="none" stroke="#2a1a35" stroke-width="4" d="M158 430h124v78h-124z"/><path fill="#fff" d="M168 440h22v30h-22z"/><path fill="#fff" d="M200 440h22v30h-22z"/><path fill="#fff" d="M232 440h22v30h-22z"/><path fill="#fff" d="M184 474h22v30h-22z"/><path fill="#fff" d="M216 474h22v30h-22z"/><path fill="none" stroke="#2a1a35" stroke-width="3" d="M150 430h140"/></svg>
+      <div class="words"><h2><span>10</span> The printer’s house</h2><p>Every floor leans further into the street than the last. The top room can shake hands with number eleven.</p></div>
+    </li>
+    <li class="plot" id="no-12" style="--w:560">
+      <svg viewBox="0 0 560 520" aria-hidden="true"><path fill="#f58ea0" d="M30 130h500v390h-500z"/><path fill="#f58ea0" d="M200 40h160v480h-160z"/><path fill="#ffd0cf" d="M200 40h20v480h-20zM240 20h20v500h-20zM300 20h20v500h-20zM340 40h20v480h-20z"/><path fill="#fff" d="M270 0h20v520h-20z"/><path fill="#fff" d="M30 170h160v7h-160z"/><path fill="#fff" d="M370 170h160v7h-160z"/><path fill="#fff" d="M30 190h160v7h-160z"/><path fill="#fff" d="M370 190h160v7h-160z"/><path fill="#fff" d="M30 210h160v7h-160z"/><path fill="#fff" d="M370 210h160v7h-160z"/><path fill="#2a1a35" d="M66 350v-93a17 17 0 0 1 34 0v93z"/><path fill="#2a1a35" d="M122 350v-93a17 17 0 0 1 34 0v93z"/><path fill="#2a1a35" d="M404 350v-93a17 17 0 0 1 34 0v93z"/><path fill="#2a1a35" d="M460 350v-93a17 17 0 0 1 34 0v93z"/><path fill="#2a1a35" d="M10 372h540v52h-540z"/><path fill="#ffe9a8" d="M10 372h540v6h-540z"/><path fill="#ffe9a8" d="M10 418h540v6h-540z"/><text x="280" y="409" fill="#ffe9a8" font-size="30" text-anchor="middle" >Tonight: The Long Tide</text><circle cx="24" cy="432" r="5" fill="#ffe9a8"/><circle cx="56" cy="432" r="5" fill="#ffe9a8"/><circle cx="88" cy="432" r="5" fill="#ffe9a8"/><circle cx="120" cy="432" r="5" fill="#ffe9a8"/><circle cx="152" cy="432" r="5" fill="#ffe9a8"/><circle cx="184" cy="432" r="5" fill="#ffe9a8"/><circle cx="216" cy="432" r="5" fill="#ffe9a8"/><circle cx="248" cy="432" r="5" fill="#ffe9a8"/><circle cx="280" cy="432" r="5" fill="#ffe9a8"/><circle cx="312" cy="432" r="5" fill="#ffe9a8"/><circle cx="344" cy="432" r="5" fill="#ffe9a8"/><circle cx="376" cy="432" r="5" fill="#ffe9a8"/><circle cx="408" cy="432" r="5" fill="#ffe9a8"/><circle cx="440" cy="432" r="5" fill="#ffe9a8"/><circle cx="472" cy="432" r="5" fill="#ffe9a8"/><circle cx="504" cy="432" r="5" fill="#ffe9a8"/><circle cx="536" cy="432" r="5" fill="#ffe9a8"/><path fill="#7c2140" d="M60 446h440v74h-440z"/><path fill="#ffe9a8" d="M80 452h40v68h-40z"/><path fill="#ffe9a8" d="M124 452h40v68h-40z"/><path fill="#ffe9a8" d="M176 452h40v68h-40z"/><path fill="#ffe9a8" d="M220 452h40v68h-40z"/><path fill="#ffe9a8" d="M300 452h40v68h-40z"/><path fill="#ffe9a8" d="M344 452h40v68h-40z"/><path fill="#ffe9a8" d="M396 452h40v68h-40z"/><path fill="#ffe9a8" d="M440 452h40v68h-40z"/><path fill="none" stroke="#b8432c" stroke-width="10" d="M280 60v230"/><circle cx="280" cy="56" r="15" fill="#b8432c"/></svg>
+      <div class="words"><h2><span>12</span> The Regal</h2><p>Three hundred seats and one projector. When the film snaps, the pianist from the ropewalk is sent for.</p></div>
+    </li>
+    <li class="plot" id="no-14" style="--w:500">
+      <svg viewBox="0 0 500 520" aria-hidden="true"><path fill="#d9764a" d="M0 360h500v160h-500z"/><path fill="#2a1a35" d="M0 350h500v14h-500z"/><path fill="none" stroke="#b95a34" stroke-width="2" d="M0 382h500"/><path fill="none" stroke="#b95a34" stroke-width="2" d="M0 400h500"/><path fill="none" stroke="#b95a34" stroke-width="2" d="M0 418h500"/><path fill="none" stroke="#b95a34" stroke-width="2" d="M0 436h500"/><path fill="none" stroke="#b95a34" stroke-width="2" d="M0 454h500"/><path fill="none" stroke="#b95a34" stroke-width="2" d="M0 472h500"/><path fill="none" stroke="#b95a34" stroke-width="2" d="M0 490h500"/><path fill="none" stroke="#b95a34" stroke-width="2" d="M0 508h500"/><path fill="#5a3a30" d="M196 520q24-90 8-170-6-60-60-90l12-8q46 20 62 54 4-60-14-100h16q18 50 14 108 26-50 76-62l4 10q-62 30-66 92 0 90 24 166z"/><path fill="#1f5b49" d="M70 210q0-70 70-90 40-60 120-40 80-10 100 60 50 40 20 100-60 50-150 30-110 20-160-60z"/><use href="#leaf" x="191" y="186" width="84" height="84" fill="#1f5b49"/><use href="#leaf" x="214" y="174" width="84" height="84" fill="#4d9a55"/><use href="#leaf" x="342" y="103" width="68" height="68" fill="#2b7a4b"/><use href="#leaf" x="81" y="147" width="68" height="68" fill="#2b7a4b"/><use href="#leaf" x="181" y="272" width="68" height="68" fill="#4d9a55"/><use href="#leaf" x="253" y="55" width="68" height="68" fill="#2b7a4b"/><use href="#leaf" x="123" y="228" width="100" height="100" fill="#1f5b49"/><use href="#leaf" x="304" y="188" width="100" height="100" fill="#1f5b49"/><use href="#leaf" x="106" y="146" width="84" height="84" fill="#1f5b49"/><use href="#leaf" x="334" y="202" width="100" height="100" fill="#1f5b49"/><use href="#leaf" x="281" y="143" width="100" height="100" fill="#1f5b49"/><use href="#leaf" x="264" y="78" width="84" height="84" fill="#1f5b49"/><use href="#leaf" x="92" y="110" width="68" height="68" fill="#2b7a4b"/><use href="#leaf" x="136" y="258" width="68" height="68" fill="#2b7a4b"/><use href="#leaf" x="330" y="175" width="84" height="84" fill="#4d9a55"/><use href="#leaf" x="59" y="130" width="84" height="84" fill="#2b7a4b"/><use href="#leaf" x="270" y="147" width="84" height="84" fill="#2b7a4b"/><use href="#leaf" x="110" y="96" width="68" height="68" fill="#1f5b49"/><use href="#leaf" x="44" y="176" width="100" height="100" fill="#4d9a55"/><use href="#leaf" x="228" y="221" width="68" height="68" fill="#4d9a55"/><use href="#leaf" x="200" y="244" width="100" height="100" fill="#2b7a4b"/><use href="#leaf" x="318" y="229" width="84" height="84" fill="#1f5b49"/><use href="#leaf" x="306" y="168" width="68" height="68" fill="#1f5b49"/><use href="#leaf" x="176" y="39" width="68" height="68" fill="#1f5b49"/><use href="#leaf" x="133" y="254" width="100" height="100" fill="#1f5b49"/><use href="#leaf" x="292" y="54" width="100" height="100" fill="#2b7a4b"/><use href="#leaf" x="164" y="199" width="84" height="84" fill="#1f5b49"/><use href="#leaf" x="271" y="212" width="68" height="68" fill="#1f5b49"/><use href="#leaf" x="83" y="116" width="84" height="84" fill="#2b7a4b"/><use href="#leaf" x="73" y="229" width="84" height="84" fill="#4d9a55"/><use href="#leaf" x="340" y="216" width="84" height="84" fill="#2b7a4b"/><use href="#leaf" x="214" y="160" width="100" height="100" fill="#2b7a4b"/><use href="#leaf" x="23" y="73" width="100" height="100" fill="#2b7a4b"/><use href="#leaf" x="47" y="122" width="84" height="84" fill="#2b7a4b"/><use href="#leaf" x="285" y="209" width="84" height="84" fill="#4d9a55"/><use href="#leaf" x="325" y="149" width="68" height="68" fill="#1f5b49"/><use href="#leaf" x="155" y="160" width="84" height="84" fill="#1f5b49"/><use href="#leaf" x="196" y="269" width="68" height="68" fill="#1f5b49"/><use href="#leaf" x="200" y="169" width="84" height="84" fill="#2b7a4b"/><use href="#leaf" x="21" y="131" width="84" height="84" fill="#1f5b49"/><use href="#leaf" x="213" y="169" width="84" height="84" fill="#4d9a55"/><use href="#leaf" x="284" y="201" width="100" height="100" fill="#4d9a55"/><use href="#leaf" x="304" y="82" width="68" height="68" fill="#1f5b49"/><use href="#leaf" x="83" y="191" width="100" height="100" fill="#2b7a4b"/><use href="#leaf" x="98" y="223" width="100" height="100" fill="#1f5b49"/><use href="#leaf" x="232" y="60" width="100" height="100" fill="#4d9a55"/><use href="#leaf" x="221" y="82" width="84" height="84" fill="#1f5b49"/><use href="#leaf" x="345" y="193" width="100" height="100" fill="#4d9a55"/><use href="#leaf" x="221" y="210" width="100" height="100" fill="#2b7a4b"/><use href="#leaf" x="204" y="94" width="68" height="68" fill="#2b7a4b"/><use href="#leaf" x="136" y="72" width="84" height="84" fill="#4d9a55"/><use href="#leaf" x="96" y="199" width="68" height="68" fill="#2b7a4b"/><use href="#leaf" x="205" y="142" width="84" height="84" fill="#2b7a4b"/><use href="#leaf" x="54" y="212" width="84" height="84" fill="#2b7a4b"/><use href="#leaf" x="25" y="121" width="68" height="68" fill="#2b7a4b"/><use href="#leaf" x="126" y="79" width="100" height="100" fill="#1f5b49"/><use href="#leaf" x="302" y="115" width="68" height="68" fill="#2b7a4b"/><use href="#leaf" x="156" y="102" width="100" height="100" fill="#1f5b49"/><use href="#leaf" x="131" y="120" width="84" height="84" fill="#2b7a4b"/><use href="#leaf" x="209" y="70" width="68" height="68" fill="#1f5b49"/><use href="#leaf" x="284" y="63" width="68" height="68" fill="#4d9a55"/><use href="#leaf" x="104" y="164" width="84" height="84" fill="#1f5b49"/><use href="#leaf" x="200" y="231" width="84" height="84" fill="#2b7a4b"/><use href="#leaf" x="347" y="202" width="84" height="84" fill="#4d9a55"/><use href="#leaf" x="301" y="140" width="100" height="100" fill="#1f5b49"/><use href="#leaf" x="357" y="202" width="68" height="68" fill="#4d9a55"/><use href="#leaf" x="130" y="252" width="84" height="84" fill="#2b7a4b"/><use href="#leaf" x="217" y="109" width="68" height="68" fill="#2b7a4b"/><use href="#leaf" x="157" y="82" width="84" height="84" fill="#1f5b49"/><use href="#leaf" x="3" y="111" width="100" height="100" fill="#2b7a4b"/><use href="#leaf" x="284" y="142" width="100" height="100" fill="#2b7a4b"/><use href="#leaf" x="26" y="157" width="84" height="84" fill="#4d9a55"/><use href="#leaf" x="270" y="175" width="84" height="84" fill="#1f5b49"/><use href="#leaf" x="189" y="191" width="100" height="100" fill="#2b7a4b"/><path fill="#6b2a5b" d="M150 240q-15 14-10 27 10 10 20 0 5-13-10-27z"/><path fill="#6b2a5b" d="M212 150q-15 14-10 27 10 10 20 0 5-13-10-27z"/><path fill="#6b2a5b" d="M300 220q-15 14-10 27 10 10 20 0 5-13-10-27z"/><path fill="#6b2a5b" d="M336 150q-15 14-10 27 10 10 20 0 5-13-10-27z"/><path fill="#6b2a5b" d="M120 170q-15 14-10 27 10 10 20 0 5-13-10-27z"/><path fill="#6b2a5b" d="M260 270q-15 14-10 27 10 10 20 0 5-13-10-27z"/><path fill="#2a1a35" d="M372 520v-88a40 40 0 0 1 80 0v88z"/><path fill="#1f5b49" d="M380 520v-88a32 32 0 0 1 64 0v88z"/><circle cx="434" cy="466" r="4" fill="#ffe9a8"/></svg>
+      <div class="words"><h2><span>14</span> The gap</h2><p>A house stood here until the roof fell in. The fig came up through the kitchen floor and was allowed to stay.</p></div>
+    </li>
+    <li class="plot" id="no-16" style="--w:480">
+      <svg viewBox="0 0 480 520" aria-hidden="true"><path fill="#fff" d="M40 20h400v500h-400z"/><path fill="#2a1a35" d="M40 20h400v10h-400z"/><path fill="#cfe6ea" d="M56 46h82v58h-82z"/><path fill="#2f8f94" d="M56 80h82v24h-82z"/><path fill="#cfe6ea" d="M150 46h82v58h-82z"/><path fill="#f58ea0" d="M150 80h82v24h-82z"/><path fill="#2a1a35" d="M200 50h12v30h-12z"/><circle cx="206" cy="50" r="7" fill="#2a1a35"/><path fill="#cfe6ea" d="M244 46h82v58h-82z"/><path fill="#e3b23c" d="M244 80h82v24h-82z"/><path fill="#cfe6ea" d="M338 46h82v58h-82z"/><path fill="#2f4d9c" d="M338 80h82v24h-82z"/><path fill="#4d9a55" d="M346 80q-6-22 8-26 14 4 8 26z"/><path fill="#cfe6ea" d="M56 124h82v58h-82z"/><path fill="#b8432c" d="M56 158h82v24h-82z"/><path fill="#cfe6ea" d="M150 124h82v58h-82z"/><path fill="#1f5b49" d="M150 158h82v24h-82z"/><path fill="#cfe6ea" d="M244 124h82v58h-82z"/><path fill="#2f8f94" d="M244 158h82v24h-82z"/><path fill="#2a1a35" d="M294 128h12v30h-12z"/><circle cx="300" cy="128" r="7" fill="#2a1a35"/><path fill="#cfe6ea" d="M338 124h82v58h-82z"/><path fill="#f58ea0" d="M338 158h82v24h-82z"/><path fill="#cfe6ea" d="M56 202h82v58h-82z"/><path fill="#e3b23c" d="M56 236h82v24h-82z"/><path fill="#cfe6ea" d="M150 202h82v58h-82z"/><path fill="#2f4d9c" d="M150 236h82v24h-82z"/><path fill="#cfe6ea" d="M244 202h82v58h-82z"/><path fill="#b8432c" d="M244 236h82v24h-82z"/><path fill="#4d9a55" d="M252 236q-6-22 8-26 14 4 8 26z"/><path fill="#cfe6ea" d="M338 202h82v58h-82z"/><path fill="#1f5b49" d="M338 236h82v24h-82z"/><path fill="#2a1a35" d="M388 206h12v30h-12z"/><circle cx="394" cy="206" r="7" fill="#2a1a35"/><path fill="#cfe6ea" d="M56 280h82v58h-82z"/><path fill="#2f8f94" d="M56 314h82v24h-82z"/><path fill="#cfe6ea" d="M150 280h82v58h-82z"/><path fill="#f58ea0" d="M150 314h82v24h-82z"/><path fill="#cfe6ea" d="M244 280h82v58h-82z"/><path fill="#e3b23c" d="M244 314h82v24h-82z"/><path fill="#cfe6ea" d="M338 280h82v58h-82z"/><path fill="#2f4d9c" d="M338 314h82v24h-82z"/><path fill="#cfe6ea" d="M56 358h82v58h-82z"/><path fill="#b8432c" d="M56 392h82v24h-82z"/><path fill="#2a1a35" d="M106 362h12v30h-12z"/><circle cx="112" cy="362" r="7" fill="#2a1a35"/><path fill="#cfe6ea" d="M150 358h82v58h-82z"/><path fill="#1f5b49" d="M150 392h82v24h-82z"/><path fill="#4d9a55" d="M158 392q-6-22 8-26 14 4 8 26z"/><path fill="#cfe6ea" d="M244 358h82v58h-82z"/><path fill="#2f8f94" d="M244 392h82v24h-82z"/><path fill="#cfe6ea" d="M338 358h82v58h-82z"/><path fill="#f58ea0" d="M338 392h82v24h-82z"/><path fill="#2a1a35" d="M40 440h400v80h-400z"/><path fill="#ffe9a8" d="M60 456h250v64h-250z"/><path fill="#cfe6ea" d="M334 456h86v64h-86z"/><path fill="none" stroke="#2a1a35" stroke-width="3" d="M377 456v64"/><text x="185" y="496" fill="#2a1a35" font-size="30" text-anchor="middle" >Laundry</text></svg>
+      <div class="words"><h2><span>16</span> The flats</h2><p>The newest house, and already the best loved. On Sundays all twenty balconies have an opinion about the band.</p></div>
+    </li>
+    </ol>
+    <div class="road">
+      <nav class="plan" aria-label="Doors on Tanner’s Row"><a href="#no-2" style="--w:520"><span class="hide">The bell foundry, number </span>2</a><a href="#no-4" style="--w:420"><span class="hide">The umbrella maker, number </span>4</a><a href="#no-6" style="--w:640"><span class="hide">The bathhouse, number </span>6</a><a href="#no-8" style="--w:860"><span class="hide">The ropewalk, number </span>8</a><a href="#no-10" style="--w:440"><span class="hide">The printer’s house, number </span>10</a><a href="#no-12" style="--w:560"><span class="hide">The Regal, number </span>12</a><a href="#no-14" style="--w:500"><span class="hide">The gap, number </span>14</a><a href="#no-16" style="--w:480"><span class="hide">The flats, number </span>16</a><i class="window" aria-hidden="true"></i></nav>
+      <div class="moves">
+        <button type="button" data-go="-1" aria-label="Back one door">Back</button>
+        <button type="button" data-go="1">Next door</button>
+        <button type="button" id="pin" aria-pressed="false">Walk with the page scroll</button>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="after">
+  <h2>The odd side has its own story</h2>
+  <p>Numbers one to fifteen burned, were rebuilt, and now sell mostly lamps. This page carries on downwards, as pages do, and nobody was made to walk the street to get here.</p>
+</section>
+</main>
+
+<script>
+(() => {
+  const walk = document.querySelector('.walk'), street = document.getElementById('street');
+  const plots = [...street.children], links = [...document.querySelectorAll('.plan a')];
+  const mark = document.querySelector('.window'), pin = document.getElementById('pin');
+  const [back, next] = document.querySelectorAll('[data-go]');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const canPin = matchMedia('(min-width: 60rem) and (min-height: 38rem) and (prefers-reduced-motion: no-preference)');
+  let now = 0, pinned = false, queued = false, placed = 0;
+
+  const pad = () => parseFloat(getComputedStyle(street).paddingLeft);
+  const room = () => street.scrollWidth - street.clientWidth;
+  const leftOf = (el) => Math.min(room(), el.offsetLeft - street.offsetLeft - pad());
+
+  // One place decides where to go. When pinned, the page is the real scroller and the street follows it.
+  const goTo = (x) => {
+    const behavior = calm.matches ? 'instant' : 'smooth';
+    if (pinned) scrollTo({ top: walk.offsetTop + x, behavior });
+    else street.scrollTo({ left: x, behavior });
+  };
+
+  const draw = () => {
+    queued = false;
+    const x = street.scrollLeft, end = x >= room() - 2;
+    // Current door: the last one whose left edge has reached the reading edge. At the very end, the last.
+    now = end ? plots.length - 1 : Math.max(0, plots.findLastIndex((p) => leftOf(p) <= x + 40));
+    links.forEach((a, i) => i === now ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
+    back.setAttribute('aria-disabled', x < 2);     // aria-disabled keeps focus on the button at each end
+    next.setAttribute('aria-disabled', end);
+    mark.style.transform = `translateX(${x / street.scrollWidth * 100}%) scaleX(${street.clientWidth / street.scrollWidth})`;
+  };
+  street.addEventListener('scroll', () => {
+    if (!queued) { queued = true; requestAnimationFrame(draw); }
+    // Tab or find-in-page moved the street by itself: bring the page along so the two agree.
+    if (pinned && Math.abs(street.scrollLeft - placed) > 2) scrollTo({ top: walk.offsetTop + street.scrollLeft, behavior: 'instant' });
+  }, { passive: true });
+
+  for (const b of [back, next]) b.addEventListener('click', () => {
+    const to = now + Number(b.dataset.go), x = street.scrollLeft;
+    if (b.getAttribute('aria-disabled') === 'true') return;
+    // Going back from the middle of a wide house first returns to its own door.
+    goTo(leftOf(plots[to < now && x - leftOf(plots[now]) > 40 ? now : Math.max(0, to)]));
+  });
+  links.forEach((a, i) => a.addEventListener('click', (e) => { e.preventDefault(); goTo(leftOf(plots[i])); }));
+
+  // Pinning: page scroll in, street scroll out. No wheel events are intercepted, so speed stays native.
+  const follow = () => {
+    if (!pinned) return;
+    street.scrollLeft = Math.max(0, Math.min(room(), scrollY - walk.offsetTop));
+    placed = street.scrollLeft; // remembered, so our own moves are not mistaken for the visitor's
+  };
+  const setPin = (on) => {
+    const x = street.scrollLeft;
+    pinned = on && canPin.matches;
+    pin.setAttribute('aria-pressed', pinned);
+    walk.classList.toggle('pinned', pinned);
+    walk.style.setProperty('--travel', pinned ? room() : 0);
+    scrollTo({ top: walk.offsetTop + (pinned ? x : 0), behavior: 'instant' }); // keep the same house in view
+    if (pinned) follow(); else street.scrollLeft = x;
+    draw();
+  };
+  pin.addEventListener('click', () => setPin(!pinned));
+  canPin.addEventListener('change', () => { if (pinned && !canPin.matches) setPin(false); });
+  addEventListener('scroll', follow, { passive: true });
+  addEventListener('resize', () => { if (pinned) { walk.style.setProperty('--travel', room()); follow(); } draw(); });
+  draw();
+  const target = plots.find((p) => `#${p.id}` === location.hash);
+  if (target) street.scrollLeft = leftOf(target);
+})();
+</script>
+</body>
+</html>

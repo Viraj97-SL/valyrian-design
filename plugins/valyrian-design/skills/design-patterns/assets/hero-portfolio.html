@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Personal opening: Tove Achterberg, sound designer (fictional)</title>
+<!-- valyrian: {"title":"A person, doing the thing","category":"Heroes","use":"A personal site, studio or freelancer whose skill can be shown in the first ten seconds instead of described","tags":["portfolio","person","audio","interactive"],"tech":"SVG portrait, Web Audio synthesis, progressive enhancement of a plain list"} -->
+<style>
+@font-face { font-family: "Bricolage Grotesque"; src: url("../../design-library/fonts/bricolagegrotesque.woff2") format("woff2"); font-weight: 200 800; font-stretch: 75% 100%; font-display: swap; }
+
+/* ---- Knobs ------------------------------------------------------------ */
+:root {
+  --room: #1f37c4;
+  --words: #fff;
+  --quiet: #ced6ff;
+  --hair: #ffd84d;          /* the only yellow on the page, because it is the only thing that sounds */
+  --skin: #f3a58f; --skin-deep: #d9785f; --jumper: #e8452c;
+  --face: "Bricolage Grotesque", "Avenir Next", "Segoe UI", sans-serif;
+  --gutter: clamp(1.25rem, 4vw, 6rem);
+}
+@media (min-width: 120rem) { html { font-size: 125%; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--room); color: var(--words); font: 400 1.125rem/1.45 var(--face); }
+h1, h2, p, ul { margin: 0; padding: 0; } ul { list-style: none; }
+a { color: inherit; text-underline-offset: .22em; }
+:focus-visible { outline: 3px solid var(--hair); outline-offset: 4px; }
+
+.me { position: relative; overflow: clip; padding: 1.25rem var(--gutter) 2.5rem; display: grid; gap: 1.75rem; isolation: isolate; }
+.top { display: flex; justify-content: space-between; gap: 1rem; }
+.top a { min-height: 2.75rem; display: inline-flex; align-items: center; } .top a:first-child { font-weight: 700; text-decoration: none; }
+h1 { font-weight: 700; font-size: clamp(2.75rem, 1.35rem + 5vw, 6.75rem); line-height: .94; letter-spacing: -.032em; text-wrap: balance; max-width: 10.5em; }
+h1 span { display: block; }
+.portrait { width: 100%; height: auto; display: block; overflow: visible; }
+
+.sounds { max-width: 30rem; }
+.sounds > p { color: var(--quiet); margin-bottom: .75rem; }
+.sounds li { border-top: 1px solid #7384ee; }
+.sounds li:last-child { border-bottom: 1px solid #7384ee; }
+.sounds .row { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 1rem; width: 100%; min-height: 3.5rem; font: 600 1.375rem/1.15 var(--face); letter-spacing: -.01em; color: inherit; text-align: left; background: none; border: 0; padding: .5rem 0; }
+button.row { cursor: pointer; }
+button.row svg { width: 1.75rem; height: 1.75rem; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+button.row:hover, button.row[aria-current=true] { color: var(--hair); }
+.said { min-height: 3em; margin-top: .75rem; color: var(--quiet); }
+
+@media (max-width: 55.99rem) {
+  .portrait { width: 108%; margin: -.5rem 0 -5.5rem -2%; }
+  .sounds { position: relative; z-index: 1; background: var(--room); margin-inline: calc(var(--gutter) * -1); padding: 1.5rem var(--gutter) 0; }
+}
+@media (min-width: 56rem) {
+  .me { min-height: min(100svh, 66rem); grid-template: auto auto 1fr / 1fr; padding-bottom: 2.5rem; row-gap: 1.25rem; }
+  .top a:last-child { z-index: 2; }
+  h1 { width: 57%; padding-top: 1.5svh; }
+  .sounds { align-self: end; width: 36%; min-width: 23rem; }
+  /* The portrait is cropped by the page on purpose: she is close, not on display. */
+  .portrait { position: absolute; z-index: -1; right: calc(3vw - 2rem); bottom: 0; width: auto; height: min(94%, 66vw); }
+}
+
+.work { background: #fff; color: #141c4d; padding: clamp(3.5rem, 8vw, 8rem) var(--gutter); }
+.work h2 { font-weight: 700; font-size: clamp(2.25rem, 1.3rem + 3.2vw, 4.75rem); line-height: .98; letter-spacing: -.035em; max-width: 13em; text-wrap: balance; }
+.work ul { margin-top: clamp(2rem, 5vw, 5rem); display: grid; gap: 2.25rem 5vw; }
+.work b { display: block; font-size: 1.5rem; line-height: 1.15; letter-spacing: -.015em; } .work li p { margin-top: .4rem; max-width: 24rem; }
+.work .note { margin-top: 4rem; font-size: 1rem; }
+.work :focus-visible { outline-color: var(--room); }
+@media (min-width: 56rem) { .work ul { grid-template-columns: 5fr 4fr 3fr; } }
+</style>
+</head>
+<body>
+<header class="me" id="top">
+  <nav class="top" aria-label="Main"><a href="#top">Tove Achterberg</a><a href="#work">Ask me for a noise</a></nav>
+  <h1><span>I’m Tove.</span> I make the small sounds that tell you it worked.</h1>
+
+  <svg class="portrait" viewBox="0 0 700 760" role="img" aria-label="Portrait of Tove in profile, eyes closed, listening. Her hair is drawn as the shape of a sound.">
+    <path id="hair" d="M253 271L215 258M254 266L217 252M256 262L110 202M258 257L114 193M260 253L130 189M262 248L153 190M264 244L172 190M267 240L164 175M270 236L162 162M272 232L169 155M275 228L183 155M278 225L201 158M282 221L213 158M285 218L211 144M288 214L213 134M292 211L221 130M296 208L234 132M299 205L248 137M303 202L256 135M307 199L258 124M311 197L263 117M315 195L272 115M320 192L282 118M324 190L294 124M329 188L300 120M333 187L305 112M338 185L312 108M342 183L320 108M347 182L329 112M351 181L315 16M356 180L323 -2M361 179L331 -27M366 179L343 -35M370 178L356 -24M375 178L369 2M380 178L380 37M385 178L391 14M390 178L403 -3M395 179L415 -5M399 179L424 9M404 180L431 34M409 181L435 60M413 182L450 41M418 184L463 31M423 185L473 34M427 187L479 48M432 188L480 72M436 190L483 88M440 192L499 76M445 195L512 72M449 197L520 78M453 200L522 93M457 202L519 113M461 205L523 123M465 208L538 117M468 211L550 118M472 214L555 126M475 218L554 140M479 221L548 157M482 225L554 163M485 229L567 163M488 232L576 167M491 236L579 176M493 240L575 188M496 244L568 202M498 249L575 207M500 253L586 211M502 257L592 217M504 262L592 226M506 266L587 237M507 271L578 248M509 275L587 253M510 280L595 259M511 285L598 267M512 289L596 275M513 294L589 284M513 299L581 292M514 304L589 299M514 309L594 307M513 313L594 314M513 318L589 322M512 323L581 329M511 328L575 335M510 332L579 343M508 337L581 351M507 341L578 358M505 346L573 364M503 350L564 369M501 354L559 374M499 358L561 382M497 362L560 389M495 366L556 395M492 370L549 400M490 374L541 403M487 377L537 408M484 381L536 415M481 384L533 421M478 387L528 426M475 391L521 429M471 394L513 430M468 396L508 435M464 399L505 441M461 402L501 446M457 404L495 449" fill="none" stroke="var(--hair)" stroke-width="7.5" stroke-linecap="round"/>
+    <!-- shoulders, neck, head -->
+    <path d="M196 760Q214 660 318 634L470 622Q606 652 640 760Z" fill="var(--jumper)"/>
+    <path d="M300 640Q382 690 482 618L488 646Q390 722 292 668Z" fill="#b92f1b"/>
+    <path d="M318 520L312 648Q390 690 476 628Q462 560 484 430L400 440Z" fill="var(--skin-deep)"/>
+    <path d="M228 262C226 206 268 150 344 142C446 132 520 200 520 304C520 386 484 452 440 488C410 512 376 540 338 552C306 562 262 566 244 548C230 534 240 518 236 504C233 494 220 492 220 480C220 472 226 468 226 462C222 458 212 456 213 446C214 436 224 430 222 418C220 408 196 410 184 402C172 394 178 384 186 372C200 350 218 330 222 310C225 294 229 280 228 262Z" fill="var(--skin)"/>
+    <!-- hairline: a cap under the strands, so they grow from somewhere -->
+    <path d="M232 226C246 170 290 138 352 138C456 134 530 206 528 306C527 360 512 410 486 446C470 420 462 396 460 366C440 380 420 372 410 344C396 306 372 262 318 250C286 243 256 240 232 226Z" fill="#c98a12"/>
+    <path d="M232 226C246 170 290 138 352 138C456 134 530 206 528 306" fill="none" stroke="var(--hair)" stroke-width="6" stroke-linecap="round"/>
+    <!-- ear -->
+    <path d="M402 356C396 322 416 300 440 306C464 312 464 346 450 366C440 380 442 402 424 402C408 402 406 378 402 356Z" fill="var(--skin)"/>
+    <path d="M414 346C412 326 426 314 438 320C450 328 444 346 434 354C426 360 430 372 422 378" fill="none" stroke="var(--skin-deep)" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="424" cy="414" r="9" fill="var(--hair)"/>
+    <!-- features: few lines, drawn with one weight -->
+    <g fill="none" stroke="#6d2b28" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M246 322Q264 338 290 330"/><path d="M250 330l-6 8M264 335l-3 9M278 334l2 9" stroke-width="4"/><path d="M240 284Q264 266 298 280"/><path d="M216 470Q238 476 258 464"/><path d="M204 402Q212 392 222 400" stroke-width="5"/></g>
+    <ellipse cx="322" cy="424" rx="34" ry="24" fill="#ec7a63" opacity=".45"/>
+  </svg>
+
+  <div class="sounds">
+    <p id="lead">You have probably heard one of these.</p>
+    <!-- A plain list that reads well alone. The script turns each line into a button. -->
+    <ul id="list">
+      <li><span class="row">The lift has arrived</span></li>
+      <li><span class="row">The boot is properly shut</span></li>
+      <li><span class="row">The bread is done</span></li>
+      <li><span class="row">The ticket was read</span></li>
+    </ul>
+    <p class="said" id="said" role="status"></p>
+  </div>
+</header>
+
+<main class="work" id="work">
+  <h2>A good one is heard once, understood, and never noticed again</h2>
+  <ul>
+    <li><b>Lifts for a hospital</b><p>Forty floors’ worth of doors, none of which may sound like an alarm.</p></li>
+    <li><b>An oven with manners</b><p>It says the bread is ready the way a person would: once.</p></li>
+    <li><b>Ticket gates</b><p>Yes and no, told apart in a crowd.</p></li>
+  </ul>
+  <p class="note">Tove and her clients are invented for this demo. The sounds are real and made by your browser.</p>
+</main>
+
+<script>
+/* Each sound is a short score. The same numbers make the audio AND the hair, so the picture
+   is a true drawing of what you hear, and someone who cannot hear it still gets its shape. */
+const SCORES = [
+  { say: 'Two soft bells, the second one lower. The drop is what says you may step in.', long: 1.5, notes: [{ at: .02, hz: 880, gain: .8, fade: .32 }, { at: .42, hz: 587, gain: 1, fade: .5 }] },
+  { say: 'One low thud with a click inside it. Heavy means closed; the click means locked.', long: .7, notes: [{ at: .01, hz: 74, gain: 1.25, fade: .1, bend: .6 }, { at: .03, hz: 1900, gain: .3, fade: .012, type: 'square' }, { at: .12, hz: 58, gain: .5, fade: .16 }] },
+  { say: 'Three warm notes climbing, like someone calling from the kitchen.', long: 1.9, notes: [{ at: .02, hz: 392, gain: .65, fade: .26, type: 'triangle' }, { at: .24, hz: 494, gain: .8, fade: .3, type: 'triangle' }, { at: .46, hz: 587, gain: 1, fade: .62, type: 'triangle' }] },
+  { say: 'A quick double blip, high enough to hear over a crowd.', long: .5, notes: [{ at: .01, hz: 1320, gain: .85, fade: .035 }, { at: .1, hz: 1760, gain: 1, fade: .08 }] },
+];
+(() => {
+  const hair = document.getElementById('hair'), said = document.getElementById('said');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const N = 104, CX = 380, CY = 312;
+  const level = (score, t) => Math.min(1.25, score.notes.reduce((sum, n) => sum + (t < n.at ? 0 : n.gain * Math.exp(-(t - n.at) / n.fade)), 0));
+
+  // Strands run from the forehead (first moment) over the crown to the nape (last moment).
+  function comb(lengths) {
+    let d = '';
+    for (let i = 0; i < N; i++) {
+      const a = (-162 + i * 212 / (N - 1)) * Math.PI / 180, r = 134 + Math.max(0, i - 78) * -.55;
+      const w = lengths[i], c = Math.cos(a), s = Math.sin(a);
+      d += `M${(CX + c * r).toFixed(1)} ${(CY + s * r).toFixed(1)}L${(CX + c * (r + w)).toFixed(1)} ${(CY + s * (r + w)).toFixed(1)}`;
+    }
+    hair.setAttribute('d', d);
+  }
+  // Neighbouring strands alternate with the wave's own beat, so pitch is visible as roughness.
+  const shape = (score) => Array.from({ length: N }, (_, i) => {
+    const t = i / (N - 1) * score.long;
+    const beat = .62 + .38 * Math.abs(Math.sin(i * (.55 + Math.log2(score.notes[0].hz) * .21)));
+    return 40 + 158 * level(score, t) * beat;
+  });
+
+  let now = shape(SCORES[0]), frame = 0, audio;
+  function show(score) {
+    const from = now.slice(), to = shape(score), start = performance.now(), ms = score.long * 1000;
+    cancelAnimationFrame(frame);
+    if (calm.matches) { now = to; return comb(now); }
+    (function step(time) {
+      const head = (time - start) / ms * N; // the playhead: strands behind it have been heard
+      now = to.map((v, i) => { const k = Math.min(1, Math.max(0, (head - i) / 7)); const e = 1 - (1 - k) ** 3; return from[i] + (v - from[i]) * e + (k > 0 && k < 1 ? Math.sin(k * Math.PI) * 26 : 0); });
+      comb(now);
+      if (head < N + 8) frame = requestAnimationFrame(step);
+    })(start);
+  }
+  function play(score) {
+    const Audio = window.AudioContext || window.webkitAudioContext; if (!Audio) return;
+    audio ??= new Audio(); audio.resume(); // created on the first press: browsers refuse it earlier, and so should we
+    const out = audio.createGain(), t0 = audio.currentTime + .02; out.gain.value = .22; out.connect(audio.destination);
+    for (const n of score.notes) {
+      const o = audio.createOscillator(), g = audio.createGain(); o.type = n.type || 'sine';
+      o.frequency.setValueAtTime(n.hz, t0 + n.at); if (n.bend) o.frequency.exponentialRampToValueAtTime(n.hz * n.bend, t0 + n.at + n.fade * 3);
+      g.gain.setValueAtTime(0, t0 + n.at); g.gain.linearRampToValueAtTime(n.gain, t0 + n.at + .006); // 6 ms attack, or it clicks
+      g.gain.setTargetAtTime(0, t0 + n.at + .006, n.fade);
+      o.connect(g).connect(out); o.start(t0 + n.at); o.stop(t0 + n.at + n.fade * 8);
+    }
+  }
+  const buttons = [...document.querySelectorAll('#list .row')].map((row, i) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'row';
+    b.innerHTML = `${row.textContent}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4M8 6v12M12 9v6M16 3v18M20 9v6"/></svg>`;
+    row.replaceWith(b);
+    b.addEventListener('click', () => {
+      buttons.forEach((x) => x.toggleAttribute('aria-current', false)); b.setAttribute('aria-current', 'true');
+      play(SCORES[i]); show(SCORES[i]); said.textContent = SCORES[i].say;
+    });
+    return b;
+  });
+  document.getElementById('lead').textContent = 'Press one. You have probably heard it before.';
+  said.textContent = 'Nothing here plays until you ask.';
+  comb(now);
+})();
+</script>
+</body>
+</html>

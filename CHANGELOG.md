@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.0
+
+- `design-handbook`: 15 chapters
+- `design-library`: 18 themes, 10 dark companions, 24 palettes, 14 font systems, 24 font families
+- `design-templates`: 13 complete pages
+- `design-patterns`: 28 more pages and six more guides
+- Showcase page with pictures of everything
+- MCP server covers all of the above
+- First two blind votes published
+
 ## 0.1.0
 
 First version.

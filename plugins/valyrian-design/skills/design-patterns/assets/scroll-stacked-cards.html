@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Night Ferry: a poster in four pulls</title>
+<!-- valyrian: {"title":"Stacked cards","category":"Scroll","use":"Three to six steps where each one is laid over the last, so covering the old card is part of the meaning","tags":["sticky","cards","stacking","process"],"tech":"CSS sticky, SVG blend modes, no script needed for the stack"} -->
+<style>
+@font-face { font-family: "Big Shoulders"; src: url("../../design-library/fonts/bigshoulders.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Instrument Sans"; src: url("../../design-library/fonts/instrumentsans.woff2") format("woff2"); font-weight: 400 700; font-stretch: 75% 100%; font-display: swap; }
+
+/* RESTYLE HERE */
+:root {
+  --yellow: #ffd21f;          /* the three inks and the key plate; also the four card colours */
+  --red: #ff5d4f;
+  --blue: #55b0e6;
+  --key: #16181d;
+  --sheet: #ffffff;           /* paper under the print */
+  --bench: #dfe4e6;           /* page behind everything */
+  --tab: 3.25rem;             /* strip of each card that stays visible once it is covered */
+  --cards: 4;                 /* must match the number of cards */
+  --gutter: clamp(1.25rem, 5vw, 6rem);
+  --display: "Big Shoulders", Impact, "Arial Narrow", sans-serif;
+  --text: "Instrument Sans", "Helvetica Neue", Arial, sans-serif;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bench); color: var(--key); font: 1.125rem/1.5 var(--text); }
+h1, h2, h3, p { margin: 0; }
+h1, h2, h3 { font-family: var(--display); font-weight: 900; text-wrap: balance; }
+a { color: inherit; }
+svg { display: block; width: 100%; height: auto; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: -6px; }
+.defs { position: absolute; width: 0; height: 0; }
+
+/* The print. Every ink multiplies with what is under it, like transparent ink on paper. */
+.print { background: var(--sheet); isolation: isolate; aspect-ratio: 60 / 76; border: clamp(.4rem, .8vw, .9rem) solid var(--sheet); box-shadow: 0 1px 0 rgb(0 0 0 / .25), 0 .6rem 1.4rem -.6rem rgb(0 0 0 / .45); }
+.print use { mix-blend-mode: multiply; }
+
+/* Opening */
+.open { display: grid; gap: 2.5rem; padding: clamp(1.5rem, 4vw, 4rem) var(--gutter) clamp(3rem, 7vw, 7rem); }
+h1 { font-size: clamp(4.6rem, min(1.2rem + 15vw, 22svh), 17rem); line-height: .86; letter-spacing: -.015em; }
+.open p { max-width: 32ch; font-size: clamp(1.2rem, 1rem + .7vw, 1.6rem); line-height: 1.35; margin-top: 2.5rem; }
+.open .print { max-width: 21rem; rotate: -2.5deg; }
+@media (min-width: 56rem) {
+  .open { grid-template-columns: 1fr minmax(18rem, 30vw); align-items: end; min-height: 100svh; align-content: center; }
+  .open .print { max-width: none; }
+}
+
+/* 1. BASE: cards simply follow each other. Short windows and very old browsers stay here. */
+.card { background: var(--ink); color: var(--on, var(--key)); }
+.card h2 a { display: flex; align-items: center; justify-content: space-between; gap: 1rem; height: var(--tab); padding-inline: var(--gutter); font-size: 1.75rem; line-height: 1; text-decoration: none; border-top: 2px solid var(--key); }
+.card h2 a:hover { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: .2em; }
+.card h2 span { font: 500 1rem/1 var(--text); }
+.face { display: grid; gap: 1.25rem; padding: 1.25rem var(--gutter) 2rem; align-items: center; }
+.face h3 { font-size: clamp(2.5rem, 1.2rem + 6vw, 8rem); line-height: .86; letter-spacing: -.01em; }
+.face p { max-width: 38ch; margin-top: .9rem; }
+.face .print { width: min(100%, 15rem); }
+.stop { height: 0; }
+
+@media (min-width: 48rem) {
+  .face { grid-template-columns: 1fr auto; gap: clamp(2rem, 6vw, 8rem); }
+  .face p { font-size: clamp(1.125rem, .9rem + .5vw, 1.5rem); margin-top: 1.5rem; }
+}
+
+/* 2. STACK: needs enough height for a whole card, or its last lines could never be reached. */
+@media screen and (min-height: 42rem) {
+  .card { position: sticky; top: calc(var(--i) * var(--tab)); min-height: calc(100svh - var(--i) * var(--tab)); }
+  /* Earlier cards leave empty room for the tabs that will arrive above their content. The result:
+     all four prints stop at exactly the same place on screen, so a new card "prints" over the old. */
+  .face { margin-top: calc((var(--cards) - 1 - var(--i)) * var(--tab)); min-height: calc(100svh - var(--cards) * var(--tab)); }
+  .face .print { height: min(48svh, 24rem); width: auto; }
+  /* A sticky element reports its stuck position, so links to it do nothing once it sticks.
+     An empty, normal-flow marker before each card is a reliable target instead. */
+  .stop { scroll-margin-top: calc(var(--i) * var(--tab)); }
+}
+@media screen and (min-height: 42rem) and (max-width: 47.99rem) {
+  .face { align-content: start; gap: 1rem; }
+  .face .print { height: 40svh; order: -1; }
+  .face h3 { font-size: 2.6rem; }
+  .face p { font-size: 1.0625rem; line-height: 1.4; margin-top: .5rem; }
+}
+@media screen and (min-height: 42rem) and (min-width: 48rem) {
+  .face { padding-block: 1.5rem; }
+  .face .print { height: min(100svh - var(--cards) * var(--tab) - 3.5rem, 56vw); max-height: 60rem; }
+}
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+
+/* Afterwards */
+.after { position: relative; background: var(--bench); display: grid; gap: 2.5rem; padding: clamp(4rem, 9vw, 9rem) var(--gutter); }
+.after h2 { font-size: clamp(3rem, 1rem + 7vw, 8rem); line-height: .86; }
+.after p { max-width: 40ch; margin-top: 1.25rem; }
+.after .print { width: min(100%, 34rem); overflow: hidden; }
+.after .plate { transform: translate(calc(var(--slip, 0) * 1px), calc(var(--slip, 0) * .45px)); }
+.slip { margin-top: 2rem; max-width: 26rem; }
+.slip label { display: block; font-weight: 700; }
+.slip input { width: 100%; height: 2.75rem; margin: 0; accent-color: var(--key); cursor: ew-resize; }
+.slip input:focus-visible { outline-offset: 2px; }
+.slip output { font-variant-numeric: tabular-nums; }
+html:not(.js) .slip { display: none; }
+@media (min-width: 56rem) { .after { grid-template-columns: 1fr minmax(20rem, 34rem); align-items: center; } }
+@media print { .card { break-inside: avoid; } }
+</style>
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+
+<!-- Each ink is drawn once and reused, so the four states can never drift apart. -->
+<svg class="defs" aria-hidden="true" focusable="false">
+  <defs>
+    <pattern id="dots" width="11" height="11" patternUnits="userSpaceOnUse" patternTransform="rotate(22)"><circle cx="5.5" cy="5.5" r="3.3" fill="#ff5d4f"/></pattern>
+    <pattern id="fine" width="11" height="11" patternUnits="userSpaceOnUse" patternTransform="rotate(22)"><circle cx="5.5" cy="5.5" r="1.5" fill="#16181d"/></pattern>
+    <mask id="stencil" maskUnits="userSpaceOnUse" x="0" y="0" width="600" height="760">
+      <path fill="#fff" d="M0 0h600v760H0z"/>
+      <circle cx="352" cy="232" r="168"/>
+      <path d="M118 340h330v90H118zM214 262l66-8 10 96h-82zM462 382h44v48h-44zM36 430h524l-46 96q-4 10-16 10H92q-12 0-18-12z"/>
+    </mask>
+    <pattern id="wave" width="60" height="26" patternUnits="userSpaceOnUse"><path fill="#16181d" d="M0 13q15-11 30 0t30 0v3.5q-15 11-30 0t-30 0z"/></pattern>
+  </defs>
+
+  <symbol id="yellow" viewBox="0 0 600 760"><g fill="#ffd21f">
+    <circle cx="352" cy="232" r="168"/>
+    <path d="M118 356h330v78H118z"/>
+    <path d="M196 540h300l-26 13H222zM232 566h244l-30 13H262zM252 594h196l-24 12H280zM282 622h146l-20 11H300zM304 650h98l-14 10h-70z"/>
+    <circle cx="86" cy="98" r="5"/><circle cx="142" cy="52" r="4"/><circle cx="60" cy="196" r="4"/><circle cx="548" cy="66" r="5"/><circle cx="176" cy="150" r="3"/>
+  </g></symbol>
+
+  <symbol id="red" viewBox="0 0 600 760"><g fill="#ff5d4f">
+    <path d="M36 430h524l-46 96q-4 10-16 10H92q-12 0-18-12z"/>
+    <path d="M214 262l66-8 10 96h-82z"/>
+    <path d="M118 340h330v14H118z"/>
+    <path fill="url(#dots)" d="M352 64a168 168 0 0 1 0 336 200 200 0 0 0 0-336z"/>
+    <path d="M462 382h44v48h-44z"/>
+    <path d="M0 700h600v60H0z"/>
+  </g></symbol>
+
+  <symbol id="blue" viewBox="0 0 600 760"><g fill="#55b0e6">
+    <!-- One sheet of blue, with the moon and the ship masked out as they would be in a stencil. -->
+    <path d="M0 0h600v700H0z" mask="url(#stencil)"/>
+  </g></symbol>
+
+  <symbol id="black" viewBox="0 0 600 760"><g fill="#16181d">
+    <path d="M36 430h524l-6 13H42z"/>
+    <path d="M206 258l80-10 2 14-82 10z"/>
+    <path d="M62 480h474l-22 46q-4 10-16 10H92q-12 0-18-12z"/>
+    <g id="holes"><circle cx="112" cy="462" r="7"/><circle cx="152" cy="462" r="7"/><circle cx="192" cy="462" r="7"/><circle cx="232" cy="462" r="7"/><circle cx="272" cy="462" r="7"/><circle cx="312" cy="462" r="7"/><circle cx="352" cy="462" r="7"/><circle cx="392" cy="462" r="7"/><circle cx="432" cy="462" r="7"/><circle cx="472" cy="462" r="7"/></g>
+    <path d="M118 390h330v5H118zM146 366h4v64h-4zM190 366h4v64h-4zM234 366h4v64h-4zM278 366h4v64h-4zM322 366h4v64h-4zM366 366h4v64h-4zM410 366h4v64h-4z"/>
+    <path d="M462 370h52v12h-52zM484 300h4v70h-4zM132 270h4v70h-4zM134 270L36 430h4l98-154zM486 302l72 128h-5L484 308z"/>
+    <path d="M300 410h16v20h-16zM344 410h16v20h-16z"/><circle cx="308" cy="404" r="6"/><circle cx="352" cy="404" r="6"/>
+    <path d="M246 244q-22-34 10-56t2-60q46 24 24 62-8 16 2 52z" opacity=".9"/>
+    <path d="M92 236q16-14 26 0 12-14 28-2-16-4-27 10-10-12-27-8zM470 120q13-11 21 0 10-11 23-2-13-3-22 8-8-10-22-6z"/>
+    <path fill="url(#wave)" d="M0 533h600v167H0z"/><path fill="url(#fine)" d="M0 600h600v100H0z"/>
+    <text x="300" y="745" text-anchor="middle" font-family="Big Shoulders, Impact, sans-serif" font-weight="900" font-size="52" textLength="540" lengthAdjust="spacingAndGlyphs">NIGHT FERRY, 9 O’CLOCK</text>
+  </g></symbol>
+</svg>
+
+<main>
+<header class="open">
+  <div>
+    <h1>Four pulls make a ferry</h1>
+    <p>A screenprint is built one ink at a time. Scroll, and each colour is laid over the last, in the same place on the same sheet.</p>
+  </div>
+  <svg class="print" viewBox="0 0 600 760" role="img" aria-label="Finished poster: a red ferry with lit windows crosses a dark sea in front of a huge yellow moon.">
+    <use href="#yellow"/><use href="#red"/><use href="#blue"/><use href="#black"/>
+  </svg>
+</header>
+
+<div class="stack">
+  <div class="stop" id="yellow-pull" style="--i:0"></div>
+  <section class="card" style="--i:0; --ink:var(--yellow)">
+    <h2><a href="#yellow-pull">Yellow <span>First pull</span></a></h2>
+    <div class="face">
+      <div>
+        <h3>Start with the light</h3>
+        <p>The palest ink goes down first, because everything after it will darken the sheet. For now the moon, the cabin and the glitter on the water are one flat colour.</p>
+      </div>
+      <svg class="print" viewBox="0 0 600 760" role="img" aria-label="The sheet after one pull: a yellow moon, a yellow block for the cabin and yellow streaks on the water."><use href="#yellow"/></svg>
+    </div>
+  </section>
+
+  <div class="stop" id="red-pull" style="--i:1"></div>
+  <section class="card" style="--i:1; --ink:var(--red)">
+    <h2><a href="#red-pull">Red <span>Second pull</span></a></h2>
+    <div class="face">
+      <div>
+        <h3>Two inks, three colours</h3>
+        <p>The hull and funnel arrive. Where a halftone of red dots falls on the moon, the eye mixes it to orange. Nobody bought an orange ink.</p>
+      </div>
+      <svg class="print" viewBox="0 0 600 760" role="img" aria-label="The sheet after two pulls: a red hull and funnel are added, and red dots shade one side of the moon orange."><use href="#yellow"/><use href="#red"/></svg>
+    </div>
+  </section>
+
+  <div class="stop" id="blue-pull" style="--i:2"></div>
+  <section class="card" style="--i:2; --ink:var(--blue)">
+    <h2><a href="#blue-pull">Blue <span>Third pull</span></a></h2>
+    <div class="face">
+      <div>
+        <h3>Night falls around the moon</h3>
+        <p>This stencil has holes cut for the moon and the ship. If the sheet shifts, a white sliver opens along every edge, so this is the pull that needs the steadiest hands.</p>
+      </div>
+      <svg class="print" viewBox="0 0 600 760" role="img" aria-label="The sheet after three pulls: blue sky and sea surround the ship, and yellow streaks on the water turn green."><use href="#yellow"/><use href="#red"/><use href="#blue"/></svg>
+    </div>
+  </section>
+
+  <div class="stop" id="black-pull" style="--i:3"></div>
+  <section class="card" style="--i:3; --ink:var(--key); --on:#fff">
+    <h2><a href="#black-pull">Black <span>Last pull</span></a></h2>
+    <div class="face">
+      <div>
+        <h3>Now it is a ship</h3>
+        <p>Printers call this the key, because it locks the rest together. Portholes, rails, smoke and lettering turn blocks of colour into a ferry with somewhere to be.</p>
+      </div>
+      <svg class="print" viewBox="0 0 600 760" role="img" aria-label="The finished poster: black portholes, rails, smoke and the words Night Ferry, 9 o’clock."><use href="#yellow"/><use href="#red"/><use href="#blue"/><use href="#black"/></svg>
+    </div>
+  </section>
+</div>
+
+<section class="after">
+  <div>
+    <h2>Then someone bumps the table</h2>
+    <p>Move the blue stencil and look at the edge of the moon. On one side a white gap opens. On the other the inks overlap and turn green.</p>
+    <div class="slip">
+      <label for="slip">Blue stencil, out of place by <output id="slip-out" for="slip">0 mm</output></label>
+      <input id="slip" type="range" min="-24" max="24" value="0">
+    </div>
+  </div>
+  <svg class="print" viewBox="0 0 600 760" role="img" aria-label="The finished poster with a movable blue layer.">
+    <use href="#yellow"/><use href="#red"/><use class="plate" href="#blue"/><use href="#black"/>
+  </svg>
+</section>
+</main>
+
+<script>
+// Only the last toy needs script. The stack itself is CSS.
+const slip = document.getElementById('slip'), out = document.getElementById('slip-out');
+const plate = document.querySelector('.plate');
+const move = () => { plate.style.setProperty('--slip', slip.value); out.textContent = `${Math.abs(slip.value / 6).toFixed(1).replace('.0', '')} mm`; };
+slip.addEventListener('input', move);
+move(); // browsers restore the slider after a reload
+</script>
+</body>
+</html>

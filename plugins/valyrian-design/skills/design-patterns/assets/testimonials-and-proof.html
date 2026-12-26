@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proof, Last and Welt boot repairs</title>
+<!-- valyrian: {"title":"Honest proof","category":"Components","use":"Showing evidence for a claim: before and after, a full spread of ratings, quotes with their context, a claims ledger and admitted failures","tags":["testimonials","reviews","before and after","trust"],"tech":"Range input with clip-path, native table"} -->
+<style>
+@font-face { font-family: "Red Hat Display"; src: url("../../design-library/fonts/redhatdisplay.woff2") format("woff2"); font-weight: 300 900; font-display: swap; }
+@font-face { font-family: Literata; src: url("../../design-library/fonts/literata.woff2") format("woff2"); font-weight: 200 900; font-display: swap; }
+/* RESTYLE HERE */
+:root {
+  --moss: #35401c;
+  --moss-deep: #252e12;
+  --lichen: #dde4c3;       /* page */
+  --pale: #eff3e0;
+  --thread: #d9381e;       /* waxed red thread: only for the thing being proved */
+  --thread-text: #a92410;
+  --ink: #1d240e;
+  --quiet: #4b5534;
+  --head: "Red Hat Display", system-ui, sans-serif;
+  --said: Literata, Georgia, serif;   /* only for words people said */
+  --edge: clamp(1rem, 5vw, 5.5rem);
+}
+* { box-sizing: border-box; }
+html { color-scheme: light; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--lichen); color: var(--ink); font: 500 1.0625rem/1.5 var(--head); }
+h1, h2, h3, p, figure, blockquote, ol, ul, dl, dd { margin: 0; padding: 0; }
+ol, ul { list-style: none; }
+h1, h2 { font-weight: 900; line-height: .96; letter-spacing: -.035em; text-wrap: balance; }
+a { color: inherit; text-underline-offset: .2em; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+
+/* The label comes first and stays readable. Remove it only when everything below it is real. */
+.sample { text-wrap: pretty; background: var(--thread-text); color: #fff; padding: .75rem var(--edge); font-weight: 600; }
+
+/* 1. THE THING ITSELF: one boot, before and after */
+.boot { background: var(--moss); color: var(--pale); padding: clamp(1.5rem, 4vw, 3.5rem) var(--edge) clamp(2.5rem, 5vw, 4rem); }
+.boot h1 { font-size: clamp(2.75rem, 7.8vw, 8rem); }
+.boot .sub { margin-top: 1rem; max-width: 46ch; font-size: 1.1875rem; }
+.wipe { position: relative; margin-top: clamp(1rem, 3vw, 2rem); --x: 50%; }
+.wipe svg { display: block; width: 100%; height: clamp(9rem, 30vw, 30rem); }
+/* The repaired sole lies on top and is cut at the slider. Both are one drawing with two sets of colours. */
+.wipe .after { position: absolute; inset: 0; clip-path: inset(0 0 0 var(--x)); }
+.wipe .edge { position: absolute; inset-block: 0; left: var(--x); width: 4px; margin-left: -2px; background: var(--thread); pointer-events: none; }
+.wipe input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; appearance: none; background: none; cursor: ew-resize; touch-action: pan-y; }
+.wipe input::-webkit-slider-thumb { appearance: none; width: 3.25rem; height: 3.25rem; border-radius: 50%; background: var(--thread); border: 4px solid var(--pale); }
+.wipe input::-moz-range-thumb { width: 3rem; height: 3rem; border-radius: 50%; background: var(--thread); border: 4px solid var(--pale); }
+.wipe input:focus-visible { outline: none; }
+.wipe input:focus-visible::-webkit-slider-thumb { outline: 4px solid #fff; outline-offset: 3px; }
+.wipe input:focus-visible::-moz-range-thumb { outline: 4px solid #fff; outline-offset: 3px; }
+html:not(.js) .wipe input { display: none; }
+.facts { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem 2rem; margin-top: 1rem; }
+.facts > div:last-child { text-align: right; }
+.facts b { display: block; font-weight: 900; font-size: clamp(1.75rem, 3.6vw, 3.25rem); letter-spacing: -.03em; line-height: 1.05; }
+.boot .how { margin-top: 1.75rem; padding-top: 1rem; border-top: 1px solid currentColor; max-width: 66ch; }
+
+/* 2. EVERY RATING, including the bad ones */
+.all { display: grid; gap: 2.5rem clamp(2rem, 6vw, 7rem); padding: clamp(3.5rem, 8vw, 7.5rem) var(--edge); }
+@media (min-width: 62rem) { .all { grid-template-columns: 5fr 6fr; } }
+h2 { font-size: clamp(2.25rem, 5vw, 4.5rem); }
+.all h2 + p { margin-top: 1.25rem; max-width: 46ch; }
+.stitches li { display: grid; grid-template-columns: 6.75rem 1fr; gap: 1rem; padding-block: .75rem; border-top: 1px solid var(--moss); align-items: start; }
+.stitches b { font-weight: 800; }
+.stitches b span { display: block; font-weight: 500; color: var(--quiet); }
+/* One stitch per customer. People can count them, which a bar does not allow. */
+.stitches i { display: flex; flex-wrap: wrap; gap: .375rem .3125rem; padding-top: .3125rem; min-height: 1.75rem; }
+.stitches i::before { content: none; }
+.stitches i u { width: .5rem; height: 1.25rem; border-radius: .25rem; background: var(--moss); rotate: 12deg; }
+.stitches .bad u { background: var(--thread); }
+
+/* 3. WORDS. One quote is large because it is the most useful, not because it is the kindest. */
+.words { background: var(--pale); padding: clamp(3.5rem, 8vw, 7rem) var(--edge); display: grid; gap: clamp(2.5rem, 5vw, 4.5rem) clamp(2rem, 5vw, 5rem); }
+.words blockquote { font-family: var(--said); font-weight: 400; line-height: 1.35; font-size: 1.25rem; text-wrap: pretty; }
+.words .lead blockquote { font-size: clamp(1.75rem, 4vw, 3.5rem); line-height: 1.16; letter-spacing: -.02em; }
+.words mark { background: linear-gradient(transparent 88%, var(--thread) 88% 95%, transparent 95%); color: inherit; }
+.words figcaption { margin-top: 1.25rem; display: grid; gap: .125rem; }
+.words figcaption b { font-weight: 800; }
+.words figcaption span { color: var(--quiet); max-width: 62ch; }
+@media (min-width: 62rem) { .words { grid-template-columns: repeat(12, 1fr); } .words .lead { grid-column: 1 / 10; } .words figure:nth-child(2) { grid-column: 1 / 5; } .words figure:nth-child(3) { grid-column: 6 / 9; } .words figure:nth-child(4) { grid-column: 9 / 13; } }
+
+/* 4. THE LEDGER */
+.ledger { padding: clamp(3.5rem, 8vw, 7rem) var(--edge); }
+.ledger > p { margin: 1.25rem 0 2.5rem; max-width: 52ch; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; vertical-align: top; padding: 1.125rem 1.5rem 1.125rem 0; border-top: 1px solid var(--moss); }
+thead th { border: 0; padding-block: 0 .625rem; color: var(--quiet); font-weight: 600; }
+tbody th { width: 34%; font-weight: 800; font-size: 1.375rem; line-height: 1.2; letter-spacing: -.01em; }
+td:last-child { white-space: nowrap; }
+
+/* 5. WHERE IT WENT WRONG */
+.wrong { background: var(--moss-deep); color: var(--pale); padding: clamp(3.5rem, 8vw, 7rem) var(--edge); }
+.wrong h2 { max-width: 16ch; }
+.wrong ol { display: grid; gap: 2rem clamp(1.5rem, 4vw, 4rem); margin-top: clamp(2rem, 4vw, 3.5rem); grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
+.wrong li { border-top: 4px dashed var(--thread); padding-top: 1.125rem; }
+.wrong h3 { font-size: 1.375rem; line-height: 1.2; font-weight: 800; margin-bottom: .5rem; }
+.end { padding: clamp(2.5rem, 6vw, 5rem) var(--edge); font-size: 1.25rem; }
+.end a { display: inline-block; margin-top: 1rem; padding: .875rem 1.5rem; background: var(--moss); color: #fff; font-weight: 700; text-decoration: none; }
+.end a:hover { background: var(--moss-deep); }
+
+@media (max-width: 44rem) {
+  table, tbody, tr { display: block; } thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  tr { border-top: 1px solid var(--moss); padding-block: 1.125rem; }
+  tbody th, td { display: block; border: 0; padding: 0; width: auto; }
+  td { margin-top: .5rem; } td::before { content: attr(data-l); display: block; font-weight: 600; color: var(--quiet); }
+  td:last-child { white-space: normal; }
+  .stitches li { grid-template-columns: 1fr; gap: .25rem; } .stitches b span { display: inline; margin-left: .5rem; }
+}
+</style>
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<p class="sample">Sample content. The workshop, its customers, their words and every number here are invented. Replace each one with something true, or remove it.</p>
+<main>
+  <section class="boot" aria-labelledby="b">
+    <h1 id="b">Same boot, eleven days apart</h1>
+    <p class="sub">A walking boot, left foot, size 42. Drag the red button to go from the day it arrived to the day it left.</p>
+    <figure class="wipe" id="wipe">
+      <svg class="before" viewBox="0 0 1200 400" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Drawing of a boot sole before repair: the tread is worn smooth at heel and ball, with a hole and a split seam">
+        <defs>
+          <path id="sole" d="M62 206C58 120 120 78 236 84c118 6 190 44 318 34 150-12 210-70 368-66 140 4 226 62 226 146 0 92-96 152-236 152-148 0-214-52-350-60-124-8-196 30-312 30C126 320 66 290 62 206z"/>
+          <path id="lugs" d="M120 120l74 22v44l-94-14zM104 214l90-10v44l-76 24zM222 116h62v62h-62zM222 206h62v74l-62 6zM312 120l66 10v52l-66-6zM312 206h66v58l-66 12zM690 122l70-22 8 66-70 14zM698 214l72-10 2 62-70-16zM796 92l82-14 4 82-82 6zM798 196l84-2v88l-80-10zM908 76l84 4-6 84-78-4zM908 194l80-2 4 96-84 0zM1016 92l62 34-20 50-50-10zM1012 200l106 2-30 60-74 18z"/>
+          <path id="mid" d="M430 146l60-4v104l-60 2zM520 140l56-4v110l-56-2zM606 134l54-6v116l-54 0z"/>
+        </defs>
+        <use href="#sole" fill="#7d7a5c"/><use href="#mid" fill="#66634a"/>
+        <!-- worn: treads nearly the colour of the sole, a hole, a split -->
+        <use href="#lugs" fill="#716e52"/>
+        <path d="M96 200c10-70 90-96 130-70s34 108-24 142-116 10-106-72zM850 150c40-44 130-40 160 10s-10 108-80 112-126-70-80-122z" fill="#8f8b69"/>
+        <g transform="translate(-1010 -26) scale(1.3)"><path d="M908 176c20-18 56-12 62 10s-18 40-42 36-40-28-20-46z" fill="#14180a"/><path d="M932 184c10-6 22-2 24 6" fill="none" stroke="#b9ad86" stroke-width="3"/></g>
+        <path d="M1084 104c34 26 48 62 42 102l-12 8c4-38-8-76-38-102z" fill="#14180a"/>
+        <path d="M150 104l-20 30M172 98l-14 40M560 140l26 80M820 300l-24-40" stroke="#4d4b37" stroke-width="4" fill="none"/>
+      </svg>
+      <svg class="after" viewBox="0 0 1200 400" preserveAspectRatio="xMidYMid meet" role="img" aria-label="The same sole after repair: new deep treads, no hole, and a fresh line of red stitching all round">
+        <rect x="-2000" y="-10" width="5200" height="420" fill="#35401c"/>
+        <use href="#sole" fill="#c9a067"/><use href="#mid" fill="#a47c45"/><use href="#lugs" fill="#2a1c10"/>
+        <use href="#lugs" fill="none" stroke="#e6c792" stroke-width="3"/>
+        <use href="#sole" fill="none" stroke="#d9381e" stroke-width="7" stroke-dasharray="17 10" stroke-linecap="round" transform="translate(23 8.5) scale(.962)"/>
+      </svg>
+      <span class="edge" aria-hidden="true"></span>
+      <input type="range" min="0" max="100" value="50" aria-label="Show more of the repaired sole or the worn one" aria-valuetext="Half worn, half repaired">
+    </figure>
+    <div class="facts"><div>Arrived 4 March<b>1.5 mm of tread, one hole</b></div><div>Left 15 March<b>6 mm of tread, no hole</b></div></div>
+    <p class="how">Same camera height, same lamp, nothing retouched. Tread is the average of five points, measured with a depth gauge. The repair cost £78. This boot was chosen because it is the most common job, not the best result.</p>
+  </section>
+
+  <section class="all" aria-labelledby="r">
+    <div><h2 id="r">48 people, and what each of them said</h2><p>We ask everyone, two weeks after the boots go home. 71 were asked between January and June, and 48 answered. One stitch is one person. Nothing is left out.</p></div>
+    <ul class="stitches" id="stitches">
+      <li data-n="29"><b>29 people<span>would come again</span></b></li>
+      <li data-n="12"><b>12 people<span>fine, but slow</span></b></li>
+      <li data-n="4"><b>4 people<span>too expensive</span></b></li>
+      <li data-n="3" class="bad"><b>3 people<span>not happy</span></b></li>
+    </ul>
+  </section>
+
+  <section class="words" aria-label="Three customers in their own words, and one who was not happy">
+    <figure class="lead"><blockquote>“I nearly bought new ones. The resole was half the price, and <mark>they did not need breaking in</mark>. They came back four days later than you said, though.”</blockquote>
+      <figcaption><b>Oona, postal worker</b><span>Walks about 14 km a day. Resole and new heels, £92, in March. Has used us twice. No discount for the quote.</span></figcaption></figure>
+    <figure><blockquote>“You told me the uppers were finished and sent me home. Nobody does that.”</blockquote><figcaption><b>Marek, hill walker</b><span>Came for a resole in May. We did no work and charged nothing.</span></figcaption></figure>
+    <figure><blockquote>“Stitching is still tight after a wet winter.”</blockquote><figcaption><b>Ada, dog trainer</b><span>Asked again after seven months.</span></figcaption></figure>
+    <figure><blockquote>“One heel sat higher than the other. It took two trips to put right.”</blockquote><figcaption><b>Philip, waiter</b><span>One of the three. We redid it for nothing in April.</span></figcaption></figure>
+  </section>
+
+  <section class="ledger" aria-labelledby="l">
+    <h2 id="l">What we claim, and how to check</h2>
+    <p>If a claim has no second column, it does not go on the page.</p>
+    <table>
+      <thead><tr><th scope="col">We say</th><th scope="col">Because</th><th scope="col">Check it yourself</th><th scope="col">Last checked</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Most resoles take under two weeks</th><td data-l="Because">39 of 48 did, from January to June. The slowest took 26 days.</td><td data-l="Check it yourself">Every ticket has both dates on it. Ask to see the book.</td><td data-l="Last checked">1 July</td></tr>
+        <tr><th scope="row">We use soles you can replace again</th><td data-l="Because">They are stitched to the welt, not glued to the boot.</td><td data-l="Check it yourself">Look for the red thread along the edge.</td><td data-l="Last checked">Every pair</td></tr>
+        <tr><th scope="row">We say no when it is not worth it</th><td data-l="Because">We turned away 17 pairs in the same six months.</td><td data-l="Check it yourself">The reasons are listed by the till.</td><td data-l="Last checked">1 July</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="wrong" aria-labelledby="w">
+    <h2 id="w">The three we got wrong</h2>
+    <ol>
+      <li><h3>Uneven heels</h3><p>We measured with the boot on its side. Now each pair is checked standing, on glass.</p></li>
+      <li><h3>A sole that peeled</h3><p>Old wax under the glue. We refunded £64 and now clean the welt twice.</p></li>
+      <li><h3>Nine days late, no phone call</h3><p>Nobody was in charge of calling. Now the person who holds the boot makes the call.</p></li>
+    </ol>
+  </section>
+  <p class="end">Bring the boots in and we will tell you if they are worth it.<br><a href="#b">See where we are</a></p>
+</main>
+<script>
+// Stitches are drawn from the number in the HTML, so the picture and the words cannot disagree.
+document.querySelectorAll('#stitches li').forEach((li) => {
+  const row = document.createElement('i'); row.setAttribute('aria-hidden', 'true');
+  row.innerHTML = '<u></u>'.repeat(Number(li.dataset.n)); li.append(row);
+});
+const wipe = document.getElementById('wipe'), range = wipe.querySelector('input');
+range.addEventListener('input', () => {
+  const v = Number(range.value);
+  // The thumb's centre travels less than the full width. This keeps the cut under it.
+  const thumb = 52, w = wipe.clientWidth;
+  wipe.style.setProperty('--x', `${thumb / 2 + v / 100 * (w - thumb)}px`);
+  range.setAttribute('aria-valuetext', v < 10 ? 'All repaired' : v > 90 ? 'All worn' : `${v} per cent worn sole, ${100 - v} per cent repaired`);
+});
+addEventListener('resize', () => range.dispatchEvent(new Event('input')));
+</script>
+</body>
+</html>

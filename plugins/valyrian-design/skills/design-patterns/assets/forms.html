@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Book a berth, The Night Heron sleeper train</title>
+<!-- valyrian: {"title":"Booking form in four steps","category":"Components","use":"A form with enough questions to need steps: validation, error summary, saved progress, review and success","tags":["form","validation","multi-step","booking"],"tech":"Native form controls, history, localStorage"} -->
+<style>
+@font-face { font-family: Besley; src: url("../../design-library/fonts/besley.woff2") format("woff2"); font-weight: 400 900; font-display: swap; }
+@font-face { font-family: "Instrument Sans"; src: url("../../design-library/fonts/instrumentsans.woff2") format("woff2"); font-weight: 400 700; font-stretch: 75% 100%; font-display: swap; }
+/* RESTYLE HERE */
+:root {
+  --coach: #7d1f22;        /* the painted side of the carriage */
+  --coach-dark: #5d1418;
+  --lining: #f3b98a;
+  --mist: #dfe5ee;         /* page */
+  --sheet: #ffffff;
+  --ink: #211a24;
+  --quiet: #54505e;
+  --line: #8b8794;         /* field borders, 3:1 on white */
+  --wrong: #b3170f;
+  --good: #1c6440;
+  --display: Besley, Rockwell, Georgia, serif;
+  --text: "Instrument Sans", system-ui, sans-serif;
+  --edge: clamp(1rem, 4vw, 4rem);
+}
+* { box-sizing: border-box; }
+html { color-scheme: light; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--mist); color: var(--ink); font: 1.0625rem/1.5 var(--text); }
+h1, h2, h3, p, ul, ol, dl, dd, fieldset, legend { margin: 0; padding: 0; border: 0; }
+ul, ol { list-style: none; }
+h1, h2 { font-family: var(--display); font-weight: 800; line-height: 1.04; letter-spacing: -.015em; text-wrap: balance; }
+a { color: inherit; text-underline-offset: .2em; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+[hidden] { display: none !important; }
+
+/* THE CARRIAGE. Its windows are the progress bar: a lit window is a finished step. */
+.coach { background: var(--coach); color: #fff; border-bottom: .5rem solid var(--coach-dark); }
+.coach .name { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem 2rem; padding: 1rem var(--edge); }
+.coach .name b { font-family: var(--display); font-weight: 800; font-size: 1.25rem; }
+.windows { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(.375rem, 1.5vw, 1.5rem); padding: .75rem var(--edge) 1.25rem; border-top: 2px solid var(--lining); }
+.windows li { min-width: 0; }
+.windows i { display: block; height: clamp(3.25rem, 9vw, 6.5rem); border: 4px solid var(--lining); border-radius: .75rem; background: #251a35; position: relative; overflow: hidden; }
+/* Night hills behind the glass, drawn once and slid along so the four windows show one landscape. */
+.windows i::before { content: ""; position: absolute; inset: 0 auto 0 calc(var(--i) * -100%); width: 400%; background: radial-gradient(ellipse 22% 70% at 12% 112%, #443a66 98%, transparent), radial-gradient(ellipse 30% 95% at 42% 122%, #3a3059 98%, transparent), radial-gradient(ellipse 26% 60% at 74% 108%, #4d4273 98%, transparent), radial-gradient(ellipse 20% 90% at 96% 118%, #3a3059 98%, transparent), radial-gradient(circle .9rem at 66% 30%, #f6e6c4 96%, transparent); }
+.windows i::after { content: ""; position: absolute; inset: 0; background: #ffd58c; opacity: 0; transition: opacity .3s; }
+.windows .done i::after { opacity: 1; }
+.windows .done i svg { opacity: 1; }
+.windows i svg { position: absolute; inset: 0; margin: auto; width: 1.5rem; z-index: 1; opacity: 0; }
+.windows a, .windows span { display: block; margin-top: .375rem; font-size: 1rem; line-height: 1.2; }
+.windows [aria-current] { font-weight: 700; }
+.windows li:has([aria-current]) i { border-color: #fff; box-shadow: 0 0 0 3px #fff; }
+.windows a { padding-block: .25rem; }
+.coach :focus-visible { outline-color: #fff; }
+
+/* PAGE */
+.page { display: grid; gap: 2rem clamp(2rem, 5vw, 5rem); padding: clamp(1.5rem, 4vw, 3.5rem) var(--edge) 5rem; max-width: 90rem; margin-inline: auto; }
+.js .step h2:focus, #done h2:focus { outline: none; }
+.step h2, #done h2 { font-size: clamp(2.125rem, 4.8vw, 4rem); margin-bottom: .75rem; }
+.step > p { color: var(--quiet); max-width: 52ch; }
+.step { margin-bottom: 4rem; }
+.js .step { margin-bottom: 0; }
+.field { margin-top: 1.75rem; max-width: 30rem; }
+.field > label, legend { display: block; font-weight: 700; font-size: 1.125rem; }
+.hint { color: var(--quiet); }
+.opt { font-weight: 400; color: var(--quiet); }
+.field input:not([type=radio]) { width: 100%; min-height: 3.25rem; margin-top: .375rem; padding: .625rem .875rem; background: var(--sheet); border: 2px solid var(--line); border-radius: .25rem; font-size: 1.125rem; }
+.field input:not([type=radio]):hover { border-color: var(--ink); }
+.field input:not([type=radio]):focus { border-color: var(--ink); outline: 3px solid var(--ink); outline-offset: 0; }
+.err { display: flex; gap: .5rem; align-items: baseline; margin-top: .375rem; color: var(--wrong); font-weight: 600; }
+.err::before { content: "!"; flex: none; width: 1.25rem; height: 1.25rem; border-radius: 50%; background: var(--wrong); color: #fff; font: 700 .9375rem/1.25rem var(--text); text-align: center; }
+.bad input:not([type=radio]) { border-color: var(--wrong); box-shadow: inset 5px 0 var(--wrong); }
+
+.routes { display: grid; gap: .625rem; margin-top: .625rem; }
+.route { position: relative; display: grid; grid-template-columns: 1.5rem 1fr auto; gap: 0 .875rem; align-items: center; padding: .875rem 1rem; background: var(--sheet); border: 2px solid var(--line); border-radius: .25rem; cursor: pointer; }
+.route:hover { border-color: var(--ink); }
+.route:has(:checked) { border-color: var(--coach); box-shadow: inset 0 0 0 2px var(--coach); }
+.route:has(:focus-visible) { outline: 3px solid var(--ink); outline-offset: 3px; }
+.route input { width: 1.5rem; height: 1.5rem; margin: 0; accent-color: var(--coach); outline: none; }
+.route b { font-size: 1.125rem; }
+.route small { grid-column: 2; font-size: 1rem; color: var(--quiet); }
+.route .p { grid-row: 1 / 3; grid-column: 3; font-weight: 700; }
+
+/* THE BERTH PLAN. Radio buttons laid out as the carriage is. Up and down berths are pairs. */
+.plan { margin-top: 1.5rem; padding: .75rem; background: var(--coach); border-radius: 1.25rem; max-width: 46rem; }
+.cabins { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; background: var(--mist); border-radius: .75rem; padding: .5rem; }
+.cabin { display: grid; gap: .375rem; padding: .375rem; background: var(--sheet); border-radius: .375rem; }
+.cabin p { font-size: .9375rem; color: var(--quiet); text-align: center; }
+.berth { position: relative; display: grid; place-items: center; min-height: 4.5rem; border-radius: .375rem; background: #ecd9c9; font-weight: 700; cursor: pointer; text-align: center; line-height: 1.1; }
+.berth::before { content: ""; position: absolute; left: 12%; right: 12%; top: .3125rem; height: .875rem; border-radius: .25rem; background: var(--sheet); }  /* the pillow */
+.berth span { padding-top: 1rem; }
+.berth small { display: block; font-size: .875rem; font-weight: 500; }
+.berth input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: inherit; }
+.berth:hover { background: var(--lining); }
+.berth:has(:checked) { background: var(--coach); color: #fff; box-shadow: 0 0 0 3px var(--ink); }
+.berth:has(:focus-visible) { outline: 3px solid var(--ink); outline-offset: 5px; }
+.berth:has(:disabled) { background: repeating-linear-gradient(135deg, #e3e0e6 0 6px, #f4f2f5 6px 12px); color: var(--quiet); font-weight: 500; cursor: not-allowed; }
+.berth:has(:disabled)::before { display: none; }
+.berth:has(:disabled) span { padding: .125rem .25rem; background: #fff; }
+
+/* ERROR SUMMARY */
+.summary { padding: 1.25rem 1.5rem; margin-bottom: 2rem; background: var(--sheet); border: 4px solid var(--wrong); border-radius: .25rem; max-width: 46rem; }
+.summary h3 { margin: 0; font-size: 1.25rem; }
+.summary li { margin-top: .5rem; }
+.summary a { color: var(--wrong); font-weight: 600; display: inline-block; padding-block: .25rem; }
+
+.go { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; margin-top: 2.25rem; }
+.primary { min-height: 3.5rem; padding: 0 1.75rem; border: 0; border-radius: .25rem; background: var(--coach); color: #fff; font-weight: 700; font-size: 1.125rem; }
+.primary:hover { background: var(--coach-dark); }
+.primary[aria-disabled=true] { background: var(--quiet); cursor: progress; }
+.back, .link { min-height: 2.75rem; padding: 0 .25rem; border: 0; background: none; font-weight: 600; text-decoration: underline; text-underline-offset: .2em; }
+.saved { margin-top: 1rem; color: var(--quiet); display: flex; flex-wrap: wrap; align-items: center; gap: 0 .75rem; min-height: 2.75rem; }
+.resume { grid-column: 1 / -1; padding: .75rem 1.25rem; background: #ffe2ae; border-radius: .25rem; display: flex; flex-wrap: wrap; gap: .25rem 1rem; align-items: center; }
+
+/* REVIEW */
+.review > div { display: grid; grid-template-columns: 9rem 1fr auto; gap: .25rem 1rem; align-items: baseline; padding: .75rem 0; border-bottom: 1px solid var(--line); max-width: 46rem; }
+.review dt { color: var(--quiet); }
+.review dd { font-weight: 600; overflow-wrap: anywhere; }
+@media (max-width: 30rem) { .review > div { grid-template-columns: 1fr auto; } .review dt { grid-column: 1 / -1; } }
+
+/* THE TICKET. It fills in as people answer, so the review holds no surprises. */
+.ticket { align-self: start; background: var(--sheet); border-radius: .5rem; font-variant-numeric: tabular-nums; }
+.ticket h2 { font-size: 1.25rem; padding: 1rem 1.25rem; background: var(--lining); border-radius: .5rem .5rem 0 0; letter-spacing: 0; }
+.ticket .legs { padding: 1.25rem; display: grid; gap: .25rem; }
+.ticket .legs p { display: grid; grid-template-columns: 4.5rem 1fr; align-items: baseline; font-size: 1.125rem; }
+.ticket .legs b { font-family: var(--display); font-weight: 800; font-size: 1.625rem; line-height: 1.15; }
+.ticket .cut { position: relative; border-top: 2px dashed var(--line); margin: 0 1rem; }
+.ticket .cut::before, .ticket .cut::after { content: ""; position: absolute; top: -.8125rem; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--mist); }
+.ticket .cut::before { left: -1.75rem; } .ticket .cut::after { right: -1.75rem; }
+.ticket dl { padding: 1rem 1.25rem 1.25rem; }
+.ticket dl div { display: flex; justify-content: space-between; gap: 1rem; padding-block: .3125rem; }
+.ticket dt { color: var(--quiet); }
+.ticket dd { text-align: right; font-weight: 600; overflow-wrap: anywhere; }
+.ticket .sum { margin-top: .5rem; padding-top: .75rem; border-top: 2px solid var(--ink); font-size: 1.25rem; }
+.ticket .sum dt { color: var(--ink); font-weight: 600; }
+html:not(.js) .ticket, html:not(.js) .windows { display: none; }
+
+@media (min-width: 62rem) { .page { grid-template-columns: minmax(0, 1fr) 21rem; } .ticket { position: sticky; top: 1.5rem; } }
+@media (max-width: 40rem) {
+  .cabins { grid-template-columns: 1fr 1fr; }
+  .windows a, .windows span { font-size: .9375rem; }
+}
+/* Steps move sideways a little in the direction of travel. */
+.js .step.in { animation: arrive .28s cubic-bezier(.2, .8, .2, 1); }
+@keyframes arrive { from { transform: translateX(calc(var(--way, 1) * 1.5rem)); opacity: .3; } }
+#done { max-width: 40rem; }
+#done h2 { font-size: clamp(2.5rem, 6vw, 5rem); }
+#done .ref { margin-block: 1.25rem; font-size: 1.25rem; }
+#done .ref b { display: inline-block; font-family: var(--display); font-size: 1.75rem; background: #ffd58c; padding: .125rem .75rem; border-radius: .25rem; }
+#done ol { counter-reset: n; margin-top: 1rem; }
+#done li { padding: .625rem 0; border-top: 1px solid var(--line); }
+@media (prefers-reduced-motion: reduce) { .js .step.in { animation: none; } .windows i::after { transition: none; } }
+@media (forced-colors: active) { .berth:has(:checked), .route:has(:checked) { outline: 4px solid Highlight; } }
+</style>
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<header class="coach">
+  <p class="name"><b>The Night Heron</b><span>Sleeper train, invented for this demo</span></p>
+  <nav aria-label="Booking steps"><ol class="windows" id="windows"></ol></nav>
+</header>
+<div class="page">
+  <p class="resume" id="resume" hidden>We kept your answers from last time. <button class="link" type="button" data-clear>Start again</button></p>
+  <main id="main">
+    <!-- novalidate: the script writes better messages than the browser. Without scripts the attribute is absent and native checks run. -->
+    <form id="form" method="post" action="#done">
+      <div class="summary" id="summary" role="alert" tabindex="-1" hidden><h3></h3><ul></ul></div>
+
+      <section class="step" id="journey" data-name="Journey" aria-labelledby="h1">
+        <h2 id="h1" tabindex="-1">Where are you waking up?</h2>
+        <p>Trains leave every night of the year. The last call for bed is at midnight.</p>
+        <div class="field"><fieldset id="route-box">
+          <legend>Route</legend>
+          <div class="routes">
+            <label class="route"><input type="radio" name="route" value="coast" required checked><b>Aldermouth to Skerry Bay</b><small>Leaves 21:50, arrives 07:35</small><span class="p">£58</span></label>
+            <label class="route"><input type="radio" name="route" value="hills"><b>Aldermouth to Upper Fell</b><small>Leaves 22:25, arrives 06:50</small><span class="p">£49</span></label>
+          </div></fieldset></div>
+        <div class="field"><label for="date">Night you leave</label><p class="hint" id="date-h">Bookings open 90 days ahead.</p><input type="date" id="date" name="date" required aria-describedby="date-h"></div>
+      </section>
+
+      <section class="step" id="berth" data-name="Berth" aria-labelledby="h2">
+        <h2 id="h2" tabindex="-1">Pick your berth</h2>
+        <p>Uppers are warmer and have the reading shelf. Lowers have the window and no ladder.</p>
+        <fieldset id="berth-box"><legend style="position:absolute;clip-path:inset(50%)">Berth</legend>
+          <div class="plan"><div class="cabins" id="cabins">
+            <div class="cabin"><label class="berth"><input type="radio" name="berth" value="1 upper" required><span>1 <small>upper</small></span></label><label class="berth"><input type="radio" name="berth" value="1 lower" disabled><span>1 <small>taken</small></span></label></div>
+            <div class="cabin"><label class="berth"><input type="radio" name="berth" value="2 upper"><span>2 <small>upper</small></span></label><label class="berth"><input type="radio" name="berth" value="2 lower"><span>2 <small>lower</small></span></label></div>
+            <div class="cabin"><label class="berth"><input type="radio" name="berth" value="3 upper" disabled><span>3 <small>taken</small></span></label><label class="berth"><input type="radio" name="berth" value="3 lower" disabled><span>3 <small>taken</small></span></label></div>
+            <div class="cabin"><label class="berth"><input type="radio" name="berth" value="4 upper"><span>4 <small>upper</small></span></label><label class="berth"><input type="radio" name="berth" value="4 lower"><span>4 <small>lower</small></span></label></div>
+          </div></div>
+        </fieldset>
+        <p class="hint" style="margin-top:.75rem">Cabin 1 is beside the toilet, cabin 4 beside the door. Cabins are shared by two people.</p>
+      </section>
+
+      <section class="step" id="you" data-name="You" aria-labelledby="h3">
+        <h2 id="h3" tabindex="-1">Who is sleeping?</h2>
+        <p>The steward needs a name for the door. Nothing else goes on it.</p>
+        <div class="field"><label for="name">Full name</label><input id="name" name="name" autocomplete="name" required></div>
+        <div class="field"><label for="email">Email</label><p class="hint" id="email-h">For your ticket, and to tell you if the train is late.</p><input id="email" name="email" type="email" autocomplete="email" spellcheck="false" autocapitalize="none" required aria-describedby="email-h"></div>
+        <div class="field"><label for="wake">Wake-up knock <span class="opt">(optional)</span></label><p class="hint" id="wake-h">Between 05:00 and arrival. Leave it empty to be left alone.</p><input id="wake" name="wake" type="time" min="05:00" max="07:35" aria-describedby="wake-h"></div>
+      </section>
+
+      <section class="step" id="check" data-name="Check" aria-labelledby="h4">
+        <h2 id="h4" tabindex="-1">Check, then pay</h2>
+        <p>You can cancel until noon on the day and get everything back.</p>
+        <dl class="review" id="review" style="margin-top:1.5rem"></dl>
+      </section>
+
+      <div class="go"><button class="primary" id="next">Book the berth</button><button class="back" id="back" type="button" hidden>Back</button></div>
+      <div class="saved" id="saved" hidden><span></span><button class="link" type="button" data-clear>Clear my answers</button></div>
+      <p id="live" role="status" style="position:absolute;clip-path:inset(50%)"></p>
+    </form>
+    <section id="done" hidden aria-labelledby="h5">
+      <h2 id="h5" tabindex="-1">Sleep well.</h2>
+      <p id="done-text"></p>
+      <p class="ref">Your booking is <b>NH 4471</b></p>
+      <ol><li>Your ticket is on its way by email. This demo sends nothing.</li><li>Boarding opens forty minutes before the train leaves, from platform 3.</li><li>Tea comes with the wake-up knock.</li></ol>
+      <div class="go"><button class="back" type="button" data-clear>Book another berth</button></div>
+    </section>
+  </main>
+  <aside class="ticket" aria-labelledby="tk"><h2 id="tk">Your ticket so far</h2><div class="legs" id="legs"></div><div class="cut"></div><dl id="stub"></dl></aside>
+</div>
+<script>
+const $ = (id) => document.getElementById(id);
+const form = $('form'), steps = [...document.querySelectorAll('.step')], KEY = 'night-heron-booking';
+const ROUTES = { coast: { a: ['21:50', 'Aldermouth'], b: ['07:35', 'Skerry Bay'], price: 58 }, hills: { a: ['22:25', 'Aldermouth'], b: ['06:50', 'Upper Fell'], price: 49 } };
+let now = 0, reached = 0, sent = false;
+form.noValidate = true;
+
+// Local date, not toISOString(): that is UTC and can be yesterday or tomorrow.
+const iso = (d) => [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, '0')).join('-');
+const plus = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return iso(d); };
+$('date').min = plus(0); $('date').max = plus(90);
+const longDate = (v) => new Date(v + 'T12:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+const val = (n) => form.elements[n].value.trim();
+
+// VALIDATION. Each rule says what is wrong and how to fix it. One list feeds the summary and the fields.
+const RULES = {
+  journey: { date: () => !$('date').value ? ($('date').validity.badInput ? 'That date does not exist. Check the day and month.' : 'Choose the night you leave.') : $('date').value < $('date').min ? 'That night has gone. Choose tonight or later.' : $('date').value > $('date').max ? `Bookings go up to ${longDate($('date').max)}. Choose an earlier night.` : '' },
+  berth: { berth: () => val('berth') ? '' : 'Pick a berth from the plan.' },
+  you: {
+    name: () => val('name') ? '' : 'Enter the name of the person sleeping.',
+    email: () => { const v = val('email'); return !v ? 'Enter an email address, so we can send the ticket.' : !v.includes('@') ? 'The email address needs an @ sign.' : !/^\S+@[^\s@]+\.[^\s@.]{2,}$/.test(v) ? 'The part after the @ looks unfinished. It should end like .com or .org.' : ''; },
+    wake: () => { const v = val('wake'), end = ROUTES[val('route')].b[0]; return v && (v < '05:00' || v > end) ? `The knock can be from 05:00 until you arrive at ${end}.` : ''; },
+  },
+  check: {},
+};
+const target = (n) => n === 'berth' ? form.querySelector('[name=berth]:not(:disabled)') : $(n);
+const box = (n) => n === 'berth' ? $('berth-box') : $(n).closest('.field');
+function showError(n, text) {
+  const el = target(n), holder = box(n), id = n + '-e';
+  $(id)?.remove(); holder.classList.toggle('bad', !!text);
+  const hint = $(n + '-h') ? n + '-h' : '';
+  if (text) {
+    const p = Object.assign(document.createElement('p'), { id, className: 'err' });
+    p.append(Object.assign(document.createElement('span'), { textContent: text }));
+    if (n === 'berth') holder.prepend(p); else el.before(p);
+    el.setAttribute('aria-invalid', 'true');
+  } else el.removeAttribute('aria-invalid');
+  const described = [hint, text && id].filter(Boolean).join(' ');
+  if (described) el.setAttribute('aria-describedby', described); else el.removeAttribute('aria-describedby');
+}
+const problems = (step) => Object.entries(RULES[steps[step].id]).map(([n, rule]) => [n, rule()]).filter(([n, t]) => { showError(n, t); return t; });
+function summarise(list) {
+  const s = $('summary');
+  s.hidden = !list.length;
+  if (!list.length) return;
+  s.querySelector('h3').textContent = list.length === 1 ? 'One thing to fix' : `${list.length} things to fix`;
+  s.querySelector('ul').innerHTML = list.map(([n, t]) => `<li><a href="#${n}" data-to="${n}">${t}</a></li>`).join('');
+  s.focus();
+}
+$('summary').addEventListener('click', (e) => { const n = e.target.dataset?.to; if (n) { e.preventDefault(); target(n).focus(); box(n).scrollIntoView({ block: 'center' }); } });
+// A field is checked again on leaving it only once it has been marked wrong. Nobody is told off mid-word.
+form.addEventListener('change', (e) => { const n = e.target.name; if ($(n + '-e')) showError(n, RULES[steps[now].id][n]()); });
+
+// STEPS. Each has its own address, so the browser's Back button goes back one step.
+// The address is not a real id on the page, or the browser would scroll past the progress bar.
+function show(i, { push = true, focus = true } = {}) {
+  const way = i < now ? -1 : 1;
+  now = i; reached = Math.max(reached, i);
+  steps.forEach((s, n) => { s.hidden = n !== i; s.classList.remove('in'); });
+  steps[i].style.setProperty('--way', way); if (focus) steps[i].classList.add('in');
+  $('summary').hidden = true; $('back').hidden = i === 0;
+  $('next').textContent = i < 3 ? `Continue to ${['berth', 'your details', 'check'][i]}` : `Pay £${ROUTES[val('route')].price}`;
+  if (push) history.pushState({ i }, '', '#step-' + steps[i].id);
+  document.title = `Step ${i + 1} of 4, ${steps[i].dataset.name}. The Night Heron`;
+  paint();
+  if (focus) { steps[i].querySelector('h2').focus({ preventScroll: true }); if ($('main').getBoundingClientRect().top < 0) document.querySelector('.coach').scrollIntoView(); }
+}
+addEventListener('popstate', (e) => { if (!sent) show(Math.min(e.state?.i ?? 0, reached), { push: false }); });
+$('back').addEventListener('click', () => history.back());
+document.addEventListener('click', (e) => { const go = e.target.closest('[data-go]'); if (go) { e.preventDefault(); show(Number(go.dataset.go)); } });
+
+function paint() {
+  const r = ROUTES[val('route')];
+  $('windows').innerHTML = steps.map((s, i) => {
+    const done = sent || i < now || (i < reached && i !== now), label = s.dataset.name;
+    return `<li class="${done ? 'done' : ''}" style="--i:${i}"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l5 5L20 6" fill="none" stroke="#5d1418" stroke-width="4"/></svg></i>${!sent && i <= reached && i !== now ? `<a href="#${s.id}" data-go="${i}">${label}</a>` : `<span${i === now && !sent ? ' aria-current="step"' : ''}>${label}</span>`}</li>`;
+  }).join('');
+  $('legs').innerHTML = `<p><span>${r.a[0]}</span><b>${r.a[1]}</b></p><p><span>${r.b[0]}</span><b>${r.b[1]}</b></p>`;
+  const rows = [['Night', $('date').value && longDate($('date').value), 0], ['Berth', val('berth') && 'Cabin ' + val('berth'), 1], ['Name', val('name'), 2], ['Knock at', val('wake'), 2]];
+  const esc = (t) => t.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+  $('stub').innerHTML = rows.filter(([, v]) => v).map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('') + `<div class="sum"><dt>${sent ? 'Paid' : 'To pay'}</dt><dd>£${r.price}</dd></div>`;
+  const all = [['Route', `${r.a[1]} to ${r.b[1]}`, 0], ...rows.slice(0, 3), ['Email', val('email'), 2], ['Wake-up knock', val('wake') || 'None', 2]];
+  $('tk').textContent = sent ? 'Your ticket' : 'Your ticket so far';
+  $('review').innerHTML = all.map(([k, v, i]) => `<div><dt>${k}</dt><dd>${esc(v || 'Not answered')}</dd><dd><button class="link" type="button" data-go="${i}">Change<span style="position:absolute;clip-path:inset(50%)"> ${k.toLowerCase()}</span></button></dd></div>`).join('');
+}
+
+// SAVED PROGRESS, on this device only. Never put card numbers, passwords or health details here.
+const store = { get() { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } }, set(v) { try { localStorage.setItem(KEY, JSON.stringify(v)); return true; } catch { return false; } }, clear() { try { localStorage.removeItem(KEY); } catch { /* private window */ } } };
+let timer;
+form.addEventListener('input', () => {
+  paint(); clearTimeout(timer);
+  timer = setTimeout(() => {
+    if (sent || !store.set({ data: Object.fromEntries(new FormData(form)), at: now })) return;
+    $('saved').hidden = false;
+    $('saved').firstElementChild.textContent = `Saved on this device at ${new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}.`;
+  }, 400);
+});
+document.querySelectorAll('[data-clear]').forEach((b) => b.addEventListener('click', () => { store.clear(); history.replaceState(null, '', location.pathname); location.reload(); }));
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if ($('next').getAttribute('aria-disabled')) return;     // a second press while paying does nothing
+  // The last step checks every step, because an earlier answer may have changed.
+  for (let i = now === 3 ? 0 : now; i <= now; i++) { const list = problems(i); if (list.length) { if (i !== now) show(i); return summarise(list); } }
+  if (now < 3) return show(now + 1);
+  if (!navigator.onLine) { $('live').textContent = ''; return summarise([['date', 'You are offline. Nothing was sent and your answers are saved. Try again when you are back.']]); }
+  const label = $('next').textContent;
+  $('next').setAttribute('aria-disabled', 'true'); $('next').textContent = 'Paying…'; $('live').textContent = 'Paying. This takes a few seconds.';
+  await new Promise((r) => setTimeout(r, 1400));           // replace with your request; on failure restore the label and call summarise()
+  $('next').removeAttribute('aria-disabled'); $('next').textContent = label;
+  sent = true; clearTimeout(timer); store.clear();
+  $('done-text').textContent = `${val('name').split(' ')[0]}, cabin ${val('berth')} is yours on ${longDate($('date').value)}. The train leaves at ${ROUTES[val('route')].a[0]}.`;
+  form.hidden = true; $('done').hidden = false; $('resume').hidden = true; paint();
+  document.title = 'Booked. The Night Heron';
+  $('h5').focus();
+});
+
+// START. Restore, but open at the first step that still has a gap.
+const old = store.get();
+if (old?.data) {
+  for (const [k, v] of Object.entries(old.data)) if (form.elements[k]) form.elements[k].value = v;
+  const gap = steps.findIndex((s) => Object.values(RULES[s.id]).some((r) => r()));
+  reached = gap < 0 ? 3 : gap; $('resume').hidden = false;
+  show(Math.min(old.at ?? 0, reached), { focus: false, push: false });
+} else show(0, { focus: false, push: false });
+history.replaceState({ i: now }, '', '#step-' + steps[now].id);
+</script>
+</body>
+</html>

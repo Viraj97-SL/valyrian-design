@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lost Property: four jobs for a pointer</title>
+<!-- valyrian: {"title":"Pointer interactions","category":"Interaction","use":"When the hand can do something words cannot: look under, catch the light, aim easily, or throw","tags":["spotlight","tilt","magnetic","drag","spring","touch"],"tech":"Pointer events, CSS custom properties, one small spring; every action also has a button or slider"} -->
+<style>
+@font-face { font-family: "Sofia Sans Condensed"; src: url("../../design-library/fonts/sofiasanscondensed.woff2") format("woff2"); font-weight: 1 1000; font-display: swap; }
+@font-face { font-family: "Archivo"; src: url("../../design-library/fonts/archivo.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
+
+/* RESTYLE HERE */
+:root {
+  --wall: #a9ddd3;            /* office paint */
+  --bench: #f4f7f2;
+  --ink: #2b1810;
+  --tan: #cf8f4e;
+  --tag: #ffd545;
+  --stamp: #c22f1c;
+  --film: #123640;            /* X-ray plate */
+  --glow: #c4f5ea;
+  --lens: 21%;                /* radius of the X-ray spot, share of the picture's width */
+  --lean: .35;                /* magnetic buttons: how much of the pointer's distance they follow */
+  --gutter: clamp(1.25rem, 5vw, 6rem);
+  --display: "Sofia Sans Condensed", "Arial Narrow", Impact, sans-serif;
+  --text: "Archivo", "Helvetica Neue", Arial, sans-serif;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--wall); color: var(--ink); font: 1.0625rem/1.5 var(--text); }
+h1, h2, p, ul, fieldset { margin: 0; padding: 0; border: 0; }
+h1, h2 { font-family: var(--display); font-weight: 900; line-height: .8; letter-spacing: -.02em; }
+h1 { font-size: clamp(5.5rem, 24vw, 27rem); margin-left: -.03em; }
+h2 { font-size: clamp(3rem, 1.6rem + 5.4vw, 7rem); }
+p { max-width: 40ch; }
+button { font: 700 1.0625rem/1.1 var(--text); color: var(--ink); min-height: 2.75rem; padding: .5rem 1rem; border: 2px solid var(--ink); border-radius: 0; background: var(--bench); cursor: pointer; }
+button:hover { background: var(--tag); }
+button[aria-pressed="true"] { background: var(--ink); color: var(--bench); }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.on-ink :focus-visible { outline-color: var(--tag); }
+.row { display: flex; flex-wrap: wrap; gap: .5rem; }
+html:not(.js) .needs-js { display: none; }
+
+header { padding: clamp(1rem, 3vw, 2rem) var(--gutter) clamp(2.5rem, 6vw, 5rem); }
+header p { font-size: clamp(1.25rem, 1rem + 1vw, 1.875rem); line-height: 1.3; font-weight: 600; max-width: 32ch; margin-top: 1.5rem; }
+section > * { min-width: 0; }
+section { padding: clamp(3rem, 7vw, 7rem) var(--gutter); display: grid; gap: 2rem 5vw; align-items: center; }
+section p { margin-top: 1rem; }
+section .row { margin-top: 1.5rem; }
+@media (min-width: 60rem) { section { grid-template-columns: 5fr 7fr; } section.flip { grid-template-columns: 7fr 5fr; } .flip > :first-child { order: 2; } }
+
+/* 1. SPOTLIGHT. Two pictures in one place; the upper one is cut to a circle that follows the pointer. */
+.peek { background: var(--bench); }
+.case { position: relative; aspect-ratio: 64 / 46; cursor: crosshair; touch-action: pan-y; }
+.case svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.case .xray { clip-path: circle(var(--r, var(--lens)) at var(--x, 34%) var(--y, 58%)); }
+.case.settle .xray { transition: clip-path 450ms cubic-bezier(.2, 0, 0, 1); }
+.case.all .xray { --r: 90%; }
+html:not(.js) .case .xray { --r: 90%; clip-path: inset(0 0 0 50%); }   /* no script: half outside, half X-ray */
+
+/* 2. TILT. The light on the foil depends on the angle, so tilting is how you check it. */
+.check { background: var(--ink); color: var(--bench); }
+.tickets { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(.75rem, 2vw, 1.5rem); perspective: 900px; }
+.ticket { position: relative; aspect-ratio: 5 / 7; max-height: 28rem; width: 100%; background: var(--tag); color: var(--ink); padding: clamp(.75rem, 1.6vw, 1.25rem) clamp(1rem, 1.6vw, 1.25rem); display: grid; align-content: space-between; transform: rotateY(calc(var(--tilt, 0) * 1deg)) rotateX(calc(var(--nod, 0) * 1deg)); touch-action: pan-y;
+  -webkit-mask: radial-gradient(circle at 0 62%, #0000 .8rem, #000 .85rem) 0 0 / 51% 100% no-repeat, radial-gradient(circle at 100% 62%, #0000 .8rem, #000 .85rem) 100% 0 / 51% 100% no-repeat;
+  mask: radial-gradient(circle at 0 62%, #0000 .8rem, #000 .85rem) 0 0 / 51% 100% no-repeat, radial-gradient(circle at 100% 62%, #0000 .8rem, #000 .85rem) 100% 0 / 51% 100% no-repeat; }
+.ticket b { font: 900 clamp(1.75rem, 1.1rem + 2.8vw, 4.25rem)/.85 var(--display); position: relative; }
+.ticket span { font-weight: 600; position: relative; }
+.ticket svg { overflow: visible; position: absolute; right: 8%; top: 33%; width: 44%; }
+.foil { fill: #fff6c9; opacity: calc(.5 + var(--shine, 0) * .5); }
+.rays { stroke: #fff; stroke-width: 3; stroke-linecap: round; opacity: var(--shine, 0); }
+.dull { fill: #fff6c9; opacity: .5; }
+.slider { margin-top: 1.5rem; max-width: 24rem; }
+.slider label { font-weight: 700; display: block; }
+.slider input { width: 100%; height: 2.75rem; margin: 0; accent-color: var(--tag); cursor: ew-resize; }
+
+/* 3. MAGNETIC. The drawn stamp is small, the button around it is large. The lean shows that you are already on it. */
+.stamps { display: grid; grid-template-columns: repeat(3, 1fr); max-width: 40rem; }
+.stamps button { aspect-ratio: 1; padding: 0; border: 0; background: none; display: grid; place-items: center; cursor: pointer; }
+.stamps button:hover { background: none; }
+.stamps i { display: grid; place-items: center; width: 52%; aspect-ratio: 1; border-radius: 50%; background: var(--stamp); color: #fff; font: 900 clamp(1.125rem, .8rem + 1.4vw, 1.75rem)/.9 var(--display); text-align: center; transform: translate(calc(var(--mx, 0) * 1px), calc(var(--my, 0) * 1px)); }
+.stamps button:active i { scale: .92; }
+.show-area button { box-shadow: inset 0 0 0 2px var(--ink); }
+.label { position: relative; background: var(--bench); padding: 2rem 2rem 2rem 4.5rem; max-width: 34rem; min-height: 13rem; clip-path: polygon(3rem 0, 100% 0, 100% 100%, 3rem 100%, 0 70%, 0 30%); }
+.label::before { content: ""; position: absolute; left: 1.6rem; top: 50%; width: 1.4rem; aspect-ratio: 1; margin-top: -.7rem; border-radius: 50%; background: var(--wall); }
+.label b { font: 900 2.5rem/.95 var(--display); display: block; }
+.mark { display: inline-block; margin-top: 1rem; padding: .3rem .7rem .4rem; border: 4px solid var(--stamp); color: #a32112; font: 900 1.75rem/1 var(--display); rotate: -4deg; }
+.mark:empty { display: none; }
+.option { display: flex; gap: .6rem; align-items: center; min-height: 2.75rem; margin-top: 1rem; font-weight: 600; cursor: pointer; }
+.option input { width: 1.25rem; height: 1.25rem; accent-color: var(--ink); margin: 0; }
+
+/* 4. DRAG WITH A SPRING */
+.sort { background: var(--tan); overflow: clip; }   /* thrown cards leave the page without widening it */
+.pile { position: relative; height: clamp(19rem, 34vw, 27rem); display: grid; place-items: center; }
+.thing { position: absolute; width: min(15rem, 56vw); aspect-ratio: 5 / 6; background: var(--bench); padding: 1rem; display: grid; grid-template-rows: 1fr auto; text-align: center; font: 900 1.75rem/1 var(--display); box-shadow: 0 .4rem 0 rgb(43 24 16 / .35); touch-action: pan-y; user-select: none; -webkit-user-select: none;
+  transform: translate(calc(var(--dx, 0) * 1px), calc(var(--dy, 0) * 1px)) rotate(calc(var(--dx, 0) * .05deg + var(--rest, 0deg))); }
+.thing svg { width: 100%; height: 100%; min-height: 0; }
+.js .thing.top { cursor: grab; }
+.js .thing.top:active { cursor: grabbing; }
+.thing.gone { visibility: hidden; }
+.sides { display: flex; justify-content: space-between; gap: 1rem; margin-top: 1rem; }
+.sides button { flex: 1; min-height: 3.5rem; font-size: 1.25rem; }
+.sides button[data-lit] { background: var(--tag); }
+.sides button:disabled { opacity: 1; background: none; color: var(--ink); border-style: dashed; cursor: default; }
+.said { min-height: 3em; font-weight: 600; }
+html:not(.js) .pile { height: auto; display: flex; flex-wrap: wrap; gap: 1rem; } html:not(.js) .thing { position: relative; }
+@media (max-width: 39.99rem) { .stamps { margin-inline: -.5rem; } .label { padding-right: 1.25rem; } }
+</style>
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<header>
+  <h1>Lost Property</h1>
+  <p>Four small jobs at an imaginary station office. Each needs a hand, and each can also be done with a key or a tap.</p>
+</header>
+
+<main>
+<section class="peek">
+  <div>
+    <h2>Look inside without opening</h2>
+    <p>Move over the case to X-ray it. The lens is worth having because it keeps your place: you see where the thing lies in the case, not only that it is there.</p>
+    <div class="row needs-js" id="finds"><button type="button" data-x="33" data-y="60">Trumpet</button><button type="button" data-x="68" data-y="42">Alarm clock</button><button type="button" data-x="66" data-y="72">Fish</button><button type="button" id="all" aria-pressed="false">Whole case</button></div>
+  </div>
+  <div class="case" id="case" role="img" aria-label="A tan suitcase. The X-ray shows a trumpet, an alarm clock and a whole fish.">
+    <svg viewBox="0 0 640 460" aria-hidden="true">
+      <path fill="none" stroke="#2b1810" stroke-width="16" d="M250 74V46q0-18 18-18h104q18 0 18 18v28"/>
+      <rect x="24" y="70" width="592" height="366" rx="30" fill="#cf8f4e"/><path fill="#b87436" d="M24 268h592v138q0 30-30 30H54q-30 0-30-30z" opacity=".55"/>
+      <path fill="#7b4219" d="M118 70h44v366h-44zM478 70h44v366h-44z"/><path fill="#e8c06a" d="M112 238h56v44h-56zM472 238h56v44h-56z"/><path fill="#7b4219" d="M126 250h28v20h-28zM486 250h28v20h-28z"/>
+      <path fill="#8d4f20" d="M24 100q0-30 30-30h50q-10 60-80 74zM616 100q0-30-30-30h-50q10 60 80 74zM24 406q0 30 30 30h50q-10-60-80-74zM616 406q0 30-30 30h-50q10-60 80-74z"/>
+      <circle cx="248" cy="178" r="50" fill="#c22f1c"/><path fill="#fff" d="M248 140l9 27h28l-23 17 9 27-23-16-23 16 9-27-23-17h28z"/>
+      <path fill="#a9ddd3" d="M320 300h138v78H320z"/><path fill="#2b1810" d="M334 330q18-16 36 0t36 0 36 0v10q-18 16-36 0t-36 0-36 0zM334 352h110v8H334z"/>
+      <path fill="#ffd545" d="M340 128l100-18 12 62-100 18z"/><path fill="#2b1810" d="M356 142l70-13 2 10-70 13zM360 160l46-8 2 9-46 8z"/>
+    </svg>
+    <svg class="xray" viewBox="0 0 640 460" aria-hidden="true">
+      <path fill="#123640" d="M0 0h640v460H0z"/><path fill="none" stroke="#c4f5ea" stroke-width="4" opacity=".6" d="M250 74V46q0-18 18-18h104q18 0 18 18v28"/>
+      <rect x="24" y="70" width="592" height="366" rx="30" fill="#c4f5ea" fill-opacity=".1" stroke="#c4f5ea" stroke-opacity=".6" stroke-width="4"/>
+      <g fill="#c4f5ea" fill-opacity=".5" stroke="#c4f5ea" stroke-width="3">
+        <g transform="rotate(-24 210 280)"><path d="M70 268h210q40 0 74-46v112q-34-46-74-46H70z"/><path fill="none" stroke-width="10" d="M128 288v22q0 22 24 22h72q24 0 24-22v-22"/><path d="M152 236h12v84h-12zM180 236h12v84h-12zM208 236h12v84h-12zM146 226h24v12h-24zM174 226h24v12h-24zM202 226h24v12h-24zM56 262h16v32H56z"/></g>
+        <circle cx="436" cy="190" r="62"/><circle cx="436" cy="190" r="48" fill="none"/><path stroke-width="6" stroke-linecap="round" d="M436 190v-32M436 190l22 14"/><path d="M378 142q6-32 40-26zM494 142q-6-32-40-26zM398 244l-14 20h14l12-14zM474 244l14 20h-14l-12-14z"/>
+        <path fill-opacity=".22" d="M300 332q70-66 180-20l52-34q-14 54 0 104l-52-36q-110 46-180-14z"/><path fill="none" stroke-width="4" d="M330 330h200M372 304l14 26-14 28M402 298l14 32-14 34M432 300l13 30-13 32M460 306l11 24-11 26"/><circle cx="334" cy="322" r="6"/>
+      </g>
+      <g fill="#c4f5ea"><path d="M112 238h56v44h-56zM472 238h56v44h-56z" opacity=".8"/></g>
+    </svg>
+  </div>
+</section>
+
+<section class="check flip on-ink">
+  <div>
+    <h2>One ticket is forged</h2>
+    <p>Tilt them. On a real ticket the star is foil, and it lights up when it catches the lamp. Printed ink looks the same from every side.</p>
+    <div class="slider needs-js"><label for="tilt">Tilt both tickets</label><input id="tilt" type="range" min="-28" max="28" value="0"></div>
+    <div class="row needs-js"><button type="button" data-guess="left">The left one is forged</button><button type="button" data-guess="right">The right one is forged</button></div>
+    <p id="verdict" role="status"></p>
+  </div>
+  <div class="tickets" id="tickets">
+    <div class="ticket"><b>Wexcombe<br>to the sea</b><svg viewBox="0 0 100 100" aria-hidden="true"><path class="dull" d="M50 2l13 32 35 2-27 23 9 34-30-19-30 19 9-34L2 36l35-2z"/></svg><span>One way, any train.<br>Not after Sunday.</span></div>
+    <div class="ticket"><b>Wexcombe<br>to the sea</b><svg viewBox="0 0 100 100" aria-hidden="true"><path class="rays" d="M50-2v-14M98 36l13-5M82 92l9 11M18 92l-9 11M2 36l-13-5"/><path class="foil" d="M50 2l13 32 35 2-27 23 9 34-30-19-30 19 9-34L2 36l35-2z"/></svg><span>One way, any train.<br>Not after Sunday.</span></div>
+  </div>
+</section>
+
+<section>
+  <div>
+    <h2>Stamps that meet your hand</h2>
+    <p>These look small, but the area you can press is three to four times larger. The stamp leans towards you as soon as you are inside it. Someone with a tremor, a thumb or a bumpy train gets the same easy target.</p>
+    <label class="option needs-js"><input type="checkbox" id="area"> Show the real button edges</label>
+  </div>
+  <div>
+    <div class="label"><b>Suitcase, tan, one fish</b><p>Handed in from the 7:40. Smells of the sea.</p><span class="mark" id="mark" role="status"></span></div>
+    <div class="stamps needs-js" id="stamps"><button type="button" data-say="Kept for a month"><i>Keep</i></button><button type="button" data-say="Owner on the way"><i>Owner found</i></button><button type="button" data-say="Opened, sorry"><i>Open it</i></button></div>
+  </div>
+</section>
+
+<section class="sort flip">
+  <div>
+    <h2>Throw it on a shelf</h2>
+    <p>Drag a card left to keep it, right to send it home. Let go early and it swings back. Throw it and it goes. The two buttons do exactly the same.</p>
+    <p class="said" id="said" role="status"></p>
+    <div class="row needs-js"><button type="button" id="undo">Undo</button></div>
+  </div>
+  <div>
+    <div class="pile" id="pile">
+      <div class="thing"><svg viewBox="0 0 100 100" aria-hidden="true"><path fill="#f08aa0" d="M20 84q-6-30 4-46l6-26q8-4 11 3l-2 24 8-30q9-3 11 5l-5 28 12-24q9 0 9 8L62 54l14-10q9 3 5 11L60 80l-4 10H24z"/><path fill="#c22f1c" d="M21 78h38l-3 14H24z"/></svg>One pink glove</div>
+      <div class="thing"><svg viewBox="0 0 100 100" aria-hidden="true"><path fill="#2b1810" d="M28 66V22q22-10 44 0v44z"/><path fill="#c22f1c" d="M28 54h44v12H28z"/><path fill="#2b1810" d="M8 66h84q2 10-14 14H22Q6 76 8 66z"/></svg>A tall hat</div>
+      <div class="thing"><svg viewBox="0 0 100 100" aria-hidden="true"><path fill="#1f6f78" d="M8 48a42 42 0 0 1 84 0q-10-10-21 0-10-10-21 0-10-10-21 0-11-10-21 0z"/><path fill="none" stroke="#2b1810" stroke-width="4" stroke-linecap="round" d="M50 6v78q0 9 9 9t9-9"/></svg>Green umbrella</div>
+      <div class="thing"><svg viewBox="0 0 100 100" aria-hidden="true"><path fill="#ffd545" d="M20 34q0-22 30-22t30 22v44q0 10-10 10H30q-10 0-10-10z"/><path fill="#2b1810" d="M28 40h44v22H28z"/><circle cx="37" cy="51" r="6" fill="#a9ddd3"/><circle cx="63" cy="51" r="6" fill="#a9ddd3"/><path fill="none" stroke="#2b1810" stroke-width="3" d="M50 12V2M36 74h28"/></svg>A robot, wound down</div>
+      <div class="thing"><svg viewBox="0 0 100 100" aria-hidden="true"><path fill="#cf8f4e" d="M50 88q-34-4-34-30 0-16 14-18-2-26 20-28 22 2 20 28 14 2 14 18 0 26-34 30z"/><circle cx="28" cy="20" r="11" fill="#cf8f4e"/><circle cx="72" cy="20" r="11" fill="#cf8f4e"/><circle cx="41" cy="32" r="4" fill="#2b1810"/><circle cx="59" cy="32" r="4" fill="#2b1810"/><path fill="#2b1810" d="M44 41h12l-6 8z"/><ellipse cx="50" cy="68" rx="15" ry="14" fill="#f1cf9d"/></svg>Bear, much loved</div>
+    </div>
+    <div class="sides needs-js"><button type="button" data-side="-1">Keep</button><button type="button" data-side="1">Send home</button></div>
+  </div>
+</section>
+</main>
+
+<script>
+(() => {
+  const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+
+  // THE SPRING, shared by the stamps, the tickets and the cards. Give it a goal at any moment, even mid-flight;
+  // it keeps its speed, which is what makes a catch or a throw feel physical. It stops asking for frames when it rests.
+  const spring = (names, paint, { pull = 220, drag = 20 } = {}) => {
+    const at = {}, to = {}, v = {}; names.forEach((n) => { at[n] = to[n] = v[n] = 0; });
+    let raf = 0, last = 0, then = null;
+    const tick = (t) => {
+      const dt = Math.min(.032, (t - last) / 1000 || .016); last = t; let busy = false;
+      for (const n of names) { v[n] += ((to[n] - at[n]) * pull - v[n] * drag) * dt; at[n] += v[n] * dt; if (Math.abs(to[n] - at[n]) > .1 || Math.abs(v[n]) > 1) busy = true; else { at[n] = to[n]; v[n] = 0; } }
+      paint(at); raf = busy ? requestAnimationFrame(tick) : 0;
+      if (!busy && then) { const f = then; then = null; f(); }
+    };
+    return {
+      at,
+      go(goal, done) { Object.assign(to, goal); then = done ?? null; if (calm.matches) { Object.assign(at, to); paint(at); const f = then; then = null; f?.(); return; } if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); } },
+      hold(now, speed) { cancelAnimationFrame(raf); raf = 0; then = null; Object.assign(at, now); Object.assign(to, now); if (speed) Object.assign(v, speed); paint(at); },
+    };
+  };
+
+  /* 1. Spotlight */
+  const bag = $('#case'), all = $('#all');
+  const look = (x, y, settle) => { bag.classList.toggle('settle', settle && !calm.matches); bag.classList.remove('all'); all.setAttribute('aria-pressed', 'false'); bag.style.setProperty('--x', `${x}%`); bag.style.setProperty('--y', `${y}%`); };
+  const follow = (e) => { const b = bag.getBoundingClientRect(); look((e.clientX - b.left) / b.width * 100, (e.clientY - b.top) / b.height * 100, false); };
+  bag.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' || e.pressure > 0) follow(e); });
+  bag.addEventListener('pointerdown', follow);
+  $$('[data-x]').forEach((b) => b.addEventListener('click', () => look(b.dataset.x, b.dataset.y, true)));
+  all.addEventListener('click', () => { const on = !bag.classList.contains('all'); bag.classList.toggle('settle', !calm.matches); bag.classList.toggle('all', on); all.setAttribute('aria-pressed', on); });
+
+  /* 2. Tilt. The pointer and the slider write to the same two numbers. */
+  const table = $('#tickets'), slider = $('#tilt');
+  const tilt = spring(['a', 'b'], ({ a, b }) => {
+    table.style.setProperty('--tilt', a.toFixed(2)); table.style.setProperty('--nod', b.toFixed(2));
+    table.style.setProperty('--shine', Math.max(0, 1 - Math.abs(a - 17) / 11).toFixed(3));      // foil answers one angle only
+  }, { pull: 160, drag: 22 });
+  slider.addEventListener('input', () => tilt.go({ a: +slider.value, b: 0 }));
+  table.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse' && !e.pressure) return;
+    const b = table.getBoundingClientRect(), x = (e.clientX - b.left) / b.width - .5, y = (e.clientY - b.top) / b.height - .5;
+    slider.value = Math.round(x * 50); tilt.go({ a: x * 50, b: calm.matches ? 0 : -y * 14 });
+  });
+  table.addEventListener('pointerleave', () => { slider.value = 0; tilt.go({ a: 0, b: 0 }); });
+  $$('[data-guess]').forEach((b) => b.addEventListener('click', () => { $('#verdict').textContent = b.dataset.guess === 'left' ? 'Right. Its star never changed. The left ticket goes in the drawer.' : 'Look again: that star lights up when you tilt it to the right.'; }));
+
+  /* 3. Magnetic. The button is the large, still square; only the drawing inside moves. If the target itself moved,
+     it could slide out from under the pointer. */
+  if (matchMedia('(hover: hover) and (pointer: fine)').matches) $$('#stamps button').forEach((b) => {
+    const art = $('i', b), lean = parseFloat(getComputedStyle(b).getPropertyValue('--lean'));
+    const s = spring(['x', 'y'], ({ x, y }) => { art.style.setProperty('--mx', x.toFixed(1)); art.style.setProperty('--my', y.toFixed(1)); });
+    b.addEventListener('pointermove', (e) => { const r = b.getBoundingClientRect(); if (!calm.matches) s.go({ x: (e.clientX - r.left - r.width / 2) * lean, y: (e.clientY - r.top - r.height / 2) * lean }); });
+    b.addEventListener('pointerleave', () => s.go({ x: 0, y: 0 }));
+  });
+  $('#stamps').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) $('#mark').textContent = b.dataset.say; });
+  $('#area').addEventListener('change', (e) => $('#stamps').classList.toggle('show-area', e.target.checked));
+
+  /* 4. Drag with a spring */
+  const pile = $('#pile'), said = $('#said'), undo = $('#undo'), sides = $$('[data-side]');
+  const cards = $$('.thing').map((el, i) => {
+    el.style.setProperty('--rest', `${[-3, 2, -1.5, 3, 0][i]}deg`);
+    return { el, name: el.textContent.trim(), s: spring(['x', 'y'], ({ x, y }) => { el.style.setProperty('--dx', x.toFixed(1)); el.style.setProperty('--dy', y.toFixed(1)); }, { pull: 180, drag: 17 }) };
+  });
+  const done = [];
+  const top = () => cards.findLast((c) => !done.includes(c));
+  const count = () => {
+    const left = cards.length - done.length, t = top();
+    cards.forEach((c) => c.el.classList.toggle('top', c === t));
+    undo.disabled = !done.length; sides.forEach((b) => { b.disabled = !left; });
+    return left ? `${left} left.` : 'All sorted. Put the kettle on.';
+  };
+  const light = (x) => sides.forEach((b) => b.toggleAttribute('data-lit', Math.sign(x) === +b.dataset.side && Math.abs(x) > 70));
+  const send = (side) => {
+    const c = top(); if (!c) return;
+    done.push(c); light(0);
+    c.s.go({ x: side * (pile.clientWidth / 2 + 260), y: 40 }, () => c.el.classList.add('gone'));
+    c.el.style.opacity = 0; c.el.style.transition = calm.matches ? 'none' : 'opacity 200ms 160ms';
+    said.textContent = `${c.name}: ${side < 0 ? 'kept' : 'sent home'}. ${count()}`;
+  };
+  sides.forEach((b) => b.addEventListener('click', () => send(+b.dataset.side)));
+  undo.addEventListener('click', () => { const c = done.pop(); if (!c) return; c.el.classList.remove('gone'); c.el.style.opacity = 1; c.s.go({ x: 0, y: 0 }); said.textContent = `${c.name}: back on the pile. ${count()}`; if (undo.disabled) sides[0].focus(); });
+
+  let held = null;
+  pile.addEventListener('pointerdown', (e) => {
+    const c = top(); if (!c || e.button || !c.el.contains(e.target)) return;
+    held = { c, x: e.clientX - c.s.at.x, y: e.clientY - c.s.at.y, trail: [[e.timeStamp, e.clientX]] };
+    c.el.setPointerCapture(e.pointerId);
+  });
+  pile.addEventListener('pointermove', (e) => {
+    if (!held) return;
+    const x = e.clientX - held.x, y = e.clientY - held.y;
+    held.c.s.hold({ x, y: e.pointerType === 'touch' ? 0 : y * .5 }); light(x);            // the hand is the spring's boss: no lag while held
+    held.trail.push([e.timeStamp, e.clientX]); if (held.trail.length > 5) held.trail.shift();
+  });
+  const release = (e) => {
+    if (!held) return;
+    const { c, trail } = held, [t0, x0] = trail.find(([t]) => e.timeStamp - t < 80) ?? [e.timeStamp, e.clientX];   // a pause before letting go is not a throw
+    held = null; light(0);
+    const speed = e.type === 'pointercancel' ? 0 : (e.clientX - x0) / Math.max(8, e.timeStamp - t0) * 1000;   // px per second over the last few moves
+    c.s.hold({ ...c.s.at }, { x: speed, y: 0 });
+    const land = c.s.at.x + speed * .15;                                                 // where it would drift to: distance and throw in one number
+    if (e.type !== 'pointercancel' && Math.abs(land) > 110) send(Math.sign(land)); else c.s.go({ x: 0, y: 0 });
+  };
+  pile.addEventListener('pointerup', release); pile.addEventListener('pointercancel', release);
+  said.textContent = count();
+})();
+</script>
+</body>
+</html>

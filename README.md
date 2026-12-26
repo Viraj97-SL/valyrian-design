@@ -1,16 +1,52 @@
 # valyrian-design
 
-**The design stage that comes before AI writes your frontend.**
+**Design knowledge, working examples and a process for building sites that do not look AI-made.**
+
+**48 working pages, a 15-chapter handbook, 18 themes and 24 font families**, for you to read and for your AI agent to build from.
+
+| [![Product stage](showcase/hero-product-stage.jpg)](plugins/valyrian-design/skills/design-patterns/assets/hero-product-stage.html) | [![Tidal island house](showcase/luxury-hotel.jpg)](plugins/valyrian-design/skills/design-templates/assets/luxury-hotel.html) | [![Pictured operations screen](showcase/app-dashboard.jpg)](plugins/valyrian-design/skills/design-templates/assets/app-dashboard.html) |
+|---|---|---|
+| [![Scroll sequence](showcase/scroll-sequence.jpg)](plugins/valyrian-design/skills/design-patterns/assets/scroll-sequence.html) | [![Engineer portfolio with a live search demo](showcase/portfolio-engineer.jpg)](plugins/valyrian-design/skills/design-templates/assets/portfolio-engineer.html) | [![Scroll is the clock](showcase/data-story.jpg)](plugins/valyrian-design/skills/design-templates/assets/data-story.html) |
+| [![Magazine cover](showcase/hero-editorial.jpg)](plugins/valyrian-design/skills/design-patterns/assets/hero-editorial.html) | [![Try it on the wall](showcase/shop-home.jpg)](plugins/valyrian-design/skills/design-templates/assets/shop-home.html) | [![CSS 3D object](showcase/css-3d-object.jpg)](plugins/valyrian-design/skills/design-patterns/assets/css-3d-object.html) |
+
+Every picture is one HTML file, drawn in code, with no libraries. To browse them all, clone the repo and open `index.html`.
+
+## What is inside
+
+| | |
+|---|---|
+| [**Handbook**](plugins/valyrian-design/skills/design-handbook/references) | Theory from zero, with worked examples, exercises and sources |
+| [**Library**](plugins/valyrian-design/skills/design-library) | 18 themes, 10 dark companions, 24 palettes, 14 font systems, 24 open-licence font families |
+| [**Patterns**](plugins/valyrian-design/skills/design-patterns/SKILL.md) | 33 page parts: heroes, scrollytelling, 3D, type, marquee, navigation, forms, charts, dashboards |
+| [**Templates**](plugins/valyrian-design/skills/design-templates/SKILL.md) | 13 whole pages: portfolios, SaaS, AI product, agency, hotel, dashboard, shop, article, data story, docs, event |
+| [**Direction**](plugins/valyrian-design/skills/design-direction/SKILL.md) | A process: brief, three rendered directions, your choice, tokens, storyboard |
+| [**Review**](plugins/valyrian-design/skills/design-review/SKILL.md) | Opens the finished page and checks what a visitor would notice |
+
+### Handbook chapters
+
+1. [How people see](plugins/valyrian-design/skills/design-handbook/references/01-how-people-see.md)
+2. [Layout and space](plugins/valyrian-design/skills/design-handbook/references/02-layout-and-space.md)
+3. [Colour and 60:30:10](plugins/valyrian-design/skills/design-handbook/references/03-colour.md)
+4. [Typography](plugins/valyrian-design/skills/design-handbook/references/04-typography.md)
+5. [UX principles](plugins/valyrian-design/skills/design-handbook/references/05-ux-principles.md)
+6. [Navigation, forms and states](plugins/valyrian-design/skills/design-handbook/references/06-navigation-forms-and-states.md)
+7. [Accessibility](plugins/valyrian-design/skills/design-handbook/references/07-accessibility.md)
+8. [Responsive design and performance](plugins/valyrian-design/skills/design-handbook/references/08-responsive-and-performance.md)
+9. [Words and content](plugins/valyrian-design/skills/design-handbook/references/09-words-and-content.md)
+10. [Motion and scroll](plugins/valyrian-design/skills/design-handbook/references/10-motion-and-scroll.md)
+11. [Charts and data](plugins/valyrian-design/skills/design-handbook/references/11-charts-and-data.md)
+12. [Premium and luxury](plugins/valyrian-design/skills/design-handbook/references/12-premium-and-luxury.md)
+13. [Case studies of real sites](plugins/valyrian-design/skills/design-handbook/references/13-case-studies.md)
+14. [Trends](plugins/valyrian-design/skills/design-handbook/references/14-trends.md)
+15. [Process and spec-driven work](plugins/valyrian-design/skills/design-handbook/references/15-process.md)
+
+## Why
 
 Spec-driven development gives an AI agent a precise engineering brief and says little about how the thing should look. The agent fills the gap with the average of every site it has seen, which is why the code can be excellent and the page still looks generated.
 
-These skills add the missing step. The agent studies your subject, renders three different directions, and waits. **You choose.** Your choice becomes a visual system and a storyboard that your spec can point to. After the build, a second skill opens the real page and reviews what a visitor would see.
+The direction skill adds the missing step. The agent studies your subject, renders three different directions, and waits. **You choose.** Your choice becomes a visual system and a storyboard that your spec can point to. After the build, a second skill opens the real page and reviews what a visitor would see.
 
-[![Three designs for the same control screen: a dark timeline, a pale green diagram and a pink logbook beside a table](examples/pump-control/preview.webp)](examples/pump-control/README.md)
-
-*One request, three directions: a deadline, a supply line, a logbook. [See the example](examples/pump-control/README.md).*
-
-> Early version. The process, checks and tests work. Whether people prefer the results is not shown: the [first blind vote](evals/README.md) went to the version made without these skills. Every result is published there.
+> **Does it make better pages?** Not shown yet. The first [two blind votes](evals/README.md) were one win and one loss, using an early version without the handbook, library or templates. Every result is published there.
 
 ## Install
 
@@ -35,10 +71,18 @@ Design a portfolio for a marine biologist. Show me directions before you build.
 ```
 
 ```text
+Build a landing page for my pottery studio. Use the library and patterns, and make it feel like clay, not like a template.
+```
+
+```text
+Teach me why my colours look muddy, using my own site as the example.
+```
+
+```text
 Review the design of http://localhost:3000 and tell me what looks generic.
 ```
 
-## What happens
+## How the direction process works
 
 | Gate | You get |
 |---|---|
@@ -54,10 +98,6 @@ Review the design of http://localhost:3000 and tell me what looks generic.
 A dashboard and a hotel should not share a style, so every project starts by choosing a mode: product, marketing, editorial or luxury.
 
 **With Spec Kit**, install the [extension](integrations/spec-kit/README.md), which offers the design stage before `/speckit.specify`. **With OpenSpec, Kiro or your own process**, run the gates first, then cite `design/` and `DESIGN.md` in your spec and tasks. Kiro and OpenSpec use a similar filename for technical design, so the skill checks before writing and never replaces theirs.
-
-## Patterns
-
-Five common parts are solved as working pages with no dependencies: [scrollytelling, charts, openings, marquees and transitions](plugins/valyrian-design/skills/design-patterns/SKILL.md). Phones, keyboards, reduced motion and missing JavaScript are handled. The look is a placeholder for yours.
 
 ## Rules that show their evidence
 
@@ -83,4 +123,4 @@ They find missing labels, blocked zoom, weak contrast, sideways scrolling, motio
 
 [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Neighbouring projects worth using](research/README.md#neighbouring-projects)
 
-MIT licensed.
+Code is MIT licensed. Fonts keep their own open licences.

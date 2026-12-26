@@ -79,6 +79,6 @@ test('no shipped file or document contains an email address', () => {
     ...['plugins', 'research', '.claude-plugin'].map((d) => join(ROOT, d)).filter(existsSync).flatMap(list),
     ...readdirSync(ROOT).filter((n) => n.endsWith('.md')).map((n) => join(ROOT, n)),
   ];
-  const email = /[\w.+-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}\b/i;
+  const email = /[\w.+-]+@(?!example\.(?:org|com|net)\b)[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}\b/i; // example.org and its siblings are reserved for samples
   assert.deepEqual(files.filter((f) => email.test(readFileSync(f, 'utf8'))), []);
 });

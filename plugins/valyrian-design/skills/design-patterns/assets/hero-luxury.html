@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiet luxury opening: Aune, pearls (fictional)</title>
+<!-- valyrian: {"title":"One object, one line","category":"Heroes","use":"A rare or costly thing that gains value from being left alone: jewellery, a single edition, a room, an instrument","tags":["luxury","minimal","still life","light"],"tech":"WebGL still life over a CSS fallback, drawn only when the light moves"} -->
+<style>
+@font-face { font-family: "Ysabeau"; src: url("../../design-library/fonts/ysabeau.woff2") format("woff2"); font-weight: 1 1000; font-display: swap; }
+
+/* ---- Knobs --------------------------------------------------------------
+   With four elements on the page, every value here is visible. Change one at a time. */
+:root {
+  --fog-hi: #c3cbc7;        /* backdrop near the light */
+  --fog: #9aa6a2;
+  --shelf: #87948f;         /* the surface, nearer to us and so darker */
+  --ink: #0f1a19;
+  --horizon: 74%;           /* where backdrop meets shelf */
+  --size: min(46svh, 30vw); /* the pearl */
+  --at-x: 74.5%; --at-y: 51%;
+  --face: Ysabeau, Optima, Candara, "Gill Sans", sans-serif;
+  --gutter: clamp(1.5rem, 5vw, 7rem);
+}
+@media (min-width: 120rem) { html { font-size: 125%; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--shelf); color: var(--ink); font: 400 1.25rem/1.5 var(--face); }
+h1, h2, p { margin: 0; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 6px; }
+
+.room { position: relative; height: 100svh; min-height: 34rem; overflow: clip; isolation: isolate;
+  background: linear-gradient(transparent var(--horizon), #0f1a190d calc(var(--horizon) + .1%), transparent 92%), radial-gradient(90% 80% at 78% 10%, var(--fog-hi), var(--fog) 62%, var(--shelf)); }
+canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; opacity: 0; }
+/* The CSS pearl is both the layout and the fallback: the script reads its box and paints there. */
+.pearl { position: absolute; z-index: -1; left: var(--at-x); top: var(--at-y); width: var(--size); aspect-ratio: 1; translate: -50% -50%; }
+.pearl::after { content: ""; position: absolute; inset: 0; border-radius: 50%;
+  background: radial-gradient(9% 7% at 64% 24%, #fff 30%, #fff0), radial-gradient(60% 55% at 64% 26%, #fffaf2, #fff0), radial-gradient(70% 70% at 30% 78%, #d9b9b433, #0000), radial-gradient(circle at 60% 32%, #f7efe6 18%, #dccfc8 46%, #a99c9b 74%, #837b7d 90%, #b4aeac); }
+.pearl::before { content: ""; position: absolute; inset: 86% -16% -9%; border-radius: 50%; background: radial-gradient(closest-side, #0f1a19a6, #0f1a1900); }
+.lit canvas { opacity: 1; } .lit .pearl { visibility: hidden; }
+
+.name { position: absolute; left: var(--gutter); top: clamp(1.25rem, 3.6svh, 2.5rem); font-size: 1.625rem; line-height: 1; }
+.name a { text-decoration: none; display: inline-flex; align-items: center; min-height: 2.75rem; }
+h1 { position: absolute; left: var(--gutter); top: 50%; translate: 0 -56%; font-weight: 200; font-size: clamp(3.5rem, 1rem + 9.2vw, 15rem); line-height: .88; letter-spacing: -.035em; margin-left: -.05em; }
+h1 span { display: block; }
+.see { position: absolute; left: var(--gutter); bottom: clamp(1.5rem, 5svh, 3.5rem); font-size: 1.375rem; padding: .5rem 0; text-decoration-thickness: 1px; text-underline-offset: .35em; }
+.see:hover { text-decoration-thickness: 2px; }
+
+@media (max-aspect-ratio: 1/1) {
+  :root { --size: min(70vw, 42svh); --at-x: 58%; --at-y: 36%; --horizon: 50%; }
+  h1 { top: auto; bottom: calc(clamp(1.5rem, 5svh, 3.5rem) + 4.75rem); translate: none; font-size: clamp(3.5rem, 17vw, 8rem); }
+}
+
+.life { background: #16211f; color: #dfe5e1; padding: clamp(5rem, 14vw, 14rem) var(--gutter); display: grid; }
+.life p { font-weight: 300; font-size: clamp(1.625rem, 1.2rem + 1.9vw, 3.25rem); line-height: 1.22; letter-spacing: -.01em; max-width: 25em; }
+.life p + p { margin-top: 1em; } .life .note { font-size: 1.125rem; font-weight: 400; letter-spacing: 0; margin-top: 5rem; }
+.life :focus-visible { outline-color: #dfe5e1; }
+@media (min-width: 56rem) { .life p { margin-left: 27vw; } }
+</style>
+</head>
+<body>
+<header class="room">
+  <canvas aria-hidden="true"></canvas>
+  <div class="pearl" role="img" aria-label="A single pale pearl on a grey-green shelf"></div>
+  <p class="name"><a href="#top" id="top">Aune</a></p>
+  <h1><span>Four winters</span> <span>under water</span></h1>
+  <a class="see" href="#visit">Arrange to hold it</a>
+</header>
+<main class="life" id="visit">
+  <p>This pearl is eleven millimetres across. It leans slightly to one side, and its colour turns from rose to green as you walk around it.</p>
+  <p>There is one. If it suits you, it is yours, and we go back to the water.</p>
+  <p class="note">Aune and its pearl are invented for this demo.</p>
+</main>
+
+<script>
+/* A still life with one moving lamp. There is no render loop: the picture is drawn when the
+   light or the size changes and then left alone, so a resting page costs nothing. */
+(() => {
+  const room = document.querySelector('.room'), canvas = room.querySelector('canvas'), box = room.querySelector('.pearl');
+  const gl = canvas.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'low-power' });
+  if (!gl) return; // the CSS pearl stays
+
+  const fragment = `
+  precision highp float;
+  uniform vec2 size; uniform vec3 pearl; uniform float horizon; uniform vec2 lamp;
+  const vec3 HI = vec3(.765,.796,.780), FOG = vec3(.604,.651,.635), SHELF = vec3(.500,.553,.533);
+  float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233))) * 43758.5453); }
+  float hash3(vec3 p){ return fract(sin(dot(p, vec3(12.9,78.2,37.7))) * 43758.5); }
+  float noise(vec3 p){ vec3 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
+    return mix(mix(mix(hash3(i),hash3(i+vec3(1,0,0)),f.x),mix(hash3(i+vec3(0,1,0)),hash3(i+vec3(1,1,0)),f.x),f.y),
+               mix(mix(hash3(i+vec3(0,0,1)),hash3(i+vec3(1,0,1)),f.x),mix(hash3(i+vec3(0,1,1)),hash3(i+vec3(1,1,1)),f.x),f.y),f.z); }
+  // The wall: brightest where the lamp points, falling away into fog.
+  vec3 wall(vec2 p){ vec2 c = vec2(size.x*(.62+.25*lamp.x), size.y*(.10-.10*lamp.y));
+    float d = length((p-c)/vec2(max(size.x,size.y)*.72, size.y*.95));
+    return mix(HI, FOG*.94, smoothstep(0.,1.15,d)); }
+  vec3 ground(vec2 p){
+    float y = horizon; float t = smoothstep(y-size.y*.055, y+size.y*.055, p.y); // a paper sweep, so the corner is a curve
+    vec3 s = mix(SHELF*1.13, SHELF*1.0, smoothstep(y, size.y, p.y));
+    s += .05*exp(-pow((p.x-pearl.x)/(pearl.z*3.),2.))*smoothstep(y,y+size.y*.1,p.y);
+    return mix(wall(p), s, t); }
+  // What the pearl can see: a tall soft window, a bright ceiling, a dark floor, the wall behind us.
+  vec3 room(vec3 r, vec3 L){
+    vec3 c = mix(vec3(.40,.43,.42), vec3(.83,.86,.85), smoothstep(-.35,.85,r.y));
+    vec3 u = normalize(cross(vec3(0,1,0),L)), v = cross(L,u);
+    float f = dot(r,L); vec2 q = vec2(dot(r,u),dot(r,v))/max(f,.001);
+    float w = smoothstep(.44,.17,abs(q.x))*smoothstep(.62,.30,abs(q.y))*step(0.,f);
+    w *= 1. - .22*smoothstep(.035,.0,abs(q.x)); // the glazing bar, almost lost
+    return c + w*vec3(1.55,1.5,1.42); }
+  vec3 shade(vec3 n, vec3 L){
+    vec3 v = vec3(0,0,1);
+    // Nacre is grown, not turned: the surface wanders by a fraction of a degree.
+    float a = noise(n*2.3+4.), b = noise(n*2.7+17.), g = noise(n*vec3(5.,11.,5.));
+    vec3 m = normalize(n + .075*vec3(a-.5,b-.5,0.) + .012*(g-.5));
+    float d = dot(m,L), facing = clamp(m.z,0.,1.);
+    float wrap = smoothstep(-.75,1.05,d);           // light travels inside it, so the shadow edge is slow
+    vec3 body = mix(vec3(.355,.335,.345), vec3(.955,.918,.875), wrap);
+    body += vec3(.13,.075,.06)*smoothstep(.55,-.35,d)*smoothstep(.05,.7,facing); // warm glow in the shade
+    // Orient: thin-film colour. It depends on the angle, which is why it moves with the light.
+    float ph = 7.5*pow(1.-facing,1.2) + 1.6*a + 1.1*dot(m,normalize(L+v));
+    vec3 film = .5+.5*cos(ph + vec3(0.,2.1,4.2));
+    body *= mix(vec3(1.), .80+.40*film, .24*smoothstep(.98,.25,facing)+.06);
+    float fres = .055+.70*pow(1.-facing,4.2);
+    vec3 r = reflect(-v,m);
+    vec3 c = body*.90 + room(r,L)*fres;
+    vec3 u = normalize(cross(vec3(0,1,0),L)), w = cross(L,u); vec3 h = r; float f = dot(h,L);
+    vec2 q = vec2(dot(h,u),dot(h,w))/max(f,.001);
+    float win = smoothstep(.42,.06,abs(q.x))*smoothstep(.60,.16,abs(q.y))*step(0.,f);
+    c += win*vec3(.34,.34,.33) + .26*pow(max(f,0.),6.)*vec3(1.,.97,.93);
+    // light bounced off the shelf
+    c += vec3(.10,.115,.108)*smoothstep(-.1,-1.,m.y)*(1.-wrap*.5);
+    return c; }
+  void main(){
+    vec2 p = vec2(gl_FragCoord.x, size.y-gl_FragCoord.y);
+    vec2 d = (p-pearl.xy)/pearl.z; d.y*=1.018;      // it leans, like the text says
+    vec3 L = normalize(vec3(.62*lamp.x+.34, .70-.42*lamp.y, .62));
+    vec3 c = ground(p);
+    float foot = pearl.y + pearl.z*.985;
+    // Shadow: one long soft one cast away from the lamp, one small dark one where it touches.
+    vec2 s = vec2(p.x-(pearl.x - L.x*pearl.z*1.15), p.y-(foot+pearl.z*.10))/pearl.z;
+    c *= 1.-.40*exp(-(s.x*s.x*1.05+s.y*s.y*26.));
+    vec2 k = vec2(p.x-(pearl.x-L.x*pearl.z*.16), p.y-foot)/pearl.z;
+    c *= 1.-.78*exp(-(k.x*k.x*9.+k.y*k.y*620.)) ; c *= 1.-.34*exp(-(k.x*k.x*3.2+k.y*k.y*120.));
+    // a breath of the pearl in the polished shelf
+    vec2 q = vec2(d.x, (2.*foot-p.y-pearl.y)/pearl.z); float rq = length(q);
+    if (p.y > foot && rq < 1.) c = mix(c, shade(vec3(q.x,-q.y,sqrt(1.-rq*rq)),L), .13*smoothstep(1.,.93,rq)*exp(-(p.y-foot)/pearl.z*3.2));
+    float r = length(d), aa = 1.5/pearl.z;
+    if (r < 1.+aa) { float z = sqrt(max(0.,1.-r*r)); c = mix(shade(normalize(vec3(d.x,-d.y,z)),L), c, smoothstep(1.-aa,1.+aa,r)); }
+    c += (hash(p)-.5)/160.;                          // dither: without it the slow gradients show steps
+    gl_FragColor = vec4(c,1.);
+  }`;
+  const program = gl.createProgram();
+  for (const [type, source] of [[gl.VERTEX_SHADER, 'attribute vec2 a; void main(){ gl_Position = vec4(a,0.,1.); }'], [gl.FRAGMENT_SHADER, fragment]]) {
+    const s = gl.createShader(type); gl.shaderSource(s, source); gl.compileShader(s); gl.attachShader(program, s);
+  }
+  gl.linkProgram(program);
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return; // unsupported: keep the CSS pearl
+  gl.useProgram(program);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.bindAttribLocation(program, 0, 'a');
+  const at = gl.getAttribLocation(program, 'a'); gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at, 2, gl.FLOAT, false, 0, 0);
+  const u = (n) => gl.getUniformLocation(program, n);
+  const U = { size: u('size'), pearl: u('pearl'), horizon: u('horizon'), lamp: u('lamp') };
+
+  const REST = [.35, .1];           // where the lamp hangs when nobody touches it
+  let lamp = [...REST], goal = [...REST], frame = 0, last = 0;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+
+  function layout() {
+    const dpr = Math.min(devicePixelRatio || 1, 2), r = room.getBoundingClientRect(), b = box.getBoundingClientRect();
+    canvas.width = Math.round(r.width * dpr); canvas.height = Math.round(r.height * dpr);
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.uniform2f(U.size, canvas.width, canvas.height);
+    gl.uniform3f(U.pearl, (b.left - r.left + b.width / 2) * dpr, (b.top - r.top + b.height / 2) * dpr, b.width / 2 * dpr);
+    gl.uniform1f(U.horizon, canvas.height * parseFloat(getComputedStyle(room).getPropertyValue('--horizon')) / 100);
+    paint();
+  }
+  function paint() { gl.uniform2f(U.lamp, lamp[0], lamp[1]); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+  function ease(now) {              // a heavy lamp: it follows, it does not snap
+    // Measured in time, not frames, so it moves at one speed on a 60 Hz and a 120 Hz screen.
+    const k = 1 - Math.exp(-Math.min(now - last, 100) / 320); last = now;
+    const dx = goal[0] - lamp[0], dy = goal[1] - lamp[1];
+    lamp[0] += dx * k; lamp[1] += dy * k; paint();
+    frame = Math.abs(dx) + Math.abs(dy) > .004 ? requestAnimationFrame(ease) : 0;
+  }
+  const move = (x, y) => { goal = [x, y]; if (!frame) { last = performance.now(); frame = requestAnimationFrame(ease); } };
+
+  // Moving your own hand is not motion we impose, but someone who asked for calm gets a still lamp.
+  room.addEventListener('pointermove', (e) => {
+    if (calm.matches) return;
+    move(e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1);
+  }, { passive: true });
+  room.addEventListener('pointerleave', () => { if (!calm.matches) move(...REST); });
+  // On a phone the light also passes over as the page is scrolled, so nothing depends on a mouse.
+  addEventListener('scroll', () => { if (!calm.matches && matchMedia('(hover: none)').matches && scrollY < innerHeight) move(REST[0] - scrollY / innerHeight * 1.7, REST[1]); }, { passive: true });
+  canvas.addEventListener('webglcontextlost', () => room.classList.remove('lit'));
+
+  new ResizeObserver(layout).observe(room);
+  layout();
+  room.classList.add('lit');
+  if (!calm.matches) { lamp = [-1.1, .3]; move(...REST); } // one pass of the light on arrival, about two seconds
+})();
+</script>
+</body>
+</html>

@@ -4,7 +4,7 @@ description: Reviews a built website, page or UI by looking at the rendered resu
 license: MIT
 compatibility: Scripts need Node 20 or later. Screenshots need Playwright with Chromium. Without them, review from source and say so.
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # Design review

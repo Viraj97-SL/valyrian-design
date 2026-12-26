@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rota documentation: dates from plain sentences</title>
+<!-- valyrian: {"title":"Docs that show their results","category":"Template","use":"Documentation for a library or tool where every example can show what it produces.","tags":["documentation","search","code tabs","playground"],"tech":"Working rule parser, synced tabs, dialog search, vanilla JS"} -->
+<style>
+/* Copy the font files you need next to your CSS, with their -OFL.txt files. */
+@font-face{font-family:"Onest";src:url("../../design-library/fonts/onest.woff2") format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"JetBrains Mono";src:url("../../design-library/fonts/jetbrainsmono.woff2") format("woff2");font-weight:100 800;font-display:swap}
+
+/* RESTYLE HERE. --hit is "a day that matches", everywhere on the page. It is never used for anything else. */
+:root{
+  --page:#fcfdfb; --ink:#15231d; --soft:#52635a; --rule:#d9e1dc; --link:#0a6845;
+  --hit:#0d8a5b; --miss:#e4eae6;
+  --top:#0b3d2e; --on-top:#eaf5ee; --on-top-soft:#a9c9b9; --top-hit:#8ff0b8; --top-miss:#1c5342;
+  --code:#eff4f0; --string:#0a6845; --comment:#5a6b62; --bad:#a8321a; --mark:#ffd34e;
+  --font:"Onest","Segoe UI",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,"Cascadia Code",Menlo,monospace;
+  --gutter:clamp(1rem,3.5vw,3.25rem);
+}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html{color-scheme:light;scroll-padding-top:5rem;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--page);color:var(--ink);font:1.0625rem/1.6 var(--font)}
+h1,h2,h3,p,ul,ol,dl,dd,pre,figure{margin:0;padding:0}
+h1,h2,h3{line-height:1.12;letter-spacing:-.028em;text-wrap:balance}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
+a{color:var(--link);text-underline-offset:.18em}
+code{font-family:var(--mono);font-size:.9em;font-variant-ligatures:none}
+:focus-visible{outline:3px solid var(--link);outline-offset:2px;border-radius:4px}
+.skip{position:absolute;left:1rem;top:.4rem;z-index:20;background:#fff;color:var(--ink);padding:.7rem 1rem}
+.skip:not(:focus),.sr{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* BAR */
+.bar{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:1.25rem;padding:.55rem var(--gutter);background:var(--top);color:var(--on-top)}
+.bar b{font-weight:850;font-size:1.375rem;letter-spacing:-.045em}.bar b+span{color:var(--on-top-soft);font-size:.9375rem}
+.find{margin-left:auto;display:flex;align-items:center;gap:.75rem;min-height:44px;min-width:min(17rem,46vw);padding:0 .9rem;border:1.5px solid #4f8470;border-radius:8px;background:none;text-align:left}
+.find:hover{border-color:var(--on-top)}.find kbd{margin-left:auto;font:600 .875rem var(--mono);border:1px solid #4f8470;border-radius:4px;padding:.05rem .45rem}
+.bar :focus-visible,.play :focus-visible{outline-color:#fff}
+
+/* PLAY: the docs open with the thing itself, working */
+.play{background:var(--top);color:var(--on-top);padding:clamp(1.5rem,4vw,3.5rem) var(--gutter) clamp(2rem,4vw,3.5rem);display:grid;gap:2rem clamp(2rem,4vw,4rem)}
+.play h1{font-size:clamp(2.25rem,1.5rem + 2.7vw,4rem);font-weight:800;letter-spacing:-.045em;line-height:1;max-width:15ch}
+.play .lead{font-size:1.1875rem;line-height:1.45;color:var(--on-top-soft);max-width:34ch;margin-top:1.1rem}
+.play label{display:block;font-weight:650;margin:2rem 0 .45rem}
+.sentence{width:100%;min-height:60px;padding:.6rem 1rem;border:0;border-radius:8px;background:#fff;color:var(--ink);font:500 1.0625rem/1.4 var(--mono);resize:none;display:block;field-sizing:content}
+.answer{min-height:3.4rem;margin-top:.75rem;font-weight:550}
+.answer.bad{color:#ffc3ae}
+.ideas{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.75rem}
+.ideas button{min-height:40px;padding:0 .8rem;border:1.5px solid #4f8470;border-radius:8px;background:none;font-size:.9375rem}.ideas button:hover{border-color:#fff}
+.year svg{display:block;width:100%;height:auto;font:550 15px var(--font);fill:var(--soft)}
+.year .miss{fill:var(--miss)}.year .hits{fill:var(--hit)}
+.play .year svg{fill:var(--on-top-soft)}.play .year .miss{fill:var(--top-miss)}.play .year .hits{fill:var(--top-hit)}
+@media(min-width:64rem){.play{grid-template-columns:minmax(0,5fr) minmax(0,8fr);align-items:end}}
+
+/* BODY */
+.body{display:grid;grid-template-columns:minmax(0,1fr)}
+@media(min-width:64rem){.body{grid-template-columns:15rem minmax(0,1fr)}}
+.side{padding:1rem var(--gutter);border-bottom:1px solid var(--rule)}
+.side summary{font-weight:700;min-height:44px;display:flex;align-items:center;cursor:pointer;justify-content:space-between}.side summary::after{content:"Show";color:var(--link)}[open]>summary::after{content:"Hide"}
+.side h2{font-size:1rem;letter-spacing:0;font-weight:750;margin:1.25rem 0 .25rem}
+.side ul{list-style:none}
+.side a{display:block;padding:.32rem .75rem;margin-left:-.75rem;color:var(--soft);text-decoration:none;border-radius:6px;line-height:1.4}
+.side a:hover{color:var(--ink);background:var(--code)}
+.side a[aria-current]{color:var(--ink);font-weight:700;background:var(--code)}
+@media(min-width:64rem){
+  .side{border:0;position:sticky;top:4rem;align-self:start;max-height:calc(100svh - 4rem);overflow:auto;padding:1.75rem 1rem 2rem var(--gutter)}
+  .side summary{display:none}
+  .side h2:first-of-type{margin-top:0}
+}
+main{padding:0 var(--gutter) 5rem;min-width:0}
+main section{padding-top:clamp(2.75rem,5vw,4.25rem);max-width:74rem}
+main section>h2{font-size:clamp(1.75rem,1.4rem + 1.3vw,2.5rem);font-weight:780}
+main section>h2 a{color:inherit;text-decoration:none}main section>h2 a:hover::after{content:" #";color:var(--soft)}
+main section>p,main section>ul{max-width:62ch;margin-top:.9rem}
+main section>ul{padding-left:1.2rem}
+
+/* EXAMPLE: code and the year it makes, one object */
+.ex{margin-top:1.5rem;border:1.5px solid var(--rule);border-radius:12px;overflow:hidden;display:grid}
+@media(min-width:80rem){.ex{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.src{background:var(--code);min-width:0;display:flex;flex-direction:column}
+.tabs{display:flex;align-items:center;gap:.25rem;padding:.4rem .5rem 0 .75rem}
+html:not(.js) .tabs{display:none}
+.tabs button{min-height:40px;padding:0 .7rem;border:0;border-bottom:3px solid transparent;background:none;font-size:.9375rem;font-weight:600;color:var(--soft)}
+.tabs button:hover{color:var(--ink)}
+.tabs [aria-selected=true]{color:var(--ink);border-color:var(--hit)}
+.tabs .copy{margin-left:auto;border:0;color:var(--link)}
+pre{padding:1rem 1.25rem 1.35rem;overflow-x:auto;font:500 .9375rem/1.65 var(--mono);font-variant-ligatures:none;tab-size:2}
+.js .src pre:not(.on){display:none}
+.s{color:var(--string);font-weight:600}.c{color:var(--comment)}.k{font-weight:750}
+.out{padding:1.1rem 1.25rem 1.2rem;display:flex;flex-direction:column;justify-content:center;gap:.5rem;min-width:0}
+.out p{font-size:.9375rem;color:var(--soft)}.out p b{color:var(--ink)}
+.lone{margin-top:1.25rem;background:var(--code);border-radius:12px;overflow:hidden}
+.note{border-left:5px solid var(--mark);padding:.2rem 0 .2rem 1.1rem}
+
+.scroll{overflow-x:auto;margin-top:1.5rem}
+table{border-collapse:collapse;width:100%;text-align:left}
+th{font-weight:700;padding:.5rem 1.25rem .5rem 0;border-bottom:2px solid var(--ink)}
+td{padding:.7rem 1.25rem .7rem 0;border-bottom:1px solid var(--rule);vertical-align:top}
+td:first-child{white-space:nowrap}
+.errs{margin-top:1.5rem;border-top:2px solid var(--ink)}.errs div{padding:1rem 0;border-bottom:1px solid var(--rule);display:grid;gap:.25rem 2rem}
+@media(min-width:56rem){.errs div{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}}
+.errs dt{font:600 .9375rem/1.5 var(--mono)}
+
+.tail{margin-top:4rem;padding-top:1.5rem;border-top:2px solid var(--ink);display:grid;gap:2rem 4rem;max-width:74rem}
+@media(min-width:56rem){.tail{grid-template-columns:1fr 1fr}}
+.btn{min-height:44px;padding:0 1.1rem;border:2px solid var(--ink);border-radius:8px;background:none;font-weight:650}
+.btn:hover{background:var(--ink);color:#fff}
+.vote{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:.75rem}
+.vote textarea{flex-basis:100%;border:2px solid var(--ink);border-radius:8px;padding:.6rem .8rem;background:#fff}
+.next{text-align:right}.next a{font-size:1.5rem;font-weight:750;letter-spacing:-.02em}
+@media(max-width:55.99rem){.next{text-align:left}}
+
+/* SEARCH */
+dialog{border:0;padding:0;width:min(40rem,calc(100% - 1.5rem));margin:8vh auto auto;border-radius:12px;color:var(--ink);background:var(--page);max-height:80vh;overflow:hidden}
+dialog::backdrop{background:rgb(11 61 46/.6)}
+dialog label{display:block;padding:1rem 1.25rem 0;font-weight:650}
+dialog input{width:calc(100% - 2.5rem);margin:.4rem 1.25rem 1rem;height:52px;border:2px solid var(--ink);border-radius:8px;padding:0 1rem;font-size:1.125rem;background:#fff}
+#hits{list-style:none;max-height:52vh;overflow:auto;border-top:1px solid var(--rule)}
+#hits a{display:block;padding:.75rem 1.25rem;color:inherit;text-decoration:none;border-bottom:1px solid var(--rule)}
+#hits a:hover,#hits a:focus-visible{background:var(--code);outline-offset:-3px}
+#hits b{display:block}#hits span{color:var(--soft);font-size:.9375rem;display:block}mark{background:var(--mark);color:var(--ink)}
+#nil{padding:1.25rem}
+@media(max-width:47.99rem){.find kbd,.bar b+span{display:none}table,tbody,tr,td{display:block}thead{position:absolute;clip-path:inset(50%);height:1px;overflow:hidden}tr{padding:.9rem 0;border-bottom:1px solid var(--rule)}td{border:0;padding:0}td:first-child{white-space:normal;font-weight:700}td:last-child{color:var(--soft)}pre{font-size:.875rem;padding-inline:1rem}.out{padding-inline:.75rem}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the documentation</a>
+<div id="defs"><svg width="0" height="0" style="position:absolute" aria-hidden="true"><path id="all-days" d="M102 22h12v14h-12zM117 22h12v14h-12zM132 22h12v14h-12zM147 22h12v14h-12zM162 22h12v14h-12zM177 22h12v14h-12zM192 22h12v14h-12zM207 22h12v14h-12zM222 22h12v14h-12zM237 22h12v14h-12zM252 22h12v14h-12zM267 22h12v14h-12zM282 22h12v14h-12zM297 22h12v14h-12zM312 22h12v14h-12zM327 22h12v14h-12zM342 22h12v14h-12zM357 22h12v14h-12zM372 22h12v14h-12zM387 22h12v14h-12zM402 22h12v14h-12zM417 22h12v14h-12zM432 22h12v14h-12zM447 22h12v14h-12zM462 22h12v14h-12zM477 22h12v14h-12zM492 22h12v14h-12zM507 22h12v14h-12zM522 22h12v14h-12zM537 22h12v14h-12zM552 22h12v14h-12zM42 40h12v14h-12zM57 40h12v14h-12zM72 40h12v14h-12zM87 40h12v14h-12zM102 40h12v14h-12zM117 40h12v14h-12zM132 40h12v14h-12zM147 40h12v14h-12zM162 40h12v14h-12zM177 40h12v14h-12zM192 40h12v14h-12zM207 40h12v14h-12zM222 40h12v14h-12zM237 40h12v14h-12zM252 40h12v14h-12zM267 40h12v14h-12zM282 40h12v14h-12zM297 40h12v14h-12zM312 40h12v14h-12zM327 40h12v14h-12zM342 40h12v14h-12zM357 40h12v14h-12zM372 40h12v14h-12zM387 40h12v14h-12zM402 40h12v14h-12zM417 40h12v14h-12zM432 40h12v14h-12zM447 40h12v14h-12zM42 58h12v14h-12zM57 58h12v14h-12zM72 58h12v14h-12zM87 58h12v14h-12zM102 58h12v14h-12zM117 58h12v14h-12zM132 58h12v14h-12zM147 58h12v14h-12zM162 58h12v14h-12zM177 58h12v14h-12zM192 58h12v14h-12zM207 58h12v14h-12zM222 58h12v14h-12zM237 58h12v14h-12zM252 58h12v14h-12zM267 58h12v14h-12zM282 58h12v14h-12zM297 58h12v14h-12zM312 58h12v14h-12zM327 58h12v14h-12zM342 58h12v14h-12zM357 58h12v14h-12zM372 58h12v14h-12zM387 58h12v14h-12zM402 58h12v14h-12zM417 58h12v14h-12zM432 58h12v14h-12zM447 58h12v14h-12zM462 58h12v14h-12zM477 58h12v14h-12zM492 58h12v14h-12zM87 76h12v14h-12zM102 76h12v14h-12zM117 76h12v14h-12zM132 76h12v14h-12zM147 76h12v14h-12zM162 76h12v14h-12zM177 76h12v14h-12zM192 76h12v14h-12zM207 76h12v14h-12zM222 76h12v14h-12zM237 76h12v14h-12zM252 76h12v14h-12zM267 76h12v14h-12zM282 76h12v14h-12zM297 76h12v14h-12zM312 76h12v14h-12zM327 76h12v14h-12zM342 76h12v14h-12zM357 76h12v14h-12zM372 76h12v14h-12zM387 76h12v14h-12zM402 76h12v14h-12zM417 76h12v14h-12zM432 76h12v14h-12zM447 76h12v14h-12zM462 76h12v14h-12zM477 76h12v14h-12zM492 76h12v14h-12zM507 76h12v14h-12zM522 76h12v14h-12zM117 94h12v14h-12zM132 94h12v14h-12zM147 94h12v14h-12zM162 94h12v14h-12zM177 94h12v14h-12zM192 94h12v14h-12zM207 94h12v14h-12zM222 94h12v14h-12zM237 94h12v14h-12zM252 94h12v14h-12zM267 94h12v14h-12zM282 94h12v14h-12zM297 94h12v14h-12zM312 94h12v14h-12zM327 94h12v14h-12zM342 94h12v14h-12zM357 94h12v14h-12zM372 94h12v14h-12zM387 94h12v14h-12zM402 94h12v14h-12zM417 94h12v14h-12zM432 94h12v14h-12zM447 94h12v14h-12zM462 94h12v14h-12zM477 94h12v14h-12zM492 94h12v14h-12zM507 94h12v14h-12zM522 94h12v14h-12zM537 94h12v14h-12zM552 94h12v14h-12zM567 94h12v14h-12zM57 112h12v14h-12zM72 112h12v14h-12zM87 112h12v14h-12zM102 112h12v14h-12zM117 112h12v14h-12zM132 112h12v14h-12zM147 112h12v14h-12zM162 112h12v14h-12zM177 112h12v14h-12zM192 112h12v14h-12zM207 112h12v14h-12zM222 112h12v14h-12zM237 112h12v14h-12zM252 112h12v14h-12zM267 112h12v14h-12zM282 112h12v14h-12zM297 112h12v14h-12zM312 112h12v14h-12zM327 112h12v14h-12zM342 112h12v14h-12zM357 112h12v14h-12zM372 112h12v14h-12zM387 112h12v14h-12zM402 112h12v14h-12zM417 112h12v14h-12zM432 112h12v14h-12zM447 112h12v14h-12zM462 112h12v14h-12zM477 112h12v14h-12zM492 112h12v14h-12zM87 130h12v14h-12zM102 130h12v14h-12zM117 130h12v14h-12zM132 130h12v14h-12zM147 130h12v14h-12zM162 130h12v14h-12zM177 130h12v14h-12zM192 130h12v14h-12zM207 130h12v14h-12zM222 130h12v14h-12zM237 130h12v14h-12zM252 130h12v14h-12zM267 130h12v14h-12zM282 130h12v14h-12zM297 130h12v14h-12zM312 130h12v14h-12zM327 130h12v14h-12zM342 130h12v14h-12zM357 130h12v14h-12zM372 130h12v14h-12zM387 130h12v14h-12zM402 130h12v14h-12zM417 130h12v14h-12zM432 130h12v14h-12zM447 130h12v14h-12zM462 130h12v14h-12zM477 130h12v14h-12zM492 130h12v14h-12zM507 130h12v14h-12zM522 130h12v14h-12zM537 130h12v14h-12zM132 148h12v14h-12zM147 148h12v14h-12zM162 148h12v14h-12zM177 148h12v14h-12zM192 148h12v14h-12zM207 148h12v14h-12zM222 148h12v14h-12zM237 148h12v14h-12zM252 148h12v14h-12zM267 148h12v14h-12zM282 148h12v14h-12zM297 148h12v14h-12zM312 148h12v14h-12zM327 148h12v14h-12zM342 148h12v14h-12zM357 148h12v14h-12zM372 148h12v14h-12zM387 148h12v14h-12zM402 148h12v14h-12zM417 148h12v14h-12zM432 148h12v14h-12zM447 148h12v14h-12zM462 148h12v14h-12zM477 148h12v14h-12zM492 148h12v14h-12zM507 148h12v14h-12zM522 148h12v14h-12zM537 148h12v14h-12zM552 148h12v14h-12zM567 148h12v14h-12zM582 148h12v14h-12zM72 166h12v14h-12zM87 166h12v14h-12zM102 166h12v14h-12zM117 166h12v14h-12zM132 166h12v14h-12zM147 166h12v14h-12zM162 166h12v14h-12zM177 166h12v14h-12zM192 166h12v14h-12zM207 166h12v14h-12zM222 166h12v14h-12zM237 166h12v14h-12zM252 166h12v14h-12zM267 166h12v14h-12zM282 166h12v14h-12zM297 166h12v14h-12zM312 166h12v14h-12zM327 166h12v14h-12zM342 166h12v14h-12zM357 166h12v14h-12zM372 166h12v14h-12zM387 166h12v14h-12zM402 166h12v14h-12zM417 166h12v14h-12zM432 166h12v14h-12zM447 166h12v14h-12zM462 166h12v14h-12zM477 166h12v14h-12zM492 166h12v14h-12zM507 166h12v14h-12zM102 184h12v14h-12zM117 184h12v14h-12zM132 184h12v14h-12zM147 184h12v14h-12zM162 184h12v14h-12zM177 184h12v14h-12zM192 184h12v14h-12zM207 184h12v14h-12zM222 184h12v14h-12zM237 184h12v14h-12zM252 184h12v14h-12zM267 184h12v14h-12zM282 184h12v14h-12zM297 184h12v14h-12zM312 184h12v14h-12zM327 184h12v14h-12zM342 184h12v14h-12zM357 184h12v14h-12zM372 184h12v14h-12zM387 184h12v14h-12zM402 184h12v14h-12zM417 184h12v14h-12zM432 184h12v14h-12zM447 184h12v14h-12zM462 184h12v14h-12zM477 184h12v14h-12zM492 184h12v14h-12zM507 184h12v14h-12zM522 184h12v14h-12zM537 184h12v14h-12zM552 184h12v14h-12zM42 202h12v14h-12zM57 202h12v14h-12zM72 202h12v14h-12zM87 202h12v14h-12zM102 202h12v14h-12zM117 202h12v14h-12zM132 202h12v14h-12zM147 202h12v14h-12zM162 202h12v14h-12zM177 202h12v14h-12zM192 202h12v14h-12zM207 202h12v14h-12zM222 202h12v14h-12zM237 202h12v14h-12zM252 202h12v14h-12zM267 202h12v14h-12zM282 202h12v14h-12zM297 202h12v14h-12zM312 202h12v14h-12zM327 202h12v14h-12zM342 202h12v14h-12zM357 202h12v14h-12zM372 202h12v14h-12zM387 202h12v14h-12zM402 202h12v14h-12zM417 202h12v14h-12zM432 202h12v14h-12zM447 202h12v14h-12zM462 202h12v14h-12zM477 202h12v14h-12zM72 220h12v14h-12zM87 220h12v14h-12zM102 220h12v14h-12zM117 220h12v14h-12zM132 220h12v14h-12zM147 220h12v14h-12zM162 220h12v14h-12zM177 220h12v14h-12zM192 220h12v14h-12zM207 220h12v14h-12zM222 220h12v14h-12zM237 220h12v14h-12zM252 220h12v14h-12zM267 220h12v14h-12zM282 220h12v14h-12zM297 220h12v14h-12zM312 220h12v14h-12zM327 220h12v14h-12zM342 220h12v14h-12zM357 220h12v14h-12zM372 220h12v14h-12zM387 220h12v14h-12zM402 220h12v14h-12zM417 220h12v14h-12zM432 220h12v14h-12zM447 220h12v14h-12zM462 220h12v14h-12zM477 220h12v14h-12zM492 220h12v14h-12zM507 220h12v14h-12zM522 220h12v14h-12z"></path></svg></div>
+<header class="bar"><b>Rota</b><span>version 2.3</span><button class="find" type="button" id="open-find">Search the docs <kbd>/</kbd></button></header>
+
+<section class="play" aria-labelledby="h">
+  <div><h1 id="h">Write the rule. See the year.</h1><p class="lead">Rota turns a sentence about time into dates. Change the sentence and look at 2027.</p>
+    <label for="try">Your rule</label><textarea class="sentence" id="try" rows="2" spellcheck="false" autocapitalize="off">every weekday except 3 may or 31 may or the first monday of august</textarea>
+    <p class="answer" id="answer" role="status">258 days. First 1 Jan, 4 Jan, 5 Jan.</p>
+    <div class="ideas" role="group" aria-label="Rules to try"><button type="button">the last friday of each month</button><button type="button">every 2 weeks on tuesday from 5 january</button><button type="button">every weekend day between 1 may and 30 september</button></div></div>
+  <div class="year" id="big"><svg viewBox="0 0 597 240" role="img" aria-label="258 days. First 1 Jan, 4 Jan, 5 Jan."><text x="42" y="13">Mon</text><text x="147" y="13">Mon</text><text x="252" y="13">Mon</text><text x="357" y="13">Mon</text><text x="462" y="13">Mon</text><text x="567" y="13">Mon</text><text x="0" y="34">Jan</text><text x="0" y="52">Feb</text><text x="0" y="70">Mar</text><text x="0" y="88">Apr</text><text x="0" y="106">May</text><text x="0" y="124">Jun</text><text x="0" y="142">Jul</text><text x="0" y="160">Aug</text><text x="0" y="178">Sep</text><text x="0" y="196">Oct</text><text x="0" y="214">Nov</text><text x="0" y="232">Dec</text><use href="#all-days" class="miss"></use><path class="hits" d="M102 22h12v14h-12zM147 22h12v14h-12zM162 22h12v14h-12zM177 22h12v14h-12zM192 22h12v14h-12zM207 22h12v14h-12zM252 22h12v14h-12zM267 22h12v14h-12zM282 22h12v14h-12zM297 22h12v14h-12zM312 22h12v14h-12zM357 22h12v14h-12zM372 22h12v14h-12zM387 22h12v14h-12zM402 22h12v14h-12zM417 22h12v14h-12zM462 22h12v14h-12zM477 22h12v14h-12zM492 22h12v14h-12zM507 22h12v14h-12zM522 22h12v14h-12zM42 40h12v14h-12zM57 40h12v14h-12zM72 40h12v14h-12zM87 40h12v14h-12zM102 40h12v14h-12zM147 40h12v14h-12zM162 40h12v14h-12zM177 40h12v14h-12zM192 40h12v14h-12zM207 40h12v14h-12zM252 40h12v14h-12zM267 40h12v14h-12zM282 40h12v14h-12zM297 40h12v14h-12zM312 40h12v14h-12zM357 40h12v14h-12zM372 40h12v14h-12zM387 40h12v14h-12zM402 40h12v14h-12zM417 40h12v14h-12zM42 58h12v14h-12zM57 58h12v14h-12zM72 58h12v14h-12zM87 58h12v14h-12zM102 58h12v14h-12zM147 58h12v14h-12zM162 58h12v14h-12zM177 58h12v14h-12zM192 58h12v14h-12zM207 58h12v14h-12zM252 58h12v14h-12zM267 58h12v14h-12zM282 58h12v14h-12zM297 58h12v14h-12zM312 58h12v14h-12zM357 58h12v14h-12zM372 58h12v14h-12zM387 58h12v14h-12zM402 58h12v14h-12zM417 58h12v14h-12zM462 58h12v14h-12zM477 58h12v14h-12zM492 58h12v14h-12zM87 76h12v14h-12zM102 76h12v14h-12zM147 76h12v14h-12zM162 76h12v14h-12zM177 76h12v14h-12zM192 76h12v14h-12zM207 76h12v14h-12zM252 76h12v14h-12zM267 76h12v14h-12zM282 76h12v14h-12zM297 76h12v14h-12zM312 76h12v14h-12zM357 76h12v14h-12zM372 76h12v14h-12zM387 76h12v14h-12zM402 76h12v14h-12zM417 76h12v14h-12zM462 76h12v14h-12zM477 76h12v14h-12zM492 76h12v14h-12zM507 76h12v14h-12zM522 76h12v14h-12zM162 94h12v14h-12zM177 94h12v14h-12zM192 94h12v14h-12zM207 94h12v14h-12zM252 94h12v14h-12zM267 94h12v14h-12zM282 94h12v14h-12zM297 94h12v14h-12zM312 94h12v14h-12zM357 94h12v14h-12zM372 94h12v14h-12zM387 94h12v14h-12zM402 94h12v14h-12zM417 94h12v14h-12zM462 94h12v14h-12zM477 94h12v14h-12zM492 94h12v14h-12zM507 94h12v14h-12zM522 94h12v14h-12zM57 112h12v14h-12zM72 112h12v14h-12zM87 112h12v14h-12zM102 112h12v14h-12zM147 112h12v14h-12zM162 112h12v14h-12zM177 112h12v14h-12zM192 112h12v14h-12zM207 112h12v14h-12zM252 112h12v14h-12zM267 112h12v14h-12zM282 112h12v14h-12zM297 112h12v14h-12zM312 112h12v14h-12zM357 112h12v14h-12zM372 112h12v14h-12zM387 112h12v14h-12zM402 112h12v14h-12zM417 112h12v14h-12zM462 112h12v14h-12zM477 112h12v14h-12zM492 112h12v14h-12zM87 130h12v14h-12zM102 130h12v14h-12zM147 130h12v14h-12zM162 130h12v14h-12zM177 130h12v14h-12zM192 130h12v14h-12zM207 130h12v14h-12zM252 130h12v14h-12zM267 130h12v14h-12zM282 130h12v14h-12zM297 130h12v14h-12zM312 130h12v14h-12zM357 130h12v14h-12zM372 130h12v14h-12zM387 130h12v14h-12zM402 130h12v14h-12zM417 130h12v14h-12zM462 130h12v14h-12zM477 130h12v14h-12zM492 130h12v14h-12zM507 130h12v14h-12zM522 130h12v14h-12zM162 148h12v14h-12zM177 148h12v14h-12zM192 148h12v14h-12zM207 148h12v14h-12zM252 148h12v14h-12zM267 148h12v14h-12zM282 148h12v14h-12zM297 148h12v14h-12zM312 148h12v14h-12zM357 148h12v14h-12zM372 148h12v14h-12zM387 148h12v14h-12zM402 148h12v14h-12zM417 148h12v14h-12zM462 148h12v14h-12zM477 148h12v14h-12zM492 148h12v14h-12zM507 148h12v14h-12zM522 148h12v14h-12zM567 148h12v14h-12zM582 148h12v14h-12zM72 166h12v14h-12zM87 166h12v14h-12zM102 166h12v14h-12zM147 166h12v14h-12zM162 166h12v14h-12zM177 166h12v14h-12zM192 166h12v14h-12zM207 166h12v14h-12zM252 166h12v14h-12zM267 166h12v14h-12zM282 166h12v14h-12zM297 166h12v14h-12zM312 166h12v14h-12zM357 166h12v14h-12zM372 166h12v14h-12zM387 166h12v14h-12zM402 166h12v14h-12zM417 166h12v14h-12zM462 166h12v14h-12zM477 166h12v14h-12zM492 166h12v14h-12zM507 166h12v14h-12zM102 184h12v14h-12zM147 184h12v14h-12zM162 184h12v14h-12zM177 184h12v14h-12zM192 184h12v14h-12zM207 184h12v14h-12zM252 184h12v14h-12zM267 184h12v14h-12zM282 184h12v14h-12zM297 184h12v14h-12zM312 184h12v14h-12zM357 184h12v14h-12zM372 184h12v14h-12zM387 184h12v14h-12zM402 184h12v14h-12zM417 184h12v14h-12zM462 184h12v14h-12zM477 184h12v14h-12zM492 184h12v14h-12zM507 184h12v14h-12zM522 184h12v14h-12zM42 202h12v14h-12zM57 202h12v14h-12zM72 202h12v14h-12zM87 202h12v14h-12zM102 202h12v14h-12zM147 202h12v14h-12zM162 202h12v14h-12zM177 202h12v14h-12zM192 202h12v14h-12zM207 202h12v14h-12zM252 202h12v14h-12zM267 202h12v14h-12zM282 202h12v14h-12zM297 202h12v14h-12zM312 202h12v14h-12zM357 202h12v14h-12zM372 202h12v14h-12zM387 202h12v14h-12zM402 202h12v14h-12zM417 202h12v14h-12zM462 202h12v14h-12zM477 202h12v14h-12zM72 220h12v14h-12zM87 220h12v14h-12zM102 220h12v14h-12zM147 220h12v14h-12zM162 220h12v14h-12zM177 220h12v14h-12zM192 220h12v14h-12zM207 220h12v14h-12zM252 220h12v14h-12zM267 220h12v14h-12zM282 220h12v14h-12zM297 220h12v14h-12zM312 220h12v14h-12zM357 220h12v14h-12zM372 220h12v14h-12zM387 220h12v14h-12zM402 220h12v14h-12zM417 220h12v14h-12zM462 220h12v14h-12zM477 220h12v14h-12zM492 220h12v14h-12zM507 220h12v14h-12zM522 220h12v14h-12z"></path></svg></div>
+</section>
+
+<div class="body">
+<nav class="side" aria-label="Documentation"><details open id="menu"><summary>On this page</summary>
+  <h2>Begin</h2><ul><li><a href="#install">Install</a></li><li><a href="#first">Your first rule</a></li></ul>
+  <h2>Say when</h2><ul><li><a href="#days">Days of the week</a></li><li><a href="#ordinals">First, last and in between</a></li><li><a href="#repeat">Every so many weeks</a></li><li><a href="#season">Part of the year</a></li><li><a href="#except">Exceptions</a></li></ul>
+  <h2>Use the answer</h2><ul><li><a href="#zones">Times and time zones</a></li><li><a href="#api">All methods</a></li><li><a href="#errors">When a rule is wrong</a></li></ul></details></nav>
+
+<main id="main">
+  <section id="install"><h2><a href="#install">Install</a></h2><p>Rota has no dependencies. It needs Node 20 or Python 3.11, or nothing at all if you use the single binary.</p>
+    <div class="lone" data-code='{"js":"npm install @example/rota","py":"pip install example-rota","sh":"curl -LO https://rota.example/rota &amp;&amp; chmod +x rota"}' id="g0"><div class="tabs"><div role="tablist" aria-label="Language"><button type="button" role="tab" id="l0-js-t" aria-controls="l0-js" data-lang="js" aria-selected="true" tabindex="0">JavaScript</button><button type="button" role="tab" id="l0-py-t" aria-controls="l0-py" data-lang="py" aria-selected="false" tabindex="-1">Python</button><button type="button" role="tab" id="l0-sh-t" aria-controls="l0-sh" data-lang="sh" aria-selected="false" tabindex="-1">Shell</button></div><button type="button" class="copy">Copy</button></div><pre class="on" role="tabpanel" id="l0-js" aria-labelledby="l0-js-t" data-lang="js" tabindex="0"><code>npm install @example/rota</code></pre><pre class="" role="tabpanel" id="l0-py" aria-labelledby="l0-py-t" data-lang="py" tabindex="0"><code>pip install example-rota</code></pre><pre class="" role="tabpanel" id="l0-sh" aria-labelledby="l0-sh-t" data-lang="sh" tabindex="0"><code>curl -LO https://rota.example/rota &amp;&amp; chmod +x rota</code></pre></div></section>
+
+  <section id="first"><h2><a href="#first">Your first rule</a></h2><p>Give Rota a sentence. It gives you a rule, and the rule answers questions. The squares with each example are the days of 2027, one row a month, and green days match.</p>
+    <div class="ex" data-rule="every weekday" data-name="office" id="g1"><div class="src"><div class="tabs"><div role="tablist" aria-label="Language"><button type="button" role="tab" id="x0-js-t" aria-controls="x0-js" data-lang="js" aria-selected="true" tabindex="0">JavaScript</button><button type="button" role="tab" id="x0-py-t" aria-controls="x0-py" data-lang="py" aria-selected="false" tabindex="-1">Python</button><button type="button" role="tab" id="x0-sh-t" aria-controls="x0-sh" data-lang="sh" aria-selected="false" tabindex="-1">Shell</button></div><button type="button" class="copy">Copy</button></div><pre class="on" role="tabpanel" id="x0-js" aria-labelledby="x0-js-t" data-lang="js" tabindex="0"><code>import { rota } from <span class="s">'@example/rota'</span>
+
+<span class="k">const</span> office = rota(
+  <span class="s">'every weekday'</span>
+)
+
+office.next(3)
+<span class="c">// 1 Jan, 4 Jan, 5 Jan</span>
+
+office.in(2027).length
+<span class="c">// 261</span></code></pre><pre class="" role="tabpanel" id="x0-py" aria-labelledby="x0-py-t" data-lang="py" tabindex="0"><code><span class="k">from</span> example_rota <span class="k">import</span> rota
+
+office = rota(
+    <span class="s">'every weekday'</span>
+)
+
+office.next(3)
+<span class="c"># 1 Jan, 4 Jan, 5 Jan</span>
+
+len(office.in_year(2027))
+<span class="c"># 261</span></code></pre><pre class="" role="tabpanel" id="x0-sh" aria-labelledby="x0-sh-t" data-lang="sh" tabindex="0"><code>rota next --count 3 \
+  <span class="s">'every weekday'</span>
+<span class="c"># 1 Jan, 4 Jan, 5 Jan</span>
+
+rota count --year 2027 \
+  <span class="s">'every weekday'</span>
+<span class="c"># 261</span></code></pre></div><div class="out year"><svg viewBox="0 0 597 240" role="img" aria-label="every weekday: 261 days. First 1 Jan, 4 Jan, 5 Jan."><text x="42" y="13">Mon</text><text x="147" y="13">Mon</text><text x="252" y="13">Mon</text><text x="357" y="13">Mon</text><text x="462" y="13">Mon</text><text x="567" y="13">Mon</text><text x="0" y="34">Jan</text><text x="0" y="52">Feb</text><text x="0" y="70">Mar</text><text x="0" y="88">Apr</text><text x="0" y="106">May</text><text x="0" y="124">Jun</text><text x="0" y="142">Jul</text><text x="0" y="160">Aug</text><text x="0" y="178">Sep</text><text x="0" y="196">Oct</text><text x="0" y="214">Nov</text><text x="0" y="232">Dec</text><use href="#all-days" class="miss"></use><path class="hits" d="M102 22h12v14h-12zM147 22h12v14h-12zM162 22h12v14h-12zM177 22h12v14h-12zM192 22h12v14h-12zM207 22h12v14h-12zM252 22h12v14h-12zM267 22h12v14h-12zM282 22h12v14h-12zM297 22h12v14h-12zM312 22h12v14h-12zM357 22h12v14h-12zM372 22h12v14h-12zM387 22h12v14h-12zM402 22h12v14h-12zM417 22h12v14h-12zM462 22h12v14h-12zM477 22h12v14h-12zM492 22h12v14h-12zM507 22h12v14h-12zM522 22h12v14h-12zM42 40h12v14h-12zM57 40h12v14h-12zM72 40h12v14h-12zM87 40h12v14h-12zM102 40h12v14h-12zM147 40h12v14h-12zM162 40h12v14h-12zM177 40h12v14h-12zM192 40h12v14h-12zM207 40h12v14h-12zM252 40h12v14h-12zM267 40h12v14h-12zM282 40h12v14h-12zM297 40h12v14h-12zM312 40h12v14h-12zM357 40h12v14h-12zM372 40h12v14h-12zM387 40h12v14h-12zM402 40h12v14h-12zM417 40h12v14h-12zM42 58h12v14h-12zM57 58h12v14h-12zM72 58h12v14h-12zM87 58h12v14h-12zM102 58h12v14h-12zM147 58h12v14h-12zM162 58h12v14h-12zM177 58h12v14h-12zM192 58h12v14h-12zM207 58h12v14h-12zM252 58h12v14h-12zM267 58h12v14h-12zM282 58h12v14h-12zM297 58h12v14h-12zM312 58h12v14h-12zM357 58h12v14h-12zM372 58h12v14h-12zM387 58h12v14h-12zM402 58h12v14h-12zM417 58h12v14h-12zM462 58h12v14h-12zM477 58h12v14h-12zM492 58h12v14h-12zM87 76h12v14h-12zM102 76h12v14h-12zM147 76h12v14h-12zM162 76h12v14h-12zM177 76h12v14h-12zM192 76h12v14h-12zM207 76h12v14h-12zM252 76h12v14h-12zM267 76h12v14h-12zM282 76h12v14h-12zM297 76h12v14h-12zM312 76h12v14h-12zM357 76h12v14h-12zM372 76h12v14h-12zM387 76h12v14h-12zM402 76h12v14h-12zM417 76h12v14h-12zM462 76h12v14h-12zM477 76h12v14h-12zM492 76h12v14h-12zM507 76h12v14h-12zM522 76h12v14h-12zM147 94h12v14h-12zM162 94h12v14h-12zM177 94h12v14h-12zM192 94h12v14h-12zM207 94h12v14h-12zM252 94h12v14h-12zM267 94h12v14h-12zM282 94h12v14h-12zM297 94h12v14h-12zM312 94h12v14h-12zM357 94h12v14h-12zM372 94h12v14h-12zM387 94h12v14h-12zM402 94h12v14h-12zM417 94h12v14h-12zM462 94h12v14h-12zM477 94h12v14h-12zM492 94h12v14h-12zM507 94h12v14h-12zM522 94h12v14h-12zM567 94h12v14h-12zM57 112h12v14h-12zM72 112h12v14h-12zM87 112h12v14h-12zM102 112h12v14h-12zM147 112h12v14h-12zM162 112h12v14h-12zM177 112h12v14h-12zM192 112h12v14h-12zM207 112h12v14h-12zM252 112h12v14h-12zM267 112h12v14h-12zM282 112h12v14h-12zM297 112h12v14h-12zM312 112h12v14h-12zM357 112h12v14h-12zM372 112h12v14h-12zM387 112h12v14h-12zM402 112h12v14h-12zM417 112h12v14h-12zM462 112h12v14h-12zM477 112h12v14h-12zM492 112h12v14h-12zM87 130h12v14h-12zM102 130h12v14h-12zM147 130h12v14h-12zM162 130h12v14h-12zM177 130h12v14h-12zM192 130h12v14h-12zM207 130h12v14h-12zM252 130h12v14h-12zM267 130h12v14h-12zM282 130h12v14h-12zM297 130h12v14h-12zM312 130h12v14h-12zM357 130h12v14h-12zM372 130h12v14h-12zM387 130h12v14h-12zM402 130h12v14h-12zM417 130h12v14h-12zM462 130h12v14h-12zM477 130h12v14h-12zM492 130h12v14h-12zM507 130h12v14h-12zM522 130h12v14h-12zM147 148h12v14h-12zM162 148h12v14h-12zM177 148h12v14h-12zM192 148h12v14h-12zM207 148h12v14h-12zM252 148h12v14h-12zM267 148h12v14h-12zM282 148h12v14h-12zM297 148h12v14h-12zM312 148h12v14h-12zM357 148h12v14h-12zM372 148h12v14h-12zM387 148h12v14h-12zM402 148h12v14h-12zM417 148h12v14h-12zM462 148h12v14h-12zM477 148h12v14h-12zM492 148h12v14h-12zM507 148h12v14h-12zM522 148h12v14h-12zM567 148h12v14h-12zM582 148h12v14h-12zM72 166h12v14h-12zM87 166h12v14h-12zM102 166h12v14h-12zM147 166h12v14h-12zM162 166h12v14h-12zM177 166h12v14h-12zM192 166h12v14h-12zM207 166h12v14h-12zM252 166h12v14h-12zM267 166h12v14h-12zM282 166h12v14h-12zM297 166h12v14h-12zM312 166h12v14h-12zM357 166h12v14h-12zM372 166h12v14h-12zM387 166h12v14h-12zM402 166h12v14h-12zM417 166h12v14h-12zM462 166h12v14h-12zM477 166h12v14h-12zM492 166h12v14h-12zM507 166h12v14h-12zM102 184h12v14h-12zM147 184h12v14h-12zM162 184h12v14h-12zM177 184h12v14h-12zM192 184h12v14h-12zM207 184h12v14h-12zM252 184h12v14h-12zM267 184h12v14h-12zM282 184h12v14h-12zM297 184h12v14h-12zM312 184h12v14h-12zM357 184h12v14h-12zM372 184h12v14h-12zM387 184h12v14h-12zM402 184h12v14h-12zM417 184h12v14h-12zM462 184h12v14h-12zM477 184h12v14h-12zM492 184h12v14h-12zM507 184h12v14h-12zM522 184h12v14h-12zM42 202h12v14h-12zM57 202h12v14h-12zM72 202h12v14h-12zM87 202h12v14h-12zM102 202h12v14h-12zM147 202h12v14h-12zM162 202h12v14h-12zM177 202h12v14h-12zM192 202h12v14h-12zM207 202h12v14h-12zM252 202h12v14h-12zM267 202h12v14h-12zM282 202h12v14h-12zM297 202h12v14h-12zM312 202h12v14h-12zM357 202h12v14h-12zM372 202h12v14h-12zM387 202h12v14h-12zM402 202h12v14h-12zM417 202h12v14h-12zM462 202h12v14h-12zM477 202h12v14h-12zM72 220h12v14h-12zM87 220h12v14h-12zM102 220h12v14h-12zM147 220h12v14h-12zM162 220h12v14h-12zM177 220h12v14h-12zM192 220h12v14h-12zM207 220h12v14h-12zM252 220h12v14h-12zM267 220h12v14h-12zM282 220h12v14h-12zM297 220h12v14h-12zM312 220h12v14h-12zM357 220h12v14h-12zM372 220h12v14h-12zM387 220h12v14h-12zM402 220h12v14h-12zM417 220h12v14h-12zM462 220h12v14h-12zM477 220h12v14h-12zM492 220h12v14h-12zM507 220h12v14h-12zM522 220h12v14h-12z"></path></svg><p><b>261 days</b> in 2027</p></div></div>
+    <p>Rules are plain values. You can store the sentence in a database, show it to a person and parse it again later.</p></section>
+
+  <section id="days"><h2><a href="#days">Days of the week</a></h2><p>Name one day or join several with <code>or</code>. There are two shortcuts: <code>weekday</code> is Monday to Friday, and <code>weekend day</code> is the rest.</p>
+    <div class="ex" data-rule="every tuesday or every thursday" data-name="market" id="g2"><div class="src"><div class="tabs"><div role="tablist" aria-label="Language"><button type="button" role="tab" id="x1-js-t" aria-controls="x1-js" data-lang="js" aria-selected="true" tabindex="0">JavaScript</button><button type="button" role="tab" id="x1-py-t" aria-controls="x1-py" data-lang="py" aria-selected="false" tabindex="-1">Python</button><button type="button" role="tab" id="x1-sh-t" aria-controls="x1-sh" data-lang="sh" aria-selected="false" tabindex="-1">Shell</button></div><button type="button" class="copy">Copy</button></div><pre class="on" role="tabpanel" id="x1-js" aria-labelledby="x1-js-t" data-lang="js" tabindex="0"><code>import { rota } from <span class="s">'@example/rota'</span>
+
+<span class="k">const</span> market = rota(
+  <span class="s">'every tuesday or every thursday'</span>
+)
+
+market.next(3)
+<span class="c">// 5 Jan, 7 Jan, 12 Jan</span>
+
+market.in(2027).length
+<span class="c">// 104</span></code></pre><pre class="" role="tabpanel" id="x1-py" aria-labelledby="x1-py-t" data-lang="py" tabindex="0"><code><span class="k">from</span> example_rota <span class="k">import</span> rota
+
+market = rota(
+    <span class="s">'every tuesday or every thursday'</span>
+)
+
+market.next(3)
+<span class="c"># 5 Jan, 7 Jan, 12 Jan</span>
+
+len(market.in_year(2027))
+<span class="c"># 104</span></code></pre><pre class="" role="tabpanel" id="x1-sh" aria-labelledby="x1-sh-t" data-lang="sh" tabindex="0"><code>rota next --count 3 \
+  <span class="s">'every tuesday or every thursday'</span>
+<span class="c"># 5 Jan, 7 Jan, 12 Jan</span>
+
+rota count --year 2027 \
+  <span class="s">'every tuesday or every thursday'</span>
+<span class="c"># 104</span></code></pre></div><div class="out year"><svg viewBox="0 0 597 240" role="img" aria-label="every tuesday or every thursday: 104 days. First 5 Jan, 7 Jan, 12 Jan."><text x="42" y="13">Mon</text><text x="147" y="13">Mon</text><text x="252" y="13">Mon</text><text x="357" y="13">Mon</text><text x="462" y="13">Mon</text><text x="567" y="13">Mon</text><text x="0" y="34">Jan</text><text x="0" y="52">Feb</text><text x="0" y="70">Mar</text><text x="0" y="88">Apr</text><text x="0" y="106">May</text><text x="0" y="124">Jun</text><text x="0" y="142">Jul</text><text x="0" y="160">Aug</text><text x="0" y="178">Sep</text><text x="0" y="196">Oct</text><text x="0" y="214">Nov</text><text x="0" y="232">Dec</text><use href="#all-days" class="miss"></use><path class="hits" d="M162 22h12v14h-12zM192 22h12v14h-12zM267 22h12v14h-12zM297 22h12v14h-12zM372 22h12v14h-12zM402 22h12v14h-12zM477 22h12v14h-12zM507 22h12v14h-12zM57 40h12v14h-12zM87 40h12v14h-12zM162 40h12v14h-12zM192 40h12v14h-12zM267 40h12v14h-12zM297 40h12v14h-12zM372 40h12v14h-12zM402 40h12v14h-12zM57 58h12v14h-12zM87 58h12v14h-12zM162 58h12v14h-12zM192 58h12v14h-12zM267 58h12v14h-12zM297 58h12v14h-12zM372 58h12v14h-12zM402 58h12v14h-12zM477 58h12v14h-12zM87 76h12v14h-12zM162 76h12v14h-12zM192 76h12v14h-12zM267 76h12v14h-12zM297 76h12v14h-12zM372 76h12v14h-12zM402 76h12v14h-12zM477 76h12v14h-12zM507 76h12v14h-12zM162 94h12v14h-12zM192 94h12v14h-12zM267 94h12v14h-12zM297 94h12v14h-12zM372 94h12v14h-12zM402 94h12v14h-12zM477 94h12v14h-12zM507 94h12v14h-12zM57 112h12v14h-12zM87 112h12v14h-12zM162 112h12v14h-12zM192 112h12v14h-12zM267 112h12v14h-12zM297 112h12v14h-12zM372 112h12v14h-12zM402 112h12v14h-12zM477 112h12v14h-12zM87 130h12v14h-12zM162 130h12v14h-12zM192 130h12v14h-12zM267 130h12v14h-12zM297 130h12v14h-12zM372 130h12v14h-12zM402 130h12v14h-12zM477 130h12v14h-12zM507 130h12v14h-12zM162 148h12v14h-12zM192 148h12v14h-12zM267 148h12v14h-12zM297 148h12v14h-12zM372 148h12v14h-12zM402 148h12v14h-12zM477 148h12v14h-12zM507 148h12v14h-12zM582 148h12v14h-12zM87 166h12v14h-12zM162 166h12v14h-12zM192 166h12v14h-12zM267 166h12v14h-12zM297 166h12v14h-12zM372 166h12v14h-12zM402 166h12v14h-12zM477 166h12v14h-12zM507 166h12v14h-12zM162 184h12v14h-12zM192 184h12v14h-12zM267 184h12v14h-12zM297 184h12v14h-12zM372 184h12v14h-12zM402 184h12v14h-12zM477 184h12v14h-12zM507 184h12v14h-12zM57 202h12v14h-12zM87 202h12v14h-12zM162 202h12v14h-12zM192 202h12v14h-12zM267 202h12v14h-12zM297 202h12v14h-12zM372 202h12v14h-12zM402 202h12v14h-12zM477 202h12v14h-12zM87 220h12v14h-12zM162 220h12v14h-12zM192 220h12v14h-12zM267 220h12v14h-12zM297 220h12v14h-12zM372 220h12v14h-12zM402 220h12v14h-12zM477 220h12v14h-12zM507 220h12v14h-12z"></path></svg><p><b>104 days</b> in 2027</p></div></div></section>
+
+  <section id="ordinals"><h2><a href="#ordinals">First, last and in between</a></h2><p>Use <code>first</code> to <code>fourth</code>, or <code>last</code>, then <code>of each month</code> or the name of one month. There is no <code>fifth</code>. Most months do not have one, and a rule that silently skips is a missed payday.</p>
+    <div class="ex" data-rule="the last friday of each month" data-name="payday" id="g3"><div class="src"><div class="tabs"><div role="tablist" aria-label="Language"><button type="button" role="tab" id="x2-js-t" aria-controls="x2-js" data-lang="js" aria-selected="true" tabindex="0">JavaScript</button><button type="button" role="tab" id="x2-py-t" aria-controls="x2-py" data-lang="py" aria-selected="false" tabindex="-1">Python</button><button type="button" role="tab" id="x2-sh-t" aria-controls="x2-sh" data-lang="sh" aria-selected="false" tabindex="-1">Shell</button></div><button type="button" class="copy">Copy</button></div><pre class="on" role="tabpanel" id="x2-js" aria-labelledby="x2-js-t" data-lang="js" tabindex="0"><code>import { rota } from <span class="s">'@example/rota'</span>
+
+<span class="k">const</span> payday = rota(
+  <span class="s">'the last friday of each month'</span>
+)
+
+payday.next(3)
+<span class="c">// 29 Jan, 26 Feb, 26 Mar</span>
+
+payday.in(2027).length
+<span class="c">// 12</span></code></pre><pre class="" role="tabpanel" id="x2-py" aria-labelledby="x2-py-t" data-lang="py" tabindex="0"><code><span class="k">from</span> example_rota <span class="k">import</span> rota
+
+payday = rota(
+    <span class="s">'the last friday of each month'</span>
+)
+
+payday.next(3)
+<span class="c"># 29 Jan, 26 Feb, 26 Mar</span>
+
+len(payday.in_year(2027))
+<span class="c"># 12</span></code></pre><pre class="" role="tabpanel" id="x2-sh" aria-labelledby="x2-sh-t" data-lang="sh" tabindex="0"><code>rota next --count 3 \
+  <span class="s">'the last friday of each month'</span>
+<span class="c"># 29 Jan, 26 Feb, 26 Mar</span>
+
+rota count --year 2027 \
+  <span class="s">'the last friday of each month'</span>
+<span class="c"># 12</span></code></pre></div><div class="out year"><svg viewBox="0 0 597 240" role="img" aria-label="the last friday of each month: 12 days. First 29 Jan, 26 Feb, 26 Mar."><text x="42" y="13">Mon</text><text x="147" y="13">Mon</text><text x="252" y="13">Mon</text><text x="357" y="13">Mon</text><text x="462" y="13">Mon</text><text x="567" y="13">Mon</text><text x="0" y="34">Jan</text><text x="0" y="52">Feb</text><text x="0" y="70">Mar</text><text x="0" y="88">Apr</text><text x="0" y="106">May</text><text x="0" y="124">Jun</text><text x="0" y="142">Jul</text><text x="0" y="160">Aug</text><text x="0" y="178">Sep</text><text x="0" y="196">Oct</text><text x="0" y="214">Nov</text><text x="0" y="232">Dec</text><use href="#all-days" class="miss"></use><path class="hits" d="M522 22h12v14h-12zM417 40h12v14h-12zM417 58h12v14h-12zM522 76h12v14h-12zM522 94h12v14h-12zM417 112h12v14h-12zM522 130h12v14h-12zM522 148h12v14h-12zM417 166h12v14h-12zM522 184h12v14h-12zM417 202h12v14h-12zM522 220h12v14h-12z"></path></svg><p><b>12 days</b> in 2027</p></div></div>
+    <p>For a date in the month, write <code>the 15th of each month</code>. When the month is too short, Rota uses its last day.</p></section>
+
+  <section id="repeat"><h2><a href="#repeat">Every so many weeks</a></h2><p>“Every two weeks” means nothing until you say when counting starts, so <code>from</code> is required.</p>
+    <div class="ex" data-rule="every 2 weeks on wednesday from 6 january" data-name="bins" id="g4"><div class="src"><div class="tabs"><div role="tablist" aria-label="Language"><button type="button" role="tab" id="x3-js-t" aria-controls="x3-js" data-lang="js" aria-selected="true" tabindex="0">JavaScript</button><button type="button" role="tab" id="x3-py-t" aria-controls="x3-py" data-lang="py" aria-selected="false" tabindex="-1">Python</button><button type="button" role="tab" id="x3-sh-t" aria-controls="x3-sh" data-lang="sh" aria-selected="false" tabindex="-1">Shell</button></div><button type="button" class="copy">Copy</button></div><pre class="on" role="tabpanel" id="x3-js" aria-labelledby="x3-js-t" data-lang="js" tabindex="0"><code>import { rota } from <span class="s">'@example/rota'</span>
+
+<span class="k">const</span> bins = rota(
+  <span class="s">'every 2 weeks on wednesday from 6 january'</span>
+)
+
+bins.next(3)
+<span class="c">// 6 Jan, 20 Jan, 3 Feb</span>
+
+bins.in(2027).length
+<span class="c">// 26</span></code></pre><pre class="" role="tabpanel" id="x3-py" aria-labelledby="x3-py-t" data-lang="py" tabindex="0"><code><span class="k">from</span> example_rota <span class="k">import</span> rota
+
+bins = rota(
+    <span class="s">'every 2 weeks on wednesday from 6 january'</span>
+)
+
+bins.next(3)
+<span class="c"># 6 Jan, 20 Jan, 3 Feb</span>
+
+len(bins.in_year(2027))
+<span class="c"># 26</span></code></pre><pre class="" role="tabpanel" id="x3-sh" aria-labelledby="x3-sh-t" data-lang="sh" tabindex="0"><code>rota next --count 3 \
+  <span class="s">'every 2 weeks on wednesday from 6 january'</span>
+<span class="c"># 6 Jan, 20 Jan, 3 Feb</span>
+
+rota count --year 2027 \
+  <span class="s">'every 2 weeks on wednesday from 6 january'</span>
+<span class="c"># 26</span></code></pre></div><div class="out year"><svg viewBox="0 0 597 240" role="img" aria-label="every 2 weeks on wednesday from 6 january: 26 days. First 6 Jan, 20 Jan, 3 Feb."><text x="42" y="13">Mon</text><text x="147" y="13">Mon</text><text x="252" y="13">Mon</text><text x="357" y="13">Mon</text><text x="462" y="13">Mon</text><text x="567" y="13">Mon</text><text x="0" y="34">Jan</text><text x="0" y="52">Feb</text><text x="0" y="70">Mar</text><text x="0" y="88">Apr</text><text x="0" y="106">May</text><text x="0" y="124">Jun</text><text x="0" y="142">Jul</text><text x="0" y="160">Aug</text><text x="0" y="178">Sep</text><text x="0" y="196">Oct</text><text x="0" y="214">Nov</text><text x="0" y="232">Dec</text><use href="#all-days" class="miss"></use><path class="hits" d="M177 22h12v14h-12zM387 22h12v14h-12zM72 40h12v14h-12zM282 40h12v14h-12zM72 58h12v14h-12zM282 58h12v14h-12zM492 58h12v14h-12zM282 76h12v14h-12zM492 76h12v14h-12zM282 94h12v14h-12zM492 94h12v14h-12zM177 112h12v14h-12zM387 112h12v14h-12zM177 130h12v14h-12zM387 130h12v14h-12zM177 148h12v14h-12zM387 148h12v14h-12zM72 166h12v14h-12zM282 166h12v14h-12zM492 166h12v14h-12zM282 184h12v14h-12zM492 184h12v14h-12zM177 202h12v14h-12zM387 202h12v14h-12zM177 220h12v14h-12zM387 220h12v14h-12z"></path></svg><p><b>26 days</b> in 2027</p></div></div></section>
+
+  <section id="season"><h2><a href="#season">Part of the year</a></h2><p>Add <code>between</code> with two dates. Both ends are included. If the second date comes earlier in the year, the rule runs across the new year.</p>
+    <div class="ex" data-rule="every weekend day between 1 may and 30 september" data-name="ferry" id="g5"><div class="src"><div class="tabs"><div role="tablist" aria-label="Language"><button type="button" role="tab" id="x4-js-t" aria-controls="x4-js" data-lang="js" aria-selected="true" tabindex="0">JavaScript</button><button type="button" role="tab" id="x4-py-t" aria-controls="x4-py" data-lang="py" aria-selected="false" tabindex="-1">Python</button><button type="button" role="tab" id="x4-sh-t" aria-controls="x4-sh" data-lang="sh" aria-selected="false" tabindex="-1">Shell</button></div><button type="button" class="copy">Copy</button></div><pre class="on" role="tabpanel" id="x4-js" aria-labelledby="x4-js-t" data-lang="js" tabindex="0"><code>import { rota } from <span class="s">'@example/rota'</span>
+
+<span class="k">const</span> ferry = rota(
+  <span class="s">'every weekend day between 1 may and 30 september'</span>
+)
+
+ferry.next(3)
+<span class="c">// 1 May, 2 May, 8 May</span>
+
+ferry.in(2027).length
+<span class="c">// 44</span></code></pre><pre class="" role="tabpanel" id="x4-py" aria-labelledby="x4-py-t" data-lang="py" tabindex="0"><code><span class="k">from</span> example_rota <span class="k">import</span> rota
+
+ferry = rota(
+    <span class="s">'every weekend day between 1 may and 30 september'</span>
+)
+
+ferry.next(3)
+<span class="c"># 1 May, 2 May, 8 May</span>
+
+len(ferry.in_year(2027))
+<span class="c"># 44</span></code></pre><pre class="" role="tabpanel" id="x4-sh" aria-labelledby="x4-sh-t" data-lang="sh" tabindex="0"><code>rota next --count 3 \
+  <span class="s">'every weekend day between 1 may and 30 september'</span>
+<span class="c"># 1 May, 2 May, 8 May</span>
+
+rota count --year 2027 \
+  <span class="s">'every weekend day between 1 may and 30 september'</span>
+<span class="c"># 44</span></code></pre></div><div class="out year"><svg viewBox="0 0 597 240" role="img" aria-label="every weekend day between 1 may and 30 september: 44 days. First 1 May, 2 May, 8 May."><text x="42" y="13">Mon</text><text x="147" y="13">Mon</text><text x="252" y="13">Mon</text><text x="357" y="13">Mon</text><text x="462" y="13">Mon</text><text x="567" y="13">Mon</text><text x="0" y="34">Jan</text><text x="0" y="52">Feb</text><text x="0" y="70">Mar</text><text x="0" y="88">Apr</text><text x="0" y="106">May</text><text x="0" y="124">Jun</text><text x="0" y="142">Jul</text><text x="0" y="160">Aug</text><text x="0" y="178">Sep</text><text x="0" y="196">Oct</text><text x="0" y="214">Nov</text><text x="0" y="232">Dec</text><use href="#all-days" class="miss"></use><path class="hits" d="M117 94h12v14h-12zM132 94h12v14h-12zM222 94h12v14h-12zM237 94h12v14h-12zM327 94h12v14h-12zM342 94h12v14h-12zM432 94h12v14h-12zM447 94h12v14h-12zM537 94h12v14h-12zM552 94h12v14h-12zM117 112h12v14h-12zM132 112h12v14h-12zM222 112h12v14h-12zM237 112h12v14h-12zM327 112h12v14h-12zM342 112h12v14h-12zM432 112h12v14h-12zM447 112h12v14h-12zM117 130h12v14h-12zM132 130h12v14h-12zM222 130h12v14h-12zM237 130h12v14h-12zM327 130h12v14h-12zM342 130h12v14h-12zM432 130h12v14h-12zM447 130h12v14h-12zM537 130h12v14h-12zM132 148h12v14h-12zM222 148h12v14h-12zM237 148h12v14h-12zM327 148h12v14h-12zM342 148h12v14h-12zM432 148h12v14h-12zM447 148h12v14h-12zM537 148h12v14h-12zM552 148h12v14h-12zM117 166h12v14h-12zM132 166h12v14h-12zM222 166h12v14h-12zM237 166h12v14h-12zM327 166h12v14h-12zM342 166h12v14h-12zM432 166h12v14h-12zM447 166h12v14h-12z"></path></svg><p><b>44 days</b> in 2027</p></div></div></section>
+
+  <section id="except"><h2><a href="#except">Exceptions</a></h2><p>Everything after <code>except</code> is taken away. It can hold any rule, not just dates, and it always wins.</p>
+    <div class="ex" data-rule="every weekday except every weekday between 20 december and 3 january" data-name="school" id="g6"><div class="src"><div class="tabs"><div role="tablist" aria-label="Language"><button type="button" role="tab" id="x5-js-t" aria-controls="x5-js" data-lang="js" aria-selected="true" tabindex="0">JavaScript</button><button type="button" role="tab" id="x5-py-t" aria-controls="x5-py" data-lang="py" aria-selected="false" tabindex="-1">Python</button><button type="button" role="tab" id="x5-sh-t" aria-controls="x5-sh" data-lang="sh" aria-selected="false" tabindex="-1">Shell</button></div><button type="button" class="copy">Copy</button></div><pre class="on" role="tabpanel" id="x5-js" aria-labelledby="x5-js-t" data-lang="js" tabindex="0"><code>import { rota } from <span class="s">'@example/rota'</span>
+
+<span class="k">const</span> school = rota(
+  <span class="s">'every weekday except every weekday between 20 december and 3 january'</span>
+)
+
+school.next(3)
+<span class="c">// 4 Jan, 5 Jan, 6 Jan</span>
+
+school.in(2027).length
+<span class="c">// 250</span></code></pre><pre class="" role="tabpanel" id="x5-py" aria-labelledby="x5-py-t" data-lang="py" tabindex="0"><code><span class="k">from</span> example_rota <span class="k">import</span> rota
+
+school = rota(
+    <span class="s">'every weekday except every weekday between 20 december and 3 january'</span>
+)
+
+school.next(3)
+<span class="c"># 4 Jan, 5 Jan, 6 Jan</span>
+
+len(school.in_year(2027))
+<span class="c"># 250</span></code></pre><pre class="" role="tabpanel" id="x5-sh" aria-labelledby="x5-sh-t" data-lang="sh" tabindex="0"><code>rota next --count 3 \
+  <span class="s">'every weekday except every weekday between 20 december and 3 january'</span>
+<span class="c"># 4 Jan, 5 Jan, 6 Jan</span>
+
+rota count --year 2027 \
+  <span class="s">'every weekday except every weekday between 20 december and 3 january'</span>
+<span class="c"># 250</span></code></pre></div><div class="out year"><svg viewBox="0 0 597 240" role="img" aria-label="every weekday except every weekday between 20 december and 3 january: 250 days. First 4 Jan, 5 Jan, 6 Jan."><text x="42" y="13">Mon</text><text x="147" y="13">Mon</text><text x="252" y="13">Mon</text><text x="357" y="13">Mon</text><text x="462" y="13">Mon</text><text x="567" y="13">Mon</text><text x="0" y="34">Jan</text><text x="0" y="52">Feb</text><text x="0" y="70">Mar</text><text x="0" y="88">Apr</text><text x="0" y="106">May</text><text x="0" y="124">Jun</text><text x="0" y="142">Jul</text><text x="0" y="160">Aug</text><text x="0" y="178">Sep</text><text x="0" y="196">Oct</text><text x="0" y="214">Nov</text><text x="0" y="232">Dec</text><use href="#all-days" class="miss"></use><path class="hits" d="M147 22h12v14h-12zM162 22h12v14h-12zM177 22h12v14h-12zM192 22h12v14h-12zM207 22h12v14h-12zM252 22h12v14h-12zM267 22h12v14h-12zM282 22h12v14h-12zM297 22h12v14h-12zM312 22h12v14h-12zM357 22h12v14h-12zM372 22h12v14h-12zM387 22h12v14h-12zM402 22h12v14h-12zM417 22h12v14h-12zM462 22h12v14h-12zM477 22h12v14h-12zM492 22h12v14h-12zM507 22h12v14h-12zM522 22h12v14h-12zM42 40h12v14h-12zM57 40h12v14h-12zM72 40h12v14h-12zM87 40h12v14h-12zM102 40h12v14h-12zM147 40h12v14h-12zM162 40h12v14h-12zM177 40h12v14h-12zM192 40h12v14h-12zM207 40h12v14h-12zM252 40h12v14h-12zM267 40h12v14h-12zM282 40h12v14h-12zM297 40h12v14h-12zM312 40h12v14h-12zM357 40h12v14h-12zM372 40h12v14h-12zM387 40h12v14h-12zM402 40h12v14h-12zM417 40h12v14h-12zM42 58h12v14h-12zM57 58h12v14h-12zM72 58h12v14h-12zM87 58h12v14h-12zM102 58h12v14h-12zM147 58h12v14h-12zM162 58h12v14h-12zM177 58h12v14h-12zM192 58h12v14h-12zM207 58h12v14h-12zM252 58h12v14h-12zM267 58h12v14h-12zM282 58h12v14h-12zM297 58h12v14h-12zM312 58h12v14h-12zM357 58h12v14h-12zM372 58h12v14h-12zM387 58h12v14h-12zM402 58h12v14h-12zM417 58h12v14h-12zM462 58h12v14h-12zM477 58h12v14h-12zM492 58h12v14h-12zM87 76h12v14h-12zM102 76h12v14h-12zM147 76h12v14h-12zM162 76h12v14h-12zM177 76h12v14h-12zM192 76h12v14h-12zM207 76h12v14h-12zM252 76h12v14h-12zM267 76h12v14h-12zM282 76h12v14h-12zM297 76h12v14h-12zM312 76h12v14h-12zM357 76h12v14h-12zM372 76h12v14h-12zM387 76h12v14h-12zM402 76h12v14h-12zM417 76h12v14h-12zM462 76h12v14h-12zM477 76h12v14h-12zM492 76h12v14h-12zM507 76h12v14h-12zM522 76h12v14h-12zM147 94h12v14h-12zM162 94h12v14h-12zM177 94h12v14h-12zM192 94h12v14h-12zM207 94h12v14h-12zM252 94h12v14h-12zM267 94h12v14h-12zM282 94h12v14h-12zM297 94h12v14h-12zM312 94h12v14h-12zM357 94h12v14h-12zM372 94h12v14h-12zM387 94h12v14h-12zM402 94h12v14h-12zM417 94h12v14h-12zM462 94h12v14h-12zM477 94h12v14h-12zM492 94h12v14h-12zM507 94h12v14h-12zM522 94h12v14h-12zM567 94h12v14h-12zM57 112h12v14h-12zM72 112h12v14h-12zM87 112h12v14h-12zM102 112h12v14h-12zM147 112h12v14h-12zM162 112h12v14h-12zM177 112h12v14h-12zM192 112h12v14h-12zM207 112h12v14h-12zM252 112h12v14h-12zM267 112h12v14h-12zM282 112h12v14h-12zM297 112h12v14h-12zM312 112h12v14h-12zM357 112h12v14h-12zM372 112h12v14h-12zM387 112h12v14h-12zM402 112h12v14h-12zM417 112h12v14h-12zM462 112h12v14h-12zM477 112h12v14h-12zM492 112h12v14h-12zM87 130h12v14h-12zM102 130h12v14h-12zM147 130h12v14h-12zM162 130h12v14h-12zM177 130h12v14h-12zM192 130h12v14h-12zM207 130h12v14h-12zM252 130h12v14h-12zM267 130h12v14h-12zM282 130h12v14h-12zM297 130h12v14h-12zM312 130h12v14h-12zM357 130h12v14h-12zM372 130h12v14h-12zM387 130h12v14h-12zM402 130h12v14h-12zM417 130h12v14h-12zM462 130h12v14h-12zM477 130h12v14h-12zM492 130h12v14h-12zM507 130h12v14h-12zM522 130h12v14h-12zM147 148h12v14h-12zM162 148h12v14h-12zM177 148h12v14h-12zM192 148h12v14h-12zM207 148h12v14h-12zM252 148h12v14h-12zM267 148h12v14h-12zM282 148h12v14h-12zM297 148h12v14h-12zM312 148h12v14h-12zM357 148h12v14h-12zM372 148h12v14h-12zM387 148h12v14h-12zM402 148h12v14h-12zM417 148h12v14h-12zM462 148h12v14h-12zM477 148h12v14h-12zM492 148h12v14h-12zM507 148h12v14h-12zM522 148h12v14h-12zM567 148h12v14h-12zM582 148h12v14h-12zM72 166h12v14h-12zM87 166h12v14h-12zM102 166h12v14h-12zM147 166h12v14h-12zM162 166h12v14h-12zM177 166h12v14h-12zM192 166h12v14h-12zM207 166h12v14h-12zM252 166h12v14h-12zM267 166h12v14h-12zM282 166h12v14h-12zM297 166h12v14h-12zM312 166h12v14h-12zM357 166h12v14h-12zM372 166h12v14h-12zM387 166h12v14h-12zM402 166h12v14h-12zM417 166h12v14h-12zM462 166h12v14h-12zM477 166h12v14h-12zM492 166h12v14h-12zM507 166h12v14h-12zM102 184h12v14h-12zM147 184h12v14h-12zM162 184h12v14h-12zM177 184h12v14h-12zM192 184h12v14h-12zM207 184h12v14h-12zM252 184h12v14h-12zM267 184h12v14h-12zM282 184h12v14h-12zM297 184h12v14h-12zM312 184h12v14h-12zM357 184h12v14h-12zM372 184h12v14h-12zM387 184h12v14h-12zM402 184h12v14h-12zM417 184h12v14h-12zM462 184h12v14h-12zM477 184h12v14h-12zM492 184h12v14h-12zM507 184h12v14h-12zM522 184h12v14h-12zM42 202h12v14h-12zM57 202h12v14h-12zM72 202h12v14h-12zM87 202h12v14h-12zM102 202h12v14h-12zM147 202h12v14h-12zM162 202h12v14h-12zM177 202h12v14h-12zM192 202h12v14h-12zM207 202h12v14h-12zM252 202h12v14h-12zM267 202h12v14h-12zM282 202h12v14h-12zM297 202h12v14h-12zM312 202h12v14h-12zM357 202h12v14h-12zM372 202h12v14h-12zM387 202h12v14h-12zM402 202h12v14h-12zM417 202h12v14h-12zM462 202h12v14h-12zM477 202h12v14h-12zM72 220h12v14h-12zM87 220h12v14h-12zM102 220h12v14h-12zM147 220h12v14h-12zM162 220h12v14h-12zM177 220h12v14h-12zM192 220h12v14h-12zM207 220h12v14h-12zM252 220h12v14h-12zM267 220h12v14h-12zM282 220h12v14h-12zM297 220h12v14h-12zM312 220h12v14h-12z"></path></svg><p><b>250 days</b> in 2027</p></div></div>
+    <p class="note">Rota does not know public holidays. They change by country and by law, so pass your own list.</p></section>
+
+  <section id="zones"><h2><a href="#zones">Times and time zones</a></h2><p>A rule is about days. A time belongs to a place, so you give both together. Rota keeps the local time when the clocks change, which is almost always what people mean by “half past seven”.</p>
+    <div class="lone" data-code='{"js":"const alarm = rota(&#39;every weekday&#39;)\n  .at(&#39;07:30&#39;, &#39;Europe/London&#39;)\n\nalarm.next()\n// 2027-01-01T07:30:00+00:00","py":"alarm = rota(&#39;every weekday&#39;).at(&#39;07:30&#39;, &#39;Europe/London&#39;)\n\nalarm.next()\n# 2027-01-01T07:30:00+00:00","sh":"rota next &#39;every weekday&#39; --at 07:30 --zone Europe/London\n# 2027-01-01T07:30:00+00:00"}' id="g7"><div class="tabs"><div role="tablist" aria-label="Language"><button type="button" role="tab" id="l1-js-t" aria-controls="l1-js" data-lang="js" aria-selected="true" tabindex="0">JavaScript</button><button type="button" role="tab" id="l1-py-t" aria-controls="l1-py" data-lang="py" aria-selected="false" tabindex="-1">Python</button><button type="button" role="tab" id="l1-sh-t" aria-controls="l1-sh" data-lang="sh" aria-selected="false" tabindex="-1">Shell</button></div><button type="button" class="copy">Copy</button></div><pre class="on" role="tabpanel" id="l1-js" aria-labelledby="l1-js-t" data-lang="js" tabindex="0"><code>const alarm = rota(<span class="s">'every weekday'</span>)
+  .at(<span class="s">'07:30'</span>, <span class="s">'Europe/London'</span>)
+
+alarm.next()
+<span class="c">// 2027-01-01T07:30:00+00:00</span></code></pre><pre class="" role="tabpanel" id="l1-py" aria-labelledby="l1-py-t" data-lang="py" tabindex="0"><code>alarm = rota(<span class="s">'every weekday'</span>).at(<span class="s">'07:30'</span>, <span class="s">'Europe/London'</span>)
+
+alarm.next()
+<span class="c"># 2027-01-01T07:30:00+00:00</span></code></pre><pre class="" role="tabpanel" id="l1-sh" aria-labelledby="l1-sh-t" data-lang="sh" tabindex="0"><code>rota next <span class="s">'every weekday'</span> --at 07:30 --zone Europe/London
+<span class="c"># 2027-01-01T07:30:00+00:00</span></code></pre></div>
+    <p>If a time does not exist because the clocks went forward, Rota moves to the first moment that does.</p></section>
+
+  <section id="api"><h2><a href="#api">All methods</a></h2>
+    <div class="scroll" tabindex="0" role="region" aria-label="Methods"><table><thead><tr><th scope="col">Method</th><th scope="col">Returns</th><th scope="col">Notes</th></tr></thead><tbody>
+      <tr><td><code>rota(sentence)</code></td><td>A rule</td><td>Throws <code>RuleError</code> if it cannot be read</td></tr>
+      <tr><td><code>.next(count = 1)</code></td><td>Dates, soonest first</td><td>Starts today. Pass <code>{ after }</code> to start elsewhere</td></tr>
+      <tr><td><code>.has(date)</code></td><td><code>true</code> or <code>false</code></td><td>Ignores the time of day</td></tr>
+      <tr><td><code>.in(year)</code></td><td>Every matching date</td><td>What the squares on this page show</td></tr>
+      <tr><td><code>.at(time, zone)</code></td><td>A rule with a clock</td><td>Zone names such as <code>Asia/Tokyo</code></td></tr>
+      <tr><td><code>.toString()</code></td><td>The sentence</td><td>Tidied, so equal rules give equal text</td></tr></tbody></table></div></section>
+
+  <section id="errors"><h2><a href="#errors">When a rule is wrong</a></h2><p>The message names the word Rota stopped at. These are real answers from the parser on this page.</p><dl class="errs" id="errs"><div><dt>every firday</dt><dd>I do not know the word “firday”. Did you mean friday?</dd></div><div><dt>every 2 weeks on monday</dt><dd>Counting needs a start. Add from and a date, such as from 6 january.</dd></div><div><dt>30 february</dt><dd>February has 28 days in 2027, so there is no 30 february.</dd></div><div><dt>the fifth tuesday of each month</dt><dd>There is no fifth, because most months do not have one. Did you mean last?</dd></div></dl></section>
+
+  <div class="tail"><form id="vote"><h3>Did this answer your question?</h3><div class="vote" id="v1"><button class="btn" type="button" data-v="yes">Yes</button><button class="btn" type="button" data-v="no">No</button></div><div class="vote" id="v2" hidden><label for="why">What were you looking for?</label><textarea id="why" rows="3"></textarea><button class="btn">Send</button></div><p id="v3" role="status"></p></form>
+    <p class="next">Next<br><a href="#first">Storing rules in a database</a></p></div>
+  <p style="margin-top:3rem;color:var(--soft)">Rota is a fictional library. The parser on this page is real and small enough to read: view source.</p>
+</main></div>
+
+<dialog id="search" aria-label="Search"><form method="dialog"><label for="q">Search the docs</label><input id="q" type="search" autocomplete="off" placeholder="Try: clocks"></form><ul id="hits"></ul><p id="nil" role="status" hidden></p></dialog>
+
+<script>
+const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = s => s.replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+
+/* THE PARSER. Small on purpose, but it does what the page says. Everything is a set of day numbers, 0 to 364. */
+const YEAR = 2027, DAY = 864e5, JAN1 = Date.UTC(YEAR, 0, 1), LEN = 365;
+const DAYS = ['monday','tuesday','wednesday','thursday','friday','saturday','sunday'], MONTHS = ['january','february','march','april','may','june','july','august','september','october','november','december'], NTH = ['first','second','third','fourth','last'];
+const WORDS = [...DAYS, ...MONTHS, ...NTH, 'every','weekday','weekend','day','the','of','each','month','weeks','on','from','between','and','or','except'];
+const date = n => new Date(JAN1 + n * DAY), dow = n => (date(n).getUTCDay() + 6) % 7, month = n => date(n).getUTCMonth(), dom = n => date(n).getUTCDate(), num = (d, m) => (Date.UTC(YEAR, m, d) - JAN1) / DAY, size = m => new Date(Date.UTC(YEAR, m + 1, 0)).getUTCDate();
+const pick = f => new Set(Array.from({ length:LEN }, (_, n) => n).filter(f));
+class RuleError extends Error {}
+const far = (a, b) => { const r = Array.from({ length:b.length + 1 }, (_, i) => i); for (let i = 1; i <= a.length; i++) { let p = r[0]; r[0] = i; for (let j = 1; j <= b.length; j++) { const t = r[j]; r[j] = Math.min(r[j] + 1, r[j - 1] + 1, p + (a[i - 1] !== b[j - 1])); p = t; } } return r[b.length]; };
+function day(text) {
+  const m = /^(\d+)(?:st|nd|rd|th)? ([a-z]+)$/.exec(text.trim()); if (!m || !MONTHS.includes(m[2])) throw new RuleError(`“${text.trim()}” is not a date. Write it like 6 january.`);
+  const k = MONTHS.indexOf(m[2]); if (+m[1] < 1 || +m[1] > size(k)) throw new RuleError(`${m[2][0].toUpperCase() + m[2].slice(1)} has ${size(k)} days in ${YEAR}, so there is no ${m[1]} ${m[2]}.`); return num(+m[1], k);
+}
+function clause(t) {
+  t = t.trim(); let m;
+  if (m = /^(.*) between (.+) and (.+)$/.exec(t)) { const base = clause(m[1]), a = day(m[2]), b = day(m[3]); return new Set([...base].filter(n => a <= b ? n >= a && n <= b : n >= a || n <= b)); }
+  if (m = /^every (\w+) weeks on (\w+)(?: from (.+))?$/.exec(t)) { const w = { two:2, three:3, four:4 }[m[1]] ?? +m[1], d = DAYS.indexOf(m[2]); if (!(w > 0) || d < 0) throw new RuleError('Write it like: every 2 weeks on wednesday from 6 january.'); if (!m[3]) throw new RuleError('Counting needs a start. Add from and a date, such as from 6 january.'); const s = day(m[3]); return pick(n => n >= s && dow(n) === d && Math.floor((n - s) / 7) % w === 0); }
+  if (/^(every )?day$/.test(t)) return pick(() => true);
+  if (/^(every )?weekday$/.test(t)) return pick(n => dow(n) < 5);
+  if (/^(every )?weekend day$/.test(t)) return pick(n => dow(n) > 4);
+  if ((m = /^(?:every )?(\w+)$/.exec(t)) && DAYS.includes(m[1])) return pick(n => dow(n) === DAYS.indexOf(m[1]));
+  if ((m = /^the (\w+) (\w+) of (each month|\w+)$/.exec(t)) && DAYS.includes(m[2])) { const k = NTH.indexOf(m[1]), only = MONTHS.indexOf(m[3]); if (m[1] === 'fifth') throw new RuleError('There is no fifth, because most months do not have one. Did you mean last?'); if (k >= 0 && (only >= 0 || m[3] === 'each month')) return pick(n => dow(n) === DAYS.indexOf(m[2]) && (only < 0 || month(n) === only) && (k === 4 ? dom(n) + 7 > size(month(n)) : Math.ceil(dom(n) / 7) === k + 1)); }
+  if (m = /^the (\d+)(?:st|nd|rd|th) of each month$/.exec(t)) { if (+m[1] > 31 || +m[1] < 1) throw new RuleError(`No month has a day ${m[1]}.`); return pick(n => dom(n) === Math.min(+m[1], size(month(n)))); }
+  if (/^\d+\w* \w+$/.test(t)) return new Set([day(t)]);
+  const odd = t.split(/\s+/).find(w => !/^\d/.test(w) && !WORDS.includes(w));
+  if (odd) { const near = WORDS.map(w => [far(odd, w), w]).sort((a, b) => a[0] - b[0])[0]; throw new RuleError(`I do not know the word “${odd}”.` + (near[0] <= 2 ? ` Did you mean ${near[1]}?` : '')); }
+  throw new RuleError(t ? `I cannot read “${t}”. Try every monday, or the last friday of each month.` : 'The rule is empty. Try every weekday.');
+}
+function rota(sentence) {
+  const [base, ...not] = sentence.toLowerCase().replace(/[.,]/g, ' ').replace(/\s+/g, ' ').trim().split(' except '), any = t => new Set(t.split(' or ').flatMap(c => [...clause(c)]));
+  const days = any(base); not.forEach(t => any(t).forEach(n => days.delete(n)));
+  return [...days].sort((a, b) => a - b);
+}
+
+/* THE YEAR. Days line up by weekday, so "every tuesday" reads as a stripe. */
+const M3 = MONTHS.map(m => m[0].toUpperCase() + m.slice(1, 3)), cell = n => { const m = month(n), col = dom(n) - 1 + dow(num(1, m)); return `M${42 + col * 15} ${22 + m * 18}h12v14h-12z`; };
+const EVERY = Array.from({ length:LEN }, (_, n) => cell(n)).join('');
+const short = n => `${dom(n)} ${M3[month(n)]}`;
+const year = (days, label) => `<svg viewBox="0 0 597 240" role="img" aria-label="${esc(label)}">${'MTWTFSS'.repeat(6).slice(0, 37).split('').map((c, i) => i % 7 === 0 ? `<text x="${42 + i * 15}" y="13">${c}on</text>` : '').join('')}${M3.map((m, i) => `<text x="0" y="${34 + i * 18}">${m}</text>`).join('')}<use href="#all-days" class="miss"/><path class="hits" d="${days.map(cell).join('')}"/></svg>`;
+const summary = d => d.length ? `${d.length} day${d.length === 1 ? '' : 's'}. First ${d.slice(0, 3).map(short).join(', ')}.` : 'No days match. The exceptions remove everything.';
+
+/* EXAMPLES. One rule in data-rule makes the code in three languages, the comment and the picture. */
+const LANGS = { js:'JavaScript', py:'Python', sh:'Shell' };
+const paint = t => esc(t).replace(/^(\s*(?:\/\/|#).*)$/gm, '<span class="c">$1</span>').replace(/('[^'\n]*')/g, '<span class="s">$1</span>').replace(/\b(import|from|const)\b(?=[^']*(?:$|\n))/gm, (w, k, i, all) => /^\s*(import|const|from)/.test(all.slice(all.lastIndexOf('\n', i) + 1)) && !/class="s">[^<]*$/.test(all.slice(0, i)) ? `<span class="k">${k}</span>` : k);
+const tabs = (code, id) => `<div class="tabs"><div role="tablist" aria-label="Language">${Object.keys(LANGS).map((l, i) => `<button type="button" role="tab" id="${id}-${l}-t" aria-controls="${id}-${l}" data-lang="${l}" aria-selected="${!i}" tabindex="${i ? -1 : 0}">${LANGS[l]}</button>`).join('')}</div><button type="button" class="copy">Copy</button></div>${Object.keys(LANGS).map((l, i) => `<pre class="${i ? '' : 'on'}" role="tabpanel" id="${id}-${l}" aria-labelledby="${id}-${l}-t" data-lang="${l}" tabindex="0"><code>${paint(code[l])}</code></pre>`).join('')}`;
+$('#defs').innerHTML = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><path id="all-days" d="${EVERY}"/></svg>`;
+$$('.ex').forEach((el, i) => {
+  const { rule, name } = el.dataset, d = rota(rule), three = d.slice(0, 3).map(short).join(', ');
+  const code = { js:`import { rota } from '@example/rota'\n\nconst ${name} = rota(\n  '${rule}'\n)\n\n${name}.next(3)\n// ${three}\n\n${name}.in(2027).length\n// ${d.length}`, py:`from example_rota import rota\n\n${name} = rota(\n    '${rule}'\n)\n\n${name}.next(3)\n# ${three}\n\nlen(${name}.in_year(2027))\n# ${d.length}`, sh:`rota next --count 3 \\\n  '${rule}'\n# ${three}\n\nrota count --year 2027 \\\n  '${rule}'\n# ${d.length}` };
+  el.innerHTML = `<div class="src">${tabs(code, 'x' + i)}</div><div class="out year">${year(d, `${rule}: ${summary(d)}`)}<p><b>${d.length} days</b> in 2027</p></div>`;
+});
+$$('.lone').forEach((el, i) => { el.classList.add('src'); el.innerHTML = tabs(JSON.parse(el.dataset.code), 'l' + i); });
+$('#errs').innerHTML = ['every firday','every 2 weeks on monday','30 february','the fifth tuesday of each month'].map(r => { let m = ''; try { rota(r); } catch (e) { m = e.message; } return `<div><dt>${r}</dt><dd>${m}</dd></div>`; }).join('');
+
+/* PLAY */
+function play() {
+  const a = $('#answer'), t = $('#try');
+  try { const d = rota(t.value); $('#big').innerHTML = year(d, summary(d)); a.textContent = summary(d); a.classList.remove('bad'); t.removeAttribute('aria-invalid'); }
+  catch (e) { if (!(e instanceof RuleError)) throw e; a.textContent = e.message; a.classList.add('bad'); t.setAttribute('aria-invalid', 'true'); }   // the last good year stays up while you type
+}
+$('#try').addEventListener('input', play);
+$('#try').addEventListener('keydown', e => { if (e.key === 'Enter') e.preventDefault(); });
+$('.ideas').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { $('#try').value = b.textContent; play(); } });
+
+/* TABS. Choosing a language once chooses it everywhere, without the page jumping. */
+function lang(l, from) {
+  const y = from?.getBoundingClientRect().top;
+  $$('[role=tab]').forEach(t => { const on = t.dataset.lang === l; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; });
+  $$('pre[data-lang]').forEach(p => p.classList.toggle('on', p.dataset.lang === l));
+  if (from) scrollBy({ top:from.getBoundingClientRect().top - y, behavior:'instant' });
+}
+document.addEventListener('click', async e => {
+  const t = e.target.closest('[role=tab]'), c = e.target.closest('.copy');
+  if (t) lang(t.dataset.lang, t);
+  if (c) { const text = $('pre.on', c.closest('.src')).textContent; let ok = true; try { await navigator.clipboard.writeText(text); } catch { ok = false; const r = document.createRange(); r.selectNodeContents($('pre.on', c.closest('.src'))); getSelection().removeAllRanges(); getSelection().addRange(r); } c.textContent = ok ? 'Copied' : 'Selected'; setTimeout(() => c.textContent = 'Copy', 1600); }
+});
+document.addEventListener('keydown', e => {
+  const t = e.target.closest?.('[role=tab]');
+  if (t && ['ArrowRight','ArrowLeft','Home','End'].includes(e.key)) { e.preventDefault(); const l = $$('[role=tab]', t.parentNode), i = l.indexOf(t), n = e.key === 'Home' ? l[0] : e.key === 'End' ? l.at(-1) : l[(i + (e.key === 'ArrowRight' ? 1 : -1) + l.length) % l.length]; lang(n.dataset.lang, n); n.focus({ preventScroll:true }); }
+  if (e.key === '/' && !/INPUT|TEXTAREA/.test(e.target.tagName)) { e.preventDefault(); find(); }
+});
+
+/* SEARCH over the page's own text, so it never goes out of date */
+const index = $$('main section').map(s => ({ id:s.id, title:$('h2', s).textContent, text:[...s.children].filter(c => /^(P|UL|DL)$/.test(c.tagName) || c.classList.contains('scroll')).map(c => c.innerText || c.textContent).join(' ').replace(/\s+/g, ' ') }));
+const find = () => { $('#search').showModal(); $('#q').select(); look(); };
+function look() {
+  const q = $('#q').value.trim().toLowerCase(), hit = (t, w = t.toLowerCase().indexOf(q)) => w < 0 || !q ? esc(t) : esc(t.slice(0, w)) + '<mark>' + esc(t.slice(w, w + q.length)) + '</mark>' + esc(t.slice(w + q.length));
+  const found = index.filter(s => !q || (s.title + ' ' + s.text).toLowerCase().includes(q)).sort((a, b) => b.title.toLowerCase().includes(q) - a.title.toLowerCase().includes(q));
+  $('#hits').innerHTML = found.map(s => { const at = q ? s.text.toLowerCase().indexOf(q) : 0, from = Math.max(0, at - 40), cut = s.text.slice(from, from + 110); return `<li><a href="#${s.id}"><b>${hit(s.title)}</b><span>${from ? '…' : ''}${hit(cut)}…</span></a></li>`; }).join('');
+  $('#nil').hidden = found.length > 0; $('#nil').textContent = found.length ? '' : `Nothing about “${$('#q').value}”. Try a shorter word, such as zone or except.`;
+}
+$('#open-find').addEventListener('click', find); $('#q').addEventListener('input', look);
+$('#q').addEventListener('keydown', e => { const a = $('#hits a'); if (e.key === 'Enter') { e.preventDefault(); if (a) { $('#search').close(); location.hash = a.hash; } } if (e.key === 'ArrowDown') { e.preventDefault(); a?.focus(); } });
+$('#hits').addEventListener('keydown', e => { const l = $$('#hits a'), i = l.indexOf(document.activeElement); if (e.key === 'ArrowDown') { e.preventDefault(); l[i + 1]?.focus(); } if (e.key === 'ArrowUp') { e.preventDefault(); (l[i - 1] || $('#q')).focus(); } });
+$('#hits').addEventListener('click', e => { if (e.target.closest('a')) $('#search').close(); });
+$('#search').addEventListener('click', e => { if (e.target.id === 'search') $('#search').close(); });
+
+/* NAV: mark where the reader is */
+const wide = matchMedia('(min-width:64rem)'), fold = () => $('#menu').open = wide.matches; fold(); wide.addEventListener('change', fold);
+$('.side').addEventListener('click', e => { if (e.target.closest('a') && !wide.matches) $('#menu').open = false; });
+const spy = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) $$('.side a').forEach(a => a.hash === '#' + e.target.id ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')); }), { rootMargin:'-25% 0px -70% 0px' });
+$$('main section').forEach(s => spy.observe(s));
+
+$('#vote').addEventListener('click', e => { const v = e.target.dataset.v; if (!v) return; $('#v1').hidden = true; if (v === 'yes') $('#v3').textContent = 'Good. Thank you.'; else { $('#v2').hidden = false; $('#why').focus(); } });
+$('#vote').addEventListener('submit', e => { e.preventDefault(); $('#v2').hidden = true; $('#v3').textContent = 'Thank you. This demonstration does not send anything, but a real one should.'; });
+document.documentElement.classList.add('js'); play();
+</script>
+</body>
+</html>

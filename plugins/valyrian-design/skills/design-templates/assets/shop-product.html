@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Burrow tunnel tent for two, three or four, by Hollin</title>
+<!-- valyrian: {"title":"Product on its own ground","category":"Template","use":"A shop page for one considered purchase where size, fit and proof matter more than mood.","tags":["e-commerce","product","options","basket","reviews"],"tech":"Parametric inline SVG, radio options, native dialog, vanilla JS"} -->
+<style>
+/* Copy the font file you need next to your CSS, with its -OFL.txt file. */
+@font-face{font-family:"Archivo";src:url("../../design-library/fonts/archivo.woff2") format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+
+/* RESTYLE HERE. --cloth is the chosen fabric: the tent, the swatch and the buy button all use it. */
+:root{
+  --cloth:#e8642c; --on-cloth:#1c1008;
+  --ground:#1d3b31; --on-ground:#eef5ee; --on-ground-soft:#b9d0c2;
+  --page:#f1f5f3; --ink:#16291f; --soft:#4b6156; --rule:#c6d3cc; --bad:#a3300c;
+  --sky-1:#9fc6cf; --sky-2:#f4dfc4; --letters:#fdf8ee;
+  --hill-1:#9dbdb3; --hill-2:#6b998a; --hill-3:#3f7060; --grass:#28503f;
+  --font:"Archivo","Helvetica Neue",Arial,sans-serif;
+  --gutter:clamp(1rem,4vw,4rem);
+}
+.cloth-ember{--cloth:#e8642c;--on-cloth:#1c1008}
+.cloth-gorse{--cloth:#e3b32c;--on-cloth:#1c1508}
+.cloth-tarn{--cloth:#5aa0b8;--on-cloth:#08181e}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{color-scheme:light;scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--page);color:var(--ink);font:1.0625rem/1.55 var(--font)}
+h1,h2,h3,p,ul,ol,dl,dd,figure,fieldset,legend{margin:0;padding:0;border:0}
+h1,h2,h3{text-wrap:balance}
+h2{font-size:clamp(1.9rem,1.3rem + 2.4vw,3.25rem);font-weight:800;font-stretch:112%;line-height:1.04;letter-spacing:-.025em}
+h3{font-size:1.1875rem;font-weight:700;line-height:1.3}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+a{color:inherit;text-underline-offset:.2em}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px;border-radius:4px}
+.skip{position:absolute;left:1rem;top:.5rem;z-index:9;background:var(--ground);color:#fff;padding:.7rem 1rem}
+.skip:not(:focus){clip-path:inset(50%);width:1px;height:1px;padding:0;overflow:hidden}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.soft{color:var(--soft)}
+.btn{min-height:48px;padding:.4rem 1.4rem;border:2px solid var(--ink);border-radius:6px;background:transparent;font-weight:700;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.btn:hover{background:var(--ink);color:var(--page)}
+
+.top{position:absolute;inset:0 0 auto;z-index:3;display:flex;align-items:center;gap:.25rem 1.75rem;padding:.75rem var(--gutter)}
+.top>a:first-child{font-weight:900;font-stretch:125%;font-size:1.375rem;letter-spacing:-.03em;text-decoration:none;margin-right:auto}
+.top a,.top button{min-height:44px;display:inline-flex;align-items:center;font-weight:650;text-decoration:none}
+.top nav{display:flex;gap:1.75rem}.top nav a:hover{text-decoration:underline}
+.top button{border:0;border-radius:6px;background:var(--ground);color:#fff;padding:0 1rem;gap:.5rem}
+.top button b{min-width:1.4rem;text-align:center;background:#fff;color:var(--ink);border-radius:3px;line-height:1.4rem;font-size:.875rem}
+[data-view=night] .top{color:#fff}
+
+/* THE PITCH. The picture is the gallery; the choices are pegged along the ground beneath it. */
+.pitch{position:relative;background:var(--ground)}
+.scene{position:relative;height:max(clamp(22rem,66svh,46rem),37vw);overflow:hidden;background:var(--sky-2)}
+.scene>svg{position:absolute;inset:0;width:100%;height:100%}
+.sky-letters{font:900 338px var(--font);font-stretch:125%;letter-spacing:-.05em;fill:var(--letters)}
+@media(min-width:90.1rem){.sky-letters{font-size:300px;transform:translateY(38px)}}
+.rain,.stars,.packed{display:none}
+[data-view=night] .stars,[data-view=rain] .rain,[data-view=packed] .packed{display:inline}
+[data-view=packed] .tent{display:none}
+[data-view=night]{--sky-1:#0b1e33;--sky-2:#345068;--letters:#24425a;--hill-1:#2b485a;--hill-2:#1e3a47;--hill-3:#163038;--grass:#10272b}
+[data-view=rain]{--sky-1:#6f858b;--sky-2:#a3b4b3;--letters:#c1cecc;--hill-1:#88a09b;--hill-2:#5f7f77;--hill-3:#3d6256;--grass:#254a3c}
+.views{position:absolute;left:var(--gutter);bottom:1rem;display:flex;flex-wrap:wrap;gap:.375rem}
+.views button{min-height:44px;padding:0 1rem;border:0;border-radius:6px;background:rgb(14 32 25/.82);color:#fff;font-weight:600}
+.views button:hover{background:#0e2019}
+.views button[aria-pressed=true]{background:#fff;color:var(--ink)}
+.cap{position:absolute;right:var(--gutter);bottom:1.1rem;max-width:26rem;color:#fff;font-weight:600;text-align:right}
+
+.buy{display:grid;gap:1.75rem 3rem;color:var(--on-ground);padding:clamp(1.5rem,3vw,2.5rem) var(--gutter) clamp(2rem,4vw,3.25rem)}
+.buy h1{font-size:clamp(1.75rem,1.2rem + 1.6vw,2.5rem);font-weight:800;font-stretch:112%;letter-spacing:-.025em;line-height:1.05}
+.buy h1+p{margin-top:.6rem;color:var(--on-ground-soft);max-width:34ch}
+.buy legend{font-weight:700;margin-bottom:.6rem}
+.opts{display:flex;gap:.5rem}
+.opts label{position:relative;flex:1;cursor:pointer}
+.opts input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.opts span{display:grid;align-content:center;min-height:64px;padding:.5rem .8rem;border:2px solid #587a6b;border-radius:6px;line-height:1.25;white-space:nowrap}
+.opts b{font-size:1.25rem;font-weight:800}
+.opts small{font-size:.875rem;color:var(--on-ground-soft)}
+.opts label:hover span{border-color:#fff}
+.opts input:checked+span{background:var(--on-ground);color:var(--ink);border-color:var(--on-ground)}
+.opts input:checked+span small{color:var(--soft)}
+.opts input:focus-visible+span{outline:3px solid #fff;outline-offset:3px}
+.opts .dye{padding-left:3.1rem}
+.opts .dye::before{content:"";position:absolute;left:.7rem;top:50%;translate:0 -50%;width:1.8rem;height:2.1rem;border-radius:1rem 1rem 2px 2px;background:var(--cloth)}
+.price{font-size:2.25rem;font-weight:800;font-stretch:112%;letter-spacing:-.03em;line-height:1;font-feature-settings:"tnum"}
+.price+p{color:var(--on-ground-soft);margin:.4rem 0 .9rem}
+.add{width:100%;min-height:60px;border:0;border-radius:6px;background:var(--cloth);color:var(--on-cloth);font-size:1.1875rem;font-weight:800;transition:background-color 160ms}
+.add:hover{background:color-mix(in srgb,var(--cloth) 82%,#fff)}
+.told{min-height:1.6rem;margin-top:.5rem;color:var(--on-ground)}
+@media(min-width:44rem){.buy{grid-template-columns:1fr 1fr}}
+@media(min-width:80rem){.buy{grid-template-columns:minmax(12rem,1fr) auto auto minmax(13rem,.9fr);gap:2.25rem;align-items:start}}
+
+.band{padding:clamp(3.5rem,8vw,7rem) var(--gutter)}
+.lead{font-size:1.1875rem;max-width:44ch;margin-top:1rem}
+
+/* FIT: the question people actually have, answered with a plan */
+.fit{display:grid;gap:2.5rem clamp(2rem,6vw,6rem);align-items:center}
+@media(min-width:62rem){.fit{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}}
+.who{list-style:none;margin:1.75rem 0;border-top:2px solid var(--ink)}
+.who li{display:flex;align-items:center;gap:.75rem;padding:.6rem 0;border-bottom:1px solid var(--rule);font-weight:650}
+.who li>span:first-child{margin-right:auto}
+.who button{width:44px;height:44px;border:2px solid var(--ink);border-radius:6px;background:none;font-size:1.375rem;line-height:1;font-weight:600}
+.who button:hover:not(:disabled){background:var(--ink);color:#fff}
+.who button:disabled{border-color:var(--rule);color:#8a9b92;cursor:default}
+.who output{min-width:1.5rem;text-align:center;font-size:1.25rem;font-weight:800;font-feature-settings:"tnum"}
+.verdict{font-size:1.25rem;font-weight:700;line-height:1.35;min-height:3.4rem;max-width:32ch}
+.plan svg{display:block;width:100%;height:auto;font:600 13px var(--font);fill:var(--ink)}
+.plan .btn{margin-top:1rem}
+
+/* CUT: section through the cloth */
+.cut{background:#d5e2e2;display:grid;gap:2rem clamp(2rem,5vw,5rem)}
+@media(min-width:62rem){.cut{grid-template-columns:minmax(0,7fr) minmax(0,5fr);align-items:end}.cut>div:first-child{grid-column:1/-1}}
+.cut svg{display:block;width:100%;height:auto}
+.key{list-style:none;counter-reset:k}
+.key li{counter-increment:k;display:grid;grid-template-columns:2rem 1fr;gap:0 .9rem;padding:.9rem 0;border-top:1px solid #a7bcbc}
+.key li::before{content:counter(k);grid-row:span 2;width:2rem;height:2rem;border-radius:50%;background:var(--ink);color:#fff;font-weight:700;display:grid;place-items:center}
+.pin circle{fill:var(--ink)}.pin text{fill:#fff;font:700 17px var(--font);text-anchor:middle}
+
+/* TABLE */
+.scroll{overflow-x:auto;margin-top:2rem}
+table{border-collapse:collapse;width:100%;max-width:62rem;text-align:left;font-feature-settings:"tnum"}
+th,td{padding:.8rem 1.25rem .8rem 0;border-bottom:1px solid var(--rule);font-weight:500}
+tbody th{font-weight:500;color:var(--soft)}
+thead th{font-size:1.25rem;font-weight:800;border-bottom:2px solid var(--ink)}
+th:not(:first-child),td{padding-inline:1.25rem}
+td.on,th.on{background:#dfe9e3}td.on{font-weight:750}
+.unzip{display:grid;gap:2.5rem 4rem;border-top:1px solid var(--rule)}
+@media(min-width:56rem){.unzip{grid-template-columns:1fr 1fr}}
+.unzip ul,.unzip dl{margin-top:1.25rem}
+.unzip ul{list-style:none}.unzip li,.pair{display:flex;justify-content:space-between;gap:1rem;padding:.7rem 0;border-bottom:1px solid var(--rule)}
+.pair dt{color:var(--soft)}.pair dd{font-weight:650;text-align:right}
+
+/* REVIEWS */
+.rev{background:var(--ground);color:var(--on-ground)}
+.rev .flag{display:inline-block;margin-top:1rem;padding:.35rem .8rem;border:2px dashed #7fa191;border-radius:6px;font-weight:600}
+.sift{display:flex;flex-wrap:wrap;gap:.5rem;margin:1.75rem 0 1rem}
+.sift button{min-height:44px;padding:0 1rem;border:2px solid #587a6b;border-radius:6px;background:none;font-weight:650}
+.sift button:hover{border-color:#fff}.sift button[aria-pressed=true]{background:var(--on-ground);color:var(--ink);border-color:var(--on-ground)}
+.quotes{list-style:none;columns:20rem 3;column-gap:3rem}
+.quotes li{break-inside:avoid;padding:1.5rem 0;border-top:1px solid #45695a}
+.quotes h3{font-size:1.375rem;font-weight:750;line-height:1.2}
+.quotes p{margin-top:.5rem}.quotes .soft{color:var(--on-ground-soft);font-size:.9375rem}
+details{border-bottom:1px solid var(--rule);max-width:52rem}
+summary{cursor:pointer;padding:1.1rem 0;font-weight:700;font-size:1.1875rem}
+details p{padding:0 0 1.25rem;max-width:60ch}
+footer{padding:2.5rem var(--gutter) 7rem;color:var(--soft);display:flex;flex-wrap:wrap;gap:.5rem 2rem;border-top:1px solid var(--rule)}
+
+/* BASKET, and the buy bar that follows once the main button has gone */
+dialog{border:0;padding:0;margin:0 0 0 auto;width:min(27rem,100%);height:100dvh;max-height:none;background:var(--page);color:var(--ink)}
+dialog::backdrop{background:rgb(10 28 21/.55)}
+.bag{min-height:100%;display:flex;flex-direction:column;padding:1.25rem 1.5rem 1.5rem}
+.bag header{display:flex;justify-content:space-between;align-items:center;padding-bottom:.75rem;border-bottom:2px solid var(--ink)}
+.bag h2{font-size:1.625rem}
+.bag ul{list-style:none;flex:1}.bag ul:empty{flex:0}
+.bag li{display:grid;grid-template-columns:3.5rem 1fr auto;gap:.25rem 1rem;padding:1.1rem 0;border-bottom:1px solid var(--rule)}
+.bag li i{grid-row:span 2;width:3.5rem;height:3.25rem;border-radius:2.2rem 2.2rem 3px 3px;background:var(--cloth)}
+.bag li b:last-of-type{text-align:right}
+.qty{grid-column:2/-1;display:flex;align-items:center;gap:.5rem}
+.qty button{min-width:40px;height:40px;border:1px solid var(--soft);border-radius:5px;background:none;font-weight:700}
+.qty button:last-child{margin-left:auto;border:0;text-decoration:underline}
+.sum{padding:1rem 0;font-size:1.25rem;font-weight:800;display:flex;justify-content:space-between}
+.bag .btn{width:100%;background:var(--ink);color:#fff}.bag .btn:hover{background:var(--ground)}
+.bar{position:fixed;inset:auto 0 0;z-index:4;display:flex;align-items:center;gap:1rem;padding:.6rem var(--gutter);background:var(--page);border-top:1px solid var(--rule);translate:0 110%;visibility:hidden;transition:translate 220ms ease-out,visibility 0s 220ms}
+.bar.on{translate:0 0;visibility:visible;transition:translate 220ms ease-out}
+.bar p{margin-right:auto;line-height:1.25}.bar p b{display:block}
+.bar .add{width:auto;white-space:nowrap;min-height:48px;padding:0 1.5rem;font-size:1.0625rem}
+
+@media(max-width:47.99rem){
+  .top nav{display:none}
+  .scene{height:min(58svh,30rem)}
+  .cap{display:none}
+  .tent{transform:translate(800px,646px) scale(.62) translate(-812px,-690px)}  /* the crop is narrow, so step back until the whole tent shows */
+  .packed{transform:translate(800px,640px) scale(.8) translate(-880px,-690px)}
+  .sky-letters{font-size:128px;transform:translateY(-86px)}
+  .views{left:1rem;right:1rem;bottom:.75rem;flex-wrap:nowrap}.views button{flex:1;padding:0 .4rem}
+  .opts span{padding-inline:.6rem}.opts .dye{padding:2.9rem .6rem .5rem}.opts .dye::before{left:.6rem;top:1.7rem}
+  .price{font-size:2rem}
+  th:first-child{padding-right:.5rem}th:not(:first-child),td{padding-inline:.5rem;white-space:nowrap}
+}
+@media(max-width:23rem){.opts{gap:.3rem}.opts span{padding-inline:.4rem}.opts small{white-space:normal}.views button{font-size:.9375rem}.top button{padding:0 .7rem}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.bar,.bar.on,.add{transition:none}}
+</style>
+</head>
+<body class="cloth-ember" data-view="morning">
+<a class="skip" href="#buy">Skip to sizes and price</a>
+<header class="top"><a href="#">Hollin</a><nav aria-label="Main"><a href="#fit">Will it fit?</a><a href="#cloth">Rain</a><a href="#numbers">Numbers</a><a href="#reviews">Reviews</a></nav><button type="button" data-basket>Basket <b class="n">0</b></button></header>
+
+<main>
+<form class="pitch" id="buy" action="#buy">
+  <div class="scene">
+    <svg viewBox="0 0 1600 760" preserveAspectRatio="xMidYMax slice" role="img" aria-labelledby="alt"><title id="alt">A tunnel tent pitched on grass below green hills, with its door open.</title>
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--sky-1)"/><stop offset=".78" stop-color="var(--sky-2)"/></linearGradient>
+        <linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#1a0f1e" stop-opacity=".42"/></linearGradient>
+        <radialGradient id="glow" cx=".5" cy=".8" r=".8"><stop offset="0" stop-color="#fff2c2"/><stop offset=".55" stop-color="#ffd98a" stop-opacity=".55"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></radialGradient>
+        <pattern id="drops" width="90" height="120" patternUnits="userSpaceOnUse" patternTransform="rotate(12)"><path d="M12 0v26M54 40v30M80 84v22M32 78v28" stroke="#e8f1f1" stroke-width="2.2" stroke-linecap="round" opacity=".75"/></pattern>
+      </defs>
+      <rect width="1600" height="760" fill="url(#sky)"/>
+      <g class="stars" fill="#fff"><circle cx="140" cy="120" r="2.4"/><circle cx="260" cy="60" r="1.6"/><circle cx="410" cy="150" r="2"/><circle cx="560" cy="80" r="1.5"/><circle cx="700" cy="130" r="2.6"/><circle cx="905" cy="66" r="1.8"/><circle cx="1010" cy="160" r="1.5"/><circle cx="1180" cy="90" r="2.4"/><circle cx="1330" cy="170" r="1.7"/><circle cx="1460" cy="70" r="2.2"/><circle cx="1530" cy="210" r="1.5"/></g>
+      <text class="sky-letters" x="800" y="396" text-anchor="middle" aria-hidden="true">Burrow</text>
+      <path fill="var(--hill-1)" d="M0 392c120-60 190-92 300-70 80 16 130 58 230 38 120-26 170-92 300-86 140 8 180 104 330 96 150-10 220-92 440-60v300H0z"/>
+      <path fill="var(--hill-2)" d="M0 470c150-20 260-88 420-66 160 24 230 92 420 74 200-20 280-92 440-84 140 8 210 50 320 40v280H0z"/>
+      <path d="M1220 474l-9 24h18zM1236 470l-10 28h20zM1256 476l-8 22h16zM300 440l-9 26h18zM320 434l-11 32h22zM343 442l-9 24h18zM364 446l-7 20h14z" fill="var(--hill-3)"/>
+      <path fill="var(--hill-3)" d="M0 548c240-64 420-30 640-18 330 16 560-66 960-20v250H0z"/>
+      <path fill="var(--grass)" d="M0 636c300-46 620-52 900-38 300 14 480-22 700-20v182H0z"/>
+      <g class="tent" id="tent"><ellipse cx="841.1111111111111" cy="638" rx="388.8888888888889" ry="34" fill="#0b1d16" opacity=".45"></ellipse><path d="M602 541L452 587" stroke="#f7f4ea" stroke-width="2" opacity=".85"></path><path d="M452 578v14" stroke="#f7f4ea" stroke-width="5" stroke-linecap="round"></path><path d="M524 571L525 564L527 559L530 554L664 438L678 427L693 420L708 414L724 412L741 412L757 415L773 421L789 429L804 440L817 453L830 468L841 486L850 506L857 528L862 552L866 579L867 615L615 590Z" fill="var(--cloth)"></path><path d="M524 571L525 564L527 559L530 554L664 438L678 427L693 420L708 414L724 412L741 412L757 415L773 421L789 429L804 440L817 453L830 468L841 486L850 506L857 528L862 552L866 579L867 615L615 590Z" fill="#000" opacity=".07"></path><path d="M524 571L525 564L527 559L530 554L664 438L678 427L693 420L708 414L724 412L741 412L757 415L773 421L789 429L804 440L817 453L830 468L841 486L850 506L857 528L862 552L866 579L867 615L615 590Z" fill="url(#shade)"></path><path d="M615 590L616 554L619 528L625 505L632 484L641 466L652 451L664 438L678 427L693 420L708 414L724 412L741 412L757 415L773 421L789 429L804 440L817 453L830 468L841 486L850 506L857 528L862 552L866 579L867 615" fill="none" stroke="#1c1008" stroke-opacity=".55" stroke-width="4"></path><path d="M664 438L545 637" stroke="#f7f4ea" stroke-width="2" opacity=".85"></path><path d="M545 628v14" stroke="#f7f4ea" stroke-width="5" stroke-linecap="round"></path><path d="M615 590L616 554L619 528L625 505L632 484L641 466L652 451L664 438L678 427L693 420L708 414L724 412L871 391L890 391L908 395L926 402L944 412L960 425L976 441L990 460L1002 482L1012 507L1020 534L1026 564L1030 598L1031 643L749 615Z" fill="var(--cloth)"></path><path d="M615 590L616 554L619 528L625 505L632 484L641 466L652 451L664 438L678 427L693 420L708 414L724 412L871 391L890 391L908 395L926 402L944 412L960 425L976 441L990 460L1002 482L1012 507L1020 534L1026 564L1030 598L1031 643L749 615Z" fill="#fff" opacity=".07"></path><path d="M615 590L616 554L619 528L625 505L632 484L641 466L652 451L664 438L678 427L693 420L708 414L724 412L871 391L890 391L908 395L926 402L944 412L960 425L976 441L990 460L1002 482L1012 507L1020 534L1026 564L1030 598L1031 643L749 615Z" fill="url(#shade)"></path><path d="M749 615L750 570L753 537L759 508L767 482L778 460L790 440L804 424L819 411L836 401L853 394L871 391L890 391L908 395L926 402L944 412L960 425L976 441L990 460L1002 482L1012 507L1020 534L1026 564L1030 598L1031 643" fill="none" stroke="#1c1008" stroke-opacity=".55" stroke-width="4"></path><path d="M804 424L679 663" stroke="#f7f4ea" stroke-width="2" opacity=".85"></path><path d="M679 654v14" stroke="#f7f4ea" stroke-width="5" stroke-linecap="round"></path><path d="M749 615L750 570L753 537L759 508L767 482L778 460L790 440L804 424L819 411L836 401L853 394L871 391L1059 392L1080 392L1101 396L1122 403L1142 415L1160 430L1178 448L1194 470L1208 495L1219 523L1229 554L1235 588L1239 627L1241 678L919 646Z" fill="var(--cloth)"></path><path d="M749 615L750 570L753 537L759 508L767 482L778 460L790 440L804 424L819 411L836 401L853 394L871 391L1059 392L1080 392L1101 396L1122 403L1142 415L1160 430L1178 448L1194 470L1208 495L1219 523L1229 554L1235 588L1239 627L1241 678L919 646Z" fill="#000" opacity=".07"></path><path d="M749 615L750 570L753 537L759 508L767 482L778 460L790 440L804 424L819 411L836 401L853 394L871 391L1059 392L1080 392L1101 396L1122 403L1142 415L1160 430L1178 448L1194 470L1208 495L1219 523L1229 554L1235 588L1239 627L1241 678L919 646Z" fill="url(#shade)"></path><path d="M919 646L921 595L925 557L931 524L941 495L952 469L966 447L982 429L1000 414L1018 403L1038 395L1059 392L1080 392L1101 396L1122 403L1142 415L1160 430L1178 448L1194 470L1208 495L1219 523L1229 554L1235 588L1239 627L1241 678" fill="none" stroke="#1c1008" stroke-opacity=".55" stroke-width="4"></path><path d="M919 646L921 595L925 557L931 524L941 495L952 469L966 447L982 429L1000 414L1018 403L1038 395L1059 392L1080 392L1101 396L1122 403L1142 415L1160 430L1178 448L1194 470L1208 495L1219 523L1229 554L1235 588L1239 627L1241 678Z" fill="var(--cloth)"></path><path d="M919 646L921 595L925 557L931 524L941 495L952 469L966 447L982 429L1000 414L1018 403L1038 395L1059 392L1080 392L1101 396L1122 403L1142 415L1160 430L1178 448L1194 470L1208 495L1219 523L1229 554L1235 588L1239 627L1241 678Z" fill="#1a0f1e" opacity=".16"></path><path d="M980 649L981 609L984 578L988 552L994 528L1002 508L1011 490L1021 475L1033 463L1045 454L1059 449L1072 446L1086 446L1100 449L1113 455L1127 464L1139 476L1151 491L1161 508L1170 528L1178 551L1184 576L1188 603L1191 634L1192 675Z" fill="#33272a"></path><path d="M990 638L991 608L993 586L996 566L1001 549L1007 534L1015 521L1023 510L1032 501L1042 494L1053 490L1064 488L1075 488L1086 490L1097 495L1107 502L1117 511L1126 521L1135 534L1142 549L1148 566L1153 584L1157 604L1159 627L1160 658Z" fill="#f3e9d8"></path><path d="M1075 488L1075 648" stroke="#a08f7c" stroke-width="3"></path><path d="M1151 491Q1210 557 1192 675" fill="none" stroke="var(--cloth)" stroke-width="17" stroke-linecap="round"></path><path d="M919 646L921 595L925 557L931 524L941 495L952 469L966 447L982 429L1000 414L1018 403L1038 395L1059 392L1080 392L1101 396L1122 403L1142 415L1160 430L1178 448L1194 470L1208 495L1219 523L1229 554L1235 588L1239 627L1241 678" fill="none" stroke="#1c1008" stroke-opacity=".7" stroke-width="5"></path><path d="M1178 448L1371 686" stroke="#f7f4ea" stroke-width="2" opacity=".85"></path><path d="M1371 677v14" stroke="#f7f4ea" stroke-width="5" stroke-linecap="round"></path><path d="M982 429L845 702" stroke="#f7f4ea" stroke-width="2" opacity=".85"></path><path d="M845 693v14" stroke="#f7f4ea" stroke-width="5" stroke-linecap="round"></path><g transform="translate(1263 684)" fill="#1c1310"><path d="M0-46h24v26q22 4 22 16v6H0zM36-36h22v20q20 4 20 14v6H36z"></path><path d="M0 0h48v5H0zM36 6h44v5H36z" fill="#d9c9a4"></path></g></g>
+      <g class="packed"><ellipse cx="800" cy="700" rx="330" ry="16" fill="#10251c" opacity=".5"/>
+        <g id="sack"><rect x="700.8" y="566.6" width="239.20000000000002" height="131.4" rx="39.42" fill="var(--cloth)"></rect><rect x="700.8" y="566.6" width="239.20000000000002" height="131.4" rx="39.42" fill="url(#shade)"></rect><path d="M750.8 568.6v127.4M890 568.6v127.4" stroke="#1c1008" stroke-width="13"></path><text x="820.4" y="640.3" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="800" font-size="25" fill="#1c1008">46 cm</text></g>
+        <path d="M1070 690V560q0-16 14-22v-20h44v20q14 6 14 22v130q0 10-10 10h-52q-10 0-10-10z" fill="#dfe9ea"/><path d="M1082 498h48v22h-48z" fill="#16291f"/><path d="M1070 600h72v60h-72z" fill="#16291f"/><text x="1106" y="637" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="800" font-size="22" fill="#fff">1 litre</text></g>
+      <rect class="rain" width="1600" height="760" fill="url(#drops)"/>
+    </svg>
+    <div class="views" role="group" aria-label="See the tent"><button type="button" data-v="morning" aria-pressed="true">Morning</button><button type="button" data-v="rain" aria-pressed="false">Rain</button><button type="button" data-v="night" aria-pressed="false">Night</button><button type="button" data-v="packed" aria-pressed="false">Packed</button></div>
+    <p class="cap" id="cap" aria-live="polite">Three hoops, 115 cm high at the door.</p>
+  </div>
+  <div class="buy">
+    <div><h1>Burrow tunnel tent</h1><p>Stands in about six minutes. The outer goes up first, so the bedroom stays dry.</p></div>
+    <fieldset><legend>Colour</legend><div class="opts">
+      <label class="cloth-ember"><input type="radio" name="cloth" value="ember" checked><span class="dye">Ember</span></label>
+      <label class="cloth-gorse"><input type="radio" name="cloth" value="gorse"><span class="dye">Gorse</span></label>
+      <label class="cloth-tarn"><input type="radio" name="cloth" value="tarn"><span class="dye">Tarn</span></label></div></fieldset>
+    <fieldset><legend>Sleeps</legend><div class="opts">
+      <label><input type="radio" name="size" value="2"><span><b>Two</b><small>2.4 kg, £340</small></span></label>
+      <label><input type="radio" name="size" value="3" checked><span><b>Three</b><small>3.1 kg, £420</small></span></label>
+      <label><input type="radio" name="size" value="4"><span><b>Four</b><small>4.0 kg, £520</small></span></label></div></fieldset>
+    <div id="pay"><p class="price" id="price">£420</p><p id="when">Free delivery in 2 to 3 working days</p><button class="add" id="add">Add to basket</button><p class="told" id="told" role="status"></p></div>
+  </div>
+</form>
+
+<section class="band fit" id="fit" aria-labelledby="fit-h">
+  <div><h2 id="fit-h">Who is sleeping in it?</h2>
+    <p class="lead">Tent sizes are optimistic everywhere. Put in the people you actually have and see them lying down.</p>
+    <ul class="who">
+      <li><span>Adults</span><button type="button" data-w="adult" data-d="-1" aria-label="One adult fewer">−</button><output id="n-adult">2</output><button type="button" data-w="adult" data-d="1" aria-label="One adult more">+</button></li>
+      <li><span>Children</span><button type="button" data-w="child" data-d="-1" aria-label="One child fewer">−</button><output id="n-child">1</output><button type="button" data-w="child" data-d="1" aria-label="One child more">+</button></li>
+      <li><span>Dogs</span><button type="button" data-w="dog" data-d="-1" aria-label="One dog fewer">−</button><output id="n-dog">1</output><button type="button" data-w="dog" data-d="1" aria-label="One dog more">+</button></li>
+    </ul>
+    <p class="verdict" id="verdict" role="status">They fit, with 36 cm to spare. The dog has the porch.</p>
+  </div>
+  <figure class="plan"><div id="plan"><svg viewBox="0 0 442 290" role="img" aria-label="Floor plan of the Burrow for three, seen from above, with your group lying in it."><path d="M8 64q0-14 14-14H338q34 95 0 190H22q-14 0-14-14z" fill="var(--cloth)"></path><rect x="15" y="56" width="213" height="178" rx="7" fill="#fdfdfb"></rect><g><rect x="22" y="71" width="184" height="48" rx="20.76923076923077" fill="#5aa0b8" stroke="#16291f" stroke-width="1.5"></rect><rect x="28" y="77" width="26" height="36" rx="8" fill="#fff"></rect><circle cx="42" cy="95" r="11.73913043478261" fill="#5a3a28"></circle></g><g><rect x="22" y="125" width="184" height="48" rx="20.76923076923077" fill="#5aa0b8" stroke="#16291f" stroke-width="1.5"></rect><rect x="28" y="131" width="26" height="36" rx="8" fill="#fff"></rect><circle cx="42" cy="149" r="11.73913043478261" fill="#8a5a3c"></circle></g><g><rect x="22" y="179" width="138" height="40" rx="17.692307692307693" fill="#e3b32c" stroke="#16291f" stroke-width="1.5"></rect><rect x="28" y="185" width="26" height="28" rx="8" fill="#fff"></rect><circle cx="42" cy="199" r="10" fill="#5a3a28"></circle></g><g transform="translate(280 145)" fill="#6b452b"><ellipse rx="29" ry="21"></ellipse><path d="M-24 6q-12 12 6 17 20 4 30-4" fill="none" stroke="#6b452b" stroke-width="8" stroke-linecap="round"></path><ellipse cx="33" cy="-2" rx="10" ry="7"></ellipse><circle cx="21" cy="-6" r="12.5"></circle><path d="M14-16q-12 4-7 18 8 0 11-10zM26-18q10-1 9 9-8 1-12-5z" fill="#3a2415"></path><circle cx="41" cy="-2" r="3" fill="#1c1310"></circle></g><path d="M376 50v190M371 50h10M371 240h10" stroke="#16291f" fill="none"></path><text x="385" y="150">190 cm</text></svg></div><button class="btn" type="button" id="swap" hidden></button></figure>
+</section>
+
+<section class="band cut" id="cloth" aria-labelledby="cut-h">
+  <div><h2 id="cut-h">What happens when it rains all night</h2><p class="lead">This is one wall of the tent, sliced through. Rain comes from the left. You are asleep on the right.</p></div>
+  <svg viewBox="0 0 760 430" role="img" aria-label="Section through the tent wall: outer cloth, a hand's width of air, the inner bedroom, and the raised groundsheet.">
+    <path d="M0 370h760v60H0z" fill="#3f7060"/><path d="M0 370q90-10 180-2t190 0 390 2v8H0z" fill="#28503f"/>
+    <g stroke="#5b8794" stroke-width="4" stroke-linecap="round"><path d="M38 40l-10 40M96 20l-10 40M150 70l-10 40M62 130l-10 40M118 150l-10 40M210 30l-10 40M34 220l-10 40M92 250l-10 40M176 160l-10 40M40 310l-10 36"/></g>
+    <path d="M470 0Q300 130 206 366" fill="none" stroke="var(--cloth)" stroke-width="15"/><path d="M462 0Q292 128 198 362" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="3"/>
+    <path d="M206 366l-34 6M172 352v34" stroke="#16291f" stroke-width="7" stroke-linecap="round"/>
+    <path d="M640 0Q430 150 350 330L336 366H760" fill="none" stroke="#fdfdfb" stroke-width="10"/><path d="M640 0Q430 150 350 330" fill="none" stroke="#8aa3a3" stroke-width="3" stroke-dasharray="3 9"/>
+    <path d="M344 322L332 368H760" fill="none" stroke="#16291f" stroke-width="12" stroke-linejoin="round"/>
+    <path d="M430 330h330v32H424q-14-26 6-32z" fill="#5aa0b8"/><path d="M470 296q30-22 80-8 110-14 210-6v48H452q-6-22 18-34z" fill="#e3b32c"/><path d="M462 318q-4-34 34-34 40 2 36 34z" fill="#fdfdfb"/>
+    <g fill="none" stroke="#5b8794" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M262 332q24-70 62-128M310 212l16-12 4 20"/></g>
+    <g class="pin"><g transform="translate(330 100)"><circle r="17"/><text y="6">1</text></g><g transform="translate(372 176)"><circle r="17"/><text y="6">2</text></g><g transform="translate(560 82)"><circle r="17"/><text y="6">3</text></g><g transform="translate(404 401)"><circle r="17" stroke="#fff" stroke-width="2"/><text y="6">4</text></g></g>
+  </svg>
+  <ol class="key">
+    <li><h3>Outer cloth</h3><p>Coated nylon with taped seams. It sheds rain and reaches almost to the grass.</p></li>
+    <li><h3>A hand of moving air</h3><p>Your breath turns to water on the outer cloth. The gap lets it run down outside the bedroom, not onto you.</p></li>
+    <li><h3>Bedroom</h3><p>Breathable, with fine mesh at both ends. It hangs from the hoops, so it never touches the wet wall.</p></li>
+    <li><h3>Bathtub floor</h3><p>The groundsheet turns up 15 cm at the edges. A puddle has to climb to get in.</p></li>
+  </ol>
+</section>
+
+<section class="band" id="numbers" aria-labelledby="num-h">
+  <h2 id="num-h">Every number, side by side</h2>
+  <div class="scroll" tabindex="0" role="region" aria-label="Sizes compared"><table id="table"><thead><tr><th scope="col"><span class="sr">Measure</span></th><th scope="col" data-c="2">Two</th><th scope="col" data-c="3">Three</th><th scope="col" data-c="4">Four</th></tr></thead><tbody>
+    <tr><th scope="row">Bedroom width</th><td data-c="2">140 cm</td><td data-c="3">190 cm</td><td data-c="4">250 cm</td></tr>
+    <tr><th scope="row">Bedroom length</th><td data-c="2">220 cm</td><td data-c="3">220 cm</td><td data-c="4">225 cm</td></tr>
+    <tr><th scope="row">Porch depth</th><td data-c="2">80 cm</td><td data-c="3">110 cm</td><td data-c="4">150 cm</td></tr>
+    <tr><th scope="row">Height at the door</th><td data-c="2">105 cm</td><td data-c="3">115 cm</td><td data-c="4">125 cm</td></tr>
+    <tr><th scope="row">Weight, with pegs</th><td data-c="2">2.4 kg</td><td data-c="3">3.1 kg</td><td data-c="4">4.0 kg</td></tr>
+    <tr><th scope="row">Packed length</th><td data-c="2">42 cm</td><td data-c="3">46 cm</td><td data-c="4">50 cm</td></tr>
+    <tr><th scope="row">Price</th><td data-c="2">£340</td><td data-c="3">£420</td><td data-c="4">£520</td></tr></tbody></table></div>
+</section>
+
+<div class="band unzip">
+  <section aria-labelledby="bag-h"><h2 id="bag-h">In the bag</h2><ul><li>Outer with bedroom already hung inside</li><li><span>Aluminium hoops</span> <b id="hoops">3</b></li><li><span>Pegs, two spare</span> <b id="pegs">16</b></li><li>Pole splint and cloth patches</li><li>Pitching guide printed on the bag itself</li></ul></section>
+  <section aria-labelledby="del-h"><h2 id="del-h">Delivery and coming back</h2><dl><div class="pair"><dt>Standard, 2 to 3 working days</dt><dd>Free</dd></div><div class="pair"><dt>Next working day, order by 15:00</dt><dd>£7</dd></div><div class="pair"><dt>Highlands and islands, 4 to 6 working days</dt><dd>Free</dd></div><div class="pair"><dt>Pitched it and changed your mind</dt><dd>60 days, we collect</dd></div><div class="pair"><dt>Broken pole or torn cloth</dt><dd>Repaired for the cost of postage</dd></div></dl></section>
+</div>
+
+<section class="band rev" id="reviews" aria-labelledby="rev-h">
+  <h2 id="rev-h">What people say after a wet week</h2>
+  <p class="flag">Sample reviews. Replace with real ones or remove this section.</p>
+  <div class="sift" role="group" aria-label="Show reviews for"><button type="button" data-r="all" aria-pressed="true">All sizes</button><button type="button" data-r="2" aria-pressed="false">Two</button><button type="button" data-r="3" aria-pressed="false">Three</button><button type="button" data-r="4" aria-pressed="false">Four</button></div>
+  <ul class="quotes" id="quotes">
+    <li data-r="3"><h3>Stayed up. The kitchen tent next door did not.</h3><p>Two nights of wind on the coast. I got up once to tighten the guys and that was all.</p><p class="soft">Bea, slept two adults and one child. 5 out of 5</p></li>
+    <li data-r="2"><h3>Snug means snug</h3><p>We are both tall and it is cosy with two bags inside. Next time I would buy the three and carry the extra weight.</p><p class="soft">Joss, slept two adults. 3 out of 5</p></li>
+    <li data-r="4"><h3>Six minutes is true by the third go</h3><p>The first time took us twenty, with an argument. After that it really is quick.</p><p class="soft">Anwen, slept two adults and two children. 4 out of 5</p></li>
+    <li data-r="3"><h3>Dog approves of the porch</h3><p>Mud stays outside the bedroom. So does the dog, mostly.</p><p class="soft">Femi, slept two adults. 5 out of 5</p></li>
+    <li data-r="2"><h3>Snapped a pole, had it back in a week</h3><p>My fault, I sat on it. The splint in the bag got us through the trip.</p><p class="soft">Ro, slept one adult. 4 out of 5</p></li>
+  </ul><p id="none" hidden>No reviews for this size yet.</p>
+</section>
+
+<section class="band" aria-labelledby="q-h"><h2 id="q-h" style="margin-bottom:1.5rem">Before you buy</h2>
+  <details><summary>Can I stand up in it?</summary><p>No. The four-person Burrow is 125 cm at the door, enough to sit and change. A low tent stays calmer in wind and weighs less.</p></details>
+  <details><summary>Is it warm enough for winter?</summary><p>It is made for spring to autumn. It will hold light snow, but the mesh lets cold air through on purpose, to keep it dry inside.</p></details>
+  <details><summary>Do I need a separate groundsheet?</summary><p>No. On sharp gravel an old blanket under the floor will make it last longer.</p></details>
+</section>
+</main>
+<footer><span>Hollin is a fictional tent maker. Prices, sizes and reviews are sample content.</span><a href="#buy">Back to the tent</a></footer>
+
+<div class="bar" id="bar"><p><b id="bar-name">Burrow for three, Ember</b><span id="bar-price">£420</span></p><button class="add" type="button" id="bar-add">Add to basket</button></div>
+<dialog id="basket" aria-labelledby="bag-title"><div class="bag"><header><h2 id="bag-title">Basket</h2><button class="btn" type="button" style="width:auto" id="close">Close</button></header><ul id="lines"></ul><div id="foot"></div></div></dialog>
+
+<script>
+/* The tent is drawn from its measurements, so choosing a size changes the picture truthfully.
+   Swap SIZES for your own product data; tent() is the only drawing code that depends on the shape. */
+const SIZES = { 2:{ word:'two', hoops:2, len:300, wide:140, tall:105, porch:80, pack:42, kg:2.4, price:340, pegs:12 }, 3:{ word:'three', hoops:3, len:400, wide:190, tall:115, porch:110, pack:46, kg:3.1, price:420, pegs:16 }, 4:{ word:'four', hoops:4, len:510, wide:250, tall:125, porch:150, pack:50, kg:4, price:520, pegs:20 } };
+const CLOTH = { ember:'Ember', gorse:'Gorse', tarn:'Tarn' };
+const SOLD_OUT = ['4-gorse'];
+const pick = { size:3, cloth:'ember', view:'morning' }, who = { adult:2, child:1, dog:1 }, basket = [];
+const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
+
+/* Convex hull: the cloth stretched between two hoops is exactly the hull of their outlines. */
+function hull(p) {
+  p = p.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const turn = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const half = q => { const h = []; for (const c of q) { while (h.length > 1 && turn(h.at(-2), h.at(-1), c) <= 0) h.pop(); h.push(c); } h.pop(); return h; };
+  return [...half(p), ...half(p.slice().reverse())];
+}
+const path = p => 'M' + p.map(q => q[0].toFixed(0) + ' ' + q[1].toFixed(0)).join('L') + 'Z';
+function tent() {
+  const s = SIZES[pick.size], k = 2.35, X = 860 + s.len * .55, Y = 662;
+  const hoop = (d, tall = 1, wide = 1) => { const far = 1 / (1 + d * .0011), cx = X - d * 1.72 * far, gy = Y - d * .3 * far, rx = s.wide * .36 * k * far * wide, h = s.tall * k * far * tall; return { cx, gy, rx, h, pts:Array.from({ length:25 }, (_, i) => { const a = Math.PI * i / 24; return [cx - Math.cos(a) * rx, gy - Math.sin(a) ** .82 * h + Math.cos(a) * -rx * .1]; }) }; };
+  const arc = h => 'M' + h.pts.map(q => q.map(n => n.toFixed(0)).join(' ')).join('L');
+  const gap = (s.len - 60) / Math.max(1, s.hoops - .3), hoops = Array.from({ length:s.hoops }, (_, i) => hoop(gap * (s.hoops - 1 - i), i === 0 && s.hoops > 2 ? .9 : 1));
+  const tail = hoop(s.len, .2, .7), front = hoops.at(-1), night = pick.view === 'night';
+  let o = `<ellipse cx="${(front.cx + tail.cx) / 2}" cy="${Y - 24}" rx="${(front.cx - tail.cx) / 2 + 150}" ry="34" fill="#0b1d16" opacity=".45"/>`;
+  const line = (a, x, y) => `<path d="M${a[0].toFixed(0)} ${a[1].toFixed(0)}L${x.toFixed(0)} ${y.toFixed(0)}" stroke="#f7f4ea" stroke-width="2" opacity=".85"/><path d="M${x.toFixed(0)} ${(y - 9).toFixed(0)}v14" stroke="#f7f4ea" stroke-width="5" stroke-linecap="round"/>`;
+  o += line(tail.pts[12], tail.cx - 150, tail.gy + 8);
+  [tail, ...hoops].slice(0, -1).forEach((a, i) => { const b = hoops[i], d = path(hull([...a.pts, ...b.pts])), tone = ['#000', '#fff'][i % 2];
+    o += `<path d="${d}" fill="var(--cloth)"/><path d="${d}" fill="${tone}" opacity=".07"/><path d="${d}" fill="url(#shade)"/>${night ? `<path d="${d}" fill="url(#glow)" opacity=".8"/>` : ''}`;
+    o += `<path d="${arc(b)}" fill="none" stroke="#1c1008" stroke-opacity=".55" stroke-width="4"/>`;
+    if (i < s.hoops - 1 || s.hoops === 1) o += line(b.pts[7], b.cx - b.rx - 70, b.gy + 34); });
+  /* front wall, open door, bedroom inside, rolled door flap */
+  const door = front.pts.map(([x, y]) => [front.cx + (x - front.cx) * .66 + 6, front.gy + (y - front.gy) * .8]);
+  o += `<path d="${path(front.pts)}" fill="var(--cloth)"/><path d="${path(front.pts)}" fill="#1a0f1e" opacity=".16"/>${night ? `<path d="${path(front.pts)}" fill="url(#glow)"/>` : ''}`;
+  o += `<path d="${path(door)}" fill="${night ? '#ffe9b0' : '#33272a'}"/>`;
+  const bed = door.map(([x, y]) => [front.cx + (x - front.cx) * .8 - 10, front.gy - 14 + (y - front.gy) * .74]);
+  o += `<path d="${path(bed)}" fill="${night ? '#fff6db' : '#f3e9d8'}"/><path d="M${bed[12].map(n => n.toFixed(0)).join(' ')}L${bed[12][0].toFixed(0)} ${(front.gy - 14).toFixed(0)}" stroke="#a08f7c" stroke-width="3"/>`;
+  o += `<path d="M${door[17].map(n => n.toFixed(0)).join(' ')}Q${(door[21][0] + 26).toFixed(0)} ${(door[20][1] + 6).toFixed(0)} ${door[24].map(n => n.toFixed(0)).join(' ')}" fill="none" stroke="var(--cloth)" stroke-width="17" stroke-linecap="round"/>`;
+  o += `<path d="${arc(front)}" fill="none" stroke="#1c1008" stroke-opacity=".7" stroke-width="5"/>`;
+  o += line(front.pts[17], front.cx + front.rx + 130, front.gy + 24) + line(front.pts[7], front.cx - front.rx - 74, front.gy + 40);
+  /* boots by the door give the eye a size to compare */
+  o += `<g transform="translate(${(front.cx + front.rx + 22).toFixed(0)} ${(front.gy + 22).toFixed(0)})" fill="#1c1310"><path d="M0-46h24v26q22 4 22 16v6H0zM36-36h22v20q20 4 20 14v6H36z"/><path d="M0 0h48v5H0zM36 6h44v5H36z" fill="#d9c9a4"/></g>`;
+  $('#tent').innerHTML = o;
+  const w = s.pack * 5.2, r = 44 + s.kg * 7;
+  $('#sack').innerHTML = `<rect x="${1000 - w - 60}" y="${698 - r * 2}" width="${w}" height="${r * 2}" rx="${r * .6}" fill="var(--cloth)"/><rect x="${1000 - w - 60}" y="${698 - r * 2}" width="${w}" height="${r * 2}" rx="${r * .6}" fill="url(#shade)"/><path d="M${1000 - w - 10} ${700 - r * 2}v${r * 2 - 4}M${890} ${700 - r * 2}v${r * 2 - 4}" stroke="#1c1008" stroke-width="13"/><text x="${1000 - w / 2 - 60}" y="${706 - r}" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="800" font-size="25" fill="#1c1008">${s.pack} cm</text>`;
+}
+
+function plan() {
+  const s = SIZES[pick.size], x0 = 8, L = 220, people = [...Array(who.adult).fill([54, 184, '#5aa0b8']), ...Array(who.child).fill([46, 138, '#e3b32c'])];
+  const need = people.reduce((a, p) => a + p[0], 0), spare = s.wide - need, H = Math.max(290, Math.max(s.wide, need) + 16), y0 = (H - Math.max(s.wide, need)) / 2, mid = y0 + s.wide / 2;
+  let o = `<path d="M${x0} ${y0 + 14}q0-14 14-14H${x0 + L + s.porch}q34 ${s.wide / 2} 0 ${s.wide}H${x0 + 14}q-14 0-14-14z" fill="var(--cloth)"/><rect x="${x0 + 7}" y="${y0 + 6}" width="${L - 7}" height="${s.wide - 12}" rx="7" fill="#fdfdfb"/>`;
+  let y = y0 + Math.max(0, spare) / 2;
+  people.forEach(([w, l, c], i) => { const over = y + w > y0 + s.wide + 1;
+    o += `<g${over ? ' opacity=".9"' : ''}><rect x="${x0 + 14}" y="${y + 3}" width="${l}" height="${w - 6}" rx="${w / 2.6}" fill="${over ? '#fff' : c}" stroke="${over ? 'var(--bad)' : '#16291f'}" stroke-width="${over ? 3 : 1.5}"${over ? ' stroke-dasharray="6 5"' : ''}/><rect x="${x0 + 20}" y="${y + 9}" width="26" height="${w - 18}" rx="8" fill="#fff"/><circle cx="${x0 + 34}" cy="${y + w / 2}" r="${w / 4.6}" fill="${i % 2 ? '#8a5a3c' : '#5a3a28'}"/></g>`; y += w; });
+  for (let d = 0; d < who.dog; d++) { const cx = x0 + L + 38 + (s.porch > 100 ? 14 : 0), cy = mid + (d - (who.dog - 1) / 2) * 52; o += `<g transform="translate(${cx} ${cy})" fill="#6b452b"><ellipse rx="29" ry="21"/><path d="M-24 6q-12 12 6 17 20 4 30-4" fill="none" stroke="#6b452b" stroke-width="8" stroke-linecap="round"/><ellipse cx="33" cy="-2" rx="10" ry="7"/><circle cx="21" cy="-6" r="12.5"/><path d="M14-16q-12 4-7 18 8 0 11-10zM26-18q10-1 9 9-8 1-12-5z" fill="#3a2415"/><circle cx="41" cy="-2" r="3" fill="#1c1310"/></g>`; }
+  const dx = x0 + L + s.porch + 38;
+  o += `<path d="M${dx} ${y0}v${s.wide}M${dx - 5} ${y0}h10M${dx - 5} ${y0 + s.wide}h10" stroke="#16291f" fill="none"/><text x="${dx + 9}" y="${mid + 5}">${s.wide} cm</text>`;
+  $('#plan').innerHTML = `<svg viewBox="0 0 ${dx + 66} ${H}" role="img" aria-label="Floor plan of the Burrow for ${s.word}, seen from above, with your group lying in it.">${o}</svg>`;
+  const least = Object.keys(SIZES).find(k => SIZES[k].wide >= need && who.dog * 52 <= SIZES[k].wide), sw = $('#swap'), all = need === 0;
+  let v;
+  if (all) v = who.dog ? 'Lucky dog. The whole tent to itself.' : 'Nobody yet. Add someone.';
+  else if (spare < 0) v = least ? `Too tight by ${-spare} cm. This group needs the Burrow for ${SIZES[least].word}.` : `Too many for any Burrow. Take two tents, and choose who snores alone.`;
+  else v = `${need === 54 ? 'You fit' : 'They fit'}, with ${spare} cm to spare.${who.dog ? who.dog * 52 > s.wide ? ' The dogs will end up on your feet.' : who.dog > 1 ? ' The dogs share the porch.' : ' The dog has the porch.' : ' Bags can go in the porch.'}`;
+  $('#verdict').textContent = v; $('#verdict').style.color = spare < 0 ? 'var(--bad)' : '';
+  sw.hidden = !(spare < 0 && least); if (!sw.hidden) { sw.textContent = `Switch to the Burrow for ${SIZES[least].word}`; sw.dataset.to = least; }
+  for (const k in who) { $('#n-' + k).textContent = who[k]; $(`[data-w=${k}][data-d="-1"]`).disabled = !who[k]; $(`[data-w=${k}][data-d="1"]`).disabled = who[k] >= (k === 'dog' ? 3 : 5); }
+}
+const caps = { morning:s => `${s.hoops === 2 ? 'Two' : s.hoops === 3 ? 'Three' : 'Four'} hoops, ${s.tall} cm high at the door.`, rain:() => 'Pitched outer first, so the bedroom stays dry.', night:() => 'One small lantern is enough.', packed:s => `${s.pack} cm long and ${s.kg.toFixed(1)} kg, beside a water bottle.` };
+function draw() {
+  const s = SIZES[pick.size], gone = SOLD_OUT.includes(pick.size + '-' + pick.cloth);
+  document.body.className = 'cloth-' + pick.cloth; document.body.dataset.view = pick.view;
+  tent(); plan();
+  $('#price').textContent = $('#bar-price').textContent = '£' + s.price;
+  $('#bar-name').textContent = `Burrow for ${s.word}, ${CLOTH[pick.cloth]}`;
+  $('#cap').textContent = caps[pick.view](s); $('#hoops').textContent = s.hoops; $('#pegs').textContent = s.pegs;
+  $('#when').textContent = gone ? 'Sold out in this size and colour. More arrive in about three weeks.' : 'Free delivery in 2 to 3 working days';
+  $('#add').textContent = $('#bar-add').textContent = gone ? 'Order for the next batch' : 'Add to basket';
+  $$('[data-c]').forEach(c => c.classList.toggle('on', c.dataset.c === String(pick.size)));
+  $$('[data-v]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === pick.view));
+}
+function lines() {
+  const n = basket.reduce((a, b) => a + b.n, 0), sum = basket.reduce((a, b) => a + b.n * SIZES[b.size].price, 0);
+  $$('.n').forEach(e => e.textContent = n);
+  $('#lines').innerHTML = basket.map((b, i) => `<li class="cloth-${b.cloth}"><i></i><b>Burrow for ${SIZES[b.size].word}, ${CLOTH[b.cloth]}${b.later ? '<br><small class="soft">Next batch, about three weeks</small>' : ''}</b><b>£${b.n * SIZES[b.size].price}</b><span class="qty"><button type="button" data-q="${i},-1" aria-label="One fewer">−</button><span>${b.n}</span><button type="button" data-q="${i},1" aria-label="One more">+</button><button type="button" data-q="${i},0">Remove</button></span></li>`).join('');
+  $('#foot').innerHTML = n ? `<p class="sum"><span>Total</span><span>£${sum}</span></p><p class="soft" style="margin-bottom:1rem">Delivery is free. VAT is included.</p><a class="btn" href="#buy" data-close>Go to checkout</a>` : `<p class="lead" style="margin-bottom:1.5rem">Nothing in here yet. The Burrow for three is where most families should start.</p><button class="btn" type="button" data-close>Keep looking</button>`;
+}
+function add() {
+  const later = SOLD_OUT.includes(pick.size + '-' + pick.cloth), same = basket.find(b => b.size === pick.size && b.cloth === pick.cloth);
+  same ? same.n++ : basket.push({ size:pick.size, cloth:pick.cloth, n:1, later }); lines();
+  $('#told').textContent = `In your basket: Burrow for ${SIZES[pick.size].word}, ${CLOTH[pick.cloth]}.`; $('#basket').showModal();
+}
+$('#buy').addEventListener('change', e => { if (e.target.name === 'size') pick.size = +e.target.value; if (e.target.name === 'cloth') pick.cloth = e.target.value; $('#told').textContent = ''; draw(); });
+$('#buy').addEventListener('submit', e => { e.preventDefault(); add(); });
+$('#bar-add').addEventListener('click', add);
+document.addEventListener('click', e => {
+  const t = s => e.target.closest(s); let b;
+  if (b = t('[data-v]')) { pick.view = b.dataset.v; draw(); }
+  if (b = t('[data-w]')) { who[b.dataset.w] += +b.dataset.d; plan(); if (b.disabled) $(`[data-w=${b.dataset.w}]:not(:disabled)`).focus(); }
+  if (b = t('#swap')) { pick.size = +b.dataset.to; $(`[name=size][value="${pick.size}"]`).checked = true; draw(); $('#verdict').scrollIntoView({ block:'nearest' }); }
+  if (t('[data-basket]')) $('#basket').showModal();
+  if (t('#close,[data-close]') || e.target.id === 'basket') $('#basket').close();
+  if (b = t('[data-q]')) { const [i, d] = b.dataset.q.split(',').map(Number); d ? basket[i].n += d : basket[i].n = 0; if (basket[i].n < 1) basket.splice(i, 1); lines(); ($(`[data-q="${i},${d}"]`) || $('#close')).focus(); }
+  if (b = t('.sift button')) { $$('.sift button').forEach(x => x.setAttribute('aria-pressed', x === b)); let n = 0; $$('#quotes li').forEach(l => { l.hidden = b.dataset.r !== 'all' && l.dataset.r !== b.dataset.r; n += !l.hidden; }); $('#none').hidden = n > 0; }
+});
+new IntersectionObserver(([e]) => { const on = !e.isIntersecting && e.boundingClientRect.top < 0; $('#bar').classList.toggle('on', on); }).observe($('#add'));
+draw(); lines();
+</script>
+</body>
+</html>

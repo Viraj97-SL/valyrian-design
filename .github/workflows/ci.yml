@@ -17,6 +17,8 @@ jobs:
         with:
           node-version: 22
       - run: npm run check:rules
+      - run: npm run check:showcase
+      - run: node plugins/valyrian-design/skills/design-library/scripts/build-themes.mjs --check
       - name: Install the browser used by the capture tests
         run: |
           npm install --no-save --no-package-lock --ignore-scripts playwright@1.63.0 axe-core@4.14.1

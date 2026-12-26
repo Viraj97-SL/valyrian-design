@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Offpeak: move your scheduled jobs off midnight</title>
+<!-- valyrian: {"title":"Developer tool landing page, one day long","category":"Template","use":"Landing page for developer or business software where the visitor can use the real product in the first screen","tags":["saas","landing","product-demo","pricing","developer"],"tech":"Working cron parser and scheduler in vanilla JS, CSS grid, sticky, custom properties"} -->
+<meta name="description" content="Offpeak reads your crontab, shows which jobs start together, and moves the ones that can move. Try it on this page without signing up.">
+<style>
+@font-face{font-family:"Funnel Display";src:url("../../design-library/fonts/funneldisplay.woff2") format("woff2");font-weight:300 800;font-display:swap}
+@font-face{font-family:"JetBrains Mono";src:url("../../design-library/fonts/jetbrainsmono.woff2") format("woff2");font-weight:100 800;font-display:swap}
+/* ---------- Knobs ---------- */
+:root{
+  /* The page is one day. Each section is the colour of the sky at its hour. */
+  --midnight:#0d2036; --small-hours:#163450; --dawn:#f4a891; --morning:#fbe6a0; --noon:#c1e2f6; --dusk:#f2a35c;
+  --ink:#0d2036; --snow:#f4f8fb;
+  --busy:#ff6a3c;         /* overlap. Used for nothing else in the product */
+  --job:#2f6fa3;
+  --face:"Funnel Display","Avenir Next","Segoe UI",sans-serif;
+  --code:"JetBrains Mono",ui-monospace,Consolas,monospace;
+  --edge:clamp(1.125rem,4vw,4.5rem);
+  --hour:clamp(4rem,10.5vw,10rem);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;scroll-padding-top:4rem}
+body{margin:0;background:var(--midnight);color:var(--ink);font:400 1.125rem/1.5 var(--face)}
+h1,h2,h3,p,ul,ol,dl,dd,pre,figure{margin:0;padding:0}
+ul,ol{list-style:none}
+h1,h2,h3{text-wrap:balance;font-weight:600}
+p{text-wrap:pretty}
+a{color:inherit;text-underline-offset:.2em}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+.skip{position:absolute;left:1rem;top:-5rem;background:#fff;color:var(--ink);padding:.75rem 1rem;z-index:20}
+.skip:focus{top:.5rem}
+.btn{display:inline-block;background:var(--ink);color:#fff;border:0;border-radius:.4rem;padding:.8rem 1.4rem;font-weight:600;text-decoration:none;cursor:pointer;line-height:1.3}
+.btn:hover{background:#1c4166}.btn:active{translate:0 1px}
+.night .btn{background:#fff;color:var(--ink)}.night .btn:hover{background:#d8e8f4}
+
+header{position:sticky;top:0;z-index:10;background:var(--midnight);color:#fff;display:flex;align-items:center;gap:0 1.75rem;padding:.55rem var(--edge)}
+header .brand{font-weight:700;font-size:1.25rem;text-decoration:none;letter-spacing:-.02em;padding:.3rem 0}
+/* The clock runs through the day as you scroll. It is a bearing, so it stays small. */
+.clock{font-variant-numeric:tabular-nums;color:#b9cfe1;margin-right:auto;min-width:3.2em}
+header nav{display:flex;align-items:center;gap:0 1.6rem}
+header nav a{text-decoration:none;padding:.35rem 0}
+header nav a:hover{text-decoration:underline}
+header nav .btn{padding:.45rem 1rem}
+header nav .btn:hover{text-decoration:none}
+
+/* ---------- An hour of the day ---------- */
+.hour{background:var(--sky);padding:clamp(3.5rem,7vw,7rem) var(--edge)}
+.night{color:#fff}
+.at{display:block;font-size:var(--hour);line-height:.8;font-weight:300;letter-spacing:-.055em;font-variant-numeric:tabular-nums;margin-left:-.05em}
+.split{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:2.5rem clamp(2rem,7vw,8rem);align-items:start}
+h2{font-size:clamp(1.75rem,3vw,3rem);line-height:1.08;letter-spacing:-.025em;margin-top:clamp(1.75rem,3.5vw,3.25rem)}
+.split .say{max-width:32rem;margin-top:1.1rem}
+
+/* ---------- 00:00, the product ---------- */
+.open{padding-top:clamp(1.5rem,3.5vw,3.5rem);padding-bottom:clamp(2.5rem,5vw,5rem)}
+.head{display:grid;grid-template-columns:minmax(0,1fr) minmax(18rem,27rem);gap:1.25rem 4rem;align-items:end;margin-bottom:clamp(1.5rem,3vw,2.75rem)}
+h1{font-size:clamp(2.6rem,6.3vw,6.5rem);line-height:.95;letter-spacing:-.045em;font-weight:600}
+.head p{color:#d3e1ec;font-size:1.1875rem}
+.app{background:var(--snow);color:var(--ink);border-radius:.75rem;padding:clamp(1rem,2vw,1.75rem);--cols:9.5rem 9.5rem 3.5rem minmax(0,1fr) 4.5rem}
+.verdict{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.75rem 2rem}
+.verdict p{font-size:clamp(1.375rem,2.3vw,2.125rem);line-height:1.12;letter-spacing:-.02em;font-weight:600}
+.verdict p small{display:block;font-size:1rem;letter-spacing:0;font-weight:400;margin-top:.3rem;color:#40566b;line-height:1.4}
+.acts{display:flex;gap:.6rem;flex-wrap:wrap}
+.ghost{background:none;border:2px solid var(--ink);border-radius:.4rem;padding:.7rem 1.1rem;font-weight:600;cursor:pointer;line-height:1.3}
+.ghost:hover{background:#dfe9f1}
+[hidden]{display:none!important}
+.row{display:grid;grid-template-columns:var(--cols);gap:0 1rem;align-items:center;min-height:2.35rem}
+.row+.row{border-top:1px solid #dbe5ec}
+.row input[type=text]{font:500 .9375rem var(--code);background:#fff;border:1px solid #9fb2c1;border-radius:.3rem;padding:.25rem .5rem;width:100%;min-height:1.85rem}
+.row.moved input[type=text]{border-color:var(--ink);box-shadow:inset 3px 0 0 var(--ink)}
+.row.bad input[type=text]{border-color:#b42a00;box-shadow:inset 3px 0 0 #b42a00}
+.row .job{font-weight:600;overflow-wrap:anywhere}
+.row .dur{color:#40566b;font-variant-numeric:tabular-nums;font-size:1rem;white-space:nowrap}
+.row label{display:flex;gap:.4rem;align-items:center;font-size:1rem;min-height:1.75rem;cursor:pointer}
+.row label input{width:1.15rem;height:1.15rem;accent-color:var(--ink);margin:0}
+.day{position:relative;height:1.35rem;background:repeating-linear-gradient(90deg,#cfdbe4 0 1px,transparent 1px 12.5%)}
+.day b{position:absolute;top:.15rem;bottom:.15rem;min-width:2px;background:var(--job);border-radius:1px}
+.day b.x{background:var(--busy)}
+.day .why{position:absolute;inset:-.2rem 0;background:var(--snow);color:#9b2400;font-weight:600;font-size:1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.loadrow{margin-top:1.1rem;align-items:end}
+.loadrow p{grid-column:1/4;color:#40566b;font-size:1rem;line-height:1.35;padding-bottom:.25rem}
+.load{height:6.5rem;width:100%;display:block;overflow:visible}
+.axis{color:#40566b;font-size:.9375rem;font-variant-numeric:tabular-nums;min-height:1.75rem;border:0!important}
+.axis ol{grid-column:4;display:flex;justify-content:space-between}
+.axis li{width:0;white-space:nowrap}
+.try{color:#d3e1ec;margin-top:1.1rem;max-width:42rem}
+
+/* ---------- 02:13, why ---------- */
+.two{display:grid;gap:2.25rem}
+.two h3{font-size:1.25rem;line-height:1.25;margin-bottom:.6rem}
+.lane li{display:grid;grid-template-columns:8.75rem minmax(0,1fr) 4.4rem;gap:.75rem;align-items:center;height:1.9rem;font-size:1rem}
+.lane b{display:block;height:1rem;margin-left:var(--a);width:var(--w);background:#54789a}
+/* Solid: the time the job needs. Pale: time spent waiting for its turn. */
+.lane i{display:block;height:100%;width:var(--d);background:#fff}
+.lane.jam b{background:var(--busy)}
+.lane em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.key{display:flex;flex-wrap:wrap;gap:.35rem 1.5rem;font-size:1rem;color:#d3e1ec}
+.key span::before{content:"";display:inline-block;width:1.4rem;height:.75rem;margin-right:.5rem;background:var(--c)}
+
+/* ---------- 07:30, the message ---------- */
+.msg{background:#fff;border-radius:.2rem 1.4rem 1.4rem 1.4rem;padding:clamp(1.25rem,2.4vw,2.25rem);font-size:1.1875rem;line-height:1.45}
+.msg p{max-width:42rem}.msg p+p{margin-top:.8rem}
+.msg .big{font-size:clamp(1.375rem,2vw,1.875rem);line-height:1.2;font-weight:600;letter-spacing:-.015em}
+.after{margin-top:1rem;max-width:34rem}
+
+/* ---------- 10:05, the review ---------- */
+.review{background:#fff;border-radius:.6rem;overflow:hidden}
+.review>p{padding:.8rem 1.1rem;border-bottom:1px solid #dde3e8;font-weight:600}
+.review pre{font:500 .9375rem/1.9 var(--code);overflow-x:auto;padding:.6rem 0}
+.review pre span{display:block;padding:0 1.1rem;min-width:max-content}
+.review .add{background:#dff3dd}
+.review .note{border-top:1px solid #dde3e8;padding:1.1rem}
+.review .note b{display:block;margin-bottom:.35rem}
+.review code,.say code{font:500 .92em var(--code)}
+.review .btn{margin-top:1rem;padding:.55rem 1rem}
+
+/* ---------- 12:30, setup ---------- */
+.steps{display:grid;grid-template-columns:minmax(0,1fr);gap:1.75rem}
+.steps li{display:grid;grid-template-columns:minmax(0,1fr);gap:.6rem}
+.steps h3{font-size:1.25rem;line-height:1.3}
+.cmd{display:flex;align-items:center;justify-content:space-between;gap:1rem;background:var(--ink);color:#fff;border-radius:.4rem;padding:.35rem .4rem .35rem 1rem}
+.cmd code{min-width:0;font:500 .9688rem/1.5 var(--code);overflow-x:auto;white-space:nowrap;padding:.4rem 0}
+.cmd button{flex:none;background:#2c4a67;border:0;border-radius:.25rem;padding:.4rem .8rem;color:#fff;cursor:pointer;font-weight:600;min-width:5.2rem}
+.cmd button:hover{background:#3d648a}
+.sees{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.5rem 2.5rem;margin-top:2rem;max-width:36rem}
+.sees h3{font-size:1.125rem}.sees li{margin-top:.35rem}
+
+/* ---------- 17:45, price ---------- */
+.price{font-size:clamp(4rem,9vw,8.5rem);line-height:.9;letter-spacing:-.05em;font-weight:600;font-variant-numeric:tabular-nums;display:block}
+.price+p{margin-top:.6rem;font-size:1.1875rem}
+.many label{display:flex;justify-content:space-between;gap:1rem;font-weight:600;margin-top:1.75rem}
+.many output{font-variant-numeric:tabular-nums}
+input[type=range]:focus-visible{outline-offset:-2px}
+input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:2.75rem;margin:0;background:none;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:4px;background:var(--ink)}
+input[type=range]::-moz-range-track{height:4px;background:var(--ink)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-12px;border-radius:.3rem;background:var(--ink);border:0}
+input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:.3rem;background:var(--ink);border:0}
+.incl{margin-top:1.5rem;display:grid;gap:.4rem;max-width:32rem}
+
+/* ---------- 23:58, questions and the last word ---------- */
+.faq details{border-top:1px solid #56708a}
+.faq details:last-child{border-bottom:1px solid #56708a}
+.faq summary{cursor:pointer;font-weight:600;font-size:1.1875rem;padding:.95rem 0;list-style:none;display:flex;justify-content:space-between;gap:1rem}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font-weight:300;font-size:1.6rem;line-height:1}
+.faq [open] summary::after{content:"–"}
+.faq p{padding:0 2rem 1.2rem 0;color:#d3e1ec;max-width:38rem}
+.join{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1.5rem;max-width:34rem}
+.join label{flex-basis:100%;font-weight:600}
+.join input{flex:1 1 14rem;min-height:3.2rem;border:0;border-radius:.4rem;padding:.6rem .9rem;background:#fff;color:var(--ink)}
+.join input[aria-invalid=true]{box-shadow:0 0 0 3px var(--busy)}
+.join p{flex-basis:100%;min-height:1.5em;font-weight:600}
+footer{background:var(--midnight);color:#d3e1ec;border-top:1px solid #56708a;padding:1.75rem var(--edge) 2.25rem;display:flex;flex-wrap:wrap;gap:.75rem 2.5rem;justify-content:space-between}
+footer p{max-width:44rem}
+footer nav{display:flex;flex-wrap:wrap;gap:.25rem 1.5rem}
+html:not(.js) :is(.acts,.many,.cmd button,.clock){display:none}
+html:not(.js) header .brand{margin-right:auto}
+
+@media (max-width:1020px){.app{--cols:8.5rem 8.5rem 3rem minmax(0,1fr) 4.2rem}.row{gap:0 .7rem}}
+@media (max-width:860px){
+  .head,.split{grid-template-columns:minmax(0,1fr)}
+  /* Each job gets two lines: the schedule, then its day across the full width. */
+  .app{--cols:8.75rem minmax(0,1fr) auto}
+  .row{padding:.6rem 0 .7rem;gap:.45rem .75rem}
+  .row .dur{display:none}
+  .row .day{grid-column:1/-1;grid-row:2}
+  .row input[type=text]{min-height:2.5rem;font-size:1rem}
+  .row label{min-height:2.5rem}
+  .loadrow p{grid-column:1/-1}.loadrow .load{grid-column:1/-1;height:5rem}
+  .axis{padding:.2rem 0!important}.axis ol{grid-column:1/-1;margin-right:0}
+  .axis li{width:25%}.axis li:nth-child(even),.axis li:last-child{display:none}
+}
+@media (max-width:560px){
+  header nav a:not(.btn){display:none}
+  .acts>*{flex:1 1 auto;text-align:center}
+  .lane li{grid-template-columns:7.8rem minmax(0,1fr) 3.9rem;gap:.5rem;font-size:.9375rem}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media (prefers-reduced-motion:no-preference){.day b{transition:left .5s cubic-bezier(.3,.8,.3,1)}}
+/* On very wide screens everything grows together, so lines and gaps keep their proportions. */
+@media (min-width:1900px){html{font-size:125%}}
+</style>
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header>
+  <a class="brand" href="#top">Offpeak</a><span class="clock" id="clock" aria-hidden="true">00:00</span>
+  <nav aria-label="Main"><a href="#why">Why</a><a href="#setup">Set up</a><a href="#price">Price</a><a class="btn" style="background:#fff;color:#0d2036" href="#join">Start free</a></nav>
+</header>
+<main id="main">
+
+<section class="hour night open" id="top" style="--sky:var(--midnight)">
+  <div class="head">
+    <h1>Everything you run starts at midnight.</h1>
+    <p>Offpeak reads your schedules, shows you the pile-up and moves the jobs that can move. This is the real thing, with sample jobs. Change any line.</p>
+  </div>
+  <div class="app" id="app" role="group" aria-label="Offpeak, working demo">
+    <div class="verdict">
+      <p role="status" id="verdict">Nine jobs, and eight of them start in the first five minutes of the day.<small>Tick “Fixed” on anything that must keep its time.</small></p>
+      <div class="acts"><button class="btn" id="spread" style="background:#0d2036;color:#fff">Spread them out</button><button class="ghost" id="undo" hidden>Put them back</button><button class="ghost" id="copy">Copy crontab</button></div>
+    </div>
+    <div class="row loadrow"><p id="loadtext">Jobs running at once, through one day</p><svg class="load" id="load" viewBox="0 0 1440 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 100V16H3V28H5V16H6V28H15V16H18V28H20V40H25V52H33V100H60V52H63V100H1440V100z" fill="#ff6a3c"/><path d="M0 100V64H48V76H60V64H66V76H70V88H75V76H78V88H90V76H93V88H95V100H105V88H108V100H120V64H123V76H126V88H135V76H138V88H150V76H153V88H168V100H180V76H183V88H186V100H195V88H198V100H210V88H213V100H225V88H228V100H240V76H243V88H246V100H255V88H258V100H270V88H273V100H285V88H288V100H300V76H303V88H306V100H315V88H318V100H330V88H333V100H345V88H348V100H360V76H363V88H366V100H375V88H378V100H390V88H393V100H405V88H408V100H420V76H423V88H426V100H435V88H438V100H450V88H453V100H465V88H468V100H480V76H483V88H486V100H495V88H498V100H510V88H513V100H525V88H528V100H540V76H543V88H546V100H555V88H558V100H570V88H573V100H585V88H588V100H600V76H603V88H606V100H615V88H618V100H630V88H633V100H645V88H648V100H660V76H663V88H666V100H675V88H678V100H690V88H693V100H705V88H708V100H720V64H723V76H726V88H735V76H738V88H753V100H765V88H768V100H780V76H783V88H786V100H795V88H798V100H810V88H813V100H825V88H828V100H840V76H843V88H846V100H855V88H858V100H870V88H873V100H885V88H888V100H900V76H903V88H906V100H915V88H918V100H930V88H933V100H945V88H948V100H960V76H963V88H966V100H975V88H978V100H990V88H993V100H1005V88H1008V100H1020V76H1023V88H1026V100H1035V88H1038V100H1050V88H1053V100H1065V88H1068V100H1080V76H1083V88H1086V100H1095V88H1098V100H1110V88H1113V100H1125V88H1128V100H1140V76H1143V88H1146V100H1155V88H1158V100H1170V88H1173V100H1185V88H1188V100H1200V76H1203V88H1206V100H1215V88H1218V100H1230V88H1233V100H1245V88H1248V100H1260V76H1263V88H1266V100H1275V88H1278V100H1290V88H1293V100H1305V88H1308V100H1320V76H1323V88H1326V100H1335V88H1338V100H1350V88H1353V100H1365V88H1368V100H1380V76H1383V88H1386V100H1395V88H1398V100H1410V88H1413V100H1425V88H1428V100H1440V100z" fill="#2f6fa3"/></svg></div>
+    <div id="rows">
+      <div class="row"><input type="text" value="0 0 * * *" aria-label="Schedule for nightly-backup"><span class="job">nightly-backup</span><span class="dur" data-d="95">95 min</span><div class="day" aria-hidden="true"><b class="x" style="left:0%;width:6.6%"></b></div><label><input type="checkbox">Fixed</label></div>
+      <div class="row"><input type="text" value="0 0 * * *" aria-label="Schedule for payroll-export"><span class="job">payroll-export</span><span class="dur" data-d="20">20 min</span><div class="day" aria-hidden="true"><b class="x" style="left:0%;width:1.39%"></b></div><label><input type="checkbox" checked>Fixed</label></div>
+      <div class="row"><input type="text" value="0 0 * * *" aria-label="Schedule for rebuild-search"><span class="job">rebuild-search</span><span class="dur" data-d="70">70 min</span><div class="day" aria-hidden="true"><b class="x" style="left:0%;width:4.86%"></b></div><label><input type="checkbox">Fixed</label></div>
+      <div class="row"><input type="text" value="0 0 * * *" aria-label="Schedule for send-digests"><span class="job">send-digests</span><span class="dur" data-d="25">25 min</span><div class="day" aria-hidden="true"><b class="x" style="left:0%;width:1.74%"></b></div><label><input type="checkbox">Fixed</label></div>
+      <div class="row"><input type="text" value="5 0 * * *" aria-label="Schedule for trim-logs"><span class="job">trim-logs</span><span class="dur" data-d="40">40 min</span><div class="day" aria-hidden="true"><b class="x" style="left:0.35%;width:2.78%"></b></div><label><input type="checkbox">Fixed</label></div>
+      <div class="row"><input type="text" value="0 0,12 * * *" aria-label="Schedule for sync-stock"><span class="job">sync-stock</span><span class="dur" data-d="30">30 min</span><div class="day" aria-hidden="true"><b class="x" style="left:0%;width:2.08%"></b><b style="left:50%;width:2.08%"></b></div><label><input type="checkbox">Fixed</label></div>
+      <div class="row"><input type="text" value="0 2 * * *" aria-label="Schedule for make-reports"><span class="job">make-reports</span><span class="dur" data-d="45">45 min</span><div class="day" aria-hidden="true"><b style="left:8.33%;width:3.13%"></b></div><label><input type="checkbox">Fixed</label></div>
+      <div class="row"><input type="text" value="0 * * * *" aria-label="Schedule for refresh-rates"><span class="job">refresh-rates</span><span class="dur" data-d="6">6 min</span><div class="day" aria-hidden="true"><b class="x" style="left:0%;width:0.42%"></b><b class="x" style="left:4.17%;width:0.42%"></b><b style="left:8.33%;width:0.42%"></b><b style="left:12.5%;width:0.42%"></b><b style="left:16.67%;width:0.42%"></b><b style="left:20.83%;width:0.42%"></b><b style="left:25%;width:0.42%"></b><b style="left:29.17%;width:0.42%"></b><b style="left:33.33%;width:0.42%"></b><b style="left:37.5%;width:0.42%"></b><b style="left:41.67%;width:0.42%"></b><b style="left:45.83%;width:0.42%"></b><b style="left:50%;width:0.42%"></b><b style="left:54.17%;width:0.42%"></b><b style="left:58.33%;width:0.42%"></b><b style="left:62.5%;width:0.42%"></b><b style="left:66.67%;width:0.42%"></b><b style="left:70.83%;width:0.42%"></b><b style="left:75%;width:0.42%"></b><b style="left:79.17%;width:0.42%"></b><b style="left:83.33%;width:0.42%"></b><b style="left:87.5%;width:0.42%"></b><b style="left:91.67%;width:0.42%"></b><b style="left:95.83%;width:0.42%"></b></div><label><input type="checkbox">Fixed</label></div>
+      <div class="row"><input type="text" value="*/15 * * * *" aria-label="Schedule for check-feeds"><span class="job">check-feeds</span><span class="dur" data-d="3">3 min</span><div class="day" aria-hidden="true"><b class="x" style="left:0%;width:0.21%"></b><b class="x" style="left:1.04%;width:0.21%"></b><b class="x" style="left:2.08%;width:0.21%"></b><b style="left:3.13%;width:0.21%"></b><b class="x" style="left:4.17%;width:0.21%"></b><b style="left:5.21%;width:0.21%"></b><b style="left:6.25%;width:0.21%"></b><b style="left:7.29%;width:0.21%"></b><b style="left:8.33%;width:0.21%"></b><b style="left:9.38%;width:0.21%"></b><b style="left:10.42%;width:0.21%"></b><b style="left:11.46%;width:0.21%"></b><b style="left:12.5%;width:0.21%"></b><b style="left:13.54%;width:0.21%"></b><b style="left:14.58%;width:0.21%"></b><b style="left:15.63%;width:0.21%"></b><b style="left:16.67%;width:0.21%"></b><b style="left:17.71%;width:0.21%"></b><b style="left:18.75%;width:0.21%"></b><b style="left:19.79%;width:0.21%"></b><b style="left:20.83%;width:0.21%"></b><b style="left:21.88%;width:0.21%"></b><b style="left:22.92%;width:0.21%"></b><b style="left:23.96%;width:0.21%"></b><b style="left:25%;width:0.21%"></b><b style="left:26.04%;width:0.21%"></b><b style="left:27.08%;width:0.21%"></b><b style="left:28.13%;width:0.21%"></b><b style="left:29.17%;width:0.21%"></b><b style="left:30.21%;width:0.21%"></b><b style="left:31.25%;width:0.21%"></b><b style="left:32.29%;width:0.21%"></b><b style="left:33.33%;width:0.21%"></b><b style="left:34.38%;width:0.21%"></b><b style="left:35.42%;width:0.21%"></b><b style="left:36.46%;width:0.21%"></b><b style="left:37.5%;width:0.21%"></b><b style="left:38.54%;width:0.21%"></b><b style="left:39.58%;width:0.21%"></b><b style="left:40.63%;width:0.21%"></b><b style="left:41.67%;width:0.21%"></b><b style="left:42.71%;width:0.21%"></b><b style="left:43.75%;width:0.21%"></b><b style="left:44.79%;width:0.21%"></b><b style="left:45.83%;width:0.21%"></b><b style="left:46.88%;width:0.21%"></b><b style="left:47.92%;width:0.21%"></b><b style="left:48.96%;width:0.21%"></b><b style="left:50%;width:0.21%"></b><b style="left:51.04%;width:0.21%"></b><b style="left:52.08%;width:0.21%"></b><b style="left:53.13%;width:0.21%"></b><b style="left:54.17%;width:0.21%"></b><b style="left:55.21%;width:0.21%"></b><b style="left:56.25%;width:0.21%"></b><b style="left:57.29%;width:0.21%"></b><b style="left:58.33%;width:0.21%"></b><b style="left:59.38%;width:0.21%"></b><b style="left:60.42%;width:0.21%"></b><b style="left:61.46%;width:0.21%"></b><b style="left:62.5%;width:0.21%"></b><b style="left:63.54%;width:0.21%"></b><b style="left:64.58%;width:0.21%"></b><b style="left:65.63%;width:0.21%"></b><b style="left:66.67%;width:0.21%"></b><b style="left:67.71%;width:0.21%"></b><b style="left:68.75%;width:0.21%"></b><b style="left:69.79%;width:0.21%"></b><b style="left:70.83%;width:0.21%"></b><b style="left:71.88%;width:0.21%"></b><b style="left:72.92%;width:0.21%"></b><b style="left:73.96%;width:0.21%"></b><b style="left:75%;width:0.21%"></b><b style="left:76.04%;width:0.21%"></b><b style="left:77.08%;width:0.21%"></b><b style="left:78.13%;width:0.21%"></b><b style="left:79.17%;width:0.21%"></b><b style="left:80.21%;width:0.21%"></b><b style="left:81.25%;width:0.21%"></b><b style="left:82.29%;width:0.21%"></b><b style="left:83.33%;width:0.21%"></b><b style="left:84.38%;width:0.21%"></b><b style="left:85.42%;width:0.21%"></b><b style="left:86.46%;width:0.21%"></b><b style="left:87.5%;width:0.21%"></b><b style="left:88.54%;width:0.21%"></b><b style="left:89.58%;width:0.21%"></b><b style="left:90.63%;width:0.21%"></b><b style="left:91.67%;width:0.21%"></b><b style="left:92.71%;width:0.21%"></b><b style="left:93.75%;width:0.21%"></b><b style="left:94.79%;width:0.21%"></b><b style="left:95.83%;width:0.21%"></b><b style="left:96.88%;width:0.21%"></b><b style="left:97.92%;width:0.21%"></b><b style="left:98.96%;width:0.21%"></b></div><label><input type="checkbox">Fixed</label></div>
+    </div>
+    <div class="row axis" aria-hidden="true"><ol><li>00:00</li><li>03:00</li><li>06:00</li><li>09:00</li><li>12:00</li><li>15:00</li><li>18:00</li><li>21:00</li><li>24:00</li></ol></div>
+  </div>
+  <p class="try">The five fields are minute, hour, day of month, month and weekday. <span lang="en">“0 0”</span> means midnight, which is why so many jobs live there: it is the first thing anyone types.</p>
+</section>
+
+<section class="hour night split" id="why" style="--sky:var(--small-hours)">
+  <div>
+    <span class="at">02:13</span>
+    <h2>A phone rings, and nothing is broken.</h2>
+    <p class="say">The payroll export needs 20 minutes. Tonight it shares the machine with five others, so it takes an hour, and the monitor that expects it by 00:30 wakes somebody up.</p>
+    <p class="say">They find a healthy export that is almost finished. They go back to bed, and it happens again next month.</p>
+  </div>
+  <div class="two">
+    <div><h3>All at midnight</h3><ul class="lane jam"><li><span>payroll-export</span><b style="--a:0.0%;--w:35.3%;--d:33.3%"><i></i></b><em>1h 00m</em></li><li><span>send-digests</span><b style="--a:0.0%;--w:42.6%;--d:34.5%"><i></i></b><em>1h 13m</em></li><li><span>sync-stock</span><b style="--a:0.0%;--w:48.5%;--d:36.4%"><i></i></b><em>1h 22m</em></li><li><span>trim-logs</span><b style="--a:0.0%;--w:57.4%;--d:41.0%"><i></i></b><em>1h 37m</em></li><li><span>rebuild-search</span><b style="--a:0.0%;--w:75.0%;--d:54.9%"><i></i></b><em>2h 07m</em></li><li><span>nightly-backup</span><b style="--a:0.0%;--w:89.7%;--d:62.3%"><i></i></b><em>2h 32m</em></li></ul></div>
+    <div><h3>The same jobs, spread out</h3><ul class="lane"><li><span>payroll-export</span><b style="--a:0.0%;--w:11.8%;--d:100.0%"><i></i></b><em>20 min</em></li><li><span>send-digests</span><b style="--a:70.6%;--w:14.8%;--d:99.6%"><i></i></b><em>25 min</em></li><li><span>sync-stock</span><b style="--a:11.8%;--w:17.6%;--d:100.0%"><i></i></b><em>30 min</em></li><li><span>trim-logs</span><b style="--a:29.4%;--w:23.5%;--d:100.0%"><i></i></b><em>40 min</em></li><li><span>rebuild-search</span><b style="--a:52.9%;--w:41.2%;--d:99.9%"><i></i></b><em>1h 10m</em></li><li><span>nightly-backup</span><b style="--a:0.0%;--w:55.9%;--d:100.0%"><i></i></b><em>1h 35m</em></li></ul></div>
+    <p class="key"><span style="--c:#fff">Time the job needs</span><span style="--c:var(--busy)">Extra time spent sharing</span></p>
+    <p class="key">Simulated for a machine that runs two jobs at full speed.</p>
+  </div>
+</section>
+
+<section class="hour split" style="--sky:var(--dawn)">
+  <div>
+    <span class="at">07:30</span>
+    <h2>One message, with a point.</h2>
+    <p class="say">Most mornings it is two lines long. It gets longer only when something is about to matter, and it tells you when.</p>
+  </div>
+  <div>
+    <div class="msg">
+      <p class="big">All 128 runs finished yesterday.</p>
+      <p>nightly-backup took 1h 41m, six minutes longer than last week. It has grown every week since October.</p>
+      <p><strong>On 9 February it will still be running when make-reports starts.</strong> Moving make-reports to 02:40 avoids that for about a year.</p>
+      <p><a href="#top">Move it</a></p>
+    </div>
+    <p class="after">Sent by email, chat or webhook. Sample data.</p>
+  </div>
+</section>
+
+<section class="hour split" style="--sky:var(--morning)">
+  <div>
+    <span class="at">10:05</span>
+    <h2>Somebody types “0 0” again.</h2>
+    <p class="say">It is the natural thing to write. So Offpeak reads each change to your schedules and suggests a quieter minute, in the review, before it is merged.</p>
+  </div>
+  <div class="review">
+    <p>Add clean-uploads job</p>
+<pre tabindex="0" role="region" aria-label="Changed lines"><span>  0 2 * * *    make-reports</span><span>  0 * * * *    refresh-rates</span><span class="add">+ 0 0 * * *    clean-uploads</span></pre>
+    <div class="note"><b>Offpeak</b>
+      <p>Seven jobs already run at 00:00. <code>25 4 * * *</code> has the machine to itself, and nothing reads this folder before 08:00.</p>
+      <button class="btn" type="button" id="accept">Use 25 4 * * *</button></div>
+  </div>
+</section>
+
+<section class="hour split" id="setup" style="--sky:var(--noon)">
+  <div>
+    <span class="at">12:30</span>
+    <h2>Set it up before lunch is cold.</h2>
+    <p class="say">It works from crontab files, systemd timers and Kubernetes CronJobs. Point it at whichever you have.</p>
+    <div class="sees">
+      <div><h3>It reads</h3><ul><li>Schedules</li><li>Start and stop times</li><li>Exit codes</li></ul></div>
+      <div><h3>It never reads</h3><ul><li>What a job does</li><li>What a job prints</li><li>Your secrets</li></ul></div>
+    </div>
+  </div>
+  <ol class="steps">
+    <li><h3>Install one program. It has no daemon.</h3><div class="cmd"><code>brew install offpeak</code><button type="button">Copy</button></div></li>
+    <li><h3>See your own day</h3><div class="cmd"><code>offpeak show /etc/crontab</code><button type="button">Copy</button></div></li>
+    <li><h3>Preview the changes, then write them</h3><div class="cmd"><code>offpeak spread --dry-run</code><button type="button">Copy</button></div><p>Nothing is written until you run it again without <code style="font:500 .92em var(--code)">--dry-run</code>. The old file is kept beside the new one.</p></li>
+  </ol>
+</section>
+
+<section class="hour split" id="price" style="--sky:var(--dusk)">
+  <div>
+    <span class="at">17:45</span>
+    <h2>Pay by the schedule, not by the seat.</h2>
+    <p class="say">Everyone on your team can look. One plan, everything in it. The first 25 schedules are free for as long as you like, including at work.</p>
+  </div>
+  <div>
+    <output class="price" id="cost" for="n">£45</output><p id="costnote">a month for 100 schedules</p>
+    <div class="many"><label for="n"><span>Your schedules</span><output id="nout">100</output></label><input type="range" id="n" min="5" max="1000" step="5" value="100"></div>
+    <ul class="incl"><li>60p for each schedule after the first 25</li><li>Never more than £480 a month</li><li>Year of history, exports included</li><li>Cancel from the command line: <code style="font:500 .92em var(--code)">offpeak cancel</code></li></ul>
+  </div>
+</section>
+
+<section class="hour night split" id="join" style="--sky:var(--midnight)">
+  <div>
+    <span class="at">23:58</span>
+    <h2>Two minutes to midnight.</h2>
+    <form class="join" id="form" novalidate>
+      <label for="mail">Work email</label>
+      <input id="mail" name="mail" type="email" autocomplete="email" aria-describedby="said">
+      <button class="btn">Start free</button>
+      <p id="said" role="status"></p>
+    </form>
+  </div>
+  <div class="faq">
+    <details open><summary>Will it move something it should not?</summary><p>Not if you mark it fixed. It also asks before moving any job that another job waits for, when it can see the link. It cannot see links that live only in someone’s head, so read the preview.</p></details>
+    <details><summary>What if two servers share a database?</summary><p>Put both files in one group. Offpeak then counts them as one machine and spreads them together.</p></details>
+    <details><summary>Does it run my jobs?</summary><p>No. Your scheduler still does. If Offpeak disappeared tonight, every job would run at the time written in your own file.</p></details>
+    <details><summary>What about clock changes?</summary><p>Jobs between 01:00 and 02:59 can run twice or not at all when clocks change. Offpeak marks them and suggests 03:05.</p></details>
+  </div>
+</section>
+</main>
+<footer><p>Offpeak is a fictional product made for this template. The demo parses real cron lines.</p><nav aria-label="Footer"><a href="#top">Try it</a><a href="#setup">Set up</a><a href="#price">Price</a></nav></footer>
+
+<script>
+(() => {
+const $ = (id) => document.getElementById(id), DAY = 1440;
+const rows = [...document.querySelectorAll('#rows .row')].map((el) => ({ el, input: el.children[0], job: el.children[1].textContent, d: +el.children[2].dataset.d, day: el.children[3], fixed: el.querySelector('[type=checkbox]'), home: el.children[0].value }));
+const words = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'];
+const clock = (m) => `${String(m / 60 | 0).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+
+/* One cron field to a list of numbers. Throws a sentence a person can act on. */
+const LIMIT = [['minutes', 0, 59], ['hours', 0, 23], ['days', 1, 31], ['months', 1, 12], ['weekdays', 0, 7]];
+function field(text, [name, lo, hi]) {
+  const out = new Set();
+  for (const part of text.split(',')) {
+    const m = /^(\*|\d+)(?:-(\d+))?(?:\/(\d+))?$/.exec(part);
+    if (!m || (m[1] === '*' && m[2]) || m[3] === '0') throw `Can’t read “${part || ' '}” in ${name}`;
+    const a = m[1] === '*' ? lo : +m[1], b = m[1] === '*' ? hi : m[2] ? +m[2] : m[3] ? hi : a;
+    if (a < lo || b > hi || a > b) throw `${name[0].toUpperCase() + name.slice(1)} go from ${lo} to ${hi}`;
+    for (let v = a; v <= b; v += +(m[3] || 1)) out.add(v);
+  }
+  return [...out];
+}
+function starts(line) {
+  const f = line.trim().split(/\s+/);
+  if (f.length !== 5) throw `Needs five fields, this has ${line.trim() ? f.length : 0}`;
+  const [m, h] = f.map((t, i) => field(t, LIMIT[i]));
+  return h.flatMap((a) => m.map((b) => a * 60 + b)).sort((a, b) => a - b);
+}
+/* Jobs near the end of the day wrap round to the start, as they would tomorrow. */
+const add = (load, s, d, by = 1) => { for (const t of s) for (let k = 0; k < d; k++) load[(t + k) % DAY] += by; };
+
+function show(said) {
+  const load = new Uint8Array(DAY); let bad = 0;
+  for (const r of rows) {
+    try { r.s = starts(r.input.value); r.err = ''; add(load, r.s, r.d); } catch (e) { r.s = []; r.err = String(e); bad++; }
+  }
+  const peak = Math.max(...load), when = load.indexOf(peak);
+  for (const r of rows) {
+    r.el.classList.toggle('bad', !!r.err); r.el.classList.toggle('moved', !r.err && r.input.value.trim() !== r.home);
+    r.input.setAttribute('aria-invalid', !!r.err);
+    r.day.setAttribute('aria-hidden', !r.err);
+    if (r.err) { r.day.innerHTML = '<span class="why"></span>'; r.day.firstChild.textContent = r.err; continue; }
+    /* Reuse bars where the count is unchanged, so they slide to the new time. */
+    if (r.day.querySelectorAll('b').length !== r.s.length) r.day.innerHTML = '<b></b>'.repeat(r.s.length);
+    r.s.forEach((t, i) => { const b = r.day.children[i]; b.style.left = t / DAY * 100 + '%'; b.style.width = Math.min(r.d, DAY - t) / DAY * 100 + '%'; let most = 0; for (let k = 0; k < r.d; k++) most = Math.max(most, load[(t + k) % DAY]); b.className = most > 3 ? 'x' : ''; });
+  }
+  /* Load curve: blue up to three jobs, orange above. Same rule as the bars. */
+  const top = Math.max(8, peak), path = (f) => { let d = 'M0 100'; for (let i = 0; i < DAY; i++) if (!i || load[i] !== load[i - 1]) { const y = 100 - f(load[i]) / top * 96; d += `L${i} ${i ? 100 - f(load[i - 1]) / top * 96 : 100}L${i} ${y}`; } return d + `L1440 ${100 - f(load[DAY - 1]) / top * 96}V100z`; };
+  $('load').innerHTML = `<path d="${path((v) => v > 3 ? v : 0)}" fill="#ff6a3c"/><path d="${path((v) => Math.min(3, v))}" fill="#2f6fa3"/><path d="M0 100H1440" stroke="#0d2036" stroke-width="1.5" vector-effect="non-scaling-stroke"/>`;
+  $('loadtext').textContent = `Jobs running at once: ${peak} at the busiest, ${clock(when)}`;
+  const moved = rows.filter((r) => r.el.classList.contains('moved')).length;
+  $('undo').hidden = !moved && !bad;
+  const v = $('verdict'), small = document.createElement('small');
+  if (bad) { v.textContent = `${bad === 1 ? 'One line' : words[bad] + ' lines'} can’t be read yet.`; small.textContent = 'The other jobs are still shown. The reason is on the line.'; }
+  else if (peak > 3) { v.textContent = `${words[peak] ?? peak} jobs are running at once at ${clock(when)}.`; small.textContent = 'Tick “Fixed” on anything that must keep its time.'; }
+  else { v.textContent = `Never more than ${words[peak].toLowerCase()} at once.`; small.textContent = said || (moved ? `${words[moved]} ${moved === 1 ? 'line' : 'lines'} changed, the work is the same.` : 'Nothing needs to move.'); }
+  v.append(small); $('spread').disabled = !!bad; $('spread').hidden = !bad && peak <= 3;
+  return load;
+}
+/* Longest first. Try every five minutes and keep the start that overlaps least.
+   Squaring the load makes one pile of four worse than two pairs. */
+function spread() {
+  const load = new Float32Array(DAY), idle = [];
+  for (const r of rows) (r.fixed.checked ? add(load, r.s, r.d) : idle.push(r));
+  idle.sort((a, b) => b.d * b.s.length - a.d * a.s.length);
+  for (const r of idle) {
+    const f = r.input.value.trim().split(/\s+/), gap = r.s.length > 1 ? r.s[1] - r.s[0] : 0, often = r.s.length > 2;
+    const span = often ? Math.min(gap, 60) : 330, step = often ? 1 : 5; let best = [Infinity, 0];
+    for (let o = 0; o < span; o += step) {
+      let cost = o * .002; for (const t of r.s) for (let k = 0; k < r.d; k++) cost += (load[(t + o + k) % DAY] + 1) ** 2;
+      if (cost < best[0] - 1e-6) best = [cost, o];
+    }
+    const o = best[1]; if (!o) { add(load, r.s, r.d); continue; }
+    const now = r.s.map((t) => (t + o) % DAY).sort((a, b) => a - b), mins = [...new Set(now.map((t) => t % 60))].sort((a, b) => a - b), hrs = [...new Set(now.map((t) => t / 60 | 0))].sort((a, b) => a - b);
+    if (mins.length * hrs.length !== now.length) { add(load, r.s, r.d); continue; } /* cron cannot write this pattern, so leave it */
+    f[0] = mins.length > 2 ? `${mins[0]}-59/${mins[1] - mins[0]}` : mins.join(','); f[1] = hrs.length === 24 ? '*' : hrs.join(',');
+    r.input.value = f.join(' '); add(load, now, r.d);
+  }
+  show();
+}
+rows.forEach((r) => { r.input.addEventListener('input', () => show()); r.input.spellcheck = false; });
+$('spread').addEventListener('click', () => { spread(); $('undo').focus({ preventScroll: true }); });
+$('undo').addEventListener('click', () => { rows.forEach((r) => { r.input.value = r.home; }); show(); $('spread').focus({ preventScroll: true }); });
+
+async function copy(text, b) {
+  const was = b.dataset.was ??= b.textContent;
+  try { await navigator.clipboard.writeText(text); b.textContent = 'Copied'; } catch { b.textContent = 'Not allowed'; }
+  clearTimeout(b.t); b.t = setTimeout(() => { b.textContent = was; }, 1800);
+}
+$('copy').addEventListener('click', (e) => copy(rows.map((r) => `${r.input.value.trim().padEnd(16)} ${r.job}`).join('\n'), e.currentTarget));
+document.querySelectorAll('.cmd').forEach((c) => c.lastElementChild.addEventListener('click', (e) => copy(c.firstElementChild.textContent, e.currentTarget)));
+$('accept').addEventListener('click', (e) => { document.querySelector('.add').textContent = '+ 25 4 * * *   clean-uploads'; const n = e.currentTarget.parentNode, p = document.createElement('p'); p.textContent = 'Changed to 04:25. Nothing else runs then.'; p.tabIndex = -1; n.replaceChildren(n.firstElementChild, p); p.focus(); });
+
+const cost = () => { const n = +$('n').value, c = Math.min(480, Math.max(0, n - 25) * .6); $('cost').value = c ? `£${c % 1 ? c.toFixed(2) : c}` : 'Free'; $('costnote').textContent = c >= 480 ? `a month for ${n} schedules, which is the most it ever costs` : `${c ? 'a month ' : ''}for ${n} schedules`; $('nout').value = n; };
+$('n').addEventListener('input', cost); cost();
+
+$('form').addEventListener('submit', (e) => {
+  e.preventDefault(); /* TEMPLATE: connect your own endpoint. */ const ok = /^\S+@\S+\.\S+$/.test($('mail').value.trim());
+  $('mail').setAttribute('aria-invalid', !ok);
+  $('said').textContent = ok ? 'This is a template, so no account was made. Connect your sign-up here.' : 'That address is missing something. Check for the @ and the dot.';
+  if (!ok) $('mail').focus();
+});
+
+/* Clock: read each section's hour and interpolate between them by scroll position. */
+const marks = [...document.querySelectorAll('.hour')].map((el) => [el, (el.querySelector('.at')?.textContent ?? '00:00').split(':').reduce((h, m) => h * 60 + +m, 0)]);
+let due = 0;
+const tell = () => { due = 0; const y = innerHeight * .35; let t = marks[0][1];
+  marks.forEach(([el, m], i) => { const b = el.getBoundingClientRect(); if (b.top <= y && b.bottom > y) { const n = marks[i + 1]?.[1] ?? 1439; t = m + (n - m) * Math.min(1, (y - b.top) / b.height); } });
+  $('clock').textContent = clock(Math.round(t)); };
+addEventListener('scroll', () => { due ||= requestAnimationFrame(tell); }, { passive: true });
+show(); tell();
+})();
+</script>
+</body>
+</html>

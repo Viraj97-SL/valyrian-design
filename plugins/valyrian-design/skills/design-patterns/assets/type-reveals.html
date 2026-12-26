@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Six headline reveals: The Low Door, winter season (fictional)</title>
+<!-- valyrian: {"title":"Six headline reveals","category":"Type","use":"One headline on a page deserves an entrance, and the way it enters can say what the words say","tags":["text reveal","mask","variable font","entrance"],"tech":"CSS keyframes on transform, clip-path and font axes, IntersectionObserver to start them"} -->
+<style>
+@font-face { font-family: "Archivo"; src: url("../../design-library/fonts/archivo.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
+
+/* ---- Knobs ------------------------------------------------------------ */
+:root {
+  --black: #111; --white: #fff; --red: #d9201a; --grey: #c9cccf;
+  --out: cubic-bezier(.16, 1, .3, 1);     /* fast start, long landing: things that arrive */
+  --both: cubic-bezier(.7, 0, .2, 1);     /* slow at both ends: things that are pushed */
+  --face: Archivo, "Helvetica Neue", Arial, sans-serif;
+  --pad: clamp(1.25rem, 3vw, 3.5rem);
+}
+/* ---- How all six are built ------------------------------------------------
+   1. The finished headline is the normal state. No class, no script: it is simply there.
+   2. The script adds .play when a headline is properly in view. Only then do keyframes run,
+      and they describe where the text comes FROM.
+   3. The space is the finished size from the start, so nothing around it moves.          */
+@media (prefers-reduced-motion: no-preference) {
+
+  /* 1. Masked lines. Each line rises out of its own slot, like water up a stair. */
+  .tide.play .line > span { animation: rise .95s var(--out) both; animation-delay: calc(var(--i) * 95ms); }
+  @keyframes rise { from { transform: translateY(108%); } }
+
+  /* 2. Split. Two copies, each cut at the waist, slide in from opposite sides and meet. */
+  .half.play .cut { animation: from-left .9s var(--both) both; }
+  .half.play .cut::after { animation: from-right .9s var(--both) both; }
+  @keyframes from-left { from { transform: translateX(-104cqi); } }
+  @keyframes from-right { from { transform: translateX(208cqi); } } /* it rides on its parent, so it travels twice as far */
+
+  /* 3. Weight. The words get heavy, then settle. Works only with a variable font. */
+  .piano.play .line > span { animation: heavy .8s var(--both) both; animation-delay: calc(var(--i) * 110ms); }
+  @keyframes heavy { from { font-weight: 100; } }
+
+  /* 4. Door. A slab crosses the line and leaves the words behind it. */
+  .door.play .line > span { animation: shown 0s .42s both; animation-delay: calc(.42s + var(--i) * 90ms); }
+  .door.play .line::after { animation: slab .84s var(--both) both; animation-delay: calc(var(--i) * 90ms); }
+  @keyframes shown { from { visibility: hidden; } }
+  @keyframes slab { 0% { transform: scaleX(0); transform-origin: 0 50%; } 50% { transform: scaleX(1); transform-origin: 0 50%; } 50.01% { transform: scaleX(1); transform-origin: 100% 50%; } 100% { transform: scaleX(0); transform-origin: 100% 50%; } }
+
+  /* 5. Breath. The width axis opens slowly. The slowest of the six, because of what it says. */
+  .breath.play .line > span { animation: inhale 2.2s cubic-bezier(.4, 0, .15, 1) both; animation-delay: calc(var(--i) * 140ms); }
+  @keyframes inhale { from { font-stretch: 62%; } }
+
+  /* 6. Windows. Letters light one at a time, out of order, as rooms do. */
+  .home.play .lit { animation: lamp .12s linear both; animation-delay: calc(var(--n) * 95ms + 150ms); }
+  @keyframes lamp { from { opacity: .16; } }
+}
+
+/* ---- The programme ----------------------------------------------------- */
+@media (min-width: 120rem) { html { font-size: 125%; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--white); color: var(--black); font: 420 1.0625rem/1.45 var(--face); }
+h1, h2, p { margin: 0; }
+a { color: inherit; text-underline-offset: .22em; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .5rem 2rem; padding: 1.25rem var(--pad); }
+.head h1 { font-size: 1.375rem; font-weight: 800; letter-spacing: -.015em; line-height: 1.2; }
+
+.season { display: grid; }
+.play-card { container-type: inline-size; background: var(--bg); color: var(--fg); padding: var(--pad); display: grid; grid-template-rows: 1fr auto; gap: 2.5rem; min-height: 30rem; overflow: clip; }
+.play-card h2 { align-self: start; margin-left: -.045em; }
+.line { display: block; position: relative; width: fit-content; white-space: nowrap; }
+.line > span { display: inline-block; }
+.foot { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: .75rem 1.5rem; }
+.foot b { display: block; font-weight: 750; }
+.foot button { font: 700 1rem/1 var(--face); color: inherit; background: none; border: 2px solid currentColor; padding: 0 1rem; min-height: 2.75rem; cursor: pointer; }
+.foot button:hover { background: var(--fg); color: var(--bg); }
+.foot button[hidden] { display: none; }
+
+.tide { --bg: var(--red); --fg: var(--white); }
+.tide h2 { font-weight: 900; font-stretch: 100%; font-size: 17.6cqi; line-height: .82; letter-spacing: -.055em; }
+/* clip, not hidden, and a little deeper than the line, or the tails of p and g are cut off for good */
+.tide .line { overflow: clip; padding-bottom: .16em; margin-bottom: -.16em; padding-inline: .05em; margin-inline: -.05em; }
+.tide .line:nth-child(2) { margin-left: 13cqi; } .tide .line:nth-child(3) { margin-left: 1cqi; }
+
+.half { --bg: var(--grey); --fg: var(--black); }
+.half h2 { font-weight: 800; font-stretch: 125%; font-size: 23cqi; line-height: .9; letter-spacing: -.05em; }
+.half .cut { display: block; position: relative; width: fit-content; }
+.half .cut > span { display: block; clip-path: inset(-10% -10% 46.6% -10%); white-space: nowrap; }
+/* The lower half is generated, with empty alternative text, so it is not read twice.
+   The first content line is for browsers that do not know the alternative-text form yet. */
+.half .cut::after { content: attr(data-text); content: attr(data-text) / ""; position: absolute; inset: 0; clip-path: inset(53% -10% -20% -10%); white-space: nowrap; }
+
+.piano { --bg: var(--black); --fg: var(--white); }
+.piano h2, .breath h2 { align-self: end; }
+.piano h2 { font-weight: 900; font-stretch: 78%; font-size: 29.5cqi; line-height: .82; letter-spacing: -.035em; }
+
+.door { --bg: var(--white); --fg: var(--black); }
+.door h2 { font-weight: 700; font-stretch: 100%; font-size: 27cqi; line-height: .94; letter-spacing: -.05em; }
+.door .line::after { content: ""; position: absolute; inset: .04em -.04em -.02em; background: var(--red); transform: scaleX(0); }
+
+.breath { --bg: var(--red); --fg: var(--white); }
+.breath h2 { font-weight: 320; font-stretch: 125%; font-size: 19cqi; line-height: .98; letter-spacing: -.04em; }
+
+.home { --bg: var(--black); --fg: var(--white); }
+.home h2 { font-weight: 800; font-stretch: 62%; font-size: 31cqi; line-height: .84; letter-spacing: -.02em; }
+.home .lit { display: inline-block; }
+
+.foot, .half .foot { font-size: 1.0625rem; }
+@media (min-width: 60rem) {
+  .season { grid-template-columns: repeat(12, 1fr); }
+  .tide, .home { grid-column: 1 / -1; min-height: min(60rem, 92svh); }
+  .tide h2 { font-size: 16.6cqi; }
+  .half { grid-column: span 7; } .piano { grid-column: span 5; }
+  .door { grid-column: span 5; } .breath { grid-column: span 7; }
+  .half, .piano, .door, .breath { min-height: 40rem; }
+}
+@media (max-width: 59.99rem) { .home h2 { font-size: 33cqi; } .play-card { min-height: 27rem; } }
+.end { padding: 2.5rem var(--pad) 3.5rem; }
+</style>
+</head>
+<body>
+<header class="head"><h1>The Low Door, winter season</h1><p>Six plays in a room with one entrance</p></header>
+
+<main class="season">
+  <article class="play-card tide">
+    <h2><span class="line" style="--i:0"><span>The Tide</span></span> <span class="line" style="--i:1"><span>Comes Up</span></span> <span class="line" style="--i:2"><span>the Stairs</span></span></h2>
+    <div class="foot"><p><b>Masked lines</b>From 4 November</p><button type="button" hidden>Play again<span class="sr">: The Tide Comes Up the Stairs</span></button></div>
+  </article>
+
+  <article class="play-card half">
+    <h2><span class="cut" data-text="Half a"><span>Half a</span></span> <span class="cut" data-text="House"><span>House</span></span></h2>
+    <div class="foot"><p><b>Split at the waist</b>From 21 November</p><button type="button" hidden>Play again<span class="sr">: Half a House</span></button></div>
+  </article>
+
+  <article class="play-card piano">
+    <h2><span class="line" style="--i:0"><span>Nobody</span></span> <span class="line" style="--i:1"><span>Moves</span></span> <span class="line" style="--i:2"><span>the Piano</span></span></h2>
+    <div class="foot"><p><b>Weight axis</b>From 9 December</p><button type="button" hidden>Play again<span class="sr">: Nobody Moves the Piano</span></button></div>
+  </article>
+
+  <article class="play-card door">
+    <h2><span class="line" style="--i:0"><span>Please</span></span> <span class="line" style="--i:1"><span>Hold the</span></span> <span class="line" style="--i:2"><span>Door</span></span></h2>
+    <div class="foot"><p><b>Crossing slab</b>From 8 January</p><button type="button" hidden>Play again<span class="sr">: Please Hold the Door</span></button></div>
+  </article>
+
+  <article class="play-card breath">
+    <h2><span class="line" style="--i:0"><span>One Long</span></span> <span class="line" style="--i:1"><span>Breath</span></span></h2>
+    <div class="foot"><p><b>Width axis</b>From 27 January</p><button type="button" hidden>Play again<span class="sr">: One Long Breath</span></button></div>
+  </article>
+
+  <article class="play-card home">
+    <!-- Split letters are for eyes only. The plain sentence beside them is what gets read out. -->
+    <h2><span class="sr">Someone Is Home</span><span aria-hidden="true" data-letters><span class="line">Someone</span><span class="line">Is Home</span></span></h2>
+    <div class="foot"><p><b>Letters, out of order</b>From 18 February</p><button type="button" hidden>Play again<span class="sr">: Someone Is Home</span></button></div>
+  </article>
+</main>
+<p class="end">The theatre and its plays are invented for this demo. On a real page, choose one of these and use it once.</p>
+
+<script>
+(() => {
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const cards = [...document.querySelectorAll('.play-card')];
+
+  // Split only the headline that needs it. The order is fixed, not random, so it can be art-directed.
+  const order = [6, 1, 9, 3, 11, 0, 7, 12, 4, 10, 2, 8, 5];
+  let n = 0;
+  document.querySelectorAll('[data-letters] .line').forEach((line) => {
+    line.replaceChildren(...[...line.textContent].map((ch) => {
+      if (ch === ' ') return document.createTextNode(' ');
+      const s = document.createElement('span'); s.className = 'lit'; s.textContent = ch; s.style.setProperty('--n', order[n++ % order.length]); return s;
+    }));
+  });
+
+  function play(card) {
+    card.classList.remove('play');
+    void card.offsetWidth;            // ask for layout once, so removing and adding is seen as a restart
+    card.classList.add('play');
+  }
+  // Start when most of the headline is visible: a reveal nobody saw is only a delay.
+  const seen = new IntersectionObserver((entries) => entries.forEach((e) => {
+    if (!e.isIntersecting) return;
+    seen.unobserve(e.target); play(e.target.closest('.play-card'));
+  }), { threshold: .6 });
+
+  function setup() {
+    cards.forEach((card) => {
+      card.querySelector('button').hidden = calm.matches;
+      if (calm.matches) card.classList.remove('play');
+    });
+  }
+  cards.forEach((card) => {
+    card.querySelector('button').addEventListener('click', () => play(card));
+    if (!calm.matches) seen.observe(card.querySelector('h2'));
+  });
+  calm.addEventListener('change', setup);
+  setup();
+})();
+</script>
+</body>
+</html>

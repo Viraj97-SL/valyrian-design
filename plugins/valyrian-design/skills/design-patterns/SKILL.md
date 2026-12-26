@@ -1,32 +1,78 @@
 ---
 name: design-patterns
-description: Tested, dependency-free starting points for scrollytelling, marquees and logo tickers, hero or opening sections, charts and data stories, and page or list transitions, with accessible, phone, reduced-motion and no-JavaScript behaviour already solved. Use this skill whenever a page needs one of these, or when an existing one is janky, breaks on phones, ignores reduced motion or looks like a template.
+description: Working, dependency-free page parts to build from, including hero sections, kinetic type and headline reveals, image effects, scrollytelling, stacked cards, horizontal galleries, parallax, Apple-style scroll sequences, canvas and WebGL backgrounds, 3D objects, pointer effects, page transitions, marquees, navigation, bento, pricing, forms, tables, footers, charts and live dashboards. Phones, keyboards, reduced motion and missing JavaScript are handled. Use this skill whenever a page needs one of these, or when an existing one is janky, breaks on phones or looks like a template.
 license: MIT
 compatibility: Plain HTML, CSS and JavaScript that can be adapted to any framework.
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # Design patterns
 
-Each pattern has a guide in `references/` and a working page in `assets/`. The behaviour is finished; the look is a placeholder. Shipping the demo styling unchanged would turn it into the next template.
+Each page in `assets/` works by itself. The behaviour is finished. The look belongs to its own invented subject, so shipping it unchanged would make a template.
 
-## Choose
+## Guides
 
-| Need | Guide | Working page |
+| Topic | Guide |
+|---|---|
+| Openings: 16 types and when each fits | `references/openings.md` |
+| Hero sections | `references/heroes.md` |
+| Type and image effects | `references/type-and-image-effects.md` |
+| Scrollytelling | `references/scrollytelling.md` |
+| Other scroll effects | `references/scroll-effects.md` |
+| Canvas, 3D and pointer effects | `references/canvas-3d-and-pointer.md` |
+| Marquees | `references/marquee.md` |
+| Transitions | `references/transitions.md` |
+| Components | `references/components.md` |
+| Charts | `references/charts.md` |
+| More charts and dashboards | `references/charts-and-dashboards.md` |
+
+## Pages
+
+<!-- table:start -->
+| Page in `assets/` | Kind | Use |
 |---|---|---|
-| Explain something step by step while scrolling | `references/scrollytelling.md` | `assets/scrollytelling.html` |
-| Show numbers | `references/charts.md` | `assets/charts.html` |
-| First screen of a page | `references/openings.md` | `assets/openings.html` |
-| A moving strip | `references/marquee.md` | `assets/marquee.html` |
-| List to detail, filtering, dialogs | `references/transitions.md` | `assets/transitions.html` |
+| `hero-portfolio.html` | Heroes | A personal site, studio or freelancer whose skill can be shown in the first ten seconds instead of described |
+| `openings.html` | Heroes | Compare a working product, a statement, an index of work and live data as first screens. |
+| `hero-editorial.html` | Heroes | A publication, issue, collection or long read where one strong picture and ranked cover lines should pull people inside |
+| `hero-video-poster.html` | Heroes | A place, journey or process that is best understood by seeing it move, with a finished still picture first and a pause button always in reach |
+| `hero-luxury.html` | Heroes | A rare or costly thing that gains value from being left alone: jewellery, a single edition, a room, an instrument |
+| `hero-product-stage.html` | Heroes | One physical product whose parts explain why it is good, taken apart and put back together by the reader's own scrolling |
+| `hero-split-story.html` | Heroes | Two ideas that explain each other, such as source and product or plan and result, where the overlap itself makes the point |
+| `type-kinetic.html` | Type | A short word whose meaning is physical, such as stretch, press, breathe or grow, on a page that can afford one playful moment |
+| `type-reveals.html` | Type | One headline on a page deserves an entrance, and the way it enters can say what the words say |
+| `image-reveals.html` | Images | A picture holds more than one glance can take in: a before and after, a hidden layer, a small detail, a moment of unveiling |
+| `scrollytelling.html` | Scroll | Explain an idea in steps while one graphic stays in place and changes. |
+| `scroll-chapters.html` | Scroll | A long read in clearly different parts, where readers want to know where they are and jump between them |
+| `scroll-horizontal-gallery.html` | Scroll | A row of things whose sideways order is real: a street, a timeline, a shelf, a set of plates |
+| `scroll-parallax-scene.html` | Scroll | One opening picture where depth itself is the message: a place, a journey, a scale from near to far |
+| `scroll-sequence.html` | Scroll | One object that must be seen from several sides, where each side has something to say |
+| `scroll-stacked-cards.html` | Scroll | Three to six steps where each one is laid over the last, so covering the old card is part of the meaning |
+| `marquee.html` | Motion | A moving strip of names that also exist in a normal list, with a real pause button. |
+| `css-3d-object.html` | Canvas and 3D | A boxy product with something to read on every side: packaging, a book, a card, a device |
+| `canvas-generative.html` | Canvas and 3D | When the subject has a real pattern, rule or data set of its own that can draw itself behind the words |
+| `transitions.html` | Interaction | Move from list to detail, filter with reordering, and open a dialog without losing focus. |
+| `page-transitions.html` | Interaction | A small site where moving between pages should show how they relate: into a thing, along to the next, across to somewhere else |
+| `pointer-interactions.html` | Interaction | When the hand can do something words cannot: look under, catch the light, aim easily, or throw |
+| `forms.html` | Components | A form with enough questions to need steps: validation, error summary, saved progress, review and success |
+| `data-table.html` | Components | Ten to a few hundred rows that people sort, filter, select and act on, at a desk or on a phone |
+| `feedback-states.html` | Components | Any screen that loads, saves or deletes: loading, empty, error, offline, success, toast with undo, and dialogs |
+| `footers.html` | Components | Choosing what the end of a page is for: help, arrival, credits, a goodbye or opening hours |
+| `cards-and-bento.html` | Components | Choosing a card by what people do with it: compare, browse, scan or select, and sizing bento cells by their content |
+| `testimonials-and-proof.html` | Components | Showing evidence for a claim: before and after, a full spread of ratings, quotes with their context, a claims ledger and admitted failures |
+| `pricing.html` | Components | Plans whose best choice depends on how much someone uses them: ask for the usage, then show every cost on one scale |
+| `navigation.html` | Components | A site with many sections: header with a large menu panel, phone menu, command palette, breadcrumbs and tabs |
+| `charts.html` | Charts | Show a finding with a line, ranked bars or small multiples, with a table behind each. |
+| `charts-more.html` | Charts | Picking a chart by its question: slope, dumbbell, histogram, strip, scatter, heatmap, waffle, bullet, single bar, flow and threshold line |
+| `dashboard-live.html` | Charts | One person watching something that changes and deciding what to do: live readings, pause, stale data, detail and an action |
+<!-- table:end -->
 
 ## Use
 
-1. Read only the guide you need, starting with "When not to". Often a still version is better, and saying so is a good answer.
-2. Copy the relevant part of the working page into the project's stack. Keep the structure, focus handling and media queries, because that is where the hard problems are solved.
-3. Restyle it from the project's `DESIGN.md`: type, spacing, shape and motion, not only the colour variables.
+1. Read the guide for the pattern, starting with when not to use it. A still version is often better, and saying so is a good answer.
+2. Take the relevant part into the project's stack. Keep the structure, focus handling and media queries, because that is where the hard problems are solved.
+3. Restyle it from the project's `DESIGN.md`: type, spacing, shape and motion, not only the colours.
 4. Replace all demo content with real content.
-5. Check it against the guide's acceptance criteria at phone width, with reduced motion, and with scripts off.
+5. Check it against the guide's acceptance criteria on a phone width, with reduced motion, and with scripts off.
 
-If the project already uses a suitable library, use that and carry the behaviour over. Do not add a second animation or chart library for one effect.
+If the project already uses a suitable library, carry the behaviour over to that. Do not add a second animation or chart library for one effect. One or two effects per page is plenty.

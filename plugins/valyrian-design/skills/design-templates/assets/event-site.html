@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Long Table, 12 June 2027, Tarrow Quay</title>
+<!-- valyrian: {"title":"The schedule is the venue","category":"Template","use":"A one-day festival, conference or open day with a programme to browse and tickets to buy.","tags":["event","festival","schedule","tickets"],"tech":"CSS grid timeline, horizontal scroll that turns vertical on phones, SVG, vanilla JS"} -->
+<style>
+/* Copy the font files you need next to your CSS, with their -OFL.txt files. */
+@font-face{font-family:"Anybody";src:url("../../design-library/fonts/anybody.woff2") format("woff2");font-weight:100 900;font-stretch:50% 150%;font-display:swap}
+@font-face{font-family:"Familjen Grotesk";src:url("../../design-library/fonts/familjengrotesk.woff2") format("woff2");font-weight:400 700;font-display:swap}
+
+/* RESTYLE HERE. Tomato floor, white cloth, butter for anything you can press. */
+:root{
+  --floor:#f2583a; --ink:#2c0710; --wine:#5c0f26; --cloth:#fff8ee; --stripe:#f9c6ba; --butter:#ffcf4d; --leaf:#1f6b45;
+  --display:"Anybody","Arial Black",Impact,sans-serif; --text:"Familjen Grotesk","Trebuchet MS",system-ui,sans-serif;
+  --gutter:clamp(1.125rem,4vw,4.5rem);
+  --half:8.75rem;            /* width of half an hour at the table */
+  --dish:11.5rem;
+}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html{color-scheme:light;scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--floor);color:var(--ink);font:500 1.125rem/1.45 var(--text)}
+h1,h2,h3,p,ul,ol,dl,dd{margin:0;padding:0}
+h1,h2{font-family:var(--display);text-wrap:balance}
+h2{font-size:clamp(2.25rem,1.4rem + 3.4vw,4.75rem);font-weight:850;font-stretch:78%;line-height:.95;letter-spacing:-.02em}
+h3{font-size:1.4375rem;font-weight:700;line-height:1.12;letter-spacing:-.02em}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+a{color:inherit;text-underline-offset:.2em}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radius:4px}
+.skip{position:absolute;left:1rem;top:.5rem;z-index:9;background:var(--ink);color:#fff;padding:.7rem 1rem}
+.skip:not(:focus),.sr{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.defs{position:absolute;width:0;height:0}
+.btn{min-height:44px;padding:.3rem 1.1rem;border:0;border-radius:999px;background:var(--butter);color:var(--ink);font-weight:700;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.btn:hover{background:#fff}.btn[aria-pressed=true]{background:var(--ink);color:#fff}
+.btn.big{min-height:60px;padding:0 1.8rem;font-size:1.25rem}
+
+/* OPENING. The word "Long" is set in the widest cut of the typeface, because that is the festival. */
+.open{position:relative;min-height:min(100svh,75vw + 6rem);display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto 1fr;overflow:hidden}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem 2rem;padding:1rem var(--gutter);font-weight:700}
+.top p{margin-right:auto}.top a:not(.btn){min-height:44px;display:inline-flex;align-items:center;text-decoration:none}.top a:not(.btn):hover{text-decoration:underline}
+.open h1{padding:0 var(--gutter);line-height:.74;font-weight:900;text-transform:none;position:relative;z-index:1}
+.open h1 span{display:block}
+.open .sm{font-size:7.4vw;font-stretch:60%;letter-spacing:-.01em;line-height:.9}
+.open .lg{font-size:23vw;font-stretch:150%;letter-spacing:-.045em;margin-left:-.05em;line-height:.76;padding-bottom:.04em}
+.spread{position:relative;margin-top:clamp(1rem,2.5vw,2.5rem);background:repeating-linear-gradient(90deg,var(--cloth) 0 3.2rem,var(--stripe) 3.2rem 4rem);min-height:17rem}
+.spread svg{position:absolute;overflow:visible}
+.invite{position:absolute;left:var(--gutter);top:clamp(1.25rem,3vw,2.75rem);z-index:2;background:var(--cloth);padding:1.35rem 1.5rem 1.5rem;width:min(24rem,calc(100% - 2*var(--gutter)));transform:rotate(-1.6deg);box-shadow:0 2px 0 #e9b8a9,0 14px 28px rgb(92 15 38/.22)}
+.invite p:first-child{font:800 1.75rem/1.05 var(--display);font-stretch:76%;letter-spacing:-.015em}
+.invite p+p{margin:.6rem 0 1.1rem}
+.d1{width:31vw;right:21vw;top:-9vw}.d2{width:23vw;right:-3vw;top:1vw}.d3{width:18vw;right:47vw;bottom:-6vw}
+
+/* THE TABLE. A real timeline: columns are half hours, the cloth is the surface, people sit on both sides. */
+.day{padding-top:clamp(4rem,8vw,7rem)}
+.head{padding:0 var(--gutter);display:flex;flex-wrap:wrap;gap:1.25rem 3rem;align-items:end;justify-content:space-between}
+.head p{max-width:42ch}
+.steer{display:flex;gap:.5rem}
+.track{overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scroll-padding-left:var(--gutter);scrollbar-color:var(--wine) transparent;margin-top:1.5rem;padding-bottom:1rem}
+.sit{list-style:none;margin:0;padding:0 var(--gutter);position:relative;display:grid;width:max-content;
+  grid-template-columns:repeat(23,var(--half));grid-template-rows:minmax(16rem,auto) calc(var(--dish) + 1rem) 2rem calc(var(--dish) + 1rem) minmax(16rem,auto)}
+.cloth{grid-column:1/-1;grid-row:2/5;margin-inline:calc(var(--gutter)*-1) 0;border-radius:0 1.5rem 1.5rem 0;background:repeating-linear-gradient(90deg,var(--cloth) 0 3.2rem,var(--stripe) 3.2rem 4rem);box-shadow:0 10px 0 var(--wine)}
+.hours{grid-column:1/-1;grid-row:3;display:grid;grid-template-columns:subgrid;position:relative;font-weight:700}
+.hours span{grid-column:var(--c);grid-row:1;justify-self:start;background:var(--cloth);padding:.1rem .6rem;border-radius:999px;align-self:center;translate:-.6rem 0}
+.sit li:not(.cloth):not(.hours){grid-column:var(--c)/span var(--n);scroll-snap-align:start;display:flex;flex-direction:column;position:relative;min-width:0}
+.far{grid-row:1/3;justify-content:flex-end}.near{grid-row:4/6;flex-direction:column-reverse!important;justify-content:flex-end}
+.dish{width:var(--dish);height:var(--dish);flex:none;margin-block:.5rem;filter:drop-shadow(0 5px 0 rgb(92 15 38/.22))}
+.card{padding:.75rem 1.25rem 1rem 0;max-width:19rem}
+.when{font-weight:700}.who{font-weight:600;font-style:normal}
+.card h3{margin:.15rem 0 .1rem}.card p:not(.when):not(.who){margin-top:.35rem}.card .btn{margin-top:.75rem}
+.full{font-weight:700}
+.main h3{font:850 2.75rem/.95 var(--display);font-stretch:80%}.main .card{max-width:30rem}
+.feast{display:flex;gap:.6rem;align-items:center;height:calc(var(--dish) + 1rem)}.feast .dish{width:10rem;height:10rem;margin:0}
+.saved .dish{filter:drop-shadow(0 0 0 var(--leaf)) drop-shadow(0 5px 0 rgb(92 15 38/.3))}
+.chairs{position:absolute}
+@media(max-width:47.99rem){
+  .open{min-height:0}
+  .open .lg{font-size:22.4vw}.open .sm{font-size:20vw}
+  .top a:not(.btn){display:none}
+  .spread{min-height:31rem}.d1{width:72vw;right:-14vw;top:auto;bottom:-4rem}.d2{display:none}.d3{width:40vw;right:auto;left:-8vw;bottom:-1.5rem}
+  .steer{display:none}
+  /* On a phone the table turns and runs down the page */
+  .track{overflow:visible;padding:0;margin-top:2rem}
+  .sit{display:block;width:auto;padding:0}
+  .cloth{position:absolute;inset:0 auto 0 0;width:39vw;margin:0;border-radius:0 0 1rem 0;background:repeating-linear-gradient(0deg,var(--cloth) 0 3.2rem,var(--stripe) 3.2rem 4rem);box-shadow:6px 0 0 var(--wine)}
+  .hours{display:none!important}
+  .sit li:not(.cloth):not(.hours){display:grid!important;grid-template-columns:39vw 1fr;align-items:start;padding:1.1rem 0}
+  .dish,.main .dish{width:33vw;height:33vw;grid-column:1;grid-row:1;margin:0 0 0 2vw}
+  .card,.main .card{grid-column:2;grid-row:1;padding:0 var(--gutter) .5rem 1.35rem;max-width:none}
+  .main h3{font-size:2.25rem}
+  .feast{display:grid;gap:.5rem;height:auto;grid-column:1;grid-row:1}.feast .dish{width:33vw;height:33vw;grid-area:auto;margin-left:2vw}.feast .dish:nth-child(n+3){display:none}
+}
+
+/* YOUR DAY */
+.mine{margin-top:clamp(3rem,6vw,5rem);background:var(--wine);color:#fff;padding:clamp(3rem,6vw,5rem) var(--gutter);display:grid;gap:1.5rem 4rem}
+.mine :focus-visible,.pay :focus-visible{outline-color:#fff}
+@media(min-width:56rem){.mine{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}}
+.mine ul{list-style:none;border-top:2px solid #b06a7e}
+.mine li{display:grid;grid-template-columns:8.5rem 1fr auto;gap:.1rem 1rem;align-items:center;padding:.7rem 0;border-bottom:1px solid #8e4259}
+.mine li b{font-size:1.25rem;line-height:1.2}.mine li button{border:0;background:none;min-height:44px;text-decoration:underline;color:#fff;font-weight:600}
+.mine .clash{grid-column:2/-1;color:var(--butter);font-weight:600}
+.mine .none{font-size:1.25rem;max-width:34ch}
+
+/* TICKETS */
+.pay{background:var(--leaf);color:#fff;padding:clamp(3.5rem,7vw,6.5rem) var(--gutter);display:grid;gap:2.5rem clamp(2rem,6vw,6rem);align-items:center}
+@media(min-width:62rem){.pay{grid-template-columns:minmax(0,6fr) minmax(0,5fr)}}
+.kinds{list-style:none;margin:1.75rem 0 1.25rem;padding:0;border-top:2px solid #8bc0a3}
+.kinds li{display:grid;grid-template-columns:1fr auto auto;gap:.1rem 1.25rem;align-items:center;padding:.85rem 0;border-bottom:1px solid #5c9a7c}
+.kinds b{font-size:1.375rem;letter-spacing:-.015em;display:block;line-height:1.2}.kinds span span{color:#d6ebde}
+.kinds .cost{font:800 1.625rem var(--display);font-stretch:78%}
+.step{display:flex;align-items:center;gap:.4rem}
+.step button{width:44px;height:44px;border-radius:50%;border:2px solid #fff;background:none;font-size:1.375rem;font-weight:700;line-height:1}
+.step button:hover:not(:disabled){background:#fff;color:var(--leaf)}.step button:disabled{border-color:#6ba487;color:#9cc7b0;cursor:default}
+.step output{min-width:1.75rem;text-align:center;font-weight:700;font-size:1.25rem}
+.sum{display:flex;flex-wrap:wrap;gap:1rem 1.5rem;align-items:center}
+.sum p{font-size:1.25rem;font-weight:600}.sum b{font:850 2.5rem/1 var(--display);font-stretch:78%;display:block}
+.sum .btn:disabled{background:#3f8462;color:#cfe5d8;cursor:default}
+.seats svg{display:block;width:100%;height:auto}
+.seat{transition:transform 260ms cubic-bezier(.2,.9,.3,1.2)}
+.err{flex-basis:100%;color:#ffdf8a}
+@media(max-width:35.99rem){.kinds li{grid-template-columns:1fr auto}.kinds li>span:first-child{grid-column:1/-1}.mine li{grid-template-columns:1fr auto}.mine li>span{grid-column:1/-1}.mine .clash{grid-column:1/-1}}
+
+/* GETTING THERE */
+.quay{background:var(--cloth);display:grid;gap:2.5rem clamp(2rem,5vw,5rem);padding:clamp(3.5rem,7vw,6.5rem) var(--gutter)}
+@media(min-width:62rem){.quay{grid-template-columns:minmax(0,7fr) minmax(0,5fr);align-items:center}}
+.quay svg{display:block;width:100%;height:auto;font:700 21px var(--text);fill:var(--ink)}
+.quay dl{margin-top:1.5rem}.quay dt{font-weight:700;font-size:1.25rem;margin-top:1rem}
+.ask{background:var(--butter);padding:clamp(3.5rem,7vw,6.5rem) var(--gutter)}
+.ask details{border-bottom:2px solid var(--ink);max-width:56rem}.ask h2+details{margin-top:1.5rem}
+.ask summary{cursor:pointer;font-size:1.375rem;font-weight:700;padding:1rem 0}.ask details p{padding-bottom:1.25rem;max-width:60ch}
+footer{padding:2.5rem var(--gutter) 3rem;display:flex;flex-wrap:wrap;gap:1rem 3rem;align-items:center;font-weight:600}footer p{margin-right:auto}
+dialog{border:0;padding:clamp(1.5rem,4vw,2.5rem);width:min(32rem,calc(100% - 2rem));background:var(--cloth);color:var(--ink)}dialog::backdrop{background:rgb(44 7 16/.65)}
+dialog p{margin:.9rem 0}dialog label{display:block;font-weight:700}dialog input{width:100%;height:52px;border:2px solid var(--ink);border-radius:6px;padding:0 .9rem;background:#fff;margin:.35rem 0}
+dialog .err{color:#a01c1c;font-weight:700;margin:.2rem 0}dialog .err:empty{display:none}
+dialog .row{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1rem}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.seat{transition:none}}
+</style>
+</head>
+<body>
+<a class="skip" href="#day">Skip to the programme</a>
+<svg class="defs" aria-hidden="true"><defs><g id="bread"><g transform="rotate(-24)"><rect x="-104" y="-52" width="208" height="104" rx="50" fill="#b9682a"/><rect x="-96" y="-44" width="192" height="80" rx="40" fill="#d98d45"/><g stroke="#fbe3bd" stroke-width="10" stroke-linecap="round"><path d="M-58 24L-34-26M-14 26L10-28M30 24L54-24"/></g></g></g><g id="soup"><circle r="96" fill="#2f5fa8"/><circle r="88" fill="none" stroke="#fff" stroke-width="3"/><circle r="70" fill="#fff"/><circle r="66" fill="#d8391c"/><path d="M-40 8c10-40 70-40 74-4 2 30-46 36-48 8-2-18 26-22 28-6" fill="none" stroke="#ffe7cf" stroke-width="8" stroke-linecap="round"/><g fill="#2f7d4f"><path d="M22 34q14-14 26 0-14 12-26 0zM-52-18q4-18 20-16-2 18-20 16z"/></g></g><g id="dumpling"><circle r="96" fill="#cfe3b4"/><circle r="72" fill="#e6f1d6"/><g transform="rotate(0) translate(46 0)"><path d="M-6-20q34 0 34 20t-34 20q10-20 0-40z" fill="#f6e2bd" stroke="#c99a5b" stroke-width="3"/><path d="M4-14q8 14 0 28M13-12q6 12 0 24" fill="none" stroke="#c99a5b" stroke-width="2.500"/></g><g transform="rotate(51) translate(46 0)"><path d="M-6-20q34 0 34 20t-34 20q10-20 0-40z" fill="#f6e2bd" stroke="#c99a5b" stroke-width="3"/><path d="M4-14q8 14 0 28M13-12q6 12 0 24" fill="none" stroke="#c99a5b" stroke-width="2.500"/></g><g transform="rotate(103) translate(46 0)"><path d="M-6-20q34 0 34 20t-34 20q10-20 0-40z" fill="#f6e2bd" stroke="#c99a5b" stroke-width="3"/><path d="M4-14q8 14 0 28M13-12q6 12 0 24" fill="none" stroke="#c99a5b" stroke-width="2.500"/></g><g transform="rotate(154) translate(46 0)"><path d="M-6-20q34 0 34 20t-34 20q10-20 0-40z" fill="#f6e2bd" stroke="#c99a5b" stroke-width="3"/><path d="M4-14q8 14 0 28M13-12q6 12 0 24" fill="none" stroke="#c99a5b" stroke-width="2.500"/></g><g transform="rotate(206) translate(46 0)"><path d="M-6-20q34 0 34 20t-34 20q10-20 0-40z" fill="#f6e2bd" stroke="#c99a5b" stroke-width="3"/><path d="M4-14q8 14 0 28M13-12q6 12 0 24" fill="none" stroke="#c99a5b" stroke-width="2.500"/></g><g transform="rotate(257) translate(46 0)"><path d="M-6-20q34 0 34 20t-34 20q10-20 0-40z" fill="#f6e2bd" stroke="#c99a5b" stroke-width="3"/><path d="M4-14q8 14 0 28M13-12q6 12 0 24" fill="none" stroke="#c99a5b" stroke-width="2.500"/></g><g transform="rotate(309) translate(46 0)"><path d="M-6-20q34 0 34 20t-34 20q10-20 0-40z" fill="#f6e2bd" stroke="#c99a5b" stroke-width="3"/><path d="M4-14q8 14 0 28M13-12q6 12 0 24" fill="none" stroke="#c99a5b" stroke-width="2.500"/></g><circle r="19" fill="#5a2413"/><circle r="13" fill="#7e3517"/></g><g id="pie"><circle r="96" fill="#8a4a1c"/><circle r="86" fill="#7a1230"/><g stroke="#e2a052" stroke-width="15"><path d="M-60-62V62M-20-84V84M20-84V84M60-62V62M-62-60H62M-84-20H84M-84 20H84M-62 60H62"/></g><circle r="86" fill="none" stroke="#d08a3c" stroke-width="16"/><g transform="rotate(0) translate(88 0)"><circle r="7" fill="#e9b06a"/></g><g transform="rotate(20) translate(88 0)"><circle r="7" fill="#e9b06a"/></g><g transform="rotate(40) translate(88 0)"><circle r="7" fill="#e9b06a"/></g><g transform="rotate(60) translate(88 0)"><circle r="7" fill="#e9b06a"/></g><g transform="rotate(80) translate(88 0)"><circle r="7" fill="#e9b06a"/></g><g transform="rotate(100) translate(88 0)"><circle r="7" fill="#e9b06a"/></g><g transform="rotate(120) translate(88 0)"><circle r="7" fill="#e9b06a"/></g><g transform="rotate(140) translate(88 0)"><circle r="7" fill="#e9b06a"/></g><g transform="rotate(160) translate(88 0)"><circle r="7" fill="#e9b06a"/></g><g transform="rotate(180) translate(88 0)"><circle r="7" fill="#e9b06a"/></g><g transform="rotate(200) translate(88 0)"><circle r="7" fill="#e9b06a"/></g><g transform="rotate(220) translate(88 0)"><circle r="7" fill="#e9b06a"/></g><g transform="rotate(240) translate(88 0)"><circle r="7" fill="#e9b06a"/></g><g transform="rotate(260) translate(88 0)"><circle r="7" fill="#e9b06a"/></g><g transform="rotate(280) translate(88 0)"><circle r="7" fill="#e9b06a"/></g><g transform="rotate(300) translate(88 0)"><circle r="7" fill="#e9b06a"/></g><g transform="rotate(320) translate(88 0)"><circle r="7" fill="#e9b06a"/></g><g transform="rotate(340) translate(88 0)"><circle r="7" fill="#e9b06a"/></g></g><g id="noodle"><circle r="96" fill="#1f6b52"/><circle r="80" fill="#f3b941"/><g fill="none" stroke="#fff0c4" stroke-width="7" stroke-linecap="round"><path d="M-62 -26q30-30 60 0t50 8"/><path d="M-53 -19q30-40 60 0t47 14"/><path d="M-44 -12q30-50 60 0t44 20"/><path d="M-35 -5q30-30 60 0t41 26"/><path d="M-26 2q30-40 60 0t38 8"/><path d="M-17 -21q30-50 60 0t35 14"/><path d="M-8 -14q30-30 60 0t32 20"/></g><g><circle cx="-26" cy="34" r="21" fill="#fff"/><circle cx="-26" cy="34" r="10" fill="#f08a1d"/><path d="M22 28l34 10-6 16-34-10z" fill="#d8391c"/></g></g><g id="fish"><circle r="96" fill="#2f5fa8"/><circle r="88" fill="none" stroke="#fff" stroke-width="3"/><circle r="70" fill="#fff"/><g transform="rotate(-18)"><path d="M-62 0q34-34 84 0l30-20q-6 20 0 40L22 0q-50 34-84 0z" transform="translate(4 0)" fill="#8fa9b5"/><path d="M-20-12q8 12 0 24M-2-12q8 12 0 24" fill="none" stroke="#5f7c8a" stroke-width="3"/><circle cx="-40" cy="-3" r="4" fill="#33090f"/></g><path d="M20-44a20 20 0 0 1 34 20z" fill="#ffce4a" stroke="#f0a51e" stroke-width="3"/><circle cx="-34" cy="40" r="6" fill="#4f9b3f"/><circle cx="-20" cy="46" r="6" fill="#4f9b3f"/><circle cx="-8" cy="38" r="6" fill="#4f9b3f"/><circle cx="6" cy="47" r="6" fill="#4f9b3f"/><circle cx="18" cy="40" r="6" fill="#4f9b3f"/><circle cx="-24" cy="33" r="6" fill="#4f9b3f"/></g><g id="citrus"><circle r="96" fill="#fff"/><circle r="96" fill="none" stroke="#e9c9bd" stroke-width="2"/><circle r="70" fill="none" stroke="#efd9cf" stroke-width="3"/><g transform="translate(-26 -20)"><circle r="36" fill="#f4902a"/><circle r="31" fill="#ffe9b8"/><g transform="rotate(10) translate(0 0)"><path d="M4-1L27-9A27 27 0 0 1 27 9L4 1z" fill="#f4902a"/></g><g transform="rotate(55) translate(0 0)"><path d="M4-1L27-9A27 27 0 0 1 27 9L4 1z" fill="#f4902a"/></g><g transform="rotate(100) translate(0 0)"><path d="M4-1L27-9A27 27 0 0 1 27 9L4 1z" fill="#f4902a"/></g><g transform="rotate(145) translate(0 0)"><path d="M4-1L27-9A27 27 0 0 1 27 9L4 1z" fill="#f4902a"/></g><g transform="rotate(190) translate(0 0)"><path d="M4-1L27-9A27 27 0 0 1 27 9L4 1z" fill="#f4902a"/></g><g transform="rotate(235) translate(0 0)"><path d="M4-1L27-9A27 27 0 0 1 27 9L4 1z" fill="#f4902a"/></g><g transform="rotate(280) translate(0 0)"><path d="M4-1L27-9A27 27 0 0 1 27 9L4 1z" fill="#f4902a"/></g><g transform="rotate(325) translate(0 0)"><path d="M4-1L27-9A27 27 0 0 1 27 9L4 1z" fill="#f4902a"/></g></g><g transform="translate(32 -14)"><circle r="32" fill="#e8503a"/><circle r="27" fill="#ffe9b8"/><g transform="rotate(10) translate(0 0)"><path d="M4-1L23-8A23 23 0 0 1 23 8L4 1z" fill="#e8503a"/></g><g transform="rotate(55) translate(0 0)"><path d="M4-1L23-8A23 23 0 0 1 23 8L4 1z" fill="#e8503a"/></g><g transform="rotate(100) translate(0 0)"><path d="M4-1L23-8A23 23 0 0 1 23 8L4 1z" fill="#e8503a"/></g><g transform="rotate(145) translate(0 0)"><path d="M4-1L23-8A23 23 0 0 1 23 8L4 1z" fill="#e8503a"/></g><g transform="rotate(190) translate(0 0)"><path d="M4-1L23-8A23 23 0 0 1 23 8L4 1z" fill="#e8503a"/></g><g transform="rotate(235) translate(0 0)"><path d="M4-1L23-8A23 23 0 0 1 23 8L4 1z" fill="#e8503a"/></g><g transform="rotate(280) translate(0 0)"><path d="M4-1L23-8A23 23 0 0 1 23 8L4 1z" fill="#e8503a"/></g><g transform="rotate(325) translate(0 0)"><path d="M4-1L23-8A23 23 0 0 1 23 8L4 1z" fill="#e8503a"/></g></g><g transform="translate(4 36)"><circle r="32" fill="#ffb92e"/><circle r="27" fill="#ffe9b8"/><g transform="rotate(10) translate(0 0)"><path d="M4-1L23-8A23 23 0 0 1 23 8L4 1z" fill="#ffb92e"/></g><g transform="rotate(55) translate(0 0)"><path d="M4-1L23-8A23 23 0 0 1 23 8L4 1z" fill="#ffb92e"/></g><g transform="rotate(100) translate(0 0)"><path d="M4-1L23-8A23 23 0 0 1 23 8L4 1z" fill="#ffb92e"/></g><g transform="rotate(145) translate(0 0)"><path d="M4-1L23-8A23 23 0 0 1 23 8L4 1z" fill="#ffb92e"/></g><g transform="rotate(190) translate(0 0)"><path d="M4-1L23-8A23 23 0 0 1 23 8L4 1z" fill="#ffb92e"/></g><g transform="rotate(235) translate(0 0)"><path d="M4-1L23-8A23 23 0 0 1 23 8L4 1z" fill="#ffb92e"/></g><g transform="rotate(280) translate(0 0)"><path d="M4-1L23-8A23 23 0 0 1 23 8L4 1z" fill="#ffb92e"/></g><g transform="rotate(325) translate(0 0)"><path d="M4-1L23-8A23 23 0 0 1 23 8L4 1z" fill="#ffb92e"/></g></g></g><g id="cheese"><circle r="96" fill="#b87a45"/><path d="M-70-30H70M-88 14H88M-60 62H60" stroke="#9c6334" stroke-width="3"/><path d="M0 0L66-22A70 70 0 1 1 40-57z" fill="#ffce4a" stroke="#e0a51e" stroke-width="5" transform="translate(-8 8)"/><path d="M14-6L78-46 62-68z" fill="#ffe08a" stroke="#e0a51e" stroke-width="4"/><g fill="#eeb52a"><circle cx="-38" cy="-8" r="9"/><circle cx="-14" cy="42" r="12"/><circle cx="26" cy="36" r="7"/></g></g><g id="radish"><circle r="96" fill="#cfe3b4"/><circle r="72" fill="#e6f1d6"/><g transform="rotate(12) translate(44 0)"><path d="M0-4q14-24 34-10t0 28q-20 14-34-10z" fill="#d7265b"/><path d="M34 0h12" stroke="#fff" stroke-width="4"/><path d="M0 0q-22-18-34-6 6 16 34 6z" fill="#2f7d4f"/></g><g transform="rotate(72) translate(44 0)"><path d="M0-4q14-24 34-10t0 28q-20 14-34-10z" fill="#d7265b"/><path d="M34 0h12" stroke="#fff" stroke-width="4"/><path d="M0 0q-22-18-34-6 6 16 34 6z" fill="#2f7d4f"/></g><g transform="rotate(132) translate(44 0)"><path d="M0-4q14-24 34-10t0 28q-20 14-34-10z" fill="#d7265b"/><path d="M34 0h12" stroke="#fff" stroke-width="4"/><path d="M0 0q-22-18-34-6 6 16 34 6z" fill="#2f7d4f"/></g><g transform="rotate(192) translate(44 0)"><path d="M0-4q14-24 34-10t0 28q-20 14-34-10z" fill="#d7265b"/><path d="M34 0h12" stroke="#fff" stroke-width="4"/><path d="M0 0q-22-18-34-6 6 16 34 6z" fill="#2f7d4f"/></g><g transform="rotate(252) translate(44 0)"><path d="M0-4q14-24 34-10t0 28q-20 14-34-10z" fill="#d7265b"/><path d="M34 0h12" stroke="#fff" stroke-width="4"/><path d="M0 0q-22-18-34-6 6 16 34 6z" fill="#2f7d4f"/></g><g transform="rotate(312) translate(44 0)"><path d="M0-4q14-24 34-10t0 28q-20 14-34-10z" fill="#d7265b"/><path d="M34 0h12" stroke="#fff" stroke-width="4"/><path d="M0 0q-22-18-34-6 6 16 34 6z" fill="#2f7d4f"/></g></g><g id="egg"><circle r="96" fill="#2b2a2d"/><circle r="84" fill="#3b3a3f"/><path d="M-60-10q-6-44 34-40 26-18 44 6 40 0 40 34 18 32-22 46-20 30-52 14-42 6-38-28-10-14-6-32z" fill="#fff"/><circle cx="-14" cy="-12" r="19" fill="#ffb92e"/><circle cx="26" cy="16" r="19" fill="#ffb92e"/><path d="M90-8h60v16H90z" fill="#2b2a2d" transform="rotate(-40)"/></g><g id="tart"><circle r="96" fill="#fff"/><circle r="96" fill="none" stroke="#e9c9bd" stroke-width="2"/><circle r="70" fill="none" stroke="#efd9cf" stroke-width="3"/><circle r="66" fill="#d08a3c"/><circle r="56" fill="#ffe08a"/><g transform="rotate(0) translate(38 0)"><path d="M-16 0q16-17 32 0-16 17-32 0z" fill="#7a1230"/><path d="M-10 0h20" stroke="#c43a5c" stroke-width="3"/></g><g transform="rotate(40) translate(38 0)"><path d="M-16 0q16-17 32 0-16 17-32 0z" fill="#7a1230"/><path d="M-10 0h20" stroke="#c43a5c" stroke-width="3"/></g><g transform="rotate(80) translate(38 0)"><path d="M-16 0q16-17 32 0-16 17-32 0z" fill="#7a1230"/><path d="M-10 0h20" stroke="#c43a5c" stroke-width="3"/></g><g transform="rotate(120) translate(38 0)"><path d="M-16 0q16-17 32 0-16 17-32 0z" fill="#7a1230"/><path d="M-10 0h20" stroke="#c43a5c" stroke-width="3"/></g><g transform="rotate(160) translate(38 0)"><path d="M-16 0q16-17 32 0-16 17-32 0z" fill="#7a1230"/><path d="M-10 0h20" stroke="#c43a5c" stroke-width="3"/></g><g transform="rotate(200) translate(38 0)"><path d="M-16 0q16-17 32 0-16 17-32 0z" fill="#7a1230"/><path d="M-10 0h20" stroke="#c43a5c" stroke-width="3"/></g><g transform="rotate(240) translate(38 0)"><path d="M-16 0q16-17 32 0-16 17-32 0z" fill="#7a1230"/><path d="M-10 0h20" stroke="#c43a5c" stroke-width="3"/></g><g transform="rotate(280) translate(38 0)"><path d="M-16 0q16-17 32 0-16 17-32 0z" fill="#7a1230"/><path d="M-10 0h20" stroke="#c43a5c" stroke-width="3"/></g><g transform="rotate(320) translate(38 0)"><path d="M-16 0q16-17 32 0-16 17-32 0z" fill="#7a1230"/><path d="M-10 0h20" stroke="#c43a5c" stroke-width="3"/></g><circle r="13" fill="#7a1230"/></g><g id="coffee"><circle r="84" fill="#fff" stroke="#e9c9bd" stroke-width="2"/><rect x="40" y="-9" width="44" height="18" rx="9" fill="#ffce4a" transform="rotate(35)"/><circle r="50" fill="#ffce4a"/><circle r="40" fill="#4a2414"/><path d="M-18-12q16-14 30 2" fill="none" stroke="#9a5a35" stroke-width="6" stroke-linecap="round"/></g></defs></svg>
+
+<header class="open">
+  <div class="top"><p>Tarrow Quay, Saturday 12 June 2027</p><a href="#day">The day</a><a href="#quay">Getting there</a><a href="#ask">Questions</a><a class="btn" href="#tickets">Get a seat</a></div>
+  <h1><span class="sm">The</span><span class="lg">Long</span><span class="sm">Table</span></h1>
+  <div class="spread">
+    <svg class="d3" viewBox="-110 -110 220 220" aria-hidden="true"><use href="#pie"/></svg>
+    <svg class="d1" viewBox="-110 -110 220 220" aria-hidden="true"><use href="#soup"/></svg>
+    <svg class="d2" viewBox="-110 -110 220 220" aria-hidden="true"><use href="#bread"/></svg>
+    <div class="invite"><p>Two hundred metres, one tablecloth, everyone invited.</p><p>Cook in the morning, listen in the afternoon, then sit down together and eat what you made.</p><a class="btn big" href="#tickets">Get a seat, from £6</a></div>
+  </div>
+</header>
+
+<main>
+<section class="day" id="day" aria-labelledby="d-h">
+  <div class="head"><div><h2 id="d-h">The table is the day</h2><p style="margin-top:.9rem">It starts at ten and ends when the washing up does. On the far side you cook. On the near side you sit and listen. Save what you fancy and we will warn you if two things overlap.</p></div>
+    <div class="steer" role="group" aria-label="Move along the table"><button class="btn" type="button" data-go="-1">Earlier</button><button class="btn" type="button" data-go="1">Later</button></div></div>
+  <div class="track" id="track" tabindex="0" role="region" aria-label="Programme, 10:00 to 21:30"><ol class="sit" id="sit">
+<li class="cloth" aria-hidden="true"></li><li class="hours" aria-hidden="true"><span style="--c:1">10:00</span><span style="--c:3">11:00</span><span style="--c:5">12:00</span><span style="--c:7">13:00</span><span style="--c:9">14:00</span><span style="--c:11">15:00</span><span style="--c:13">16:00</span><span style="--c:15">17:00</span><span style="--c:17">18:00</span><span style="--c:19">19:00</span><span style="--c:21">20:00</span><span style="--c:23">21:00</span></li>
+<li class="far" style="--c:1;--n:2" data-a="10" data-b="11"><div class="card"><p class="when">10:00 to 11:00</p><h3>Light the ovens</h3><p class="who">Orla Finch</p><p>Shape a loaf and mark it so you know it at supper.</p><button type="button" class="btn" data-save="0" aria-pressed="false">Save this<span class="sr">: Light the ovens</span></button></div><svg class="dish" viewBox="-110 -110 220 220" aria-hidden="true"><use href="#bread"/></svg></li>
+<li class="near" style="--c:2;--n:2" data-a="10.5" data-b="11.5"><div class="card"><p class="when">10:30 to 11:30</p><h3>Breakfast for two hundred</h3><p class="who">Everybody</p><p>Eggs until they run out. No booking, bring a fork.</p><button type="button" class="btn" data-save="1" aria-pressed="false">Save this<span class="sr">: Breakfast for two hundred</span></button></div><svg class="dish" viewBox="-110 -110 220 220" aria-hidden="true"><use href="#egg"/></svg></li>
+<li class="far" style="--c:4;--n:3" data-a="11.5" data-b="13"><div class="card"><p class="when">11:30 to 13:00</p><h3>Fold a dumpling</h3><p class="who">Mei-Lin Achterberg</p><p>Seven pleats if you are neat, three if you are hungry.</p><p class="full">Full. A few places come free on the day.</p></div><svg class="dish" viewBox="-110 -110 220 220" aria-hidden="true"><use href="#dumpling"/></svg></li>
+<li class="near" style="--c:5;--n:2" data-a="12" data-b="13"><div class="card"><p class="when">12:00 to 13:00</p><h3>What went into the soup</h3><p class="who">Tobias Wren</p><p>A farmer names every person between the seed and your bowl.</p><button type="button" class="btn" data-save="3" aria-pressed="false">Save this<span class="sr">: What went into the soup</span></button></div><svg class="dish" viewBox="-110 -110 220 220" aria-hidden="true"><use href="#soup"/></svg></li>
+<li class="near" style="--c:7;--n:2" data-a="13" data-b="14"><div class="card"><p class="when">13:00 to 14:00</p><h3>Eat the ugly fish</h3><p class="who">Captain Iris Dole</p><p>The ones that never reach a shop. Tasting included.</p><button type="button" class="btn" data-save="4" aria-pressed="false">Save this<span class="sr">: Eat the ugly fish</span></button></div><svg class="dish" viewBox="-110 -110 220 220" aria-hidden="true"><use href="#fish"/></svg></li>
+<li class="far" style="--c:8;--n:3" data-a="13.5" data-b="15"><div class="card"><p class="when">13:30 to 15:00</p><h3>Pull a noodle</h3><p class="who">Kenji Marlowe</p><p>One lump of dough, eleven folds, two thousand strands.</p><button type="button" class="btn" data-save="5" aria-pressed="false">Save this<span class="sr">: Pull a noodle</span></button></div><svg class="dish" viewBox="-110 -110 220 220" aria-hidden="true"><use href="#noodle"/></svg></li>
+<li class="near" style="--c:10;--n:2" data-a="14.5" data-b="15.5"><div class="card"><p class="when">14:30 to 15:30</p><h3>Ten gardens on one street</h3><p class="who">Hollis Road growers</p><p>They took out the fences. Then they had to talk.</p><button type="button" class="btn" data-save="6" aria-pressed="false">Save this<span class="sr">: Ten gardens on one street</span></button></div><svg class="dish" viewBox="-110 -110 220 220" aria-hidden="true"><use href="#radish"/></svg></li>
+<li class="far" style="--c:12;--n:2" data-a="15.5" data-b="16.5"><div class="card"><p class="when">15:30 to 16:30</p><h3>Marmalade in an hour</h3><p class="who">Agnes Obi</p><p>Leave with a warm jar and sticky sleeves.</p><button type="button" class="btn" data-save="7" aria-pressed="false">Save this<span class="sr">: Marmalade in an hour</span></button></div><svg class="dish" viewBox="-110 -110 220 220" aria-hidden="true"><use href="#citrus"/></svg></li>
+<li class="near" style="--c:13;--n:2" data-a="16" data-b="17"><div class="card"><p class="when">16:00 to 17:00</p><h3>The smell of money</h3><p class="who">Rafe Tindall</p><p>A cheesemaker opens the accounts and the cheese.</p><button type="button" class="btn" data-save="8" aria-pressed="false">Save this<span class="sr">: The smell of money</span></button></div><svg class="dish" viewBox="-110 -110 220 220" aria-hidden="true"><use href="#cheese"/></svg></li>
+<li class="far" style="--c:15;--n:3" data-a="17" data-b="18.5"><div class="card"><p class="when">17:00 to 18:30</p><h3>Lattice a pie</h3><p class="who">Dot Kowalski</p><p>Bring fruit you like. We bring the butter.</p><button type="button" class="btn" data-save="9" aria-pressed="false">Save this<span class="sr">: Lattice a pie</span></button></div><svg class="dish" viewBox="-110 -110 220 220" aria-hidden="true"><use href="#pie"/></svg></li>
+<li class="near main" style="--c:18;--n:5" data-a="18.5" data-b="21"><div class="card"><p class="when">18:30 to 21:00</p><h3>The long supper</h3><p class="who">Everyone who cooked</p><p>All the bread, dumplings, pies and jars from the day come back out. Everyone sits.</p><button type="button" class="btn" data-save="10" aria-pressed="false">Save this<span class="sr">: The long supper</span></button></div><div class="feast"><svg class="dish" viewBox="-110 -110 220 220" aria-hidden="true"><use href="#tart"/></svg><svg class="dish" viewBox="-110 -110 220 220" aria-hidden="true"><use href="#bread"/></svg><svg class="dish" viewBox="-110 -110 220 220" aria-hidden="true"><use href="#dumpling"/></svg><svg class="dish" viewBox="-110 -110 220 220" aria-hidden="true"><use href="#pie"/></svg></div></li>
+<li class="far" style="--c:22;--n:2" data-a="20.5" data-b="21.5"><div class="card"><p class="when">20:30 to 21:30</p><h3>Coffee and washing up</h3><p class="who">You</p><p>Forty tea towels, one brass band.</p><button type="button" class="btn" data-save="11" aria-pressed="false">Save this<span class="sr">: Coffee and washing up</span></button></div><svg class="dish" viewBox="-110 -110 220 220" aria-hidden="true"><use href="#coffee"/></svg></li>
+</ol></div>
+</section>
+
+<section class="mine" aria-labelledby="m-h"><div><h2 id="m-h">Your day</h2><p id="m-sum" role="status" style="margin-top:.9rem">Nothing saved yet.</p></div><div><ul id="mine" hidden></ul><p class="none" id="m-none">Save something from the table and it will line up here in order. Supper is a safe start.</p></div></section>
+
+<section class="pay" id="tickets" aria-labelledby="t-h">
+  <form id="buy"><h2 id="t-h">Pull up a chair</h2>
+    <ul class="kinds">
+      <li><span><b>All day</b><span>Everything, supper included</span></span><span class="cost">£38</span><span class="step"><button type="button" data-k="day" data-d="-1" aria-label="One all day ticket fewer">−</button><output id="n-day">0</output><button type="button" data-k="day" data-d="1" aria-label="One all day ticket more">+</button></span></li>
+      <li><span><b>From five</b><span>Pie, supper and the band</span></span><span class="cost">£24</span><span class="step"><button type="button" data-k="five" data-d="-1" aria-label="One from five ticket fewer">−</button><output id="n-five">0</output><button type="button" data-k="five" data-d="1" aria-label="One from five ticket more">+</button></span></li>
+      <li><span><b>Under twelve</b><span>All day, comes with an adult</span></span><span class="cost">£6</span><span class="step"><button type="button" data-k="kid" data-d="-1" aria-label="One child ticket fewer">−</button><output id="n-kid">0</output><button type="button" data-k="kid" data-d="1" aria-label="One child ticket more">+</button></span></li>
+    </ul>
+    <div class="sum"><p id="total" role="status"><b>£0</b>No seats yet</p><button class="btn big" id="go" disabled>Reserve</button><p class="err" id="t-err" role="alert" hidden></p></div>
+    <p style="margin-top:1.25rem">Short this month? Forty seats are free. Ask at the gate, no form and no questions.</p></form>
+  <div class="seats"><svg viewBox="0 0 560 460" role="img" aria-labelledby="st"><title id="st">One end of the table with eight chairs. Chairs you have chosen are pulled up and laid.</title><rect x="110" y="110" width="450" height="240" fill="#fff8ee"/><g fill="#f9c6ba"><path d="M170 110h16v240h-16zM250 110h16v240h-16zM330 110h16v240h-16zM410 110h16v240h-16zM490 110h16v240h-16z"/></g><path d="M110 350h450v12H110z" fill="#5c0f26"/><g id="chairs"><g class="seat" style="transform:translate(178px,30px)"><rect x="-34" y="-30" width="68" height="60" rx="14" fill="none" stroke="#8bc0a3" stroke-width="3" stroke-dasharray="7 7"></rect><path d="M-34 -24h68" stroke="none" stroke-width="9" stroke-linecap="round"></path></g><g class="seat" style="transform:translate(298px,30px)"><rect x="-34" y="-30" width="68" height="60" rx="14" fill="none" stroke="#8bc0a3" stroke-width="3" stroke-dasharray="7 7"></rect><path d="M-34 -24h68" stroke="none" stroke-width="9" stroke-linecap="round"></path></g><g class="seat" style="transform:translate(418px,30px)"><rect x="-34" y="-30" width="68" height="60" rx="14" fill="none" stroke="#8bc0a3" stroke-width="3" stroke-dasharray="7 7"></rect><path d="M-34 -24h68" stroke="none" stroke-width="9" stroke-linecap="round"></path></g><g class="seat" style="transform:translate(178px,430px)"><rect x="-34" y="-30" width="68" height="60" rx="14" fill="none" stroke="#8bc0a3" stroke-width="3" stroke-dasharray="7 7"></rect><path d="M-34 24h68" stroke="none" stroke-width="9" stroke-linecap="round"></path></g><g class="seat" style="transform:translate(298px,430px)"><rect x="-34" y="-30" width="68" height="60" rx="14" fill="none" stroke="#8bc0a3" stroke-width="3" stroke-dasharray="7 7"></rect><path d="M-34 24h68" stroke="none" stroke-width="9" stroke-linecap="round"></path></g><g class="seat" style="transform:translate(418px,430px)"><rect x="-34" y="-30" width="68" height="60" rx="14" fill="none" stroke="#8bc0a3" stroke-width="3" stroke-dasharray="7 7"></rect><path d="M-34 24h68" stroke="none" stroke-width="9" stroke-linecap="round"></path></g><g class="seat" style="transform:translate(524px,30px)"><rect x="-34" y="-30" width="68" height="60" rx="14" fill="none" stroke="#8bc0a3" stroke-width="3" stroke-dasharray="7 7"></rect><path d="M-34 -24h68" stroke="none" stroke-width="9" stroke-linecap="round"></path></g><g class="seat" style="transform:translate(524px,430px)"><rect x="-34" y="-30" width="68" height="60" rx="14" fill="none" stroke="#8bc0a3" stroke-width="3" stroke-dasharray="7 7"></rect><path d="M-34 24h68" stroke="none" stroke-width="9" stroke-linecap="round"></path></g></g></svg></div>
+</section>
+
+<section class="quay" id="quay" aria-labelledby="q-h">
+  <svg viewBox="0 0 760 470" role="img" aria-label="Map: the table runs along Tarrow Quay between the station and the lighthouse."><path d="M0 0h760v470H0z" fill="#fbe3d3"/><path d="M0 300l180-20 60 26 340-40 60 40 120-16v180H0z" fill="#8cc3cf"/><path d="M640 306l60 70h26l-46-80z" fill="#fbe3d3"/>
+    <g fill="#f0bfa9"><path d="M40 60h90v70H40zM150 40h70v90h-70zM60 160h70v60H60zM320 40h110v60H320zM450 60h80v70h-80zM560 40h70v80h-70zM340 130h70v50h-70z"/></g>
+    <path d="M0 145h300l20 60h440" fill="none" stroke="#fff" stroke-width="22"/><path d="M250 0v240" stroke="#fff" stroke-width="16"/>
+    <path d="M200 268l370-42" stroke="#2c0710" stroke-width="26" stroke-linecap="round"/><path d="M200 268l370-42" stroke="#fff8ee" stroke-width="18" stroke-linecap="round"/><path d="M200 268l370-42" stroke="#f2583a" stroke-width="18" stroke-dasharray="6 16"/>
+    <circle cx="250" cy="26" r="17" fill="#1f6b45"/><text x="278" y="33">Station, 6 minutes on foot</text>
+    <path d="M700 376l-7-46h34l-7 46zM696 322h28v-14h-28z" fill="#2c0710" transform="translate(6 0)"/><text x="620" y="412">Lighthouse</text>
+    <circle cx="96" cy="282" r="17" fill="#2c0710"/><text x="44" y="336">Ferry steps</text>
+    <text x="330" y="292" font-size="26" transform="rotate(-6.500 330 292)">The table</text></svg>
+  <div><h2 id="q-h">Follow the smell of bread</h2><dl><dt>By train</dt><dd>Tarrow station, then downhill for six minutes.</dd><dt>By ferry</dt><dd>Every half hour until 23:00, to the steps at the west end.</dd><dt>By wheelchair or with a pram</dt><dd>The quay is flat and paved. A third of the table is set at wheelchair height, spread along its whole length.</dd><dt>If it rains</dt><dd>Sails go up over the cloth. Bring a jumper anyway.</dd></dl></div>
+</section>
+
+<section class="ask" id="ask" aria-labelledby="a-h"><h2 id="a-h">Before you come</h2>
+  <details><summary>I cannot eat everything. Will I go hungry?</summary><p>No. Every dish has a card listing what is in it. One stretch of the table is kept free of nuts, gluten and dairy, with its own oven and its own spoons.</p></details>
+  <details><summary>Do I have to cook?</summary><p>Not at all. The near side is all listening and eating. Somebody has to be hungry.</p></details>
+  <details><summary>Can I change or return a ticket?</summary><p>Until the Thursday before, yes, for the full price. After that, pass it to a friend. Tickets have no names on them.</p></details>
+  <details><summary>Can I bring my dog?</summary><p>On a lead, under the table, where it will have the best day of anyone.</p></details>
+</section>
+</main>
+<footer><p>The Long Table is a fictional festival. People, prices and places are sample content.</p><a class="btn" href="#tickets">Get a seat</a></footer>
+<dialog id="box" aria-labelledby="b-h"><form id="done" novalidate><h2 id="b-h">Nearly there</h2><p id="b-what"></p><label for="mail">Where should the tickets go?</label><input id="mail" type="email" autocomplete="email" placeholder="you@example.org" aria-describedby="b-err"><p class="err" id="b-err"></p><div class="row"><button class="btn">Send my tickets</button><button class="btn" style="background:none;border:2px solid" type="button" data-x>Go back</button></div></form><div id="ok" hidden><h2 tabindex="-1">See you at the table</h2><p>This is a demonstration, so nothing was charged or sent. A real site would show the booking number here and send the tickets by email.</p><button class="btn" type="button" data-x>Close</button></div></dialog>
+
+<script>
+const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
+/* The programme is read from the HTML, so there is one copy of it. */
+const items = $$('#sit li[data-a]').map(el => ({ el, a:+el.dataset.a, b:+el.dataset.b, title:$('h3', el).textContent, when:$('.when', el).textContent }));
+const saved = new Set();
+function day() {
+  const list = [...saved].map(i => items[i]).sort((x, y) => x.a - y.a);
+  const clash = x => list.filter(y => y !== x && y.a < x.b && y.b > x.a).map(y => y.title);
+  $('#mine').hidden = !list.length; $('#m-none').hidden = !!list.length;
+  $('#mine').innerHTML = list.map(x => `<li><span>${x.when}</span><b>${x.title}</b><button type="button" data-drop="${items.indexOf(x)}">Remove<span class="sr"> ${x.title}</span></button>${clash(x).length ? `<span class="clash">Overlaps with ${clash(x).join(' and ')}</span>` : ''}</li>`).join('');
+  const n = list.filter(x => clash(x).length).length;
+  $('#m-sum').textContent = !list.length ? 'Nothing saved yet.' : `${list.length} saved. ` + (n ? 'Some of them overlap, so you will need to choose or arrive late.' : list.length > 1 ? 'Nothing overlaps.' : '');
+  $$('[data-save]').forEach(b => { const on = saved.has(+b.dataset.save), x = items[b.dataset.save]; b.setAttribute('aria-pressed', on); b.innerHTML = `${on ? 'Saved' : 'Save this'}<span class="sr">: ${x.title}</span>`; });
+}
+
+/* TICKETS. Eight at most, because that is one end of the table. */
+const KIND = { day:{ price:38, fill:'#ffcf4d', dish:'soup' }, five:{ price:24, fill:'#f2583a', dish:'pie' }, kid:{ price:6, fill:'#9fd3e0', dish:'egg' } }, n = { day:0, five:0, kid:0 };
+const SPOT = [[178, 0], [298, 0], [418, 0], [178, 1], [298, 1], [418, 1], [524, 0], [524, 1]];
+function chairs() {
+  const who = Object.keys(n).flatMap(k => Array(n[k]).fill(k)), sum = who.reduce((s, k) => s + KIND[k].price, 0);
+  $('#chairs').innerHTML = SPOT.map(([x, side], i) => { const k = who[i], y = side ? 400 : 60, out = side ? 30 : -30;
+    return `<g class="seat" style="transform:translate(${x}px,${y + (k ? 0 : out)}px)"><rect x="-34" y="-30" width="68" height="60" rx="14" fill="${k ? KIND[k].fill : 'none'}" stroke="${k ? 'none' : '#8bc0a3'}" stroke-width="3" stroke-dasharray="7 7"/><path d="M-34 ${side ? 24 : -24}h68" stroke="${k ? '#2c0710' : 'none'}" stroke-width="9" stroke-linecap="round"/></g>${k ? `<use href="#${KIND[k].dish}" transform="translate(${x} ${side ? 292 : 168}) scale(.46)"/>` : ''}`; }).join('');
+  for (const k in n) { $('#n-' + k).textContent = n[k]; $(`[data-k=${k}][data-d="-1"]`).disabled = !n[k]; $(`[data-k=${k}][data-d="1"]`).disabled = who.length >= SPOT.length; }
+  $('#total').innerHTML = `<b>£${sum}</b>${who.length ? `${who.length} seat${who.length === 1 ? '' : 's'}${who.length === SPOT.length ? ', the most in one booking' : ''}` : 'No seats yet'}`;
+  $('#go').disabled = !who.length;
+  if (n.day + n.five) $('#t-err').hidden = true;
+  return { sum, who };
+}
+document.addEventListener('click', e => {
+  const t = s => e.target.closest(s); let b;
+  if (b = t('[data-save]')) { const i = +b.dataset.save; saved.has(i) ? saved.delete(i) : saved.add(i); day(); }
+  if (b = t('[data-drop]')) { saved.delete(+b.dataset.drop); day(); ($('#mine button') || $('#track')).focus({ preventScroll:true }); }
+  if (b = t('[data-k]')) { n[b.dataset.k] += +b.dataset.d; chairs(); if (b.disabled) $(`[data-k=${b.dataset.k}]:not(:disabled)`)?.focus(); }
+  if (b = t('[data-go]')) $('#track').scrollBy({ left:b.dataset.go * $('#track').clientWidth * .7, behavior:matchMedia('(prefers-reduced-motion:reduce)').matches ? 'instant' : 'smooth' });
+  if (t('[data-x]')) $('#box').close();
+});
+$('#buy').addEventListener('submit', e => {
+  e.preventDefault(); const er = $('#t-err'); er.hidden = true;
+  if (n.kid && !(n.day + n.five)) { er.textContent = 'A child needs at least one adult at the table. Add an all day or from five ticket.'; er.hidden = false; return; }
+  const { sum, who } = chairs(); $('#b-what').textContent = `${who.length} seat${who.length === 1 ? '' : 's'}, £${sum}.`; $('#done').hidden = false; $('#ok').hidden = true; $('#box').showModal();
+});
+$('#done').addEventListener('submit', e => {
+  e.preventDefault(); const m = $('#mail'), ok = /^\S+@\S+\.\S+$/.test(m.value); $('#b-err').textContent = ok ? '' : 'Enter an email address, such as you@example.org.'; m.setAttribute('aria-invalid', !ok);
+  if (!ok) return m.focus(); $('#done').hidden = true; $('#ok').hidden = false; $('#ok h2').focus(); for (const k in n) n[k] = 0; chairs();
+});
+day(); chairs();
+</script>
+</body>
+</html>

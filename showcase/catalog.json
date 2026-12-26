@@ -1,0 +1,737 @@
+[
+  {
+    "id": "ai-product",
+    "skill": "design-templates",
+    "path": "plugins/valyrian-design/skills/design-templates/assets/ai-product.html",
+    "title": "AI product that shows its doubt",
+    "category": "Templates",
+    "use": "Landing page for an AI product where trust matters more than magic, and the visitor should test the limits",
+    "tags": [
+      "ai",
+      "landing",
+      "audio",
+      "product-demo",
+      "trust"
+    ],
+    "tech": "Canvas spectrogram, Web Audio synthesis, variable font weight as data, vanilla JS"
+  },
+  {
+    "id": "editorial-article",
+    "skill": "design-templates",
+    "path": "plugins/valyrian-design/skills/design-templates/assets/editorial-article.html",
+    "title": "Article with figures you can hear",
+    "category": "Templates",
+    "use": "A long magazine article where the figures do part of the explaining.",
+    "tags": [
+      "editorial",
+      "long-form",
+      "figures",
+      "audio",
+      "magazine"
+    ],
+    "tech": "Grid with named lines, inline SVG, Web Audio, scroll-driven rope"
+  },
+  {
+    "id": "saas-landing",
+    "skill": "design-templates",
+    "path": "plugins/valyrian-design/skills/design-templates/assets/saas-landing.html",
+    "title": "Developer tool landing page, one day long",
+    "category": "Templates",
+    "use": "Landing page for developer or business software where the visitor can use the real product in the first screen",
+    "tags": [
+      "saas",
+      "landing",
+      "product-demo",
+      "pricing",
+      "developer"
+    ],
+    "tech": "Working cron parser and scheduler in vanilla JS, CSS grid, sticky, custom properties"
+  },
+  {
+    "id": "docs-site",
+    "skill": "design-templates",
+    "path": "plugins/valyrian-design/skills/design-templates/assets/docs-site.html",
+    "title": "Docs that show their results",
+    "category": "Templates",
+    "use": "Documentation for a library or tool where every example can show what it produces.",
+    "tags": [
+      "documentation",
+      "search",
+      "code tabs",
+      "playground"
+    ],
+    "tech": "Working rule parser, synced tabs, dialog search, vanilla JS"
+  },
+  {
+    "id": "portfolio-engineer",
+    "skill": "design-templates",
+    "path": "plugins/valyrian-design/skills/design-templates/assets/portfolio-engineer.html",
+    "title": "Engineer portfolio with a live search demo",
+    "category": "Templates",
+    "use": "Portfolio for an AI or software engineer whose best argument is something the visitor can operate",
+    "tags": [
+      "portfolio",
+      "engineer",
+      "explainer",
+      "canvas",
+      "interactive"
+    ],
+    "tech": "Canvas 2D, a real graph search in vanilla JS, SVG chart, CSS grid"
+  },
+  {
+    "id": "app-dashboard",
+    "skill": "design-templates",
+    "path": "plugins/valyrian-design/skills/design-templates/assets/app-dashboard.html",
+    "title": "Pictured operations screen",
+    "category": "Templates",
+    "use": "An operations or analytics product where one person must find the problem, understand it and act.",
+    "tags": [
+      "dashboard",
+      "product",
+      "operations",
+      "to-do",
+      "after-action states"
+    ],
+    "tech": "Inline SVG scene, vanilla JS state model"
+  },
+  {
+    "id": "portfolio-creative",
+    "skill": "design-templates",
+    "path": "plugins/valyrian-design/skills/design-templates/assets/portfolio-creative.html",
+    "title": "Printmaker portfolio with separable inks",
+    "category": "Templates",
+    "use": "Portfolio for an illustrator, designer or photographer who sells work and takes commissions",
+    "tags": [
+      "portfolio",
+      "illustration",
+      "shop",
+      "svg",
+      "interactive"
+    ],
+    "tech": "Inline SVG layers, mix-blend-mode multiply, CSS custom properties, vanilla JS"
+  },
+  {
+    "id": "shop-product",
+    "skill": "design-templates",
+    "path": "plugins/valyrian-design/skills/design-templates/assets/shop-product.html",
+    "title": "Product on its own ground",
+    "category": "Templates",
+    "use": "A shop page for one considered purchase where size, fit and proof matter more than mood.",
+    "tags": [
+      "e-commerce",
+      "product",
+      "options",
+      "basket",
+      "reviews"
+    ],
+    "tech": "Parametric inline SVG, radio options, native dialog, vanilla JS"
+  },
+  {
+    "id": "data-story",
+    "skill": "design-templates",
+    "path": "plugins/valyrian-design/skills/design-templates/assets/data-story.html",
+    "title": "Scroll is the clock",
+    "category": "Templates",
+    "use": "A data story about something that unfolds in time, told with numbers the page works out itself.",
+    "tags": [
+      "data story",
+      "scrollytelling",
+      "simulation",
+      "chart"
+    ],
+    "tech": "One tall SVG chart, sticky header, scroll position as time, simulation in vanilla JS"
+  },
+  {
+    "id": "event-site",
+    "skill": "design-templates",
+    "path": "plugins/valyrian-design/skills/design-templates/assets/event-site.html",
+    "title": "The schedule is the venue",
+    "category": "Templates",
+    "use": "A one-day festival, conference or open day with a programme to browse and tickets to buy.",
+    "tags": [
+      "event",
+      "festival",
+      "schedule",
+      "tickets"
+    ],
+    "tech": "CSS grid timeline, horizontal scroll that turns vertical on phones, SVG, vanilla JS"
+  },
+  {
+    "id": "luxury-hotel",
+    "skill": "design-templates",
+    "path": "plugins/valyrian-design/skills/design-templates/assets/luxury-hotel.html",
+    "title": "Tidal island house",
+    "category": "Templates",
+    "use": "Small luxury hotel, retreat or restaurant where one true fact about the place can organise the whole page",
+    "tags": [
+      "luxury",
+      "hotel",
+      "hospitality",
+      "enquiry-form",
+      "tide"
+    ],
+    "tech": "Inline SVG scene driven by one CSS variable, a simple tide model in vanilla JS, native date input"
+  },
+  {
+    "id": "shop-home",
+    "skill": "design-templates",
+    "path": "plugins/valyrian-design/skills/design-templates/assets/shop-home.html",
+    "title": "Try it on the wall",
+    "category": "Templates",
+    "use": "A store front where people must see a surface, colour or pattern in a room before choosing it.",
+    "tags": [
+      "e-commerce",
+      "store",
+      "browse",
+      "filter",
+      "samples"
+    ],
+    "tech": "SVG patterns, vanilla JS filters, View Transitions as an extra, native dialog"
+  },
+  {
+    "id": "agency-studio",
+    "skill": "design-templates",
+    "path": "plugins/valyrian-design/skills/design-templates/assets/agency-studio.html",
+    "title": "Wayfinding studio with floor lines",
+    "category": "Templates",
+    "use": "Studio or agency site where the way you work can also be the way the site works",
+    "tags": [
+      "agency",
+      "studio",
+      "wayfinding",
+      "case-studies",
+      "perspective"
+    ],
+    "tech": "CSS grid and borders for the lines, SVG perspective in vanilla JS, IntersectionObserver"
+  },
+  {
+    "id": "hero-portfolio",
+    "skill": "design-patterns",
+    "path": "plugins/valyrian-design/skills/design-patterns/assets/hero-portfolio.html",
+    "title": "A person, doing the thing",
+    "category": "Heroes",
+    "use": "A personal site, studio or freelancer whose skill can be shown in the first ten seconds instead of described",
+    "tags": [
+      "portfolio",
+      "person",
+      "audio",
+      "interactive"
+    ],
+    "tech": "SVG portrait, Web Audio synthesis, progressive enhancement of a plain list"
+  },
+  {
+    "id": "openings",
+    "skill": "design-patterns",
+    "path": "plugins/valyrian-design/skills/design-patterns/assets/openings.html",
+    "title": "Four openings",
+    "category": "Heroes",
+    "use": "Compare a working product, a statement, an index of work and live data as first screens.",
+    "tags": [
+      "hero",
+      "opening"
+    ],
+    "tech": "CSS grid, SVG, vanilla JS"
+  },
+  {
+    "id": "hero-editorial",
+    "skill": "design-patterns",
+    "path": "plugins/valyrian-design/skills/design-patterns/assets/hero-editorial.html",
+    "title": "Magazine cover",
+    "category": "Heroes",
+    "use": "A publication, issue, collection or long read where one strong picture and ranked cover lines should pull people inside",
+    "tags": [
+      "editorial",
+      "magazine",
+      "layout",
+      "overlap"
+    ],
+    "tech": "CSS grid, z-order around a cut-out, reusable SVG symbol, no JavaScript"
+  },
+  {
+    "id": "hero-video-poster",
+    "skill": "design-patterns",
+    "path": "plugins/valyrian-design/skills/design-patterns/assets/hero-video-poster.html",
+    "title": "Moving picture with a poster",
+    "category": "Heroes",
+    "use": "A place, journey or process that is best understood by seeing it move, with a finished still picture first and a pause button always in reach",
+    "tags": [
+      "video",
+      "cinematic",
+      "full-bleed",
+      "pause"
+    ],
+    "tech": "Inline SVG poster, compositor-only parallax, canvas snow, small JavaScript controller"
+  },
+  {
+    "id": "hero-luxury",
+    "skill": "design-patterns",
+    "path": "plugins/valyrian-design/skills/design-patterns/assets/hero-luxury.html",
+    "title": "One object, one line",
+    "category": "Heroes",
+    "use": "A rare or costly thing that gains value from being left alone: jewellery, a single edition, a room, an instrument",
+    "tags": [
+      "luxury",
+      "minimal",
+      "still life",
+      "light"
+    ],
+    "tech": "WebGL still life over a CSS fallback, drawn only when the light moves"
+  },
+  {
+    "id": "hero-product-stage",
+    "skill": "design-patterns",
+    "path": "plugins/valyrian-design/skills/design-patterns/assets/hero-product-stage.html",
+    "title": "Product stage",
+    "category": "Heroes",
+    "use": "One physical product whose parts explain why it is good, taken apart and put back together by the reader's own scrolling",
+    "tags": [
+      "product",
+      "sticky",
+      "scroll",
+      "exploded view"
+    ],
+    "tech": "CSS sticky, scroll-driven animation, inline SVG, no JavaScript"
+  },
+  {
+    "id": "hero-split-story",
+    "skill": "design-patterns",
+    "path": "plugins/valyrian-design/skills/design-patterns/assets/hero-split-story.html",
+    "title": "Two pictures, one line",
+    "category": "Heroes",
+    "use": "Two ideas that explain each other, such as source and product or plan and result, where the overlap itself makes the point",
+    "tags": [
+      "split",
+      "overlap",
+      "asymmetric",
+      "story"
+    ],
+    "tech": "One SVG scene drawn twice in shared coordinates, SVG patterns, CSS unit scaling, no JavaScript"
+  },
+  {
+    "id": "type-kinetic",
+    "skill": "design-patterns",
+    "path": "plugins/valyrian-design/skills/design-patterns/assets/type-kinetic.html",
+    "title": "Headline with bellows",
+    "category": "Type",
+    "use": "A short word whose meaning is physical, such as stretch, press, breathe or grow, on a page that can afford one playful moment",
+    "tags": [
+      "variable font",
+      "kinetic type",
+      "drag",
+      "slider"
+    ],
+    "tech": "Variable font width and weight axes, pointer drag with a range input as its equal, static fallback"
+  },
+  {
+    "id": "type-reveals",
+    "skill": "design-patterns",
+    "path": "plugins/valyrian-design/skills/design-patterns/assets/type-reveals.html",
+    "title": "Six headline reveals",
+    "category": "Type",
+    "use": "One headline on a page deserves an entrance, and the way it enters can say what the words say",
+    "tags": [
+      "text reveal",
+      "mask",
+      "variable font",
+      "entrance"
+    ],
+    "tech": "CSS keyframes on transform, clip-path and font axes, IntersectionObserver to start them"
+  },
+  {
+    "id": "image-reveals",
+    "skill": "design-patterns",
+    "path": "plugins/valyrian-design/skills/design-patterns/assets/image-reveals.html",
+    "title": "Five picture reveals",
+    "category": "Images",
+    "use": "A picture holds more than one glance can take in: a before and after, a hidden layer, a small detail, a moment of unveiling",
+    "tags": [
+      "before after",
+      "curtain",
+      "clip-path",
+      "duotone",
+      "zoom"
+    ],
+    "tech": "clip-path, SVG filters, native radio and range inputs, scroll-driven animation"
+  },
+  {
+    "id": "scrollytelling",
+    "skill": "design-patterns",
+    "path": "plugins/valyrian-design/skills/design-patterns/assets/scrollytelling.html",
+    "title": "Birthday problem",
+    "category": "Scroll",
+    "use": "Explain an idea in steps while one graphic stays in place and changes.",
+    "tags": [
+      "scrollytelling",
+      "sticky",
+      "explainer"
+    ],
+    "tech": "CSS sticky, IntersectionObserver"
+  },
+  {
+    "id": "scroll-chapters",
+    "skill": "design-patterns",
+    "path": "plugins/valyrian-design/skills/design-patterns/assets/scroll-chapters.html",
+    "title": "Chapters",
+    "category": "Scroll",
+    "use": "A long read in clearly different parts, where readers want to know where they are and jump between them",
+    "tags": [
+      "article",
+      "progress",
+      "navigation",
+      "colour",
+      "reading"
+    ],
+    "tech": "IntersectionObserver sets one attribute; CSS custom properties carry the colour"
+  },
+  {
+    "id": "scroll-horizontal-gallery",
+    "skill": "design-patterns",
+    "path": "plugins/valyrian-design/skills/design-patterns/assets/scroll-horizontal-gallery.html",
+    "title": "Horizontal gallery",
+    "category": "Scroll",
+    "use": "A row of things whose sideways order is real: a street, a timeline, a shelf, a set of plates",
+    "tags": [
+      "horizontal",
+      "gallery",
+      "scroll-snap",
+      "progress",
+      "pinned"
+    ],
+    "tech": "Native overflow scroller with scroll snap; optional sticky pin driven by page scroll"
+  },
+  {
+    "id": "scroll-parallax-scene",
+    "skill": "design-patterns",
+    "path": "plugins/valyrian-design/skills/design-patterns/assets/scroll-parallax-scene.html",
+    "title": "Parallax scene",
+    "category": "Scroll",
+    "use": "One opening picture where depth itself is the message: a place, a journey, a scale from near to far",
+    "tags": [
+      "parallax",
+      "layers",
+      "landscape",
+      "sticky",
+      "depth"
+    ],
+    "tech": "CSS scroll-driven animation on transform, inline SVG, no script"
+  },
+  {
+    "id": "scroll-sequence",
+    "skill": "design-patterns",
+    "path": "plugins/valyrian-design/skills/design-patterns/assets/scroll-sequence.html",
+    "title": "Scroll sequence",
+    "category": "Scroll",
+    "use": "One object that must be seen from several sides, where each side has something to say",
+    "tags": [
+      "canvas",
+      "image sequence",
+      "product",
+      "rotation"
+    ],
+    "tech": "2D canvas, sticky stage, frames drawn on demand from scroll position"
+  },
+  {
+    "id": "scroll-stacked-cards",
+    "skill": "design-patterns",
+    "path": "plugins/valyrian-design/skills/design-patterns/assets/scroll-stacked-cards.html",
+    "title": "Stacked cards",
+    "category": "Scroll",
+    "use": "Three to six steps where each one is laid over the last, so covering the old card is part of the meaning",
+    "tags": [
+      "sticky",
+      "cards",
+      "stacking",
+      "process"
+    ],
+    "tech": "CSS sticky, SVG blend modes, no script needed for the stack"
+  },
+  {
+    "id": "marquee",
+    "skill": "design-patterns",
+    "path": "plugins/valyrian-design/skills/design-patterns/assets/marquee.html",
+    "title": "Woven marquee",
+    "category": "Motion",
+    "use": "A moving strip of names that also exist in a normal list, with a real pause button.",
+    "tags": [
+      "marquee",
+      "ticker",
+      "pause"
+    ],
+    "tech": "CSS animation"
+  },
+  {
+    "id": "css-3d-object",
+    "skill": "design-patterns",
+    "path": "plugins/valyrian-design/skills/design-patterns/assets/css-3d-object.html",
+    "title": "CSS 3D object",
+    "category": "Canvas and 3D",
+    "use": "A boxy product with something to read on every side: packaging, a book, a card, a device",
+    "tags": [
+      "3d",
+      "product",
+      "drag",
+      "keyboard",
+      "css transforms"
+    ],
+    "tech": "CSS 3D transforms on real HTML faces, small spring in vanilla JS, no WebGL"
+  },
+  {
+    "id": "canvas-generative",
+    "skill": "design-patterns",
+    "path": "plugins/valyrian-design/skills/design-patterns/assets/canvas-generative.html",
+    "title": "Generative background",
+    "category": "Canvas and 3D",
+    "use": "When the subject has a real pattern, rule or data set of its own that can draw itself behind the words",
+    "tags": [
+      "canvas",
+      "generative",
+      "particles",
+      "background",
+      "pause"
+    ],
+    "tech": "2D canvas, 26,000 particles in typed arrays, inline SVG fallback"
+  },
+  {
+    "id": "transitions",
+    "skill": "design-patterns",
+    "path": "plugins/valyrian-design/skills/design-patterns/assets/transitions.html",
+    "title": "Kite library",
+    "category": "Interaction",
+    "use": "Move from list to detail, filter with reordering, and open a dialog without losing focus.",
+    "tags": [
+      "view transitions",
+      "filter",
+      "dialog"
+    ],
+    "tech": "View Transitions, dialog"
+  },
+  {
+    "id": "page-transitions",
+    "skill": "design-patterns",
+    "path": "plugins/valyrian-design/skills/design-patterns/assets/page-transitions.html",
+    "title": "Page transitions",
+    "category": "Interaction",
+    "use": "A small site where moving between pages should show how they relate: into a thing, along to the next, across to somewhere else",
+    "tags": [
+      "view transitions",
+      "routing",
+      "shared element",
+      "navigation"
+    ],
+    "tech": "View Transition API with a hash router; works as plain anchors without script"
+  },
+  {
+    "id": "pointer-interactions",
+    "skill": "design-patterns",
+    "path": "plugins/valyrian-design/skills/design-patterns/assets/pointer-interactions.html",
+    "title": "Pointer interactions",
+    "category": "Interaction",
+    "use": "When the hand can do something words cannot: look under, catch the light, aim easily, or throw",
+    "tags": [
+      "spotlight",
+      "tilt",
+      "magnetic",
+      "drag",
+      "spring",
+      "touch"
+    ],
+    "tech": "Pointer events, CSS custom properties, one small spring; every action also has a button or slider"
+  },
+  {
+    "id": "forms",
+    "skill": "design-patterns",
+    "path": "plugins/valyrian-design/skills/design-patterns/assets/forms.html",
+    "title": "Booking form in four steps",
+    "category": "Components",
+    "use": "A form with enough questions to need steps: validation, error summary, saved progress, review and success",
+    "tags": [
+      "form",
+      "validation",
+      "multi-step",
+      "booking"
+    ],
+    "tech": "Native form controls, history, localStorage"
+  },
+  {
+    "id": "data-table",
+    "skill": "design-patterns",
+    "path": "plugins/valyrian-design/skills/design-patterns/assets/data-table.html",
+    "title": "Data table people work in",
+    "category": "Components",
+    "use": "Ten to a few hundred rows that people sort, filter, select and act on, at a desk or on a phone",
+    "tags": [
+      "table",
+      "sort",
+      "filter",
+      "selection",
+      "density"
+    ],
+    "tech": "One HTML table, data attributes, CSS grid on phones"
+  },
+  {
+    "id": "feedback-states",
+    "skill": "design-patterns",
+    "path": "plugins/valyrian-design/skills/design-patterns/assets/feedback-states.html",
+    "title": "Every state of one screen",
+    "category": "Components",
+    "use": "Any screen that loads, saves or deletes: loading, empty, error, offline, success, toast with undo, and dialogs",
+    "tags": [
+      "empty state",
+      "loading",
+      "error",
+      "offline",
+      "toast",
+      "dialog"
+    ],
+    "tech": "One state attribute, dialog element, live regions"
+  },
+  {
+    "id": "footers",
+    "skill": "design-patterns",
+    "path": "plugins/valyrian-design/skills/design-patterns/assets/footers.html",
+    "title": "Five footers",
+    "category": "Components",
+    "use": "Choosing what the end of a page is for: help, arrival, credits, a goodbye or opening hours",
+    "tags": [
+      "footer",
+      "opening hours",
+      "colophon",
+      "contact"
+    ],
+    "tech": "CSS grid, inline SVG, a little script for local time"
+  },
+  {
+    "id": "cards-and-bento",
+    "skill": "design-patterns",
+    "path": "plugins/valyrian-design/skills/design-patterns/assets/cards-and-bento.html",
+    "title": "Four card systems and one bento",
+    "category": "Components",
+    "use": "Choosing a card by what people do with it: compare, browse, scan or select, and sizing bento cells by their content",
+    "tags": [
+      "cards",
+      "bento",
+      "container queries",
+      "subgrid"
+    ],
+    "tech": "CSS grid, subgrid, container queries, a few lines of script"
+  },
+  {
+    "id": "testimonials-and-proof",
+    "skill": "design-patterns",
+    "path": "plugins/valyrian-design/skills/design-patterns/assets/testimonials-and-proof.html",
+    "title": "Honest proof",
+    "category": "Components",
+    "use": "Showing evidence for a claim: before and after, a full spread of ratings, quotes with their context, a claims ledger and admitted failures",
+    "tags": [
+      "testimonials",
+      "reviews",
+      "before and after",
+      "trust"
+    ],
+    "tech": "Range input with clip-path, native table"
+  },
+  {
+    "id": "pricing",
+    "skill": "design-patterns",
+    "path": "plugins/valyrian-design/skills/design-patterns/assets/pricing.html",
+    "title": "Pricing that works out the answer",
+    "category": "Components",
+    "use": "Plans whose best choice depends on how much someone uses them: ask for the usage, then show every cost on one scale",
+    "tags": [
+      "pricing",
+      "comparison",
+      "calculator",
+      "table"
+    ],
+    "tech": "Range input, container units, responsive table"
+  },
+  {
+    "id": "navigation",
+    "skill": "design-patterns",
+    "path": "plugins/valyrian-design/skills/design-patterns/assets/navigation.html",
+    "title": "Site navigation, five parts",
+    "category": "Components",
+    "use": "A site with many sections: header with a large menu panel, phone menu, command palette, breadcrumbs and tabs",
+    "tags": [
+      "navigation",
+      "mega menu",
+      "command palette",
+      "tabs",
+      "breadcrumbs"
+    ],
+    "tech": "Disclosure buttons, dialog, combobox, no library"
+  },
+  {
+    "id": "charts",
+    "skill": "design-patterns",
+    "path": "plugins/valyrian-design/skills/design-patterns/assets/charts.html",
+    "title": "Annotated charts",
+    "category": "Charts",
+    "use": "Show a finding with a line, ranked bars or small multiples, with a table behind each.",
+    "tags": [
+      "chart",
+      "small multiples",
+      "states"
+    ],
+    "tech": "Inline SVG, HTML bars"
+  },
+  {
+    "id": "charts-more",
+    "skill": "design-patterns",
+    "path": "plugins/valyrian-design/skills/design-patterns/assets/charts-more.html",
+    "title": "Eleven more chart types",
+    "category": "Charts",
+    "use": "Picking a chart by its question: slope, dumbbell, histogram, strip, scatter, heatmap, waffle, bullet, single bar, flow and threshold line",
+    "tags": [
+      "charts",
+      "data story",
+      "statistics",
+      "tables"
+    ],
+    "tech": "HTML and CSS marks from custom properties, a little SVG"
+  },
+  {
+    "id": "dashboard-live",
+    "skill": "design-patterns",
+    "path": "plugins/valyrian-design/skills/design-patterns/assets/dashboard-live.html",
+    "title": "Live operations view",
+    "category": "Charts",
+    "use": "One person watching something that changes and deciding what to do: live readings, pause, stale data, detail and an action",
+    "tags": [
+      "dashboard",
+      "live data",
+      "stale state",
+      "drill-down",
+      "monitoring"
+    ],
+    "tech": "Container units, SVG, one state object and one paint function"
+  },
+  {
+    "id": "font-pairings",
+    "skill": "design-library",
+    "path": "plugins/valyrian-design/skills/design-library/assets/font-pairings.html",
+    "title": "Font pairings",
+    "category": "Library",
+    "use": "Choose a typeface system by seeing it do a real job, then copy its CSS",
+    "tags": [
+      "type",
+      "fonts",
+      "pairings"
+    ],
+    "tech": "Variable fonts, CSS"
+  },
+  {
+    "id": "theme-explorer",
+    "skill": "design-library",
+    "path": "plugins/valyrian-design/skills/design-library/assets/theme-explorer.html",
+    "title": "Theme explorer",
+    "category": "Library",
+    "use": "Compare the 18 library themes on a real page, read their contrast and copy the CSS",
+    "tags": [
+      "themes",
+      "tokens",
+      "contrast"
+    ],
+    "tech": "CSS custom properties, inline SVG, vanilla JS"
+  }
+]

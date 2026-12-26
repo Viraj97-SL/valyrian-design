@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>valyrian-design showcase</title>
+<meta name="description" content="Browse {{count}} working pages, page parts and themes.">
+<style>
+@font-face{font-family:Archivo;src:url("plugins/valyrian-design/skills/design-library/fonts/archivo.woff2") format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+*{box-sizing:border-box}
+:root{--ground:#e9ebee;--ink:#14181f;--muted:#4a5361;--steel:#26384f;--on-steel:#eef2f7}
+body{margin:0;background:var(--ground);color:var(--ink);font:1.0625rem/1.5 Archivo,"Helvetica Neue",Arial,sans-serif}
+a{color:inherit;text-underline-offset:.2em}
+:focus-visible{outline:3px solid currentColor;outline-offset:4px}
+header{background:var(--steel);color:var(--on-steel);padding:clamp(1.5rem,4vw,3.5rem) clamp(1rem,4vw,3.5rem) clamp(1.25rem,2.5vw,2rem)}
+h1{margin:0;font-size:clamp(2.75rem,9vw,8.5rem);line-height:.9;font-weight:800;font-stretch:70%;letter-spacing:-.02em;text-wrap:balance}
+header p{max-width:38rem;margin:1.5rem 0 0}
+nav{display:flex;flex-wrap:wrap;gap:.25rem 1.5rem;margin-top:2rem}
+nav a{padding:.6rem 0}
+main{padding:0 clamp(1rem,4vw,3.5rem) 5rem}
+section{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,4fr);gap:1rem 2.5rem;padding-top:clamp(3rem,6vw,5.5rem)}
+h2{margin:0;font-size:2.25rem;line-height:1;font-weight:750;font-stretch:75%;position:sticky;top:1.5rem;align-self:start}
+ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,21rem),1fr));gap:2.75rem 2rem}
+li a{display:block;text-decoration:none}
+li img,.blank{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;background:#cdd3db}
+li b{display:block;margin-top:.9rem;font-size:1.25rem;line-height:1.2;font-weight:700}
+li a:hover b{text-decoration:underline}
+li p{margin:.35rem 0 0;color:var(--muted);max-width:34rem}
+@media (max-width:60rem){section{grid-template-columns:minmax(0,1fr)}h2{position:static}}
+</style>
+</head>
+<body>
+<header>
+<h1>{{count}} pages to take apart</h1>
+<p>Every one is a single HTML file with no build step. Open it, read the comments, and make it yours. Part of <a href="https://github.com/Viraj97-SL/valyrian-design">valyrian-design</a>.</p>
+<nav aria-label="Kinds">{{nav}}</nav>
+</header>
+<main>
+{{groups}}
+</main>
+</body>
+</html>

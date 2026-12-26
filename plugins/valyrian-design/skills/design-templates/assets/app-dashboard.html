@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Today at Saltmarsh Point Aquarium</title>
+<!-- valyrian: {"title":"Pictured operations screen","category":"Template","use":"An operations or analytics product where one person must find the problem, understand it and act.","tags":["dashboard","product","operations","to-do","after-action states"],"tech":"Inline SVG scene, vanilla JS state model"} -->
+<style>
+/* Copy the two font files you need next to your CSS, with their -OFL.txt files. */
+@font-face{font-family:"Figtree";src:url("../../design-library/fonts/figtree.woff2") format("woff2");font-weight:300 900;font-display:swap}
+
+/* RESTYLE HERE. Water is the only decorative colour. --alert is reserved for "act now". */
+:root{
+  --page:#e6eef0; --panel:#fbfdfc; --ink:#0f2a33; --soft:#48626b; --rule:#c3d2d6;
+  --water:#8fcad3; --water-deep:#1f6a7a; --flow:#1463a5;
+  --alert:#c03a10; --on-alert:#fff; --warm-water:#f3b39c; --done:#1d6b46;
+  --font:"Figtree","Avenir Next","Segoe UI",system-ui,sans-serif;
+  --gutter:clamp(1rem,3.2vw,3rem); --quick:160ms;
+}
+*{box-sizing:border-box}
+html{color-scheme:light;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--page);color:var(--ink);font:1rem/1.5 var(--font);font-feature-settings:"tnum"}
+h1,h2,h3,p,ul,ol,dl,dd,figure,table{margin:0;padding:0}
+h1,h2,h3{text-wrap:balance;line-height:1.12;letter-spacing:-.018em}
+h2{font-size:1.375rem;font-weight:700}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit;text-underline-offset:.2em}
+:focus-visible{outline:3px solid var(--flow);outline-offset:3px;border-radius:3px}
+[tabindex="-1"]:focus{outline:0}   /* headings only receive focus from script, to announce the new view */
+.skip{position:absolute;left:1rem;top:.5rem;z-index:9;background:var(--ink);color:#fff;padding:.7rem 1rem}
+.skip:not(:focus){clip-path:inset(50%);width:1px;height:1px;padding:0;overflow:hidden}
+.soft{color:var(--soft)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* BAR. Four places need four words, not an icon rail. */
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem 2rem;padding:.5rem var(--gutter);background:var(--ink);color:#fff}
+.bar strong{font-weight:700;font-size:1.0625rem}
+.bar nav{display:flex;gap:.25rem;margin-inline:-.75rem}
+.bar nav a{display:flex;align-items:center;gap:.45rem;min-height:44px;padding:0 .75rem;color:#cfe0e4;text-decoration:none;font-weight:600;border-bottom:3px solid transparent}
+.bar nav a:hover{color:#fff}
+.bar nav a[aria-current]{color:#fff;border-color:var(--water)}
+.bar nav b{min-width:1.35rem;padding:0 .35rem;border-radius:1rem;background:#fff;color:var(--ink);font-size:.8125rem;line-height:1.35rem;text-align:center}
+.bar p{margin-left:auto;font-size:.9375rem;color:#cfe0e4}
+.bar :focus-visible{outline-color:#fff}
+
+/* TODAY: finding first, then the place, then what to do. */
+.find{padding:clamp(1.25rem,2.6vw,2.25rem) var(--gutter) 0;display:grid;gap:.75rem 3rem;align-items:end}
+.find h1{font-size:clamp(2rem,1.15rem + 3.1vw,3.75rem);font-weight:800;letter-spacing:-.032em;line-height:1.02;max-width:26ch}
+.find h1 span{display:block}
+.find p{font-size:1.125rem;max-width:42ch}
+@media(min-width:62rem){.find{grid-template-columns:1fr auto}.find p{padding-bottom:.35rem}}
+
+.place{position:relative;margin-top:clamp(.5rem,1vw,1rem);overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin}
+.scene{position:relative;width:max(100%,68rem)}   /* below 68rem the picture keeps its scale and slides, so tanks stay big enough to tap */
+.scene>svg{display:block;width:100%;height:auto}
+.w{fill:var(--water);transition:fill 600ms}
+.o{fill:none;stroke:var(--alert);stroke-width:7;transition:stroke 600ms,opacity 600ms}
+.pipe{stroke:var(--water-deep)}
+.px{stroke:#b4c4c8;stroke-dasharray:3 7}
+.p2{stroke:var(--alert);stroke-dasharray:9 7}
+.ch rect{fill:var(--water-deep)}.ch circle{fill:#fff}.ch path{stroke:var(--water-deep)}
+.c2 rect{fill:var(--alert)}.c2 path{stroke:var(--alert)}
+.valve circle{fill:#fff;stroke:#5d747c;stroke-width:4}.valve path{stroke:#5d747c;stroke-width:4}
+[data-tank=kelp] .w{fill:var(--warm-water)}
+[data-tank=seahorses] .w{fill:url(#nosig)}
+/* The page state is one attribute on <main>, so the picture can never disagree with the list. */
+.is-cooling [data-tank=kelp] .w{fill:var(--water)}
+.is-cooling .o{stroke:var(--flow)}
+.has-valve .px{stroke:var(--flow);stroke-dasharray:none}.has-valve .p1{stroke:var(--flow)}
+.has-valve .valve circle{stroke:var(--flow)}.has-valve .valve path{stroke:var(--flow);rotate:0deg}
+.has-chiller .p2{stroke:var(--flow);stroke-dasharray:none}.has-chiller .c2 rect{fill:var(--water-deep)}.has-chiller .c2 path{stroke:var(--water-deep)}
+
+.tag{position:absolute;left:calc(var(--x)*1%);top:calc(var(--y)*1%);translate:-50% 0;min-height:30px;padding:.1rem .5rem;border:0;border-radius:4px;background:rgb(251 253 252/.94);font-size:.9375rem;line-height:1.3;white-space:nowrap;font-weight:500}
+.tag b{font-weight:750}
+.tag:hover{background:#fff;box-shadow:0 0 0 2px var(--ink)}
+.tag[aria-pressed=true]{box-shadow:0 0 0 2px var(--ink)}
+.tag.act b{display:block}
+.tag.act{text-align:left;line-height:1.2;background:var(--alert);color:var(--on-alert);font-size:1.0625rem;padding:.35rem .7rem}
+.is-cooling .tag.act{background:var(--flow)}
+.note{position:absolute;left:calc(var(--x)*1%);top:calc(var(--y)*1%);translate:0 -.1rem;font-size:.9375rem;font-weight:600;white-space:nowrap}
+.note.bad{color:var(--alert)}
+.has-chiller .note.bad{color:var(--soft)}
+
+.work{display:grid;gap:2.5rem clamp(2rem,4vw,4.5rem);padding:clamp(1.75rem,3vw,2.75rem) var(--gutter) 3.5rem}
+@media(min-width:62rem){.work{grid-template-columns:minmax(0,11fr) minmax(0,10fr)}}
+
+.todo{list-style:none;margin-top:.75rem;border-top:2px solid var(--ink)}
+.todo li{border-bottom:1px solid var(--rule);display:grid;grid-template-columns:auto 1fr;gap:0 1rem;padding:1rem 0}
+.todo label{display:contents;cursor:pointer}
+.todo input[type=checkbox]{appearance:none;width:2rem;height:2rem;margin:0;border:2.5px solid var(--ink);border-radius:5px;background:#fff;display:grid;place-items:center;cursor:pointer}
+.todo input[type=checkbox]::after{content:"";width:.55rem;height:1rem;border:solid #fff;border-width:0 3px 3px 0;rotate:42deg;translate:0 -.1rem;opacity:0}
+.todo input:checked{background:var(--done);border-color:var(--done)}
+.todo input:checked::after{opacity:1}
+.todo .what{font-size:1.1875rem;font-weight:700;line-height:1.3;padding-top:.15rem}
+.todo .why{grid-column:2;color:var(--soft);max-width:52ch}
+.todo li.done .what{color:var(--soft)}
+.todo .state{grid-column:2;font-weight:600;color:var(--done)}
+.todo .state:empty{display:none}
+.todo li.busy input:checked{background:#fff;border-style:dashed;border-color:var(--flow)}
+.todo li.busy input::after{opacity:0!important}
+.todo li.busy .state{color:var(--flow)}
+.undo{border:0;background:none;padding:.25rem .5rem;min-height:32px;text-decoration:underline;font-weight:600;color:var(--ink)}
+.reading{grid-column:2;display:flex;flex-wrap:wrap;gap:.5rem .75rem;align-items:end;margin-top:.6rem}
+.reading label,.tools label{display:block;font-weight:600;margin-bottom:.35rem}
+.field{display:block;height:44px;border:2px solid var(--ink);border-radius:4px;background:#fff;padding:0 .75rem;width:7.5rem}
+.err{flex-basis:100%;color:var(--alert);font-weight:600}
+.err:empty{display:none}
+.btn{min-height:44px;padding:0 1.1rem;border:2px solid var(--ink);border-radius:4px;background:var(--ink);color:#fff;font-weight:700;display:inline-flex;align-items:center;text-decoration:none}
+.btn:hover{background:#1d4250}
+.btn.plain{background:transparent;color:var(--ink)}.btn.plain:hover{background:#fff}
+.help{display:flex;flex-wrap:wrap;gap:.75rem 1.25rem;align-items:center;margin-top:1.25rem}
+
+.tank h2{font-size:1.75rem}
+.chart{margin-top:1rem}
+.chart svg{display:block;width:100%;height:auto;overflow:visible;font:500 14px var(--font);fill:var(--ink)}
+.ax{stroke:var(--rule)}.lim{stroke:var(--alert);stroke-width:2}
+.obs{fill:none;stroke:var(--ink);stroke-width:3.5;stroke-linejoin:round}
+.proj{fill:none;stroke:var(--alert);stroke-width:3;stroke-dasharray:2 7;stroke-linecap:round}
+.proj.good{stroke:var(--flow)}
+.old{fill:none;stroke:#9db1b7;stroke-width:2;stroke-dasharray:2 7;stroke-linecap:round}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5rem,1fr));gap:1rem 1.5rem;margin-top:1.25rem;padding-top:1.25rem;border-top:1px solid var(--rule)}
+.facts dt{color:var(--soft);font-size:.9375rem}.facts dd{font-size:1.375rem;font-weight:700;line-height:1.25}
+.facts small{display:block;font-size:.875rem;font-weight:500;color:var(--soft)}
+
+/* OTHER VIEWS */
+.view+.view{border-top:1px solid var(--rule)}
+.js .view[hidden]{display:none}.js .view+.view{border:0}
+.sheet{padding:clamp(1.75rem,3.4vw,2.75rem) var(--gutter) 4rem;max-width:84rem}
+.sheet h1,.sheet>h2{font-size:clamp(2rem,1.4rem + 2vw,3rem);font-weight:800;letter-spacing:-.03em}
+.sheet>.lead{font-size:1.125rem;margin-top:.6rem;max-width:56ch}
+.tools{display:flex;flex-wrap:wrap;gap:1rem;align-items:end;margin:1.5rem 0 .5rem}
+.tools label{font-weight:600}
+select.field{width:auto;min-width:13rem}
+table{width:100%;border-collapse:collapse;text-align:left;margin-top:1rem}
+th{font-weight:600;color:var(--soft);font-size:.9375rem;padding:.5rem 1rem .5rem 0;border-bottom:2px solid var(--ink);vertical-align:bottom}
+td{padding:.85rem 1rem .85rem 0;border-bottom:1px solid var(--rule);vertical-align:baseline}
+td.n,th.n{text-align:right;padding-right:2.25rem}
+td b{font-weight:750}
+.linkish{border:0;background:none;padding:.2rem 0;min-height:32px;font-weight:700;text-align:left;text-decoration:underline;text-underline-offset:.2em;text-decoration-color:#8ea3aa}
+.linkish:hover{text-decoration-color:currentColor}
+tr.hot td{background:#fbe3d9}tr.hot td:first-child{box-shadow:-1rem 0 0 #fbe3d9}
+.feeds{list-style:none;margin-top:1.25rem;display:grid;gap:0;max-width:52rem}
+.feeds li{display:grid;grid-template-columns:4.5rem 1fr auto;gap:.25rem 1rem;align-items:center;padding:.85rem 0;border-bottom:1px solid var(--rule)}
+.feeds time{font-size:1.25rem;font-weight:700}
+.feeds .fed{color:var(--done);font-weight:700}
+.feeds li.now{background:var(--panel);margin-inline:-1rem;padding-inline:1rem;border:0;box-shadow:inset 6px 0 0 var(--water-deep)}
+.empty{padding:2.5rem 0;font-size:1.25rem;max-width:36ch}
+.log{list-style:none;margin-top:1.5rem;max-width:52rem}
+.log li{display:grid;grid-template-columns:4.5rem 1fr;gap:0 1rem;padding:.9rem 0;border-bottom:1px solid var(--rule)}
+.log .soft{grid-column:2;font-size:.9375rem}
+.foot{padding:1.5rem var(--gutter) 2.5rem;color:var(--soft);font-size:.9375rem;border-top:1px solid var(--rule)}
+
+@media(max-width:47.99rem){
+  .bar{gap:0 1rem}.bar p{font-size:.875rem;margin-left:auto}
+  .bar strong{padding:.5rem 0 .1rem}
+  .bar nav{order:3;width:100%;justify-content:space-between}
+  table,tbody,tr,td{display:block;width:100%}
+  thead{position:absolute;clip-path:inset(50%);height:1px;overflow:hidden}
+  tr{border-bottom:1px solid var(--rule);padding:.85rem 0;display:grid;grid-template-columns:1fr 1fr;gap:0 1rem}
+  td,td.n{border:0;padding:.1rem 0;text-align:left}
+  td:first-child{grid-column:1/-1;font-size:1.125rem}
+  td[data-l]::before{content:attr(data-l) " ";color:var(--soft)}
+  tr.hot{background:#fbe3d9;margin-inline:-1rem;padding-inline:1rem;width:auto}tr.hot td:first-child{box-shadow:none}
+}
+@media(min-width:68rem){.swipe{display:none}}
+.swipe{padding:.35rem var(--gutter) 0;font-size:.9375rem;color:var(--soft)}
+@media(prefers-reduced-motion:reduce){.w,.o{transition:none}}
+@media print{.bar nav,.help,.tools{display:none}}
+</style>
+</head>
+<body>
+<a class="skip" href="#todo">Skip to what needs doing</a>
+<header class="bar">
+  <strong>Saltmarsh Point</strong>
+  <nav aria-label="Main">
+    <a href="#today" aria-current="page">Today <b id="count">4<span class="sr"> things to do</span></b></a>
+    <a href="#tanks">Tanks</a><a href="#feeding">Feeding</a><a href="#log">Log</a>
+  </nav>
+  <p>Nadia, on duty until 18:00</p>
+</header>
+
+<main id="main">
+<!-- TODAY ------------------------------------------------------------->
+<section class="view" id="today" aria-labelledby="finding">
+  <div class="find">
+    <h1 id="finding" tabindex="-1"><span>Kelp Hall is warming.</span> <span>It gets too hot at 15:34.</span></h1>
+    <p id="because">Chiller 2 stopped at 13:05. The tank has gained 0.7° since then. Everything else is normal, except the seahorse sensor, which has stopped reporting.</p>
+  </div>
+  <div class="place" id="place">
+    <div class="scene">
+<svg viewBox="0 40 1440 500" aria-hidden="true" focusable="false">
+<defs>
+ <path id="fish" d="M0 0c14-15 40-17 62-3l16-11c-3 9-3 19 0 28l-16-11C40 17 14 15 0 0z"/>
+ <path id="person" d="M0-46a6 6 0 1 1 .1 0zM-7-34q0-9 7-9t7 9l1 14h-3l-1 20h-3l-1-17-1 17h-3l-1-20h-3z"/>
+ <path id="jelly" d="M-17 0c0-24 34-24 34 0q-4 5-8 0-4 5-9 0-4 5-9 0-4 5-8 0zM-10 5q5 12-1 24M-3 5q5 16 0 34M4 5q5 14 0 30M11 5q4 10 0 22" stroke-width="2.4" stroke-linecap="round"/>
+ <path id="ray" d="M0 0C20-20 44-17 60-4q34 2 52-3-22 9-52 9C44 16 20 18 0 0z"/>
+ <path id="horse" d="M0-20q9-9 14 1l9 3-9 3q6 11 1 19-6 9-11 4-3-4 2-6-3 11 6 10 9-3 9-13 1-12-7-19-9-4-14-2z"/>
+ <pattern id="nosig" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="9" height="9" fill="#dfe6e8"/><path d="M0 0V9" stroke="#8ea3aa" stroke-width="3"/></pattern>
+ <clipPath id="kh"><path d="M432 184h228v306H432z"/></clipPath>
+</defs>
+<!-- outside: sea, rock, intake -->
+<path d="M0 506V356q30-8 72-6V506z" fill="#b9c6c4"/><path d="M0 494h1440v66H0z" fill="#a9b8b6"/>
+<path d="M1232 408q26-9 52 0t52 0 52 0 52 0V560H1232z" fill="#6fb3c0"/><path d="M1232 520q90-22 208 2v38H1232z" fill="#8a9c98"/>
+<path d="M1366 398l14-6h44l-10 20h-38zM1398 392v-52l24 44z" fill="#0f2a33"/><path d="M1394 348v36h-22z" fill="#fff"/>
+<!-- rooms -->
+<path d="M72 162H1220V494H72z" fill="#fbfdfc"/><path d="M330 74H960V162H330z" fill="#fbfdfc"/>
+<path d="M72 332H1220" stroke="#d7e1e3" stroke-width="0"/>
+<use href="#person" transform="translate(262 320) scale(1)" fill="#7b979f"/><use href="#person" transform="translate(276 320) scale(0.66)" fill="#7b979f"/><use href="#person" transform="translate(396 320) scale(1)" fill="#7b979f"/><use href="#person" transform="translate(690 320) scale(0.96)" fill="#7b979f"/><use href="#person" transform="translate(708 320) scale(1.02)" fill="#7b979f"/><use href="#person" transform="translate(1022 320) scale(1)" fill="#7b979f"/><use href="#person" transform="translate(1036 320) scale(0.6)" fill="#7b979f"/><use href="#person" transform="translate(1206 320) scale(1)" fill="#7b979f"/><use href="#person" transform="translate(414 490) scale(1)" fill="#7b979f"/><use href="#person" transform="translate(684 490) scale(1)" fill="#7b979f"/><use href="#person" transform="translate(700 490) scale(0.62)" fill="#7b979f"/><use href="#person" transform="translate(288 490) scale(0.0001)" fill="#7b979f"/><use href="#person" transform="translate(1176 490) scale(1.02)" fill="#7b979f"/><use href="#person" transform="translate(1190 490) scale(0.97)" fill="#7b979f"/><use href="#person" transform="translate(1206 490) scale(0.58)" fill="#7b979f"/>
+<!-- tanks -->
+<g data-tank="rockpool"><rect class="w" x="96" y="272" width="148" height="48"/><path d="M96 320q18-30 40-20 12-22 34-4 20-16 34 6 26-6 40 18z" fill="#66797a"/><path d="M130 300l5-9 5 9zM196 302l5-9 5 9z" fill="#e39a3b"/></g>
+<g data-tank="jellies"><circle class="w" cx="330" cy="254" r="52"/><path d="M318 304h24v16h-24z" fill="#0f2a33"/><g fill="#fff" stroke="#fff" opacity=".92"><use href="#jelly" transform="translate(312 250)"/><use href="#jelly" transform="translate(350 262) scale(.7)"/><use href="#jelly" transform="translate(342 226) scale(.5)"/></g></g>
+<g data-tank="kelp"><rect class="w" x="432" y="184" width="228" height="306"/><path d="M432 490q20-34 52-24 30-18 62 2 38-16 66 0 34-10 48 22z" fill="#66797a"/><g clip-path="url(#kh)"><path d="M462 466Q468 452 461 438Q455 424 460 410Q466 395 464 381Q458 367 468 353Q474 339 466 325Q460 311 458 297Q464 283 451 268Q445 254 457 240Q463 226 471 212" fill="none" stroke="#4d6b2c" stroke-width="5" stroke-linecap="round"/><path d="M461 438q-9 -8 -19 3q11 1 19 -3z" fill="#4d6b2c"/><path d="M461 438q10 -9 20 3q-12 1 -20 -3z" fill="#4d6b2c"/><path d="M460 410q-8 -13 -17 4q10 1 17 -4z" fill="#4d6b2c"/><path d="M460 410q13 -19 26 6q-16 1 -26 -6z" fill="#4d6b2c"/><path d="M464 381q-12 -10 -24 3q15 1 24 -3z" fill="#4d6b2c"/><path d="M464 381q11 -11 22 4q-13 1 -22 -4z" fill="#4d6b2c"/><path d="M468 353q-9 -8 -18 3q11 1 18 -3z" fill="#4d6b2c"/><path d="M468 353q9 -21 18 7q-11 1 -18 -7z" fill="#4d6b2c"/><path d="M466 325q-13 -19 -25 6q15 1 25 -6z" fill="#4d6b2c"/><path d="M466 325q12 -9 25 3q-15 1 -25 -3z" fill="#4d6b2c"/><path d="M458 297q-10 -16 -19 5q12 1 19 -5z" fill="#4d6b2c"/><path d="M458 297q12 -20 24 7q-14 1 -24 -7z" fill="#4d6b2c"/><path d="M451 268q-13 -7 -26 2q15 0 26 -2z" fill="#4d6b2c"/><path d="M451 268q11 -17 23 6q-14 1 -23 -6z" fill="#4d6b2c"/><path d="M457 240q-11 -9 -22 3q13 1 22 -3z" fill="#4d6b2c"/><path d="M457 240q11 -7 21 2q-13 0 -21 -2z" fill="#4d6b2c"/><path d="M471 212q-13 -20 -26 7q16 1 26 -7z" fill="#4d6b2c"/><path d="M471 212q11 -11 22 4q-13 1 -22 -4z" fill="#4d6b2c"/><path d="M505 466Q511 451 505 436Q499 421 502 406Q508 391 503 376Q497 361 507 346Q513 331 512 316Q506 301 509 286Q515 271 500 256Q494 241 494 226Q500 211 501 196" fill="none" stroke="#5d7d33" stroke-width="5" stroke-linecap="round"/><path d="M505 436q-13 -15 -26 5q16 1 26 -5z" fill="#5d7d33"/><path d="M505 436q13 -20 26 7q-15 1 -26 -7z" fill="#5d7d33"/><path d="M502 406q-11 -13 -22 4q13 1 22 -4z" fill="#5d7d33"/><path d="M502 406q11 -13 23 4q-14 1 -23 -4z" fill="#5d7d33"/><path d="M503 376q-9 -11 -18 4q11 1 18 -4z" fill="#5d7d33"/><path d="M503 376q12 -7 25 2q-15 0 -25 -2z" fill="#5d7d33"/><path d="M507 346q-8 -16 -17 5q10 1 17 -5z" fill="#5d7d33"/><path d="M507 346q10 -15 19 5q-11 1 -19 -5z" fill="#5d7d33"/><path d="M512 316q-11 -12 -21 4q13 1 21 -4z" fill="#5d7d33"/><path d="M512 316q13 -9 27 3q-16 1 -27 -3z" fill="#5d7d33"/><path d="M509 286q-10 -9 -21 3q12 1 21 -3z" fill="#5d7d33"/><path d="M509 286q11 -11 23 4q-14 1 -23 -4z" fill="#5d7d33"/><path d="M500 256q-10 -18 -20 6q12 1 20 -6z" fill="#5d7d33"/><path d="M500 256q10 -15 20 5q-12 1 -20 -5z" fill="#5d7d33"/><path d="M494 226q-13 -8 -26 3q16 1 26 -3z" fill="#5d7d33"/><path d="M494 226q8 -10 17 3q-10 1 -17 -3z" fill="#5d7d33"/><path d="M501 196q-12 -16 -24 5q15 1 24 -5z" fill="#5d7d33"/><path d="M501 196q9 -11 19 4q-11 1 -19 -4z" fill="#5d7d33"/><path d="M556 466Q562 453 555 439Q549 426 553 413Q559 399 556 386Q550 373 562 359Q568 346 562 333Q556 319 553 306Q559 293 545 279Q539 266 548 253Q554 239 562 226" fill="none" stroke="#4d6b2c" stroke-width="5" stroke-linecap="round"/><path d="M555 439q-9 -14 -18 5q11 1 18 -5z" fill="#4d6b2c"/><path d="M555 439q8 -18 16 6q-10 1 -16 -6z" fill="#4d6b2c"/><path d="M553 413q-13 -22 -26 7q16 1 26 -7z" fill="#4d6b2c"/><path d="M553 413q12 -22 24 7q-14 1 -24 -7z" fill="#4d6b2c"/><path d="M556 386q-8 -11 -16 4q10 1 16 -4z" fill="#4d6b2c"/><path d="M556 386q13 -19 27 6q-16 1 -27 -6z" fill="#4d6b2c"/><path d="M562 359q-10 -22 -21 7q12 1 21 -7z" fill="#4d6b2c"/><path d="M562 359q11 -19 23 6q-14 1 -23 -6z" fill="#4d6b2c"/><path d="M562 333q-10 -9 -19 3q12 1 19 -3z" fill="#4d6b2c"/><path d="M562 333q10 -8 21 3q-13 1 -21 -3z" fill="#4d6b2c"/><path d="M553 306q-10 -22 -20 7q12 1 20 -7z" fill="#4d6b2c"/><path d="M553 306q10 -6 20 2q-12 0 -20 -2z" fill="#4d6b2c"/><path d="M545 279q-8 -9 -16 3q10 1 16 -3z" fill="#4d6b2c"/><path d="M545 279q12 -12 25 4q-15 1 -25 -4z" fill="#4d6b2c"/><path d="M548 253q-10 -8 -19 3q12 1 19 -3z" fill="#4d6b2c"/><path d="M548 253q13 -13 27 4q-16 1 -27 -4z" fill="#4d6b2c"/><path d="M562 226q-9 -7 -18 2q11 0 18 -2z" fill="#4d6b2c"/><path d="M562 226q8 -9 17 3q-10 1 -17 -3z" fill="#4d6b2c"/><path d="M600 466Q606 451 599 436Q593 422 598 407Q604 392 600 377Q594 363 605 348Q611 333 605 318Q599 303 598 289Q604 274 591 259Q585 244 593 230Q599 215 605 200" fill="none" stroke="#5d7d33" stroke-width="5" stroke-linecap="round"/><path d="M599 436q-12 -8 -23 3q14 1 23 -3z" fill="#5d7d33"/><path d="M599 436q8 -14 16 5q-10 1 -16 -5z" fill="#5d7d33"/><path d="M598 407q-9 -22 -19 7q11 1 19 -7z" fill="#5d7d33"/><path d="M598 407q9 -15 17 5q-10 1 -17 -5z" fill="#5d7d33"/><path d="M600 377q-12 -13 -25 4q15 1 25 -4z" fill="#5d7d33"/><path d="M600 377q13 -14 27 5q-16 1 -27 -5z" fill="#5d7d33"/><path d="M605 348q-9 -13 -19 4q11 1 19 -4z" fill="#5d7d33"/><path d="M605 348q8 -13 16 4q-10 1 -16 -4z" fill="#5d7d33"/><path d="M605 318q-9 -21 -19 7q11 1 19 -7z" fill="#5d7d33"/><path d="M605 318q13 -14 25 5q-15 1 -25 -5z" fill="#5d7d33"/><path d="M598 289q-8 -10 -16 3q10 1 16 -3z" fill="#5d7d33"/><path d="M598 289q9 -9 19 3q-11 1 -19 -3z" fill="#5d7d33"/><path d="M591 259q-9 -20 -19 7q11 1 19 -7z" fill="#5d7d33"/><path d="M591 259q9 -7 18 2q-11 0 -18 -2z" fill="#5d7d33"/><path d="M593 230q-13 -15 -26 5q16 1 26 -5z" fill="#5d7d33"/><path d="M593 230q13 -13 27 4q-16 1 -27 -4z" fill="#5d7d33"/><path d="M605 200q-13 -17 -26 6q16 1 26 -6z" fill="#5d7d33"/><path d="M605 200q12 -18 25 6q-15 1 -25 -6z" fill="#5d7d33"/><path d="M634 466Q640 453 634 441Q628 428 636 416Q642 403 635 391Q629 378 632 366Q638 353 629 340Q623 328 632 315Q638 303 639 290Q633 278 642 265Q648 253 635 240" fill="none" stroke="#4d6b2c" stroke-width="5" stroke-linecap="round"/><path d="M634 441q-11 -8 -21 3q13 1 21 -3z" fill="#4d6b2c"/><path d="M634 441q9 -20 18 7q-11 1 -18 -7z" fill="#4d6b2c"/><path d="M636 416q-13 -21 -26 7q16 1 26 -7z" fill="#4d6b2c"/><path d="M636 416q10 -17 20 6q-12 1 -20 -6z" fill="#4d6b2c"/><path d="M635 391q-12 -17 -25 6q15 1 25 -6z" fill="#4d6b2c"/><path d="M635 391q12 -15 25 5q-15 1 -25 -5z" fill="#4d6b2c"/><path d="M632 366q-12 -17 -23 6q14 1 23 -6z" fill="#4d6b2c"/><path d="M632 366q9 -21 19 7q-11 1 -19 -7z" fill="#4d6b2c"/><path d="M629 340q-13 -7 -27 2q16 0 27 -2z" fill="#4d6b2c"/><path d="M629 340q13 -22 27 7q-16 1 -27 -7z" fill="#4d6b2c"/><path d="M632 315q-12 -7 -23 2q14 0 23 -2z" fill="#4d6b2c"/><path d="M632 315q13 -8 26 3q-16 1 -26 -3z" fill="#4d6b2c"/><path d="M639 290q-13 -17 -27 6q16 1 27 -6z" fill="#4d6b2c"/><path d="M639 290q8 -9 17 3q-10 1 -17 -3z" fill="#4d6b2c"/><path d="M642 265q-11 -15 -23 5q14 1 23 -5z" fill="#4d6b2c"/><path d="M642 265q12 -21 24 7q-15 1 -24 -7z" fill="#4d6b2c"/><path d="M635 240q-9 -6 -18 2q11 0 18 -2z" fill="#4d6b2c"/><path d="M635 240q13 -6 26 2q-16 0 -26 -2z" fill="#4d6b2c"/></g><use href="#fish" transform="translate(478 300) scale(0.5 0.5)" fill="#0f2a33"/><use href="#fish" transform="translate(560 268) scale(-0.42 0.42)" fill="#0f2a33"/><use href="#fish" transform="translate(520 384) scale(0.62 0.62)" fill="#0f2a33"/><use href="#fish" transform="translate(590 350) scale(-0.4 0.4)" fill="#0f2a33"/><use href="#fish" transform="translate(576 430) scale(0.46 0.46)" fill="#0f2a33"/><rect class="o" x="432" y="184" width="228" height="306"/></g>
+<g data-tank="rays"><rect class="w" x="742" y="268" width="262" height="52"/><path d="M742 312q130-8 262 0v8H742z" fill="#cbbd98"/><g fill="#1f5c6b"><use href="#ray" transform="translate(776 298) scale(.7)"/><use href="#ray" transform="translate(960 290) scale(-.6 .6)"/></g></g>
+<g data-tank="seahorses"><rect class="w" x="1062" y="230" width="124" height="90"/><g fill="#5d747c"><use href="#horse" transform="translate(1088 284)"/><use href="#horse" transform="translate(1126 272) scale(.8)"/><use href="#horse" transform="translate(1150 290) scale(.7)"/></g></g>
+<g data-tank="estuary"><rect class="w" x="96" y="392" width="176" height="98"/><path d="M96 490q80-26 176-6v6z" fill="#8f8a63"/><path d="M116 484v-52M124 486v-66M133 484v-44M250 484v-58M242 484v-40" stroke="#5d7d33" stroke-width="4" stroke-linecap="round"/><use href="#fish" transform="translate(150 430) scale(0.5 0.5)" fill="#0f2a33"/><use href="#fish" transform="translate(178 456) scale(0.4 0.4)" fill="#0f2a33"/></g>
+<g data-tank="quarantine"><rect class="w" x="308" y="424" width="84" height="66"/><use href="#fish" transform="translate(334 458) scale(0.44 0.44)" fill="#0f2a33"/></g>
+<g data-tank="sea"><rect class="w" x="742" y="348" width="410" height="142"/><path d="M742 490q120-34 230-10 90-22 180 0v10z" fill="#5a9aa7"/><use href="#fish" transform="translate(891 379) scale(-0.37 0.37)" fill="#1f5c6b"/><use href="#fish" transform="translate(955 386) scale(-0.39 0.39)" fill="#1f5c6b"/><use href="#fish" transform="translate(863 382) scale(-0.41 0.41)" fill="#1f5c6b"/><use href="#fish" transform="translate(929 407) scale(-0.42 0.42)" fill="#1f5c6b"/><use href="#fish" transform="translate(1001 405) scale(-0.38 0.38)" fill="#1f5c6b"/><use href="#fish" transform="translate(800 374) scale(-0.41 0.41)" fill="#1f5c6b"/><use href="#fish" transform="translate(817 403) scale(-0.39 0.39)" fill="#1f5c6b"/><use href="#fish" transform="translate(891 410) scale(-0.42 0.42)" fill="#1f5c6b"/><use href="#fish" transform="translate(781 395) scale(-0.33 0.33)" fill="#1f5c6b"/><use href="#fish" transform="translate(1027 372) scale(-0.36 0.36)" fill="#1f5c6b"/><use href="#fish" transform="translate(937 376) scale(-0.33 0.33)" fill="#1f5c6b"/><use href="#fish" transform="translate(1038 401) scale(-0.37 0.37)" fill="#1f5c6b"/><use href="#fish" transform="translate(919 396) scale(-0.35 0.35)" fill="#1f5c6b"/><use href="#fish" transform="translate(1009 397) scale(-0.33 0.33)" fill="#1f5c6b"/><use href="#fish" transform="translate(818 411) scale(-0.42 0.42)" fill="#1f5c6b"/><use href="#fish" transform="translate(947 404) scale(-0.45 0.45)" fill="#1f5c6b"/><use href="#fish" transform="translate(972 417) scale(-0.42 0.42)" fill="#1f5c6b"/><use href="#fish" transform="translate(794 412) scale(-0.43 0.43)" fill="#1f5c6b"/><use href="#fish" transform="translate(860 412) scale(-0.36 0.36)" fill="#1f5c6b"/><use href="#fish" transform="translate(1005 399) scale(-0.34 0.34)" fill="#1f5c6b"/><use href="#fish" transform="translate(1045 382) scale(-0.37 0.37)" fill="#1f5c6b"/><use href="#fish" transform="translate(843 383) scale(-0.41 0.41)" fill="#1f5c6b"/><use href="#fish" transform="translate(927 403) scale(-0.43 0.43)" fill="#1f5c6b"/><use href="#fish" transform="translate(892 406) scale(-0.45 0.45)" fill="#1f5c6b"/><use href="#fish" transform="translate(762 417) scale(-0.34 0.34)" fill="#1f5c6b"/><use href="#fish" transform="translate(919 379) scale(-0.39 0.39)" fill="#1f5c6b"/><use href="#fish" transform="translate(836 446) scale(1.5 1.5)" fill="#0f2a33"/><use href="#fish" transform="translate(1090 382) scale(-0.8 0.8)" fill="#0f2a33"/></g>
+<!-- the cut through walls, floors and roof is solid, as in an architect's section -->
+<path fill="#0f2a33" fill-rule="evenodd" d="M60 150H330V62H960V150H1232V518H60zM342 74V150H948V74zM72 162V490H1220V162z"/>
+<path fill="#0f2a33" d="M72 320H432V332H72zM660 320H1220V332H660z"/>
+<!-- pipes: chiller 2 to Kelp Hall, chiller 1 to Open Sea, and the cross-over between them -->
+<g fill="none" stroke-width="7" stroke-linejoin="round"><path class="pipe p2" d="M560 134V181"/><path class="pipe p1" d="M880 134V176H724V420H742"/><path class="pipe px" d="M724 176H620V181"/></g>
+<!-- chillers -->
+<g class="ch c1"><rect x="820" y="92" width="120" height="44" rx="3"/><circle cx="850" cy="114" r="14"/><circle cx="888" cy="114" r="14"/><path d="M850 102v24M838 114h24M888 102v24M876 114h24" stroke-width="3"/></g>
+<g class="ch c2"><rect x="500" y="92" width="120" height="44" rx="3"/><circle cx="530" cy="114" r="14"/><circle cx="568" cy="114" r="14"/><path d="M530 102v24M518 114h24M568 102v24M556 114h24" stroke-width="3"/></g>
+<g class="valve"><circle cx="672" cy="176" r="11"/><path d="M665 176h14"/></g>
+</svg>
+      <!-- Labels are HTML placed in per cent over the drawing, so they stay readable and can be focused. -->
+      <button class="tag act" data-pick="kelp" aria-pressed="true" style="--x:37.9;--y:61.2">Kelp Hall <b id="tag-kelp">13.1° and rising</b></button>
+      <button class="tag" data-pick="rockpool" aria-pressed="false" style="--x:11.8;--y:40.0">Rockpool <b>12.8°</b></button>
+      <button class="tag" data-pick="jellies" aria-pressed="false" style="--x:22.9;--y:25.2">Jellies <b>15.1°</b></button>
+      <button class="tag" data-pick="rays" aria-pressed="false" style="--x:60.6;--y:39.2">Ray Lagoon <b>18.2°</b></button>
+      <button class="tag" data-pick="seahorses" aria-pressed="false" style="--x:78.1;--y:31.2">Seahorses <b>no signal</b></button>
+      <button class="tag" data-pick="estuary" aria-pressed="false" style="--x:12.8;--y:64.0">Estuary <b>11.6°</b></button>
+      <button class="tag" data-pick="quarantine" aria-pressed="false" style="--x:23.6;--y:70.2">Quarantine <b>12.4°</b></button>
+      <button class="tag" data-pick="sea" aria-pressed="false" style="--x:65.8;--y:82.0">Open Sea <b id="tag-sea">12.0°</b></button>
+      <span class="note bad" id="note-c2" style="--x:43.8;--y:12.8">Chiller 2 stopped</span>
+      <span class="note" id="note-c1" style="--x:67.5;--y:12.8">Chiller 1 running</span>
+    </div>
+  </div>
+  <p class="swipe">Slide the picture sideways to see every tank.</p>
+
+  <div class="work">
+    <section id="todo" aria-labelledby="todo-h">
+      <h2 id="todo-h">Do these in order</h2>
+      <ol class="todo">
+        <li data-step="valve"><label><input type="checkbox"><span class="what">Open the cross-over valve</span></label>
+          <p class="why">Chiller 1 then cools both tanks. Open Sea warms by about 0.2° and stays well inside its limit.</p><p class="state" role="status"></p></li>
+        <li data-step="lights"><label><input type="checkbox"><span class="what">Turn the Kelp Hall lights down to half</span></label>
+          <p class="why">Less heat goes in. Visitors can still see. The kelp can manage a dim afternoon.</p><p class="state" role="status"></p></li>
+        <li data-step="chiller"><label><input type="checkbox"><span class="what">Reset the breaker for chiller 2</span></label>
+          <p class="why">It is on the roof, left of the stairs. Try once only. If it trips again, call Idris.</p><p class="state" role="status"></p></li>
+        <li data-step="hand"><label><input type="checkbox" id="hand-box"><span class="what">Check the tank with a hand thermometer</span></label>
+          <p class="why">This makes sure the sensor is telling the truth.</p>
+          <form class="reading" id="hand" novalidate><div><label for="deg">Reading in °C</label><input class="field" id="deg" inputmode="decimal" autocomplete="off" aria-describedby="deg-err"></div><button class="btn plain">Save reading</button><p class="err" id="deg-err"></p></form>
+          <p class="state" role="status"></p></li>
+      </ol>
+      <div class="help"><a class="btn plain" href="tel:+441632960118">Call Idris, plant engineer</a><span class="soft">On site until 17:00</span></div>
+    </section>
+
+    <section class="tank" aria-labelledby="tank-h" aria-live="polite">
+      <h2 id="tank-h">Kelp Hall today</h2>
+      <p class="soft" id="tank-who">Giant kelp, wrasse, pollack and two spider crabs. Upper and lower gallery.</p>
+      <figure class="chart"><div id="chart"><svg viewBox="0 0 614 290" aria-hidden="true"><path class="ax" d="M4 224.85714285714283H568"></path><text x="576" y="229.85714285714283">12°</text><path class="ax" d="M4 154.57142857142856H568"></path><text x="576" y="159.57142857142856">13°</text><path class="ax" d="M4 84.28571428571428H568"></path><text x="576" y="89.28571428571428">14°</text><path class="ax" d="M4 14H568"></path><text x="576" y="19">15°</text><text x="55.27272727272727" y="284" text-anchor="middle">12:00</text><text x="157.8181818181818" y="284" text-anchor="middle">13:00</text><text x="260.3636363636364" y="284" text-anchor="middle">14:00</text><text x="362.9090909090909" y="284" text-anchor="middle">15:00</text><text x="465.4545454545455" y="284" text-anchor="middle">16:00</text><text x="568" y="284" text-anchor="end">17:00</text><path class="lim" d="M4 84.28571428571428H568"></path><text x="4" y="76.28571428571428" font-weight="700" fill="var(--alert)">Too hot above 14.0°</text><path class="proj " d="M277.5 147.5L286.0 143.8L294.5 140.0L303.1 136.2L311.6 132.4L320.2 128.6L328.7 124.8L337.3 121.1L345.8 117.3L354.4 113.5L362.9 109.7L371.5 105.9L380.0 102.1L388.5 98.4L397.1 94.6L405.6 90.8L414.2 87.0L422.7 83.2L431.3 79.4L439.8 75.7L448.4 71.9L456.9 68.1L465.5 64.3L474.0 60.5L482.5 56.7L491.1 53.0L499.6 49.2L508.2 45.4L516.7 41.6L525.3 37.8L533.8 34.0L542.4 30.2L550.9 26.5L559.5 22.7L568.0 18.9"></path><circle cx="420.31972980579803" cy="84.28571428571428" r="6" fill="var(--alert)"></circle><text x="430.31972980579803" y="104.28571428571428" font-weight="700" fill="var(--alert)">15:34</text><path class="obs" d="M4.0 193.1L12.5 192.5L21.1 195.6L29.6 196.0L38.2 193.2L46.7 193.9L55.3 198.5L63.8 200.0L72.4 197.5L80.9 197.5L89.5 200.9L98.0 201.2L106.5 197.0L115.1 195.1L123.6 197.3L132.2 197.2L140.7 193.1L149.3 191.7L157.8 195.1L166.4 196.9L174.9 191.7L183.5 187.8L192.0 186.6L200.5 184.3L209.1 179.0L217.6 174.3L226.2 172.1L234.7 168.9L243.3 162.7L251.8 157.1L260.4 154.4L268.9 151.3L277.5 147.5"></path><circle cx="277.45454545454544" cy="147.54285714285717" r="6.5"></circle><text x="285.45454545454544" y="171.54285714285717" text-anchor="start" font-weight="700">Now 13.1°</text></svg></div><figcaption class="sr" id="chart-cap">Temperature held at 12.4° until 13:05, then rose to 13.1° by 14:10. If nothing changes it reaches the 14.0° limit at 15:34.</figcaption></figure>
+      <dl class="facts" id="facts"><div><dt>Temperature</dt><dd>13.1°<small>Allowed 10° to 14°</small></dd></div><div><dt>Oxygen</dt><dd>8.1<small>mg/l, keep above 7</small></dd></div><div><dt>Salt</dt><dd>34.2<small>Parts per thousand</small></dd></div></dl>
+    </section>
+  </div>
+</section>
+
+<!-- TANKS ------------------------------------------------------------->
+<section class="view sheet" id="tanks" aria-labelledby="tanks-h">
+  <h2 id="tanks-h" tabindex="-1">All eight tanks</h2>
+  <p class="lead" id="tanks-lead">One is heading for its limit and one has no signal. The other six are normal.</p>
+  <div class="tools"><div><label for="sort">Put first</label><select class="field" id="sort"><option value="need">Needs attention</option><option value="name">Name, A to Z</option><option value="room">Closest to its limit</option></select></div></div>
+  <table><thead><tr><th scope="col">Tank</th><th scope="col" class="n">Now</th><th scope="col">Allowed</th><th scope="col">Last hour</th><th scope="col" class="n">Oxygen</th><th scope="col" class="n">Salt</th><th scope="col">Last reading</th></tr></thead><tbody id="rows"><tr class="hot"><td><button class="linkish" data-open="kelp">Kelp Hall</button> reaches its limit at 15:34</td><td class="n" data-l="Now"><b>13.1°</b></td><td data-l="Allowed">10° to 14°</td><td data-l="Last hour">Up 0.6°</td><td class="n" data-l="Oxygen">8.1 mg/l</td><td class="n" data-l="Salt">34.2 ppt</td><td data-l="Read at">14:10</td></tr><tr><td><button class="linkish" data-open="seahorses">Seahorses</button> has no signal</td><td class="n" data-l="Now"><b>Unknown</b></td><td data-l="Allowed">21° to 24°</td><td data-l="Last hour">Unknown</td><td class="n" data-l="Oxygen">Unknown</td><td class="n" data-l="Salt">Unknown</td><td data-l="Read at">13:50, 20 min ago</td></tr><tr><td><button class="linkish" data-open="jellies">Jellies</button></td><td class="n" data-l="Now"><b>15.1°</b></td><td data-l="Allowed">13° to 17°</td><td data-l="Last hour">Steady</td><td class="n" data-l="Oxygen">8.4 mg/l</td><td class="n" data-l="Salt">33.9 ppt</td><td data-l="Read at">14:10</td></tr><tr><td><button class="linkish" data-open="sea">Open Sea</button></td><td class="n" data-l="Now"><b>12.0°</b></td><td data-l="Allowed">10° to 15°</td><td data-l="Last hour">Steady</td><td class="n" data-l="Oxygen">8.3 mg/l</td><td class="n" data-l="Salt">34.4 ppt</td><td data-l="Read at">14:10</td></tr><tr><td><button class="linkish" data-open="rays">Ray Lagoon</button></td><td class="n" data-l="Now"><b>18.2°</b></td><td data-l="Allowed">16° to 20°</td><td data-l="Last hour">Steady</td><td class="n" data-l="Oxygen">7.6 mg/l</td><td class="n" data-l="Salt">34.0 ppt</td><td data-l="Read at">14:09</td></tr><tr><td><button class="linkish" data-open="rockpool">Rockpool</button></td><td class="n" data-l="Now"><b>12.8°</b></td><td data-l="Allowed">9° to 16°</td><td data-l="Last hour">Up 0.1°</td><td class="n" data-l="Oxygen">8.6 mg/l</td><td class="n" data-l="Salt">33.7 ppt</td><td data-l="Read at">14:10</td></tr><tr><td><button class="linkish" data-open="estuary">Estuary</button></td><td class="n" data-l="Now"><b>11.6°</b></td><td data-l="Allowed">8° to 16°</td><td data-l="Last hour">Down 0.1°</td><td class="n" data-l="Oxygen">8.8 mg/l</td><td class="n" data-l="Salt">18.5 ppt</td><td data-l="Read at">14:08</td></tr><tr><td><button class="linkish" data-open="quarantine">Quarantine</button></td><td class="n" data-l="Now"><b>12.4°</b></td><td data-l="Allowed">10° to 14°</td><td data-l="Last hour">Steady</td><td class="n" data-l="Oxygen">8.7 mg/l</td><td class="n" data-l="Salt">34.1 ppt</td><td data-l="Read at">14:10</td></tr></tbody></table>
+</section>
+
+<!-- FEEDING ----------------------------------------------------------->
+<section class="view sheet" id="feeding" aria-labelledby="feed-h">
+  <h2 id="feed-h" tabindex="-1">Feeding this afternoon</h2>
+  <p class="lead" id="feed-lead">Next is Ray Lagoon at 14:30. Two feeds are done.</p>
+  <ul class="feeds" id="feeds"><li><time>13:00</time><span><b>Quarantine</b><br><span class="soft">Mussel, 40 g</span></span><span class="fed">Fed</span></li><li><time>13:30</time><span><b>Jellies</b><br><span class="soft">Brine shrimp, two jugs</span></span><span class="fed">Fed</span></li><li class="now"><time>14:30</time><span><b>Ray Lagoon</b><br><span class="soft">Squid and sprat, 2.5 kg</span></span><button class="btn plain" data-feed="2">Mark as fed<span class="sr">: Ray Lagoon</span></button></li><li><time>15:15</time><span><b>Seahorses</b><br><span class="soft">Mysis shrimp, 60 g</span></span><button class="btn plain" data-feed="3">Mark as fed<span class="sr">: Seahorses</span></button></li><li><time>16:00</time><span><b>Open Sea</b><br><span class="soft">Herring, 6 kg. Morwen is fed by hand</span></span><button class="btn plain" data-feed="4">Mark as fed<span class="sr">: Open Sea</span></button></li><li><time>16:45</time><span><b>Kelp Hall</b><br><span class="soft">Chopped mussel, 1.2 kg</span></span><button class="btn plain" data-feed="5">Mark as fed<span class="sr">: Kelp Hall</span></button></li></ul>
+</section>
+
+<!-- LOG --------------------------------------------------------------->
+<section class="view sheet" id="log" aria-labelledby="log-h">
+  <h2 id="log-h" tabindex="-1">What happened today</h2>
+  <p class="lead">Every action is written down here as it is done. The evening shift reads this first.</p>
+  <form class="tools" id="note-form" novalidate><div style="flex:1 1 18rem;max-width:36rem"><label for="note">Add a note for the next shift</label><input class="field" id="note" style="width:100%" autocomplete="off" aria-describedby="note-err"></div><button class="btn">Add note</button><p class="err" id="note-err" role="alert"></p></form>
+  <ol class="log" id="entries"><li><b>13:50</b><span>Seahorse sensor stopped reporting.</span><span class="soft">Noticed by the system</span></li><li><b>13:30</b><span>Jellies fed.</span><span class="soft">Nadia</span></li><li><b>13:05</b><span>Chiller 2 stopped. Its breaker tripped.</span><span class="soft">Noticed by the system</span></li><li><b>13:00</b><span>Quarantine wrasse ate everything.</span><span class="soft">Nadia</span></li><li><b>09:20</b><span>Opened. All tanks normal.</span><span class="soft">Tomasz</span></li></ol>
+</section>
+</main>
+<footer class="foot">Sample data for a fictional aquarium, frozen at 14:10. Actions on this page change nothing real.</footer>
+
+<script>
+/* One state object. Every part of the screen is drawn from it, so headline, picture,
+   list, chart, table and log cannot disagree after an action. */
+const NOW = 850;                       // minutes after midnight, 14:10
+const LIMIT = 14, GOAL = 12.5;
+const state = { valve:0, lights:0, chiller:0, hand:0, reading:null, pick:'kelp', sort:'need' };  // 0 to do, 1 in progress, 2 done
+const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const hhmm = m => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(Math.round(m % 60)).padStart(2, '0')}`;
+const esc = s => s.replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+
+const tanks = {
+  kelp:      { name:'Kelp Hall', who:'Giant kelp, wrasse, pollack and two spider crabs. Upper and lower gallery.', t:13.1, lo:10, hi:14, trend:'Up 0.6°', o2:'8.1', salt:'34.2', age:'14:10' },
+  seahorses: { name:'Seahorses', who:'Fourteen seahorses and a pipefish. Upper gallery, by the east stairs.', t:null, last:'22.4° at 13:50', lo:21, hi:24, trend:'Unknown', o2:'', salt:'', age:'13:50, 20 min ago' },
+  jellies:   { name:'Jellies', who:'Moon jellies, in a round tank so they cannot settle in a corner.', t:15.1, lo:13, hi:17, trend:'Steady', o2:'8.4', salt:'33.9', age:'14:10' },
+  sea:       { name:'Open Sea', who:'Bass, mackerel and a tope called Morwen. Lower gallery.', t:12.0, lo:10, hi:15, trend:'Steady', o2:'8.3', salt:'34.4', age:'14:10' },
+  rays:      { name:'Ray Lagoon', who:'Thornback rays in shallow water, open at the top.', t:18.2, lo:16, hi:20, trend:'Steady', o2:'7.6', salt:'34.0', age:'14:09' },
+  rockpool:  { name:'Rockpool', who:'Starfish, anemones and shore crabs that visitors may touch.', t:12.8, lo:9, hi:16, trend:'Up 0.1°', o2:'8.6', salt:'33.7', age:'14:10' },
+  estuary:   { name:'Estuary', who:'Young flounder and grey mullet, with eelgrass.', t:11.6, lo:8, hi:16, trend:'Down 0.1°', o2:'8.8', salt:'18.5', age:'14:08' },
+  quarantine:{ name:'Quarantine', who:'One ballan wrasse, new on Tuesday. Not open to visitors.', t:12.4, lo:10, hi:14, trend:'Steady', o2:'8.7', salt:'34.1', age:'14:10' },
+};
+const feeds = [['13:00','Quarantine','Mussel, 40 g',1],['13:30','Jellies','Brine shrimp, two jugs',1],['14:30','Ray Lagoon','Squid and sprat, 2.5 kg',0],['15:15','Seahorses','Mysis shrimp, 60 g',0],['16:00','Open Sea','Herring, 6 kg. Morwen is fed by hand',0],['16:45','Kelp Hall','Chopped mussel, 1.2 kg',0]].map(([at,tank,food,done]) => ({ at, tank, food, done }));
+const log = [
+  { at:'13:50', what:'Seahorse sensor stopped reporting.', who:'Noticed by the system' },
+  { at:'13:30', what:'Jellies fed.', who:'Nadia' },
+  { at:'13:05', what:'Chiller 2 stopped. Its breaker tripped.', who:'Noticed by the system' },
+  { at:'13:00', what:'Quarantine wrasse ate everything.', who:'Nadia' },
+  { at:'09:20', what:'Opened. All tanks normal.', who:'Tomasz' },
+];
+
+/* Degrees per hour. Real equipment would send this; here it is a small honest model. */
+function rate(s = state) { return .646 - (s.valve === 2 ? 1.25 : 0) - (s.lights === 2 ? .25 : 0) - (s.chiller === 2 ? 1.1 : 0); }
+const untouched = { valve:0, lights:0, chiller:0 };
+const future = (min, s) => Math.max(12.4, tanks.kelp.t + rate(s) * min / 60);
+const reach = (target, s) => NOW + (target - tanks.kelp.t) / rate(s) * 60;
+
+function finding() {
+  const r = rate(), left = ['valve','lights','chiller','hand'].filter(k => state[k] !== 2);
+  if (r > .5) return ['Kelp Hall is warming. It gets too hot at ' + hhmm(reach(LIMIT)) + '.', 'Chiller 2 stopped at 13:05. The tank has gained 0.7° since then. Everything else is normal, except the seahorse sensor, which has stopped reporting.'];
+  if (r > 0) return ['Kelp Hall is warming more slowly. It still gets too hot at ' + hhmm(reach(LIMIT)) + '.', 'Dimmer lights bought you some time. The tank still needs cooling, so open the valve or restart chiller 2.'];
+  const by = hhmm(reach(GOAL)), how = state.valve === 2 && state.chiller === 2 ? 'Both chillers are on it.' : state.valve === 2 ? 'Chiller 1 is cooling it through the cross-over.' : 'Chiller 2 is running again.';
+  if (!left.length) return ['Kelp Hall is safe. It is back to normal by ' + by + '.', how + ' The list is finished and written in the log. Next: seahorses, whose sensor needs a new battery.'];
+  return ['Kelp Hall is cooling. It is back to normal by ' + by + '.', how + (left.length === 1 ? ' One job is left.' : ` ${left.length} jobs are left.`)];
+}
+
+function chart() {
+  const box = $('#chart'), key = state.pick, k = tanks[key], W = Math.max(300, Math.min(660, box.clientWidth || 620)), H = 290, L = 4, R = 46, T = 14, B = 30;
+  const a = 690, z = 1020, lo = Math.floor(k.lo) , hi = k.hi + (key === 'kelp' ? 1 : .5), from = key === 'kelp' ? 11.5 : lo - .5;
+  const x = m => L + (m - a) / (z - a) * (W - L - R), y = t => T + (hi - t) / (hi - from) * (H - T - B);
+  const line = pts => 'M' + pts.map(p => x(p[0]).toFixed(1) + ' ' + y(p[1]).toFixed(1)).join('L');
+  const base = k.t ?? 22.4, end = k.t === null ? 830 : NOW, obs = [];
+  for (let m = a; m <= end; m += 5) { const w = Math.sin(m * .31 + base) * .035 + Math.sin(m * .083) * .04; obs.push([m, key === 'kelp' ? (m < 785 ? 12.4 + w : 12.4 + (m - 785) / 65 * .7 + w * (m === NOW ? 0 : .6)) : base + w * 1.6 * (m === end ? 0 : 1)]); }
+  let s = '';
+  for (let t = Math.ceil(from); t <= hi; t++) s += `<path class="ax" d="M${L} ${y(t)}H${W - R}"/><text x="${W - R + 8}" y="${y(t) + 5}">${t}°</text>`;
+  for (let m = 720; m <= z; m += W < 420 ? 120 : 60) s += `<text x="${x(m)}" y="${H - 6}" text-anchor="${m === z ? 'end' : 'middle'}">${hhmm(m)}</text>`;
+  s += `<path class="lim" d="M${L} ${y(k.hi)}H${W - R}"/><text x="${L}" y="${y(k.hi) - 8}" font-weight="700" fill="var(--alert)">Too hot above ${k.hi}.0°</text>`;
+  if (key === 'kelp') {
+    const path = s2 => { const p = []; for (let m = 0; m <= z - NOW; m += 5) { const t = future(m, s2); if (t > hi) break; p.push([NOW + m, t]); } return p; };
+    const good = rate() < 0, mine = path(state);
+    if (rate() !== rate(untouched)) s += `<path class="old" d="${line(path(untouched))}"/>`;
+    s += `<path class="proj ${good ? 'good' : ''}" d="${line(mine)}"/>`;
+    if (!good) { const c = reach(LIMIT); if (c < z) s += `<circle cx="${x(c)}" cy="${y(LIMIT)}" r="6" fill="var(--alert)"/><text x="${x(c) + 10}" y="${y(LIMIT) + 20}" font-weight="700" fill="var(--alert)">${hhmm(c)}</text>`; }
+    else { const c = reach(GOAL); s += `<circle cx="${x(c)}" cy="${y(GOAL)}" r="6" fill="var(--flow)"/><text x="${x(c) + 6}" y="${y(GOAL) - 14}" font-weight="700" fill="var(--flow)">Normal by ${hhmm(c)}</text>`; }
+  }
+  s += `<path class="obs" d="${line(obs)}"/>`;
+  const e = obs.at(-1); s += `<circle cx="${x(e[0])}" cy="${y(e[1])}" r="6.5"/>`;
+  s += k.t === null ? `<rect x="${x(830)}" y="${T}" width="${x(z) - x(830)}" height="${H - T - B}" fill="url(#nosig)" opacity=".7"/><text x="${x(830) + 10}" y="${H / 2 + 30}" font-weight="700">No signal since 13:50</text>`
+    : `<text x="${x(NOW) + (key !== 'kelp' ? 0 : rate() < 0 ? -12 : 8)}" y="${y(e[1]) + (key === 'kelp' && rate() > 0 ? 24 : -14)}" text-anchor="${key !== 'kelp' ? 'middle' : rate() < 0 ? 'end' : 'start'}" font-weight="700">Now ${k.t.toFixed(1)}°</text>`;
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">${s}</svg>`;
+  $('#chart-cap').textContent = key === 'kelp' ? `Temperature held at 12.4° until 13:05, then rose to 13.1° by 14:10. ${rate() > 0 ? 'At this rate it reaches the 14.0° limit at ' + hhmm(reach(LIMIT)) : 'It is expected back at ' + GOAL + '° by ' + hhmm(reach(GOAL))}.` : `${k.name}: ${k.t === null ? 'last reading ' + k.last + ', then no signal' : 'steady at ' + k.t.toFixed(1) + '°'}. Limit ${k.hi}°.`;
+}
+
+function rows() {
+  const need = k => k === 'kelp' && rate() > 0 ? 0 : k === 'seahorses' ? 1 : k === 'kelp' ? 2 : 3;
+  const room = k => tanks[k].t === null ? 99 : tanks[k].hi - tanks[k].t;
+  const order = Object.keys(tanks).sort((a, b) => state.sort === 'name' ? tanks[a].name.localeCompare(tanks[b].name) : state.sort === 'room' ? room(a) - room(b) : need(a) - need(b));
+  $('#rows').innerHTML = order.map(k => { const t = tanks[k], hot = k === 'kelp' && rate() > 0, temp = k === 'sea' && state.valve === 2 ? 12.1 : t.t;
+    return `<tr${hot ? ' class="hot"' : ''}><td><button class="linkish" data-open="${k}">${t.name}</button>${hot ? ' reaches its limit at ' + hhmm(reach(LIMIT)) : k === 'kelp' ? ' is cooling' : t.t === null ? ' has no signal' : ''}</td><td class="n" data-l="Now"><b>${temp === null ? 'Unknown' : temp.toFixed(1) + '°'}</b></td><td data-l="Allowed">${t.lo}° to ${t.hi}°</td><td data-l="Last hour">${t.trend}</td><td class="n" data-l="Oxygen">${t.o2 ? t.o2 + ' mg/l' : 'Unknown'}</td><td class="n" data-l="Salt">${t.salt ? t.salt + ' ppt' : 'Unknown'}</td><td data-l="Read at">${t.age}</td></tr>`; }).join('');
+  $('#tanks-lead').textContent = rate() > 0 ? 'One is heading for its limit and one has no signal. The other six are normal.' : 'None is heading for its limit. One has no signal.';
+}
+function drawFeeds() {
+  const next = feeds.find(f => !f.done), n = feeds.filter(f => f.done).length;
+  $('#feeds').innerHTML = feeds.map((f, i) => `<li${f === next ? ' class="now"' : ''}><time>${f.at}</time><span><b>${f.tank}</b><br><span class="soft">${f.food}</span></span>${f.done ? '<span class="fed">Fed</span>' : `<button class="btn plain" data-feed="${i}">Mark as fed<span class="sr">: ${f.tank}</span></button>`}</li>`).join('') + (next ? '' : '<li style="display:block;border:0"><p class="empty">Everyone has eaten. The first feed tomorrow is at 08:30.</p></li>');
+  $('#feed-lead').textContent = next ? `Next is ${next.tank} at ${next.at}. ${['No','One','Two','Three','Four','Five'][n]} feed${n === 1 ? ' is' : 's are'} done.` : 'All six feeds are done.';
+}
+const drawLog = () => { $('#entries').innerHTML = log.map(e => `<li><b>${e.at}</b><span>${esc(e.what)}</span><span class="soft">${e.who}</span></li>`).join(''); };
+
+function draw() {
+  const [h, p] = finding(), k = tanks[state.pick], cool = rate() < 0, main = $('#main');
+  $('#finding').innerHTML = h.match(/[^.]+\D\.|.+/g).map(t => `<span>${t.trim()}</span>`).join(' ');
+  $('#because').textContent = p;
+  main.classList.toggle('is-cooling', cool); main.classList.toggle('has-valve', state.valve === 2); main.classList.toggle('has-chiller', state.chiller === 2);
+  $('#tag-kelp').textContent = cool ? '13.1° and falling' : '13.1° and rising';
+  $('#tag-sea').textContent = state.valve === 2 ? '12.1°' : '12.0°';
+  $('#note-c2').textContent = state.chiller === 2 ? 'Chiller 2 running' : state.chiller === 1 ? 'Chiller 2 starting' : 'Chiller 2 stopped';
+  $('#note-c1').textContent = state.valve === 2 ? 'Chiller 1 cooling both' : 'Chiller 1 running';
+  const left = ['valve','lights','chiller','hand'].filter(s => state[s] !== 2).length;
+  $('#count').innerHTML = left ? `${left}<span class="sr"> things to do</span>` : '<span class="sr">Nothing to do</span>✓';
+  $('#todo-h').textContent = left ? 'Do these in order' : 'All done. Written in the log.';
+  $$('.tag').forEach(b => b.setAttribute('aria-pressed', b.dataset.pick === state.pick));
+  $('#tank-h').textContent = k.name + ' today'; $('#tank-who').textContent = k.who;
+  $('#facts').innerHTML = `<div><dt>Temperature</dt><dd>${k.t === null ? 'Unknown' : k.t.toFixed(1) + '°'}<small>${k.t === null ? 'Last seen ' + k.last : `Allowed ${k.lo}° to ${k.hi}°`}</small></dd></div><div><dt>Oxygen</dt><dd>${k.o2 || 'Unknown'}<small>${k.o2 ? 'mg/l, keep above 7' : 'Same sensor, no signal'}</small></dd></div><div><dt>Salt</dt><dd>${k.salt || 'Unknown'}<small>${k.salt ? 'Parts per thousand' : 'Test by hand'}</small></dd></div>`;
+  chart(); rows(); drawFeeds(); drawLog();
+}
+
+/* ACTIONS. Equipment takes time, so each step has an in-between state before it counts as done. */
+const jobs = {
+  valve:{ busy:'Valve opening. This takes a few seconds.', done:'Open since 14:10. Chiller 1 has room to spare.', log:'Opened the cross-over valve. Chiller 1 is cooling Kelp Hall and Open Sea.', back:'Closed the cross-over valve again.' },
+  lights:{ busy:'Dimming the lights.', done:'At half since 14:10.', log:'Turned the Kelp Hall lights down to half.', back:'Turned the Kelp Hall lights back up.' },
+  chiller:{ busy:'Chiller 2 is starting. Wait for its fans.', done:'Running since 14:10. The breaker held.', log:'Reset the breaker for chiller 2. It is running.', back:'Marked the chiller 2 reset as not done.' },
+  hand:{ log:'', back:'Removed the hand reading.' },
+};
+function show(li, key) {
+  const s = state[key], out = $('.state', li), box = $('input[type=checkbox]', li);
+  li.classList.toggle('busy', s === 1); li.classList.toggle('done', s === 2); box.checked = s > 0; box.setAttribute('aria-disabled', s === 1);
+  if (key === 'hand') $('#hand').hidden = s === 2;
+  const done = key === 'hand' ? `Hand reading ${state.reading?.toFixed(1)}°. ${Math.abs(state.reading - 13.1) <= .3 ? 'The sensor agrees.' : 'The sensor says 13.1°. Trust the thermometer and tell Idris.'}` : jobs[key].done;
+  out.innerHTML = s === 0 ? '' : s === 1 ? jobs[key].busy : `${done} <button class="undo" type="button">Undo<span class="sr">: ${$('.what', li).textContent}</span></button>`;
+}
+function finish(li, key, text) { state[key] = 2; log.unshift({ at:'14:10', what:text, who:'Nadia' }); show(li, key); draw(); }
+$$('.todo li').forEach(li => {
+  const key = li.dataset.step, box = $('input[type=checkbox]', li);
+  box.addEventListener('change', () => {
+    if (key === 'hand') { box.checked = state.hand === 2; if (state.hand === 2) undo(); else $('#deg').focus(); return; }
+    if (state[key] === 1) { box.checked = true; return; }
+    if (state[key] === 2) return undo();
+    state[key] = 1; show(li, key); draw();
+    setTimeout(() => finish(li, key, jobs[key].log), 1600);
+  });
+  const undo = () => { state[key] = 0; log.unshift({ at:'14:10', what:jobs[key].back, who:'Nadia' }); show(li, key); draw(); box.focus(); };
+  li.addEventListener('click', e => { if (e.target.closest('.undo')) undo(); });
+});
+$('#hand').addEventListener('submit', e => {
+  e.preventDefault(); const f = $('#deg'), v = parseFloat(f.value.replace(',', '.')), bad = !f.value.trim() ? 'Enter the number on the thermometer, such as 13.1.' : !(v >= 5 && v <= 30) ? 'That is outside 5 to 30°. Check the reading and try again.' : '';
+  $('#deg-err').textContent = bad; f.setAttribute('aria-invalid', !!bad); if (bad) return f.focus();
+  state.reading = v; const li = f.closest('li'); finish(li, 'hand', `Hand reading in Kelp Hall: ${v.toFixed(1)}°. Sensor: 13.1°.`); $('#hand-box').focus();
+});
+document.addEventListener('click', e => {
+  const pick = e.target.closest('[data-pick],[data-open]'), feed = e.target.closest('[data-feed]');
+  if (pick) { state.pick = pick.dataset.pick || pick.dataset.open; draw(); if (pick.dataset.open) { location.hash = 'today'; requestAnimationFrame(() => $('.tank').scrollIntoView({ block:'start' })); } }
+  if (feed) { const f = feeds[feed.dataset.feed]; f.done = 1; log.unshift({ at:'14:10', what:`${f.tank} fed.`, who:'Nadia' }); drawFeeds(); drawLog(); ($('[data-feed]') || $('#feed-h')).focus(); }
+});
+$('#sort').addEventListener('change', e => { state.sort = e.target.value; rows(); });
+$('#note-form').addEventListener('submit', e => {
+  e.preventDefault(); const f = $('#note'), v = f.value.trim(); $('#note-err').textContent = v ? '' : 'Write a note first.';
+  if (v) { log.unshift({ at:'14:10', what:v, who:'Nadia, note for the next shift' }); drawLog(); f.value = ''; } f.focus();
+});
+
+/* VIEWS. Without scripts all four are simply one long page and the links jump. */
+function route(moved) {
+  const id = ['tanks','feeding','log'].find(v => '#' + v === location.hash) || 'today';
+  $$('.view').forEach(v => v.hidden = v.id !== id);
+  $$('.bar nav a').forEach(a => a.hash === '#' + id ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  if (moved === true && location.hash !== '#todo') { requestAnimationFrame(() => scrollTo(0, 0)); $('[tabindex="-1"]', $('#' + id)).focus({ preventScroll:true }); }
+  if (id === 'today') chart();
+}
+document.documentElement.classList.add('js');
+addEventListener('hashchange', () => route(true));
+draw(); route();
+const place = $('#place'); place.scrollLeft = place.scrollWidth * .378 - place.clientWidth / 2;  // phones open on the problem
+let width = innerWidth; addEventListener('resize', () => { if (innerWidth !== width) { width = innerWidth; chart(); } });
+</script>
+</body>
+</html>

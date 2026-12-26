@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sand Quartet: four evenings you can see</title>
+<!-- valyrian: {"title":"Generative background","category":"Canvas","use":"When the subject has a real pattern, rule or data set of its own that can draw itself behind the words","tags":["canvas","generative","particles","background","pause"],"tech":"2D canvas, 26,000 particles in typed arrays, inline SVG fallback"} -->
+<style>
+@font-face { font-family: "Gloock"; src: url("../../design-library/fonts/gloock.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Schibsted Grotesk"; src: url("../../design-library/fonts/schibstedgrotesk.woff2") format("woff2"); font-weight: 400 900; font-display: swap; }
+
+/* RESTYLE HERE. The script reads --plate and --sand, so the canvas follows these too. */
+:root {
+  --plate: #6b1420;           /* the metal */
+  --edge: #4d0b15;            /* the room around it */
+  --sand: #ffdcc2;
+  --text: #fff3ea;
+  --chosen: #ffdcc2;
+  --size: min(92svh, 58vw);   /* side of the plate on wide screens */
+  --gutter: clamp(1.25rem, 5vw, 6rem);
+  --display: "Gloock", "Bodoni 72", Didot, Georgia, serif;
+  --body: "Schibsted Grotesk", "Segoe UI", system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--edge); color: var(--text); font: 1.125rem/1.5 var(--body); }
+h1, h2, p, fieldset { margin: 0; padding: 0; border: 0; }
+h1, h2 { font-family: var(--display); font-weight: 400; }
+:focus-visible { outline: 3px solid var(--text); outline-offset: 3px; }
+
+.hall { position: relative; min-height: 100svh; display: grid; align-content: space-between; gap: 2rem; padding: clamp(1.25rem, 4svh, 3rem) var(--gutter); overflow: clip; }
+/* The plate is a picture, not a backdrop: it keeps to its own side, so no text has to fight 26,000 dots. */
+.plate { position: relative; width: 100%; aspect-ratio: 1; background: var(--plate); }
+.plate > * { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.plate svg { fill: none; stroke: var(--sand); stroke-width: 5; stroke-linecap: round; stroke-dasharray: .1 7; }
+.running .plate svg { display: none; }
+
+h1 { font-size: clamp(4.25rem, 1rem + 11.5vw, 15rem); line-height: .82; letter-spacing: -.025em; margin-left: -.03em; }
+.lead { max-width: 30ch; margin-top: 1.5rem; font-size: clamp(1.125rem, 1rem + .5vw, 1.5rem); line-height: 1.4; }
+
+/* The programme is a radio group, so arrow keys, touch and screen readers work without extra code. */
+.programme { display: grid; gap: 0; max-width: 34rem; }
+.programme label { display: grid; grid-template-columns: 5.2rem 1fr; gap: 0 1rem; align-items: baseline; padding: .6rem .9rem .7rem; margin-inline: -.9rem; cursor: pointer; border-radius: 2px; }
+.programme label + label { margin-top: 2px; }
+.programme label:hover { background: var(--plate); }
+.programme label:has(:checked) { background: var(--chosen); color: var(--edge); }
+.programme label:has(:focus-visible) { outline: 3px solid var(--text); outline-offset: 2px; }
+.programme input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.programme b { font: 400 1.75rem/1.1 var(--display); }
+.programme small { grid-column: 2; font-size: 1rem; }
+html:not(.running) .programme label { cursor: default; }
+
+.controls { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; margin-top: 1.25rem; min-height: 2.75rem; }
+button { font: 700 1.0625rem/1 var(--body); height: 2.75rem; padding: 0 1.2rem; border: 2px solid var(--text); border-radius: 2px; background: none; color: var(--text); cursor: pointer; }
+button:hover { background: var(--text); color: var(--edge); }
+html:not(.running) button { display: none; }
+
+@media (min-width: 60rem) {
+  .hall { grid-template-columns: 1fr var(--size); column-gap: 4vw; align-items: end; }
+  .hall > * { grid-column: 1; }
+  .plate { grid-column: 2; grid-row: 1 / span 2; align-self: center; width: var(--size); margin-right: calc(var(--gutter) * -.4); }
+  .top { align-self: start; position: relative; z-index: 1; }
+  h1 { font-size: clamp(5rem, 1rem + 8.4vw, 14rem); }
+}
+@media (max-width: 59.99rem) { .plate { max-width: 40rem; } }
+
+.how { background: var(--sand); color: var(--edge); padding: clamp(3.5rem, 9vw, 9rem) var(--gutter); display: grid; gap: 2rem 6vw; }
+.how h2 { font-size: clamp(2.4rem, 1rem + 5vw, 6rem); line-height: .95; letter-spacing: -.02em; max-width: 11ch; }
+.how p { max-width: 46ch; }
+.how p + p { margin-top: 1.1rem; }
+@media (min-width: 60rem) { .how { grid-template-columns: 1fr 1fr; } }
+</style>
+</head>
+<body>
+<main>
+<section class="hall" aria-labelledby="title">
+  <div class="top">
+    <h1 id="title">Sand Quartet</h1>
+    <p class="lead">Strings play to a metal plate covered in sand. The sand runs from the noise and settles where the metal is still. Each piece leaves its own figure.</p>
+  </div>
+
+  <div class="plate">
+    <!-- Fallback figure, the still lines of the first evening. Shown when script or canvas is missing. -->
+    <svg viewBox="0 0 400 400" role="img" aria-label="A symmetrical figure of curved lines drawn in sand."><path d="M100 0 100 1 100 6 101 12 103 19 106 25 106 26 110 31 112 34 116 38 119 39 125 43 127 44 131 45 138 47 144 49 150 50 156 51 162 52 169 52 175 53 181 53 188 53 194 54 200 56 200 62 200 69 200 75 200 81 200 88 200 94 200 100 200 106 200 112 200 119 200 125 200 131 200 138 200 144 200 150 200 156 200 162 200 169 200 175 200 181 200 188 198 194 200 200 194 200 194 194 188 188 187 188 181 181 175 175 169 169 162 163 162 162 156 156 150 150 144 144 138 138 137 138 131 131 125 125 119 119 112 113 112 112 106 106 100 100 94 94 88 88 87 88 81 81 75 75 69 69 62 63 62 62 56 56 50 50 44 44 38 38 37 38 31 31 25 25 19 19 12 13 12 12 6 6 0 0M200 0 200 6 200 12 200 19 200 25 200 31 200 38 200 44 200 50 200 54 206 54 212 53 219 53 225 53 231 52 238 52 244 51 250 50 256 49 262 47 269 45 273 44 275 43 281 39 284 38 288 34 290 31 294 26 294 25 297 19 299 12 300 6 300 0M400 0 394 6 388 12 387 12 381 19 375 25 369 31 362 37 362 38 356 44 350 50 344 56 338 62 337 62 331 69 325 75 319 81 312 87 312 88 306 94 300 100 294 106 288 112 287 112 281 119 275 125 269 131 262 137 262 138 256 144 250 150 244 156 238 162 237 162 231 169 225 175 219 181 212 187 212 188 206 194 202 194 200 200 198 206 200 212 200 219 200 225 200 231 200 238 200 244 200 250 200 256 200 262 200 269 200 275 200 281 200 288 200 294 200 300 200 306 200 312 200 319 200 325 200 331 200 338 200 344 200 346 206 346 212 347 219 347 225 347 231 348 238 348 244 349 250 350 256 351 262 353 269 355 273 356 275 357 281 361 284 362 288 366 290 369 294 374 294 375 297 381 299 388 300 394 300 400M0 400 6 394 12 388 12 387 19 381 25 375 31 369 37 362 38 362 44 356 50 350 56 344 62 338 62 337 69 331 75 325 81 319 87 312 88 312 94 306 100 300 106 294 112 288 112 287 119 281 125 275 131 269 137 262 138 262 144 256 150 250 156 244 162 238 162 237 169 231 175 225 181 219 187 212 188 212 194 206 188 200 181 200 175 200 169 200 162 200 156 200 150 200 144 200 138 200 131 200 125 200 119 200 112 200 106 200 100 200 94 200 88 200 81 200 75 200 69 200 62 200 56 200 54 200 53 194 53 188 53 181 53 175 52 169 52 162 51 156 50 150 49 144 47 138 45 131 44 127 43 125 39 119 38 116 34 112 31 110 26 106 25 106 19 103 12 101 6 100 0 100M400 100 394 100 388 101 381 103 375 106 374 106 369 110 366 112 362 116 361 119 357 125 356 127 355 131 353 138 351 144 350 150 349 156 348 162 348 169 347 175 347 181 347 188 346 194 346 200 350 200 356 200 362 200 369 200 375 200 381 200 388 200 394 200 400 200M0 300 6 300 12 299 19 297 25 294 26 294 31 290 34 288 38 284 39 281 43 275 44 273 45 269 47 262 49 256 50 250 51 244 52 238 52 231 53 225 53 219 53 212 53 206 50 200 44 200 38 200 31 200 25 200 19 200 12 200 6 200 0 200M400 300 394 300 388 299 381 297 375 294 374 294 369 290 366 288 362 284 361 281 357 275 356 273 355 269 353 262 351 256 350 250 349 244 348 238 348 231 347 225 347 219 347 212 346 206 344 200 338 200 331 200 325 200 319 200 312 200 306 200 300 200 294 200 288 200 281 200 275 200 269 200 262 200 256 200 250 200 244 200 238 200 231 200 225 200 219 200 212 200 206 200 202 206 206 206 212 212 212 213 219 219 225 225 231 231 237 238 238 238 244 244 250 250 256 256 262 262 262 263 269 269 275 275 281 281 287 288 288 288 294 294 300 300 306 306 312 312 312 313 319 319 325 325 331 331 337 338 338 338 344 344 350 350 356 356 362 362 362 363 369 369 375 375 381 381 387 388 388 388 394 394 400 400M200 400 200 394 200 388 200 381 200 375 200 369 200 362 200 356 200 350 194 346 188 347 181 347 175 347 169 348 162 348 156 349 150 350 144 351 138 353 131 355 127 356 125 357 119 361 116 362 112 366 110 369 106 374 106 375 103 381 101 388 100 394 100 399 100 400"/></svg>
+    <canvas aria-hidden="true"></canvas>
+  </div>
+
+  <div>
+    <fieldset class="programme">
+      <legend class="lead" style="margin:0 0 .75rem">Four evenings in October</legend>
+      <label><input type="radio" name="piece" value="3,5" checked><b>Thu 7</b> <b>Low bell</b> <small>For two cellos and a held breath</small></label>
+      <label><input type="radio" name="piece" value="2,7"><b>Fri 8</b> <b>Harbour lights</b> <small>For string quartet</small></label>
+      <label><input type="radio" name="piece" value="5,8"><b>Sat 9</b> <b>Mill race</b> <small>For quartet and piano, fast</small></label>
+      <label><input type="radio" name="piece" value="7,11"><b>Sun 10</b> <b>Glass weather</b> <small>For four violins, very high</small></label>
+    </fieldset>
+    <div class="controls"><button type="button" id="hold">Stop the sand</button></div>
+  </div>
+</section>
+
+<section class="how">
+  <h2>The pattern is the pitch</h2>
+  <div>
+    <p>Strike a metal plate and it does not move as one piece. Some lines stay still while the areas between them jump. Loose sand is thrown about until it lands on a still line, and there it stays. Ernst Chladni showed these figures to audiences more than two hundred years ago.</p>
+    <p>Higher notes divide the plate into more parts, so the figure grows finer from Thursday to Sunday. This page uses a simplified formula for a square plate: each piece is two whole numbers, and the still lines are wherever the two waves cancel out.</p>
+    <p>The concerts are invented. The physics is not.</p>
+  </div>
+</section>
+</main>
+
+<script>
+(() => {
+  const root = document.documentElement, box = document.querySelector('.plate'), canvas = box.querySelector('canvas');
+  const ctx = canvas.getContext('2d', { alpha: false });
+  const hold = document.getElementById('hold'), inputs = [...document.querySelectorAll('[name=piece]')];
+  if (!ctx) return;
+
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const COUNT = innerWidth < 700 ? 11000 : 26000;        // fewer on small screens: same look, half the work
+  const x = new Float32Array(COUNT), y = new Float32Array(COUNT);   // typed arrays: no garbage, quick to loop
+  const rest = Float32Array.from({ length: COUNT }, () => .015 + Math.random() ** 2 * .1);   // some grains settle sooner, so lines become soft ridges
+  const GRID = 512, force = new Float32Array(GRID * GRID);
+  let size = 0, image, pixels, from, to, raf = 0, visible = true, stopped = false, quiet = 0;
+
+  // How hard the plate shakes at each point, 0 on a still line. Worked out once per piece, then looked up.
+  const tune = (m, n) => {
+    const PI = Math.PI;
+    for (let j = 0; j < GRID; j++) for (let i = 0; i < GRID; i++) {
+      const u = i / (GRID - 1), v = j / (GRID - 1);
+      force[j * GRID + i] = Math.abs(Math.cos(n * PI * u) * Math.cos(m * PI * v) - Math.cos(m * PI * u) * Math.cos(n * PI * v)) / 2;
+    }
+  };
+  const at = (a, b) => force[(b * (GRID - 1) | 0) * GRID + (a * (GRID - 1) | 0)];
+
+  // One moment of vibration. Each grain jumps at random, as far as the plate shakes under it.
+  // No grain knows the pattern. The figure appears because grains stop where nothing pushes them.
+  const step = () => {
+    let moved = 0;
+    for (let i = 0; i < COUNT; i++) {
+      const f = at(x[i], y[i]);
+      if (f < rest[i]) continue;
+      const jump = .004 + f * .034;
+      let a = x[i] + (Math.random() - .5) * jump, b = y[i] + (Math.random() - .5) * jump;
+      if (a < 0 || a >= 1) a = Math.random();            // fell off the edge: back on somewhere else
+      if (b < 0 || b >= 1) b = Math.random();
+      x[i] = a; y[i] = b; if (f > .15) moved++;
+    }
+    return moved / COUNT;
+  };
+
+  const rgb = (name) => { const c = document.createElement('canvas').getContext('2d'); c.fillStyle = getComputedStyle(root).getPropertyValue(name); c.fillRect(0, 0, 1, 1); return c.getImageData(0, 0, 1, 1).data; };
+  const paint = () => {
+    pixels.fill(from);
+    const grain = size > 600 ? 2 : 1;
+    for (let i = 0; i < COUNT; i++) {
+      const p = (y[i] * (size - 2) | 0) * size + (x[i] * (size - 2) | 0);
+      pixels[p] = to; if (grain === 2) { pixels[p + 1] = to; pixels[p + size] = to; pixels[p + size + 1] = to; } else pixels[p + 1] = to;
+    }
+    ctx.putImageData(image, 0, 0);
+  };
+
+  const fit = () => {
+    const next = Math.round(Math.min(box.clientWidth * Math.min(devicePixelRatio, 2), 1400));  // a cap keeps 4K screens affordable
+    if (next === size || !next) return;
+    size = canvas.width = canvas.height = next;
+    image = ctx.createImageData(size, size);
+    pixels = new Uint32Array(image.data.buffer);         // one write per pixel instead of four
+    const pack = ([r, g, b]) => (255 << 24 | b << 16 | g << 8 | r) >>> 0;
+    from = pack(rgb('--plate')); to = pack(rgb('--sand'));
+    paint();
+  };
+
+  const frame = () => {
+    raf = 0;
+    quiet = step() < .02 ? quiet + 1 : 0;
+    step(); paint();
+    if (quiet < 90) run();                               // settled: the loop ends by itself and the page rests
+    else label();
+  };
+  const run = () => { if (!raf && visible && !stopped && !calm.matches && !document.hidden) raf = requestAnimationFrame(frame); };
+  const label = () => { hold.textContent = stopped ? 'Let the sand run' : quiet >= 90 ? 'Shake it again' : 'Stop the sand'; };
+  const scatter = () => { for (let i = 0; i < COUNT; i++) { x[i] = Math.random(); y[i] = Math.random(); } };
+
+  const play = (fresh) => {
+    tune(...inputs.find((i) => i.checked).value.split(',').map(Number));
+    if (fresh) scatter(); else for (let i = 0; i < COUNT; i++) { x[i] = Math.min(.999, Math.max(0, x[i] + (Math.random() - .5) * .05)); y[i] = Math.min(.999, Math.max(0, y[i] + (Math.random() - .5) * .05)); }
+    quiet = 0;
+    // Reduced motion, or stopped: show the finished figure at once.
+    if (calm.matches || stopped) { for (let i = 0; i < 400; i++) step(); paint(); }
+    label(); run();
+  };
+
+  hold.addEventListener('click', () => {
+    if (quiet >= 90 && !stopped) return play(true);
+    stopped = !stopped; label(); run();
+    if (stopped) { cancelAnimationFrame(raf); raf = 0; }
+  });
+  inputs.forEach((i) => i.addEventListener('change', () => play(false)));
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; run(); }).observe(box);   // off screen, no work
+  document.addEventListener('visibilitychange', run);
+  calm.addEventListener('change', () => play(false));
+  new ResizeObserver(fit).observe(box);
+
+  root.classList.add('running');
+  fit(); play(true);
+  if (calm.matches) hold.hidden = true;
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Second Left, signs and wayfinding</title>
+<!-- valyrian: {"title":"Wayfinding studio with floor lines","category":"Template","use":"Studio or agency site where the way you work can also be the way the site works","tags":["agency","studio","wayfinding","case-studies","perspective"],"tech":"CSS grid and borders for the lines, SVG perspective in vanilla JS, IntersectionObserver"} -->
+<meta name="description" content="Second Left designs signs and routes for hospitals, stations and other places where people get lost. Follow a coloured line to see how.">
+<style>
+@font-face{font-family:"Archivo";src:url("../../design-library/fonts/archivo.woff2") format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+/* ---------- Knobs ---------- */
+:root{
+  --lino:#dde3de;        /* hospital floor */
+  --ink:#121614; --ink-soft:#47504b;
+  /* One colour per destination, chosen to stay apart for most colour-blind readers.
+     Every line also has a name, so colour is never the only clue. */
+  --work:#f4663f; --test:#1553bd; --people:#f4a9c5; --start:#ffca2e;
+  --face:"Archivo","Helvetica Neue",Arial,sans-serif;
+  --edge:clamp(.75rem,2.6vw,3rem);
+  --lw:clamp(8px,1.25vw,20px);     /* width of a line */
+  --step:calc(var(--lw)*1.7);      /* line plus gap */
+  --gutter:calc(var(--step)*4 + clamp(.5rem,2vw,2.5rem));
+  --bend:calc(var(--lw)*2.4);      /* radius of the corners */
+}
+*,::before,::after{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;scroll-padding-top:4.5rem}
+body{margin:0;background:var(--lino);color:var(--ink);font:400 1.125rem/1.5 var(--face)}
+h1,h2,h3,p,ul,ol,dl,dd,figure,fieldset,legend{margin:0;padding:0;border:0}
+ul,ol{list-style:none}
+h1,h2,h3{font-stretch:112%;font-weight:750;letter-spacing:-.025em;line-height:1.02;text-wrap:balance}
+p{text-wrap:pretty}
+a{color:inherit;text-underline-offset:.2em}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.skip{position:absolute;left:1rem;top:-5rem;background:#fff;padding:.75rem 1rem;z-index:20}
+.skip:focus{top:.5rem}
+.arrow{width:.82em;height:.82em;flex:none;fill:none;stroke:currentColor;stroke-width:4;stroke-linejoin:miter;transition:rotate .25s}
+
+/* ---------- Overhead sign. Its arrows point to where each part of the page really is. ---------- */
+.over{position:sticky;top:0;z-index:10;background:var(--ink);color:#fff;display:flex;flex-wrap:wrap;align-items:stretch;padding-inline:var(--edge)}
+.over .brand{font-weight:750;font-stretch:112%;text-decoration:none;display:flex;align-items:center;margin-right:auto;padding:.7rem 0;font-size:1.1875rem;letter-spacing:-.02em}
+.over nav{display:flex}
+.over nav a{display:flex;align-items:center;gap:.5rem;text-decoration:none;padding:.7rem 1.1rem;font-weight:600;border-bottom:5px solid var(--c);border-top:5px solid transparent}
+.over nav a:hover{background:#2b322e}
+.over nav a[aria-current]{background:var(--c);color:var(--on)}
+.over nav a.up .arrow{rotate:180deg}
+.over nav a[aria-current] .arrow{rotate:-90deg}
+.over :focus-visible{outline-color:#fff;outline-offset:-4px}
+
+/* ---------- Lines. The gutter is one gradient holding all four colours, side by side.
+   Each part of the page shows only as many as still have somewhere to go. ---------- */
+.part{position:relative;padding-left:calc(var(--edge) + var(--gutter));padding-right:var(--edge)}
+.part::before{content:"";position:absolute;left:var(--edge);top:0;bottom:0;width:calc(var(--pass)*var(--step) - var(--lw)*.35);
+  background:linear-gradient(90deg,var(--start) var(--lw),transparent 0 var(--step),var(--people) 0 calc(var(--step) + var(--lw)),transparent 0 calc(var(--step)*2),var(--test) 0 calc(var(--step)*2 + var(--lw)),transparent 0 calc(var(--step)*3),var(--work) 0 calc(var(--step)*3 + var(--lw)),transparent 0)}
+/* The line that belongs here turns off the floor and becomes the heading. */
+.plate{position:relative;background:var(--c);color:var(--on);padding:clamp(1rem,2.4vw,2.25rem) clamp(1rem,2.6vw,2.5rem);margin-right:calc(var(--edge)*-1);display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:clamp(6rem,13vw,12rem)}
+.plate h2{font-size:clamp(2.6rem,7.6vw,8.25rem);letter-spacing:-.045em}
+.plate::before{content:"";position:absolute;right:100%;top:calc(var(--drop)*-1);height:calc(var(--drop) + 50% + var(--lw)/2);width:calc(var(--gutter) - var(--pass)*var(--step) + 1px);
+  border:solid var(--c);border-width:0 0 var(--lw) var(--lw);border-bottom-left-radius:var(--bend)}
+.part{--drop:clamp(4rem,9vw,9rem);padding-top:var(--drop)}
+
+/* ---------- Entrance ---------- */
+.enter{padding-top:clamp(1.75rem,4.5vw,4.5rem)}
+.enter::before{display:none}
+.enter .hello{margin-left:calc(var(--gutter)*-1);display:grid;grid-template-columns:minmax(0,1fr) minmax(17rem,24rem);gap:1.25rem 4rem;align-items:end;padding-bottom:clamp(2rem,4.5vw,4.5rem)}
+h1{font-size:clamp(2.7rem,7.2vw,8rem);line-height:.94;letter-spacing:-.05em;font-weight:800}
+.hello p{font-size:1.1875rem;line-height:1.42}
+.board li{position:relative;--mid:50%}
+/* Farthest first, as on a road sign. It also means the lines never have to cross. */
+.board li::before{content:"";position:absolute;right:100%;bottom:0;height:calc(50% + var(--lw)/2);width:calc(var(--gutter) - var(--k)*var(--step) + 1px);border:solid var(--c);border-width:var(--lw) 0 0 var(--lw);border-top-left-radius:var(--bend)}
+.board li::after{content:"";position:absolute;right:calc(100% + var(--gutter) - var(--k)*var(--step) + var(--lw)*.35);top:0;bottom:0;width:calc(var(--k)*var(--step) - var(--lw)*.35);
+  background:linear-gradient(90deg,var(--start) var(--lw),transparent 0 var(--step),var(--people) 0 calc(var(--step) + var(--lw)),transparent 0 calc(var(--step)*2),var(--test) 0 calc(var(--step)*2 + var(--lw)),transparent 0)}
+.board a{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:clamp(.75rem,3vw,3rem);align-items:center;background:var(--c);color:var(--on);text-decoration:none;margin-right:calc(var(--edge)*-1);padding:clamp(.55rem,1.15vw,1.1rem) var(--edge) clamp(.55rem,1.15vw,1.1rem) clamp(1rem,2.6vw,2.5rem);font-size:clamp(1.5rem,4.3vw,4.5rem);font-weight:750;font-stretch:112%;letter-spacing:-.035em;line-height:1.1}
+.board li+li{margin-top:clamp(.3rem,.6vw,.6rem)}
+.board li+li::after,.board li::after{top:calc(clamp(.3rem,.6vw,.6rem)*-1)}
+.board small{font-size:1rem;font-weight:500;letter-spacing:0;font-stretch:100%}
+.board a:hover .arrow{translate:0 .12em}
+.board .arrow{transition:translate .2s}
+
+/* ---------- Work ---------- */
+.job{padding-block:clamp(2.5rem,6vw,6rem) 0}
+.job h3{font-size:clamp(1.75rem,3.2vw,3.25rem)}
+.job .where{color:var(--ink-soft);margin-top:.5rem}
+.col{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:1.25rem clamp(1.5rem,5vw,5rem)}
+.col p,.folk dd{max-width:42rem}.col p+p{margin-top:1rem}
+.plan{display:block;width:100%;height:auto;margin-bottom:clamp(1.25rem,2.5vw,2.5rem)}
+.plan text{font:700 25px var(--face);font-stretch:108%;letter-spacing:-.02em}
+.numbers{background:var(--ink);color:#fff;margin-right:calc(var(--edge)*-1);display:flex;justify-content:space-between;align-items:center;gap:2vw;padding:clamp(1rem,2.5vw,2.5rem) clamp(1rem,3vw,3.5rem);margin-bottom:clamp(1.25rem,2.5vw,2.5rem);overflow:hidden;font-size:clamp(9rem,31vw,36rem);line-height:.74;font-weight:800;font-stretch:100%;letter-spacing:-.06em}
+.numbers .arrow{width:.34em;height:.34em;stroke-width:4.6}
+.numbers i{font-style:normal;width:.02em;align-self:stretch;background:#fff}
+.picts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(.4rem,1vw,1rem);margin-top:clamp(1.25rem,2.5vw,2.5rem)}
+.picts figure{background:#fff;padding:clamp(.6rem,1.6vw,1.75rem)}
+.picts svg{display:block;width:100%;height:auto;fill:var(--ink)}
+.picts figcaption{margin-top:.75rem;font-weight:600;line-height:1.2}
+.names{width:100%;border-collapse:collapse;margin-top:clamp(1.25rem,2.5vw,2.5rem);font-size:clamp(1.125rem,1.9vw,1.75rem);line-height:1.2;font-weight:600;letter-spacing:-.015em}
+.names th{text-align:left;font-size:1rem;font-weight:500;color:var(--ink-soft);letter-spacing:0;padding-bottom:.6rem}
+.names td{border-top:3px solid var(--ink);padding:.8rem 1rem .8rem 0;vertical-align:top;width:50%}
+.names td:first-child{font-weight:400;color:var(--ink-soft)}
+
+/* ---------- Walk-up test ---------- */
+.walk{margin-top:clamp(1.5rem,3.5vw,3.5rem);margin-right:calc(var(--edge)*-1)}
+.walk svg{display:block;width:100%;height:auto;background:#eef1ee}
+.walk .sign text{font-family:var(--face)}
+.panel{background:#fff;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) auto;gap:1rem clamp(1.5rem,4vw,4rem);align-items:center;padding:clamp(1rem,2vw,1.75rem) clamp(1rem,2.6vw,2.5rem)}
+.panel .out{font-size:clamp(1.1875rem,1.7vw,1.625rem);line-height:1.22;font-weight:650;letter-spacing:-.015em;min-height:3.7em}
+.panel label{display:flex;justify-content:space-between;gap:1rem;font-weight:600}
+.panel output{white-space:nowrap;font-variant-numeric:tabular-nums}
+input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:2.75rem;margin:0;background:none;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:var(--lw);background:var(--test)}
+input[type=range]::-moz-range-track{height:var(--lw);background:var(--test)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:34px;margin-top:calc(var(--lw)/2 - 17px);border-radius:50%;background:#fff;border:7px solid var(--ink)}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:7px solid var(--ink)}
+.btn{background:var(--ink);color:#fff;border:0;padding:.9rem 1.5rem;font-weight:650;cursor:pointer;min-height:3rem;min-width:7.5rem}
+.btn:hover{background:#333c37}.btn:active{translate:0 1px}
+html:not(.js) .panel>:not(.out){display:none}
+.after{margin-top:clamp(1.25rem,3vw,3rem)}
+.after h3{font-size:clamp(1.75rem,3.2vw,3.25rem)}
+
+/* ---------- People ---------- */
+.folk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:2.5rem clamp(1.5rem,5vw,5rem);padding-top:clamp(2rem,5vw,5rem)}
+.folk .big{font-size:clamp(1.5rem,2.7vw,2.75rem);line-height:1.15;letter-spacing:-.025em;font-weight:600}
+.folk dl{border-bottom:3px solid var(--ink)}
+.folk dl div{border-top:3px solid var(--ink);padding:.9rem 0 1.1rem;display:grid;grid-template-columns:11rem minmax(0,1fr);gap:.15rem 1.5rem}
+.folk dt{font-weight:700}
+.how{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(1rem,3vw,3rem);margin-top:clamp(.5rem,2vw,2rem)}
+.how h3{font-size:1.5rem}.how p{margin-top:.6rem}
+
+/* ---------- Start: the last line ends in the floor itself ---------- */
+.start{--pass:0;padding-bottom:0}
+.start .plate{min-height:0;align-items:flex-start;display:block;padding-bottom:clamp(2.5rem,6vw,6rem)}
+.start .plate::before{height:calc(var(--drop) + clamp(3rem,7vw,7rem))}
+.arrive{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:2rem clamp(1.5rem,5vw,5rem);margin-top:clamp(1.25rem,3vw,3rem)}
+.arrive>p{font-size:1.1875rem;max-width:28rem}
+form{display:grid;gap:1.25rem}
+legend,form label.l{font-weight:700;margin-bottom:.45rem;display:block}
+.chips{display:flex;flex-wrap:wrap;gap:.5rem}
+.chips label{position:relative;cursor:pointer}
+.chips input{position:absolute;inset:0;opacity:0;margin:0;width:100%;height:100%;cursor:pointer}
+.chips span{display:block;border:3px solid var(--ink);padding:.55rem 1rem;font-weight:600}
+.chips input:checked+span{background:var(--ink);color:#fff}
+.chips input:focus-visible+span{outline:3px solid var(--ink);outline-offset:3px}
+form :is(input[type=email],textarea){width:100%;border:3px solid var(--ink);border-radius:0;background:#fff;padding:.7rem .85rem;min-height:3.25rem}
+form textarea{min-height:7.5rem;display:block;resize:vertical}
+.err{font-weight:700;margin-top:.4rem}.err:empty{display:none}
+form [aria-invalid=true]{box-shadow:0 0 0 3px #a3140c;border-color:#a3140c}
+.sent{border:3px solid var(--ink);padding:1.5rem;font-size:1.1875rem}
+.sent b{display:block;font-size:2rem;font-stretch:112%;letter-spacing:-.03em;line-height:1.1;margin-bottom:.6rem}
+footer{background:var(--ink);color:#e3e8e4;padding:1.75rem var(--edge) 2.25rem;display:flex;flex-wrap:wrap;gap:.75rem 2.5rem;justify-content:space-between}
+footer p{max-width:46rem}
+footer a{display:inline-flex;gap:.5rem;align-items:center}
+footer .arrow{rotate:180deg}
+footer :focus-visible{outline-color:#fff}
+
+@media (max-width:900px){
+  .panel{grid-template-columns:minmax(0,1fr) auto}.panel .out{grid-column:1/-1;min-height:2.6em}
+}
+@media (max-width:760px){
+  .enter .hello,.col,.folk,.how,.arrive{grid-template-columns:minmax(0,1fr)}
+  .over .brand{display:none}
+  .over{padding-inline:0}
+  .over nav{flex:1}
+  .over nav a{flex:1 1 auto;justify-content:center;padding:.65rem .2rem;gap:.3rem;font-size:.9688rem}
+  h1{font-size:clamp(2.7rem,13.4vw,5rem)}
+  .board a{font-size:clamp(1.375rem,6.6vw,2.5rem);padding-block:.9rem;grid-template-columns:minmax(0,1fr) auto}
+  .board small{display:none}
+  .picts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .plan text{font-size:36px}
+  .folk dl div{grid-template-columns:minmax(0,1fr)}
+  /* The corridor takes the whole width: distance is hard to judge in a thumbnail. */
+  .walk{margin-left:calc((var(--edge) + var(--gutter))*-1);position:relative}
+  .panel .out{min-height:5em}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.arrow,.board .arrow{transition:none}}
+/* On very wide screens everything grows together, so lines and gaps keep their proportions. */
+@media (min-width:1900px){html{font-size:125%}}
+</style>
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="dn" viewBox="0 0 24 24"><path d="M12 1V20M3.2 11.5L12 20.3L20.8 11.5"/></symbol></svg>
+<a class="skip" href="#main">Skip to content</a>
+<header class="over">
+  <a class="brand" href="#main">Second Left</a>
+  <nav aria-label="Main" id="nav">
+    <a href="#work" style="--c:var(--work);--on:var(--ink)"><svg class="arrow"><use href="#dn"/></svg>Work</a>
+    <a href="#test" style="--c:var(--test);--on:#fff"><svg class="arrow"><use href="#dn"/></svg>Test</a>
+    <a href="#people" style="--c:var(--people);--on:var(--ink)"><svg class="arrow"><use href="#dn"/></svg>People</a>
+    <a href="#start" style="--c:var(--start);--on:var(--ink)"><svg class="arrow"><use href="#dn"/></svg>Start</a>
+  </nav>
+</header>
+<main id="main">
+<div class="part enter">
+  <div class="hello">
+    <h1>Good signs mean nobody has to ask.</h1>
+    <p>Second Left designs the signs, names and routes inside hospitals, stations and other places people reach in a hurry. Pick a line and follow it down.</p>
+  </div>
+  <ul class="board" id="board">
+    <li style="--c:var(--start);--on:var(--ink);--k:0"><a href="#start">Start a project<small></small><svg class="arrow"><use href="#dn"/></svg></a></li>
+    <li style="--c:var(--people);--on:var(--ink);--k:1"><a href="#people">The five of us<small></small><svg class="arrow"><use href="#dn"/></svg></a></li>
+    <li style="--c:var(--test);--on:#fff;--k:2"><a href="#test">Walk-up test<small></small><svg class="arrow"><use href="#dn"/></svg></a></li>
+    <li style="--c:var(--work);--on:var(--ink);--k:3"><a href="#work">Work<small></small><svg class="arrow"><use href="#dn"/></svg></a></li>
+  </ul>
+</div>
+
+<section class="part" id="work" style="--pass:3;--c:var(--work);--on:var(--ink)">
+  <div class="plate"><h2>Work</h2></div>
+  <article class="job">
+    <svg class="plan" viewBox="0 0 1200 560" role="img" aria-label="Plan of a hospital ground floor. Four coloured lines leave the entrance together and split off one at a time to X-ray, blood tests, maternity and the wards.">
+      <path d="M0 0h1200v560H0z" fill="#c9d1cb"/>
+      <g fill="#fff"><path d="M40 400h300v120H40zM40 220h1000v96H40zM250 220h90v300h-90zM560 60h92v430h-92zM900 60h92v430h-92zM40 60h180v130H40zM250 60h280v130H250zM682 60h188v130H682zM370 346h160v174H370zM682 346h188v174H682zM1022 60h140v130h-140zM1022 346h140v174h-140z"/></g>
+      <g fill="#c9d1cb"><path d="M118 190h44v30h-44zM370 190h44v30h-44zM750 190h44v30h-44z"/></g>
+      <g fill="#fff"><path d="M118 186h44v38h-44zM370 186h44v38h-44zM750 186h44v38h-44zM440 312h44v38h-44zM750 312h44v38h-44z"/></g>
+      <g fill="none" stroke-width="13" stroke-linejoin="round">
+        <path stroke="#ffca2e" d="M60 488H276Q290 488 290 474V296Q290 282 304 282H948Q962 282 962 296V470"/>
+        <path stroke="#f4a9c5" d="M60 468H256Q270 468 270 454V276Q270 262 284 262H916Q930 262 930 248V84"/>
+        <path stroke="#1553bd" d="M60 508H296Q310 508 310 494V316Q310 302 324 302H592Q606 302 606 316V470"/>
+        <path stroke="#f4663f" d="M60 448H236Q250 448 250 434V256Q250 242 236 242H154Q140 242 140 228V160"/>
+      </g>
+      <g><circle cx="140" cy="160" r="17" fill="#f4663f"/><circle cx="606" cy="470" r="17" fill="#1553bd"/><circle cx="930" cy="84" r="17" fill="#f4a9c5"/><circle cx="962" cy="470" r="17" fill="#ffca2e"/></g>
+      <g fill="#121614"><text x="62" y="112">X-ray</text><text x="700" y="425">Blood tests</text><text x="700" y="135">Maternity</text><text x="1036" y="425">Wards</text><text x="54" y="430">In</text></g>
+          </svg>
+    <div class="col">
+      <div><h3>Forty-one departments, four lines</h3><p class="where">St Brannoc’s Hospital, ground floor</p></div>
+      <div><p>The old signs listed every department at every junction. We asked visitors at the door where they were going, and four answers covered nearly everybody. Those four got a line on the floor. The rest kept their signs, with fewer words on each.</p><p>The lines cost less than the leaflet that used to explain the signs.</p></div>
+    </div>
+  </article>
+  <article class="job">
+    <div class="numbers" role="img" aria-label="A platform sign: 4 to the left, 5 to the right."><svg class="arrow" style="rotate:90deg"><use href="#dn"/></svg><span>4</span><i></i><span>5</span><svg class="arrow" style="rotate:-90deg"><use href="#dn"/></svg></div>
+    <div class="col">
+      <div><h3>A number you can read from a moving train</h3><p class="where">Carrow Junction, all platforms</p></div>
+      <div><p>People on arriving trains want one thing: which platform is this? The old numbers faced the platform and were the height of a hand. Ours face the track and are the height of a child.</p></div>
+    </div>
+  </article>
+  <article class="job">
+    <div class="col">
+      <div><h3>Eight pictures and no key</h3><p class="where">The Salt Museum</p></div>
+      <div><p>If a symbol needs a word beside it, use the word. We drew thirty and showed them to people at a bus stop. Eight were named correctly by everyone, so the museum has eight. Four are here.</p></div>
+    </div>
+    <div class="picts">
+      <figure><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M8 92V74H26V58H44V42H62V26H92V92z"/><circle cx="30" cy="16" r="8"/><path d="M22 28h16l10 12-5 5-7-7v10H22z"/></svg><figcaption>Stairs</figcaption></figure>
+      <figure><svg viewBox="0 0 100 100" aria-hidden="true"><path fill-rule="evenodd" d="M18 26H82V94H18zM26 34V86H74V34z"/><path d="M34 18L42 6L50 18zM50 6H66L58 18z"/><circle cx="50" cy="47" r="7"/><path d="M39 57H61V74H56V86H44V74H39z"/></svg><figcaption>Lift</figcaption></figure>
+      <figure><svg viewBox="0 0 100 100" aria-hidden="true"><path fill-rule="evenodd" d="M12 38H72V44H80A14 14 0 0 1 80 72H70Q66 86 52 86H32Q12 86 12 66zM72 52V64H79A6 6 0 0 0 79 52z"/><path d="M28 8h7v20h-7zM46 14h7v14h-7z"/></svg><figcaption>Café</figcaption></figure>
+      <figure><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 10a7 7 0 0 1 4 12.7V32L94 66Q98 72 90 74H10Q2 72 6 66L46 32V20a5 5 0 1 0-6-4h-6a11 11 0 0 1 16-6zM50 40L22 65H78z" fill-rule="evenodd"/></svg><figcaption>Coats</figcaption></figure>
+    </div>
+  </article>
+  <article class="job">
+    <div class="col">
+      <div><h3>We changed the names, not the signs</h3><p class="where">Aldermoor College</p></div>
+      <div><p>New students were not lost because of the signs. They were lost because the buildings were named after donors. We kept the names on the front doors and used plain ones everywhere else.</p></div>
+    </div>
+    <table class="names">
+      <thead><tr><th scope="col">On the map before</th><th scope="col">On the map now</th></tr></thead>
+      <tbody><tr><td>The Harcourt-Vane Centre for Learning Resources</td><td>Library</td></tr><tr><td>Pemberton Annexe (East)</td><td>Room 1 to 40</td></tr><tr><td>Student Experience Hub</td><td>Help desk</td></tr></tbody>
+    </table>
+  </article>
+</section>
+
+<section class="part" id="test" style="--pass:2;--c:var(--test);--on:#fff">
+  <div class="plate"><h2>Walk-up test</h2></div>
+  <div class="walk">
+    <svg viewBox="0 0 1200 600" role="img" aria-label="A hospital corridor with two signs hanging side by side. The left one lists ten departments in small type. The right one shows three in large type." preserveAspectRatio="xMidYMid slice">
+      <path d="M-2025.0 -1065.0L3225.0 -1065.0L635.0 281.8L565.0 281.8z" fill="#fafbfa"/><path d="M-2025.0 1980.0L-2025.0 -1065.0L565.0 281.8L565.0 322.4z" fill="#e3e8e4"/><path d="M3225.0 1980.0L3225.0 -1065.0L635.0 281.8L635.0 322.4z" fill="#d8dfda"/><path d="M-2025.0 1980.0L3225.0 1980.0L635.0 322.4L565.0 322.4z" fill="#c3ccc6"/><path d="M565.0 322.4L565.0 281.8L635.0 281.8L635.0 322.4z" fill="#f6f7f6"/>
+      <path id="joints" d="M-275.0 860.0L1475.0 860.0M75.0 636.0L1125.0 636.0M225.0 540.0L975.0 540.0M308.3 486.7L891.7 486.7M361.4 452.7L838.6 452.7M398.1 429.2L801.9 429.2M425.0 412.0L775.0 412.0M445.6 398.8L754.4 398.8M461.8 388.4L738.2 388.4M475.0 380.0L725.0 380.0M485.9 373.0L714.1 373.0M495.0 367.2L705.0 367.2M502.8 362.2L697.2 362.2M509.5 357.9L690.5 357.9M515.3 354.2L684.7 354.2M520.5 350.9L679.5 350.9M525.0 348.0L675.0 348.0M529.1 345.4L670.9 345.4M532.7 343.1L667.3 343.1M536.0 341.0L664.0 341.0M539.0 339.1L661.0 339.1M541.7 337.3L658.3 337.3M544.1 335.7L655.9 335.7M546.4 334.3L653.6 334.3M548.5 332.9L651.5 332.9M550.5 331.7L649.5 331.7M552.3 330.5L647.7 330.5M553.9 329.5L646.1 329.5M555.5 328.5L644.5 328.5M557.0 327.5L643.0 327.5M558.3 326.7L641.7 326.7M559.6 325.8L640.4 325.8M560.8 325.1L639.2 325.1M562.0 324.3L638.0 324.3M563.0 323.7L637.0 323.7M564.0 323.0L636.0 323.0" stroke="#b1bbb4" stroke-width="1.5"/>
+      <path d="M1518.8 1700.0L1623.8 1700.0L616.4 322.4L614.7 322.4z" fill="#ffca2e"/><path d="M1781.3 1700.0L1886.3 1700.0L620.6 322.4L618.9 322.4z" fill="#1553bd"/>
+      <path id="lamps" d="M118.8 -837.5L1081.3 -837.5L780.5 -126.6L419.5 -126.6zM503.8 72.5L696.3 72.5L670.4 133.5L529.6 133.5zM547.5 175.9L652.5 175.9L643.8 196.6L556.3 196.6zM563.9 214.7L636.1 214.7L631.7 225.0L568.3 225.0zM572.5 235.0L627.5 235.0L624.9 241.2L575.1 241.2zM577.8 247.5L622.2 247.5L620.5 251.6L579.5 251.6zM581.4 256.0L618.6 256.0L617.4 258.9L582.6 258.9zM584.0 262.1L616.0 262.1L615.1 264.3L584.9 264.3zM585.9 266.7L614.1 266.7L613.4 268.4L586.6 268.4zM587.4 270.3L612.6 270.3L612.0 271.7L588.0 271.7zM588.7 273.2L611.3 273.2L610.9 274.3L589.1 274.3zM589.7 275.6L610.3 275.6L609.9 276.5L590.1 276.5zM590.5 277.6L609.5 277.6L609.1 278.4L590.9 278.4z" fill="#fff" stroke="#dfe5e0"/><path id="doors" d="M162.5 580.0L162.5 221.3L232.9 233.9L232.9 535.0zM818.8 440.0L818.8 260.6L799.6 264.1L799.6 427.8zM454.2 393.3L454.2 273.8L462.9 275.3L462.9 387.7zM709.4 370.0L709.4 280.3L704.4 281.2L704.4 366.8zM512.5 356.0L512.5 284.3L515.7 284.8L515.7 353.9zM672.9 346.7L672.9 286.9L670.7 287.3L670.7 345.2zM537.5 340.0L537.5 288.8L539.2 289.0L539.2 338.9zM654.7 335.0L654.7 290.2L653.4 290.4L653.4 334.2zM551.4 331.1L551.4 291.3L552.4 291.4L552.4 330.5zM643.8 328.0L643.8 292.1L642.9 292.3L642.9 327.5zM560.2 325.5L560.2 292.8L560.9 293.0L560.9 325.0zM636.5 323.3L636.5 293.4L635.9 293.5L635.9 323.0zM566.3 321.5L566.3 293.9L566.8 294.0L566.8 321.2zM631.3 320.0L631.3 294.4L630.8 294.5L630.8 319.7z" fill="#8fa79b"/>
+      <!-- Drawn at 1 unit = 1 metre and scaled by distance, so the lettering shrinks exactly as it would. -->
+      <g id="sign" class="sign" transform="translate(600 300) scale(65.63)">
+        <g stroke="#6d7771" stroke-width=".012"><path d="M-1.5 -1.3V-.96M-.3 -1.3V-.96M.3 -1.3V-.96M1.5 -1.3V-.96"/></g>
+        <path d="M-1.66 -.98h1.52v.83h-1.52z" fill="#fff" stroke="#9aa59e" stroke-width=".01"/>
+        <g font-size=".05" fill="#3c4641"><text x="-1.6" y="-.9">Radiology and Imaging Services</text><text x="-1.6" y="-.825">Nuclear Medicine Department</text><text x="-1.6" y="-.75">Phlebotomy</text><text x="-1.6" y="-.675">Outpatient Clinics 4 to 9</text><text x="-1.6" y="-.6">Antenatal Assessment Unit</text><text x="-1.6" y="-.525">Pharmacy (inpatients only)</text><text x="-1.6" y="-.45">Harcourt Suite</text><text x="-1.6" y="-.375">Fracture Clinic Reception B</text><text x="-1.6" y="-.3">Chapel and Quiet Room</text><text x="-1.6" y="-.225">All other departments</text></g>
+        <path d="M.14 -.98h1.52v.83H.14z" fill="#1553bd"/>
+        <g font-size=".21" font-weight="700" fill="#fff" letter-spacing="-.004"><text x=".5" y="-.755">X-ray</text><text x=".5" y="-.49">Blood tests</text><text x=".5" y="-.225">Way out</text></g>
+        <g fill="none" stroke="#fff" stroke-width=".036"><path d="M.4 -.83H.22M.3 -.91L.22 -.83L.3 -.75M.4 -.565H.22M.3 -.645L.22 -.565L.3 -.485M.31 -.21V-.39M.23 -.31L.31 -.39L.39 -.31"/></g>
+      </g>
+    </svg>
+    <div class="panel">
+      <p class="out" id="out" role="status">At 16 metres the right-hand sign can be read. The left one is still a grey block for another 5 metres.</p>
+      <div><label for="dist"><span>Distance to the signs</span><output id="dout" for="dist">16 m</output></label><input type="range" id="dist" min="4" max="60" step="1" value="16"></div>
+      <button class="btn" id="go" type="button">Walk</button>
+    </div>
+  </div>
+  <div class="col after">
+    <h3>We hang paper signs before real ones</h3>
+    <div><p>Our rule of thumb is a centimetre of letter height for every three metres of distance. Then we test it, because corridors have glare, trolleys and people crying.</p><p>We print the signs on paper, tape them up for a week, and ask strangers to find X-ray. We follow behind and write down where they slow down. The slowing down tells you more than the wrong turns.</p></div>
+  </div>
+</section>
+
+<section class="part" id="people" style="--pass:1;--c:var(--people);--on:var(--ink)">
+  <div class="plate"><h2>The five of us</h2></div>
+  <div class="folk">
+    <p class="big">Everyone here has been lost in a building we were later paid to fix.</p>
+    <dl>
+      <div><dt>Orla Tennick</dt><dd>Walks the building first, alone, with no map. Keeps the measuring wheel.</dd></div>
+      <div><dt>Bashir Quayle</dt><dd>Decides what things are called. Removes about half the words.</dd></div>
+      <div><dt>Mina Dorsett</dt><dd>Draws the letters, arrows and pictures.</dd></div>
+      <div><dt>Joss Aldane</dt><dd>Knows which wall can hold what, and who to ask before drilling.</dd></div>
+      <div><dt>Freya Lomond</dt><dd>Follows strangers, with their permission.</dd></div>
+    </dl>
+    <div class="how">
+      <div><h3>We come and get lost</h3><p>Two days on site. You get a map of every place we hesitated, even if you go no further with us.</p></div>
+      <div><h3>We tape up paper</h3><p>Three to six weeks of names, routes and paper signs, changed daily until strangers stop slowing down.</p></div>
+      <div><h3>We hand over the file</h3><p>Drawings, a naming guide and a spare set of arrows. Your own team can make the next sign.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="part start" id="start" style="--c:var(--start);--on:var(--ink)">
+  <div class="plate">
+    <h2>You found it.</h2>
+    <div class="arrive">
+      <p>Tell us about the building. The two-day visit is £2,400 anywhere we can reach by train, and we usually have a date within a month.</p>
+      <form id="form" novalidate>
+        <fieldset><legend>What kind of place is it?</legend><div class="chips">
+          <label><input type="radio" name="kind" value="hospital" checked><span>Hospital</span></label><label><input type="radio" name="kind" value="station"><span>Station</span></label><label><input type="radio" name="kind" value="museum"><span>Museum</span></label><label><input type="radio" name="kind" value="school or college"><span>School</span></label><label><input type="radio" name="kind" value="building"><span>Other</span></label></div></fieldset>
+        <div><label class="l" for="where">Where do people go wrong?</label><textarea id="where" name="where" aria-describedby="where-e"></textarea><p class="err" id="where-e"></p></div>
+        <div><label class="l" for="mail">Your email address</label><input type="email" id="mail" name="mail" autocomplete="email" aria-describedby="mail-e"><p class="err" id="mail-e"></p></div>
+        <div><button class="btn">Ask for a visit</button></div>
+      </form>
+    </div>
+  </div>
+</section>
+</main>
+<footer><p>Second Left, its clients and its people are fictional. The rule of thumb is ours to illustrate the demo: test real signs on site.</p><a href="#main"><svg class="arrow"><use href="#dn"/></svg>Back to the entrance</a></footer>
+
+<script>
+(() => {
+/* A corridor in real perspective: 5 m wide, 2.9 m high, eye at 1.6 m.
+   Anything x metres across and z metres away lands at x * F / z. That division is all perspective is. */
+const F = 1050, CX = 600, CY = 300, EYE = 1.6, HALF = 2.5, ROOF = 2.9, SIGN_AT = 62;
+const px = (x, y, z) => `${(CX + x * F / z).toFixed(1)} ${(CY - (y - EYE) * F / z).toFixed(1)}`;
+const quad = (p) => 'M' + p.map((q) => px(...q)).join('L') + 'z';
+function corridor(walked) {
+  const near = 1.2, far = 75; let doors = '', lamps = '', joints = '';
+  for (let k = 0; k < 22; k++) {
+    const z0 = 4 + k * 6 - walked, side = k % 2 ? 1 : -1, a = Math.max(near, z0), b = z0 + 1.15;
+    if (b > near) doors += quad([[side * HALF, 0, a], [side * HALF, 2.05, a], [side * HALF, 2.05, b], [side * HALF, 0, b]]);
+    const l0 = 2 + k * 5 - walked, c = Math.max(near, l0), d = l0 + 2.2;
+    if (d > near) lamps += quad([[-.55, ROOF, c], [.55, ROOF, c], [.55, ROOF, d], [-.55, ROOF, d]]);
+  }
+  for (let k = 0; k < 60; k++) { const z = 1 + k * 2 - walked; if (z > near) joints += `M${px(-HALF, 0, z)}L${px(HALF, 0, z)}`; }
+  const strip = (x) => quad([[x, 0, near], [x + .12, 0, near], [x + .12, 0, far], [x, 0, far]]);
+  return { doors, lamps, joints, l1: strip(1.05), l2: strip(1.35), scale: F / (SIGN_AT - walked) };
+}
+const $ = (id) => document.getElementById(id), still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+/* ---------- Walk-up test ---------- */
+const HEIGHT = { old: 3.6, now: 14.7 }; /* capital height in cm, from the drawing above */
+const reach = (cm) => cm * 3;
+let raf = 0, dist = 16;
+function stand(d, speak = true) {
+  dist = d; const c = corridor(SIGN_AT - d);
+  for (const k of ['doors', 'lamps', 'joints']) $(k).setAttribute('d', c[k]);
+  $('sign').setAttribute('transform', `translate(${CX} ${CY}) scale(${c.scale.toFixed(2)})`);
+  $('dist').value = d; $('dout').value = `${Math.round(d)} m`;
+  if (!speak) return;
+  const o = d <= reach(HEIGHT.old), n = d <= reach(HEIGHT.now);
+  $('out').textContent = o ? `At ${Math.round(d)} metres you can finally read the left one. You have ten names to get through and a queue behind you.` : n ? `At ${Math.round(d)} metres the right-hand sign can be read. The left one is still a grey block for another ${Math.round(d - reach(HEIGHT.old)) || 1} ${d - reach(HEIGHT.old) < 1.5 ? 'metre' : 'metres'}.` : 'Too far for either. But the blue one is already the thing you are walking towards.';
+}
+const halt = () => { cancelAnimationFrame(raf); raf = 0; $('go').textContent = 'Walk'; };
+$('dist').addEventListener('input', (e) => { halt(); stand(+e.target.value); });
+$('go').addEventListener('click', () => {
+  if (raf) { halt(); return stand(dist); }
+  if (still) return stand(dist <= 5 ? 60 : Math.max(4, dist - 9)); /* steps, not a glide */
+  let last = performance.now(); if (dist <= 5) dist = 60; $('go').textContent = 'Stop';
+  let said = 99;
+  raf = requestAnimationFrame(function f(t) { const d = Math.max(4, dist - Math.min(.1, (t - last) / 1000) * 6); last = t;
+    const zone = d <= reach(HEIGHT.old) ? 1 : d <= reach(HEIGHT.now) ? 2 : 3; stand(d, zone !== said); said = zone;
+    if (d <= 4) { halt(); stand(4); } else raf = requestAnimationFrame(f); });
+});
+stand(16);
+/* Do not keep walking when nobody is looking. */
+new IntersectionObserver(([e]) => { if (!e.isIntersecting && raf) halt(); }).observe($('sign').ownerSVGElement);
+
+/* ---------- Arrows that tell the truth ---------- */
+const links = [...$('nav').children], parts = links.map((a) => $(a.hash.slice(1))); let due = 0;
+function point() { due = 0; const y = innerHeight * .4;
+  links.forEach((a, i) => { const r = parts[i].getBoundingClientRect(), here = r.top <= y && r.bottom > y; a.classList.toggle('up', r.bottom <= y); if (here) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); }); }
+addEventListener('scroll', () => { due ||= requestAnimationFrame(point); }, { passive: true }); point();
+/* The board gives distances in the only unit a reader has here: screens. */
+function measure() { document.querySelectorAll('#board a').forEach((a) => { const n = Math.max(1, Math.round((parts.find((p) => '#' + p.id === a.hash).getBoundingClientRect().top + scrollY) / innerHeight)); a.children[0].textContent = n === 1 ? '1 screen down' : `${n} screens down`; }); }
+document.fonts.ready.then(measure); addEventListener('resize', measure);
+
+/* ---------- Form ---------- */
+const RULE = { where: (v) => v.trim().length > 9 ? '' : 'One sentence about the worst corner is enough.', mail: (v) => /^\S+@\S+\.\S+$/.test(v.trim()) ? '' : 'We need a full email address to reply.' };
+const test = (id) => { const m = RULE[id]($(id).value); $(id + '-e').textContent = m; $(id).setAttribute('aria-invalid', !!m); return !m; };
+/* Check on submit, then re-check while typing. Checking on blur would move the button
+   out from under the pointer in the middle of a click. */
+for (const id in RULE) $(id).addEventListener('input', () => { if ($(id).getAttribute('aria-invalid') === 'true') test(id); });
+$('form').addEventListener('submit', (e) => {
+  e.preventDefault(); /* TEMPLATE: send it, then show this. */
+  const bad = Object.keys(RULE).filter((id) => !test(id)); if (bad[0]) return $(bad[0]).focus();
+  const d = document.createElement('div'); d.className = 'sent'; d.tabIndex = -1; const b = document.createElement('b'); b.textContent = 'Nearly there.';
+  d.append(b, `This is a template, so your note about the ${new FormData(e.target).get('kind')} was not sent. Connect the form, then tell people here when Orla will call.`);
+  e.target.replaceWith(d); d.focus();
+});
+})();
+</script>
+</body>
+</html>

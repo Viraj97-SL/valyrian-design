@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ravenhorn cable car, wind on the line</title>
+<!-- valyrian: {"title":"Live operations view","category":"Data","use":"One person watching something that changes and deciding what to do: live readings, pause, stale data, detail and an action","tags":["dashboard","live data","stale state","drill-down","monitoring"],"tech":"Container units, SVG, one state object and one paint function"} -->
+<style>
+@font-face { font-family: "Sofia Sans Condensed"; src: url("../../design-library/fonts/sofiasanscondensed.woff2") format("woff2"); font-weight: 1 1000; font-display: swap; }
+/* RESTYLE HERE */
+:root {
+  --sky: #ffd3b8;
+  --far: #f0a893;
+  --mid: #a65a6e;
+  --rock: #35203c;         /* the near mountain, which becomes the panel behind the gauges */
+  --rock-2: #4e3155;
+  --ink: #29152f;
+  --quiet: #5e4256;
+  --light: #ffeadd;
+  --page: #fff3ec;
+  --cabin: #ffe04a;
+  --slow: #ffb52e;         /* above the slow limit */
+  --stop: #ff5a4f;         /* above the stop limit */
+  --stop-text: #a80f24;
+  --font: "Sofia Sans Condensed", "Arial Narrow", system-ui, sans-serif;
+  --edge: clamp(1rem, 3vw, 3rem);
+}
+* { box-sizing: border-box; }
+html { color-scheme: light; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 500 1.1875rem/1.4 var(--font); font-variant-numeric: tabular-nums; }
+h1, h2, p, ul, ol, fieldset, legend { margin: 0; padding: 0; border: 0; } ol, ul { list-style: none; }
+h1, h2 { font-weight: 850; line-height: .92; letter-spacing: -.015em; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+[hidden] { display: none !important; }
+.btn { min-height: 2.75rem; padding: 0 1rem; border: 2px solid currentColor; border-radius: .25rem; background: none; font-weight: 700; }
+.btn:hover, .btn[aria-pressed=true] { background: var(--ink); color: var(--page); border-color: var(--ink); }
+
+/* SKY: status line, advice, and the line itself */
+.sky { position: relative; background: var(--sky); }
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.25rem; padding: .75rem var(--edge); }
+.bar b { font-weight: 850; font-size: 1.375rem; margin-right: auto; }
+.fresh { display: flex; align-items: center; gap: .625rem; }
+.fresh i { width: .875rem; height: .875rem; border-radius: 50%; background: var(--ink); }
+/* A state is shape and words as well as colour: filled when live, two bars when paused, a ring when stale. */
+[data-feed=paused] .fresh i { border-radius: 0; background: linear-gradient(90deg, var(--ink) 35%, transparent 35% 65%, var(--ink) 65%); }
+[data-feed=stale] .fresh i { background: none; border: 3px solid var(--stop-text); }
+[data-feed=stale] .fresh { font-weight: 800; color: var(--stop-text); }
+.js .bar .btn { min-width: 7.5rem; }
+html:not(.js) .btn, html:not(.js) .speed, html:not(.js) .demo, html:not(.js) .log { display: none; }
+
+.advice { position: relative; z-index: 2; padding: 1rem var(--edge) 0; }
+.advice h1 { font-size: clamp(3.75rem, 11.5vw, 11.5rem); line-height: .8; }
+.advice p { margin-top: 1rem; font-size: clamp(1.25rem, 1.8vw, 1.625rem); line-height: 1.25; max-width: 30ch; min-height: 3.75em; }
+@media (min-width: 75rem) { .advice { position: absolute; left: 0; top: 4.25rem; width: 52%; } }
+
+/* THE SCENE. x and y are per cent of this box. Cabins move by transform, using container units. */
+.scene { position: relative; height: clamp(15rem, 41vw, 38rem); container-type: size; overflow: hidden; }
+@media (min-width: 75rem) { .scene { margin-top: -1rem; } }
+.scene > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.scene .rope { fill: none; stroke: var(--ink); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.scene .legs { fill: none; stroke: var(--ink); stroke-width: 4; vector-effect: non-scaling-stroke; stroke-linecap: round; }
+.scene .gust { fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.cabin { position: absolute; left: 0; top: 0; width: clamp(1rem, 2.1vw, 2rem); translate: calc(var(--x) * 1cqw - 50%) calc(var(--y) * 1cqh); transition: translate 1s linear; will-change: translate; }
+.cabin.turn { transition: none; }
+.cabin svg { display: block; width: 100%; overflow: visible; }
+[data-feed=stale] .cabin .body { fill: none; stroke-dasharray: 3 3; }
+.place { position: absolute; z-index: 1; font-weight: 700; color: var(--light); white-space: nowrap; line-height: 1.1; }
+.place.v { left: var(--edge); bottom: 3%; } .place.t { right: var(--edge); top: 24%; text-align: right; }
+
+/* WIND. Five gauges, each standing under its own pylon. That is why the grid is five equal columns. */
+.rock { background: var(--rock); color: var(--light); }
+.gauges { display: grid; grid-template-columns: repeat(5, 1fr); }
+.gauge { position: relative; display: grid; justify-items: center; align-content: start; gap: .5rem; padding: 1rem .25rem 1rem; border: 0; background: none; font-weight: 500; }
+.gauge:hover { background: var(--rock-2); }
+.gauge[aria-pressed=true] { background: var(--rock-2); box-shadow: inset 0 -.375rem var(--cabin); }
+.gauge:focus-visible { outline-offset: -5px; }
+.gauge .n { font-weight: 850; font-size: clamp(2rem, 5vw, 4.5rem); line-height: .85; }
+.gauge .n small { font-size: 1rem; font-weight: 500; margin-left: .125rem; }
+.tube { position: relative; width: min(5.5rem, 72%); height: clamp(7rem, 15vw, 11rem); background: #241329; overflow: hidden; }
+/* The scale is 0 to 80 km/h. The column grows from its foot by transform. */
+.tube i { position: absolute; inset: 0; background: var(--light); transform-origin: 50% 100%; transform: scaleY(calc(var(--v) / 80)); transition: transform .6s cubic-bezier(.3, .7, .2, 1); }
+.slow .tube i { background: var(--slow); } .stop .tube i { background: var(--stop); }
+.tube::before, .tube::after { content: ""; position: absolute; z-index: 1; inset-inline: 0; height: 2px; background: var(--slow); bottom: calc(45 / 80 * 100%); box-shadow: 0 0 0 1px #241329; }
+.tube::after { bottom: calc(60 / 80 * 100%); background: var(--stop); }
+.gauge .say { min-height: 1.4em; font-weight: 700; line-height: 1.1; } .slow .say { color: var(--slow); } .stop .say { color: #ff9c94; }
+[data-feed=stale] .gauge .n { opacity: .75; font-weight: 400; } [data-feed=stale] .tube i { background: repeating-linear-gradient(0deg, var(--light) 0 3px, transparent 3px 8px); }
+.scale { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; padding: .875rem var(--edge); border-top: 1px solid var(--rock-2); }
+.scale span::before { content: ""; display: inline-block; width: 1.5rem; height: 3px; margin-right: .5rem; vertical-align: .3em; background: var(--c); }
+
+/* BELOW: what to do, and why */
+.work { display: grid; gap: 3rem clamp(2rem, 4vw, 4.5rem); padding: clamp(2rem, 4vw, 3.5rem) var(--edge); }
+@media (min-width: 62rem) { .work { grid-template-columns: 1.7fr 1fr; } }
+.work h2 { font-size: clamp(1.875rem, 3.2vw, 3rem); }
+.chart { position: relative; height: 15rem; margin: 1.5rem 7.25rem 2.25rem 0; }
+.chart svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.chart path, .chart line { fill: none; vector-effect: non-scaling-stroke; }
+.chart .trace { stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; }
+.chart .l1, .chart .l2 { stroke-width: 2; stroke: #b56b00; } .chart .l2 { stroke: var(--stop-text); }
+.chart .base { stroke: var(--quiet); }
+.chart span { position: absolute; left: calc(100% + .625rem); top: calc(var(--y) * 1%); translate: 0 -50%; white-space: nowrap; line-height: 1; }
+.chart .t0, .chart .t1 { top: calc(100% + .5rem); left: 0; translate: none; color: var(--quiet); } .chart .t1 { left: auto; right: 0; }
+.chart .cur { font-weight: 850; background: var(--ink); color: var(--page); padding: .25rem .5rem; }
+
+.speed { display: flex; flex-wrap: wrap; gap: .375rem; margin-top: 1rem; }
+.speed label { position: relative; flex: 1 1 5rem; display: grid; place-items: center; min-height: 3.5rem; border: 2px solid var(--ink); border-radius: .25rem; font-weight: 700; cursor: pointer; text-align: center; line-height: 1.1; }
+.speed label:hover { background: var(--sky); }
+.speed input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.speed label:has(:checked) { background: var(--ink); color: var(--page); }
+.speed label:has(:focus-visible) { outline: 3px solid var(--ink); outline-offset: 3px; }
+.speed .want { box-shadow: 0 0 0 4px var(--page), 0 0 0 8px var(--cabin); }
+.queue { margin-top: 1.5rem; }
+.people { display: flex; flex-wrap: wrap; gap: 3px 4px; margin-top: .75rem; min-height: 5.25rem; align-content: start; }
+.people i { width: .625rem; height: 1.5rem; background: radial-gradient(circle at 50% .3125rem, var(--ink) .28rem, transparent .3rem), linear-gradient(var(--ink), var(--ink)) 50% 100% / .5rem .8125rem no-repeat; }
+.log { margin-top: 1.75rem; } .log li { display: grid; grid-template-columns: 5rem 1fr; padding-block: .4375rem; border-top: 1px solid var(--quiet); }
+details { grid-column: 1; } summary { display: inline-block; padding-block: .625rem; font-weight: 700; text-decoration: underline; text-underline-offset: .2em; cursor: pointer; }
+.scroll { overflow-x: auto; } table { border-collapse: collapse; width: 100%; max-width: 40rem; } th, td { text-align: left; padding: .5rem 1rem .5rem 0; border-top: 1px solid var(--quiet); } thead th { border: 0; }
+.demo { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; padding: 1.25rem var(--edge) 2rem; background: var(--sky); }
+.demo p { flex: 1 1 18rem; }
+
+@media (max-width: 40rem) { .gauge .n small { display: none; } .chart { margin-right: 6.25rem; } .place.t { top: 40%; } }
+@media (prefers-reduced-motion: reduce) { .cabin, .tube i { transition: none; } }
+@media (forced-colors: active) { .tube i, .cabin, .people i { forced-color-adjust: none; } .gauge[aria-pressed=true] { outline: 3px solid Highlight; } }
+</style>
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body data-feed="live">
+<main>
+  <section class="sky" aria-labelledby="say">
+    <div class="bar"><b>Ravenhorn cable car</b><p class="fresh"><i aria-hidden="true"></i><span id="fresh">Printed snapshot, sample readings</span></p><button class="btn" type="button" id="pause">Pause</button></div>
+    <div class="advice"><h1 id="say">Slow down</h1><p id="why">Pylon 4 has gusts of 47 km/h. Above 45, run at 5 metres a second.</p></div>
+    <div class="scene" id="scene">
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 74L9 60 17 67 30 44 38 53 47 34 55 46 66 21 74 33 85 9 93 20 100 12V100H0z" fill="#f0a893"/>
+        <path d="M0 86L12 72 20 77 33 58 41 65 54 42 60 49 74 24 80 31 91 12 100 19V100H0z" fill="#a65a6e"/>
+        <path d="M0 91L6 88 10 86 18 80 24 79 30 73 38 68 43 63 50 59 57 52 63 44 70 39 77 32 83 26 90 23 96 17 100 15V100H0z" fill="#35203c"/>
+        <path d="M30 73L38 68 41 74 36 80zM57 52L63 44 67 54 62 62zM77 32L83 26 87 38 81 47zM10 86L18 80 20 85 14 91z" fill="#4e3155"/>
+        <g id="gusts"></g><path class="legs" id="legs"/><path class="rope" id="rope-up"/><path class="rope" id="rope-down"/>
+      </svg>
+      <p class="place v">Valley, 910 m</p><p class="place t">Top, 2,240 m</p>
+    </div>
+  </section>
+
+  <section class="rock" aria-label="Gusts at each pylon">
+    <div class="gauges" id="gauges"></div>
+    <p class="scale"><span style="--c:var(--slow)">Slow to 5 m/s from 45 km/h</span><span style="--c:var(--stop)">Stop loading from 60 km/h</span><b style="font-weight:500">Numbers are the strongest gust of the last ten seconds.</b></p>
+  </section>
+
+  <div class="work">
+    <section aria-labelledby="d-h">
+      <h2 id="d-h">Pylon 4 is the one to watch</h2>
+      <p id="d-p" style="margin-top:.5rem">Gusts in the last three minutes.</p>
+      <div class="chart" id="chart" hidden></div>
+      <details open><summary>All five pylons as a table</summary><div class="scroll" tabindex="0" role="region" aria-label="Readings"><table><thead><tr><th scope="col">Pylon</th><th scope="col">Gust, km/h</th><th scope="col">Highest in 3 min</th><th scope="col">State</th></tr></thead><tbody id="rows"><tr><th scope="row">1</th><td>21</td><td>24</td><td>Normal</td></tr><tr><th scope="row">2</th><td>28</td><td>33</td><td>Normal</td></tr><tr><th scope="row">3</th><td>36</td><td>41</td><td>Normal</td></tr><tr><th scope="row">4</th><td>47</td><td>49</td><td>Slow</td></tr><tr><th scope="row">5</th><td>32</td><td>38</td><td>Normal</td></tr></tbody></table></div></details>
+    </section>
+    <section aria-labelledby="s-h">
+      <h2 id="s-h">Line speed</h2>
+      <fieldset class="speed" id="speed" aria-labelledby="s-h"><label><input type="radio" name="v" value="7" checked>7 m/s</label><label><input type="radio" name="v" value="5">5 m/s</label><label><input type="radio" name="v" value="3">3 m/s</label><label><input type="radio" name="v" value="0">Stop</label></fieldset>
+      <div class="queue"><p id="q-t"><b>86 people</b> are waiting in the valley, about 6 minutes.</p><div class="people" id="people" aria-hidden="true"></div></div>
+      <div class="log"><h2 style="font-size:1.375rem;padding-bottom:.625rem">What happened</h2><ol id="log"></ol></div>
+    </section>
+  </div>
+  <div class="demo"><p>For this demo. The cable car is invented and the readings are simulated.</p><button class="btn" type="button" id="storm" aria-pressed="false">Send a storm</button><button class="btn" type="button" id="cut" aria-pressed="false">Cut the feed</button></div>
+</main>
+<p id="live" role="status" style="position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden"></p>
+<script>
+const $ = (id) => document.getElementById(id);
+const SLOW = 45, STOP = 60, KEEP = 90, EVERY = 2000, STALE = 6000;   // a reading every 2 s, 3 minutes kept
+const clock = (t) => new Date(t).toLocaleTimeString('en-GB');
+
+/* ---------- FEED. Replace this block with your socket or poll. It only ever calls receive(). ---------- */
+const BASE = [20, 27, 35, 43, 31];
+let drift = [0, 0, 0, 0, 0], storm = 0, wantStorm = false, cut = false, step = 0;
+const wind = () => {
+  storm += ((wantStorm ? 21 : 0) - storm) * .16; step++;
+  return BASE.map((b, i) => { drift[i] = drift[i] * .82 + (Math.random() - .5) * 6; return Math.max(4, Math.round(b + drift[i] + storm * (.55 + i * .13) + 3 * Math.sin(step / 11 + i))); });
+};
+setInterval(() => { if (!cut) receive({ at: Date.now(), gusts: wind() }); }, EVERY);
+
+/* ---------- STATE. One object, one paint(). Pausing stops the painting, never the collecting. ---------- */
+const s = { hist: [], shown: null, paused: false, pausedAt: 0, pick: 3, speed: 7, queue: 86, advice: '', log: [] };
+for (let i = KEEP; i > 0; i--) s.hist.push({ at: Date.now() - i * EVERY, gusts: wind() });
+const level = (g) => g >= STOP ? 'stop' : g >= SLOW ? 'slow' : '';
+const last = () => s.hist.at(-1);
+const worst = (r) => Math.max(...r.gusts);
+function receive(r) {
+  s.hist.push(r); if (s.hist.length > KEEP) s.hist.shift();
+  // Danger breaks through a pause. Everything else waits until the person comes back.
+  if (s.paused && worst(r) >= STOP) { note('Pause ended, a gust passed the stop limit'); setPaused(false); }
+  if (!s.paused) s.shown = r;
+  judge(); paint();
+}
+let calm = 0;
+function judge() {
+  const now = level(worst(last())) || 'run';
+  // Getting worse is reported at once. Getting better must hold for five readings, or the advice would flicker.
+  const rank = { '': -1, run: 0, slow: 1, stop: 2 };
+  if (rank[now] > rank[s.advice]) calm = 0; else if (now === s.advice) { calm = 0; return; } else if (++calm < 5) return;
+  const first = !s.advice; s.advice = now; calm = 0;
+  if (!first) { note({ run: 'Wind back under the slow limit', slow: 'Gusts over 45, slow down', stop: 'Gusts over 60, stop loading' }[now]); }
+  $('live').textContent = words()[0] + '. ' + words()[1];     // spoken only when the advice changes
+}
+function words() {
+  const g = last().gusts, i = g.indexOf(Math.max(...g)), top = `Pylon ${i + 1} has gusts of ${g[i]} km/h.`;
+  if (s.advice === 'stop') return s.speed === 0 ? ['Hold', `${top} Wait until every pylon is under 60, then start at 3 metres a second.`] : ['Stop loading', `${top} Above 60, stop loading and bring everyone in at 3 metres a second.`];
+  if (s.advice === 'slow') return s.speed > 5 ? ['Slow down', `${top} Above 45, run at 5 metres a second.`] : ['Stay slow', `${top} You are at a safe speed. The queue is growing.`];
+  return s.speed < 7 ? ['Speed up', `${top} That is under the slow limit of 45. You can go back to 7 metres a second.`] : ['Keep running', `${top} That is the strongest on the line and under the slow limit of 45.`];
+}
+const wanted = () => ({ stop: s.speed === 0 ? 0 : 3, slow: 5, run: 7 })[s.advice];
+function note(text) { s.log.unshift([clock(Date.now()), text]); s.log.length = Math.min(s.log.length, 5); $('log').innerHTML = s.log.map(([t, x]) => `<li><span>${t}</span><span>${x}</span></li>`).join(''); }
+
+/* ---------- PAINT ---------- */
+$('gauges').innerHTML = BASE.map((_, i) => `<button class="gauge" type="button" data-i="${i}"><span>Pylon ${i + 1}</span><span class="n"></span><span class="tube" aria-hidden="true"><i></i></span><span class="say"></span></button>`).join('');
+const gauges = [...$('gauges').children];
+const chart = $('chart'); chart.hidden = false; document.querySelector('details').open = false;
+chart.innerHTML = `<svg viewBox="0 0 ${KEEP - 1} 80" preserveAspectRatio="none" role="img" id="svg"><g transform="matrix(1 0 0 -1 0 80)"><line class="base" x2="${KEEP - 1}" y1="0" y2="0"/><line class="l1" x2="${KEEP - 1}" y1="45" y2="45"/><line class="l2" x2="${KEEP - 1}" y1="60" y2="60"/><path class="trace" id="trace"/></g></svg><span style="--y:43.75" id="tag1">Slow, 45</span><span style="--y:25">Stop, 60</span><span class="cur" id="cur"></span><span class="t0">3 minutes ago</span><span class="t1">Now</span>`;
+const age = () => Date.now() - last().at;
+function paint() {
+  const r = s.shown ?? last(), feed = age() > STALE ? 'stale' : s.paused ? 'paused' : 'live';
+  if (document.body.dataset.feed !== feed) {
+    document.body.dataset.feed = feed;
+    if (feed === 'stale') { note('No new readings'); $('live').textContent = 'No new readings. The numbers on screen are old.'; }
+    else if (feed === 'live' && s.wasStale) { note('Readings are back'); $('live').textContent = 'Readings are back.'; }
+    s.wasStale = feed === 'stale';
+  }
+  const behind = s.hist.filter((h) => h.at > r.at).length;
+  $('fresh').textContent = feed === 'stale' ? `No reading for ${Math.round(age() / 1000)} seconds` : feed === 'paused' ? `Paused at ${clock(r.at)}, ${behind} newer waiting` : `Live, ${clock(r.at)}`;
+  const [h, p] = feed === 'stale' ? ['Look outside', `The last reading was at ${clock(last().at)}. Call the top station and run at 3 metres a second.`] : words();
+  if (!s.paused || feed === 'stale') { if ($('say').textContent !== h) $('say').textContent = h; $('why').textContent = p; }
+
+  const upto = s.hist.filter((x) => x.at <= r.at);
+  gauges.forEach((g, i) => {
+    const v = r.gusts[i], l = level(v);
+    g.className = 'gauge ' + l; g.setAttribute('aria-pressed', i === s.pick);
+    g.querySelector('.n').innerHTML = `${v}<small> km/h</small>`; g.querySelector('.tube').style.setProperty('--v', Math.min(v, 80));
+    g.querySelector('.say').textContent = feed === 'stale' ? 'Old' : { '': '', slow: 'Slow', stop: 'Stop' }[l];
+  });
+  $('rows').innerHTML = r.gusts.map((v, i) => `<tr><th scope="row">${i + 1}</th><td>${v}</td><td>${Math.max(...upto.map((x) => x.gusts[i]))}</td><td>${{ '': 'Normal', slow: 'Slow', stop: 'Stop' }[level(v)]}</td></tr>`).join('');
+
+  // Detail for the chosen pylon. The heading is worked out from the same numbers as the line.
+  const i = s.pick, line = upto.map((x) => x.gusts[i]), high = Math.max(...line), v = line.at(-1);
+  const mean = (a) => a.reduce((m, n) => m + n, 0) / a.length, change = Math.round(mean(line.slice(-15)) - mean(line.slice(-45, -15)));
+  $('d-h').textContent = `Pylon ${i + 1} is ${change > 3 ? 'getting windier' : change < -3 ? 'calming down' : 'steady'}`;
+  $('d-p').textContent = `Highest gust in three minutes: ${high} km/h. ${high >= STOP ? 'It passed the stop limit.' : high >= SLOW ? 'It passed the slow limit.' : `That leaves ${SLOW - high} to the slow limit.`}`;
+  // Points are placed by time, so a break in the feed shows as a break in the line.
+  const end = s.paused ? r.at : Date.now(); let d = '', before = 0;
+  upto.forEach((x) => { const px = KEEP - 1 - (end - x.at) / EVERY; if (px < 0) return; d += `${before && x.at - before < STALE ? 'L' : 'M'}${px.toFixed(2)} ${Math.min(80, x.gusts[i])}`; before = x.at; });
+  $('trace').setAttribute('d', d); $('svg').setAttribute('aria-label', `Line of gusts at pylon ${i + 1}, now ${v}, highest ${high} km/h`);
+  const y = 100 - Math.min(80, v) / 80 * 100; $('cur').style.setProperty('--y', y); $('cur').textContent = v;
+  // The moving value steps aside from the two fixed labels when they would touch.
+  $('cur').style.left = Math.min(Math.abs(y - 43.75), Math.abs(y - 25)) < 12 ? 'calc(100% + 4.75rem)' : '';
+
+  $('q-t').innerHTML = `<b>${Math.round(s.queue)} people</b> are waiting in the valley, ${s.speed ? `about ${Math.max(1, Math.round(s.queue / (s.speed * 2.1)))} minutes` : 'and nothing is moving'}.`;
+  const n = Math.min(120, Math.round(s.queue)); if ($('people').childElementCount !== n) $('people').innerHTML = '<i></i>'.repeat(n);
+  document.querySelectorAll('#speed label').forEach((l) => l.classList.toggle('want', feed !== 'stale' && Number(l.firstElementChild.value) === wanted() && wanted() !== s.speed));
+}
+
+/* ---------- THE LINE. Pylons stand at 10, 30, 50, 70 and 90 per cent, above their gauges. ---------- */
+const HEADS = [[2, 82], [10, 76], [30, 62], [50, 48], [70, 28], [90, 12], [98, 8]];
+const SAG = 3.2, curve = (dy) => 'M' + HEADS.map(([x, y], i) => i ? `Q${(HEADS[i - 1][0] + x) / 2} ${(HEADS[i - 1][1] + y) / 2 + SAG * 2 + dy} ${x} ${y + dy}` : `${x} ${y + dy}`).join('');
+$('rope-up').setAttribute('d', curve(0)); $('rope-down').setAttribute('d', curve(3));
+$('legs').setAttribute('d', HEADS.slice(1, 6).map(([x, y]) => `M${x} ${y - 1}V${y + 14}M${x - 1.3} ${y}H${x + 1.3}M${x - 1.3} ${y + 3}H${x + 1.3}`).join(''));
+const LEN = HEADS.slice(1).map((h, i) => h[0] - HEADS[i][0]), ALL = 96;
+function place(u) {                                  // u from 0 to 1 is up, 1 to 2 is down
+  const down = u >= 1; let d = (down ? 2 - u : u) * ALL, i = 0;
+  while (i < 5 && d > LEN[i]) d -= LEN[i++];
+  const t = d / LEN[i], [x0, y0] = HEADS[i], [x1, y1] = HEADS[i + 1], my = (y0 + y1) / 2 + SAG * 2;
+  return [x0 + (x1 - x0) * t, (1 - t) ** 2 * y0 + 2 * t * (1 - t) * my + t * t * y1 + (down ? 3 : 0)];
+}
+const cabins = Array.from({ length: 14 }, (_, i) => {
+  const el = document.createElement('div'); el.className = 'cabin turn'; el.setAttribute('aria-hidden', 'true');
+  el.innerHTML = '<svg viewBox="0 0 28 40"><path d="M14 0v13" stroke="#29152f" stroke-width="3"/><rect class="body" x="2" y="12" width="24" height="24" rx="5" fill="#ffe04a" stroke="#29152f" stroke-width="3"/><path d="M5 18h18v8H5z" fill="#29152f"/></svg>';
+  $('scene').append(el); return { el, u: i / 7 };
+});
+function move(first) {
+  if (!first && (s.paused || document.hidden || document.body.dataset.feed === 'stale')) return;
+  for (const c of cabins) {
+    const was = c.u; c.u = (c.u + (first ? 0 : s.speed * .0016)) % 2;
+    // At a station the cabin changes rope. That one step must not glide.
+    c.el.classList.toggle('turn', first || Math.floor(was) !== Math.floor(c.u));
+    const [x, y] = place(c.u); c.el.style.setProperty('--x', x.toFixed(2)); c.el.style.setProperty('--y', y.toFixed(2));
+  }
+  if (!first) s.queue = Math.max(12, Math.min(240, s.queue + (s.advice === 'stop' ? .4 : .55) - s.speed * .085));
+}
+move(true); setInterval(move, 1000);
+setInterval(() => { if (document.body.dataset.feed !== 'live' || age() > STALE) paint(); }, 1000);   // the age must keep counting when nothing arrives
+
+/* ---------- CONTROLS ---------- */
+function setPaused(on) { s.paused = on; $('pause').textContent = on ? 'Resume' : 'Pause'; if (!on) s.shown = last(); }
+$('pause').addEventListener('click', () => { setPaused(!s.paused); $('live').textContent = s.paused ? 'Paused. Readings are still being collected.' : 'Live again.'; paint(); });
+$('gauges').addEventListener('click', (e) => { const g = e.target.closest('.gauge'); if (!g) return; s.pick = Number(g.dataset.i); paint(); });
+$('speed').addEventListener('change', (e) => { s.speed = Number(e.target.value); note(s.speed ? `You set the line to ${s.speed} m/s` : 'You stopped the line'); paint(); $('live').textContent = `${words()[0]}. ${words()[1]}`; });
+$('storm').addEventListener('click', (e) => { wantStorm = !wantStorm; e.target.setAttribute('aria-pressed', wantStorm); e.target.textContent = wantStorm ? 'End the storm' : 'Send a storm'; });
+$('cut').addEventListener('click', (e) => { cut = !cut; e.target.setAttribute('aria-pressed', cut); e.target.textContent = cut ? 'Restore the feed' : 'Cut the feed'; });
+note('Shift started, line at 7 m/s'); s.shown = last(); judge(); paint();
+</script>
+</body>
+</html>

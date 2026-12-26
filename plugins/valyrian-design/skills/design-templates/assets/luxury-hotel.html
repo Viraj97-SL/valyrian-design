@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tolme, a house for eight guests on a tidal island</title>
+<!-- valyrian: {"title":"Tidal island house","category":"Template","use":"Small luxury hotel, retreat or restaurant where one true fact about the place can organise the whole page","tags":["luxury","hotel","hospitality","enquiry-form","tide"],"tech":"Inline SVG scene driven by one CSS variable, a simple tide model in vanilla JS, native date input"} -->
+<meta name="description" content="Tolme is a house with four rooms on an island that the sea closes twice a day. See when the road is open, choose a window and write to us.">
+<style>
+@font-face{font-family:"Ysabeau";src:url("../../design-library/fonts/ysabeau.woff2") format("woff2");font-weight:1 1000;font-display:swap}
+/* ---------- Knobs ---------- */
+:root{
+  --mist:#cbd4d6;       /* the sky, and so the top of the page */
+  --plaster:#e9ebe8;    /* inside walls */
+  --slate:#1d2b31;      /* roof. Text and the one button */
+  --slate-soft:#4a5a60; /* 5.8:1 on plaster */
+  --lichen:#c98f1c;     /* grows on the roof. Marks one thing only: the road is open */
+  --rule:#a9b4b5;
+  --face:"Ysabeau","Gill Sans Nova","Gill Sans","Optima",Candara,sans-serif;
+  --edge:clamp(1.25rem,5.5vw,6.5rem);
+  --big:clamp(2.6rem,6.1vw,6.25rem);
+  --mid:clamp(1.75rem,3.1vw,3.125rem);
+  --gap:clamp(5.5rem,12vw,12.5rem);
+}
+*,::before,::after{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--plaster);color:var(--slate);font:400 1.25rem/1.5 var(--face);font-variant-numeric:lining-nums}
+h1,h2,h3,p,ul,ol,dl,dd,figure,fieldset,legend{margin:0;padding:0;border:0}
+ul,ol{list-style:none}
+h1,h2{font-weight:300;text-wrap:balance}
+p{text-wrap:pretty}
+a{color:inherit;text-underline-offset:.25em;text-decoration-thickness:1px}
+a:hover{text-decoration-thickness:2px}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--slate);outline-offset:4px}
+.skip{position:absolute;left:1rem;top:-5rem;background:var(--slate);color:#fff;padding:.75rem 1rem;z-index:9}
+.skip:focus{top:.5rem}
+h2{font-size:var(--mid);line-height:1.14;letter-spacing:-.012em}
+
+/* ---------- Opening ---------- */
+.open{background:var(--mist)}
+header{display:flex;flex-wrap:wrap;align-items:baseline;gap:.2rem 2.25rem;padding:1.4rem var(--edge)}
+header .brand{font-size:1.75rem;font-weight:500;text-decoration:none;margin-right:auto;line-height:1.2}
+header a:not(.brand){text-decoration:none;padding:.25rem 0}
+header a:not(.brand):hover{text-decoration:underline}
+.say{padding:clamp(1.5rem,4.5vw,4.5rem) var(--edge) 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(17rem,23rem);gap:1.25rem 4rem;align-items:end;position:relative;z-index:1}
+h1{font-size:var(--big);line-height:1.02;letter-spacing:-.025em;max-width:19ch}
+/* The picture fades in from the page colour, so the sky has no top edge. */
+.scene{position:relative;margin-top:-5vw;height:clamp(21rem,49vw,90rem);-webkit-mask-image:linear-gradient(transparent 2%,#000 24%);mask-image:linear-gradient(transparent 2%,#000 24%)}
+.scene svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+/* One number, --h, is the height of the sea from -1 to 1. Each sandbank shows once the water is
+   below its own height, so the whole tide is five opacities. */
+.bank{opacity:calc((var(--at) - var(--h))*5 + .5)}
+.rip{opacity:calc((-.1 - var(--h))*1.1)}
+.dusk{opacity:var(--dusk,.1)}
+.wins{opacity:calc(.35 + var(--dusk,.1)*1.2)}
+
+.tide{background:var(--slate);color:#eef1ef;padding:clamp(1.5rem,3vw,2.75rem) var(--edge) clamp(1.75rem,3vw,3rem);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:1.5rem clamp(2rem,6vw,7rem);align-items:center}
+.tide .now{font-size:var(--mid);line-height:1.12;font-weight:300;min-height:2.24em}
+.tide .now small{display:block;font-size:1.1875rem;line-height:1.4;font-weight:400;margin-top:.5rem;color:#c6d0d2}
+.curve{position:relative;padding-bottom:1.9rem}
+.curve svg{display:block;width:100%;height:clamp(5.5rem,9vw,8.5rem);overflow:visible}
+/* The range input lies over the curve and is invisible, so dragging, tapping and arrow keys all work. */
+.curve input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}
+.curve:has(:focus-visible){outline:2px solid #fff;outline-offset:8px}
+.pin{position:absolute;top:-.4rem;bottom:1.9rem;width:1px;background:#fff;left:calc(var(--x,.4)*100%);pointer-events:none}
+.pin::after{content:attr(data-t);position:absolute;bottom:100%;left:0;translate:clamp(-3.2rem,calc((.5 - var(--x,.4))*400px - 50%),0rem) 0;translate:-50% 0;font-weight:500;font-variant-numeric:tabular-nums lining-nums}
+.hours{position:absolute;inset:auto 0 0;display:flex;justify-content:space-between;color:#c6d0d2;font-size:1.0625rem;font-variant-numeric:tabular-nums lining-nums;pointer-events:none}
+.note{grid-column:1/-1;color:#c6d0d2;font-size:1.0625rem;max-width:46rem}
+
+/* ---------- In and out ---------- */
+.two{padding:var(--gap) var(--edge) 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:3rem clamp(2.5rem,9vw,10rem)}
+.two h2{margin-bottom:1.4rem}
+.two p{max-width:31rem}.two p+p{margin-top:1rem}
+/* The second column sits lower: the page has a high side and a low side as well. */
+.two>div:last-child{margin-top:clamp(0rem,9vw,9rem)}
+
+/* ---------- Four windows ---------- */
+.rooms{padding:var(--gap) var(--edge) 0}
+.rooms>p{max-width:34rem;margin-top:1.2rem}
+.rooms ul{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(1.25rem,3.6vw,4.5rem);margin-top:clamp(2.5rem,5vw,5rem)}
+.pane{aspect-ratio:5/9;position:relative;border:clamp(7px,.75vw,13px) solid #f7f8f6;box-shadow:0 0 0 1px #c2c9c8,inset 0 0 0 1px #8f9c9f;overflow:hidden;background:#b9c5c8}
+.pane svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+/* Glazing bars: one down, two across. */
+.pane::after{content:"";position:absolute;inset:0;background:linear-gradient(#f7f8f6,#f7f8f6) 50% 0/clamp(4px,.4vw,7px) 100% no-repeat,linear-gradient(#f7f8f6,#f7f8f6) 0 33.3%/100% clamp(4px,.4vw,7px) no-repeat,linear-gradient(#f7f8f6,#f7f8f6) 0 66.6%/100% clamp(4px,.4vw,7px) no-repeat}
+.sill{height:clamp(10px,1vw,17px);background:#f7f8f6;margin-inline:calc(clamp(6px,.9vw,16px)*-1);box-shadow:0 1px 0 #b3bcbc,0 12px 18px -12px rgb(29 43 49/.45)}
+.rooms h3{font-size:clamp(1.5rem,2vw,2rem);font-weight:400;line-height:1.2;margin-top:1.6rem}
+.rooms li p{font-size:1.125rem;line-height:1.42;margin-top:.45rem}
+.rooms li p+p{color:var(--slate-soft)}
+
+/* ---------- Supper ---------- */
+.supper{margin-top:var(--gap);background:#dadfdc;padding:clamp(4.5rem,9vw,9rem) var(--edge);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:3rem clamp(2.5rem,8vw,9rem);align-items:start}
+.supper p{max-width:31rem;margin-top:1.3rem}
+.menu{border-left:1px solid var(--slate);padding-left:clamp(1.5rem,4vw,4rem)}
+.menu h3{font-weight:500;font-size:1.25rem;margin-bottom:1.1rem}
+.menu li{font-size:clamp(1.3rem,1.9vw,1.875rem);line-height:1.28;font-weight:300}
+.menu li+li{margin-top:.95rem}
+.menu span{display:block;font-size:1.0625rem;font-weight:400;color:var(--slate-soft);margin-top:.1rem}
+
+/* ---------- Getting here ---------- */
+.way{padding:var(--gap) var(--edge) 0;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:3rem clamp(2.5rem,8vw,9rem);align-items:start}
+.way ol{margin-top:1.6rem;display:grid;gap:1.1rem;max-width:31rem}
+.way ol b{font-weight:600}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums lining-nums}
+caption{text-align:left;font-weight:500;padding-bottom:.9rem}
+th,td{text-align:left;padding:.7rem 1rem .7rem 0;border-top:1px solid var(--rule);font-weight:400;vertical-align:baseline}
+tr:last-child>*{border-bottom:1px solid var(--rule)}
+thead th{color:var(--slate-soft);font-size:1.0625rem;border:0;padding-top:0}
+td:last-child,th:last-child{padding-right:0}
+.today>*{font-weight:600}
+.price{padding:var(--gap) var(--edge) 0;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:2rem clamp(2.5rem,8vw,9rem);align-items:start}
+.price p{max-width:31rem;margin-top:1.2rem}
+.price td{text-align:right}
+
+/* ---------- Writing to us ---------- */
+.write{background:var(--mist);margin-top:var(--gap);padding:clamp(4.5rem,9vw,9rem) var(--edge)}
+.write .in{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:2.5rem clamp(2.5rem,8vw,9rem);align-items:start}
+.write h2{font-size:clamp(2.25rem,4.8vw,5rem);line-height:1.04;letter-spacing:-.022em}
+.write .in>div>p{max-width:28rem;margin-top:1.4rem}
+form{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1.6rem 1.25rem}
+form>*{grid-column:span 6}
+.s2{grid-column:span 2}.s3{grid-column:span 3}
+form label,legend{display:block;font-weight:500;margin-bottom:.35rem}
+form :is(input:not([type=radio]),select,textarea){width:100%;min-height:3.4rem;border:0;border-bottom:1px solid var(--slate);border-radius:0;background:#f3f5f4;padding:.6rem .8rem;font-variant-numeric:lining-nums}
+form textarea{min-height:7rem;display:block;resize:vertical}
+form [aria-invalid=true]{border-bottom:3px solid #8d2413;background:#fbf1ee}
+.err{color:#7c1d0e;font-weight:600;font-size:1.125rem;margin-top:.35rem}.err:empty{display:none}
+.cross label{display:flex;gap:.8rem;align-items:center;font-weight:400;min-height:2.9rem;margin:0;cursor:pointer}
+.cross input{width:1.3rem;height:1.3rem;accent-color:var(--slate);margin:0;flex:none}
+.cross p{color:var(--slate-soft)}
+.end{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1rem 2rem;border-top:1px solid var(--slate);padding-top:1.4rem}
+.end output{font-size:1.5rem;font-weight:300;line-height:1.25}
+.end output small{display:block;font-size:1.0625rem;font-weight:400;color:#3a4a50}
+.btn{background:var(--slate);color:#fff;border:0;padding:1rem 2.2rem;font-weight:500;cursor:pointer;min-height:3.4rem;transition:background-color .2s}
+.btn:hover{background:#31454d}.btn[aria-busy=true]{background:#54666d;cursor:progress}
+.letter{background:#f3f5f4;padding:clamp(1.75rem,4vw,4rem);max-width:none}
+.letter h3{font-size:var(--mid);font-weight:300;line-height:1.14;margin-bottom:1.2rem}
+.letter p+p{margin-top:1rem}
+.letter .btn{margin-top:1.75rem}
+footer{background:var(--slate);color:#d5dddd;padding:2.5rem var(--edge) 3rem;display:flex;flex-wrap:wrap;gap:1rem 3rem;justify-content:space-between;font-size:1.0625rem}
+footer p{max-width:44rem}
+footer :focus-visible{outline-color:#fff}
+html:not(.js) :is(.curve,.now,.note){display:none}
+
+@media (max-width:1100px){
+  .s2{grid-column:span 6}.s2.half{grid-column:span 3}
+}
+@media (max-width:900px){
+  .rooms ul{grid-template-columns:repeat(2,minmax(0,1fr));gap:3rem 1.75rem}
+}
+@media (max-width:760px){
+  body{font-size:1.1875rem}
+  .say,.tide,.two,.supper,.way,.price,.write .in{grid-template-columns:minmax(0,1fr)}
+  header{gap:.1rem 1.1rem;padding-block:1rem}
+  header .brand{flex-basis:100%}
+  .scene{height:25rem;margin-top:-3.5rem}
+  /* Shift the picture so the house, not the open water, survives the crop. */
+  .scene svg{left:-118px;width:calc(100% + 118px)}
+  .curve{margin-top:1.4rem}
+  header a:not(.brand){font-size:1.0625rem}
+  table{font-size:1.0625rem}.way td{white-space:nowrap;padding-right:.4rem}
+  .two>div:last-child{margin-top:0}
+  .pane{aspect-ratio:3/4.4}
+  .menu{border-left:0;border-top:1px solid var(--slate);padding:1.5rem 0 0}
+  .s2,.s3{grid-column:span 6}
+  .s2.half{grid-column:span 3}
+  .hours li:nth-child(even){display:none}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+/* On very wide screens everything grows together, so lines and gaps keep their proportions. */
+@media (min-width:1900px){html{font-size:125%}}
+</style>
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<main id="main">
+<div class="open" id="top">
+<header>
+  <a class="brand" href="#top">Tolme</a>
+  <a href="#rooms">Rooms</a><a href="#way">Getting here</a><a href="#price">Prices</a><a href="#write">Write to us</a>
+</header>
+<div class="say">
+  <h1>Twice a day the sea closes the road.</h1>
+  <p>Tolme is a house with four rooms on an island you can walk to, but only when the tide lets you. We think that is the best thing about it.</p>
+</div>
+<div class="scene" id="scene" style="--h:-.55">
+  <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" role="img" aria-label="A long white house on a low island, seen across wet sand. A causeway marked by posts winds towards it.">
+    <defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cbd4d6"/><stop offset=".62" stop-color="#d8dad6"/><stop offset="1" stop-color="#eadfcd"/></linearGradient>
+      <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c3c8c4"/><stop offset=".25" stop-color="#93a5a9"/><stop offset="1" stop-color="#5d747b"/></linearGradient>
+      <linearGradient id="dk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#24363f" stop-opacity="0"/><stop offset=".5" stop-color="#24363f" stop-opacity=".75"/><stop offset="1" stop-color="#14222a"/></linearGradient>
+      <radialGradient id="sun" cx=".22" cy=".5" r=".42"><stop offset="0" stop-color="#fff1d6" stop-opacity=".95"/><stop offset="1" stop-color="#fff1d6" stop-opacity="0"/></radialGradient>
+      <!-- Turbulence stretched sideways makes cloud and water from the same recipe. -->
+      <filter id="cloud" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".0022 .013" numOctaves="4" seed="8"/><feColorMatrix values="0 0 0 0 .97  0 0 0 0 .97  0 0 0 0 .95  0 1.9 0 0 -.8"/></filter>
+      <filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".035 .5" numOctaves="3" seed="3"/><feColorMatrix values="0 0 0 0 .1  0 0 0 0 .16  0 0 0 0 .19  0 0 0 1.5 -.72"/></filter>
+      <clipPath id="flat"><path d="M-1009 974Q-290 905 -117 868Q55 831 -35 797Q-125 762 -54 735Q17 707 141 686Q265 664 368 644Q471 624 553 609Q635 593 628 580Q620 567 672 556Q723 545 788 536Q853 528 856 522Q859 515 907 509L954 502L1123 502Q1149 515 1138 522Q1128 528 1196 536Q1265 545 1260 556Q1255 567 1290 580Q1325 593 1312 609Q1299 624 1475 644Q1650 664 1580 686Q1509 707 1621 735Q1733 762 1851 797Q1970 831 2066 868Q2163 905 2320 940L2476 974z"/></clipPath>
+      <filter id="soft"><feGaussianBlur stdDeviation="7 2.5"/></filter>
+    </defs>
+    <path fill="url(#sky)" d="M0 0h1600v460H0z"/><path filter="url(#cloud)" d="M0 120h1600v330H0z" opacity=".6"/><path fill="url(#sun)" d="M0 0h1600v460H0z"/>
+    <path fill="#b4c0c2" d="M-40 453L-40 453L-2 429L35 423L73 416L110 401L148 397L185 393L223 399L260 381L298 394L335 392L373 393L410 406L448 414L485 425L523 434L560 452L560 453z"/><path fill="#c0c9c9" d="M300 453L300 453L337 442L374 433L411 428L449 427L486 420L523 418L560 417L597 421L634 420L671 423L709 431L746 437L783 442L820 453L820 453z"/><path fill="#aebbbd" d="M1390 453L1390 453L1424 433L1459 418L1493 410L1528 409L1562 407L1597 417L1631 422L1666 434L1700 453L1700 453z"/>
+    <path fill="url(#sea)" d="M0 452h1600v450H0z"/>
+    <path fill="#40555a" d="M838 470L856 456 884 444 905 428 940 418 968 400 1004 392 1040 376 1092 370 1180 366 1226 374 1262 392 1290 398 1318 420 1352 426 1376 446 1408 456 1420 470z" transform="matrix(1 0 0 -.9 0 878)" opacity=".42" filter="url(#soft)"/>
+    <path d="M418 799q54 -4 108 0M19 458q2 -1 4 0M399 879q37 -5 73 0M435 753q29 -4 59 0M653 629q27 -3 53 0M126 609q15 -2 30 0M818 489q6 -1 13 0M355 660q23 -3 46 0M294 531q8 -2 15 0M1 890q48 -5 96 0M766 462q4 -1 8 0M753 504q5 -1 11 0M1470 456q3 -1 5 0M769 456q4 -1 7 0M1358 760q38 -4 76 0M1018 885q53 -5 106 0M201 891q34 -5 67 0M1491 520q14 -2 28 0M688 792q61 -4 121 0M897 459q4 -1 7 0M485 531q8 -2 17 0M715 529q14 -2 29 0M871 467q5 -1 10 0M595 704q32 -3 64 0M172 457q4 -1 8 0M613 621q23 -2 46 0M679 812q55 -4 110 0M374 640q33 -3 66 0M338 576q23 -2 45 0M394 480q6 -1 13 0M1225 522q9 -2 18 0M213 832q67 -4 134 0M55 595q28 -2 55 0M1410 468q5 -1 9 0M433 468q4 -1 8 0M295 574q20 -2 41 0M1510 828q27 -4 54 0M525 517q9 -2 18 0M575 591q27 -2 53 0M1391 816q60 -4 119 0M14 478q6 -1 12 0M1152 612q21 -2 43 0M401 456q3 -1 6 0M1532 596q27 -2 53 0M622 556q13 -2 26 0M1217 623q19 -2 39 0M926 575q16 -2 33 0M1250 490q6 -1 11 0M1540 684q42 -3 83 0M1025 536q17 -2 34 0M260 821q55 -4 111 0M776 459q3 -1 6 0M554 551q8 -2 15 0M155 752q33 -4 66 0M1111 516q8 -2 16 0M808 541q16 -2 33 0M1474 548q8 -2 16 0M579 458q4 -1 9 0M205 456q3 -1 7 0M-6 889q47 -5 93 0" fill="none" stroke="#476069" stroke-width="2" opacity=".5"/><path d="M-18 636q27 -3 55 0M503 467q4 -1 7 0M929 649q36 -3 72 0M696 483q8 -1 16 0M917 457q4 -1 8 0M1228 498q11 -1 21 0M1036 726q18 -3 36 0M351 590q14 -2 29 0M881 663q35 -3 70 0M54 524q11 -2 22 0M718 631q22 -3 44 0M540 529q11 -2 23 0M555 742q21 -4 43 0M175 677q19 -3 37 0M803 897q33 -5 66 0M1218 633q28 -3 55 0M261 585q13 -2 26 0M788 797q61 -4 122 0M250 892q55 -5 109 0M285 484q9 -1 17 0M930 741q44 -4 88 0M476 603q19 -2 38 0M395 658q35 -3 71 0M413 521q6 -2 11 0M779 460q2 -1 4 0M995 580q18 -2 36 0M875 541q7 -2 14 0M-15 807q42 -4 84 0M1390 723q29 -3 57 0M925 680q17 -3 34 0M935 742q26 -4 52 0M862 524q12 -2 24 0M595 527q8 -2 15 0M1092 482q4 -1 9 0M703 499q10 -1 20 0M1424 464q4 -1 8 0M284 789q42 -4 83 0M428 461q2 -1 4 0M1031 762q36 -4 71 0M1128 485q5 -1 10 0M502 528q13 -2 25 0M609 510q7 -1 14 0M-22 526q12 -2 24 0M30 610q11 -2 22 0M580 785q58 -4 116 0M47 691q26 -3 52 0M1250 877q59 -5 119 0M793 736q36 -3 72 0M129 728q20 -3 40 0M1067 771q57 -4 114 0M588 582q17 -2 35 0M1410 475q6 -1 12 0M1224 457q4 -1 8 0M402 779q38 -4 77 0M1345 769q27 -4 55 0M352 770q37 -4 74 0M1302 474q3 -1 5 0M5 564q14 -2 28 0M429 456q2 -1 3 0M640 544q9 -2 19 0M937 575q17 -2 35 0M1574 891q39 -5 78 0M289 470q4 -1 7 0M640 488q7 -1 14 0M1122 527q13 -2 27 0M1127 584q22 -2 45 0M1227 487q8 -1 15 0M1125 558q14 -2 27 0M1048 534q12 -2 25 0M1357 608q12 -2 24 0M1258 467q4 -1 9 0M25 888q43 -5 87 0M1017 761q37 -4 74 0M706 759q47 -4 95 0M1586 714q36 -3 73 0M586 458q4 -1 9 0M894 553q20 -2 40 0M57 464q2 -1 5 0M70 644q26 -3 52 0M261 518q10 -2 20 0M735 698q36 -3 73 0M1137 523q7 -2 14 0M281 461q3 -1 6 0M1237 576q16 -2 33 0M198 459q4 -1 9 0M196 606q20 -2 41 0M321 752q31 -4 61 0M709 719q48 -3 96 0M699 563q10 -2 20 0M270 636q25 -3 49 0" fill="none" stroke="#f0ebdf" stroke-width="2" opacity=".55"/>
+    <g>
+      <path class="bank" style="--at:-0.62" fill="#8f9a96" d="M-1009 974Q-290 905 -117 868Q55 831 -35 797Q-125 762 -54 735Q17 707 141 686Q265 664 368 644Q471 624 553 609Q635 593 628 580Q620 567 672 556Q723 545 788 536Q853 528 856 522Q859 515 907 509L954 502L1123 502Q1149 515 1138 522Q1128 528 1196 536Q1265 545 1260 556Q1255 567 1290 580Q1325 593 1312 609Q1299 624 1475 644Q1650 664 1580 686Q1509 707 1621 735Q1733 762 1851 797Q1970 831 2066 868Q2163 905 2320 940L2476 974z"/>
+      <path class="bank" style="--at:-0.36" fill="#9a9f97" d="M-289 974Q40 905 -16 868Q-71 831 134 797Q338 762 434 735Q531 707 591 686Q651 664 641 644Q632 624 691 609Q749 593 766 580Q782 567 805 556Q828 545 863 536Q898 528 914 522Q930 515 941 509L952 502L1088 502Q1070 515 1094 522Q1117 528 1117 536Q1117 545 1106 556Q1095 567 1165 580Q1235 593 1266 609Q1296 624 1321 644Q1346 664 1291 686Q1236 707 1368 735Q1499 762 1374 797Q1249 831 1188 868Q1127 905 1437 940L1748 974z"/>
+      <path class="bank" style="--at:-0.12" fill="#a8a698" d="M75 974Q248 905 261 868Q274 831 343 797Q412 762 526 735Q639 707 684 686Q730 664 777 644Q825 624 822 609Q819 593 852 580Q885 567 900 556Q916 545 912 536Q908 528 938 522Q969 515 979 509L990 502L1060 502Q1063 515 1043 522Q1022 528 1030 536Q1039 545 1053 556Q1067 567 1060 580Q1054 593 1034 609Q1014 624 1038 644Q1063 664 1063 686Q1064 707 989 735Q915 762 916 797Q917 831 879 868Q842 905 922 940L1003 974z"/>
+      <path class="bank" style="--at:0.08" fill="#b5ad9b" d="M197 974Q361 905 436 868Q512 831 576 797Q641 762 673 735Q706 707 756 686Q805 664 824 644Q842 624 866 609Q891 593 904 580Q916 567 923 556Q930 545 939 536Q947 528 967 522Q988 515 1000 509L1012 502L1037 502Q1031 515 1011 522Q992 528 991 536Q989 545 993 556Q996 567 986 580Q975 593 974 609Q973 624 953 644Q932 664 907 686Q882 707 856 735Q829 762 801 797Q773 831 717 868Q661 905 650 940L639 974z"/>
+      <path class="bank" style="--at:0.22" fill="#8b8a80" d="M357 974Q467 905 523 868Q579 831 633 797Q688 762 730 735Q772 707 803 686Q835 664 861 644Q888 624 903 609Q919 593 927 580Q935 567 940 556Q945 545 955 536Q965 528 983 522Q1001 515 1011 509L1020 502L1031 502Q1016 515 999 522Q983 528 975 536Q968 545 966 556Q964 567 960 580Q955 593 944 609Q933 624 914 644Q894 664 868 686Q842 707 808 735Q774 762 730 797Q686 831 639 868Q592 905 548 940L503 974z"/>
+      <path class="rip" clip-path="url(#flat)" d="M927 659q13 2 26 -1M350 472q3 1 5 0M925 723q26 3 53 -1M397 494q4 1 9 0M229 877q35 4 70 -1M219 623q13 2 25 -1M221 544q6 1 12 0M253 714q21 3 43 1M272 543q9 1 17 0M948 768q32 3 65 1M481 488q2 1 5 0M431 470q2 1 5 0M-138 781q25 3 50 -2M307 491q3 1 7 0M354 470q2 1 4 0M810 619q9 2 18 0M367 524q4 1 8 0M455 489q2 1 4 0M-312 887q25 4 50 -1M-157 719q27 3 54 0M261 752q26 3 52 -2M-443 913q33 4 66 1M193 590q8 2 16 0M194 733q17 3 33 0M366 546q9 2 19 0M536 492q4 1 9 0M655 541q9 1 19 0M618 593q9 2 18 -1M373 525q7 1 14 0M384 472q2 1 5 0M-272 905q45 4 89 1M649 775q18 3 36 2M230 598q13 2 25 0M739 734q24 3 47 1M372 490q3 1 6 0M503 474q3 1 6 0M669 570q12 2 24 0M405 848q25 4 49 -2M926 675q11 2 22 -1M446 891q23 4 46 0M621 622q14 2 28 0M247 682q14 2 29 1M451 476q3 1 6 0M-24 817q33 3 65 -1M589 540q8 1 16 0M384 479q2 1 5 0M349 479q2 1 5 0M352 495q4 1 8 0M-12 651q15 2 29 0M642 788q15 3 31 -1M254 520q4 1 7 0M412 553q5 2 11 0M356 579q13 2 27 0M504 471q1 1 3 0M629 916q45 4 90 2M581 575q11 2 22 0M493 503q4 1 9 0M267 550q9 2 17 0M16 699q25 3 49 0M329 590q10 2 21 0M567 512q7 1 14 0M188 589q14 2 27 1M552 520q5 1 10 0M247 705q22 3 45 -1M180 549q5 2 9 0M448 474q2 1 5 0M-149 790q26 3 51 1M269 519q4 1 8 0M371 549q6 2 12 -1M488 484q2 1 3 0M948 772q24 3 48 -1M478 787q23 3 46 -2M556 625q12 2 23 0M-349 815q20 3 39 0M383 487q2 1 4 0M5 759q16 3 32 1M465 470q3 1 5 0M462 478q2 1 3 0M185 584q13 2 26 1M553 525q4 1 8 0M401 492q3 1 6 0M345 914q34 4 68 0M294 913q26 4 53 -2M-29 833q20 3 41 -2M667 690q13 2 26 1M7 902q19 4 39 -1M468 490q3 1 5 0M506 518q3 1 6 0M313 651q10 2 20 0M196 770q19 3 37 1M398 514q5 1 10 0M24 690q13 2 26 0M635 718q14 3 28 1M76 675q17 2 34 1M434 675q17 2 35 -1M335 501q3 1 5 0M263 794q30 3 60 2M-84 763q14 3 29 1M465 478q3 1 6 0M507 591q14 2 28 -1M337 492q3 1 6 0M46 761q24 3 47 1M814 715q17 3 35 0M-96 832q30 3 60 2M275 709q15 3 30 0M496 663q14 2 27 -1M643 684q17 2 35 1M236 787q24 3 49 -1M591 555q10 2 20 0M473 471q1 1 2 0M555 528q5 1 10 0M809 625q7 2 15 1M187 690q24 2 49 0M433 631q11 2 23 -1M315 496q4 1 8 0M641 722q16 3 33 -1M231 551q10 2 21 0M462 542q7 1 14 0M110 875q25 4 50 2M598 823q31 3 61 2M291 677q20 2 40 1M529 483q3 1 5 0M591 590q13 2 26 0M554 548q10 2 19 0M460 789q17 3 35 0M426 591q10 2 20 1M954 780q27 3 53 0M174 726q22 3 44 0M373 484q4 1 8 0M309 644q19 2 38 -1M470 555q6 2 13 0M480 536q6 1 12 0M392 616q15 2 30 0M106 586q13 2 27 -1M404 707q25 3 51 1M436 670q18 2 37 0M536 840q37 3 74 -2M445 513q6 1 11 0M476 484q2 1 5 0M419 476q2 1 5 0M394 489q4 1 8 0M512 499q3 1 6 0M185 585q13 2 25 1M692 647q15 2 30 0M241 591q9 2 18 0M675 703q12 3 24 0M386 866q42 4 83 2M276 513q7 1 14 0M182 797q18 3 37 1M361 739q22 3 43 0M322 862q38 4 76 -2M411 539q6 1 12 0M665 736q12 3 24 2M205 900q23 4 46 -2M448 527q6 1 11 0M404 506q6 1 11 0M41 804q36 3 73 0M421 527q7 1 13 0M-7 702q10 3 20 1M313 489q4 1 9 0M1260 908q38 4 76 -2M757 634q19 2 38 0M523 723q25 3 49 0M913 653q14 2 28 -1M459 648q11 2 21 -1M363 516q7 1 13 0M492 538q9 1 19 0M577 763q17 3 34 1M931 767q22 3 44 -2M370 481q3 1 7 0M108 694q20 3 39 0M502 471q2 1 3 0M583 583q6 2 13 -1M309 610q8 2 16 1M-196 757q28 3 55 0M89 761q20 3 39 2M36 849q19 4 38 0M404 553q8 2 16 0M410 475q1 1 3 0M302 577q9 2 17 0M-76 710q11 3 21 0M760 765q20 3 40 1M596 520q7 1 15 0M-267 914q36 4 72 0M512 632q15 2 30 0M880 878q27 4 54 1M833 732q16 3 33 -1M413 563q7 2 13 0M300 498q4 1 9 0M-341 878q31 4 62 -1M93 688q13 2 27 0M-165 870q37 4 75 0M343 874q38 4 76 -2M946 757q23 3 47 1M776 827q36 3 72 0M428 486q3 1 6 0M519 480q3 1 6 0M429 476q2 1 4 0M241 673q14 2 29 0M315 500q6 1 11 0M623 705q16 3 31 0M522 522q3 1 6 0M678 566q12 2 24 0M-467 851q23 4 46 -2M664 583q10 2 19 0M217 545q10 2 19 0M-17 724q25 3 50 -1M608 561q9 2 18 1M155 576q7 2 14 -1M7 704q12 3 25 1M516 728q24 3 48 0M1066 893q39 4 79 0M-256 840q29 3 57 -1M714 634q16 2 32 -1M395 752q18 3 36 -1M-126 749q16 3 32 1M285 668q11 2 22 0M306 656q12 2 24 1M857 882q37 4 74 2M541 503q4 1 8 0M458 767q16 3 31 -2M529 554q8 2 16 0M382 470q3 1 5 0M630 643q15 2 30 0M420 471q2 1 5 0M378 480q2 1 3 0M652 573q9 2 18 0M551 527q6 1 11 0M452 573q6 2 12 1M497 519q3 1 7 0M-33 810q28 3 57 -2M306 633q8 2 15 1M-121 862q35 4 70 1M607 519q4 1 8 0M1303 889q31 4 62 -2M361 498q3 1 6 0M449 642q11 2 22 1M402 732q13 3 27 2M396 548q5 2 9 0M465 474q2 1 4 0M173 581q11 2 23 0M879 772q26 3 52 1M492 683q23 2 46 0M56 703q22 3 44 1M199 562q5 2 11 -1M524 721q27 3 54 -1M230 556q5 2 11 0M392 701q22 3 44 2M200 554q9 2 17 0M186 642q19 2 39 -1M-48 720q23 3 45 -1M487 513q6 1 11 0M445 708q21 3 41 -1M549 714q11 3 22 0M513 506q3 1 6 0M791 774q28 3 56 1M416 575q10 2 19 0M742 601q9 2 18 0M497 478q3 1 6 0M349 472q2 1 3 0" fill="none" stroke="#6f746d" stroke-width="1.7"/>
+    </g>
+    <path fill="#66756f" d="M838 470L856 456 884 444 905 428 940 418 968 400 1004 392 1040 376 1092 370 1180 366 1226 374 1262 392 1290 398 1318 420 1352 426 1376 446 1408 456 1420 470z"/><path fill="#52615e" d="M940 418L968 400 1004 392 1010 432 980 470 838 470 856 456 884 444 905 428zM1226 374L1262 392 1290 398 1318 420 1300 470 1240 470 1250 422zM1120 422l40 8 20 40h-90z"/>
+    <g><path fill="#55646a" d="M1064 338h26v-14h-26zM1172 338h22v-16h-22z"/><path fill="#e6e6df" d="M1056 372v-28h150v28zM1206 372v-20h34v22zM1026 374v-17h30v17z"/><path fill="#c9cdc8" d="M1056 372v-28l13 -17 13 17v28z"/><path fill="#4a5a61" d="M1069 326h126l13 18h-126zM1204 341h32l7 11h-39zM1023 357l6 -9h27v9z"/></g>
+    <path filter="url(#grain)" d="M0 452h1600v450H0z" opacity=".34"/>
+    <path fill="#3d4a4c" d="M566 953L567 749h7.6L575 953zM701 842L702 684h5.9L709 842zM806 755L807 633h4.5L812 755zM881 691L881 596h3.5L885 691zM931 642L931 567h2.7L934 642zM958 606L959 546h2.1L961 606zM970 576L970 528h1.7L972 576zM972 552L972 514h1.3L974 552zM986 532L987 503h1.0L988 532zM1023 517L1024 494h0.7L1024 517z"/><path fill="#c98f1c" d="M566 749h9.1v28.5h-9.1zM701 684h7.0v22.0h-7.0zM807 633h5.4v16.9h-5.4zM881 596h4.2v13.0h-4.2zM931 567h3.3v10.2h-3.3zM958 546h2.6v8.0h-2.6zM970 528h2.0v6.3h-2.0zM972 514h1.5v4.8h-1.5zM986 503h1.2v3.7h-1.2zM1024 494h0.9v2.8h-0.9z"/>
+    <path class="dusk" fill="url(#dk)" d="M0 0h1600v900H0z"/>
+    <g class="wins"><path fill="#f3c46a" d="M1094 351h7v9h-7zM1112 351h7v9h-7zM1130 351h7v9h-7zM1148 351h7v9h-7zM1170 351h7v9h-7zM1188 351h7v9h-7zM1066 352h6v9h-6zM1218 359h7v7h-7z"/></g>
+  </svg>
+</div>
+<div class="tide" id="tide">
+  <p class="now" id="now" role="status"></p>
+  <div class="curve"><svg id="curve" viewBox="0 0 1440 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+    <span class="pin" id="pin" data-t="09:40"></span>
+    <input type="range" id="hour" min="0" max="1439" step="10" value="580" aria-label="Time of day today">
+    <ol class="hours" aria-hidden="true"><li>00:00</li><li>06:00</li><li>12:00</li><li>18:00</li><li>24:00</li></ol></div>
+  <noscript><p>The road opens for about five and a half hours, twice in every twenty-five. We send the times with every reply.</p></noscript>
+  <p class="note">Slide along the day to move the sea. The gold parts are when you can cross. The road opens for about five and a half hours, twice in every twenty-five.</p>
+</div>
+</div>
+
+<section class="two">
+  <div><h2>When the sea is out</h2><p>The sand runs for a mile and a half and belongs to whoever is up. You can walk to the village for a newspaper. You can fill a bucket with mussels and hand it to the kitchen. Friends can come for lunch.</p><p>We ring the boathouse bell forty minutes before the road goes.</p></div>
+  <div><h2>When the sea is in</h2><p>Nobody arrives. The post does not come, and the telephone in the hall has a weak voice even on good days. There are eleven hundred books, three baths deep enough to lose an afternoon in, and a boat, if you would like to be taken round the back to see the seals.</p><p>Most guests say this was the part they came for, though few of them knew it when they booked.</p></div>
+</section>
+
+<section class="rooms" id="rooms">
+  <h2>Four rooms, named for what is in the window</h2>
+  <p>They are the same size and cost the same. Choose by the hour you like to be awake.</p>
+  <ul>
+    <li><div class="pane"><svg viewBox="0 0 500 900" preserveAspectRatio="xMidYMid slice" role="img" aria-label="View north: dark skerries in a cold sea."><path fill="#aebcc3" d="M0 0h500v470H0z"/><path filter="url(#cloud)" d="M0 0h500v470H0z" opacity=".7"/><path fill="#5f7883" d="M0 470h500v430H0z"/><path fill="#33454d" d="M40 482l30-26 34-8 22 12 40 6 30 18zM250 486l26-44 30-14 28 8 20 26 46 10 24 16zM-10 640l60-34 70-6 50 22 60 12 20 24H-10zM330 730l60-38 70-10 60 20v52H330z"/><path fill="none" stroke="#dfe7e8" stroke-width="4" d="M24 486h170M236 490h208M-10 662h280M316 756h200M60 556h110M300 590h150M90 800h180M380 840h90"/><path filter="url(#grain)" d="M0 470h500v430H0z" opacity=".5"/></svg></div><div class="sill"></div>
+      <h3>North</h3><p>Skerries, weather, and the coldest light. For people who sleep late.</p><p>King bed, bath at the window</p></li>
+    <li><div class="pane"><svg viewBox="0 0 500 900" preserveAspectRatio="xMidYMid slice" role="img" aria-label="View east: a low sun over calm water."><path fill="#e8c9ae" d="M0 0h500v520H0z"/><path fill="#d3bdb2" d="M0 0h500v210H0z"/><path filter="url(#cloud)" d="M0 40h500v480H0z" opacity=".75"/><circle cx="330" cy="470" r="46" fill="#fff3da"/><path fill="#8f9a9c" d="M0 520h500v380H0z"/><path fill="#a7a6a4" d="M0 520l0-30 90-16 120 24 60 22z"/><path fill="none" stroke="#fbe6c6" stroke-width="9" d="M250 548h170M286 584h96M230 622h190M300 662h70M210 706h230M280 760h120M190 822h270M260 872h150"/><path filter="url(#grain)" d="M0 520h500v380H0z" opacity=".4"/></svg></div><div class="sill"></div>
+      <h3>East</h3><p>The sun comes in at the foot of the bed. There are shutters, but you will not want them.</p><p>King bed, bath at the window</p></li>
+    <li><div class="pane"><svg viewBox="0 0 500 900" preserveAspectRatio="xMidYMid slice" role="img" aria-label="View south: the causeway crossing wet sand to the mainland."><path fill="#ced6d6" d="M0 0h500v400H0z"/><path filter="url(#cloud)" d="M0 0h500v400H0z" opacity=".5"/><path fill="#94a4a4" d="M0 400l80-28 120-22 110 16 90-10 100 24v24z"/><path fill="#b3ac9b" d="M0 400h500v500H0z"/><path fill="#8fa2a7" d="M0 420l210 6-90 40-120 14zM500 412l-170 20 60 60 110 24zM0 600l120-30 60 60-100 130H0zM500 640l-90 20 10 150 80 90h20z"/><path fill="#83837a" d="M242 402h10c-6 60 70 92 58 190s-90 160-60 310H60c40-150 170-200 176-310S216 470 242 402z"/><path fill="#3d4a4c" d="M262 398h3v28h-3zM296 440h5v46h-5zM322 520h8v84h-8zM290 660h12v140h-12z"/><path fill="#c98f1c" d="M262 398h3v5h-3zM296 440h5v9h-5zM322 520h8v15h-8zM290 660h12v24h-12z"/><path filter="url(#grain)" d="M0 400h500v500H0z" opacity=".45"/></svg></div><div class="sill"></div>
+      <h3>South</h3><p>The road itself. Watch it go, then watch people on the far side read the sign.</p><p>Two single beds or a king, shower</p></li>
+    <li><div class="pane"><svg viewBox="0 0 500 900" preserveAspectRatio="xMidYMid slice" role="img" aria-label="View west: open sea in evening light with one small sail."><path fill="#8e9ca6" d="M0 0h500v560H0z"/><path fill="#c5a994" d="M0 380h500v180H0z"/><path fill="#dcbb94" d="M0 490h500v70H0z"/><path filter="url(#cloud)" d="M0 0h500v560H0z" opacity=".55"/><path fill="#3e545f" d="M0 560h500v340H0z"/><path fill="#26363e" d="M150 556l4-46 24 40v6zM140 558h46l-6 8h-34z"/><path fill="none" stroke="#dcb990" stroke-width="5" d="M20 572h180M260 580h200M110 604h150M330 622h120M40 650h110M210 690h170M70 744h90M300 780h140M130 840h150"/><path filter="url(#grain)" d="M0 560h500v340H0z" opacity=".55"/></svg></div><div class="sill"></div>
+      <h3>West</h3><p>Nothing at all until Newfoundland. The last room to go dark, by about twelve minutes.</p><p>King bed, bath at the window</p></li>
+  </ul>
+</section>
+
+<section class="supper">
+  <div><h2>One table, eight chairs, whatever the sand gave us</h2><p>Supper is at eight, or an hour after the road closes if that is later, because somebody is always late. Breakfast is when you come down.</p><p>Tell us what you can’t eat and it will not appear. Tell us what you don’t like and we may argue a little.</p></div>
+  <div class="menu"><h3>A Thursday in October</h3><ul><li>Mussels in cider and leeks<span>picked at 11:20 by the couple in North</span></li><li>Salt lamb, white beans, sea beet<span>from the farm you can see at low water</span></li><li>Baked quince with sheep’s curd<span>the tree is behind the boathouse</span></li></ul></div>
+</section>
+
+<section class="way" id="way">
+  <div><h2>Getting here is a matter of timing</h2>
+    <ol><li><b>Train to Garron.</b> We meet the 13:10 and the 16:45. It is twenty minutes by car to the shore.</li><li><b>Or drive.</b> Leave the car in the walled yard on the mainland side. It is locked at night and free.</li><li><b>Then cross.</b> A mile on foot takes twenty-five minutes, or we bring the tractor for you and the bags. The way in is flat, and the tractor has a lift for wheelchairs.</li></ol></div>
+  <div><table><caption id="cap">When the road is open</caption><thead><tr><th scope="col">Day</th><th scope="col">First crossing</th><th scope="col">Second crossing</th></tr></thead><tbody id="week"><tr><td colspan="3">We send the week’s crossing times with every reply, and post them at the shore. With scripts on, they are listed here.</td></tr></tbody></table></div>
+</section>
+
+<section class="price" id="price">
+  <div><h2>What it costs</h2><p>Every room, every night of the year. The price covers supper and breakfast, the tractor, the boat, and anything from the shelf in the pantry marked “help yourself”.</p></div>
+  <table><tbody><tr><th scope="row">A room, for one or two people</th><td>£420 a night</td></tr><tr><th scope="row">The whole house, up to eight</th><td>£1,540 a night</td></tr><tr><th scope="row">Shortest stay</th><td>2 nights</td></tr><tr><th scope="row">If you cancel</th><td>Free until 14 days before</td></tr><tr><th scope="row">If the weather cancels</th><td>You pay nothing</td></tr></tbody></table>
+</section>
+
+<section class="write" id="write">
+  <div class="in" id="wrap">
+    <div><h2>Write to us, and we will watch the tide for you</h2><p>This is a question, not a booking. Someone who lives here answers within a day, usually after breakfast.</p></div>
+    <form id="form" novalidate>
+      <div class="s2"><label for="day">Arriving</label><input type="date" id="day" name="day" required aria-describedby="day-e"><p class="err" id="day-e"></p></div>
+      <div class="s2 half"><label for="nights">Nights</label><select id="nights" name="nights"><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select></div>
+      <div class="s2 half"><label for="people">People</label><select id="people" name="people"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></div>
+      <fieldset class="cross"><legend>When would you like to cross?</legend><div id="cross"><p>Choose a day and the open hours appear here.</p></div></fieldset>
+      <div><label for="room">Which window?</label><select id="room" name="room"><option value="any">Whichever is free</option><option value="north">North</option><option value="east">East</option><option value="south">South</option><option value="west">West</option><option value="house">The whole house</option></select></div>
+      <div class="s3"><label for="name">Your name</label><input id="name" name="name" autocomplete="name" required aria-describedby="name-e"><p class="err" id="name-e"></p></div>
+      <div class="s3"><label for="mail">Email address</label><input id="mail" name="mail" type="email" autocomplete="email" required aria-describedby="mail-e"><p class="err" id="mail-e"></p></div>
+      <div><label for="more">Anything we should know? (optional)</label><textarea id="more" name="more"></textarea></div>
+      <div class="end"><output id="total">£1,260<small>one room, three nights</small></output><button class="btn" id="send">Send the question</button></div>
+    </form>
+  </div>
+</section>
+</main>
+<footer><p>Tolme and its tide are invented for this template. Real crossing times must come from a published tide table, never from this page.</p><a href="#top">Back to the shore</a></footer>
+
+<script>
+(() => {
+const $ = (id) => document.getElementById(id), MIN = 6e4, DAYMS = 864e5;
+/* ---------- The sea. Two real rhythms: 12 h 25 min between high waters, and about 14.8 days
+   between the biggest tides. Everything else about it is made up. ---------- */
+const HIGH = 745.236 * MIN, SPRING = 14.765 * DAYMS, ZERO = Date.UTC(2026, 0, 3, 11, 20), SHUT = -.14;
+const sea = (ms) => Math.cos((ms - ZERO) / HIGH * 2 * Math.PI) * (.84 + .16 * Math.cos((ms - ZERO) / SPRING * 2 * Math.PI));
+const day0 = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+const hm = (d) => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+const five = (ms) => new Date(Math.round(ms / (5 * MIN)) * 5 * MIN);
+/* Windows that open on the given day. One may run past midnight, and is listed under the day it opens. */
+function windows(d) {
+  const a = +day0(d), out = []; let was = sea(a - 5 * MIN) < SHUT;
+  for (let m = 0; m < 1440; m += 5) { const open = sea(a + m * MIN) < SHUT; if (open && !was) { let e = m; while (sea(a + e * MIN) < SHUT) e += 5; out.push([new Date(a + m * MIN), new Date(a + e * MIN)]); } was = open; }
+  return out;
+}
+const next = (ms, want) => { let t = ms; while ((sea(t) < SHUT) !== want && t < ms + DAYMS) t += 5 * MIN; return five(t); };
+
+/* ---------- Scene and curve ---------- */
+const today = day0(new Date()), scene = $('scene'), hour = $('hour');
+let d = '', gold = '', on = false;
+for (let m = 0; m <= 1440; m += 10) { const h = sea(+today + m * MIN), y = 50 - h * 44; d += `${m ? 'L' : 'M'}${m} ${y.toFixed(1)}`; if (h < SHUT) { gold += `${on ? 'L' : 'M'}${m} ${y.toFixed(1)}`; on = true; } else on = false; }
+$('curve').innerHTML = `<path d="${d}L1440 100L0 100z" fill="#2f434b"/><path d="${d}" fill="none" stroke="#8fa1a7" stroke-width="1.5" vector-effect="non-scaling-stroke"/><path d="${gold}" fill="none" stroke="#e0a42c" stroke-width="7" vector-effect="non-scaling-stroke"/>`;
+function look(m) {
+  const t = +today + m * MIN, h = sea(t), open = h < SHUT, at = new Date(t);
+  scene.style.setProperty('--h', h.toFixed(3));
+  /* Dusk: none at midday, most at midnight. */
+  scene.style.setProperty('--dusk', (Math.max(0, .5 + .62 * Math.cos(m / 1440 * 2 * Math.PI)) ** 1.5 * .82).toFixed(3));
+  $('pin').style.setProperty('--x', m / 1440); $('pin').dataset.t = hm(at);
+  const n = $('now'), s = document.createElement('small');
+  n.textContent = open ? `At ${hm(at)} you could walk across.` : `At ${hm(at)} the road is under water.`;
+  s.textContent = open ? `It closes at ${hm(next(t, false))}.` : `It opens at ${hm(next(t, true))}.`; n.append(s);
+  hour.setAttribute('aria-valuetext', `${hm(at)}, road ${open ? 'open' : 'closed'}`);
+}
+hour.addEventListener('input', () => look(+hour.value));
+{ /* Start in daylight at the middle of an open window, so the first picture shows the road. */
+  const w = windows(today).map(([a, b]) => ((+a + +b) / 2 - today) / MIN).filter((m) => m < 1430).sort((a, b) => Math.abs(a - 800) - Math.abs(b - 800))[0] ?? 720;
+  hour.value = w; look(+hour.value); }
+
+/* ---------- The week ---------- */
+const span = (w) => w ? `${hm(w[0])} to ${hm(w[1])}` : 'None';
+$('cap').textContent = 'The next seven days (invented times)';
+$('week').replaceChildren(...Array.from({ length: 7 }, (_, i) => { const day = new Date(today); day.setDate(day.getDate() + i); const w = windows(day), tr = document.createElement('tr'); if (!i) tr.className = 'today';
+  const th = document.createElement('th'); th.scope = 'row'; th.textContent = i ? day.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }) : 'Today'; tr.append(th);
+  for (const x of [w[0], w[1]]) { const td = document.createElement('td'); td.textContent = span(x); tr.append(td); } return tr; }));
+
+/* ---------- The form ---------- */
+const day = $('day'), iso = (x) => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
+const soon = new Date(today); soon.setDate(soon.getDate() + 2); const far = new Date(today); far.setFullYear(far.getFullYear() + 1);
+day.min = iso(soon); day.max = iso(far);
+const picked = () => { const [y, m, x] = day.value.split('-').map(Number); return y ? new Date(y, m - 1, x) : null; };
+function crossings() {
+  const p = picked(), box = $('cross'); if (!p || rule.day()) { box.innerHTML = '<p>Choose a day and the open hours appear here.</p>'; return; }
+  /* Only offer hours a visitor would actually walk in. */
+  const w = windows(p).filter(([a, b]) => b.getHours() >= 8 || b.getDate() !== a.getDate() ? a.getHours() < 21 : false);
+  const opts = [...w.map((x) => [span(x), x]), ['I am not sure yet']];
+  box.replaceChildren(...opts.map(([t, x], i) => { const l = document.createElement('label'), r = document.createElement('input'); r.type = 'radio'; r.name = 'cross'; r.value = t; r.checked = !i; l.append(r, x ? `Between ${hm(x[0])} and ${hm(x[1])}` : t); return l; }));
+}
+const WORD = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven'];
+function total() {
+  const n = +$('nights').value, p = +$('people').value, house = $('room').value === 'house', r = Math.ceil(p / 2), whole = house || r === 4;
+  const sum = whole ? 1540 * n : 420 * r * n, o = $('total'), s = document.createElement('small');
+  o.textContent = `£${sum.toLocaleString('en-GB')}`; s.textContent = `${whole ? 'the whole house' : `${WORD[r]} ${r > 1 ? 'rooms' : 'room'}`}, ${WORD[n]} nights`; o.append(s);
+}
+['nights', 'people', 'room'].forEach((i) => $(i).addEventListener('change', total)); total();
+const where = (room, r) => { const n = room[0].toUpperCase() + room.slice(1); return room === 'house' || r === 4 ? 'in the whole house' : room === 'any' ? (r > 1 ? `in ${WORD[r]} rooms` : 'in whichever room is free') : r > 1 ? `in ${WORD[r]} rooms, one of them ${n}` : `in ${n}`; };
+const rule = {
+  day: () => { const p = picked(); return !p ? 'Choose the day you would like to arrive.' : p < soon ? 'We need two days’ notice to have the room ready.' : p > far ? 'We only take questions for the next twelve months.' : ''; },
+  name: () => $('name').value.trim() ? '' : 'Please tell us your name.',
+  mail: () => /^\S+@\S+\.\S+$/.test($('mail').value.trim()) ? '' : 'Please give a full address, so we can answer.'
+};
+const test = (i) => { const m = rule[i](); $(i + '-e').textContent = m; $(i).setAttribute('aria-invalid', !!m); return !m; };
+day.addEventListener('change', () => { if (day.value) test('day'); crossings(); });
+/* Check on submit, then re-check while typing. Checking on blur would move the button
+   out from under the pointer in the middle of a click. */
+['name', 'mail'].forEach((i) => $(i).addEventListener('input', () => { if ($(i).getAttribute('aria-invalid') === 'true') test(i); }));
+$('form').addEventListener('submit', (e) => {
+  e.preventDefault(); const bad = Object.keys(rule).filter((i) => !test(i)); if (bad[0]) return $(bad[0]).focus();
+  const b = $('send'), form = e.target; if (b.getAttribute('aria-busy') === 'true') return;
+  b.setAttribute('aria-busy', 'true'); b.textContent = 'Sending';
+  /* TEMPLATE: replace this timer with your request. On failure restore the button and say so beside it. */
+  setTimeout(() => {
+    const f = new FormData(form), when = picked().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }), n = document.createElement('div'); n.className = 'letter'; n.tabIndex = -1;
+    n.innerHTML = '<h3></h3><p></p><p></p><p>This is a template, so nothing was sent.</p><button class="btn" type="button">Change something</button>';
+    n.children[0].textContent = `Thank you, ${f.get('name').trim()}.`;
+    n.children[1].textContent = `You asked about ${when}, for ${WORD[f.get('nights')]} nights, ${f.get('people')} ${f.get('people') === '1' ? 'person' : 'people'}, ${where(f.get('room'), Math.ceil(f.get('people') / 2))}.`;
+    n.children[2].textContent = /^\d/.test(f.get('cross')) ? `That day the road is open from ${f.get('cross')}. We will hold those hours in our heads until you hear from us.` : 'We will send the crossing times for that day with our answer.';
+    n.lastChild.addEventListener('click', () => { n.replaceWith(form); b.removeAttribute('aria-busy'); b.textContent = 'Send the question'; day.focus(); });
+    form.replaceWith(n); n.focus();
+  }, 900);
+});
+})();
+</script>
+</body>
+</html>

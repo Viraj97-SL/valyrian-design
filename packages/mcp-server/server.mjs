@@ -11,10 +11,10 @@ const reply = (text) => ({ content: [{ type: 'text', text }] });
 const fail = (text) => ({ ...reply(text), isError: true });
 
 function createServer() {
-  const server = new McpServer({ name: 'valyrian-design', version: '0.1.0' });
+  const server = new McpServer({ name: 'valyrian-design', version: '0.2.0' });
 
   server.registerTool('search_design', {
-    description: 'Search design guides, page patterns, working examples, templates and rules. Returns ids for get_design and get_rule. Start with the id "direction" when designing something new.',
+    description: 'Search handbook chapters, themes, page patterns, complete working pages, templates and rules. Returns ids for get_design and get_rule. Start with the id "direction" when designing something new.',
     inputSchema: z.object({ query: z.string().min(2).max(200).describe('Plain words, such as "scrollytelling on phones" or "contrast"') }),
     annotations,
   }, async ({ query }) => {
