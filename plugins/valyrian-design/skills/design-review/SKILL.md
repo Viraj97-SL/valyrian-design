@@ -28,13 +28,26 @@ node scripts/capture.mjs http://localhost:3000 --out /path/to/project/design/sho
 ```
 
 - `check.mjs` reads source. Levels are error, warning, hint and info. Hints are possible clichés, never failures.
-- `capture.mjs` takes screenshots at four widths, with reduced motion and without scripts, and measures overflow, target size and line length. It runs axe if `axe-core` is installed. Run it from the project folder, so it finds the project's Playwright. If Playwright is missing, ask before installing it.
+- `capture.mjs` takes screenshots at four widths, with reduced motion and without scripts, and measures overflow, target size and line length. It runs axe if `axe-core` is installed.
+- It then visits the page on desktop and phone, in the first second and at 0 to 100% scroll. It measures weight, other hosts, layout shift, blank canvases, broken images, text contrast over pictures and frame time under a slowed CPU. Read `summary.md`; `report.json` has the detail.
+- `--budget weight=2000,hosts=0,shift=0.1,frame=50` turns limits into errors for CI (weight in KB per width, frame in ms). Choose limits that suit the project. `--scroll 0,50,100` and `--visit-only` shorten a run.
+- Without a real GPU, frame times are misleading and the frame budget is not enforced. `--headed` uses the GPU where there is a screen.
+
+Run it from the project folder, so it finds the project's Playwright. If Playwright is missing, ask before installing it.
+
+When the page uses large photographs, prepare them first:
+
+```bash
+node scripts/prepare-images.mjs /path/to/photos --out /path/to/project/public/img --focus hero.jpg=0.3,0.6 --base img/
+```
+
+It writes AVIF and WebP widths, desktop and phone crops, a blurred placeholder and `pictures.html` to paste from. It needs `sharp` in the project or ffmpeg, leaves the originals alone and drops location data.
 
 Treat results as leads. A static check cannot see everything, and it can be wrong. Confirm each one before reporting it.
 
 ## 3. Look at the screenshots
 
-Open every one. Start with the phone. If the page animates on load, also capture it in the first second, since a half-finished animation can say something false. Read `references/rubric.md` and answer its questions from what you see.
+Open `contact-phone.jpg`, then `contact-desktop.jpg`, then any single screenshot that needs a closer look. Check the first-second frames: a half-finished animation can say something false. Read `references/rubric.md` and answer its questions from what you see.
 
 If you built the page yourself, you will be too kind to it. When subagents are available, give the screenshots, brief and rubric to a fresh one, without your opinion of the work. Otherwise, list the three weakest things before anything good.
 
