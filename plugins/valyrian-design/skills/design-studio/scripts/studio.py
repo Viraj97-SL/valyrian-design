@@ -21,7 +21,7 @@ import bmesh
 import numpy as np
 from mathutils import Vector, noise  # Vector is re-exported for scene scripts
 
-QUALITY = {'draft': (48, .05, .5), 'final': (192, .015, 1.0)}  # samples, noise threshold, size factor
+QUALITY = {'draft': (48, .05, .5), 'final': (128, .03, 1.0)}  # samples, noise threshold, size factor
 _state = {}
 
 

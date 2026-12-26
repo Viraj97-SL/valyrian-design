@@ -37,4 +37,4 @@ See each one in `assets/swatches/light-<name>.webp`.
 
 ## Time on a 4-core machine
 
-A draft takes under a minute for most scenes. A 1600 by 1200 final with its phone version takes about three to ten minutes. Glass, liquid and wax are the slow ones.
+A draft takes under a minute for most scenes. A 1600 by 1200 final with its phone version takes about five to ten minutes (measured on the three examples: 5 to 7). Glass, liquid and wax are the slow ones.
