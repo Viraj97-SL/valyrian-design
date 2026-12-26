@@ -1,0 +1,31 @@
+{
+  "id": "window-blinds",
+  "title": "Window blinds",
+  "category": "Background",
+  "job": "Sunlit scene that also sets a value",
+  "what": "Low sun through wooden blinds across a limewashed wall, books, a vase and olive stems. Drag and the slats tilt: the bars of light widen, slide and wrap over every object.",
+  "touch": "Drag up or down, or move the wand with the arrow keys.",
+  "tech": "Raw WebGL2, no library: a still life path traced in Blender as separate sun and sky light, slat shadows worked out per pixel on the wall, table and objects",
+  "tags": [
+    "background",
+    "hero",
+    "blinds",
+    "shadow",
+    "sunlight",
+    "slider",
+    "theme",
+    "still life",
+    "webgl2",
+    "behind text"
+  ],
+  "files": [
+    "window-blinds.js",
+    "sun.webp",
+    "sky.webp",
+    "geo.webp",
+    "instrumentserif.woff2",
+    "instrumentserif-OFL.txt"
+  ],
+  "size_kb": 295,
+  "prompt": "Build a full-bleed background of low evening sun through wooden venetian blinds falling across a wall and a table, photographic, with dark text readable on the wall. The visitor drags to tilt the slats. Raw WebGL2, no library.\n\nROOM. Model in Blender: a limewashed wall, an oak table along the foot, a stoneware vase with olive stems, two cloth books with blank spines and a clay cup, objects to the right of centre so words have the left. Camera 6.4 units back, 50 mm. Path trace it twice at 1600 by 1000, by a warm sun 26 degrees up from the front left alone, and by cool daylight alone, plus a half size lossless picture of each object's distance.\n\nLIGHT, LIVE. Add the two pictures in linear light, the sun one multiplied by how much gets through the window. For each pixel rebuild its point (wall, table, or object by its distance), send a ray towards the sun to the window plane, and test: the frame, one upright mullion, two ladder cords and horizontal slats 0.2 apart. A slat covers 0.125 times the sine of its tilt away from the sun's own angle, plus a sliver for its thickness. Soften every edge in proportion to the distance from the window, so far bars are softer. Let no two slats hang quite true. The bars must bend round the vase and step across the books.\n\nWAND. A wooden tilt wand with brass ends hangs at the right, drawn in the same shader, its grain turning and its end swinging as the slats move, with a soft shadow.\n\nMOTION. The value from 0 to 1 sits on a spring (stiffness 110, damping 13), so slats pass the mark and settle. Opening also lifts the room's own light a little. Draw nothing at rest.\n\nCONTROL. The wand is a vertical slider with arrows, Page, Home and End, and a value text. A mouse drags up and down anywhere; on touch drag sideways on the picture, or any way on the wand, so the page can still scroll. Fire an event with the value and set a CSS variable so a site can drive brightness or a theme from it. With reduced motion move straight there. Without WebGL2 show the sunlit still with CSS bars. Fit tall phones by showing more wall and a taller window. Check dark text at 4.5 to 1 with the blinds shut."
+}
