@@ -1,5 +1,21 @@
 [
   {
+    "id": "course-learning",
+    "skill": "design-templates",
+    "path": "plugins/valyrian-design/skills/design-templates/assets/course-learning.html",
+    "title": "A course you can walk",
+    "category": "Templates",
+    "use": "A course page where the visitor does a real lesson before deciding to enrol",
+    "tags": [
+      "education",
+      "course",
+      "lesson",
+      "quiz",
+      "enrol"
+    ],
+    "tech": "Contour lines traced ahead of time into SVG, canvas relief view, quiz logic in vanilla JS"
+  },
+  {
     "id": "property-listing",
     "skill": "design-templates",
     "path": "plugins/valyrian-design/skills/design-templates/assets/property-listing.html",
@@ -80,6 +96,22 @@
     "tech": "Inline SVG body map tied to radio buttons, three-step form in vanilla JS, safety check before booking"
   },
   {
+    "id": "charity-campaign",
+    "skill": "design-templates",
+    "path": "plugins/valyrian-design/skills/design-templates/assets/charity-campaign.html",
+    "title": "Cross the bridge, board by board",
+    "category": "Templates",
+    "use": "An honest appeal for one job with a known cost, where each gift can be shown as a real part of the thing",
+    "tags": [
+      "charity",
+      "donation",
+      "appeal",
+      "form",
+      "scroll"
+    ],
+    "tech": "CSS grid, inline SVG seen from above, one scroll handler, multi-step form in vanilla JS"
+  },
+  {
     "id": "saas-landing",
     "skill": "design-templates",
     "path": "plugins/valyrian-design/skills/design-templates/assets/saas-landing.html",
@@ -125,6 +157,38 @@
       "interactive"
     ],
     "tech": "Canvas 2D, a real graph search in vanilla JS, SVG chart, CSS grid"
+  },
+  {
+    "id": "music-artist",
+    "skill": "design-templates",
+    "path": "plugins/valyrian-design/skills/design-templates/assets/music-artist.html",
+    "title": "Five machines, five songs",
+    "category": "Templates",
+    "use": "A record, podcast or audio release where people should hear it before they are asked to buy it",
+    "tags": [
+      "music",
+      "player",
+      "release",
+      "web audio",
+      "shop"
+    ],
+    "tech": "Web Audio synthesiser with a look-ahead scheduler, inline SVG artwork, CSS animation, vanilla JS"
+  },
+  {
+    "id": "museum-exhibition",
+    "skill": "design-templates",
+    "path": "plugins/valyrian-design/skills/design-templates/assets/museum-exhibition.html",
+    "title": "Hold Tight, an exhibition tied together",
+    "category": "Templates",
+    "use": "An exhibition or museum page where the objects can be handled on screen and a timed ticket booked",
+    "tags": [
+      "museum",
+      "exhibition",
+      "tickets",
+      "events",
+      "svg"
+    ],
+    "tech": "Inline SVG rope drawn by a small crossing-finder, CSS grid, native date input, vanilla JS"
   },
   {
     "id": "law-or-finance-firm",
@@ -236,6 +300,38 @@
       "chart"
     ],
     "tech": "One tall SVG chart, sticky header, scroll position as time, simulation in vanilla JS"
+  },
+  {
+    "id": "personal-blog",
+    "skill": "design-templates",
+    "path": "plugins/valyrian-design/skills/design-templates/assets/personal-blog.html",
+    "title": "Second Thoughts, a blog that corrects itself",
+    "category": "Templates",
+    "use": "A personal site led by writing, where old posts stay up and later notes are part of the pleasure",
+    "tags": [
+      "blog",
+      "writing",
+      "reading",
+      "tags",
+      "typography"
+    ],
+    "tech": "One file with a hash router, semantic del and ins, margin notes in CSS grid, a small Web Audio figure"
+  },
+  {
+    "id": "wedding-or-celebration",
+    "skill": "design-templates",
+    "path": "plugins/valyrian-design/skills/design-templates/assets/wedding-or-celebration.html",
+    "title": "The building is invited",
+    "category": "Templates",
+    "use": "A wedding or big party where guests need the plan, the practical details and an easy way to reply",
+    "tags": [
+      "wedding",
+      "invitation",
+      "rsvp",
+      "celebration",
+      "form"
+    ],
+    "tech": "CSS-drawn building with sash windows, inline SVG, RSVP form with every state, calendar file made in the browser"
   },
   {
     "id": "event-site",

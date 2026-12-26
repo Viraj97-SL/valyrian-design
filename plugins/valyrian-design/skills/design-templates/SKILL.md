@@ -13,14 +13,18 @@ Whole pages with their own subject, layout, type and colour. Study them for stru
 <!-- table:start -->
 | File in `assets/` | Use | Guide |
 |---|---|---|
+| `course-learning.html` | A course page where the visitor does a real lesson before deciding to enrol | `references/culture-templates.md` |
 | `property-listing.html` | A listing for one home, holiday let or venue where people need to understand the space before they visit | `references/business-templates.md` |
 | `ai-product.html` | Landing page for an AI product where trust matters more than magic, and the visitor should test the limits | `references/marketing-templates.md` |
 | `architecture-practice.html` | An architecture, interior or restoration practice whose judgement is easier to see in a before and after than in a photograph | `references/business-templates.md` |
 | `editorial-article.html` | A long magazine article where the figures do part of the explaining. | `references/product-and-editorial-templates.md` |
 | `clinic-booking.html` | A health, therapy or repair service where people know what is wrong in their own words, not which appointment to choose | `references/business-templates.md` |
+| `charity-campaign.html` | An honest appeal for one job with a known cost, where each gift can be shown as a real part of the thing | `references/culture-templates.md` |
 | `saas-landing.html` | Landing page for developer or business software where the visitor can use the real product in the first screen | `references/marketing-templates.md` |
 | `docs-site.html` | Documentation for a library or tool where every example can show what it produces. | `references/product-and-editorial-templates.md` |
 | `portfolio-engineer.html` | Portfolio for an AI or software engineer whose best argument is something the visitor can operate | `references/marketing-templates.md` |
+| `music-artist.html` | A record, podcast or audio release where people should hear it before they are asked to buy it | `references/culture-templates.md` |
+| `museum-exhibition.html` | An exhibition or museum page where the objects can be handled on screen and a timed ticket booked | `references/culture-templates.md` |
 | `law-or-finance-firm.html` | A law, accountancy, finance or advisory firm that must look serious and still show, not claim, what its expertise is worth | `references/business-templates.md` |
 | `fashion-label.html` | A small fashion or craft label where how the thing is made is the reason to buy it | `references/business-templates.md` |
 | `app-dashboard.html` | An operations or analytics product where one person must find the problem, understand it and act. | `references/product-and-editorial-templates.md` |
@@ -28,6 +32,8 @@ Whole pages with their own subject, layout, type and colour. Study them for stru
 | `shop-product.html` | A shop page for one considered purchase where size, fit and proof matter more than mood. | `references/product-and-editorial-templates.md` |
 | `restaurant.html` | A restaurant, bar or bakery where the time you come changes what you get, and booking is part of choosing | `references/business-templates.md` |
 | `data-story.html` | A data story about something that unfolds in time, told with numbers the page works out itself. | `references/product-and-editorial-templates.md` |
+| `personal-blog.html` | A personal site led by writing, where old posts stay up and later notes are part of the pleasure | `references/culture-templates.md` |
+| `wedding-or-celebration.html` | A wedding or big party where guests need the plan, the practical details and an easy way to reply | `references/culture-templates.md` |
 | `event-site.html` | A one-day festival, conference or open day with a programme to browse and tickets to buy. | `references/product-and-editorial-templates.md` |
 | `luxury-hotel.html` | Small luxury hotel, retreat or restaurant where one true fact about the place can organise the whole page | `references/marketing-templates.md` |
 | `shop-home.html` | A store front where people must see a surface, colour or pattern in a room before choosing it. | `references/product-and-editorial-templates.md` |
