@@ -36,7 +36,7 @@ These are starting points from craft, not rules.
 | Subheads | 1.25 to 2 times body | 1.2 to 1.3 | 0 to -0.01em |
 | Display | As large as the idea needs | 0.95 to 1.1 | -0.01 to -0.03em |
 
-- Keep body lines to about 75 characters. Set `max-width: 65ch` and count the result, because `ch` is the width of a zero and real lines hold more.
+- Keep body lines to about 75 characters. Start from `max-width: 52ch` and count the result. `ch` is the width of a zero, and most letters are narrower, so in the text fonts we measured `65ch` held 76 to 99 characters.
 - Big contrast between sizes looks deliberate. Several sizes close together look like a mistake.
 - Fluid sizes use `rem` in both ends of `clamp()`, with the maximum no more than 2.5 times the minimum.
 - Use `text-wrap: balance` for headings, real quotation marks, and `font-variant-numeric: tabular-nums` where numbers line up.
