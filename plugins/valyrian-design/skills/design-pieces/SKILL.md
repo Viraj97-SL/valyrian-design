@@ -24,6 +24,7 @@ KB is the piece's own files. Pieces marked three.js share one more file of about
 | `key-switch` | Button | Main action, developer or hardware product | 257 | yes |  |
 | `lantern` | Button | Light and dark theme switch | 142 | yes |  |
 | `obsidian-hold` | Button | Hold to confirm something that cannot be undone | 190 | yes |  |
+| `passport-stamp` | Button | Confirm, check in or collect | 131 |  |  |
 | `wax-seal` | Button | Submit, sign or send | 267 | yes | yes |
 | `wood-toggle` | Button | Settings, on and off | 69 |  | yes |
 | `zip-reveal` | Button | Reveal an offer or hidden content | 387 |  |  |
@@ -39,6 +40,7 @@ KB is the piece's own files. Pieces marked three.js share one more file of about
 | `book-spines` | Navigation | Site menu or tabs, up to a shelf of books | 152 | yes |  |
 | `drawer-nav` | Navigation | Site navigation, catalogue or archive | 163 |  |  |
 | `moon-phases` | Navigation | Dock or tabs, up to five | 213 |  |  |
+| `sunlit-steps` | Navigation | Steps in a checkout or setup | 268 |  |  |
 | `terrazzo-tabs` | Navigation | Segmented control, tabs | 191 |  | yes |
 | `compass-nav` | Navigation | Section navigation | 181 | yes |  |
 | `grimoire-tabs` | Navigation | Tabs with reading content | 238 | yes |  |
