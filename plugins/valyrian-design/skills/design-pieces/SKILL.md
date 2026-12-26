@@ -14,75 +14,79 @@ One object, well lit, that does one thing perfectly when touched.
 KB is the piece's own files. Pieces marked three.js share one more file of about 730 KB, before compression, however many you use.
 
 <!-- table:start -->
-| Folder in `assets/` | Kind | Use it for | KB | three.js |
-|---|---|---|---|---|
-| `brass-bell` | Button | Call for help or send a request | 170 |  |
-| `citrus-slice` | Button | Like, vote or count | 266 |  |
-| `crystal-key` | Button | Main call to action | 451 | yes |
-| `door-knocker` | Button | Call, notify, ask to enter | 386 | yes |
-| `gold-coin` | Button | Choose between two options | 466 | yes |
-| `key-switch` | Button | Main action, developer or hardware product | 257 | yes |
-| `lantern` | Button | Light and dark theme switch | 142 | yes |
-| `obsidian-hold` | Button | Hold to confirm something that cannot be undone | 190 | yes |
-| `wax-seal` | Button | Submit, sign or send | 267 | yes |
-| `wood-toggle` | Button | Settings, on and off | 69 |  |
-| `zip-reveal` | Button | Reveal an offer or hidden content | 387 |  |
-| `astrolabe` | 3D | Hero object, live clock | 127 | yes |
-| `crystal-ball` | 3D | Ask a question, wait for an answer | 270 |  |
-| `dragon-egg` | 3D | Hero object that wakes when held | 159 | yes |
-| `enamel-line` | 3D | Line chart | 86 |  |
-| `fate-die` | 3D | Random choice | 180 | yes |
-| `marble-bars` | 3D | Bar chart, small | 145 | yes |
-| `paper-globe` | 3D | Places on a map: offices, travel, shipping | 258 | yes |
-| `perfume-bottle` | 3D | Product hero, turned by hand | 183 |  |
-| `vinyl-player` | 3D | Audio player | 240 | yes |
-| `book-spines` | Navigation | Site menu or tabs, up to a shelf of books | 152 | yes |
-| `drawer-nav` | Navigation | Site navigation, catalogue or archive | 163 |  |
-| `moon-phases` | Navigation | Dock or tabs, up to five | 213 |  |
-| `terrazzo-tabs` | Navigation | Segmented control, tabs | 191 |  |
-| `compass-nav` | Navigation | Section navigation | 181 | yes |
-| `grimoire-tabs` | Navigation | Tabs with reading content | 238 | yes |
-| `keyring` | Navigation | Site menu | 122 | yes |
-| `ceramic-card` | Card | Two-sided card | 236 |  |
-| `instant-photo` | Card | Photo card or gallery item | 314 | yes |
-| `price-tag` | Card | Price and product details | 600 |  |
-| `sealed-letter` | Card | Invitation or message | 249 | yes |
-| `foil-card` | Card | Membership, prize or profile card | 175 | yes |
-| `balance-scales` | Input | Split between two things | 64 | yes |
-| `film-camera-dial` | Input | Choose one of up to eight options | 360 |  |
-| `glass-search` | Input | Search | 169 |  |
-| `hourglass` | Input | Set and run a timer | 123 | yes |
-| `quill-ink` | Input | Signature | 109 | yes |
-| `rune-dial` | Input | Code entry | 55 | yes |
-| `studio-fader` | Input | One value on a scale | 244 | yes |
-| `clay-loader` | Loader | Progress or an endless wait | 99 |  |
-| `ember-ring` | Loader | Progress as a ring | 430 |  |
-| `espresso-pour` | Loader | Progress | 234 |  |
-| `frost-thaw` | Loader | Progress that can go back | 621 |  |
-| `potion` | Loader | Progress, short waits | 95 | yes |
-| `balloon-words` | Text | Celebration heading | 99 |  |
-| `gold-leaf` | Text | Heading uncovered by rubbing | 210 |  |
-| `letterpress-title` | Text | Heading in any words, for print, craft or events | 235 |  |
-| `molten-title` | Text | Opening title with a build-up | 211 |  |
-| `moon-ink` | Text | Quiet, dark heading | 185 |  |
-| `neon-sign` | Text | Sign or heading that switches on | 34 |  |
-| `split-flap` | Text | Changing words: times, status, counts | 447 | yes |
-| `crystal-cavern` | Background | Full-screen dark scene | 117 |  |
-| `leaf-shadow` | Background | Warm, quiet backdrop that text stays readable on | 360 |  |
-| `mist-valley` | Background | Full-screen dark scene | 319 | yes |
-| `night-sea` | Background | Full-screen dark scene | 153 |  |
-| `rain-window` | Background | Full-screen scene over your own picture | 174 |  |
-| `sand-garden` | Background | Pale, calm scene | 91 |  |
-| `silk-field` | Background | Quiet moving cloth behind words | 48 |  |
+| Folder in `assets/` | Kind | Use it for | KB | three.js | Your colour |
+|---|---|---|---|---|---|
+| `brass-bell` | Button | Call for help or send a request | 170 |  |  |
+| `citrus-slice` | Button | Like, vote or count | 266 |  |  |
+| `crystal-key` | Button | Main call to action | 451 | yes |  |
+| `door-knocker` | Button | Call, notify, ask to enter | 386 | yes |  |
+| `gold-coin` | Button | Choose between two options | 466 | yes |  |
+| `key-switch` | Button | Main action, developer or hardware product | 257 | yes |  |
+| `lantern` | Button | Light and dark theme switch | 142 | yes |  |
+| `obsidian-hold` | Button | Hold to confirm something that cannot be undone | 190 | yes |  |
+| `wax-seal` | Button | Submit, sign or send | 267 | yes | yes |
+| `wood-toggle` | Button | Settings, on and off | 69 |  | yes |
+| `zip-reveal` | Button | Reveal an offer or hidden content | 387 |  |  |
+| `astrolabe` | 3D | Hero object, live clock | 127 | yes |  |
+| `crystal-ball` | 3D | Ask a question, wait for an answer | 270 |  |  |
+| `dragon-egg` | 3D | Hero object that wakes when held | 159 | yes |  |
+| `enamel-line` | 3D | Line chart | 86 |  | yes |
+| `fate-die` | 3D | Random choice | 180 | yes |  |
+| `marble-bars` | 3D | Bar chart, small | 145 | yes | yes |
+| `paper-globe` | 3D | Places on a map: offices, travel, shipping | 258 | yes | yes |
+| `perfume-bottle` | 3D | Product hero, turned by hand | 183 |  |  |
+| `vinyl-player` | 3D | Audio player | 240 | yes |  |
+| `book-spines` | Navigation | Site menu or tabs, up to a shelf of books | 152 | yes |  |
+| `drawer-nav` | Navigation | Site navigation, catalogue or archive | 163 |  |  |
+| `moon-phases` | Navigation | Dock or tabs, up to five | 213 |  |  |
+| `terrazzo-tabs` | Navigation | Segmented control, tabs | 191 |  | yes |
+| `compass-nav` | Navigation | Section navigation | 181 | yes |  |
+| `grimoire-tabs` | Navigation | Tabs with reading content | 238 | yes |  |
+| `keyring` | Navigation | Site menu | 122 | yes |  |
+| `ceramic-card` | Card | Two-sided card | 236 |  | yes |
+| `instant-photo` | Card | Photo card or gallery item | 314 | yes |  |
+| `price-tag` | Card | Price and product details | 600 |  |  |
+| `sealed-letter` | Card | Invitation or message | 249 | yes |  |
+| `foil-card` | Card | Membership, prize or profile card | 175 | yes |  |
+| `balance-scales` | Input | Split between two things | 64 | yes |  |
+| `film-camera-dial` | Input | Choose one of up to eight options | 360 |  |  |
+| `glass-search` | Input | Search | 169 |  |  |
+| `hourglass` | Input | Set and run a timer | 123 | yes |  |
+| `quill-ink` | Input | Signature | 109 | yes |  |
+| `rune-dial` | Input | Code entry | 55 | yes |  |
+| `studio-fader` | Input | One value on a scale | 244 | yes |  |
+| `candle-timer` | Loader | Progress or a slow countdown | 180 |  |  |
+| `clay-loader` | Loader | Progress or an endless wait | 99 |  | yes |
+| `ember-ring` | Loader | Progress as a ring | 430 |  |  |
+| `espresso-pour` | Loader | Progress | 234 |  |  |
+| `frost-thaw` | Loader | Progress that can go back | 621 |  |  |
+| `potion` | Loader | Progress, short waits | 95 | yes |  |
+| `balloon-words` | Text | Celebration heading | 99 |  |  |
+| `gold-leaf` | Text | Heading uncovered by rubbing | 210 |  |  |
+| `letterpress-title` | Text | Heading in any words, for print, craft or events | 235 |  |  |
+| `molten-title` | Text | Opening title with a build-up | 211 |  |  |
+| `moon-ink` | Text | Quiet, dark heading | 185 |  |  |
+| `neon-sign` | Text | Sign or heading that switches on | 34 |  |  |
+| `split-flap` | Text | Changing words: times, status, counts | 447 | yes |  |
+| `crystal-cavern` | Background | Full-screen dark scene | 117 |  |  |
+| `leaf-shadow` | Background | Warm, quiet backdrop that text stays readable on | 360 |  |  |
+| `mist-valley` | Background | Full-screen dark scene | 319 | yes |  |
+| `night-sea` | Background | Full-screen dark scene | 153 |  |  |
+| `pool-water` | Background | Sunlit water behind words | 250 |  |  |
+| `rain-window` | Background | Full-screen scene over your own picture | 174 |  |  |
+| `sand-garden` | Background | Pale, calm scene | 91 |  |  |
+| `silk-field` | Background | Quiet moving cloth behind words | 48 |  |  |
+| `window-blinds` | Background | Sunlit scene that also sets a value | 295 |  |  |
 <!-- table:end -->
 
 ## Use a piece
 
 1. Pick two or three by what they have to do, and open each `still.webp` or its row in `references/catalogue.md`. If the object does not belong to the subject, use a plain control. Then read `assets/<id>/piece.json`. It lists the files, what to touch, and a prompt that describes how it was made.
 2. Copy the folder and `assets/_shared/` with its licence. Import `mount` from `<id>.js`, or use the React wrapper.
-3. Pass your own words, colours and callbacks through the options. They are documented at the top of the file.
-4. Use one or two on a page, and keep everything around them quiet. Load below the fold only when needed.
-5. Try it on a real phone. If it stutters, lower the pixel ratio option first.
+3. **Match the page.** Pieces marked under "Your colour" take `stage: '#f3ecdf'` and come out in exactly that colour, with their shadows and lettering adjusted. Add `edge: 'fade'` to lose the rectangle. For any other piece, take the page's colour from the piece, or give it a full-width band of its own.
+4. Pass your own words, colours and callbacks through the options. They are documented at the top of the file.
+5. Use one or two on a page, and keep everything around them quiet. Load below the fold only when needed.
+6. Try it on a real phone. If it stutters, lower the pixel ratio option first.
 
 To see them, run `npm start` in the repository and open the address it prints. Browsers block these modules when a file is opened directly.
 

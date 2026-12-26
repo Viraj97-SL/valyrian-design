@@ -16,7 +16,7 @@ const json = (value) => reply(JSON.stringify(value, null, 2));
 const TEXT = /\.(js|tsx|html|txt|json|css)$/;
 const MIME = { webp: 'image/webp', woff2: 'font/woff2', bin: 'application/octet-stream' };
 // Where to read a suggestion with get_design. Whole pages are stored as examples.
-const fetchId = (r) => `${r.kind === 'piece' || r.kind === 'theme' ? r.kind : 'example'}/${r.id}`;
+const fetchId = (r) => `${['piece', 'theme', 'site'].includes(r.kind) ? r.kind : 'example'}/${r.id}`;
 
 function createServer() {
   const server = new McpServer({ name: 'valyrian-design', version: '0.5.0' });
@@ -85,7 +85,7 @@ function createServer() {
   }, async ({ trade, task }) => {
     const found = suggest(library.items, { trade, task });
     const withId = (list) => list.map((r) => ({ fetch: fetchId(r), title: r.title, category: r.category, about: r.about, reasons: r.reasons }));
-    return json({ pieces: withId(found.pieces), templates: withId(found.templates), themes: withId(found.themes), note: found.note });
+    return json({ sites: withId(found.sites), pieces: withId(found.pieces), templates: withId(found.templates), themes: withId(found.themes), note: found.note });
   });
 
   const prompt = (name, description, shape, text) => server.registerPrompt(name, { description, argsSchema: z.object(shape) },

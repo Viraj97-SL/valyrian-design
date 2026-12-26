@@ -8,6 +8,20 @@ metadata:
 
 # Templates
 
+## Whole sites, with pictures
+
+Start here. Each is a complete site built around pictures that look photographed, with one thing a visitor can really do. `references/sites.md` says how to make each one yours, `site.json` holds a prompt for the same quality in another trade, and `scene.py` is the source of its pictures.
+
+<!-- sites:start -->
+| Folder in `assets/sites/` | Trade | Idea |
+|---|---|---|
+| `engineer-portfolio` | Personal portfolio, AI and machine learning engineering | Each project is an instrument on a workbench in morning light, and one of them works: you move the gate on a sorting tray and the errors are counted again from the beads. |
+<!-- sites:end -->
+
+The words, prices and people in them are samples. Render or photograph new pictures for a real client (`design-cinema` explains how), because the pictures are what makes them work.
+
+## Flat pages, for structure
+
 Whole pages with their own subject, layout, type and colour. Use the flat pages for structure, states and phone layout, not for looks: they have no photography. Before a client sees one, give it real pictures or a piece, or say plainly that it is a layout draft.
 
 <!-- table:start -->

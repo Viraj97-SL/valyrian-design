@@ -8,6 +8,12 @@
 
 Scrolling plays these films. They were modelled, lit and rendered in code, and the [scenes, the page engine and the method](plugins/valyrian-design/skills/design-cinema/SKILL.md) are here.
 
+**Whole sites**, built the same way. In this one you drag the brass gate, and the precision and recall are counted again from the beads:
+
+[![An engineer's portfolio as a workbench of instruments, with a sorting tray, a balance and a card index](showcase/sites/engineer-portfolio.webp)](plugins/valyrian-design/skills/design-templates/assets/sites/engineer-portfolio)
+
+**Single pieces**, each a real control:
+
 | [![Dragon egg](plugins/valyrian-design/skills/design-pieces/assets/dragon-egg/still.webp)](plugins/valyrian-design/skills/design-pieces/assets/dragon-egg) | [![Wax seal](plugins/valyrian-design/skills/design-pieces/assets/wax-seal/still.webp)](plugins/valyrian-design/skills/design-pieces/assets/wax-seal) | [![Keyring](plugins/valyrian-design/skills/design-pieces/assets/keyring/still.webp)](plugins/valyrian-design/skills/design-pieces/assets/keyring) |
 |---|---|---|
 | [![Perfume bottle](plugins/valyrian-design/skills/design-pieces/assets/perfume-bottle/still.webp)](plugins/valyrian-design/skills/design-pieces/assets/perfume-bottle) | [![Glass search](plugins/valyrian-design/skills/design-pieces/assets/glass-search/still.webp)](plugins/valyrian-design/skills/design-pieces/assets/glass-search) | [![Espresso](plugins/valyrian-design/skills/design-pieces/assets/espresso-pour/still.webp)](plugins/valyrian-design/skills/design-pieces/assets/espresso-pour) |
@@ -37,11 +43,12 @@ Then open the address it prints. It needs Node 22 or later and installs nothing.
 | | |
 |---|---|
 | [**Films**](plugins/valyrian-design/skills/design-cinema/SKILL.md) | How to make a cinematic scroll page: camera, light, material, rendering, compression, with a working engine and Blender scene |
-| [**Pieces**](plugins/valyrian-design/skills/design-pieces/SKILL.md) | 58 interactive pieces: buttons, navigation, cards, inputs, loaders, text, backgrounds and 3D objects |
+| [**Pieces**](plugins/valyrian-design/skills/design-pieces/SKILL.md) | 61 interactive pieces: buttons, navigation, cards, inputs, loaders, text, backgrounds and 3D objects |
 | [**Handbook**](plugins/valyrian-design/skills/design-handbook/references) | Theory from zero, with worked examples, exercises and sources |
 | [**Library**](plugins/valyrian-design/skills/design-library) | 40 original themes with 22 dark companions, 61 open themes such as Catppuccin and daisyUI, 60 palettes, 68 colour ramps, 40 font systems, 57 open-licence font families |
 | [**Patterns**](plugins/valyrian-design/skills/design-patterns/SKILL.md) | 67 flat page parts, for structure and behaviour: heroes, scrollytelling, WebGL, 3D, type, marquee, navigation, forms, pickers, kanban, chat, maps, charts, dashboards |
-| [**Templates**](plugins/valyrian-design/skills/design-templates/SKILL.md) | 31 whole pages, for structure: portfolios, SaaS, AI and API products, apps, dashboards, shops, restaurant, hotel, fashion, law, clinic, property, museum, music, charity, course, blog, wedding, articles, docs, events |
+| [**Whole sites**](plugins/valyrian-design/skills/design-templates/references/sites.md) | Complete websites with rendered pictures and one thing a visitor can really do, with the source of the pictures and a prompt for the same quality in another trade |
+| [**Templates**](plugins/valyrian-design/skills/design-templates/SKILL.md) | 31 flat pages, for structure: portfolios, SaaS, AI and API products, apps, dashboards, shops, restaurant, hotel, fashion, law, clinic, property, museum, music, charity, course, blog, wedding, articles, docs, events |
 | [**React kit**](plugins/valyrian-react-kit/README.md) | A separate plugin: 298 React and Tailwind components, credited, from shadcn/ui, Magic UI, Motion Primitives, Cult UI, Kibo UI and HyperUI |
 | [**Direction**](plugins/valyrian-design/skills/design-direction/SKILL.md) | A process: brief, three rendered directions, your choice, tokens, storyboard |
 | [**Review**](plugins/valyrian-design/skills/design-review/SKILL.md) | Opens the finished page and checks what a visitor would notice |

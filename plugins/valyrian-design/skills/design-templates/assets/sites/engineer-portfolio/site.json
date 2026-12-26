@@ -1,0 +1,19 @@
+{
+  "id": "engineer-portfolio",
+  "title": "The workbench: an engineer's portfolio",
+  "industry": "Personal portfolio, AI and machine learning engineering",
+  "idea": "Each project is an instrument on a workbench in morning light, and one of them works: you move the gate on a sorting tray and the errors are counted again from the beads.",
+  "use": "An individual engineer or scientist who wants to be judged on how they reason about systems, not on a list of tools.",
+  "sections": ["hero bench", "bench index", "sorting tray with live threshold", "case study: classifier", "case study: evaluation", "case study: retrieval", "cost counter", "experience", "writing", "contact", "print CV"],
+  "adapt": [
+    "All words, jobs, writing, the sample tiles and the mistake reasons are in content.js. Edit only that file for a new person.",
+    "Three places repeat the name or email outside content.js, for people without scripts and for search engines: the <title>, the meta description and the <noscript> block in index.html.",
+    "Sample data: each row is [score from 0 to 1, 1 if truly positive]. The beads, counts, lists and cheapest gate all follow. A groove holds 12 beads; more are packed closer together.",
+    "Change sorter.positive, sorter.title, sorter.intro, the reasons and the tally labels in index.html to suit another classifier.",
+    "Keep the project ids sorter, scales and cards, which tie each case study to its picture. The counter caption is in index.html.",
+    "After changing samples, render the hero again so its beads match: python scene.py --shot hero, then --shot hero_tall, then --pack. ENGRAVE can point to a TTF for the engraved numbers.",
+    "The words on the brake card, drawer label and counter are set in scene.py.",
+    "Remove every 'sample' label only when the content is real and yours to publish."
+  ],
+  "prompt": "Design and build a one-page portfolio for [name], a [role] whose work is mostly invisible: models, pipelines, data. Do not use the usual developer portfolio: no dark terminal, neon, logo wall or grid of project cards. Organise the whole page as a workbench in clear morning light, where each of three projects is a physical instrument that really shows what the system does: a sorting tray for a classifier, a balance for an evaluation, a card index with one card pulled out for retrieval. Render the instruments as photographs would look: window light with mullion shadows on limewashed plaster, pale ash bench, brass with uneven polish, aubergine enamel, sage felt, porcelain and red lacquer beads. No portrait and no people. Palette from the pictures: warm plaster, aubergine ink, brass, a single deep red. A sturdy slab serif for headings and a plain grotesque for text. One instrument must work: seen from straight above, each bead is one item of a small labelled sample dataset placed by its score; a brass gate is dragged or moved with a slider under the ruler; recall, precision, the four counts and a list of wrong cases are computed live in the browser, wrong beads are ringed, and the visitor can set how costly a miss is and jump to the cheapest threshold. Each case study states the problem, what was built, an architecture diagram drawn in HTML, how it was measured, what failed and what would change. Then experience as a ledger, short writing as large titles, and contact. Keep all content in one data file. Add a print stylesheet that becomes a tidy two page CV. Work at 320 to 1440 px, by keyboard, with reduced motion, with 4.5:1 contrast, under 1.2 MB and with no network requests. Label every invented fact as sample."
+}

@@ -48,5 +48,5 @@ export function suggest(items, { trade, task, limit = 5 }) {
     return { id: item.id, kind: item.kind, category: item.category, title: item.title, about: item.use ?? (item.job ? `${item.job}. ${item.what}` : item.what ?? ''), score, reasons };
   }).filter((r) => r.score > 0).sort((a, b) => b.score - a.score || a.id.localeCompare(b.id));
   const of = (kind) => ranked.filter((r) => r.kind === kind).slice(0, limit).map(({ score: _, ...r }) => r);
-  return { pieces: of('piece'), templates: of('template'), themes: of('theme'), note: PIECE_USE };
+  return { sites: of('site'), pieces: of('piece'), templates: of('template'), themes: of('theme'), note: PIECE_USE };
 }

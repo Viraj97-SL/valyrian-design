@@ -36,6 +36,9 @@ export function loadLibrary() {
     }
   }
   const items = loadCatalog();
+  for (const s of [...items.values()].filter((i) => i.kind === 'site')) {
+    guides.set(`site/${s.id}`, { id: `site/${s.id}`, kind: 'site', title: `${s.title}. ${s.what}`, text: `# ${s.title}\n\n${s.what}\n\nUse it for: ${s.use}\nSource: ${SOURCE.replace('design-pieces/assets', 'design-templates/assets/sites')}/${s.id}\n\n## Add it to a project\n\nnpx github:Viraj97-SL/valyrian-design add ${s.id}\n\n## Make it yours\n\n${s.adapt.map((a) => `- ${a}`).join('\n')}\n\n## Prompt\n\n${s.prompt}` });
+  }
   for (const i of items.values()) {
     if (i.kind === 'theme') guides.set(`theme/${i.id}`, { id: `theme/${i.id}`, kind: 'theme', title: `${i.title}. ${i.use}`, text: themeCss(i.theme) });
   }
@@ -54,7 +57,7 @@ export function search({ guides, rules }, query) {
   const score = (title, body) => words.reduce((n, w) => n + (title.toLowerCase().includes(w) ? 5 : 0) + Math.min(body.toLowerCase().split(w).length - 1, 4), 0);
   const best = (list, limit) => list.filter((x) => x.score > 0).sort((a, b) => b.score - a.score || a.id.localeCompare(b.id)).slice(0, limit).map(({ score: _, ...x }) => x);
   return [
-    ...best([...guides.values()].map((g) => ({ id: g.id, kind: g.kind, title: g.title, score: score(`${g.id} ${g.title}`, ['example', 'piece', 'theme'].includes(g.kind) ? '' : g.text) })), 10),
+    ...best([...guides.values()].map((g) => ({ id: g.id, kind: g.kind, title: g.title, score: score(`${g.id} ${g.title}`, ['example', 'piece', 'theme', 'site'].includes(g.kind) ? '' : g.text) })), 10),
     ...best([...rules.values()].map((r) => ({ id: r.id, kind: 'rule', title: r.rule, score: score(`${r.id} ${r.rule}`, '') })), 4),
   ];
 }

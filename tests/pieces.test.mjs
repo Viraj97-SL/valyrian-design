@@ -4,13 +4,14 @@ import { get } from 'node:http';
 import { dirname, resolve } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { films, pieces } from '../scripts/build-showcase.mjs';
+import { films, pieces, sites } from '../scripts/build-showcase.mjs';
 import { server } from '../scripts/serve.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const read = (p) => readFileSync(root + p, 'utf8');
 const OUTSIDE = /(?:src|href)=["']https?:|(?:from|import\(|fetch\()\s*["'`]https?:|url\(["']?https?:/i;
 
+const SHARED_STAGE = 'plugins/valyrian-design/skills/design-pieces/assets/wax-seal/stage-option.js';
 test('piece ids are unique', () => { const l = pieces(); assert.equal(new Set(l.map((p) => p.id)).size, l.length); });
 for (const p of pieces()) {
   test(`piece ${p.id}: complete, self-contained, a sensible size`, () => {
@@ -31,6 +32,7 @@ for (const p of pieces()) {
     assert.doesNotMatch(source.replace(/^\s*\*.*$/gm, ''), /[:=]\s*'\.\/[\w-]+\.webp'/, 'resolve files against import.meta.url: a bare address is read from the page');
     assert.match(source, /prefers-reduced-motion/);
     assert.match(source, /destroy/);
+    if (p.stage || p.edge) assert.ok(existsSync(`${root}${p.path}/stage-option.js`) && read(`${p.path}/stage-option.js`) === read(`${SHARED_STAGE}`), 'stage-option.js must be the same in every piece');
     if (/font\/woff2|\.woff2/.test(source)) assert.ok(files.some((f) => f.endsWith('-OFL.txt')), 'font licence missing');
   });
 }
@@ -59,3 +61,20 @@ test('the local server stays inside the repository', async () => {
     for (const p of ['/../../etc/passwd', '/%2e%2e/%2e%2e/etc/passwd', '/..%2f..%2fetc/passwd', '/.git/config', '/%00', '/%', '/nothing']) assert.equal(await status(p), 404, p);
   } finally { server.close(); server.closeAllConnections(); }
 });
+for (const s of sites()) {
+  test(`site ${s.id}: complete, self-contained, a sensible size`, () => {
+    assert.ok(s.path.endsWith(`/${s.id}`));
+    for (const k of ['title', 'industry', 'idea', 'use', 'sections', 'adapt']) assert.ok(s[k]?.length, k);
+    assert.ok(s.prompt.length > 1200, 'the prompt must describe how to build it');
+    const files = readdirSync(root + s.path, { recursive: true }).filter((f) => statSync(`${root}${s.path}/${f}`).isFile());
+    assert.ok(files.reduce((n, f) => n + statSync(`${root}${s.path}/${f}`).size, 0) < 3_300_000, 'too large');
+    assert.ok(files.includes('scene.py'), 'the source of the pictures');
+    assert.ok(files.filter((f) => f.endsWith('.woff2')).every((f) => files.includes(f.replace(/(-italic)?\.woff2$/, '-OFL.txt'))), 'font licence missing');
+    const page = read(`${s.path}/index.html`);
+    assert.doesNotMatch(page, OUTSIDE);
+    assert.match(page, /prefers-reduced-motion/);
+    assert.match(page, /<html lang="en/);
+    for (const [, u] of page.matchAll(/(?:src|href)="([^"#$:{]+)"/g)) assert.ok(existsSync(resolve(root, s.path, u)), u);
+    assert.ok(existsSync(`${root}showcase/sites/${s.id}.webp`), 'front page picture missing');
+  });
+}

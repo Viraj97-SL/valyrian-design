@@ -5,6 +5,8 @@
   "job": "Progress or an endless wait",
   "what": "A wet lump of terracotta on a turning wheel is centred, opened, drawn up and shaped into a vase as progress runs, with finger grooves, slip and window light sliding over it. At 100% the wheel slows to a stop and turquoise glaze runs down from the lip, breaking to rust on the ridges.",
   "touch": "Watch it, or press the turning clay to squeeze a waist into it. In the demo, click the finished vase to throw another.",
+  "stage": true,
+  "edge": true,
   "tech": "Raw WebGL2, one spun outline blended through six stages, shadows and wheel reflections from the same outline, spiral groove height field, glaze front with drips",
   "tags": [
     "loader",
@@ -18,6 +20,7 @@
     "3d"
   ],
   "files": [
+    "stage-option.js",
     "clay-loader.js",
     "clay.webp",
     "done.webp",
