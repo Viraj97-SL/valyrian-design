@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Font pairings: fourteen systems at work</title>
+<!-- valyrian: {"title":"Font pairings","category":"Library","use":"Choose a typeface system by seeing it do a real job, then copy its CSS","tags":["type","fonts","pairings"],"tech":"Variable fonts, CSS"} -->
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+/* RESTYLE HERE. This is the frame only; each piece below carries its own colours and type. */
+:root { --frame: #ffffff; --ink: #17191c; --quiet: #54595f; --rule: #17191c; --face: "Instrument Sans", "Helvetica Neue", Arial, sans-serif; }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--frame); color: var(--ink); font: 450 1.0625rem/1.5 var(--face); }
+h1, h2, h3, p, dl, dd { margin: 0; }
+h1, h2, h3 { text-wrap: balance; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+.intro { padding: clamp(1.25rem, 4vw, 4rem); display: grid; gap: 1.5rem 4rem; }
+.intro h1 { font-size: 1.0625rem; font-weight: 650; }
+.intro p { max-width: 60ch; }
+.intro ul { list-style: none; margin: 0; padding: 0; columns: 18rem; column-gap: 3rem; }
+.intro li { break-inside: avoid; }
+.intro li a { display: block; padding: .375rem 0; color: inherit; font-size: 1.375rem; line-height: 1.2; text-decoration-thickness: 1px; text-underline-offset: .2em; }
+.intro li a:hover { text-decoration-thickness: 3px; }
+/* The note under each piece: what it is for, who does what, and the code. */
+.cap { display: grid; gap: 1.5rem 4rem; padding: 1.5rem clamp(1.25rem, 4vw, 4rem) clamp(4rem, 9vw, 8rem); }
+.cap h2 { font-size: 1.375rem; line-height: 1.2; font-weight: 650; margin-bottom: .5rem; }
+.cap p { color: var(--quiet); }
+.cap dt { font-weight: 650; } .cap dd { margin-bottom: .75rem; max-width: 52ch; }
+.css { min-width: 0; }
+.css pre { margin: 0 0 .75rem; overflow: auto; font: .8125rem/1.55 ui-monospace, Menlo, Consolas, monospace; border-left: 3px solid var(--rule); padding-left: 1rem; }
+.css button { font: 600 1rem/1 var(--face); min-height: 2.75rem; padding: 0 1.25rem; background: var(--ink); color: var(--frame); border: 0; cursor: pointer; }
+.css button:hover { text-decoration: underline; }
+[hidden] { display: none !important; }
+@media (min-width: 60rem) { .cap { grid-template-columns: 1fr 1.4fr 1.6fr; } .intro { grid-template-columns: 1fr 3fr; } }
+
+/* The pieces */
+.piece { overflow-wrap: break-word; }
+/* Gloock with Hanken Grotesk */
+.programme{font-family:"Hanken Grotesk", "Helvetica Neue", Arial, sans-serif;font-weight:420;font-size:1.0625rem;line-height:1.5}
+.programme .d{font-family:"Gloock", "Bodoni 72", Didot, serif;font-weight:400;font-size:clamp(3rem, 1.5rem + 6.4vw, 7.5rem);line-height:1;letter-spacing:-0.02em}
+.programme{background:#f0b6ae;color:#3b0d20;padding:clamp(1.5rem,6vw,6rem)}
+.programme .run{display:grid;gap:1.5rem 4rem;margin-top:clamp(2rem,5vw,5rem)}
+.programme .run ol{list-style:none;padding:0;margin:0}
+.programme .run li{display:flex;justify-content:space-between;gap:1rem;padding:.7rem 0;border-top:1px solid #3b0d20}
+.programme .run b{font-weight:600}
+ 
+@media(min-width:60rem){
+.programme .run{grid-template-columns:1fr 2fr 1fr}
+.programme .d{font-size:min(11vw,11rem)}}
+
+/* Big Shoulders with Figtree */
+.ferry{font-family:"Figtree", "Segoe UI", Arial, sans-serif;font-weight:450;font-size:1.0625rem;line-height:1.5}
+.ferry .d{font-family:"Big Shoulders", Impact, "Arial Narrow", sans-serif;font-weight:850;font-size:clamp(5.25rem, 2.5rem + 11vw, 13rem);line-height:0.8;letter-spacing:0}
+.ferry{background:#0a5b3c;color:#f4fbd9;padding:clamp(1.25rem,4vw,4rem);display:grid;gap:clamp(3rem,10vw,9rem)}
+.ferry .top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem 3rem}
+.ferry .top p+p{max-width:26rem}
+.ferry .place{font:700 clamp(1.75rem,3vw,2.75rem)/1 'Big Shoulders', Impact, 'Arial Narrow', sans-serif}
+.ferry .d{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.1em .3em}
+.ferry .d span+span{color:#ffcf33;font-variant-numeric:tabular-nums}
+
+/* Cormorant Garamond with Ysabeau */
+.tea{font-family:"Ysabeau", Optima, Candara, sans-serif;font-weight:500;font-size:1.125rem;line-height:1.45}
+.tea .d{font-family:"Cormorant Garamond", Garamond, "Times New Roman", serif;font-weight:500;font-style:italic;font-size:clamp(3.5rem, 2rem + 6vw, 8rem);line-height:0.86;letter-spacing:-0.03em}
+.tea{background:#cfd9a4;color:#26310f;display:grid;gap:2rem 4rem;padding:clamp(1.5rem,5vw,5rem);align-items:center}
+.tea .leaf{height:clamp(12rem,34vw,34rem);background:radial-gradient(circle closest-side,#8a3d10 0 37%,#a9561a 37.3% 64%,#c4742a 64.3% 81%,#f3f6e4 81.3% 95%,#b7c388 95.3% 99%,transparent 99.4%)}
+.tea .note{font:500 clamp(1.5rem,2.2vw,2.125rem)/1.2 'Cormorant Garamond', Garamond, 'Times New Roman', serif;max-width:22em;margin:1.5rem 0 2.5rem}
+.tea dl{display:grid;grid-template-columns:repeat(2,max-content);gap:1rem 3rem;margin:0}
+.tea dt{color:#46541f}
+.tea dd{margin:0;font-size:1.75rem;font-weight:400;font-variant-numeric:lining-nums}
+ 
+@media(min-width:60rem){
+.tea{grid-template-columns:2fr 3fr}
+.tea dl{grid-template-columns:repeat(4,max-content)}}
+
+/* Archivo alone, using its width */
+.label{font-family:"Archivo", "Arial Narrow", Arial, sans-serif;font-weight:450;font-stretch:100%;font-size:1rem;line-height:1.45}
+.label .d{font-family:"Archivo", "Arial Narrow", Arial, sans-serif;font-weight:850;font-stretch:125%;font-size:clamp(3rem, 1.2rem + 7.6vw, 7.5rem);line-height:0.84;letter-spacing:-0.035em}
+.label{background:#b98d5b;color:#1a1009;padding:clamp(1.25rem,5vw,5rem)}
+.label .lab{background:#fff;border:.5rem solid #d32a12;padding:clamp(1rem,3vw,3rem);transform:rotate(-.8deg)}
+.label .row{display:grid;gap:1.25rem 3rem;margin-top:clamp(1.5rem,4vw,4rem);border-top:.375rem solid;padding-top:1rem}
+.label .big{font-size:clamp(3rem,6vw,5.5rem);font-stretch:62%;font-weight:800;line-height:.85}
+.label table{font-stretch:68%;font-size:1.3125rem;line-height:1.25;border-collapse:collapse}
+.label th{font-weight:400;text-align:left;padding:.15rem 1rem .15rem 0;color:#5f4a38}
+.label td{font-weight:650}
+ 
+@media(min-width:60rem){
+.label .row{grid-template-columns:auto 1fr 18rem}}
+
+/* Newsreader alone, using its optical sizes */
+.essay{font-family:"Newsreader", Georgia, serif;font-weight:400;font-size:1.1875rem;line-height:1.55}
+.essay .d{font-family:"Newsreader", Georgia, serif;font-weight:380;font-size:clamp(3.25rem, 1.6rem + 6.6vw, 8rem);line-height:0.88;letter-spacing:-0.045em;font-optical-sizing:auto}
+.essay{background:#e6ebef;color:#101418;padding:clamp(1.5rem,7vw,7rem) clamp(1.25rem,9vw,10rem)}
+.essay .d{max-width:10.5em}
+.essay .cols{margin:clamp(2rem,5vw,5rem) 0 2rem;columns:19rem 3;column-gap:3rem}
+.essay .cols p{margin:0 0 .9em}
+.essay .first::first-letter{font-size:4.4em;float:left;line-height:.74;padding:.06em .07em 0 0;color:#1a45c8;font-weight:400}
+.essay .by{color:#4e565e}
+
+/* Bricolage Grotesque with Source Serif 4 */
+.recipe{font-family:"Source Serif 4", Georgia, serif;font-weight:400;font-size:1.125rem;line-height:1.5;font-variant-numeric:lining-nums}
+.recipe .d{font-family:"Bricolage Grotesque", "Trebuchet MS", sans-serif;font-weight:800;font-stretch:88%;font-size:clamp(3.5rem, 1.7rem + 7.6vw, 8.75rem);line-height:0.88;letter-spacing:-0.02em}
+.recipe{background:#4a1a3c;color:#fbe9d2;padding:clamp(1.5rem,5vw,5rem)}
+.recipe .d{color:#ffbf47}
+.recipe .two{display:grid;gap:2rem 5rem;margin-top:clamp(2rem,4vw,4rem)}
+.recipe ul,.recipe ol{margin:0;padding:0;list-style:none}
+.recipe ul li{font-size:1.375rem;padding:.3rem 0}
+.recipe b{font:700 1em 'Bricolage Grotesque', 'Trebuchet MS', sans-serif;color:#ffbf47;display:inline-block;min-width:4rem}
+.recipe ol{counter-reset:s;display:grid;gap:1.25rem;max-width:40rem}
+.recipe ol li{counter-increment:s;padding-left:4rem;position:relative}
+.recipe ol li::before{content:counter(s);position:absolute;left:0;top:-.14em;font:800 3rem/1 'Bricolage Grotesque', 'Trebuchet MS', sans-serif;color:#e8764f}
+ 
+@media(min-width:60rem){
+.recipe .two{grid-template-columns:2fr 3fr}}
+
+/* Unbounded with Onest */
+.certificate{font-family:"Onest", "Segoe UI", Arial, sans-serif;font-weight:450;font-size:1.125rem;line-height:1.5}
+.certificate .d{font-family:"Unbounded", "Arial Black", sans-serif;font-weight:800;font-size:clamp(2.5rem, 1.1rem + 6vw, 6.25rem);line-height:0.98;letter-spacing:-0.05em}
+.certificate{background:#ff8a3d;color:#101a4d;overflow:hidden}
+.certificate .card{padding:clamp(1.5rem,6vw,6rem);display:grid;gap:1.5rem}
+.certificate .card p{font-size:clamp(1.125rem,1.7vw,1.5rem);max-width:30em}
+.certificate .floats{height:clamp(3rem,8vw,7rem);background:radial-gradient(circle closest-side,#101a4d 94%,transparent) 0 0/clamp(3rem,8vw,7rem) 100%,#fff3e0;-webkit-mask:none}
+
+/* Sofia Sans Condensed with Literata */
+.lights{font-family:"Literata", Georgia, serif;font-weight:400;font-size:1.0625rem;line-height:1.55}
+.lights .d{font-family:"Sofia Sans Condensed", "Arial Narrow", Arial, sans-serif;font-weight:850;font-size:clamp(4rem, 2rem + 8.4vw, 10rem);line-height:0.82;letter-spacing:-0.015em}
+.lights{background:#8fa9b8;color:#0c1a26;padding:clamp(1.5rem,5vw,5rem);position:relative;overflow:hidden}
+.lights .beam{position:absolute;inset:0;background:conic-gradient(from 250deg at 88% 22%,transparent 0 6deg,#c9dae3 6deg 20deg,transparent 20deg 26deg,#c9dae3 26deg 40deg,transparent 40deg)}
+.lights >:not(.beam){position:relative}
+.lights .two{display:grid;gap:2rem 5rem;margin-top:clamp(2.5rem,6vw,6rem)}
+.lights .two p{max-width:34rem}
+.lights table{width:100%;border-collapse:collapse;font:500 1.25rem/1.2 'Sofia Sans Condensed', 'Arial Narrow', Arial, sans-serif;font-variant-numeric:tabular-nums}
+.lights th,.lights td{text-align:left;padding:.45rem .75rem .45rem 0;border-bottom:1px solid #0c1a26}
+.lights th{font-weight:400}
+.lights td:first-child{font-weight:800}
+ 
+@media(min-width:60rem){
+.lights .two{grid-template-columns:1fr 1fr;align-items:end}}
+
+/* Syne with Instrument Sans */
+.invitation{font-family:"Instrument Sans", "Helvetica Neue", Arial, sans-serif;font-weight:450;font-size:1rem;line-height:1.45}
+.invitation .d{font-family:"Syne", "Arial Black", sans-serif;font-weight:800;font-size:clamp(2.6rem, 1.1rem + 7.4vw, 6.5rem);line-height:0.86;letter-spacing:-0.06em}
+.invitation{background:#c4c7ca;color:#0d0e10;padding:clamp(1.25rem,4vw,4rem);position:relative;overflow:hidden;min-height:min(80vh,46rem);display:flex;flex-direction:column;justify-content:space-between;gap:16rem}
+.invitation >svg{position:absolute;right:0;bottom:8rem;width:100%;height:auto}
+.invitation >:not(svg){position:relative}
+.invitation .low{display:grid;gap:1rem 3rem;background:#0d0e10;color:#fff;padding:1.25rem}
+.invitation .low p{max-width:22rem}
+ 
+@media(min-width:48rem){
+.invitation >svg{bottom:0;width:min(100%,64rem);height:84%}
+.invitation .low{grid-template-columns:2fr 2fr 1fr}}
+
+/* Besley with Figtree */
+.hardware{font-family:"Figtree", "Segoe UI", Arial, sans-serif;font-weight:500;font-size:1.0625rem;line-height:1.5;/* prices:Besley 600. Leave tabular-nums off:  this file draws those zeros too light */}
+.hardware .d{font-family:"Besley", Rockwell, "Century Schoolbook", serif;font-weight:800;font-size:clamp(2.75rem, 1.4rem + 5.4vw, 6.75rem);line-height:0.94;letter-spacing:-0.035em}
+.hardware{background:#9c2a1a;color:#ffeccf;padding:clamp(1.5rem,5vw,5rem);display:grid;gap:2.5rem 5rem;align-items:end}
+.hardware ul{list-style:none;margin:0 0 1.5rem;padding:0;font:600 clamp(1.1875rem,1.9vw,1.75rem)/1.25 'Besley', Rockwell, 'Century Schoolbook', serif}
+.hardware li{display:flex;align-items:baseline;gap:.5rem;padding:.5rem 0}
+.hardware li i{flex:1;border-bottom:.2em dotted #d9785c;min-width:1rem}
+ 
+@media(min-width:60rem){
+.hardware{grid-template-columns:1fr 1fr}}
+
+/* Anybody alone, one width per line */
+.lineup{font-family:"Anybody", "Arial Black", sans-serif;font-weight:450;font-stretch:90%;font-size:1.0625rem;line-height:1.5}
+.lineup .d{font-family:"Anybody", "Arial Black", sans-serif;font-weight:900;font-stretch:100%; font-size:13.4cqw; ;line-height:0.86;letter-spacing:-0.02em}
+.lineup{background:#8ee6b4;color:#5b0716;padding:clamp(1.25rem,3vw,3rem);container-type:inline-size;overflow:hidden}
+.lineup .d{font-size:13.4cqw;display:grid}
+.lineup .d span{font-stretch:var(--w);white-space:nowrap}
+.lineup .d span:nth-child(even){color:#b0122b}
+.lineup >p{margin-top:2rem;max-width:34rem}
+
+/* Young Serif with Red Hat Display */
+.seeds{font-family:"Red Hat Display", "Segoe UI", sans-serif;font-weight:550;font-size:1.0625rem;line-height:1.5}
+.seeds .d{font-family:"Young Serif", Georgia, serif;font-weight:400;font-size:clamp(3rem, 1.8rem + 5vw, 6.5rem);line-height:0.92;letter-spacing:-0.035em}
+.seeds{background:#bfe3f2;color:#0f2f22;padding:clamp(1.5rem,5vw,5rem);display:grid;gap:2rem 5rem;align-items:center}
+.seeds .pack{background:#fff;padding:1.5rem clamp(1.25rem,3vw,2.5rem) 2rem;box-shadow:0 1.5rem 2.5rem -1.5rem #0f2f22;border-top:1.25rem solid #ffcb2e}
+.seeds .pack svg{width:100%;display:block;margin-bottom:1.25rem;height:clamp(12rem,24vw,22rem)}
+.seeds .pack p{margin-top:1rem;font-size:1.25rem}
+.seeds .back{display:grid;gap:1.25rem;max-width:32rem}
+.seeds h4{font:400 2rem/1.1 'Young Serif', Georgia, serif;margin:0}
+.seeds ol{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(12,1fr);text-align:center;font-weight:700}
+.seeds ol li{padding:.5rem 0;background:#dff1f8}
+.seeds .s{background:#17603a;color:#fff}
+.seeds .h{background:#c91f14;color:#fff}
+ 
+@media(min-width:60rem){
+.seeds{grid-template-columns:3fr 4fr}}
+
+/* Familjen Grotesk with JetBrains Mono */
+.manual{font-family:"Familjen Grotesk", "Helvetica Neue", Arial, sans-serif;font-weight:400;font-size:1.0625rem;line-height:1.55}
+.manual .d{font-family:"Familjen Grotesk", "Helvetica Neue", Arial, sans-serif;font-weight:700;font-size:clamp(2.5rem, 1.6rem + 4vw, 5.5rem);line-height:0.96;letter-spacing:-0.035em}
+.manual{background:#f6d34a;color:#1b1a12;display:grid}
+.manual .say{padding:clamp(1.5rem,5vw,5rem);display:grid;gap:1.25rem;align-content:center}
+.manual .say p{max-width:36rem}
+.manual pre{margin:0;background:#22331f;color:#f0f5dc;padding:clamp(1.5rem,5vw,5rem);overflow:auto;font:450 .9375rem/1.7 'JetBrains Mono', ui-monospace, Consolas, monospace;display:grid;align-content:center}
+.manual code{font:inherit}
+.manual pre span{color:#a9c795}
+ 
+@media(min-width:60rem){
+.manual{grid-template-columns:1fr 1fr;min-height:32rem}}
+
+/* Schibsted Grotesk alone, three weights */
+.bill{font-family:"Schibsted Grotesk", "Helvetica Neue", Arial, sans-serif;font-weight:400;font-size:1.0625rem;line-height:1.5}
+.bill .d{font-family:"Schibsted Grotesk", "Helvetica Neue", Arial, sans-serif;font-weight:800;font-size:clamp(2.25rem, 1.4rem + 3.8vw, 5rem);line-height:0.98;letter-spacing:-0.04em}
+.bill{background:#dbe9ff;color:#0b1f3f;padding:clamp(1.5rem,6vw,6rem);display:grid;gap:3rem 6rem;align-items:center}
+.bill .sub{font-size:1.25rem;max-width:27em;margin:1.5rem 0 2rem}
+.bill .pay{display:inline-block;background:#0b3fae;color:#fff;font-weight:700;padding:.875rem 1.5rem;border-radius:.375rem}
+.bill table{width:100%;border-collapse:collapse;background:#fff;outline:1.25rem solid #fff}
+.bill th{text-align:left;font-weight:400;padding:.75rem 1rem .75rem 0;border-bottom:1px solid #b9cbe8}
+.bill td{text-align:right;font-weight:600;font-variant-numeric:tabular-nums;border-bottom:1px solid #b9cbe8;white-space:nowrap}
+.bill tfoot th,.bill tfoot td{font-weight:800;font-size:1.375rem;border:0}
+ 
+@media(min-width:60rem){
+.bill{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header class="intro"><div><h1>Fourteen typeface systems</h1><p>Each one is set as a finished piece, because a specimen sentence hides what a face is bad at. Pick by the job, not by the name.</p></div>
+<nav aria-label="Systems"><ul><li><a href="#programme" style="font-family:'Gloock', 'Bodoni 72', Didot, serif;font-weight:400">Gloock with Hanken Grotesk</a></li><li><a href="#ferry" style="font-family:'Big Shoulders', Impact, 'Arial Narrow', sans-serif;font-weight:850">Big Shoulders with Figtree</a></li><li><a href="#tea" style="font-family:'Cormorant Garamond', Garamond, 'Times New Roman', serif;font-weight:500;font-style:italic">Cormorant Garamond with Ysabeau</a></li><li><a href="#label" style="font-family:'Archivo', 'Arial Narrow', Arial, sans-serif;font-weight:850;font-stretch:125%">Archivo alone</a></li><li><a href="#essay" style="font-family:'Newsreader', Georgia, serif;font-weight:380">Newsreader alone</a></li><li><a href="#recipe" style="font-family:'Bricolage Grotesque', 'Trebuchet MS', sans-serif;font-weight:800;font-stretch:88%">Bricolage Grotesque with Source Serif 4</a></li><li><a href="#certificate" style="font-family:'Unbounded', 'Arial Black', sans-serif;font-weight:800">Unbounded with Onest</a></li><li><a href="#lights" style="font-family:'Sofia Sans Condensed', 'Arial Narrow', Arial, sans-serif;font-weight:850">Sofia Sans Condensed with Literata</a></li><li><a href="#invitation" style="font-family:'Syne', 'Arial Black', sans-serif;font-weight:800">Syne with Instrument Sans</a></li><li><a href="#hardware" style="font-family:'Besley', Rockwell, 'Century Schoolbook', serif;font-weight:800">Besley with Figtree</a></li><li><a href="#lineup" style="font-family:'Anybody', 'Arial Black', sans-serif;font-weight:900;font-stretch:100%">Anybody alone</a></li><li><a href="#seeds" style="font-family:'Young Serif', Georgia, serif;font-weight:400">Young Serif with Red Hat Display</a></li><li><a href="#manual" style="font-family:'Familjen Grotesk', 'Helvetica Neue', Arial, sans-serif;font-weight:700">Familjen Grotesk with JetBrains Mono</a></li><li><a href="#bill" style="font-family:'Schibsted Grotesk', 'Helvetica Neue', Arial, sans-serif;font-weight:800">Schibsted Grotesk alone</a></li></ul></nav></header>
+<main>
+<section class="sys" id="programme" aria-labelledby="t-programme">
+<div class="piece programme"><h3 class="d">Songs for<br>a cold house</h3><div class="run"><p>Marta Quell, voice<br>Ivo Sand, piano</p><ol><li><b>Three letters from the coast</b><span>14 min</span></li><li><b>The stove, a lullaby</b><span>6 min</span></li><li><b>Interval, with soup</b><span>20 min</span></li><li><b>Snow on the piano lid</b><span>31 min</span></li></ol><p>Bring a coat. The hall is heated by the audience.</p></div></div>
+<div class="cap"><div><h2 id="t-programme">Gloock with Hanken Grotesk</h2><p>Concert programmes, exhibitions, small hotels, long invitations.</p></div><dl><dt>Gloock</dt><dd>Titles only. It has one weight and very thin joins, so it needs size: 40px at least.</dd><dt>Hanken Grotesk</dt><dd>Everything with facts in it: names, times, seat numbers, buttons.</dd></dl><div class="css"><pre tabindex="0" aria-label="CSS for Gloock with Hanken Grotesk"><code>.display {
+  font-family: "Gloock", "Bodoni 72", Didot, serif;
+  font-weight: 400;
+  font-size: clamp(3rem, 1.5rem + 6.4vw, 7.5rem);
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+.text {
+  font-family: "Hanken Grotesk", "Helvetica Neue", Arial, sans-serif;
+  font-weight: 420;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}</code></pre><button type="button" data-copy hidden>Copy CSS</button></div></div>
+</section>
+
+<section class="sys" id="ferry" aria-labelledby="t-ferry">
+<div class="piece ferry"><div class="top"><p class="place">Carrow to<br>Outer Skerry</p><p>Foot passengers board from the blue gate. Dogs travel free and usually on deck.</p></div><h3 class="d"><span>Last boat</span> <span>23:40</span></h3></div>
+<div class="cap"><div><h2 id="t-ferry">Big Shoulders with Figtree</h2><p>Transport, sport, events, anything read from across a room.</p></div><dl><dt>Big Shoulders</dt><dd>Times, places and orders. It is tall and narrow, so a long name still fits on one line at a huge size.</dd><dt>Figtree</dt><dd>Conditions and small print. Its round shapes stop the page from shouting everywhere.</dd></dl><div class="css"><pre tabindex="0" aria-label="CSS for Big Shoulders with Figtree"><code>.display {
+  font-family: "Big Shoulders", Impact, "Arial Narrow", sans-serif;
+  font-weight: 850;
+  font-size: clamp(5.25rem, 2.5rem + 11vw, 13rem);
+  line-height: 0.8;
+  letter-spacing: 0;
+}
+.text {
+  font-family: "Figtree", "Segoe UI", Arial, sans-serif;
+  font-weight: 450;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}</code></pre><button type="button" data-copy hidden>Copy CSS</button></div></div>
+</section>
+
+<section class="sys" id="tea" aria-labelledby="t-tea">
+<div class="piece tea"><div class="leaf" aria-hidden="true"></div><div><h3 class="d">Second flush,<br>picked in rain</h3><p class="note">Wet stone first, then toast, then something close to apricots if you wait.</p><dl><div><dt>Leaf</dt><dd>4 g</dd></div><div><dt>Water</dt><dd>85°C</dd></div><div><dt>First cup</dt><dd>2 min</dd></div><div><dt>Second cup</dt><dd>3 min</dd></div></dl></div></div>
+<div class="cap"><div><h2 id="t-tea">Cormorant Garamond with Ysabeau</h2><p>Tea, wine, perfume, poetry, ceremonies with few words.</p></div><dl><dt>Cormorant Garamond</dt><dd>Names and tasting notes. Its small x-height makes it look a size smaller, so set it a quarter larger than usual. The italic is the better voice.</dd><dt>Ysabeau</dt><dd>Weights, water temperature, times. A sans with the same old-style proportions, so the two agree without matching.</dd></dl><div class="css"><pre tabindex="0" aria-label="CSS for Cormorant Garamond with Ysabeau"><code>.display {
+  font-family: "Cormorant Garamond", Garamond, "Times New Roman", serif;
+  font-weight: 500;
+  font-style: italic;
+  font-size: clamp(3.5rem, 2rem + 6vw, 8rem);
+  line-height: 0.86;
+  letter-spacing: -0.03em;
+}
+.text {
+  font-family: "Ysabeau", Optima, Candara, sans-serif;
+  font-weight: 500;
+  font-size: 1.125rem;
+  line-height: 1.45;
+}</code></pre><button type="button" data-copy hidden>Copy CSS</button></div></div>
+</section>
+
+<section class="sys" id="label" aria-labelledby="t-label">
+<div class="piece label"><div class="lab"><h3 class="d">This way<br>up, please</h3><div class="row"><p class="big">SK 4471</p><table><tr><th>From</th><td>Moor Street Castings, Unit 9</td></tr><tr><th>To</th><td>The Clock Room, 14 Harrow Row</td></tr><tr><th>Weight</th><td>38.5 kg, two people to lift</td></tr></table><p>Leave with number 12 if nobody answers. Ring twice, it is a long corridor.</p></div></div></div>
+<div class="cap"><div><h2 id="t-label">Archivo alone, using its width</h2><p>Logistics, packaging, tools, signs, dense business screens.</p></div><dl><dt>Archivo expanded</dt><dd>The instruction. Width 125 and heavy weight make a word fill the label without growing taller.</dd><dt>Archivo condensed</dt><dd>Codes, addresses and tables. Width 62 to 75 saves about a third of the line.</dd><dt>Archivo normal</dt><dd>Sentences. One family means one set of letter shapes, so the label reads as one voice.</dd></dl><div class="css"><pre tabindex="0" aria-label="CSS for Archivo alone, using its width"><code>.display {
+  font-family: "Archivo", "Arial Narrow", Arial, sans-serif;
+  font-weight: 850;
+  font-stretch: 125%;
+  font-size: clamp(3rem, 1.2rem + 7.6vw, 7.5rem);
+  line-height: 0.84;
+  letter-spacing: -0.035em;
+}
+.text {
+  font-family: "Archivo", "Arial Narrow", Arial, sans-serif;
+  font-weight: 450;
+  font-stretch: 100%;
+  font-size: 1rem;
+  line-height: 1.45;
+  /* tables: font-stretch: 68% */
+}</code></pre><button type="button" data-copy hidden>Copy CSS</button></div></div>
+</section>
+
+<section class="sys" id="essay" aria-labelledby="t-essay">
+<div class="piece essay"><h3 class="d">On keeping a clock that is wrong</h3><div class="cols"><p class="first">My grandmother’s clock gains eleven minutes a day. Every Sunday she would stop it, wait on the stairs with her tea, and set it going again when the church caught up.</p><p>I have had it mended once. It kept perfect time for a month and the house felt watched. A clock that is right asks nothing of you, and so you stop looking at it.</p><p>Now I do the waiting. Eleven minutes a day is an hour and a quarter by Sunday, and an hour and a quarter is a long time to sit on a stair with nothing to do except listen.</p></div><p class="by"><i>From a notebook of unfinished essays</i></p></div>
+<div class="cap"><div><h2 id="t-essay">Newsreader alone, using its optical sizes</h2><p>Essays, criticism, newsletters, documentation with long pages.</p></div><dl><dt>Newsreader at 72 optical size</dt><dd>The title. Thin strokes get thinner and the letters close up.</dd><dt>Newsreader at 14 to 18</dt><dd>The essay. Sturdier strokes and wider letters hold up in long paragraphs. Browsers choose the optical size for you while font-optical-sizing is auto.</dd><dt>Newsreader italic</dt><dd>Asides, captions and titles of works.</dd></dl><div class="css"><pre tabindex="0" aria-label="CSS for Newsreader alone, using its optical sizes"><code>.display {
+  font-family: "Newsreader", Georgia, serif;
+  font-weight: 380;
+  font-size: clamp(3.25rem, 1.6rem + 6.6vw, 8rem);
+  line-height: 0.88;
+  letter-spacing: -0.045em;
+  font-optical-sizing: auto;
+}
+.text {
+  font-family: "Newsreader", Georgia, serif;
+  font-weight: 400;
+  font-size: 1.1875rem;
+  line-height: 1.55;
+}</code></pre><button type="button" data-copy hidden>Copy CSS</button></div></div>
+</section>
+
+<section class="sys" id="recipe" aria-labelledby="t-recipe">
+<div class="piece recipe"><h3 class="d">Burnt onion soup</h3><div class="two"><ul><li><b>6</b> brown onions</li><li><b>40 g</b> butter</li><li><b>1½ l</b> stock</li><li><b>2</b> slices of old bread</li></ul><ol><li>Halve four onions and lay them cut side down in a dry pan. Leave them alone until the smoke alarm has an opinion.</li><li>Slice the other two and cook them slowly in the butter for forty minutes. Do not rush this part. Nothing else in the recipe is difficult.</li><li>Put everything together, add the stock, and simmer until the burnt halves fall apart. Bread goes in at the table.</li></ol></div></div>
+<div class="cap"><div><h2 id="t-recipe">Bricolage Grotesque with Source Serif 4</h2><p>Food, crafts, local news, instructions with a personality.</p></div><dl><dt>Bricolage Grotesque</dt><dd>Titles, quantities and step numbers. Its odd joints show at large sizes and calm down at small ones, because it also has an optical size axis.</dd><dt>Source Serif 4</dt><dd>Method and story. Even colour and proper fractions.</dd></dl><div class="css"><pre tabindex="0" aria-label="CSS for Bricolage Grotesque with Source Serif 4"><code>.display {
+  font-family: "Bricolage Grotesque", "Trebuchet MS", sans-serif;
+  font-weight: 800;
+  font-stretch: 88%;
+  font-size: clamp(3.5rem, 1.7rem + 7.6vw, 8.75rem);
+  line-height: 0.88;
+  letter-spacing: -0.02em;
+}
+.text {
+  font-family: "Source Serif 4", Georgia, serif;
+  font-weight: 400;
+  font-size: 1.125rem;
+  line-height: 1.5;
+  font-variant-numeric: lining-nums;
+}</code></pre><button type="button" data-copy hidden>Copy CSS</button></div></div>
+</section>
+
+<section class="sys" id="certificate" aria-labelledby="t-certificate">
+<div class="piece certificate"><div class="card"><p>This is to say, in front of everybody, that Rosa</p><h3 class="d">swam 25 metres</h3><p>without touching the bottom, the side or her brother. Signed by the whole shallow end at Skerry Lido.</p></div><div class="floats" aria-hidden="true"></div></div>
+<div class="cap"><div><h2 id="t-certificate">Unbounded with Onest</h2><p>Children, sport, games, bright consumer products.</p></div><dl><dt>Unbounded</dt><dd>One short phrase. It is about half as wide again as a normal sans, so plan for two or three words a line.</dd><dt>Onest</dt><dd>All other words. Plain, open and friendly at 16px, with matching round corners.</dd></dl><div class="css"><pre tabindex="0" aria-label="CSS for Unbounded with Onest"><code>.display {
+  font-family: "Unbounded", "Arial Black", sans-serif;
+  font-weight: 800;
+  font-size: clamp(2.5rem, 1.1rem + 6vw, 6.25rem);
+  line-height: 0.98;
+  letter-spacing: -0.05em;
+}
+.text {
+  font-family: "Onest", "Segoe UI", Arial, sans-serif;
+  font-weight: 450;
+  font-size: 1.125rem;
+  line-height: 1.5;
+}</code></pre><button type="button" data-copy hidden>Copy CSS</button></div></div>
+</section>
+
+<section class="sys" id="lights" aria-labelledby="t-lights">
+<div class="piece lights"><div class="beam" aria-hidden="true"></div><h3 class="d">Carrow Head<br>Light</h3><div class="two"><p>Two white flashes, a pause, then the dark. From the harbour you see only the loom of it, sweeping under the cloud. Seen red, you are too close to the Teeth and should turn at once.</p><table><thead><tr><th>Light</th><th>Signal</th><th>Every</th><th>Height</th></tr></thead><tbody><tr><td>Carrow Head</td><td>2 white</td><td>10 s</td><td>41 m</td></tr><tr><td>The Teeth</td><td>1 red</td><td>5 s</td><td>12 m</td></tr><tr><td>Harbour wall</td><td>Green, steady</td><td>None</td><td>6 m</td></tr><tr><td>Outer Skerry</td><td>3 white</td><td>15 s</td><td>37 m</td></tr></tbody></table></div></div>
+<div class="cap"><div><h2 id="t-lights">Sofia Sans Condensed with Literata</h2><p>Guides, timetables, catalogues, reference books.</p></div><dl><dt>Sofia Sans Condensed</dt><dd>Headwords, figures and tables. Narrow letters with open shapes, so 15px still reads.</dd><dt>Literata</dt><dd>Descriptions. Made for screens and long reading, with old-style figures that sit quietly in a sentence.</dd></dl><div class="css"><pre tabindex="0" aria-label="CSS for Sofia Sans Condensed with Literata"><code>.display {
+  font-family: "Sofia Sans Condensed", "Arial Narrow", Arial, sans-serif;
+  font-weight: 850;
+  font-size: clamp(4rem, 2rem + 8.4vw, 10rem);
+  line-height: 0.82;
+  letter-spacing: -0.015em;
+}
+.text {
+  font-family: "Literata", Georgia, serif;
+  font-weight: 400;
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  /* tables: Sofia Sans Condensed 500, tabular-nums */
+}</code></pre><button type="button" data-copy hidden>Copy CSS</button></div></div>
+</section>
+
+<section class="sys" id="invitation" aria-labelledby="t-invitation">
+<div class="piece invitation"><svg viewBox="0 0 700 420" aria-hidden="true" preserveAspectRatio="xMaxYMax meet"><path d="M180 420V250a120 120 0 0 1 240 0V420Z" fill="#6f7378"/><path d="M420 420V130a130 130 0 0 1 260 0V420Z" fill="#54585d"/><path d="M470 420V160a80 80 0 0 1 160 0V420Z" fill="#8c9095"/><circle cx="300" cy="82" r="70" fill="#ff5a36"/></svg><h3 class="d">Soft<br>concrete</h3><div class="low"><p>New work by Ana Brisk, cast in pillowcases, coats and one borrowed tent.</p><p>Opens Friday at six<br>The Boiler House, Quay Lane</p><p>Please touch everything.</p></div></div>
+<div class="cap"><div><h2 id="t-invitation">Syne with Instrument Sans</h2><p>Galleries, architecture, studios, album pages.</p></div><dl><dt>Syne ExtraBold</dt><dd>The title. At 800 the letters spread sideways and become shapes. At 400 it is a different, quiet face, so do not use the middle weights here.</dd><dt>Instrument Sans</dt><dd>Dates, address, materials. Neutral enough to leave the title alone.</dd></dl><div class="css"><pre tabindex="0" aria-label="CSS for Syne with Instrument Sans"><code>.display {
+  font-family: "Syne", "Arial Black", sans-serif;
+  font-weight: 800;
+  font-size: clamp(2.6rem, 1.1rem + 7.4vw, 6.5rem);
+  line-height: 0.86;
+  letter-spacing: -0.06em;
+}
+.text {
+  font-family: "Instrument Sans", "Helvetica Neue", Arial, sans-serif;
+  font-weight: 450;
+  font-size: 1rem;
+  line-height: 1.45;
+}</code></pre><button type="button" data-copy hidden>Copy CSS</button></div></div>
+</section>
+
+<section class="sys" id="hardware" aria-labelledby="t-hardware">
+<div class="piece hardware"><h3 class="d">Screws,<br>by the scoop</h3><div><ul><li><span>Brass, slotted</span><i></i><span>1.20</span></li><li><span>Steel, cross-head</span><i></i><span>0.80</span></li><li><span>The one you lost</span><i></i><span>0.05</span></li><li><span>Hooks, assorted</span><i></i><span>2.40</span></li><li><span>Advice</span><i></i><span>free</span></li></ul><p>Tell us what broke and we will find what fixes it. Shut on Wednesdays, when we fix our own things.</p></div></div>
+<div class="cap"><div><h2 id="t-hardware">Besley with Figtree</h2><p>Shops, menus, price lists, makers with a counter.</p></div><dl><dt>Besley</dt><dd>Shop names, goods and prices. A sturdy slab with ball ends that stays legible in colour and on poor paper.</dd><dt>Figtree</dt><dd>Terms, directions and buttons.</dd></dl><div class="css"><pre tabindex="0" aria-label="CSS for Besley with Figtree"><code>.display {
+  font-family: "Besley", Rockwell, "Century Schoolbook", serif;
+  font-weight: 800;
+  font-size: clamp(2.75rem, 1.4rem + 5.4vw, 6.75rem);
+  line-height: 0.94;
+  letter-spacing: -0.035em;
+}
+.text {
+  font-family: "Figtree", "Segoe UI", Arial, sans-serif;
+  font-weight: 500;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  /* prices: Besley 600. Leave tabular-nums off:
+     this file draws those zeros too light */
+}</code></pre><button type="button" data-copy hidden>Copy CSS</button></div></div>
+</section>
+
+<section class="sys" id="lineup" aria-labelledby="t-lineup">
+<div class="piece lineup"><h3 class="d"><span style="--w:150%">Low Tide</span><span style="--w:65.6%">The Pavement Choir</span><span style="--w:95.3%">Dadda Longus</span><span style="--w:66.3%">Seven Tired Clowns</span><span style="--w:88.8%">Mina Overcoat</span></h3><p>One field, one night, no camping. Gates at noon, last song at eleven, bins by you.</p></div>
+<div class="cap"><div><h2 id="t-lineup">Anybody alone, one width per line</h2><p>Festivals, records, sports days, posters.</p></div><dl><dt>Anybody, width 50 to 150</dt><dd>Each name gets the width that makes it fill the line at the same height. Order comes from position, not from size.</dd><dt>Anybody, width 90, weight 450</dt><dd>The practical line at the bottom. Keep it short: the face is lively, and more than two sentences tire the reader.</dd></dl><div class="css"><pre tabindex="0" aria-label="CSS for Anybody alone, one width per line"><code>.display {
+  font-family: "Anybody", "Arial Black", sans-serif;
+  font-weight: 900;
+  font-stretch: 100%; /* 50% to 150%, set per line */
+  font-size: 13.4cqw; /* the parent needs container-type: inline-size */;
+  line-height: 0.86;
+  letter-spacing: -0.02em;
+}
+.text {
+  font-family: "Anybody", "Arial Black", sans-serif;
+  font-weight: 450;
+  font-stretch: 90%;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}</code></pre><button type="button" data-copy hidden>Copy CSS</button></div></div>
+</section>
+
+<section class="sys" id="seeds" aria-labelledby="t-seeds">
+<div class="piece seeds"><div class="pack"><svg viewBox="0 0 400 300" aria-hidden="true"><path d="M200 310C196 200 120 190 128 90S226 20 206 -10" fill="none" stroke="#17603a" stroke-width="7"/><g fill="#17603a"><path d="M130 120C60 120 34 70 30 30C84 32 128 60 130 120Z"/><path d="M160 200C230 214 262 172 276 130C218 124 176 144 160 200Z"/></g><g fill="#e3281c"><circle cx="158" cy="60" r="19"/><circle cx="184" cy="44" r="14"/><circle cx="120" cy="164" r="16"/></g><g fill="#2f8a4e"><path d="M286 40C312 110 318 190 296 268C286 276 276 270 276 258C286 190 282 110 268 48C268 34 280 30 286 40Z"/><path d="M340 70C358 130 360 200 340 262C330 268 322 262 324 250C332 190 330 132 322 80C322 66 334 60 340 70Z"/></g></svg><h3 class="d">Runner beans</h3><p>Scarlet flowers, then more beans than you have friends.</p></div><div class="back"><h4>Sow outdoors in May</h4><p>Push each seed in up to your second knuckle, a hand apart, beside something tall. Water when you remember, then more often.</p><ol aria-label="Sow in May and June, pick from July to September"><li>J</li><li>F</li><li>M</li><li>A</li><li class="s">M</li><li class="s">J</li><li class="h">J</li><li class="h">A</li><li class="h">S</li><li>O</li><li>N</li><li>D</li></ol><p>Green is for sowing, red is for picking.</p></div></div>
+<div class="cap"><div><h2 id="t-seeds">Young Serif with Red Hat Display</h2><p>Gardens, bakeries, soap, small food brands.</p></div><dl><dt>Young Serif</dt><dd>The product name. One heavy weight with soft corners, so it prints well small and looks warm large.</dd><dt>Red Hat Display</dt><dd>Sowing months, instructions, weight. Its wide round letters echo the serif without copying it.</dd></dl><div class="css"><pre tabindex="0" aria-label="CSS for Young Serif with Red Hat Display"><code>.display {
+  font-family: "Young Serif", Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(3rem, 1.8rem + 5vw, 6.5rem);
+  line-height: 0.92;
+  letter-spacing: -0.035em;
+}
+.text {
+  font-family: "Red Hat Display", "Segoe UI", sans-serif;
+  font-weight: 550;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}</code></pre><button type="button" data-copy hidden>Copy CSS</button></div></div>
+</section>
+
+<section class="sys" id="manual" aria-labelledby="t-manual">
+<div class="piece manual"><div class="say"><h3 class="d">Find out what is filling the disk</h3><p>Do this before you delete anything. The largest folder is rarely the one you expect, and the usual answer is a log that nobody rotated.</p><p>The second command only lists files. Read the list, then decide.</p></div><pre tabindex="0"><code><span># the ten largest folders under /var</span>
+du -xh /var | sort -rh | head -n 10
+
+<span># logs untouched for thirty days</span>
+find /var/log -name '*.log' \
+  -mtime +30 -size +50M -print</code></pre></div>
+<div class="cap"><div><h2 id="t-manual">Familjen Grotesk with JetBrains Mono</h2><p>Developer guides, repair manuals, command references.</p></div><dl><dt>Familjen Grotesk</dt><dd>Headings and explanation. A grotesque with small quirks, so the page has a voice before any code appears.</dd><dt>JetBrains Mono</dt><dd>Only what you type or what the machine prints. If a word is not code, it does not get this face.</dd></dl><div class="css"><pre tabindex="0" aria-label="CSS for Familjen Grotesk with JetBrains Mono"><code>.display {
+  font-family: "Familjen Grotesk", "Helvetica Neue", Arial, sans-serif;
+  font-weight: 700;
+  font-size: clamp(2.5rem, 1.6rem + 4vw, 5.5rem);
+  line-height: 0.96;
+  letter-spacing: -0.035em;
+}
+.text {
+  font-family: "Familjen Grotesk", "Helvetica Neue", Arial, sans-serif;
+  font-weight: 400;
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  /* code: "JetBrains Mono" 450, 0.9375rem / 1.7 */
+}</code></pre><button type="button" data-copy hidden>Copy CSS</button></div></div>
+</section>
+
+<section class="sys" id="bill" aria-labelledby="t-bill">
+<div class="piece bill"><div><h3 class="d">You owe £12 less than last spring</h3><p class="sub">Your garden tap was off for six weeks. That is most of the difference.</p><p><span class="pay">Pay £48.20 by 14 May</span></p></div><table><tbody><tr><th>Water in, 21 cubic metres</th><td>31.50</td></tr><tr><th>Water out, 19 cubic metres</th><td>24.70</td></tr><tr><th>Standing charge</th><td>9.00</td></tr><tr><th>Credit from January</th><td>−17.00</td></tr></tbody><tfoot><tr><th>To pay</th><td>£48.20</td></tr></tfoot></table></div>
+<div class="cap"><div><h2 id="t-bill">Schibsted Grotesk alone, three weights</h2><p>Bills, forms, dashboards, public services.</p></div><dl><dt>Schibsted Grotesk 800</dt><dd>The one sentence that answers the question.</dd><dt>Schibsted Grotesk 400</dt><dd>Labels and explanation.</dd><dt>Schibsted Grotesk 600, tabular figures</dt><dd>Amounts. Equal-width figures keep the decimal points in one column.</dd></dl><div class="css"><pre tabindex="0" aria-label="CSS for Schibsted Grotesk alone, three weights"><code>.display {
+  font-family: "Schibsted Grotesk", "Helvetica Neue", Arial, sans-serif;
+  font-weight: 800;
+  font-size: clamp(2.25rem, 1.4rem + 3.8vw, 5rem);
+  line-height: 0.98;
+  letter-spacing: -0.04em;
+}
+.text {
+  font-family: "Schibsted Grotesk", "Helvetica Neue", Arial, sans-serif;
+  font-weight: 400;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  /* amounts: 600, tabular-nums */
+}</code></pre><button type="button" data-copy hidden>Copy CSS</button></div></div>
+</section>
+</main>
+<script>
+// Copying is an extra: the code is on the page either way, so the buttons appear only when they can work.
+for (const button of document.querySelectorAll('[data-copy]')) {
+  button.hidden = false;
+  const code = button.previousElementSibling;
+  button.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(code.textContent); button.textContent = 'Copied'; }
+    catch { getSelection().selectAllChildren(code); button.textContent = 'Selected, press Ctrl or Cmd C'; }
+    setTimeout(() => { button.textContent = 'Copy CSS'; }, 2000);
+  });
+}
+</script>
+</body>
+</html>

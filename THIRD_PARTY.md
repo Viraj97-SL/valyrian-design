@@ -1,6 +1,8 @@
 # Third-party material
 
-The plugin contains no third-party code, fonts or images.
+The plugin contains no third-party code or images.
+
+`design-library/fonts/` holds 24 font families from [google/fonts](https://github.com/google/fonts), each under the SIL Open Font License 1.1 with its licence file beside it. The files are Latin subsets converted to WOFF2. None of the families included declares a Reserved Font Name. If you copy a font, copy its licence file too.
 
 `examples/` includes fonts from [google/fonts](https://github.com/google/fonts), each under the SIL Open Font License 1.1 with its licence file beside it: Archivo, Hanken Grotesk, Literata and Sofia Sans.
 

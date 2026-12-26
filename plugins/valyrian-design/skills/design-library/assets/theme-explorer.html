@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en-GB" data-theme="tide-table" data-scheme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Theme explorer: eighteen themes on a working page</title>
+<!-- valyrian: {"title":"Theme explorer","category":"Library","use":"Compare the 18 library themes on a real page, read their contrast and copy the CSS","tags":["themes","tokens","contrast"],"tech":"CSS custom properties, inline SVG, vanilla JS"} -->
+<link rel="stylesheet" href="../fonts/fonts.css">
+<link rel="stylesheet" href="themes.css">
+<style>
+/* RESTYLE HERE. Colours, type and shape all come from themes.css; these only set the scale of this page. */
+:root {
+  --page-max: 84rem;
+  --gutter: clamp(1rem, 4vw, 4rem);
+  --spine: 12.5rem;                 /* height of a theme on the shelf */
+  --headline: clamp(2.75rem, 1.4rem + 5.6vw, 6.75rem);
+  --k: 1;                          /* wide faces need a smaller headline: set per theme in SAMPLES */
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 1rem; }
+body { margin: 0; background: var(--surface); color: var(--on-surface); font: var(--text-weight) 1.0625rem/1.55 var(--font-text); }
+h1, h2, h3, h4, p, ul, ol, dl, dd, figure, fieldset, table { margin: 0; padding: 0; border: 0; }
+h2, h3, h4, .display { font-family: var(--font-display); font-weight: var(--display-weight); font-stretch: var(--display-stretch); letter-spacing: var(--display-tracking); line-height: var(--display-leading); text-wrap: balance; }
+/* Tight tracking and leading are drawn for headline sizes. Small headings need most of it given back. */
+h3, h4 { letter-spacing: calc(var(--display-tracking) / 2.5); line-height: 1.12; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--link); outline-offset: 3px; }
+.raised :focus-visible { outline-color: var(--link-raised); }
+[hidden] { display: none !important; }
+fieldset { min-width: 0; } /* fieldsets refuse to shrink below their content otherwise */
+.wrap { max-width: var(--page-max); margin-inline: auto; padding-inline: var(--gutter); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ---------- The shelf: every theme is a spine in its own colours, face and proportions ---------- */
+.top { padding-block: 1.25rem 0; }
+.top h1 { font: 600 1.0625rem/1.4 var(--font-text); }
+.top p { color: var(--muted); }
+.top a { color: var(--link); }
+.shelf { display: flex; gap: 3px; margin-top: 1rem; padding: .75rem var(--gutter) 0; overflow-x: auto; scrollbar-width: thin; border-bottom: 6px solid var(--on-surface); max-width: none; align-items: flex-end; scroll-padding-inline: 4rem; }
+.spine { position: relative; flex: 1 0 3rem; height: var(--spine); background: var(--surface); color: var(--on-surface); display: flex; cursor: pointer; box-shadow: inset 0 0 0 1px var(--line); transition: height 240ms cubic-bezier(.3, 0, .1, 1); }
+.spine::before { content: ""; position: absolute; inset: auto 0 0; height: 24%; background: linear-gradient(to top, var(--accent) 33%, var(--primary) 33% 66%, var(--surface-raised) 66%); }
+.spine input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.spine span { writing-mode: vertical-rl; margin: .625rem auto auto; font: var(--display-weight) .9375rem/1 var(--font-display); font-stretch: var(--display-stretch); white-space: nowrap; z-index: 1; pointer-events: none; }
+.spine:hover { height: calc(var(--spine) + .75rem); }
+.spine:has(:checked) { height: calc(var(--spine) + 2rem); }
+.spine:has(:focus-visible) { outline: 3px solid var(--on-surface); outline-offset: -5px; }
+.spine[data-w="wide"] span { font-size: .75rem; }
+
+.bar { display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; align-items: center; padding-block: 1rem; }
+.bar p { flex: 1 1 18rem; color: var(--muted); font-size: .9375rem; }
+.bar strong { color: var(--on-surface); font-weight: 650; }
+.seg { display: flex; border: 1px solid var(--control); border-radius: var(--radius-s); overflow: clip; }
+.seg label { position: relative; padding: .5rem .875rem; font-size: .9375rem; cursor: pointer; }
+.seg input { position: absolute; inset: 0; opacity: 0; margin: 0; width: 100%; height: 100%; cursor: pointer; }
+.seg label:has(:checked) { background: var(--on-surface); color: var(--surface); }
+.seg label:has(:focus-visible) { outline: 3px solid var(--link); outline-offset: -4px; }
+
+/* ---------- Buttons ---------- */
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 2.75rem; padding: .625rem calc(1.25rem * var(--density)); border-radius: var(--radius-s); border: max(1px, var(--border-width)) solid transparent; font-weight: 600; line-height: 1.2; text-align: center; transition: transform var(--duration-fast) var(--ease); }
+.btn:active { transform: translateY(2px); }
+.btn.main { background: var(--primary); color: var(--on-primary); }
+.btn.main:hover, .btn.acc:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .2em; }
+.btn.acc { background: var(--accent); color: var(--on-accent); }
+.btn.line { background: transparent; border-color: var(--control); color: inherit; }
+.raised .btn.line { border-color: var(--control-raised); }
+.btn.line:hover { border-color: currentColor; }
+.btn.bad { background: var(--danger); color: var(--on-danger); }
+.btn:disabled { background: transparent; color: var(--muted-raised); border: 1px dashed var(--control-raised); cursor: not-allowed; }
+
+/* ---------- The stage: one small site, four hero arrangements ---------- */
+.stage { padding-block: var(--space-5) var(--space-8); }
+.hero { display: grid; gap: var(--space-5) var(--space-6); }
+.hero h2 { font-size: calc(var(--headline) * var(--k)); overflow-wrap: break-word; }
+.hero .say { display: grid; gap: var(--space-5); align-content: center; min-width: 0; }
+.hero .lede { font-size: clamp(1.125rem, 1rem + .5vw, 1.4375rem); line-height: 1.45; max-width: 34em; }
+.acts { display: flex; flex-wrap: wrap; gap: .75rem; }
+.art { min-width: 0; border-radius: var(--radius-l); overflow: hidden; background: var(--surface-raised); aspect-ratio: 3 / 2; }
+.art svg { display: block; width: 100%; height: 100%; }
+@media (min-width: 52rem) {
+  [data-layout="split"] { grid-template-columns: minmax(0, 7fr) minmax(0, 6fr); }
+  [data-layout="split"] .art { aspect-ratio: auto; min-height: 30rem; }
+  [data-layout="tall"] { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); }
+  [data-layout="tall"] .art { aspect-ratio: auto; min-height: 36rem; order: -1; }
+  [data-layout="tall"] .say { align-content: end; }
+  [data-layout="top"] .art { order: -1; aspect-ratio: 3.2 / 1; }
+  [data-layout="top"] .say, [data-layout="under"] .say { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); align-items: end; }
+  [data-layout="top"] .acts, [data-layout="under"] .acts { flex-direction: column; align-items: stretch; }
+  [data-layout="top"] h2, [data-layout="under"] h2 { grid-column: 1 / -1; font-size: calc(var(--headline) * var(--k) * 1.2); }
+  [data-layout="under"] .art { aspect-ratio: 2.7 / 1; }
+}
+.grid { display: grid; gap: var(--space-6); margin-top: var(--space-7); }
+.grid > * { min-width: 0; }
+.raised { background: var(--surface-raised); color: var(--on-surface-raised); border-radius: var(--radius-m); }
+.pad { padding: clamp(1rem, var(--space-5), 2.5rem); }
+.edge { border: var(--border-width) solid var(--line-raised); box-shadow: var(--shadow); }
+[data-theme="pattern-shop"] .edge, [data-theme="high-vis"] .edge, [data-theme="polling-station"] .edge { border-color: var(--on-surface-raised); }
+.article h3, .sheet h3 { font-size: clamp(1.625rem, 1.2rem + 1.4vw, 2.5rem); margin-bottom: var(--space-4); }
+.article p { max-width: 62ch; }
+.article p + p { margin-top: .9em; }
+.article a { color: var(--link); text-underline-offset: .18em; }
+.card { display: grid; gap: var(--space-3); align-content: start; }
+.card h3 { font-size: 1.5rem; }
+.card dl { display: grid; grid-template-columns: auto 1fr; gap: .375rem 1rem; border-top: 1px solid var(--line-raised); padding-top: var(--space-3); }
+.card dt, .hint { color: var(--muted-raised); }
+.card dd { text-align: right; font-variant-numeric: tabular-nums; }
+form { display: grid; gap: var(--space-4); }
+#sent:empty { margin-top: calc(var(--space-4) * -1); }
+.field { display: grid; gap: .375rem; }
+.field label { font-weight: 600; }
+.field input, .field select { width: 100%; min-height: 2.875rem; padding: .5rem .75rem; background: var(--surface-raised); color: var(--on-surface-raised); border: max(1px, min(2px, var(--border-width))) solid var(--control-raised); border-radius: min(var(--radius-s), 1.25rem); }
+.field input[aria-invalid] { border: 2px solid var(--danger); }
+.msg { display: flex; gap: .625rem; align-items: baseline; padding: .5rem .75rem; border-radius: min(var(--radius-s), .75rem); font-size: .9375rem; }
+.msg.no { background: var(--danger); color: var(--on-danger); }
+.msg.yes { background: var(--success); color: var(--on-success); }
+.scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: calc(.55rem * var(--density)) 1rem calc(.55rem * var(--density)) 0; border-bottom: 1px solid var(--line); vertical-align: baseline; }
+th { color: var(--muted); font-weight: 500; font-size: .9375rem; }
+.sheet thead th { border-bottom: max(1px, var(--border-width)) solid var(--on-surface); }
+.sheet td:nth-child(n+2), .sheet th:nth-child(n+2) { text-align: right; }
+.sheet td:last-child, .sheet th:last-child { padding-right: 0; }
+.sheet td[data-flag] { font-weight: 650; }
+.sheet td[data-flag] span { background: var(--accent); color: var(--on-accent); padding: .15rem .5rem; border-radius: min(var(--radius-s), .5rem); }
+.charts h3 { font-size: 1.375rem; margin-bottom: var(--space-4); }
+.kinds { list-style: none; display: grid; gap: .625rem; }
+.kinds li { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr) 2.25rem; gap: .75rem; align-items: center; font-size: .9375rem; }
+.kinds i { display: block; height: 1rem; width: calc(var(--v) * 1%); border-radius: 0 min(var(--radius-s), 4px) min(var(--radius-s), 4px) 0; }
+.kinds b { font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+.year { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 2px; height: 13rem; list-style: none; }
+.year li { display: grid; grid-template-rows: 1fr auto auto auto; text-align: center; font-size: .75rem; line-height: 1.5; font-variant-numeric: tabular-nums; color: var(--muted-raised); }
+.year i { background: var(--chart-1); opacity: .5; height: calc(var(--v) * 1.35px); border-radius: min(var(--radius-s), 4px) min(var(--radius-s), 4px) 0 0; grid-row: 3; }
+.year b { grid-row: 2; font-weight: 500; }
+.year span { grid-row: 4; border-top: 1px solid var(--control-raised); }
+.year .peak i { opacity: 1; }
+.year .peak b { color: var(--on-surface-raised); font-weight: 700; font-size: .875rem; }
+.states { display: grid; gap: var(--space-3); align-content: start; }
+.states h3 { font-size: 1.375rem; }
+.wait { height: .5rem; background: var(--line-raised); border-radius: 99px; overflow: hidden; }
+.wait i { display: block; height: 100%; width: 62%; background: var(--primary); }
+.empty { border: 1px dashed var(--control-raised); border-radius: var(--radius-m); padding: var(--space-4); }
+@media (min-width: 52rem) {
+  .grid { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .article { grid-column: span 7; } .card { grid-column: 9 / -1; align-self: start; }
+  .sheet { grid-column: span 7; } .grid > form { grid-column: 8 / -1; }
+  .charts { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-7); }
+  .flip .article { grid-column: 6 / -1; } .flip .card { grid-column: 1 / 5; grid-row: 1; }
+  .flip .sheet { grid-column: 6 / -1; } .flip > form { grid-column: 1 / 6; grid-row: 2; }
+}
+@media (max-width: 51.99rem) { .charts { display: grid; gap: var(--space-6); } }
+
+/* ---------- Notes about the current theme ---------- */
+.notes { border-top: 6px solid var(--on-surface); padding-block: 3rem 5rem; }
+.notes > .wrap { display: grid; gap: 2.5rem 4rem; }
+.notes h2 { font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.75rem); line-height: 1.05; }
+.notes h3 { font: 650 1.0625rem/1.4 var(--font-text); letter-spacing: 0; margin-bottom: .5rem; }
+.origin { max-width: 58ch; display: grid; gap: 1rem; align-content: start; }
+.split { display: flex; height: 5rem; box-shadow: 0 0 0 1px var(--line); }
+.split i:nth-child(1) { flex: 60; background: var(--surface); } .split i:nth-child(2) { flex: 30; background: var(--surface-raised); } .split i:nth-child(3) { flex: 7; background: var(--primary); } .split i:nth-child(4) { flex: 3; background: var(--accent); }
+.pairs td:first-child { width: 4.5rem; }
+.pairs .chip { display: block; padding: .25rem .5rem; font-weight: 600; box-shadow: 0 0 0 1px var(--line); }
+.pairs td:last-child, .pairs th:last-child { text-align: right; padding-right: 0; }
+pre { max-height: 22rem; overflow: auto; background: var(--surface-raised); color: var(--on-surface-raised); padding: 1rem; font: .8125rem/1.6 ui-monospace, Menlo, Consolas, monospace; margin: .75rem 0 0; }
+summary { cursor: pointer; padding-block: .5rem; font-weight: 600; }
+@media (min-width: 60rem) { .notes > .wrap { grid-template-columns: 5fr 6fr; } }
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition-duration: 0s !important; animation: none !important; } }
+
+/* Fills used by the drawings, so each one repaints with its theme */
+.s { fill: var(--surface); } .r { fill: var(--surface-raised); } .p { fill: var(--primary); } .a { fill: var(--accent); } .n { fill: var(--on-surface); } .nr { fill: var(--on-surface-raised); } .l { fill: var(--line); } .d { fill: var(--danger); } .g { fill: var(--success); }
+.o { fill: none; stroke: var(--on-surface-raised); stroke-width: 2; } .op { fill: none; stroke: var(--primary); stroke-width: 3; } .oa { fill: none; stroke: var(--accent); stroke-width: 3; } .ol { fill: none; stroke: var(--line-raised); stroke-width: 1.5; }
+.art text { font: 600 15px var(--font-text); fill: var(--on-surface-raised); font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <h1>Theme explorer</h1>
+    <p id="intro">Eighteen themes, each taken from a real material, place or tool. Pick a spine and the whole page is set in it.</p>
+    <noscript><p>Changing theme needs JavaScript. This page is set in Tide table. The other seventeen are described in <a href="../references/themes.md">themes.md</a>, and you can see any of them by editing data-theme on the html element.</p></noscript>
+  </div>
+  <fieldset id="picker" hidden><legend class="sr">Theme</legend><div class="shelf" id="shelf"></div></fieldset>
+</header>
+
+<main>
+<div class="wrap bar" id="bar" hidden>
+  <p id="about" aria-live="polite"></p>
+  <fieldset class="seg" id="schemes"><legend class="sr">Light or dark version</legend>
+    <label><input type="radio" name="scheme" value="base" checked><span>Light</span></label>
+    <label><input type="radio" name="scheme" value="dark"><span>Dark</span></label>
+  </fieldset>
+  <button class="btn main" id="copy" type="button">Copy this theme’s CSS</button>
+</div>
+
+<section class="wrap stage" aria-label="Sample page">
+  <div class="hero" id="hero" data-layout="under">
+    <div class="say">
+      <h2 data-t="h">High water at 05:42</h2>
+      <p class="lede" data-t="s">Times and heights for Skerry Harbour, worked out for every day of the year and small enough for a coat pocket.</p>
+      <p class="acts"><button class="btn main" type="button" data-t="b1">See this week</button><button class="btn line" type="button" data-t="b2">Change harbour</button></p>
+    </div>
+    <div class="art" id="art" aria-hidden="true"><svg viewBox="0 0 600 400" preserveAspectRatio="xMidYMid slice"><rect x="0" y="0" width="600" height="400" class="r"></rect><path d="M0 40H600" class="ol"></path><path d="M0 80H600" class="ol"></path><path d="M0 120H600" class="ol"></path><path d="M0 160H600" class="ol"></path><path d="M0 200H600" class="ol"></path><path d="M0 240H600" class="ol"></path><path d="M0 280H600" class="ol"></path><path d="M0 320H600" class="ol"></path><path d="M0 360H600" class="ol"></path><path d="M0 376V400" class="o"></path><path d="M25 392V400" class="o"></path><path d="M50 392V400" class="o"></path><path d="M75 392V400" class="o"></path><path d="M100 392V400" class="o"></path><path d="M125 392V400" class="o"></path><path d="M150 376V400" class="o"></path><path d="M175 392V400" class="o"></path><path d="M200 392V400" class="o"></path><path d="M225 392V400" class="o"></path><path d="M250 392V400" class="o"></path><path d="M275 392V400" class="o"></path><path d="M300 376V400" class="o"></path><path d="M325 392V400" class="o"></path><path d="M350 392V400" class="o"></path><path d="M375 392V400" class="o"></path><path d="M400 392V400" class="o"></path><path d="M425 392V400" class="o"></path><path d="M450 376V400" class="o"></path><path d="M475 392V400" class="o"></path><path d="M500 392V400" class="o"></path><path d="M525 392V400" class="o"></path><path d="M550 392V400" class="o"></path><path d="M575 392V400" class="o"></path><path d="M600 376V400" class="o"></path><path d="M0 400 L0 224.0 L5 215.5 L10 207.1 L15 199.0 L20 191.2 L25 184.0 L30 177.5 L35 171.7 L40 166.8 L45 162.8 L50 159.7 L55 157.6 L60 156.4 L65 156.2 L70 156.8 L75 158.3 L80 160.5 L85 163.4 L90 166.9 L95 170.9 L100 175.3 L105 180.0 L110 185.1 L115 190.3 L120 195.8 L125 201.3 L130 207.0 L135 212.8 L140 218.7 L145 224.6 L150 230.6 L155 236.6 L160 242.6 L165 248.6 L170 254.7 L175 260.6 L180 266.4 L185 272.0 L190 277.4 L195 282.4 L200 287.0 L205 291.0 L210 294.4 L215 297.0 L220 298.8 L225 299.6 L230 299.4 L235 298.2 L240 295.9 L245 292.5 L250 288.0 L255 282.4 L260 275.8 L265 268.3 L270 260.1 L275 251.2 L280 241.7 L285 232.0 L290 222.1 L295 212.2 L300 202.5 L305 193.2 L310 184.4 L315 176.3 L320 169.0 L325 162.7 L330 157.4 L335 153.1 L340 149.9 L345 147.9 L350 146.9 L355 147.0 L360 148.1 L365 150.1 L370 152.9 L375 156.5 L380 160.7 L385 165.5 L390 170.7 L395 176.2 L400 182.1 L405 188.1 L410 194.3 L415 200.5 L420 206.9 L425 213.2 L430 219.5 L435 225.8 L440 232.1 L445 238.3 L450 244.5 L455 250.5 L460 256.5 L465 262.2 L470 267.8 L475 273.1 L480 278.0 L485 282.6 L490 286.6 L495 290.1 L500 292.8 L505 294.9 L510 296.1 L515 296.4 L520 295.7 L525 294.1 L530 291.4 L535 287.7 L540 283.0 L545 277.4 L550 270.9 L555 263.7 L560 255.8 L565 247.3 L570 238.5 L575 229.5 L580 220.5 L585 211.6 L590 203.0 L595 194.8 L600 187.2 L600 400Z" class="p"></path><path d="M0 224.0 L5 215.5 L10 207.1 L15 199.0 L20 191.2 L25 184.0 L30 177.5 L35 171.7 L40 166.8 L45 162.8 L50 159.7 L55 157.6 L60 156.4 L65 156.2 L70 156.8 L75 158.3 L80 160.5 L85 163.4 L90 166.9 L95 170.9 L100 175.3 L105 180.0 L110 185.1 L115 190.3 L120 195.8 L125 201.3 L130 207.0 L135 212.8 L140 218.7 L145 224.6 L150 230.6 L155 236.6 L160 242.6 L165 248.6 L170 254.7 L175 260.6 L180 266.4 L185 272.0 L190 277.4 L195 282.4 L200 287.0 L205 291.0 L210 294.4 L215 297.0 L220 298.8 L225 299.6 L230 299.4 L235 298.2 L240 295.9 L245 292.5 L250 288.0 L255 282.4 L260 275.8 L265 268.3 L270 260.1 L275 251.2 L280 241.7 L285 232.0 L290 222.1 L295 212.2 L300 202.5 L305 193.2 L310 184.4 L315 176.3 L320 169.0 L325 162.7 L330 157.4 L335 153.1 L340 149.9 L345 147.9 L350 146.9 L355 147.0 L360 148.1 L365 150.1 L370 152.9 L375 156.5 L380 160.7 L385 165.5 L390 170.7 L395 176.2 L400 182.1 L405 188.1 L410 194.3 L415 200.5 L420 206.9 L425 213.2 L430 219.5 L435 225.8 L440 232.1 L445 238.3 L450 244.5 L455 250.5 L460 256.5 L465 262.2 L470 267.8 L475 273.1 L480 278.0 L485 282.6 L490 286.6 L495 290.1 L500 292.8 L505 294.9 L510 296.1 L515 296.4 L520 295.7 L525 294.1 L530 291.4 L535 287.7 L540 283.0 L545 277.4 L550 270.9 L555 263.7 L560 255.8 L565 247.3 L570 238.5 L575 229.5 L580 220.5 L585 211.6 L590 203.0 L595 194.8 L600 187.2 " class="oa" style="stroke-width:5"></path><circle cx="72" cy="157.32628928576196" r="8" class="a"></circle><text x="72" y="137.32628928576196" text-anchor="middle" style="font-size:20px">05:42</text><circle cx="217" cy="297.796013833969" r="8" class="a"></circle><text x="217" y="331.796013833969" text-anchor="middle" style="font-size:20px;fill:var(--on-primary)">12:03</text><circle cx="361" cy="148.4125625907985" r="8" class="a"></circle><text x="361" y="128.4125625907985" text-anchor="middle" style="font-size:20px">18:10</text><circle cx="506" cy="295.1872244338758" r="8" class="a"></circle><text x="506" y="329.1872244338758" text-anchor="middle" style="font-size:20px;fill:var(--on-primary)">00:31</text></svg></div>
+  </div>
+
+  <div class="grid" id="grid">
+    <article class="article">
+      <h3 data-t="at">Why the same tide is never the same height</h3>
+      <p data-t="p1">Twice a month the sun and moon pull along one line, and the range between high and low water grows. These are spring tides, and they have nothing to do with the season.</p>
+      <p><span data-t="p2">A week later the two pulls work against each other and the range shrinks. A boat that floated easily off the slip on Monday may sit on mud the following Tuesday.</span> <a href="#notes">Read how this theme was made</a>.</p>
+    </article>
+    <aside class="card raised edge pad">
+      <h3 data-t="ct">Slipway closed Thursday</h3>
+      <p data-t="cb">Low water falls below the end of the concrete between 11:20 and 13:05.</p>
+      <dl><dt data-t="d1">Lowest</dt><dd data-t="v1">0.3 m</dd><dt data-t="d2">Range</dt><dd data-t="v2">4.9 m</dd></dl>
+      <p><button class="btn acc" type="button" data-t="cbtn">Warn my crew</button></p>
+    </aside>
+
+    <div class="sheet">
+      <h3 data-t="tt">This week at Skerry</h3>
+      <div class="scroll" tabindex="0" role="region" aria-label="Sample table"><table><thead><tr id="th"><th scope="col">Day</th><th scope="col">High</th><th scope="col">Height</th></tr></thead><tbody id="tb"><tr><td>Monday</td><td>05:42</td><td>4.6 m</td></tr><tr><td>Tuesday</td><td>06:21</td><td>4.9 m</td></tr><tr><td>Wednesday</td><td>07:00</td><td data-flag><span>5.2 m</span></td></tr><tr><td>Thursday</td><td>07:41</td><td>5.1 m</td></tr></tbody></table></div>
+    </div>
+    <form class="raised edge pad" id="form" novalidate>
+      <h3 data-t="ft">Plan a launch</h3>
+      <p class="field"><label for="f1" data-t="f1">Boat name</label><input id="f1" name="f1" autocomplete="off" value="Little Tern"></p>
+      <p class="field"><label for="f2" data-t="f2">Slipway</label><select id="f2" name="f2"><option>North slip</option><option>Fish quay</option></select></p>
+      <p class="field"><label for="f3" data-t="f3">Draught in metres</label><input id="f3" name="f3" autocomplete="off" value="12" aria-invalid="true" aria-describedby="e3"><span class="msg no" id="e3" data-t="er">12 m is deeper than the harbour. Did you mean 1.2?</span></p>
+      <p class="acts"><button class="btn main" type="submit" data-t="fb">Find a launch time</button></p>
+      <p class="hint" id="sent" role="status"></p>
+    </form>
+
+    <section class="charts raised edge pad" aria-label="Sample charts">
+      <figure><h3 data-t="xt">Most boats leave from the north slip</h3><ul class="kinds" id="kinds"><li><span>North slip</span><i style="--v:86;background:var(--chart-1)"></i><b>86</b></li><li><span>Fish quay</span><i style="--v:57;background:var(--chart-2)"></i><b>57</b></li><li><span>Inner basin</span><i style="--v:41;background:var(--chart-3)"></i><b>41</b></li><li><span>Beach</span><i style="--v:33;background:var(--chart-4)"></i><b>33</b></li><li><span>Yacht club</span><i style="--v:28;background:var(--chart-5)"></i><b>28</b></li><li><span>Moorings</span><i style="--v:19;background:var(--chart-6)"></i><b>19</b></li></ul></figure>
+      <figure><h3 data-t="yt">Launches are thickest in July</h3><ol class="year" id="year"><li style="--v:12"><b>12</b><i></i><span><span aria-hidden="true">J</span><span class="sr">January</span></span></li><li style="--v:15"><b>15</b><i></i><span><span aria-hidden="true">F</span><span class="sr">February</span></span></li><li style="--v:24"><b>24</b><i></i><span><span aria-hidden="true">M</span><span class="sr">March</span></span></li><li style="--v:41"><b>41</b><i></i><span><span aria-hidden="true">A</span><span class="sr">April</span></span></li><li style="--v:58"><b>58</b><i></i><span><span aria-hidden="true">M</span><span class="sr">May</span></span></li><li style="--v:72"><b>72</b><i></i><span><span aria-hidden="true">J</span><span class="sr">June</span></span></li><li class="peak" style="--v:91"><b>91</b><i></i><span><span aria-hidden="true">J</span><span class="sr">July</span></span></li><li style="--v:88"><b>88</b><i></i><span><span aria-hidden="true">A</span><span class="sr">August</span></span></li><li style="--v:60"><b>60</b><i></i><span><span aria-hidden="true">S</span><span class="sr">September</span></span></li><li style="--v:37"><b>37</b><i></i><span><span aria-hidden="true">O</span><span class="sr">October</span></span></li><li style="--v:19"><b>19</b><i></i><span><span aria-hidden="true">N</span><span class="sr">November</span></span></li><li style="--v:11"><b>11</b><i></i><span><span aria-hidden="true">D</span><span class="sr">December</span></span></li></ol></figure>
+    </section>
+    <section class="charts" aria-label="Buttons and states">
+      <div class="states raised edge pad"><h3>Buttons</h3>
+        <p class="acts"><button class="btn main" type="button">Main action</button><button class="btn acc" type="button">Highlight</button><button class="btn line" type="button">Secondary</button><button class="btn bad" type="button">Delete</button><button class="btn" type="button" disabled>Not available</button></p>
+        <p class="hint">Press Tab to see the focus ring.</p></div>
+      <div class="states raised edge pad"><h3>States</h3>
+        <p class="msg yes" data-t="ok">Launch booked for 05:10 on Monday.</p>
+        <div role="progressbar" aria-label="Sample progress" aria-valuenow="62" aria-valuemin="0" aria-valuemax="100" class="wait"><i></i></div>
+        <p class="empty" data-t="em">No launches yet. Your first one will show here with its tide.</p></div>
+    </section>
+  </div>
+</section>
+
+<section class="notes" id="notes">
+  <div class="wrap">
+    <div class="origin">
+      <h2 id="n-title">Tide table</h2>
+      <p id="n-origin">The small yearly booklet sold in harbour shops: times and heights of high and low water, set tight in narrow figures so a month fits a page that lives in a coat pocket.</p>
+      <p id="n-use"></p>
+      <h3>Starting proportion: ground 60, raised 30, colour 10</h3>
+      <div class="split" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <details id="code" hidden><summary>Read the CSS that the button copies</summary><pre tabindex="0" id="css"></pre></details>
+    </div>
+    <div id="readout" hidden>
+      <h3>Contrast, measured now from the colours on this page</h3>
+      <div class="scroll" tabindex="0" role="region" aria-label="Contrast readout"><table class="pairs"><thead><tr><th scope="col">Sample</th><th scope="col">Pair</th><th scope="col">Needs</th><th scope="col">Has</th></tr></thead><tbody id="pairs"></tbody></table></div>
+    </div>
+  </div>
+</section>
+</main>
+<script>
+/* themes:start (written by scripts/build-themes.mjs) */
+const THEMES = [
+{"name":"safelight","title":"Safelight","mood":["dark","bold"],"scheme":"dark","use":"Photography, print studios, cinema, late events","origin":"The lamp in a black-and-white darkroom. Photographic paper barely responds to deep red, so everything in the room is seen in one colour, and the only pale thing is the sheet in the tray."},
+{"name":"tide-table","title":"Tide table","mood":["light","technical"],"scheme":"light","use":"Schedules, transport, weather, logistics, reference data","origin":"The small yearly booklet sold in harbour shops: times and heights of high and low water, set tight in narrow figures so a month fits a page that lives in a coat pocket.","companion":"Night watch"},
+{"name":"orchard-ledger","title":"Orchard ledger","mood":["light","quiet","craft"],"scheme":"light","use":"Farms, food producers, small shops, community records","origin":"The tally book kept in a packing shed: green ruled paper, one line per tree row, the count of full crates in the right-hand column and apple red for anything that needs attention.","companion":"Shed by lamplight"},
+{"name":"pattern-shop","title":"Pattern shop","mood":["light","bold","industrial"],"scheme":"light","use":"Manufacturing, architecture, tools, engineering studios","origin":"Before iron is poured, a wooden pattern is pressed into sand. Pattern makers paint the wood in flat colours that tell the moulder which faces will be machined and where the cores sit, so the colour is an instruction.","companion":"Black sand"},
+{"name":"night-bus","title":"Night bus","mood":["dark","playful"],"scheme":"dark","use":"Transport, city guides, nightlife, late-night services","origin":"The top deck after midnight: ink-blue windows, patterned seats, a red bell push on every pole and the route name glowing yellow on the blind at the front."},
+{"name":"herbarium","title":"Herbarium","mood":["light","editorial","quiet"],"scheme":"light","use":"Museums, gardens, essays, natural history, skincare with real botany","origin":"A plant press opened after two weeks. The blotting paper has gone a soft grey pink, the leaves have kept a brownish green, and petals have bled a little purple into the sheet.","companion":"Closed press"},
+{"name":"lido","title":"Lido","mood":["light","bold","playful"],"scheme":"light","use":"Sport, holidays, family venues, summer campaigns","origin":"An open-air pool on the first warm Saturday. The blue is paint on concrete, not sky; the lane ropes are red and white; the towels on the wall are every other colour.","companion":"Night swim"},
+{"name":"polling-station","title":"Polling station","mood":["light","civic","quiet"],"scheme":"light","use":"Government services, voting, health forms, libraries, unions","origin":"A school hall used for voting. Black notices on white paper, a pencil on a string, and coloured ballot papers so that two votes on one day cannot be mixed up.","companion":"Hall at dusk"},
+{"name":"glove-counter","title":"Glove counter","mood":["light","luxury","quiet"],"scheme":"light","use":"Leather goods, tailoring, small hotels, made-to-measure services","origin":"A glove shop with a wall of shallow drawers. Dove-grey kid leather, tissue paper, a dark red lining you see only when the cuff turns back, and a brass stud the size of a lentil."},
+{"name":"perfume-organ","title":"Perfume organ","mood":["dark","luxury"],"scheme":"dark","use":"Fragrance, spirits, listening rooms, evening restaurants","origin":"The curved, tiered desk where a perfumer works, with hundreds of small brown and green bottles in reach. Light comes through the liquids, so the colour is always glass first and contents second."},
+{"name":"sweet-counter","title":"Sweet counter","mood":["light","playful","bold"],"scheme":"light","use":"Toys, parties, children’s events, snack brands, games","origin":"Glass jars behind a shop counter: pear drops, humbugs, lime chews. You point, they are weighed on a brass scale, and they leave in a striped paper bag.","companion":"Liquorice"},
+{"name":"rock-section","title":"Rock section","mood":["light","technical"],"scheme":"light","use":"Science, mapping, mining, insurance, research tools","origin":"A geological cross-section: a slice through the ground where every layer has an agreed colour and pattern, and a thin line labelled with a number is a fault.","companion":"Core store"},
+{"name":"high-vis","title":"High-vis","mood":["light","bold","civic"],"scheme":"light","use":"Construction, events crew, safety notices, protest, short campaigns","origin":"The jacket of a road crew: fabric dyed to be seen in rain and at dusk, a band of silver tape, and black print because nothing else reads on it."},
+{"name":"press-proof","title":"Press proof","mood":["light","editorial"],"scheme":"light","use":"Magazines, independent publishers, criticism, cultural reporting","origin":"The sheet a printer pulls to check colour before the run. Everything that matters sits outside the picture: crop marks, a strip of ink patches, and somebody’s correction in magenta."},
+{"name":"wash-house","title":"Wash-house","mood":["light","quiet"],"scheme":"light","use":"Care services, home goods, wellbeing, scheduling, calm admin tools","origin":"Before optical brighteners, a small bag of blue pigment went into the last rinse to make white linen look whiter. This is that rinse: pale blue that reads as clean, with the full pigment kept for one thing.","companion":"Drying room"},
+{"name":"luthier","title":"Luthier","mood":["light","craft","bold"],"scheme":"light","use":"Instruments, furniture, coffee, music teaching, repair workshops","origin":"A violin maker’s bench. Fresh spruce is honey-coloured, the varnish turns it amber coat by coat, and the ebony fingerboard is the only true black in the room.","companion":"Ebony"},
+{"name":"slate-board","title":"Slate board","mood":["dark","civic","quiet"],"scheme":"dark","use":"Schools, workshops, museums, cafés, public learning","origin":"A roofing-slate writing board from a village school. The stone is grey-green, never black; chalk is soft and slightly dusty; the coloured sticks were rationed, so each one meant something."},
+{"name":"flag-locker","title":"Flag locker","mood":["dark","bold","playful"],"scheme":"dark","use":"Clubs, sailing, education, launch pages, brands with nerve","origin":"The rack of pigeonholes on a ship’s bridge where signal flags are kept rolled. Five colours only, chosen because they can be told apart at a distance, on cloth, in bad light."}
+];
+/* themes:end */
+// Sample words. Every place, person and number is made up. k: headline scale. l: hero arrangement. f: swap the columns below.
+// w order: h s b1 b2 at p1 p2 ct cb d1 v1 d2 v2 cbtn tt ft f1 f3 er fb xt yt ok em
+const WORDS = 'h s b1 b2 at p1 p2 ct cb d1 v1 d2 v2 cbtn tt ft f1 f3 er fb xt yt ok em'.split(' ');
+const SAMPLES = {
+'safelight': { k: 1.22, l: 'split', f: 1, w: 'Print your own negatives|Four enlargers, running water and a teacher on hand. Bring one roll, leave with one good print.|Book a bench|See the paper list|The first test strip is meant to be wrong|Cover the sheet with card and uncover it a step at a time, five seconds each. You are not making a picture yet, you are asking the paper a question.|The answer appears in the tray about forty seconds later. Pick the step you like best, then expose the whole sheet for that long.|Bench three is free tonight|The enlarger takes 35 mm and medium format. Chemistry is mixed and warm by six.|Doors|18:00|Lights|Red only|Hold it for an hour|Paper in the cupboard|Reserve a bench|Your name|Sheets of paper|Benches come with 25 sheets at most.|Reserve the bench|Most people print from 35 mm|The room is busiest in winter|Bench three is yours from 18:00.|No prints on the drying line yet.', th: 'Paper|Grade|Sheets', tr: ['Glossy, 8 by 10|2|140', 'Matt, 8 by 10|3|85', 'Pearl, 5 by 7|2|*12', 'Warmtone, 11 by 14|3|40'], v: ['Iona Vale', '40'], o: ['Bench one', 'Bench three'], x: 'Half frame 14|35 mm 88|6 by 6 46|6 by 9 22|4 by 5 17|Paper negative 9', y: '71 66 58 44 30 21 18 24 39 57 76 69' },
+'tide-table': { k: 1.12, l: 'under', w: 'High water at 05:42|Times and heights for Skerry Harbour, worked out for every day of the year and small enough for a coat pocket.|See this week|Change harbour|Why the same tide is never the same height|Twice a month the sun and moon pull along one line, and the range between high and low water grows. These are spring tides, and they have nothing to do with the season.|A week later the two pulls work against each other and the range shrinks. A boat that floated easily off the slip on Monday may sit on mud the following Tuesday.|Slipway closed Thursday|Low water falls below the end of the concrete between 11:20 and 13:05.|Lowest|0.3 m|Range|4.9 m|Warn my crew|This week at Skerry|Plan a launch|Boat name|Draught in metres|12 m is deeper than the harbour. Did you mean 1.2?|Find a launch time|Most boats leave from the north slip|Launches are thickest in July|Launch booked for 05:10 on Monday.|No launches yet. Your first one will show here with its tide.', th: 'Day|High|Height', tr: ['Monday|05:42|4.6 m', 'Tuesday|06:21|4.9 m', 'Wednesday|07:00|*5.2 m', 'Thursday|07:41|5.1 m'], v: ['Little Tern', '12'], o: ['North slip', 'Fish quay'], x: 'North slip 86|Fish quay 57|Inner basin 41|Beach 33|Yacht club 28|Moorings 19', y: '12 15 24 41 58 72 91 88 60 37 19 11' },
+'orchard-ledger': { k: .92, l: 'top', w: 'Row nine is ready to pick|A shared tally for Pell Farm: what came off each row, who picked it and what still hangs.|Add today’s crates|Print the week|Pick by the pip, not by the skin|Red skin tells you how much sun an apple had. Cut one across the middle instead: when the pips have turned brown, the starch is turning to sugar.|Lift and twist. If the stalk parts from the branch on its own the row is ready, and if you have to pull, come back on Friday.|Russets need another week|Pips still pale on rows four to six. Check the south end first.|Crates out|38|Crates back|31|Remind the pickers|Counted on Tuesday|Enter a row|Picker|Full crates|Row nine has room for 30 crates. Please check the count.|Enter the row|Bramley fills the most crates|Nearly everything comes off in autumn|Row nine entered: 24 crates.|Nothing picked today. The first row you enter opens the page.', th: 'Row|Variety|Crates', tr: ['Row two|Bramley|24', 'Row three|Bramley|21', 'Row six|Russet|*3', 'Row nine|Discovery|18'], v: ['Tam Orrin', '240'], o: ['Row nine', 'Row ten'], x: 'Bramley 92|Discovery 61|Russet 38|Pear 27|Damson 16|Quince 8', y: '2 1 0 0 0 4 12 46 98 83 27 6' },
+'pattern-shop': { k: .78, l: 'top', f: 1, w: 'Pour on Friday|Moor Street Castings makes one-off parts in grey iron, from a drawing, a sketch or the broken piece itself.|Send a drawing|Visit the shop|Paint is an instruction|Red marks a face that will be cut after casting, so the moulder leaves extra metal there. Yellow marks where a sand core will sit and leave a hole.|Nobody has to read a drawing with gloves on. The pattern carries its own notes and they survive being dropped in sand.|Furnace two is cold|Lining replaced on Tuesday. Allow one more day for anything over 80 kg.|Next heat|Friday|Room left|140 kg|Join the next heat|Patterns on the bench|Quote a part|Part name|Finished weight in kg|Our ladle holds 200 kg. Call us for bigger work.|Ask for a price|Wheels are half the work|Orders come in before harvest|Drawing received. We answer within two days.|No parts in this order. Add a drawing to begin.', th: 'Pattern|Cores|Weight', tr: ['Flat-belt pulley|1|42 kg', 'Bench vice jaw|0|6 kg', 'Pump housing|3|*88 kg', 'Gate hinge|1|4 kg'], v: ['Mill pulley', '900'], o: ['Grey iron', 'Ductile iron'], x: 'Wheels 90|Housings 52|Brackets 44|Hinges 30|Weights 21|Bells 7', y: '34 41 55 73 88 79 62 40 36 38 33 25' },
+'night-bus': { k: 1.4, l: 'split', w: 'Last bus home, 02:47|Night routes for Marlow Cross, live from the depot. Look for the yellow blind.|Find my stop|All night routes|The top deck has rules nobody wrote down|The front seat goes to whoever is youngest. Chips are eaten at the back. If someone is asleep past the hospital, you ask the driver which stop is theirs.|After three the bus gets quiet and the windows turn into mirrors. That is when you notice you can see your own street from up here.|The N38 skips Mill Lane|Water main works until Sunday. Get off at the library and walk two minutes.|Next|02:47|Then|03:17|Tell me when it is near|From Station Square|Get a wake-up call|Your first name|Minutes before my stop|Choose between 1 and 15 minutes.|Wake me up|The N38 carries half the night|December nights are full|We will buzz you three minutes before Mill Lane.|No saved stops. Save one and it will wait for you here.', th: 'Route|Towards|Leaves', tr: ['N38|Harbour|*02:47', 'N12|Hospital|02:55', 'N4|University|03:05', 'N38|Harbour|03:17'], v: ['Remi', '90'], o: ['Mill Lane', 'Library'], x: 'N38 84|N12 63|N4 41|N9 32|N27 24|N51 12', y: '48 44 47 50 55 59 52 46 60 66 74 97' },
+'herbarium': { k: 1.12, l: 'tall', w: 'What the valley grew in one wet summer|Forty-one pressed plants from the banks of the Ember, gathered by hand and described in plain words.|Open the first sheet|Read about the collection|A pressed fern keeps its handwriting|Colour goes first. Within a year the green has turned to tea, and the pinks have moved into the paper. What stays is the way the plant held itself.|Look at the lowest fronds. They were shaded, so they grew long and thin, and you can still tell which side the river was on.|Sheet 17 has bled|The poppy stained its blotter. We have kept the stain and shown both.|Found|3 July|Place|Ember weir|See both sides|Recently mounted|Suggest a name|Your name|Year found|The collection covers one summer, 1987. Is that a different sheet?|Send the suggestion|Ferns outnumber everything else|Most sheets were gathered in June|Thank you. A botanist will compare it with sheet 17.|You have not marked any sheets. Marked sheets are kept here.', th: 'Sheet|Plant|Condition', tr: ['14|Hart’s tongue|Good', '15|Water avens|Good', '16|Meadowsweet|Fragile', '17|Common poppy|*Stained'], v: ['A. Lindqvist', '1897'], o: ['Sheet 17', 'Sheet 22'], x: 'Ferns 78|Grasses 55|Daisies 47|Roses 34|Mints 26|Orchids 9', y: '1 2 9 28 61 95 80 42 17 6 2 1' },
+'lido': { k: .82, l: 'top', f: 1, w: 'The water is 19 degrees|Fifty metres, no roof, open every day until the leaves come down. Towels cost less than ice cream.|Buy a swim|See lane times|How to get into cold water|Do not jump. Sit on the edge, wet your wrists and the back of your neck, and breathe out for longer than you breathe in.|By the second length your skin has stopped complaining. Get out while you still feel pleased with yourself.|Slow lane, all morning|Lanes one and two stay unhurried until noon. Floats are in the blue basket.|Water|19°C|Air|23°C|Save me a place|Today in the pool|Book a swim|Swimmer|How many people|We can book 8 at a time. Ring us for a school group.|Book the swim|Lane swimming wins by a length|July is standing room only|You are in at 10:00. Bring a coin for the locker.|No swims booked. The water is still there.', th: 'Session|Lanes|Places', tr: ['Early lengths|6|18', 'Slow lane|2|*2', 'Families|3|40', 'Aqua class|2|11'], v: ['Bex Amari', '30'], o: ['Slow lane', 'Families'], x: 'Lengths 88|Families 74|Lessons 49|Aqua class 31|Clubs 25|Parties 13', y: '0 0 4 22 51 79 97 90 48 14 0 0' },
+'polling-station': { k: 1.05, l: 'split', w: 'You can vote without a poll card|Bring yourself and one form of photo ID. The hall opens at seven and shuts at ten.|Find my polling station|Vote by post|What happens in the hall|You give your name and address. Someone rules a line through them on a printed list, and hands you a folded paper for each vote taking place that day.|Pink is for the council and white is for the mayor. Mark one cross on each, fold them, and drop both in the box yourself.|The school entrance has moved|Use the gate on Dove Street. It has a ramp and a handrail on both sides.|Opens|07:00|Closes|22:00|Get directions|Halls near you|Check your details|Full name|Date of birth, year|Enter a year with four digits, such as 1984.|Check my details|Most people walk to vote|Registrations rise before a vote|You are registered at 14 Dove Street.|No votes are due in your area.', th: 'Hall|Walk|Step-free', tr: ['Dove Street School|6 min|Yes', 'St Bride’s Hall|11 min|*Side door', 'Leisure centre|14 min|Yes', 'Library|19 min|Yes'], v: ['Sam Okoro', '84'], o: ['14 Dove Street', '16 Dove Street'], x: 'Walked 81|Drove 48|By post 43|Took a bus 22|Cycled 17|Had help 8', y: '9 12 31 88 26 8 6 7 14 11 8 5' },
+'glove-counter': { k: .98, l: 'tall', f: 1, w: 'Made to one hand, then the other|Gloves cut from a single skin and sewn on Harrow Row. Your two hands are not the same size, so your gloves will not be either.|Arrange a fitting|Look through the drawers|Leather remembers being stretched|The cutter damps the skin and pulls it across the table before any pattern goes down. Whatever give is left at that point is the give your glove will have.|Pull too little and the fingers bag within a month. Pull too much and the seams will tell you on the first cold day.|Your sizes are on file|We keep the measurements of both hands for ten years, so a second pair needs no visit.|Left|7¼|Right|7½|Order the same again|In the drawers|Ask for a fitting|Your name|Left hand, in inches|Measure round the knuckles. Most hands are between 6 and 10.|Ask for a fitting|Lined kid is asked for most|Autumn is when people remember|Thank you. We will write to you within a day.|Nothing set aside. Ask us to hold a pair for you.', th: 'Leather|Lining|Pairs', tr: ['Kid, dove|Silk|14', 'Kid, oxblood|Cashmere|*1', 'Deerskin, tan|None|9', 'Lamb, black|Silk|17'], v: ['M. Castellan', '75'], o: ['Kid, dove', 'Deerskin, tan'], x: 'Lined kid 82|Deerskin 54|Driving 40|Evening 24|Riding 19|Children’s 11', y: '38 30 21 12 8 5 6 14 47 85 92 79' },
+'perfume-organ': { k: 1.16, l: 'under', w: 'Eighty bottles, one seat|Spend an evening at a perfumer’s desk. You leave with thirty millilitres of something that did not exist at seven o’clock.|Reserve the seat|Read the materials|The first smell is not the perfume|Citrus arrives at once and is gone by the time you have an opinion. The part you will live with turns up an hour later, usually when you have stopped paying attention.|So we write the base first. Woods, resins and one thing slightly wrong, because a scent that is only pleasant is forgotten on the stairs.|Tonight’s tray|Vetiver from the third tier, and a fig leaf that smells more of milk than fruit.|Seats|One|Length|3 hours|Hold the evening|Low on the third tier|Reserve an evening|Your name|Guests|There is one seat at the desk. A friend may watch.|Reserve the seat|People reach for woods first|Winter evenings go early|The desk is yours on Thursday at seven.|No formulas saved. The first one you write will rest here.', th: 'Material|Tier|Left', tr: ['Vetiver|Third|60 ml', 'Fig leaf|Third|*4 ml', 'Labdanum|Second|35 ml', 'Bergamot|First|80 ml'], v: ['Noor Halden', '6'], o: ['Thursday at seven', 'Friday at seven'], x: 'Woods 80|Resins 59|Citrus 46|Flowers 37|Spices 25|Leaves 15', y: '78 70 52 40 31 24 20 26 44 63 81 95' },
+'sweet-counter': { k: .88, l: 'split', w: 'A quarter of anything|Sixty jars, one brass scale and a striped bag. Point at what you want and say when.|Fill a bag|Meet the jars|How to choose when there are sixty jars|Start with one you know. Then one the colour of something you own. Then one you cannot pronounce, because it is usually the best one.|Do not chew the hard ones. Everybody says that and everybody does it anyway, which is why there is a dentist next door.|The pear drops are back|Made on Monday, still a bit warm. They stick together, so shake the jar.|Jar|Number 12|Sour|Very|Put some in my bag|Top shelf today|Send a bag to a friend|Their name|How many scoops|A bag holds six scoops. Shall we send two bags?|Send the bag|Pear drops beat everything|October goes completely mad|Your bag is on its way, twisted at both corners.|Your bag is empty. That is easily fixed.', th: 'Sweet|Jar|Scoops left', tr: ['Pear drops|12|31', 'Humbugs|7|18', 'Lime chews|22|*2', 'Rhubarb rocks|41|26'], v: ['Posy', '60'], o: ['Pear drops', 'Lime chews'], x: 'Pear drops 91|Lime chews 70|Humbugs 45|Toffees 38|Aniseed 20|Violets 12', y: '30 42 35 58 33 29 40 44 38 98 46 87' },
+'rock-section': { k: 1.24, l: 'under', f: 1, w: 'There is a seabed under the car park|Boreholes, layers and faults for the Calder valley, drawn to scale and free to download.|Open the section|Get the data|Reading a fault is mostly arithmetic|Find a layer you can recognise on both sides of the line. Measure how far it has moved. That distance is the throw, and it tells you how much the ground has slipped in total.|It does not tell you when. For that you need a younger layer that runs across the top without a break.|Borehole 7 disagrees|The limestone is nine metres deeper than the model says. We think the fault bends here.|Depth|118 m|Throw|9 m|Compare the models|Layers in borehole 7|Request a core|Your name|Depth in metres|Borehole 7 stops at 118 m.|Request the core|Shale makes up most of the core|Drilling follows dry ground|Core box 14 is reserved for you.|No boreholes in this view. Zoom out or move north.', th: 'Layer|Top|Thickness', tr: ['Glacial till|0 m|14 m', 'Sandstone|14 m|37 m', 'Shale|51 m|46 m', 'Limestone|97 m|*21 m'], v: ['Dr E. Marsh', '400'], o: ['Borehole 7', 'Borehole 9'], x: 'Shale 86|Sandstone 68|Limestone 40|Till 27|Coal 11|Clay 18', y: '8 10 22 47 75 88 92 84 61 30 13 7' },
+'high-vis': { k: 1.3, l: 'top', w: 'Bridge Street is shut until Monday|Walk round by the canal. It adds four minutes and the path is lit.|Show me the way round|Report a problem|Why it takes a week to fill one hole|The pipe is mended on the first day. After that the trench is filled in thin layers, and each one is pressed flat before the next goes in.|Rush it and the road sinks by winter, and we are back with the same barriers and the same apology.|Noise tonight, 20:00 to 23:00|We are cutting concrete outside numbers 4 to 18. Earplugs are at the site hut.|Crew|6 people|Hut|Unit 2|Text me when it stops|What is open|Report a problem|Your name|House number|Bridge Street ends at number 62.|Send the report|Most reports are about noise|Roads are dug up in spring|Thank you. The crew will see this at 07:00.|No closures near you.', th: 'Road|Walking|Driving', tr: ['Bridge Street|No|*Shut', 'Canal path|Yes|No', 'Station Road|Yes|One way', 'Mill Brow|Yes|Yes'], v: ['Jo Pereira', '620'], o: ['Noise', 'Blocked drive'], x: 'Noise 84|Parking 58|Lighting 43|Dust 36|Water off 20|Signs 14', y: '31 48 83 76 60 42 33 29 45 52 38 16' },
+'press-proof': { k: 1.08, l: 'split', w: 'The correction that made the front page|Galley is a quarterly about how printed things are made, written by the people who made them.|Read the new issue|Subscribe|Somebody has to say the red is wrong|The picture editor wanted dusk. The printer had been told sunset. Between the two sits about eight per cent of magenta, and an argument that lasted until the second plate.|What you hold is the third version. The first two are pinned up in the machine room, where visitors always prefer the first.|Issue 9 is on the press|Subscribers’ copies are trimmed on Wednesday and posted the day after.|Pages|96|Plates|24|Send me a copy|In this issue|Write a letter|Your name|Page you are writing about|The issue ends at page 96.|Send the letter|Readers go to the essays first|Letters arrive after each issue|Your letter is with the editor.|No letters about this page yet. Yours would be the first.', th: 'Story|Writer|Page', tr: ['Third time dusk|R. Quill|4', 'The last hot-metal shop|O. Banerji|18', 'Paper has a grain|L. Moss|*41', 'What trapping hides|T. Ferro|60'], v: ['Greer Alton', '204'], o: ['The essays', 'The pictures'], x: 'Essays 85|Pictures 66|Interviews 49|Letters 31|Reviews 24|Index 7', y: '22 71 48 20 25 78 51 19 24 83 47 21' },
+'wash-house': { k: 1.02, l: 'split', f: 1, w: 'Someone will be there at nine|Plan visits, share notes and see who is coming, for everyone who helps look after one person.|See today’s visits|Add a helper|A good note takes one line|Write what you would want to know if you were the next person through the door. Ate half her lunch. Talked about the garden. Left knee is sore.|Leave out what the plan already says. A short note gets read on the doorstep, and a long one gets read next week.|Wednesday has a gap|Nobody is down for the evening visit. Three helpers live close by.|Time|18:30|Usual visit|40 min|Ask the three nearby|Today|Add a visit|Who is visiting|Length in minutes|Visits can be up to 240 minutes. Did you mean 40?|Add the visit|Meals are the most common visit|Winter needs more hands|Visit added. Ama will get a message.|Nothing planned for Sunday. Rest is allowed.', th: 'Visit|Who|Time', tr: ['Breakfast|Ama|09:00', 'Physio|Joel|11:30', 'Lunch|Ama|13:00', 'Evening|*Nobody yet|18:30'], v: ['Ama', '400'], o: ['Breakfast', 'Evening'], x: 'Meals 87|Company 65|Medicine 52|Shopping 34|Physio 23|Lifts 16', y: '82 77 63 49 41 35 33 36 45 58 72 86' },
+'luthier': { k: .98, l: 'tall', w: 'Your violin is sixteen pieces of wood and an argument|Repairs, set-ups and new instruments from a bench by the window on Cooper Lane.|Bring it in|Hear the instruments|The sound post is not glued|It is a spruce stick, wedged upright inside the body by nothing but pressure. Move it by the width of a pencil line and the instrument changes its mind.|That is why we ask you to play before we touch anything. The complaint is usually in the left hand, and the cure is usually two millimetres away.|Your cello is ready|New bridge, one crack closed. Please loosen the bow before you travel.|Work|6 hours|Strings|Included|Arrange to collect it|On the bench|Describe the trouble|Your name|Year it was made, if known|We do love a time traveller. Try a year before this one.|Send to the bench|Bridges wear out first|Exam season fills the shop|Thank you. Come any morning before noon.|No repairs in hand. Long may it last.', th: 'Instrument|Work|Ready', tr: ['Violin, three-quarter|New bridge|Monday', 'Viola|Open seam|Tuesday', 'Cello|Crack|*Today', 'Violin|New strings|Friday'], v: ['Hana Brandt', '2190'], o: ['It buzzes', 'It slips out of tune'], x: 'Bridges 83|Strings 72|Seams 41|Pegs 35|Cracks 18|Varnish 9', y: '40 46 62 78 90 66 28 21 49 55 60 44' },
+'slate-board': { k: 1.12, l: 'split', w: 'Learn to draw a perfect oval|A free evening class with string, two nails and a stick of chalk. No maths needed until the second week.|Join the class|See all evenings|Two nails and a loop of string|Put the loop round both nails and pull it tight with the chalk. Keep it tight and walk the chalk all the way round. Whatever you do, you get an oval.|Now move the nails closer together. When they meet you have a circle, which is only an oval that has made up its mind.|Room two on Tuesday|The big board is being resurfaced. Bring a jumper, that room is cold.|Starts|18:30|Places left|5|Take a place|This term|Join a class|Your name|Age|Evening classes are for ages 16 and over.|Join the class|Drawing fills up first|People start things in September|You have a place. See you on Tuesday.|No classes chosen. Try one for an evening.', th: 'Class|Evening|Places', tr: ['Ovals and arches|Tuesday|5', 'Mend a chair|Wednesday|8', 'Read the sky|Thursday|*Full', 'Bread, slowly|Friday|3'], v: ['Wren Adeyemi', '9'], o: ['Tuesday', 'Thursday'], x: 'Drawing 89|Repair 64|Cooking 57|Stars 36|Languages 30|Singing 13', y: '66 48 37 29 20 9 4 7 96 71 50 18' },
+'flag-locker': { k: .96, l: 'split', f: 1, w: 'Say it with nine flags|Learn the signal alphabet in a weekend, on the water, from people who still use it.|Join a crew|See the alphabet|One flag can be a whole sentence|Flown alone, the plain yellow flag says my ship is healthy. The blue and white one says I have a diver down, keep well clear.|String several together and you are spelling. That is slower, so sailors learn the single flags first and hope never to need the rest.|Race five starts at noon|Wind from the south-west, rising. Watch the committee boat for the first flag.|Boats|22|Wind|14 knots|Enter my boat|Results after race four|Enter a boat|Skipper|Sail number|Sail numbers here have three digits.|Enter the boat|Dinghies fill the harbour|Racing stops when the ice comes|You are entered. Look for flag D at 11:55.|No races entered. The next one is on Saturday.', th: 'Boat|Class|Points', tr: ['Gannet|Dinghy|7', 'Second Wind|Dinghy|9', 'Old Bessie|Keelboat|*Protest', 'Tuppence|Catamaran|12'], v: ['Lou Arden', '4'], o: ['Dinghy', 'Keelboat'], x: 'Dinghies 90|Keelboats 53|Catamarans 37|Rowing 29|Canoes 22|Tenders 10', y: '3 6 18 47 74 93 98 89 65 28 8 2' }
+};
+// Drawings. Each one is a few shapes on a 600 by 400 sheet, painted with theme tokens so it survives a palette change.
+const loop = (n, fn) => Array.from({ length: n }, (_, i) => fn(i)).join('');
+const R = (x, y, w, h, c, more = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" class="${c}" ${more}/>`;
+const C = (x, y, r, c, more = '') => `<circle cx="${x}" cy="${y}" r="${r}" class="${c}" ${more}/>`;
+const P = (d, c, more = '') => `<path d="${d}" class="${c}" ${more}/>`;
+const dots = (seed) => () => (seed = (seed * 16807) % 2147483647) / 2147483647; // repeatable "random", so drawings never jump
+const MOTIFS = {
+  // One lamp, one tray, one print half developed: strips get darker with each exposure step.
+  'safelight': () => R(0, 0, 600, 400, 'r') + P('M300 -10 L80 400 H520 Z', 'd', 'opacity=".13"') + P('M300 -10 L170 400 H430 Z', 'd', 'opacity=".16"') + C(300, 14, 44, 'a') + R(95, 170, 410, 200, 's') + R(105, 180, 390, 180, 'r', 'opacity=".55"') + `<g transform="rotate(-5 300 270)">` + R(165, 195, 270, 150, 'p') + loop(6, (i) => R(177 + i * 41, 207, 41, 126, 'r', `opacity="${.08 + i * .13}"`)) + P('M177 300 L228 262 262 286 318 236 372 290 400 268 423 284 V333 H177 Z', 'r', 'opacity=".62"') + '</g>',
+  // A real sum of two sine waves, which is how the printed heights are worked out.
+  'tide-table': () => { const f = (x) => 224 - 62 * Math.sin(x / 46) * (1 + .22 * Math.sin(x / 210)) - 8 * Math.sin(x / 23); const at = [[72, '05:42'], [217, '12:03'], [361, '18:10'], [506, '00:31']]; return R(0, 0, 600, 400, 'r') + loop(9, (i) => P(`M0 ${40 + i * 40}H600`, 'ol')) + loop(25, (i) => P(`M${i * 25} ${i % 6 ? 392 : 376}V400`, 'o')) + P(`M0 400 ${loop(121, (i) => `L${i * 5} ${f(i * 5).toFixed(1)} `)}L600 400Z`, 'p') + P(loop(121, (i) => `${i ? 'L' : 'M'}${i * 5} ${f(i * 5).toFixed(1)} `), 'oa', 'style="stroke-width:5"') + at.map(([x, t], i) => C(x, f(x), 8, 'a') + `<text x="${x}" y="${f(x) + (f(x) > 224 ? 34 : -20)}" text-anchor="middle" style="font-size:20px${f(x) > 224 ? ';fill:var(--on-primary)' : ''}">${t}</text>`).join(''); },
+  // Tally gates on ruled rows; the last column is apples waiting.
+  'orchard-ledger': () => { const n = [24, 21, 18, 13, 22, 9]; return R(0, 0, 600, 400, 'r') + loop(8, (i) => P(`M0 ${50 + i * 50}H600`, 'ol')) + P('M456 0V400M462 0V400', 'op', 'style="stroke-width:1.5"') + n.map((c, r) => loop(c, (i) => { const g = Math.floor(i / 5), k = i % 5, x = 34 + g * 82 + k * 13; return k < 4 ? P(`M${x} ${60 + r * 50}l${(i * 7) % 5 - 2} 32`, 'o', 'style="stroke-width:3;stroke-linecap:round"') : P(`M${x - 60} ${88 + r * 50}l57 -22`, 'o', 'style="stroke-width:3;stroke-linecap:round"'); })).join('') + n.map((c, r) => loop(Math.ceil(c / 9), (i) => C(490 + i * 38, 78 + r * 50, 15, r === 5 ? 'a' : 'p') + P(`M${490 + i * 38} ${64 + r * 50}q2 -9 8 -11`, 'o', 'style="stroke-width:2.5"'))).join(''); },
+  // A belt pulley pattern in the shop's own colour code.
+  'pattern-shop': () => R(0, 0, 600, 400, 'l') + C(330, 215, 250, 'nr') + C(318, 203, 250, 'p') + C(318, 203, 206, 's') + loop(5, (i) => `<g transform="rotate(${i * 72 + 12} 318 203)">` + P('M300 203 L290 0 H346 L336 203Z', 'nr') + '</g>') + C(318, 203, 250, 'op', 'style="fill:none;stroke-width:44" transform="translate(0 0)"') + C(318, 203, 78, 'nr') + C(318, 203, 60, 'p') + C(318, 203, 34, 'a') + R(0, 340, 150, 60, 'a') + R(150, 340, 60, 60, 'nr'),
+  // Upper-deck windows, the blind, the seat fabric and the bell.
+  'night-bus': () => R(0, 0, 600, 400, 'r') + R(114, 34, 372, 92, 'nr', 'rx="14" style="fill:#0c0e2b"') + `<text x="300" y="100" text-anchor="middle" style="font:800 60px var(--font-display);fill:var(--primary)">N38 Harbour</text>` + loop(3, (i) => R(40 + i * 178, 146, 164, 104, 's', 'rx="16"') + loop(5, (k) => C(62 + i * 178 + k * 29, 178 + ((k * 37 + i * 23) % 52), 3 + (k + i) % 3 * 2, k % 2 ? 'p' : 'a', 'opacity=".9"'))) + loop(3, (i) => R(24 + i * 196, 272, 172, 150, 'l', 'rx="26"') + loop(12, (k) => { const x = 50 + i * 196 + (k % 4) * 40, y = 298 + Math.floor(k / 4) * 38; return k % 2 ? R(x - 9, y - 9, 18, 18, 'a', `transform="rotate(45 ${x} ${y})"`) : C(x, y, 9, 'p'); })) + R(462, 126, 14, 290, 'p') + C(469, 262, 22, 'a') + C(469, 262, 9, 's'),
+  // A fern built from one rule: every leaf is a little shorter than the one below it.
+  'herbarium': () => { const leaf = (x, y, r, l) => `<ellipse cx="${x}" cy="${y}" rx="${l}" ry="${l * .23}" transform="rotate(${r} ${x} ${y}) translate(${l} 0)" class="p"/>`; const frond = (x, y, s, rot, o) => `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})" opacity="${o}">` + P('M0 0 Q14 -170 -6 -345', 'op', 'style="stroke-width:4"') + loop(21, (i) => { const t = i / 21, py = -22 - t * 318, px = 12 * Math.sin(t * 3.1) - 5 * t, l = 58 * Math.sin((1 - t) * 2.5 + .35) * (1 - t * .35) + 3; return leaf(px, py, -24 - t * 32, l) + leaf(px, py - 4, 204 + t * 32, l); }) + '</g>'; return R(0, 0, 600, 400, 'r') + frond(335, 400, 1.08, -4, 1) + frond(455, 400, .72, 17, .72) + loop(6, (i) => `<ellipse cx="232" cy="104" rx="25" ry="13" class="a" opacity=".78" transform="rotate(${i * 60} 232 104) translate(24 0)"/>`) + C(232, 104, 9, 'nr') + P('M232 116Q226 240 250 340', 'op', 'style="stroke-width:3"') + R(296, 336, 80, 17, 's', 'transform="rotate(-9 336 344)"') + R(424, 300, 66, 15, 's', 'transform="rotate(12 457 308)"') + R(204, 206, 48, 13, 's', 'transform="rotate(-14 228 212)"'); },
+  // Lanes from above. The floats are the only straight lines in the pool.
+  'lido': () => R(0, 0, 600, 400, 's') + loop(14, (i) => P(`M${-30 + i * 47} 0q26 50 0 100t0 100t0 100t0 100`, 'ol', 'style="stroke-width:5" opacity=".55"')) + loop(3, (r) => loop(31, (i) => C(10 + i * 20, 96 + r * 104, 9, i % 4 < 2 ? 'p' : 'r'))) + [[150, 46], [420, 150], [250, 254], [500, 358]].map(([x, y], i) => P(`M${x - 96} ${y - 16}Q${x - 40} ${y - 6} ${x} ${y}Q${x - 40} ${y + 6} ${x - 96} ${y + 16}`, 'r', 'opacity=".6"') + `<ellipse cx="${x - 28}" cy="${y}" rx="34" ry="13" class="nr" opacity=".85"/>` + P(`M${x - 14} ${y}q30 -34 58 -20`, 'o', 'style="stroke-width:9;stroke-linecap:round"') + C(x + 14, y, 14, i % 2 ? 'a' : 'p')).join(''),
+  // Two folded papers and one cross. The pencil is on a string because it always is.
+  'polling-station': () => R(0, 0, 600, 400, 'l') + `<g transform="translate(10 0) rotate(-7 260 210)">` + R(120, 40, 260, 350, 's') + P('M120 215H380', 'ol') + loop(4, (i) => R(146, 76 + i * 72, 120 - (i % 2) * 28, 14, 'n') + R(146, 98 + i * 72, 76 + (i % 3) * 14, 8, 'l') + R(308, 72 + i * 72, 44, 44, 'n') + R(311, 75 + i * 72, 38, 38, 's')) + '</g>' + `<g transform="translate(-64 6) rotate(8 420 250)">` + R(330, 80, 220, 330, 'r') + loop(3, (i) => R(352, 112 + i * 84, 96 - (i % 2) * 22, 14, 'nr') + R(486, 104 + i * 84, 44, 44, 'nr') + R(489, 107 + i * 84, 38, 38, 'r')) + P('M494 198l29 27M523 196l-30 31', 'o', 'style="stroke-width:7;stroke-linecap:round"') + '</g>' + P('M470 -10Q420 40 452 82T502 62', 'o', 'style="stroke-width:3;stroke:var(--on-surface)"') + `<g transform="translate(-46 -26) rotate(38 500 240)">` + R(488, 88, 22, 124, 'a') + P('M488 212H510L499 246Z', 'r') + P('M494 230H504L499 246Z', 'nr') + '</g>',
+  // A wall of drawers; one is open and shows the lining.
+  'glove-counter': () => R(0, 0, 600, 400, 'l') + loop(24, (i) => { const x = 8 + (i % 4) * 148, y = 8 + Math.floor(i / 4) * 66; return i === 9 ? '' : R(x, y, 140, 58, i % 7 === 3 ? 's' : 'r') + C(x + 70, y + 29, 5, 'a'); }) + R(148, 134, 164, 76, 'nr', 'opacity=".35"') + R(150, 128, 156, 74, 'p') + P('M176 196C172 160 178 150 186 152S196 172 198 178C196 154 200 142 208 143S216 166 217 176C217 150 222 139 230 141S236 166 235 178C238 156 243 148 250 151S252 178 249 196Z', 's') + P('M270 196C264 160 266 152 274 153S282 172 283 196Z', 's') + R(144, 196, 168, 64, 'r') + R(144, 258, 168, 5, 'nr', 'opacity=".3"') + C(228, 228, 6, 'a'),
+  // Three curved tiers of bottles, light coming through the liquid.
+  'perfume-organ': () => { const rnd = dots(91); const cs = ['a', 'p', 'd', 'g', 'a', 'p']; return R(0, 0, 600, 400, 'r') + [[74, 21], [186, 19], [306, 17]].map(([y, n], t) => P(`M-20 ${y + 62 + t * 6}Q300 ${y + 112 + t * 10} 620 ${y + 62 + t * 6}V${y + 74 + t * 6}Q300 ${y + 126 + t * 10} -20 ${y + 74 + t * 6}Z`, 'l') + loop(n, (i) => { const u = (i + .5) / n, x = u * 600, w = 18 + t * 3 + rnd() * 3, h = 38 + rnd() * 20 + t * 6, b = y + 62 + t * 6 + 50 * 4 * u * (1 - u) * .5 + t * 5 * 4 * u * (1 - u), f = .25 + rnd() * .55; return R((x - w / 2).toFixed(1), (b - h).toFixed(1), w.toFixed(1), h.toFixed(1), 'l', 'rx="4"') + R((x - w / 2 + 2).toFixed(1), (b - h * f).toFixed(1), (w - 4).toFixed(1), (h * f - 2).toFixed(1), cs[Math.floor(rnd() * 6)], 'rx="2" opacity=".88"') + R((x - 5).toFixed(1), (b - h - 9).toFixed(1), 10, 9, 'n', 'opacity=".75"'); })).join(''); },
+  // Two jars, packed row by row, with a counter stripe like the paper bag.
+  'sweet-counter': () => { const rnd = dots(23); const jar = (x, w, kind) => R(x, 74, w, 300, 'r', 'rx="38"') + loop(7, (r) => loop(Math.floor((w - 24) / 34), (i) => { const cx = x + 30 + i * 34 + (r % 2) * 8, cy = 346 - r * 32 + rnd() * 6; return kind ? `<ellipse cx="${cx}" cy="${cy}" rx="18" ry="13" class="${(i + r) % 3 ? 'a' : 'g'}" transform="rotate(${rnd() * 90 - 45} ${cx} ${cy})"/>` : C(cx, cy, 16, (i + r) % 2 ? 'd' : 's') + P(`M${cx - 15} ${cy}q15 -9 30 0`, 'ol', 'style="stroke-width:4"'); })) + R(x + 16, 40, w - 32, 40, 'p', 'rx="12"') + R(x + 16, 96, 12, 240, 's', 'rx="6" opacity=".55"'); return R(0, 0, 600, 400, 's') + loop(15, (i) => R(i * 44, 0, 22, 400, 'l', 'opacity=".5"')) + jar(110, 184) + jar(306, 184, 1) + R(0, 366, 600, 34, 'p'); },
+  // Folded layers, shifted along one fault. The right half is the left half, moved down.
+  'rock-section': () => { const cols = ['chart-6', 'chart-4', 'chart-3', 'chart-2', 'chart-5', 'chart-1']; const y = (x, i) => 74 + i * 56 + 26 * Math.sin(x / 95 + i * .28) + x * .04; const side = (x0, x1, dy) => cols.map((c, i) => `<path fill="var(--${c})" d="M${x0} 460L${loop(41, (k) => { const x = x0 + (x1 - x0) * k / 40; return `${x.toFixed(0)} ${(y(x, i) + dy).toFixed(0)} `; })}L${x1} 460Z"/>` + loop(16, (k) => { const x = x0 + 12 + k * (x1 - x0) / 16, v = y(x, i) + dy + 26; return i % 3 === 0 ? C(x.toFixed(0), v.toFixed(0), 3, 'r') : i % 3 === 1 ? P(`M${x.toFixed(0)} ${v.toFixed(0)}h15`, 'o', 'style="stroke:var(--surface-raised)"') : ''; })).join(''); return R(0, 0, 600, 400, 'r') + `<clipPath id="cl"><path d="M0 0H400L330 400H0Z"/></clipPath><clipPath id="cr"><path d="M400 0H600V400H330Z"/></clipPath><g clip-path="url(#cl)">${side(0, 420, 0)}</g><g clip-path="url(#cr)">${side(320, 600, 58)}</g>` + P('M400 0L330 400', 'o', 'style="stroke-width:5"') + P('M418 96l-14 78m0 0l-7 -14m7 14l11 -10', 'o', 'style="stroke-width:3;stroke:var(--surface-raised)"') + R(170, 0, 13, 340, 'r') + P('M170 0V340H183V0', 'o'); },
+  // The jacket, cropped until it is only bands. The tape is the one place a gradient is honest.
+  'high-vis': () => { const tape = (x, y, w, h) => R(x, y, w, h, 'a') + `<rect x="${x + (w > h ? 0 : 13)}" y="${y + (w > h ? 13 : 0)}" width="${w > h ? w : w - 26}" height="${w > h ? h - 26 : h}" fill="url(#tp${w > h ? 1 : 0})"/>`; return `<linearGradient id="tp0"><stop stop-color="#8d949c"/><stop offset=".4" stop-color="#f4f7f9"/><stop offset="1" stop-color="#a3abb3"/></linearGradient><linearGradient id="tp1" x2="0" y2="1"><stop stop-color="#8d949c"/><stop offset=".4" stop-color="#f4f7f9"/><stop offset="1" stop-color="#a3abb3"/></linearGradient>` + R(0, 0, 600, 400, 's') + P('M300 0L250 0Q262 90 300 128Q338 90 350 0Z', 'n') + R(297, 120, 6, 280, 'n') + tape(118, 0, 76, 400) + tape(406, 0, 76, 400) + tape(0, 214, 600, 76) + R(289, 160, 22, 14, 'n') + R(289, 330, 22, 14, 'n'); },
+  // A halftone moon, the colour bar, and the editor's ring round the problem.
+  'press-proof': () => R(0, 0, 600, 400, 'r') + R(60, 40, 480, 290, 's') + loop(26 * 15, (i) => { const x = 70 + (i % 26) * 18.4, y = 52 + Math.floor(i / 26) * 19, m = Math.max(0, 1 - Math.hypot(x - 350, y - 170) / 128), r = 1.4 + 9.6 * Math.sqrt(m) + (y > 268 ? 5 : 0); return C(x.toFixed(1), y, r.toFixed(1), y > 268 ? 'nr' : 'p'); }) + loop(9, (i) => `<rect x="${60 + i * 34}" y="352" width="34" height="26" fill="var(--${['chart-2', 'chart-1', 'accent', 'chart-4', 'chart-2', 'chart-1', 'accent', 'chart-4', 'chart-5'][i]})" opacity="${i > 3 && i < 8 ? .5 : 1}"/>`) + [[60, 40, -1, -1], [540, 40, 1, -1], [60, 330, -1, 1], [540, 330, 1, 1]].map(([x, y, a, b]) => P(`M${x + a * 12} ${y}h${a * 30}M${x} ${y + b * 12}v${b * 26}`, 'o')).join('') + C(500, 365, 13, 'o') + P('M478 365h44M500 343v44', 'o') + P('M196 214C130 262 210 330 300 314S420 262 340 236 210 210 176 262', 'op', 'style="stroke-width:6;stroke-linecap:round;stroke:var(--nr,var(--on-surface-raised))"'),
+  // Sheets on a line above a basin with the pigment just dropped in.
+  'wash-house': () => R(0, 0, 600, 400, 'r') + P('M-10 52Q300 92 610 44', 'o', 'style="stroke-width:3"') + [[40, 158, 210], [214, 186, 178], [418, 146, 222]].map(([x, w, h], i) => { const y = 64 + (i === 1 ? 11 : 0); return P(`M${x} ${y}H${x + w}V${y + h}Q${x + w * .75} ${y + h - 20} ${x + w * .5} ${y + h}T${x} ${y + h}Z`, i === 1 ? 'a' : 's') + loop(3, (k) => P(`M${x + w * (k + 1) / 4} ${y + 14}q${k % 2 ? 9 : -7} ${h / 2} 0 ${h - 34}`, 'ol')) + loop(2, (k) => R(x + 14 + k * (w - 36), y - 12, 8, 26, 'p', 'rx="3"')); }).join('') + `<ellipse cx="300" cy="352" rx="214" ry="52" class="l"/><ellipse cx="300" cy="346" rx="196" ry="42" class="s"/>` + P('M300 342C250 318 180 336 206 356S330 376 372 356 440 326 396 324 300 330 312 348 380 356 366 342', 'op', 'style="stroke-width:13;stroke-linecap:round" opacity=".9"'),
+  // Close to the bridge: four strings and two f-holes.
+  'luthier': () => R(0, 0, 600, 400, 'a', 'style="fill:var(--surface)"') + loop(34, (i) => P(`M${i * 18} 0Q${i * 18 + (i % 3) * 4 - 4} 200 ${i * 18} 400`, 'ol', 'style="stroke:var(--line);stroke-width:1.5"')) + P('M-40 -40C130 40 120 130 66 200S130 360 -40 440Z', 'p') + P('M640 -40C470 40 480 130 534 200S470 360 640 440Z', 'p') + [1, -1].map((s) => `<g transform="translate(300 200) scale(${s} 1) translate(-300 -200)">` + P('M206 92C178 84 162 112 176 142S208 202 200 244 164 292 146 276', 'o', 'style="stroke-width:13;stroke-linecap:round;stroke:var(--on-surface)"') + C(206, 100, 12, 'n') + C(148, 268, 14, 'n') + '</g>').join('') + P('M250 -10H350L342 128H258Z', 'n') + P('M238 262C248 236 276 226 300 226S352 236 362 262L352 268C342 256 326 262 318 274H282C274 262 258 256 248 268Z', 'r', 'style="stroke:var(--on-surface);stroke-width:2"') + loop(4, (i) => P(`M${270 + i * 20} -10L${267 + i * 22} 230L${280 + i * 13} 410`, 'o', `style="stroke-width:${3.4 - i * .7};stroke:var(--surface-raised)"`)) + loop(4, (i) => P(`M${267 + i * 22} 230L${280 + i * 13} 410`, 'o', `style="stroke-width:${3.4 - i * .7};stroke:var(--on-surface)"`)),
+  // The string construction from the lesson. Turbulence breaks the stroke the way slate breaks chalk.
+  'slate-board': () => { const f = (c, w = 4) => `style="stroke:var(--${c});stroke-width:${w};fill:none;stroke-linecap:round"`; return `<filter id="ck" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence baseFrequency=".7" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="4"/></filter><rect width="600" height="400" fill="#6b4d33"/>` + R(20, 20, 560, 360, 's') + `<g filter="url(#ck)"><ellipse cx="300" cy="196" rx="212" ry="128" ${f('on-surface', 5)}/><path d="M131 196H469M300 52V340" ${f('muted', 2)} stroke-dasharray="9 9"/><path d="M131 196L388 80L469 196" ${f('chart-1', 4)}/><path d="M131 196L220 312L469 196" ${f('chart-2', 3)}/>` + C(131, 196, 8, 'a') + C(469, 196, 8, 'a') + C(388, 80, 9, 'p') + `<path d="M54 340q8 -14 16 0t16 0t16 0t16 0" ${f('chart-3')}/></g><text x="112" y="230" style="font:italic 400 22px var(--font-text);fill:var(--on-surface)">nail</text><text x="452" y="230" style="font:italic 400 22px var(--font-text);fill:var(--on-surface)">nail</text><text x="402" y="70" style="font:italic 400 22px var(--font-text);fill:var(--on-surface)">chalk</text>` + R(60, 372, 70, 12, 'p', 'rx="5"') + R(142, 372, 46, 12, 'a', 'rx="5"'); },
+  // Real signal flags: K L E, H N D, U C T. The five cloth colours are fixed, so they are written here.
+  'flag-locker': () => { const b = '#0a44c2', y = '#ffd500', r = '#e3122a', w = '#ffffff', q = (a, c, e, g) => [[0, 0, 1, 1, a], [1, 0, 1, 1, c], [0, 1, 1, 1, e], [1, 1, 1, 1, g]], v = (...c) => c.map((k, i) => [i * 2 / c.length, 0, 2 / c.length, 2, k]), h = (...c) => c.map((k, i) => [0, i * 2 / c.length, 2, 2 / c.length, k]); const flags = [v(y, b), q(y, '#12182c', '#12182c', y), h(b, r), v(w, r), Array.from({ length: 16 }, (_, i) => [(i % 4) / 2, Math.floor(i / 4) / 2, .5, .5, (i + Math.floor(i / 4)) % 2 ? w : b]), h(y, b, b, y), q(r, w, w, r), h(b, w, r, w, b), v(r, w, b)]; return R(0, 0, 600, 400, 'l') + flags.map((f, i) => { const x = 113 + (i % 3) * 126, z = 12 + Math.floor(i / 3) * 128; return R(x, z, 122, 120, 'nr') + f.map(([a, c, d, e, k]) => `<rect x="${(x + 7 + a * 54).toFixed(1)}" y="${(z + 6 + c * 54).toFixed(1)}" width="${(d * 54 + .4).toFixed(1)}" height="${(e * 54 + .4).toFixed(1)}" fill="${k}"/>`).join(''); }).join(''); }
+};
+const $ = (s) => document.querySelector(s);
+const root = document.documentElement;
+const GROUPS = {
+  colour: 'surface on-surface surface-raised on-surface-raised muted muted-raised line line-raised control control-raised primary on-primary accent on-accent danger on-danger success on-success link link-raised chart-1 chart-2 chart-3 chart-4 chart-5 chart-6'.split(' '),
+  type: 'font-display font-text display-weight display-tracking display-leading display-stretch text-weight'.split(' '),
+  shape: 'radius-s radius-m radius-l density border-width shadow'.split(' '),
+  motion: 'duration-fast duration ease'.split(' ')
+};
+const PAIRS = [['on-surface', 'surface'], ['muted', 'surface'], ['link', 'surface'], ['on-surface-raised', 'surface-raised'], ['muted-raised', 'surface-raised'], ['link-raised', 'surface-raised'], ['on-primary', 'primary'], ['on-accent', 'accent'], ['on-danger', 'danger'], ['on-success', 'success'], ['control', 'surface', 3], ['control-raised', 'surface-raised', 3], ...[1, 2, 3, 4, 5, 6].map((n) => [`chart-${n}`, 'surface-raised', 3])];
+const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+// Values are read back from the page, so the copy and the readout can never disagree with themes.css.
+const token = (name) => getComputedStyle(root).getPropertyValue(`--${name}`).trim();
+const light = (hex) => { const [r, g, b] = [1, 3, 5].map((i) => { const s = parseInt(hex.slice(i, i + 2), 16) / 255; return s <= .04045 ? s / 12.92 : ((s + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * b; };
+const ratio = (a, b) => { const [x, y] = [light(a), light(b)].sort((p, q) => q - p); return (x + .05) / (y + .05); };
+const stillReader = matchMedia('(prefers-reduced-motion: reduce)');
+let current;
+
+function cssText() {
+  const dark = root.dataset.scheme === 'dark' && current.companion;
+  const part = (title, names) => `  /* ${title} */\n${names.map((n) => `  --${n}: ${token(n)};`).join('\n')}`;
+  return `/* ${dark ? `${current.companion}, dark companion of ${current.title}` : current.title}. ${current.origin} */\n:root {\n  color-scheme: ${dark ? 'dark' : current.scheme};\n${Object.entries(GROUPS).map(([t, n]) => part(t, n)).join('\n')}\n}\n@media (prefers-reduced-motion: reduce) {\n  :root { --duration-fast: 0ms; --duration: 0ms; }\n}\n`;
+}
+
+function paint() {
+  $('#pairs').innerHTML = PAIRS.map(([f, b, min = 4.5]) => {
+    const r = ratio(token(f), token(b)); // rounded down, so 4.496 can never be shown as 4.50
+    const ok = r >= min;
+    const sample = min === 4.5 ? `<span class="chip" style="background:var(--${b});color:var(--${f})">Text</span>` : `<span class="chip" style="background:var(--${b})"><span style="display:block;height:.75rem;margin:.375rem 0;background:var(--${f})"></span></span>`;
+    return `<tr><td>${sample}</td><td>${f} on ${b}</td><td>${min}</td><td>${(Math.floor(r * 100) / 100).toFixed(2)} ${ok ? 'pass' : 'FAIL'}</td></tr>`;
+  }).join('');
+  $('#css').textContent = cssText();
+}
+
+function show(name, scheme = 'base') {
+  current = THEMES.find((t) => t.name === name) ?? THEMES[1];
+  const s = SAMPLES[current.name];
+  const dark = scheme === 'dark' && current.companion;
+  root.dataset.theme = current.name;
+  root.dataset.scheme = dark ? 'dark' : 'base';
+  root.style.setProperty('--k', s.k);
+  $('#hero').dataset.layout = s.l;
+  $('#grid').classList.toggle('flip', Boolean(s.f));
+  const words = s.w.split('|');
+  WORDS.forEach((k, i) => { document.querySelector(`[data-t="${k}"]`).textContent = words[i]; });
+  const cell = (c) => (c[0] === '*' ? `<td data-flag><span>${esc(c.slice(1))}</span></td>` : `<td>${esc(c)}</td>`);
+  $('#th').innerHTML = s.th.split('|').map((c) => `<th scope="col">${esc(c)}</th>`).join('');
+  $('#tb').innerHTML = s.tr.map((r) => `<tr>${r.split('|').map(cell).join('')}</tr>`).join('');
+  [$('#f1').value, $('#f3').value] = s.v;
+  $('#f2').innerHTML = s.o.map((o) => `<option>${esc(o)}</option>`).join('');
+  // Second question in every sample form is a choice between the two options, so it shares one label.
+  $('[data-t="f2"]').textContent = 'Choose one';
+  $('#sent').textContent = '';
+  // Values are printed on the bars: nothing here depends on hover.
+  $('#kinds').innerHTML = s.x.split('|').map((x, i) => { const [, label, v] = /^(.*) (\d+)$/.exec(x); return `<li><span>${esc(label)}</span><i style="--v:${v};background:var(--chart-${i + 1})"></i><b>${v}</b></li>`; }).join('');
+  const y = s.y.split(' ').map(Number);
+  const top = Math.max(...y);
+  $('#year').innerHTML = y.map((v, i) => `<li${v === top ? ' class="peak"' : ''} style="--v:${v}"><b>${v}</b><i></i><span><span aria-hidden="true">${'JFMAMJJASOND'[i]}</span><span class="sr">${['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][i]}</span></span></li>`).join('');
+  $('#art').innerHTML = `<svg viewBox="0 0 600 400" preserveAspectRatio="xMidYMid slice">${MOTIFS[current.name]()}</svg>`;
+  $('#about').innerHTML = `<strong>${esc(dark ? current.companion : current.title)}</strong> is ${current.mood.map((m) => (dark && m === 'light' ? 'dark' : m)).join(', ')}. ${dark ? `Dark companion of ${esc(current.title)}.` : esc(current.use) + '.'}`;
+  $('#schemes').hidden = !current.companion;
+  document.querySelectorAll('[name="scheme"]').forEach((r) => { r.checked = r.value === (dark ? 'dark' : 'base'); });
+  $('#n-title').textContent = current.title;
+  $('#n-origin').textContent = current.origin;
+  $('#n-use').textContent = `Good for: ${current.use.toLowerCase()}. ${current.companion ? `Its dark companion is called ${current.companion}.` : 'It has no companion: the subject only exists in this light.'}`;
+  const input = document.querySelector(`[name="theme"][value="${current.name}"]`);
+  input.checked = true;
+  // Scroll only the shelf, never the page.
+  const shelf = $('#shelf');
+  const spine = input.parentElement;
+  shelf.scrollTo({ left: spine.offsetLeft - shelf.clientWidth / 2 + spine.offsetWidth / 2, behavior: stillReader.matches ? 'instant' : 'smooth' });
+  paint();
+  try { history.replaceState(null, '', `#${current.name}${dark ? '/dark' : ''}`); } catch { /* some viewers forbid it */ }
+}
+
+$('#shelf').innerHTML = THEMES.map((t) => `<label class="spine" data-theme="${t.name}"${/lido|sweet|pattern|flag/.test(t.name) ? ' data-w="wide"' : ''}><input type="radio" name="theme" value="${t.name}"><span>${t.title}</span></label>`).join('');
+for (const id of ['#picker', '#bar', '#readout', '#code']) $(id).hidden = false;
+$('#shelf').addEventListener('change', (e) => show(e.target.value));
+$('#schemes').addEventListener('change', (e) => show(current.name, e.target.value));
+$('#form').addEventListener('submit', (e) => { e.preventDefault(); $('#sent').textContent = 'This is a sample, so nothing was sent.'; });
+$('#copy').addEventListener('click', async (e) => {
+  const button = e.currentTarget;
+  try { await navigator.clipboard.writeText(cssText()); button.textContent = 'Copied'; } catch {
+    // The clipboard is blocked in some embedded views: open the code and select it instead.
+    $('#code').open = true;
+    getSelection().selectAllChildren($('#css'));
+    $('#css').focus();
+    button.textContent = 'Selected below, press Ctrl or Cmd C';
+  }
+  setTimeout(() => { button.textContent = 'Copy this theme’s CSS'; }, 2500);
+});
+const go = () => { const [n, d] = location.hash.slice(1).split('/'); show(THEMES.some((t) => t.name === n) ? n : 'tide-table', d); };
+addEventListener('hashchange', () => { if (THEMES.some((t) => location.hash.startsWith(`#${t.name}`))) go(); });
+go();
+</script>
+</body>
+</html>
