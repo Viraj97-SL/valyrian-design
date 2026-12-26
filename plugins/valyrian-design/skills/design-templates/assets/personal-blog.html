@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Second Thoughts, by a piano tuner</title>
+<!-- valyrian: {"title":"Second Thoughts, a blog that corrects itself","category":"Templates","use":"A personal site led by writing, where old posts stay up and later notes are part of the pleasure","tags":["blog","writing","reading","tags","typography"],"tech":"One file with a hash router, semantic del and ins, margin notes in CSS grid, a small Web Audio figure"} -->
+<meta name="description" content="Ines Marlow tunes pianos and changes her mind in public. Six short pieces, each with its corrections left in.">
+<style>
+@font-face{font-family:"Crimson Pro";src:url("../../design-library/fonts/crimsonpro.woff2") format("woff2");font-weight:200 900;font-display:swap}
+@font-face{font-family:"Caveat";src:url("../../design-library/fonts/caveat.woff2") format("woff2");font-weight:400 700;font-display:swap}
+@font-face{font-family:"Karla";src:url("../../design-library/fonts/karla.woff2") format("woff2");font-weight:200 800;font-display:swap}
+/* ---------- Knobs ---------- */
+:root{
+  --felt:#cfe0d4;      /* the green felt under the strings, washed out */
+  --felt-2:#bcd2c3;
+  --ink:#14251e;       /* 11:1 on felt */
+  --soft:#3d5349;      /* 6:1 on felt */
+  --pencil:#a82612;    /* red pencil. Only ever a correction */
+  --text:"Crimson Pro",Georgia,"Times New Roman",serif;
+  --hand:"Caveat","Segoe Print","Bradley Hand",cursive;
+  --ui:"Karla","Helvetica Neue",Arial,sans-serif;
+  --size:1.375rem;     /* reading size. The buttons in the header change it */
+  --edge:clamp(1.25rem,5vw,6rem);
+}
+*,::before,::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--felt);color:var(--ink);font:400 1.0625rem/1.5 var(--ui);min-height:100vh;display:flex;flex-direction:column}
+main{flex:1}
+h1,h2,h3,p,ul,ol,figure,fieldset{margin:0;padding:0;border:0}ul,ol{list-style:none}
+a{color:inherit;text-underline-offset:.18em;text-decoration-thickness:1px}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}svg{display:block}
+:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
+[tabindex="-1"]:focus{outline:0}
+.skip{position:absolute;left:1rem;top:-6rem;background:var(--ink);color:#fff;padding:.7rem 1rem;z-index:9}.skip:focus{top:.5rem}
+
+.top{display:flex;flex-wrap:wrap;gap:.4rem 1.8rem;align-items:center;padding:1.2rem var(--edge)}
+.top>a:first-child{font:600 1.5rem/1.2 var(--text);text-decoration:none;margin-right:auto;letter-spacing:-.01em}
+.top nav{display:flex;gap:1.4rem}.top nav a{padding:.35rem 0;text-decoration:none}.top nav a:hover,.top nav a[aria-current]{text-decoration:underline}
+.tools{display:flex;gap:.5rem}
+.tools button{background:none;border:1px solid var(--ink);min-height:2.6rem;padding:.3rem .9rem;border-radius:3px}
+.tools button:hover{background:var(--felt-2)}.tools button[aria-pressed=true]{background:var(--ink);color:#fff}
+.tools .sz{width:2.6rem;padding:0;font-family:var(--text);font-size:1.2rem;line-height:1}.tools .sz+.sz{font-size:1.6rem}
+
+/* ---------- Corrections ----------
+   <del> and <ins> carry the meaning, so a screen reader or a feed reader gets the joke too.
+   The strike is a drawn line, stretched over the words, because a ruled one looks printed. */
+del{text-decoration:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 20' preserveAspectRatio='none'%3E%3Cpath d='M1 12C30 7 52 13 84 9s60-3 88-1 20 3 27-2' fill='none' stroke='%23a82612' stroke-width='3.4' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") 0 58%/100% .34em no-repeat;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+@media (min-width:761px){:is(.posts.all li:first-child,.ph,.about) del{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 20' preserveAspectRatio='none'%3E%3Cpath d='M1 12C30 7 52 13 84 9s60-3 88-1 20 3 27-2' fill='none' stroke='%23a82612' stroke-width='6.5' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E")}}
+ins{text-decoration:none;font-family:var(--hand);font-weight:700;color:var(--pencil);letter-spacing:0;font-size:1.08em;line-height:.8}
+.first del{background:none!important}
+.first ins,.first aside{display:none!important}.first mark{background:none}
+.only-first{display:none}
+
+/* ---------- Index ---------- */
+.hello{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:1rem clamp(1rem,2vw,2rem);padding:clamp(1.5rem,4vw,4rem) var(--edge) clamp(2rem,4vw,4rem)}
+.hello p{grid-column:4/11;font:400 clamp(1.35rem,2.1vw,2rem)/1.36 var(--text);text-wrap:pretty}
+.posts li{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:.6rem clamp(1rem,2vw,2rem);padding:clamp(1.6rem,3vw,3rem) var(--edge)}
+.posts li>.meta{grid-column:1/4}.posts li>div:last-child{grid-column:4/-1}
+.posts li:nth-child(even){background:#d8e6dc}
+.meta{color:var(--soft)}.meta time,.meta span{display:block}
+.posts h2{font:400 clamp(2.4rem,5.6vw,6.2rem)/.98 var(--text);letter-spacing:-.035em;text-wrap:balance;max-width:15em}
+/* The newest post is set much larger: a blog has a front page as well as an archive. */
+.posts.all li:first-child h2{font-size:clamp(3.2rem,11vw,13rem);line-height:.86;letter-spacing:-.05em;font-weight:300}
+.posts.all li:first-child{padding-top:0;padding-bottom:clamp(3rem,6vw,6rem)}
+.posts.all li:first-child>div:last-child{grid-column:1/-1}.posts.all li:first-child>.meta{grid-column:1/-1;display:flex;gap:1.5rem}
+.posts h2 a{text-decoration:none}.posts h2 a:hover{text-decoration:underline;text-decoration-thickness:.03em;text-underline-offset:.12em}
+.posts h2+p{font:400 1.35rem/1.4 var(--text);margin-top:.8rem;max-width:34em}
+.tags a{display:inline-block;padding:.2rem 0;margin-right:.9rem}
+.posts .tags{margin-top:.5rem}
+.filter{display:flex;flex-wrap:wrap;gap:.2rem 1.6rem;align-items:baseline;padding:1.6rem var(--edge);border-top:1px solid var(--ink)}
+.filter a{padding:.35rem 0;font:400 1.35rem/1.2 var(--text)}.filter a[aria-current]{text-decoration:none;font-weight:700}.filter i{font:400 1rem/1 var(--ui);color:var(--soft)}
+.posts li[hidden]{display:none}
+.tagh{font:300 clamp(3rem,9vw,9rem)/.9 var(--text);letter-spacing:-.045em;padding:clamp(1.5rem,4vw,4rem) var(--edge)}
+
+/* ---------- Article: a text column and a margin wide enough to argue in ---------- */
+.ph{padding:clamp(2rem,5vw,5rem) var(--edge) clamp(2rem,4vw,4rem);max-width:100rem}
+.ph .meta{display:flex;flex-wrap:wrap;gap:0 1.5rem;margin-bottom:1rem}
+.ph h1{font:300 clamp(3rem,9.4vw,10.5rem)/.88 var(--text);letter-spacing:-.045em;text-wrap:balance}
+.text{padding:0 var(--edge) clamp(3rem,6vw,6rem);--col:min(33rem,100%);font-size:var(--size)}
+.p{display:grid;grid-template-columns:minmax(0,34em) minmax(0,15em);gap:0 clamp(1.5rem,4vw,4.5rem);margin-left:clamp(0rem,17vw,22rem)}
+.p>p{font:400 1em/1.52 var(--text);hanging-punctuation:first;text-wrap:pretty}
+.p+.p{margin-top:.95em}
+.p:first-child>p{font-size:1.22em;line-height:1.42}
+.p>h2{font:600 1.35em/1.15 var(--text);letter-spacing:-.015em;margin-top:.9em}
+aside{font:500 1.18em/1.12 var(--hand);color:var(--pencil);align-self:center;rotate:-1.2deg}
+.p:nth-child(3n) aside{rotate:.8deg}
+aside b{font-weight:700;display:block}
+/* The passage the note argues with is underlined by hand. */
+mark{color:inherit;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 8' preserveAspectRatio='none'%3E%3Cpath d='M1 5C40 2 70 6 110 4s60-1 89 0' fill='none' stroke='%23a82612' stroke-width='2' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") 0 100%/100% .22em no-repeat;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.beats{margin:1.6em 0 1.6em clamp(0rem,17vw,22rem);max-width:calc(49em + 4.5rem);background:var(--ink);color:#e6f0e9;padding:clamp(1rem,2.4vw,2rem);font:400 1.0625rem/1.4 var(--ui)}
+.beats svg{width:100%;height:clamp(6rem,12vw,10rem)}.beats path{stroke:#cfe0d4;stroke-width:2;vector-effect:non-scaling-stroke}
+.beats .row{display:grid;grid-template-columns:auto minmax(9rem,auto) minmax(0,1fr);gap:.8rem 1.6rem;align-items:center;margin-top:1rem}
+.beats button{background:#cfe0d4;color:var(--ink);border:0;border-radius:3px;min-height:2.9rem;padding:.5rem 1.2rem;font-weight:700}.beats button:hover{background:#fff}
+.beats output{display:block;font-weight:700;color:#fff;font-variant-numeric:tabular-nums}.beats input{width:100%;height:2.75rem;accent-color:#f08a72;margin:0}
+.beats :focus-visible{outline-color:#fff}
+.next{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid var(--ink)}
+.next a{padding:1.6rem var(--edge) 2rem;font:400 clamp(1.5rem,2.6vw,2.6rem)/1.05 var(--text);letter-spacing:-.02em;text-decoration:none}
+.next a+a{border-left:1px solid var(--ink)}.next a:hover{background:var(--felt-2)}.next span{display:block;font:400 1.0625rem/1.5 var(--ui);letter-spacing:0;color:var(--soft)}
+
+/* ---------- Letter ---------- */
+.wrong{background:#f2f6f2;padding:clamp(3rem,6vw,6rem) var(--edge);display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:1.5rem clamp(1rem,2vw,2rem)}
+.wrong>div{grid-column:1/6}.wrong h2{font:300 clamp(2.4rem,5vw,5.2rem)/.92 var(--text);letter-spacing:-.04em}.wrong>div p{font:400 1.25rem/1.4 var(--text);margin-top:1rem;max-width:24em}
+.wrong form,.wrong .sent{grid-column:7/-1;display:grid;gap:1.2rem}.wrong [hidden]{display:none}
+.wrong label{font-weight:700;display:block;margin-bottom:.35rem}
+.wrong :is(input,textarea){width:100%;border:1px solid var(--ink);border-radius:3px;background:#fff;padding:.7rem .9rem;min-height:3rem}
+.wrong textarea{min-height:9rem;font:400 1.3rem/1.4 var(--text);display:block;resize:vertical}
+.wrong [aria-invalid=true]{border:2px solid var(--pencil)}
+.err{color:var(--pencil);font:700 1.45rem/1.1 var(--hand);margin-top:.35rem}.err:empty{display:none}
+.send{background:var(--ink);color:#fff;border:0;border-radius:3px;min-height:3.1rem;padding:.7rem 1.6rem;font-weight:700;justify-self:start}.send:hover{background:#2c473b}.send[aria-busy=true]{background:#5a6f64}
+.sent p:first-child{font:700 2.6rem/1 var(--hand);color:var(--pencil)}
+.sent blockquote{margin:0;font:400 1.3rem/1.4 var(--text);border:0;padding:0;white-space:pre-line}
+
+.about{padding:clamp(1.5rem,4vw,4rem) var(--edge) clamp(3rem,6vw,6rem)}
+.about h1{font:300 clamp(3rem,9.4vw,10.5rem)/.88 var(--text);letter-spacing:-.045em;margin-bottom:clamp(2rem,4vw,4rem)}
+.about ins{white-space:nowrap}
+.about p{font:400 clamp(1.3rem,1.8vw,1.7rem)/1.45 var(--text);max-width:32em;margin-left:clamp(0rem,25vw,30rem)}.about p+p{margin-top:.9em}
+footer{border-top:1px solid var(--ink);padding:1.6rem var(--edge) 2.2rem;display:flex;flex-wrap:wrap;gap:.6rem 2.5rem;justify-content:space-between}
+footer p{max-width:60ch}
+.js .view{display:none}.js .view.on{display:block}
+html:not(.js) :is(.js-only,#none){display:none!important}
+
+@media (max-width:1050px){
+  /* No room for a margin, so the note goes under the line it argues with. */
+  .p{grid-template-columns:minmax(0,34em);margin-left:0}.beats{margin-left:0}
+  aside{margin:.5em 0 .3em 2.2rem;max-width:20em}
+}
+@media (max-width:760px){
+  :root{--size:1.25rem}
+  .top>a:first-child{flex-basis:100%}.tools{margin-left:auto}
+  .hello p,.posts li>.meta,.posts li>div:last-child,.wrong>div,.wrong form,.wrong .sent{grid-column:1/-1}
+  .posts li>.meta{display:flex;gap:1.2rem}
+  .beats .row{grid-template-columns:minmax(0,1fr)}.beats button{justify-self:start}
+  .next{grid-template-columns:minmax(0,1fr)}.next a+a{border-left:0;border-top:1px solid var(--ink)}
+}
+@media (max-width:420px){.top{gap:.4rem 1rem}.top nav{gap:1rem}.tools button.full{padding:.3rem .6rem}}
+/* The first strike is drawn once, on arrival. It is the only thing on the site that moves by itself. */
+@media (prefers-reduced-motion:no-preference){.js .posts.all li:first-child del{animation:strike 1s .35s cubic-bezier(.5,0,.2,1) backwards}@keyframes strike{from{background-size:0 .34em}}}
+@media (min-width:1900px){html{font-size:120%}}
+@media print{.top,.wrong,.next,.beats,footer{display:none}body{background:#fff}}
+</style>
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<a class="skip" href="#main" onclick="event.preventDefault();document.querySelector('.view.on h1,.view.on h2')?.focus()">Skip to content</a>
+<div class="top"><a href="#index">Second Thoughts</a><nav aria-label="Main"><a href="#index" data-nav="index">Writing</a><a href="#about" data-nav="about">About</a></nav>
+  <div class="tools js-only"><button type="button" class="full" id="first" aria-pressed="false">First draft</button><button type="button" class="sz" data-z="-1" aria-label="Smaller text">A</button><button type="button" class="sz" data-z="1" aria-label="Larger text">A</button></div></div>
+<main id="main">
+<section class="view on" id="index" data-title="Second Thoughts">
+  <h1 tabindex="-1" class="skip">Second Thoughts</h1>
+  <ol class="posts all" id="posts">
+<li data-tags="tuning ears"><div class="meta"><time datetime="2026-11-29">29 November 2026</time><span>2 minutes</span></div><div><h2><a href="#never-in-tune"><del>Every piano wants to be</del> <ins>No piano is ever</ins> in tune</a></h2><p>What I tell people when they ask how long it will last.</p><p class="tags"><a href="#tag-tuning">Tuning</a> <a href="#tag-ears">Ears</a></p></div></li>
+<li data-tags="ears"><div class="meta"><time datetime="2026-09-14">14 September 2026</time><span>1 minute</span></div><div><h2><a href="#listen-less">Listen <del>harder</del> <ins>less</ins></a></h2><p>An apprentice, a bad piece of advice, and a kettle.</p><p class="tags"><a href="#tag-ears">Ears</a></p></div></li>
+<li data-tags="people"><div class="meta"><time datetime="2026-06-02">2 June 2026</time><span>1 minute</span></div><div><h2><a href="#worst-piano">The <del>best</del> <ins>worst</ins> piano in town</a></h2><p>It lives in a chapel hall, next to the stacking chairs.</p><p class="tags"><a href="#tag-people">People</a></p></div></li>
+<li data-tags="people money"><div class="meta"><time datetime="2026-03-21">21 March 2026</time><span>1 minute</span></div><div><h2><a href="#lost-key">Never <del>apologise</del> <ins>charge</ins> for a sticking key</a></h2><p>What is really under there, with a full list.</p><p class="tags"><a href="#tag-people">People</a> <a href="#tag-money">Money</a></p></div></li>
+<li data-tags="people"><div class="meta"><time datetime="2025-12-08">8 December 2025</time><span>1 minute</span></div><div><h2><a href="#leave-a-piano">How to <del>move</del> <ins>leave</ins> a piano</a></h2><p>The practical guide became a different thing halfway down.</p><p class="tags"><a href="#tag-people">People</a></p></div></li>
+<li data-tags="tuning ears"><div class="meta"><time datetime="2025-08-17">17 August 2025</time><span>1 minute</span></div><div><h2><a href="#quiet-room"><del>Silence</del> <ins>A fridge</ins> is the enemy</a></h2><p>On the noises you own and have stopped noticing.</p><p class="tags"><a href="#tag-tuning">Tuning</a> <a href="#tag-ears">Ears</a></p></div></li>
+  </ol>
+  <nav class="filter" id="tags" aria-label="Posts by subject"><a href="#index" data-tag="">Everything</a><a href="#tag-tuning" data-tag="tuning">Tuning <i>2</i></a><a href="#tag-ears" data-tag="ears">Ears <i>3</i></a><a href="#tag-people" data-tag="people">People <i>3</i></a><a href="#tag-money" data-tag="money">Money <i>1</i></a></nav>
+</section>
+<section class="view js-only" id="tag" data-title="Subject"><h1 class="tagh" tabindex="-1" id="tagh"></h1><ol class="posts" id="tagposts"></ol><nav class="filter" id="tags2" aria-label="Other subjects"></nav></section>
+<article class="view post" id="never-in-tune" data-title="No piano is ever in tune"><header class="ph"><p class="meta"><time datetime="2026-11-29">29 November 2026</time> <span>2 minutes to read</span> <span class="tags"><a href="#tag-tuning">Tuning</a> <a href="#tag-ears">Ears</a></span></p><h1 tabindex="-1"><del>Every piano wants to be</del> <ins>No piano is ever</ins> in tune</h1></header>
+<div class="text"><div class="p"><p>People ask how long a tuning will last. I used to say six months, because it sounded like an answer. The honest reply is that it starts to go while I am putting on my coat.</p></div><div class="p"><p>A piano has more than two hundred strings, pulling with a force you would measure in tonnes. The wood they pull on drinks from the air in wet weather and gives it back when the heating comes on. <mark>Nothing in there is standing still.</mark> Tuning is not setting a clock. It is more like combing hair.</p><aside><b>2026</b> A client wrote to say hers was still perfect after two years. She had stopped playing it.</aside></div><div class="p"><p>But that is only the small reason. The big one is arithmetic, and it would be true of a piano made of stone.</p></div><div class="p"><h2>The sum that does not come out</h2></div><div class="p"><p>Take a note, go up by a perfect fifth, and do it again twelve times. You should land on the note you began with, seven octaves higher. You do not. You land slightly sharp, by about a quarter of a semitone. Nobody made a mistake. Three-halves multiplied by itself will never be a power of two.</p></div><div class="p"><p>So the error has to go somewhere. For a few centuries people swept it into one corner, and left one fifth on the keyboard that howled. <mark>Now we spread it thinly over all of them.</mark> Every fifth on a modern piano is a hair too narrow. Every major third is a good deal too wide. We have all heard this since we were born, so we call it in tune.</p><aside><b>2024</b> I once called this “a compromise”. A harpsichord maker corrected me: a compromise is when both sides know.</aside></div><div class="p"><h2>What I actually do</h2></div><div class="p"><p>I listen for beats. When two strings are nearly the same, the sound swells and fades, like somebody slowly opening and closing a door. The closer they get, the slower the door. When it stops moving, the strings agree.</p></div><div class="beats js-only" id="beats"><svg viewBox="0 0 800 150" role="img" aria-label="The sound of two strings added together, swelling and fading"><path id="wave" fill="none"/></svg><div class="row"><button type="button" id="bplay">Play both strings</button><label for="det">Second string <output id="dout" for="det">3 beats a second</output></label><input id="det" type="range" min="0" max="8" step="0.1" value="3"></div></div><div class="p"><p>Bring the second string down until the door stands still. That is the whole job, more than two hundred times over, except that for most intervals I do not want it to stop. I want it to beat at exactly the right speed. I count wrongness for a living.</p></div><div class="p"><p>So: no piano wants to be in tune. It wants to be a box of wood and wire at rest. You and I are the ones who want something. I find that a much friendlier way to begin the morning.</p><aside><b>2026</b> The old title said what I hoped was true. I have left it there so you can see me hoping.</aside></div></div>
+<nav class="next" aria-label="More posts"><a href="#listen-less"><span>Before this</span>Listen less</a></nav></article>
+<article class="view post" id="listen-less" data-title="Listen less"><header class="ph"><p class="meta"><time datetime="2026-09-14">14 September 2026</time> <span>1 minute to read</span> <span class="tags"><a href="#tag-ears">Ears</a></span></p><h1 tabindex="-1">Listen <del>harder</del> <ins>less</ins></h1></header>
+<div class="text"><div class="p"><p>For nine years I told every apprentice to listen harder. I said it kindly, and I said it a lot. It is what my teacher told me, and I turned out all right.</p></div><div class="p"><p>Then I watched Bea do it. She leaned in. She screwed up her eyes. Her shoulders came up around her ears, and the hand on the lever went stiff. <mark>She was listening so hard that she had stopped hearing.</mark></p><aside><b>2025</b> She has her own round now, and more work than I do. She still leans in, but only for show.</aside></div><div class="p"><p>Hearing beats is like seeing the second picture in one of those drawings of a vase and two faces. Staring does not help. You look slightly past it, and wait, and there it is, and afterwards you cannot stop seeing it.</p></div><div class="p"><p>So I put the kettle on. I told Bea to play the octave and tell me about her journey over. She talked about roadworks and pressed the keys, and after a minute she stopped in the middle of a sentence and said, “Oh. It’s wobbling.”</p></div><div class="p"><p>The advice I give now is less impressive. Play the note. Think about something else. The wobble will come and tell you when it is ready.</p><aside><b>2026</b> A reader who births calves for a living says it is the same with them.</aside></div></div>
+<nav class="next" aria-label="More posts"><a href="#worst-piano"><span>Before this</span>The worst piano in town</a><a href="#never-in-tune"><span>After this</span>No piano is ever in tune</a></nav></article>
+<article class="view post" id="worst-piano" data-title="The worst piano in town"><header class="ph"><p class="meta"><time datetime="2026-06-02">2 June 2026</time> <span>1 minute to read</span> <span class="tags"><a href="#tag-people">People</a></span></p><h1 tabindex="-1">The <del>best</del> <ins>worst</ins> piano in town</h1></header>
+<div class="text"><div class="p"><p>The best piano in town belongs to a man who does not play. It is black, nine feet long, and stands in a room kept at the right dampness by a machine. I tune it four times a year. <mark>I have never found it out of tune.</mark></p><aside><b>2026</b> He has started lessons. He is seventy-four. I found it badly out last month and was delighted.</aside></div><div class="p"><p>The worst is in the chapel hall on Slater Street. It has a cup ring on every flat surface. One of its feet is a hymn book. Two notes in the bass share a string that I tied together myself, with a knot I am not proud of.</p></div><div class="p"><p>It is played by a toddler group on Mondays, a choir on Tuesdays, a tea dance on Thursdays, and on Sundays by a retired bus driver with enormous hands who knows forty hymns and takes them all at the same speed. By Friday it sounds like a drawer of spoons.</p></div><div class="p"><p>I charge the hall half and stay twice as long. I had always thought of that as a favour to them. I have started to think it is the other way round. The black piano pays my rent. The other one tells me what the work is for.</p><aside><b>2026</b> So I changed the title. I had been using the wrong meaning of “best”.</aside></div></div>
+<nav class="next" aria-label="More posts"><a href="#lost-key"><span>Before this</span>Never charge for a sticking key</a><a href="#listen-less"><span>After this</span>Listen less</a></nav></article>
+<article class="view post" id="lost-key" data-title="Never charge for a sticking key"><header class="ph"><p class="meta"><time datetime="2026-03-21">21 March 2026</time> <span>1 minute to read</span> <span class="tags"><a href="#tag-people">People</a> <a href="#tag-money">Money</a></span></p><h1 tabindex="-1">Never <del>apologise</del> <ins>charge</ins> for a sticking key</h1></header>
+<div class="text"><div class="p"><p>A key that will not come back up is nearly always the same problem: something fell in. The repair takes four minutes. You lift the fall, ease out the key, and collect whatever is there.</p></div><div class="p"><p>Things I have collected: pencils, so many pencils. A milk tooth. A train ticket to a town that no longer has a station. Half a biscuit. A love letter, which I put back. <mark>Eleven pounds and forty pence, over the years.</mark></p><aside><b>2026</b> Fourteen pounds now. Coins are getting rarer. Hair clips are holding steady.</aside></div><div class="p"><p>In my first year I charged the full visit for this. I wrote a note called “Never apologise for a sticking key”, about knowing your worth. I had been reading a book about business.</p></div><div class="p"><p>Then a woman paid me in cash, counted it out, and said she could have bought her son new shoes with that. She was not angry. She only said it, the way you say it looks like rain.</p></div><div class="p"><p>Knowing your worth is fine. I still charge properly for proper work, and I do not say sorry for it. But four minutes and a biscuit is not work. It is manners.</p></div></div>
+<nav class="next" aria-label="More posts"><a href="#leave-a-piano"><span>Before this</span>How to leave a piano</a><a href="#worst-piano"><span>After this</span>The worst piano in town</a></nav></article>
+<article class="view post" id="leave-a-piano" data-title="How to leave a piano"><header class="ph"><p class="meta"><time datetime="2025-12-08">8 December 2025</time> <span>1 minute to read</span> <span class="tags"><a href="#tag-people">People</a></span></p><h1 tabindex="-1">How to <del>move</del> <ins>leave</ins> a piano</h1></header>
+<div class="text"><div class="p"><p>First, measure the doors. Then measure them again with the handles on. An upright weighs about as much as three grown men, and unlike three grown men it will not help you on the stairs.</p></div><div class="p"><p>Take off anything that comes off. Tape the lid shut. Use a proper trolley, and never the little wheels on the piano itself. <mark>Those wheels are for decoration and lawsuits.</mark> Put the strongest person at the bottom, and the calmest person in charge.</p><aside><b>2025</b> All still correct, if this is what you came for.</aside></div><div class="p"><p>I had got that far when Mr Adeyemi rang. He was moving in with his daughter, to a flat on the third floor. He had measured everything twice. There was no way in for the piano, and he knew it, and he wanted me to come and tune it anyway.</p></div><div class="p"><p>It took me an hour and a half. He sat behind me the whole time. When I had finished he played one tune, right through, with the repeats. Then he closed the lid and gave me the key to the lid, which I did not know what to do with, and still have.</p></div><div class="p"><p>So here is the guide to leaving one. Have it tuned first. Play it once more. Do not sell it to somebody who only wants it for the corner. Then ring round the schools, and take whatever they offer, and do not watch it go down the path.</p><aside><b>2026</b> It went to a primary school. I tune it there now. It has a cup ring already.</aside></div></div>
+<nav class="next" aria-label="More posts"><a href="#quiet-room"><span>Before this</span>A fridge is the enemy</a><a href="#lost-key"><span>After this</span>Never charge for a sticking key</a></nav></article>
+<article class="view post" id="quiet-room" data-title="A fridge is the enemy"><header class="ph"><p class="meta"><time datetime="2025-08-17">17 August 2025</time> <span>1 minute to read</span> <span class="tags"><a href="#tag-tuning">Tuning</a> <a href="#tag-ears">Ears</a></span></p><h1 tabindex="-1"><del>Silence</del> <ins>A fridge</ins> is the enemy</h1></header>
+<div class="text"><div class="p"><p>Before I unpack, I ask people to turn off the fridge. They look at me as if I had asked for their shoes. Then they turn it off, and we both hear the room go wide.</p></div><div class="p"><p>Most fridges hum a low, slightly flat note. <mark>Every house has a key, and nobody who lives there knows what it is.</mark> I tuned for a whole afternoon once against a fish tank. The piano was perfect until they moved the fish.</p><aside><b>2026</b> I still ask the key of the house. People love knowing. One family are in A flat and have put it on the gate.</aside></div><div class="p"><p>I used to think I needed silence, and I wrote a stern little post about it. I had confused quiet with nothing. A room with a clock in it is quiet. A room with a sleeping dog in it is very quiet. You can hear a string settle in a room like that, because the room is not trying to sing along.</p></div><div class="p"><p>If you are waiting for me on a Tuesday, then: leave the clock, leave the dog. Turn off the fridge. And do write yourself a note to turn it back on.</p></div></div>
+<nav class="next" aria-label="More posts"><a href="#leave-a-piano"><span>After this</span>How to leave a piano</a></nav></article>
+<section class="view about" id="about" data-title="About"><h1 tabindex="-1">I tune pianos <del>properly</del> <ins>for now</ins></h1>
+  <p>My name is Ines Marlow. I have been tuning pianos for nineteen years in a town with more pianos than you would think.</p>
+  <p>I began this site to write down what I knew. After a few years I noticed that I no longer agreed with most of it. Deleting the old posts felt like lying, and leaving them alone felt worse. So I go back with a red pencil, and I date the notes.</p>
+  <p>The first draft button at the top hides every correction, if you would like to meet the person who was so sure of everything.</p>
+  <p>There is no newsletter. I write when a piano teaches me something, which is about five times a year.</p></section>
+<section class="view about js-only" id="none" data-title="Not here"><h1 tabindex="-1">That page is <del>missing</del> <ins>made up</ins></h1><p>Nothing on this site lives at that address. It may be a typing slip, or something I crossed out completely, which has happened twice.</p><p><a href="#index">Go to all the writing</a></p></section>
+<section class="wrong" id="wrong"><div><h2>Tell me where I am wrong</h2><p>It is how most of the red pencil gets here. If I use your point, I will ask how you would like to be named.</p></div>
+  <noscript><p style="grid-column:7/-1">This form needs JavaScript. A postcard to The Workshop, 3 Slater Street works too.</p></noscript>
+  <!-- TEMPLATE: nothing is sent. Post the form to your own inbox or a form service. -->
+  <form class="js-only" id="form" novalidate><div><label for="msg">What did I miss?</label><textarea id="msg" aria-describedby="msg-e"></textarea><p class="err" id="msg-e"></p></div><div><label for="who">Your name, and an email if you want a reply</label><input id="who" type="text" autocomplete="name"></div><button class="send" type="submit">Send it</button></form>
+  <div class="sent" id="sent" tabindex="-1" hidden><p>Point taken.</p><blockquote id="quote"></blockquote><p>This is a sample page, so your note went no further than this screen.</p><button class="send" type="button" id="again">Write another</button></div></section>
+</main>
+<footer><p>Ines Marlow, her clients and their pianos are invented for this template. The arithmetic about fifths is real, and still annoying.</p><a href="#index">All the writing</a></footer>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+/* ---------- Router ----------
+   Every address is the id of something on the page. Without JavaScript the same links simply jump
+   down one long document. With it, one view is shown at a time and the Back button keeps its place. */
+const at={};let here=null;
+function route(first){const id=decodeURIComponent(location.hash.slice(1))||'index';let v,name=id;
+  if(here)at[here]=at[here]||0;
+  if(id.startsWith('tag-')){const t=id.slice(4),a=$(`#tags [data-tag="${t}"]`);if(a&&t){v=$('#tag');const n=a.firstChild.textContent.trim();$('#tagh').textContent=n;v.dataset.title=n;
+    $('#tagposts').innerHTML=$$('#posts li').filter(l=>l.dataset.tags.split(' ').includes(t)).map(l=>l.outerHTML).join('');$('#tags2').innerHTML=$('#tags').innerHTML;$$('.filter a').forEach(x=>x.dataset.tag==t?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'))}}
+  else{const e=document.getElementById(id);if(e&&e.classList.contains('view')&&id!='tag'&&id!='none')v=e;if(id=='index')$$('.filter a').forEach(x=>x.dataset.tag==''?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'))}
+  v=v||$('#none');$$('.view').forEach(x=>x.classList.toggle('on',x==v));
+  document.title=v.id=='index'?'Second Thoughts, by a piano tuner':v.dataset.title+' | Second Thoughts';
+  $$('[data-nav]').forEach(a=>a.dataset.nav==v.id?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  $('#wrong').hidden=!v.matches('.post,#about');$('#wrong').style.display=$('#wrong').hidden?'none':'';
+  hush();here=name;
+  if(!first){const y=back?at[name]||0:0;scrollTo(0,y);requestAnimationFrame(()=>scrollTo(0,y));v.querySelector('h1').focus({preventScroll:true})}back=false;wave()}
+// The Back button fires popstate before hashchange. A click on a link marks itself first, so the two can be told apart.
+let back=false,clicked=false;history.scrollRestoration='manual';
+addEventListener('scroll',()=>{if(here)at[here]=scrollY},{passive:true});
+document.addEventListener('click',e=>{if(e.target.closest('a[href^="#"]'))clicked=true},true);
+addEventListener('hashchange',()=>{back=!clicked;clicked=false;const keep={...at};Object.assign(at,keep);route()});
+// ---------- Tools
+const store=(k,v)=>{try{return v==null?localStorage.getItem(k):localStorage.setItem(k,v)}catch{}};
+$('#first').onclick=e=>{const on=document.documentElement.classList.toggle('first');e.target.setAttribute('aria-pressed',on)};
+let z=+(store('st-size')||0);const size=()=>{document.documentElement.style.setProperty('--size',z?`calc(${innerWidth<761?1.25:1.375}rem + ${z*.125}rem)`:'');if(!z)document.documentElement.style.removeProperty('--size')};size();
+$$('[data-z]').forEach(b=>b.onclick=()=>{z=Math.max(-2,Math.min(4,z+ +b.dataset.z));store('st-size',z);size()});
+// ---------- Two strings, heard and drawn
+let cx,osc=[],g;const F=220;
+function wave(){const d=+$('#det').value;let p='';for(let i=0;i<=800;i++){const t=i/800*2;p+=(i?'L':'M')+i+' '+(75-34*(Math.sin(2*Math.PI*36*t)+Math.sin(2*Math.PI*(36+d)*t))).toFixed(1)}$('#wave').setAttribute('d',p);
+  $('#dout').textContent=d<.05?'Still. They agree.':d.toFixed(1).replace('.0','')+(d==1?' beat':' beats')+' a second';if(osc[1])osc[1].forEach((o,k)=>o.frequency.setTargetAtTime((F+d)*(k+1),cx.currentTime,.04))}
+function hush(){if(!osc.length)return;g.gain.setTargetAtTime(0,cx.currentTime,.08);osc.flat().forEach(o=>o.stop(cx.currentTime+.5));osc=[];$('#bplay').textContent='Play both strings'}
+$('#det').oninput=wave;
+$('#bplay').onclick=()=>{if(osc.length)return hush();cx=cx||new(window.AudioContext||window.webkitAudioContext)();cx.resume();g=cx.createGain();g.gain.value=0;g.gain.setTargetAtTime(.16,cx.currentTime,.1);g.connect(cx.destination);
+  osc=[F,F+ +$('#det').value].map(f=>[1,2,3].map(k=>{const o=cx.createOscillator(),v=cx.createGain();o.frequency.value=f*k;v.gain.value=[1,.3,.12][k-1];o.connect(v).connect(g);o.start();return o}));$('#bplay').textContent='Stop the sound'};
+// ---------- Letter
+$('#form').onsubmit=e=>{e.preventDefault();const m=$('#msg'),t=m.value.trim(),bad=t.length<4;$('#msg-e').textContent=bad?(t?'A little more than that, please.':'You have to say it first.'):'';m.setAttribute('aria-invalid',bad);if(bad)return m.focus();
+  const b=$('#form .send');b.setAttribute('aria-busy',true);b.textContent='Sending';setTimeout(()=>{b.removeAttribute('aria-busy');b.textContent='Send it';$('#quote').textContent='“'+t+'”'+($('#who').value?'\n'+$('#who').value:'');$('#form').hidden=true;$('#sent').hidden=false;$('#sent').focus();m.value=''},700)};
+$('#again').onclick=()=>{$('#sent').hidden=true;$('#form').hidden=false;$('#msg').focus()};
+route(true);
+</script>
+</body>
+</html>

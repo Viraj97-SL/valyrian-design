@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Forty Degrees, the new record by Odile Renn</title>
+<!-- valyrian: {"title":"Five machines, five songs","category":"Templates","use":"A record, podcast or audio release where people should hear it before they are asked to buy it","tags":["music","player","release","web audio","shop"],"tech":"Web Audio synthesiser with a look-ahead scheduler, inline SVG artwork, CSS animation, vanilla JS"} -->
+<meta name="description" content="Forty Degrees: five songs written in a launderette. Put a machine on, choose a format and see the dates.">
+<style>
+@font-face{font-family:"Unbounded";src:url("../../design-library/fonts/unbounded.woff2") format("woff2");font-weight:200 900;font-display:swap}
+@font-face{font-family:"DM Sans";src:url("../../design-library/fonts/dmsans.woff2") format("woff2");font-weight:100 1000;font-display:swap}
+/* ---------- Knobs ---------- */
+:root{
+  --avocado:#c5cf6a;   /* the colour of kitchens in 1974, and of the vinyl */
+  --choc:#2d1a16;      /* text, outlines */
+  --enamel:#fbf8ec;    /* machine white */
+  --tomato:#d9432f;    /* the sock */
+  --sky:#a9d3e2;       /* the wall behind the shop */
+  --show:"Unbounded","Arial Black",Arial,sans-serif;
+  --text:"DM Sans","Helvetica Neue",Arial,sans-serif;
+  --edge:clamp(1.25rem,4vw,5rem);
+}
+*,::before,::after{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;scroll-padding-top:6rem}
+body{margin:0;background:var(--avocado);color:var(--choc);font:400 1.125rem/1.55 var(--text);overflow-x:clip}
+h1,h2,h3,p,ul,ol,dl,dd,fieldset,legend{margin:0;padding:0;border:0}ul,ol{list-style:none}
+h1,h2,h3{font-family:var(--show);font-weight:800;letter-spacing:-.045em;text-wrap:balance}
+h2{font-size:clamp(1.9rem,4.6vw,4.6rem);line-height:1.02}
+h3{font-size:1.25rem;line-height:1.2;letter-spacing:-.03em}
+p{text-wrap:pretty}a{color:inherit;text-underline-offset:.2em}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+svg{display:block}
+:focus-visible{outline:3px solid var(--choc);outline-offset:3px}
+.skip{position:absolute;left:1rem;top:-6rem;background:var(--choc);color:#fff;padding:.8rem 1rem;z-index:9}.skip:focus{top:.5rem}
+.say{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.btn{background:var(--choc);color:#fff;border:0;border-radius:99px;padding:.85rem 1.7rem;font-weight:700;min-height:3.1rem}
+.btn:hover{background:var(--tomato);color:#fff}.btn[aria-busy=true]{background:#75605a}
+.btn:hover:not([aria-busy]){background:#b93320}
+
+/* ---------- The launderette ---------- */
+.shop{position:relative;padding:0 var(--edge)}
+header{display:flex;flex-wrap:wrap;gap:.2rem 1.8rem;align-items:center;padding:1.1rem 0;font-weight:600}
+header b{font:800 1.05rem/1 var(--show);letter-spacing:-.03em;margin-right:auto}
+header a{text-decoration:none;padding:.35rem 0}header a:hover{text-decoration:underline}
+h1{font-size:clamp(2.2rem,10vw,14.5rem);line-height:.86;letter-spacing:-.075em;white-space:nowrap;margin:clamp(.4rem,1vw,1.4rem) 0 0 -.04em}
+.intro{display:flex;flex-wrap:wrap;gap:.6rem 3rem;max-width:62%;margin:clamp(1rem,1.8vw,2rem) 0 clamp(2.4rem,3.6vw,4.5rem);font-size:clamp(1.125rem,1.5vw,1.5rem);line-height:1.4}
+.intro p{max-width:25rem}.intro p+p{max-width:17rem}
+.row{position:relative;margin-inline:calc(var(--edge)*-1);padding:0 var(--edge)}
+/* Lino. A checked floor laid down with one conic gradient, tipped back in 3D. */
+.floor{position:absolute;inset:auto 0 0;height:9.5rem;overflow:hidden;background:#7c8a34;border-top:5px solid var(--choc)}
+.floor::before{content:"";position:absolute;inset:0 -30%;height:26rem;background:conic-gradient(#5c6726 25%,#93a13f 0 50%,#5c6726 0 75%,#93a13f 0) 50% 0/9rem 9rem;transform:perspective(26rem) rotateX(58deg);transform-origin:50% 0}
+.machines{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0 clamp(.3rem,.7vw,.9rem);padding-bottom:4.6rem}
+.m{display:block;width:100%;background:none;border:0;padding:0;border-radius:6px}
+.m svg{width:100%;height:auto}
+.machines li p{background:var(--choc);color:#fff;font-weight:600;padding:.6rem .9rem;line-height:1.25;margin-top:.4rem;min-height:3.4rem;display:flex;gap:.6rem;align-items:center;font-size:1.0625rem}
+.machines li p span{font:800 1.3rem/1 var(--show);color:var(--avocado)}
+.machines .on p{background:var(--tomato);background:#b93320}.machines .on p span{color:#fff}
+.m:hover .drum{transform:rotate(-14deg)}
+.drum{transition:transform .5s cubic-bezier(.3,1.6,.5,1)}
+/* The drum turns three quarters, then drops the load: a wash is not a smooth spin. */
+.playing .drum{animation:wash var(--beat,2s) cubic-bezier(.45,.05,.4,1) infinite}
+@keyframes wash{0%{transform:rotate(0)}38%{transform:rotate(118deg)}50%{transform:rotate(96deg)}88%{transform:rotate(-30deg)}100%{transform:rotate(0)}}
+.playing .m svg{animation:shake .14s steps(2) infinite}
+@keyframes shake{50%{transform:translate(1px,-1px)}}
+.dial{transform:rotate(calc(var(--p,0)*330deg))}
+.top{position:absolute;pointer-events:none}
+.cat{width:15.5%;left:62.5%;bottom:100%;margin-bottom:-1.2%}
+.box{width:5.4%;left:91.5%;bottom:100%;margin-bottom:-.25%}
+.wrap{position:relative}
+
+/* ---------- Transport: stays with you while you read ---------- */
+.deck{position:sticky;bottom:0;z-index:5;background:var(--choc);color:#fff;display:grid;grid-template-columns:auto minmax(9rem,14rem) minmax(0,1fr) auto;gap:.5rem clamp(1rem,2.5vw,2.5rem);align-items:center;padding:.75rem var(--edge)}
+.deck :focus-visible{outline-color:var(--avocado)}
+.keys{display:flex;gap:.4rem;align-items:center}
+.keys button{width:2.9rem;height:2.9rem;border-radius:50%;border:0;background:#4b332d;display:grid;place-items:center;color:#fff}
+.keys button:hover{background:#6a4a42}
+.keys .play{width:3.7rem;height:3.7rem;background:var(--avocado);color:var(--choc)}.keys .play:hover{background:#dbe48a}
+.keys svg{width:1.35rem;height:1.35rem;fill:currentColor}
+.what b{display:block;font:700 1rem/1.25 var(--show);letter-spacing:-.03em}.what span{font-size:1rem;font-variant-numeric:tabular-nums;color:#e6d9c9}
+.deck input[type=range]{appearance:none;width:100%;height:2.75rem;background:none;margin:0;display:block;--f:0%}
+.deck input::-webkit-slider-runnable-track{height:8px;border-radius:9px;background:linear-gradient(90deg,var(--avocado) var(--f),#6a4f47 0)}
+.deck input::-moz-range-track{height:8px;border-radius:9px;background:linear-gradient(90deg,var(--avocado) var(--f),#6a4f47 0)}
+.deck input::-webkit-slider-thumb{appearance:none;width:24px;height:24px;margin-top:-8px;border-radius:50%;background:#fff;border:0}
+.deck input::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#fff;border:0}
+.vol{display:flex;gap:.7rem;align-items:center}.vol input{width:7rem}
+
+/* ---------- Words ---------- */
+.words{background:var(--enamel);padding:clamp(4rem,8vw,8rem) var(--edge);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:2.5rem clamp(2rem,6vw,7rem)}
+.words h2{grid-column:1/-1}
+.tabs{display:grid;gap:.2rem;align-content:start}
+.tabs button{display:flex;justify-content:space-between;gap:1rem;text-align:left;border:0;background:none;padding:.75rem 1rem;border-radius:99px;font-weight:600}
+.tabs button:hover{background:#ece6d0}.tabs button[aria-pressed=true]{background:var(--choc);color:#fff}
+.tabs i{font-style:normal;font-variant-numeric:tabular-nums}
+.lyric{font:600 clamp(1.25rem,2.4vw,2.3rem)/1.32 var(--show);letter-spacing:-.045em;white-space:pre-line}
+.lyric+p{margin-top:1.8rem;max-width:36rem}
+.sheet article+article{margin-top:3rem}.js .sheet article[hidden]{display:none}
+.js .sheet article+article{margin:0}.js .sheet h3{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.sheet h3{margin-bottom:.8rem}
+
+/* ---------- Formats ---------- */
+.buy{background:var(--sky);padding:clamp(4rem,8vw,8rem) var(--edge);display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:3rem clamp(2rem,6vw,7rem);align-items:center}
+.sleeve{position:relative;aspect-ratio:1.42}
+.sleeve>*{position:absolute;transition:translate .7s cubic-bezier(.2,.8,.2,1),opacity .4s}
+.cover{left:0;top:0;height:100%;aspect-ratio:1;background:var(--tomato);border:3px solid var(--choc);overflow:hidden;z-index:1}
+.cover svg{position:absolute;width:126%;left:-13%;bottom:-55%}
+.cover b{position:absolute;left:6%;top:4.5%;font:800 clamp(1.4rem,4.1vw,4.4rem)/.88 var(--show);letter-spacing:-.07em;color:var(--enamel)}
+.disc{height:94%;aspect-ratio:1;top:3%;right:0;border-radius:50%;border:3px solid var(--choc);background:radial-gradient(circle,var(--choc) 0 2%,var(--enamel) 2.2% 7%,var(--tomato) 7.2% 32%,transparent 32.2%),repeating-radial-gradient(circle,#aeb953 0 2px,#c5cf6a 2px 5px)}
+[data-f=tape] .disc,[data-f=file] .disc{translate:-60% 0}
+.tape{right:0;top:29%;width:46%;opacity:0;translate:-40% 0}
+[data-f=tape] .tape{opacity:1;translate:0 0}
+fieldset.fmt{display:grid;gap:.6rem;margin:2rem 0 1.4rem}
+.fmt label{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 1rem;padding:1rem 1.4rem;border:3px solid var(--choc);border-radius:1.6rem;cursor:pointer}
+.fmt label b{font:700 1.1rem/1.3 var(--show);letter-spacing:-.03em}.fmt label span{grid-column:1/-1}
+.fmt input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.fmt label:hover{background:#c4e2ec}.fmt label:has(:checked){background:var(--choc);color:#fff}.fmt label:has(:focus-visible){outline:3px solid var(--choc);outline-offset:3px}
+.got{margin-top:1rem;font-weight:600;min-height:1.6em}
+
+/* ---------- Story ---------- */
+.story{background:var(--tomato);background:#b93320;color:#fff;padding:clamp(4rem,9vw,9rem) var(--edge);display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:2.5rem clamp(1rem,2vw,2rem)}
+.story h2{grid-column:1/11;font-size:clamp(1.9rem,6.2vw,6.8rem)}
+.story>div{grid-column:5/11;font-size:clamp(1.125rem,1.5vw,1.45rem);line-height:1.5}.story p+p{margin-top:1.1rem}
+.story aside{grid-column:1/5;align-self:end}.story aside li{padding:.35rem 0}
+
+/* ---------- Dates ---------- */
+.dates{padding:clamp(4rem,8vw,8rem) var(--edge)}
+.dates ul{margin-top:2.4rem}
+.dates li{display:grid;grid-template-columns:minmax(6rem,2fr) minmax(0,5fr) minmax(0,3fr) 11.5rem;gap:.2rem 2rem;align-items:center;padding:1rem 0;border-top:3px solid var(--choc)}
+.dates time{font:800 clamp(1.2rem,2.2vw,2.1rem)/1.1 var(--show);letter-spacing:-.05em}
+.dates b{font-size:clamp(1.2rem,1.7vw,1.6rem);line-height:1.2}
+.line{border:3px solid var(--choc);background:none;border-radius:99px;font-weight:700;padding:.55rem 1.2rem;min-height:2.9rem;text-align:center;text-decoration:none;display:block}
+.line:hover,.line[aria-pressed=true]{background:var(--choc);color:#fff}
+
+.post{background:var(--enamel);padding:clamp(4rem,8vw,7rem) var(--edge);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2rem clamp(2rem,6vw,7rem);align-items:end}
+.post form{display:grid;gap:.5rem}.post label{font-weight:700}
+.field{display:flex;gap:.6rem;flex-wrap:wrap}.field input{flex:1 1 14rem;min-width:0;border:3px solid var(--choc);border-radius:99px;background:#fff;padding:.7rem 1.4rem;min-height:3.1rem}
+.field [aria-invalid=true]{border-color:#b32411}
+.msg{min-height:1.6em;font-weight:600}.msg.bad{color:#a3200e}
+footer{background:var(--choc);color:#eadfce;padding:2.4rem var(--edge) 3rem;display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem 3rem}
+footer p{max-width:46ch}footer :focus-visible{outline-color:#fff}
+html:not(.js) .js-only{display:none!important}
+
+@media (max-width:1000px){.deck{grid-template-columns:auto minmax(0,1fr) auto}.seek{grid-column:1/-1;grid-row:2;margin-top:-.5rem}}
+@media (max-width:820px){
+  .words,.buy,.post{grid-template-columns:minmax(0,1fr)}
+  .story h2,.story>div,.story aside{grid-column:1/-1}
+  .dates li{grid-template-columns:minmax(0,1fr) auto}.dates li span{grid-column:1}.dates li :is(.line){grid-column:2;grid-row:1/4}
+  .dates li>*{grid-column:1}
+}
+@media (max-width:640px){
+  /* On a phone the machines become a row you push along, big enough to press. */
+  .slide{overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:calc(var(--edge)*-1);padding:0 var(--edge);scroll-padding:var(--edge)}
+  .machines{grid-template-columns:repeat(5,68vw);width:max-content;gap:.5rem;padding-top:4.6rem}.machines li{scroll-snap-align:start}
+  .cat{left:calc(2*68vw + 1rem + 14vw);width:40vw;bottom:auto;top:1.5rem;margin:0}.box{left:calc(4*68vw + 2rem + 40vw);width:17vw;bottom:auto;top:calc(4.75rem - 22vw);margin:0}
+  .intro{margin-bottom:0;max-width:none}.intro p+p{max-width:none}
+  header b{flex-basis:100%}header{gap:0 1.4rem}
+  .vol{display:none}
+}
+@media (max-width:640px){h1{font-size:18.4vw;white-space:normal}h1 span{display:block}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.playing .drum,.playing .m svg{animation:none}.drum,.sleeve>*{transition:none}}
+@media (min-width:1900px){html{font-size:120%}}
+</style>
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<a class="skip" href="#words">Skip to the songs in words</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <clipPath id="d"><circle r="105"/></clipPath>
+  <pattern id="st" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(28)"><path d="M4 0v16" stroke="#fff" stroke-width="5" stroke-opacity=".85"/></pattern>
+  <pattern id="dt" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="3" fill="#fff" fill-opacity=".9"/></pattern>
+  <pattern id="pl" width="22" height="22" patternUnits="userSpaceOnUse" patternTransform="rotate(-16)"><path d="M5 0v22M0 5h22" stroke="#2d1a16" stroke-width="4" stroke-opacity=".6"/><path d="M14 0v22M0 14h22" stroke="#fff" stroke-width="2.5"/></pattern>
+</defs></svg>
+<main>
+<div id="stage">
+<section class="shop" id="top">
+  <header><b>Odile Renn</b><a href="#words">Words</a><a href="#buy">Buy it</a><a href="#dates">Dates</a></header>
+  <h1><span>Forty </span><span>Degrees</span></h1>
+  <div class="intro"><p>Five songs written in a launderette in the middle of the night. Put a machine on.</p><p>Out 12 February 2027 on record, tape and download.</p></div>
+  <div class="row"><div class="floor" aria-hidden="true"></div>
+  <div class="slide" tabindex="0" role="region" aria-label="Five washing machines, one for each song"><div class="wrap">
+  <svg class="top cat" viewBox="0 0 220 110" aria-hidden="true"><g stroke="#2d1a16" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><path d="M22 105C4 74 40 24 104 26c58 0 92 34 88 79z" fill="#e08a3c"/><path d="M190 88c16 10 6 24-22 21-40-3-58-2-82 0" fill="none" stroke="#e08a3c" stroke-width="17"/><path d="M190 80c24 14 8 34-22 31M196 82c18 18 0 32-30 28" fill="none"/><path d="M12 74l2-34 22 15c12-4 22-3 32 2l20-13 2 34c4 24-14 31-38 31S6 98 12 74z" fill="#e08a3c"/><path d="M28 80q8 6 15 0M58 80q8 6 15 0M48 90q3 4 6 0M110 30l-4 22M130 30l0 22M150 36l4 20" fill="none"/></g></svg>
+  <svg class="top box" viewBox="0 0 100 130" aria-hidden="true"><g stroke="#2d1a16" stroke-width="5" stroke-linejoin="round"><path d="M8 20h84v108H8z" fill="#d9432f"/><path d="M8 20L18 4h66l8 16z" fill="#a62c1c"/><circle cx="50" cy="76" r="32" fill="#f1c84b"/></g><text x="50" y="85" text-anchor="middle" font-family="Unbounded,Arial" font-weight="800" font-size="24" fill="#2d1a16" letter-spacing="-2">Fob</text></svg>
+  <ol class="machines">
+<li><button type="button" class="m" data-i="0"><span class="say">Play Quarters Only</span><svg viewBox="0 0 300 424" aria-hidden="true"><path d="M8 12h284v408H8z" fill="#fbf8ec" stroke="#2d1a16" stroke-width="5" stroke-linejoin="round"/><path d="M262 15h27v402h-27z" fill="#dcd6bf"/><path d="M8 92h284M8 388h284" stroke="#2d1a16" stroke-width="4"/>
+<path d="M26 32h92v42H26z" fill="#2d1a16"/><text x="72" y="63" text-anchor="middle" font-family="Unbounded,Arial" font-weight="700" font-size="25" fill="#c5cf6a" class="led">0:42</text>
+<g transform="translate(160 53)"><circle r="21" fill="#c5cf6a" stroke="#2d1a16" stroke-width="4"/><g class="dial"><path d="M0-19V-4" stroke="#2d1a16" stroke-width="6" stroke-linecap="round"/></g></g>
+<path d="M206 32h42v42h-42z" fill="#d9432f" stroke="#2d1a16" stroke-width="4"/><path d="M227 40v26" stroke="#2d1a16" stroke-width="6" stroke-linecap="round"/>
+<circle cx="142" cy="246" r="130" fill="#b9b39d" stroke="#2d1a16" stroke-width="5"/><circle cx="142" cy="246" r="108" fill="#4a3344" stroke="#2d1a16" stroke-width="5"/>
+<g clip-path="url(#d)" transform="translate(142 246)"><g fill="#36222f"><circle cx="82" cy="0" r="5"/><circle cx="76" cy="31" r="5"/><circle cx="58" cy="58" r="5"/><circle cx="32" cy="76" r="5"/><circle cx="1" cy="82" r="5"/><circle cx="-30" cy="76" r="5"/><circle cx="-57" cy="59" r="5"/><circle cx="-75" cy="33" r="5"/><circle cx="-82" cy="2" r="5"/><circle cx="-76" cy="-30" r="5"/><circle cx="-60" cy="-56" r="5"/><circle cx="-34" cy="-75" r="5"/><circle cx="-3" cy="-82" r="5"/><circle cx="29" cy="-77" r="5"/><circle cx="56" cy="-60" r="5"/><circle cx="74" cy="-34" r="5"/></g><g class="drum" id="dr0"><path d="M-2,53Q-17,66 -34,69Q-50,71 -69,65Q-87,58 -85,41Q-83,23 -67,15Q-51,6 -31,6Q-11,6 1,23Q12,40 -2,53z" fill="#2f6f9f" stroke="#2d1a16" stroke-width="3"/><path d="M-2,53Q-17,66 -34,69Q-50,71 -69,65Q-87,58 -85,41Q-83,23 -67,15Q-51,6 -31,6Q-11,6 1,23Q12,40 -2,53z" fill="url(#st)"/><path d="M-65 35q18 16 41 2" fill="none" stroke="#2d1a16" stroke-opacity=".55" stroke-width="2.5" stroke-linecap="round"/><path d="M57,10Q78,13 87,31Q95,48 86,65Q77,83 56,81Q34,79 20,70Q5,61 2,43Q-0,25 18,16Q36,6 57,10z" fill="#f3ead8" stroke="#2d1a16" stroke-width="3"/><path d="M21 41q19 16 43 2" fill="none" stroke="#2d1a16" stroke-opacity=".55" stroke-width="2.5" stroke-linecap="round"/><path d="M4,38Q19,32 30,44Q40,56 42,73Q43,89 25,96Q7,104 -6,94Q-19,84 -27,73Q-35,61 -23,53Q-11,44 4,38z" fill="#8fc3d9" stroke="#2d1a16" stroke-width="3"/><path d="M4,38Q19,32 30,44Q40,56 42,73Q43,89 25,96Q7,104 -6,94Q-19,84 -27,73Q-35,61 -23,53Q-11,44 4,38z" fill="url(#dt)"/><path d="M-16 62q16 14 36 2" fill="none" stroke="#2d1a16" stroke-opacity=".55" stroke-width="2.5" stroke-linecap="round"/><path d="M-33,-19Q-29,-8 -37,1Q-45,10 -59,13Q-73,16 -83,6Q-94,-3 -88,-14Q-82,-25 -72,-30Q-62,-35 -49,-32Q-37,-30 -33,-19z" fill="#e9e2cf" stroke="#2d1a16" stroke-width="3"/><path d="M-75 -15q12 10 27 1" fill="none" stroke="#2d1a16" stroke-opacity=".55" stroke-width="2.5" stroke-linecap="round"/><path d="M73,-36Q81,-28 81,-18Q81,-7 71,-0Q60,7 48,2Q36,-2 26,-12Q16,-23 26,-33Q37,-44 51,-44Q65,-44 73,-36z" fill="#2f6f9f" stroke="#2d1a16" stroke-width="3"/><path d="M39 -23q13 11 30 1" fill="none" stroke="#2d1a16" stroke-opacity=".55" stroke-width="2.5" stroke-linecap="round"/><path d="M0,-17Q14,-10 21,-3Q29,5 27,17Q24,28 10,32Q-4,36 -15,29Q-27,22 -26,11Q-26,0 -20,-12Q-13,-24 0,-17z" fill="#8fc3d9" stroke="#2d1a16" stroke-width="3"/><path d="M0,-17Q14,-10 21,-3Q29,5 27,17Q24,28 10,32Q-4,36 -15,29Q-27,22 -26,11Q-26,0 -20,-12Q-13,-24 0,-17z" fill="url(#st)"/><path d="M-17 4q13 11 30 1" fill="none" stroke="#2d1a16" stroke-opacity=".55" stroke-width="2.5" stroke-linecap="round"/><path d="M10,-58Q15,-51 10,-43Q4,-35 -7,-31Q-18,-28 -30,-35Q-41,-42 -37,-53Q-34,-63 -24,-67Q-13,-71 -5,-68Q4,-65 10,-58z" fill="#f3ead8" stroke="#2d1a16" stroke-width="3"/><path d="M10,-58Q15,-51 10,-43Q4,-35 -7,-31Q-18,-28 -30,-35Q-41,-42 -37,-53Q-34,-63 -24,-67Q-13,-71 -5,-68Q4,-65 10,-58z" fill="url(#dt)"/><path d="M-24 -54q11 9 25 1" fill="none" stroke="#2d1a16" stroke-opacity=".55" stroke-width="2.5" stroke-linecap="round"/></g><path d="M-78-54A95 95 0 0 1-14-92" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="13" stroke-linecap="round"/></g>
+<path d="M256 214h22v64h-22z" fill="#fbf8ec" stroke="#2d1a16" stroke-width="4"/><path d="M30 404h70" stroke="#2d1a16" stroke-width="4" stroke-linecap="round"/></svg></button><p><span>1</span> Quarters Only</p></li>
+<li><button type="button" class="m" data-i="1"><span class="say">Play Red Sock</span><svg viewBox="0 0 300 424" aria-hidden="true"><path d="M8 12h284v408H8z" fill="#fbf8ec" stroke="#2d1a16" stroke-width="5" stroke-linejoin="round"/><path d="M262 15h27v402h-27z" fill="#dcd6bf"/><path d="M8 92h284M8 388h284" stroke="#2d1a16" stroke-width="4"/>
+<path d="M26 32h92v42H26z" fill="#2d1a16"/><text x="72" y="63" text-anchor="middle" font-family="Unbounded,Arial" font-weight="700" font-size="25" fill="#c5cf6a" class="led">0:50</text>
+<g transform="translate(160 53)"><circle r="21" fill="#c5cf6a" stroke="#2d1a16" stroke-width="4"/><g class="dial"><path d="M0-19V-4" stroke="#2d1a16" stroke-width="6" stroke-linecap="round"/></g></g>
+<path d="M206 32h42v42h-42z" fill="#d9432f" stroke="#2d1a16" stroke-width="4"/><path d="M227 40v26" stroke="#2d1a16" stroke-width="6" stroke-linecap="round"/>
+<circle cx="142" cy="246" r="130" fill="#b9b39d" stroke="#2d1a16" stroke-width="5"/><circle cx="142" cy="246" r="108" fill="#4a3344" stroke="#2d1a16" stroke-width="5"/>
+<g clip-path="url(#d)" transform="translate(142 246)"><g fill="#36222f"><circle cx="82" cy="0" r="5"/><circle cx="76" cy="31" r="5"/><circle cx="58" cy="58" r="5"/><circle cx="32" cy="76" r="5"/><circle cx="1" cy="82" r="5"/><circle cx="-30" cy="76" r="5"/><circle cx="-57" cy="59" r="5"/><circle cx="-75" cy="33" r="5"/><circle cx="-82" cy="2" r="5"/><circle cx="-76" cy="-30" r="5"/><circle cx="-60" cy="-56" r="5"/><circle cx="-34" cy="-75" r="5"/><circle cx="-3" cy="-82" r="5"/><circle cx="29" cy="-77" r="5"/><circle cx="56" cy="-60" r="5"/><circle cx="74" cy="-34" r="5"/></g><g class="drum" id="dr1"><path d="M-81,46Q-87,31 -76,19Q-66,6 -48,6Q-30,6 -16,17Q-2,28 -5,45Q-8,62 -26,66Q-45,71 -60,65Q-76,60 -81,46z" fill="#f6c9c4" stroke="#2d1a16" stroke-width="3"/><path d="M-69 33q18 16 41 2" fill="none" stroke="#2d1a16" stroke-opacity=".55" stroke-width="2.5" stroke-linecap="round"/><path d="M83,35Q95,50 82,66Q70,81 49,84Q29,87 15,75Q0,63 2,46Q3,30 18,18Q34,7 52,14Q71,20 83,35z" fill="#fbf8ec" stroke="#2d1a16" stroke-width="3"/><path d="M19 43q18 16 41 2" fill="none" stroke="#2d1a16" stroke-opacity=".55" stroke-width="2.5" stroke-linecap="round"/><path d="M34,65Q40,79 26,87Q13,95 -2,97Q-18,99 -26,87Q-33,76 -30,64Q-26,52 -12,46Q1,40 14,46Q28,52 34,65z" fill="#f0a9a2" stroke="#2d1a16" stroke-width="3"/><path d="M-19 66q15 13 34 1" fill="none" stroke="#2d1a16" stroke-opacity=".55" stroke-width="2.5" stroke-linecap="round"/><path d="M-46,-43Q-36,-33 -29,-22Q-21,-11 -35,-5Q-48,0 -61,2Q-73,3 -79,-6Q-85,-16 -81,-25Q-77,-35 -67,-44Q-56,-53 -46,-43z" fill="#fbf8ec" stroke="#2d1a16" stroke-width="3"/><path d="M-75 -23q13 11 30 1" fill="none" stroke="#2d1a16" stroke-opacity=".55" stroke-width="2.5" stroke-linecap="round"/><path d="M84,-11Q85,2 71,5Q56,8 43,6Q29,4 23,-8Q18,-20 29,-29Q40,-37 54,-43Q69,-50 76,-37Q82,-24 84,-11z" fill="#f6c9c4" stroke="#2d1a16" stroke-width="3"/><path d="M84,-11Q85,2 71,5Q56,8 43,6Q29,4 23,-8Q18,-20 29,-29Q40,-37 54,-43Q69,-50 76,-37Q82,-24 84,-11z" fill="url(#st)"/><path d="M36 -19q14 12 32 1" fill="none" stroke="#2d1a16" stroke-opacity=".55" stroke-width="2.5" stroke-linecap="round"/><path d="M23,-63Q31,-52 25,-40Q20,-28 6,-25Q-9,-22 -18,-31Q-26,-39 -25,-48Q-24,-57 -18,-64Q-12,-71 2,-73Q16,-75 23,-63z" fill="#f0a9a2" stroke="#2d1a16" stroke-width="3"/><path d="M-19 -53q12 10 27 1" fill="none" stroke="#2d1a16" stroke-opacity=".55" stroke-width="2.5" stroke-linecap="round"/><g transform="translate(-4 8)rotate(28)scale(1.15)"><path d="M-13-46h26v42c0 10 34 12 34 28 0 12-16 14-30 12-20-3-30-14-30-30z" fill="#d9432f" stroke="#2d1a16" stroke-width="3" stroke-linejoin="round"/><path d="M-13-36h26M-13-28h26" stroke="#fff" stroke-width="4"/></g></g><path d="M-78-54A95 95 0 0 1-14-92" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="13" stroke-linecap="round"/></g>
+<path d="M256 214h22v64h-22z" fill="#fbf8ec" stroke="#2d1a16" stroke-width="4"/><path d="M30 404h70" stroke="#2d1a16" stroke-width="4" stroke-linecap="round"/></svg></button><p><span>2</span> Red Sock</p></li>
+<li><button type="button" class="m" data-i="2"><span class="say">Play Rinse, Hold</span><svg viewBox="0 0 300 424" aria-hidden="true"><path d="M8 12h284v408H8z" fill="#fbf8ec" stroke="#2d1a16" stroke-width="5" stroke-linejoin="round"/><path d="M262 15h27v402h-27z" fill="#dcd6bf"/><path d="M8 92h284M8 388h284" stroke="#2d1a16" stroke-width="4"/>
+<path d="M26 32h92v42H26z" fill="#2d1a16"/><text x="72" y="63" text-anchor="middle" font-family="Unbounded,Arial" font-weight="700" font-size="25" fill="#c5cf6a" class="led">0:48</text>
+<g transform="translate(160 53)"><circle r="21" fill="#c5cf6a" stroke="#2d1a16" stroke-width="4"/><g class="dial"><path d="M0-19V-4" stroke="#2d1a16" stroke-width="6" stroke-linecap="round"/></g></g>
+<path d="M206 32h42v42h-42z" fill="#d9432f" stroke="#2d1a16" stroke-width="4"/><path d="M227 40v26" stroke="#2d1a16" stroke-width="6" stroke-linecap="round"/>
+<circle cx="142" cy="246" r="130" fill="#b9b39d" stroke="#2d1a16" stroke-width="5"/><circle cx="142" cy="246" r="108" fill="#4a3344" stroke="#2d1a16" stroke-width="5"/>
+<g clip-path="url(#d)" transform="translate(142 246)"><g fill="#36222f"><circle cx="82" cy="0" r="5"/><circle cx="76" cy="31" r="5"/><circle cx="58" cy="58" r="5"/><circle cx="32" cy="76" r="5"/><circle cx="1" cy="82" r="5"/><circle cx="-30" cy="76" r="5"/><circle cx="-57" cy="59" r="5"/><circle cx="-75" cy="33" r="5"/><circle cx="-82" cy="2" r="5"/><circle cx="-76" cy="-30" r="5"/><circle cx="-60" cy="-56" r="5"/><circle cx="-34" cy="-75" r="5"/><circle cx="-3" cy="-82" r="5"/><circle cx="29" cy="-77" r="5"/><circle cx="56" cy="-60" r="5"/><circle cx="74" cy="-34" r="5"/></g><g class="drum" id="dr2"><path d="M-110 10q28-16 55 0t55 0 55 0 55 0v110h-220z" fill="#8fc3d9"/><path d="M-18,76Q-27,88 -42,82Q-58,75 -70,63Q-82,52 -71,38Q-61,25 -43,20Q-26,15 -15,27Q-4,39 -6,51Q-9,63 -18,76z" fill="#2c7a6b" stroke="#2d1a16" stroke-width="3"/><path d="M-57 47q16 14 37 2" fill="none" stroke="#2d1a16" stroke-opacity=".55" stroke-width="2.5" stroke-linecap="round"/><path d="M70,43Q80,55 78,72Q76,89 56,88Q36,87 20,82Q4,77 7,63Q10,49 17,32Q24,16 42,24Q60,32 70,43z" fill="#f1c84b" stroke="#2d1a16" stroke-width="3"/><path d="M70,43Q80,55 78,72Q76,89 56,88Q36,87 20,82Q4,77 7,63Q10,49 17,32Q24,16 42,24Q60,32 70,43z" fill="url(#st)"/><path d="M18 53q17 15 39 2" fill="none" stroke="#2d1a16" stroke-opacity=".55" stroke-width="2.5" stroke-linecap="round"/><path d="M-12,15Q2,15 16,15Q30,16 28,27Q26,39 22,50Q17,62 3,59Q-11,57 -20,48Q-29,40 -27,27Q-26,15 -12,15z" fill="#2c7a6b" stroke="#2d1a16" stroke-width="3"/><path d="M-12,15Q2,15 16,15Q30,16 28,27Q26,39 22,50Q17,62 3,59Q-11,57 -20,48Q-29,40 -27,27Q-26,15 -12,15z" fill="url(#dt)"/><path d="M-13 31q12 10 27 1" fill="none" stroke="#2d1a16" stroke-opacity=".55" stroke-width="2.5" stroke-linecap="round"/><circle cx="-70" cy="2" r="15" fill="#fbf8ec" stroke="#2d1a16" stroke-width="2"/><circle cx="-44" cy="-8" r="20" fill="#fbf8ec" stroke="#2d1a16" stroke-width="2"/><circle cx="-12" cy="-2" r="16" fill="#fbf8ec" stroke="#2d1a16" stroke-width="2"/><circle cx="14" cy="-12" r="23" fill="#fbf8ec" stroke="#2d1a16" stroke-width="2"/><circle cx="48" cy="-4" r="17" fill="#fbf8ec" stroke="#2d1a16" stroke-width="2"/><circle cx="72" cy="4" r="14" fill="#fbf8ec" stroke="#2d1a16" stroke-width="2"/><circle cx="-30" cy="-30" r="11" fill="#fbf8ec" stroke="#2d1a16" stroke-width="2"/><circle cx="28" cy="-40" r="9" fill="#fbf8ec" stroke="#2d1a16" stroke-width="2"/><circle cx="-8" cy="-54" r="6" fill="#fbf8ec" stroke="#2d1a16" stroke-width="2"/><circle cx="60" cy="-32" r="7" fill="#fbf8ec" stroke="#2d1a16" stroke-width="2"/></g><path d="M-78-54A95 95 0 0 1-14-92" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="13" stroke-linecap="round"/></g>
+<path d="M256 214h22v64h-22z" fill="#fbf8ec" stroke="#2d1a16" stroke-width="4"/><path d="M30 404h70" stroke="#2d1a16" stroke-width="4" stroke-linecap="round"/></svg></button><p><span>3</span> Rinse, Hold</p></li>
+<li><button type="button" class="m" data-i="3"><span class="say">Play The Man Who Folds</span><svg viewBox="0 0 300 424" aria-hidden="true"><path d="M8 12h284v408H8z" fill="#fbf8ec" stroke="#2d1a16" stroke-width="5" stroke-linejoin="round"/><path d="M262 15h27v402h-27z" fill="#dcd6bf"/><path d="M8 92h284M8 388h284" stroke="#2d1a16" stroke-width="4"/>
+<path d="M26 32h92v42H26z" fill="#2d1a16"/><text x="72" y="63" text-anchor="middle" font-family="Unbounded,Arial" font-weight="700" font-size="25" fill="#c5cf6a" class="led">0:46</text>
+<g transform="translate(160 53)"><circle r="21" fill="#c5cf6a" stroke="#2d1a16" stroke-width="4"/><g class="dial"><path d="M0-19V-4" stroke="#2d1a16" stroke-width="6" stroke-linecap="round"/></g></g>
+<path d="M206 32h42v42h-42z" fill="#d9432f" stroke="#2d1a16" stroke-width="4"/><path d="M227 40v26" stroke="#2d1a16" stroke-width="6" stroke-linecap="round"/>
+<circle cx="142" cy="246" r="130" fill="#b9b39d" stroke="#2d1a16" stroke-width="5"/><circle cx="142" cy="246" r="108" fill="#4a3344" stroke="#2d1a16" stroke-width="5"/>
+<g clip-path="url(#d)" transform="translate(142 246)"><g fill="#36222f"><circle cx="82" cy="0" r="5"/><circle cx="76" cy="31" r="5"/><circle cx="58" cy="58" r="5"/><circle cx="32" cy="76" r="5"/><circle cx="1" cy="82" r="5"/><circle cx="-30" cy="76" r="5"/><circle cx="-57" cy="59" r="5"/><circle cx="-75" cy="33" r="5"/><circle cx="-82" cy="2" r="5"/><circle cx="-76" cy="-30" r="5"/><circle cx="-60" cy="-56" r="5"/><circle cx="-34" cy="-75" r="5"/><circle cx="-3" cy="-82" r="5"/><circle cx="29" cy="-77" r="5"/><circle cx="56" cy="-60" r="5"/><circle cx="74" cy="-34" r="5"/></g><g class="drum" id="dr3"><path d="M-61,55Q-75,49 -82,35Q-89,21 -74,13Q-59,5 -42,-1Q-24,-7 -12,8Q0,22 -5,39Q-10,56 -28,59Q-47,61 -61,55z" fill="#7a3f8f" stroke="#2d1a16" stroke-width="3"/><path d="M-68 25q17 15 39 2" fill="none" stroke="#2d1a16" stroke-opacity=".55" stroke-width="2.5" stroke-linecap="round"/><path d="M10,33Q14,20 30,6Q46,-8 60,8Q74,23 84,39Q93,55 78,72Q63,88 44,79Q24,69 15,58Q6,47 10,33z" fill="#d9432f" stroke="#2d1a16" stroke-width="3"/><path d="M10,33Q14,20 30,6Q46,-8 60,8Q74,23 84,39Q93,55 78,72Q63,88 44,79Q24,69 15,58Q6,47 10,33z" fill="url(#pl)"/><path d="M17 37q20 17 45 2" fill="none" stroke="#2d1a16" stroke-opacity=".55" stroke-width="2.5" stroke-linecap="round"/><path d="M35,47Q47,62 39,80Q31,97 10,101Q-10,105 -24,94Q-38,83 -37,69Q-37,55 -28,42Q-18,29 2,30Q23,32 35,47z" fill="#f1c84b" stroke="#2d1a16" stroke-width="3"/><path d="M35,47Q47,62 39,80Q31,97 10,101Q-10,105 -24,94Q-38,83 -37,69Q-37,55 -28,42Q-18,29 2,30Q23,32 35,47z" fill="url(#pl)"/><path d="M-25 61q16 14 37 2" fill="none" stroke="#2d1a16" stroke-opacity=".55" stroke-width="2.5" stroke-linecap="round"/><path d="M-33,-39Q-27,-30 -30,-20Q-34,-10 -46,-3Q-59,3 -70,-5Q-81,-14 -81,-25Q-81,-36 -73,-46Q-64,-55 -51,-52Q-38,-49 -33,-39z" fill="#f1c84b" stroke="#2d1a16" stroke-width="3"/><path d="M-70 -31q12 11 28 1" fill="none" stroke="#2d1a16" stroke-opacity=".55" stroke-width="2.5" stroke-linecap="round"/><path d="M58,-51Q74,-51 80,-39Q85,-26 79,-16Q72,-6 60,-2Q47,3 31,-1Q14,-5 13,-21Q11,-37 27,-44Q42,-50 58,-51z" fill="#7a3f8f" stroke="#2d1a16" stroke-width="3"/><path d="M58,-51Q74,-51 80,-39Q85,-26 79,-16Q72,-6 60,-2Q47,3 31,-1Q14,-5 13,-21Q11,-37 27,-44Q42,-50 58,-51z" fill="url(#dt)"/><path d="M34 -27q14 12 32 1" fill="none" stroke="#2d1a16" stroke-opacity=".55" stroke-width="2.5" stroke-linecap="round"/><path d="M-14,-35Q1,-42 12,-33Q23,-23 30,-13Q37,-2 25,5Q14,12 1,15Q-12,17 -21,8Q-31,-1 -30,-15Q-29,-28 -14,-35z" fill="#d9432f" stroke="#2d1a16" stroke-width="3"/><path d="M-15 -11q13 11 30 1" fill="none" stroke="#2d1a16" stroke-opacity=".55" stroke-width="2.5" stroke-linecap="round"/><path d="M4,-78Q14,-73 16,-64Q17,-55 13,-48Q8,-40 -1,-41Q-11,-41 -21,-46Q-30,-51 -28,-60Q-25,-70 -16,-77Q-7,-84 4,-78z" fill="#f3ead8" stroke="#2d1a16" stroke-width="3"/><path d="M4,-78Q14,-73 16,-64Q17,-55 13,-48Q8,-40 -1,-41Q-11,-41 -21,-46Q-30,-51 -28,-60Q-25,-70 -16,-77Q-7,-84 4,-78z" fill="url(#pl)"/><path d="M-17 -60q10 9 23 1" fill="none" stroke="#2d1a16" stroke-opacity=".55" stroke-width="2.5" stroke-linecap="round"/></g><path d="M-78-54A95 95 0 0 1-14-92" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="13" stroke-linecap="round"/></g>
+<path d="M256 214h22v64h-22z" fill="#fbf8ec" stroke="#2d1a16" stroke-width="4"/><path d="M30 404h70" stroke="#2d1a16" stroke-width="4" stroke-linecap="round"/></svg></button><p><span>4</span> The Man Who Folds</p></li>
+<li><button type="button" class="m" data-i="4"><span class="say">Play Closing at Eleven</span><svg viewBox="0 0 300 424" aria-hidden="true"><path d="M8 12h284v408H8z" fill="#fbf8ec" stroke="#2d1a16" stroke-width="5" stroke-linejoin="round"/><path d="M262 15h27v402h-27z" fill="#dcd6bf"/><path d="M8 92h284M8 388h284" stroke="#2d1a16" stroke-width="4"/>
+<path d="M26 32h92v42H26z" fill="#2d1a16"/><text x="72" y="63" text-anchor="middle" font-family="Unbounded,Arial" font-weight="700" font-size="25" fill="#c5cf6a" class="led">0:58</text>
+<g transform="translate(160 53)"><circle r="21" fill="#c5cf6a" stroke="#2d1a16" stroke-width="4"/><g class="dial"><path d="M0-19V-4" stroke="#2d1a16" stroke-width="6" stroke-linecap="round"/></g></g>
+<path d="M206 32h42v42h-42z" fill="#d9432f" stroke="#2d1a16" stroke-width="4"/><path d="M227 40v26" stroke="#2d1a16" stroke-width="6" stroke-linecap="round"/>
+<circle cx="142" cy="246" r="130" fill="#b9b39d" stroke="#2d1a16" stroke-width="5"/><circle cx="142" cy="246" r="108" fill="#4a3344" stroke="#2d1a16" stroke-width="5"/>
+<g clip-path="url(#d)" transform="translate(142 246)"><g fill="#36222f"><circle cx="82" cy="0" r="5"/><circle cx="76" cy="31" r="5"/><circle cx="58" cy="58" r="5"/><circle cx="32" cy="76" r="5"/><circle cx="1" cy="82" r="5"/><circle cx="-30" cy="76" r="5"/><circle cx="-57" cy="59" r="5"/><circle cx="-75" cy="33" r="5"/><circle cx="-82" cy="2" r="5"/><circle cx="-76" cy="-30" r="5"/><circle cx="-60" cy="-56" r="5"/><circle cx="-34" cy="-75" r="5"/><circle cx="-3" cy="-82" r="5"/><circle cx="29" cy="-77" r="5"/><circle cx="56" cy="-60" r="5"/><circle cx="74" cy="-34" r="5"/></g><g class="drum" id="dr4"><g transform="translate(10 30)rotate(64)scale(1.25)"><path d="M-13-46h26v42c0 10 34 12 34 28 0 12-16 14-30 12-20-3-30-14-30-30z" fill="#2d6b5e" stroke="#2d1a16" stroke-width="3" stroke-linejoin="round"/><path d="M-13-36h26M-13-28h26" stroke="#fff" stroke-width="4"/></g></g><path d="M-78-54A95 95 0 0 1-14-92" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="13" stroke-linecap="round"/></g>
+<path d="M256 214h22v64h-22z" fill="#fbf8ec" stroke="#2d1a16" stroke-width="4"/><path d="M30 404h70" stroke="#2d1a16" stroke-width="4" stroke-linecap="round"/></svg></button><p><span>5</span> Closing at Eleven</p></li>
+  </ol></div></div></div>
+</section>
+</div>
+<section class="words" id="words">
+  <h2>What the machines said</h2>
+  <div class="tabs js-only" id="tabs" role="group" aria-label="Choose a song"></div>
+  <div class="sheet" id="sheet">
+    <article><h3>Quarters Only</h3><p class="lyric">The sign says quarters only
+and I only have the time.
+You can sit there till it’s Tuesday,
+you can borrow one of mine.</p><p>The first song written and the last one finished. The knocking sound is a coin somebody left in a pocket.</p></article>
+    <article><h3>Red Sock</h3><p class="lyric">One red sock and the whole week’s pink.
+It only takes one, don’t you think?
+You came round once to use the phone
+and now there’s nothing white at home.</p><p>The quickest song on the record, because it was a quick mistake.</p></article>
+    <article><h3>Rinse, Hold</h3><p class="lyric">Rinse, hold.
+There’s a light that means wait.
+Rinse, hold.
+I was never this late.</p><p>Some machines stop full of water and wait to be told what to do. So does this one, twice.</p></article>
+    <article><h3>The Man Who Folds</h3><p class="lyric">He folds a sheet the way you’d close a letter,
+corner to corner, then once more.
+Nobody taught him to do it any better.
+Nobody asked who the big ones are for.</p><p>He is real. He has heard the song and thinks it is too slow.</p></article>
+    <article><h3>Closing at Eleven</h3><p class="lyric">They’re closing at eleven,
+there’s one sock going round.
+Somebody will miss it.
+Turn the big lights down.</p><p>Recorded in one take with the door open. The hum at the end is the street.</p></article>
+  </div>
+</section>
+<section class="buy" id="buy">
+  <div class="sleeve" id="sleeve" data-f="lp" role="img" aria-label="The record sleeve: a washing machine door full of washing on a red ground, with a green record half out of it">
+    <div class="cover"><b>Forty<br>Degrees</b><svg viewBox="-135 -135 270 270"><circle r="130" fill="#fbf8ec" stroke="#2d1a16" stroke-width="5"/><circle r="108" fill="#4a3344" stroke="#2d1a16" stroke-width="5"/><g clip-path="url(#d)"><use href="#dr3"/><path d="M-78-54A95 95 0 0 1-14-92" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="13" stroke-linecap="round"/></g></svg></div>
+    <div class="disc"></div>
+    <svg class="tape" viewBox="0 0 220 140"><g stroke="#2d1a16" stroke-width="5" stroke-linejoin="round"><path d="M5 5h210v130H5z" fill="#c5cf6a"/><path d="M20 18h180v76H20z" fill="#fbf8ec"/><path d="M50 50h120v32H50z" fill="#2d1a16"/><path d="M48 135l10-28h104l10 28z" fill="#93a13f"/></g><g fill="#fbf8ec"><circle cx="72" cy="66" r="11"/><circle cx="148" cy="66" r="11"/></g><text x="110" y="42" text-anchor="middle" font-family="Unbounded,Arial" font-weight="800" font-size="16" fill="#2d1a16" letter-spacing="-1">Forty Degrees</text></svg>
+  </div>
+  <div><h2>Take it home</h2>
+  <!-- TEMPLATE: the bag is only text on this page. Connect it to your shop. -->
+  <form id="bag"><fieldset class="fmt"><legend class="skip">Format</legend>
+    <label><input type="radio" name="f" value="lp" checked><b>Record</b><b>£24</b><span>Avocado vinyl, lyric sheet, one odd sock</span></label>
+    <label><input type="radio" name="f" value="tape"><b>Tape</b><b>£9</b><span>Both sides the same, so you never rewind</span></label>
+    <label><input type="radio" name="f" value="file"><b>Download</b><b>£7</b><span>Lossless files, no player needed but your own</span></label>
+  </fieldset><button class="btn" type="submit">Add to bag</button><p class="got" id="got" role="status"></p></form></div>
+</section>
+<section class="story">
+  <h2>My boiler broke in November. By March I had a record.</h2>
+  <aside><h3>Who did what</h3><ul><li>Songs, voice, keys: Odile Renn</li><li>Drums: a 1974 front loader</li><li>Bass: Tomas Abbey</li><li>Sleeve: Ines Coll</li></ul></aside>
+  <div><p>The launderette on Caird Street stays open until eleven. It has five machines, one bench, and a cat that belongs to nobody. I went twice a week with a bag of washing and a notebook, because it was warm.</p><p>Each machine has its own rhythm. Number two is fast and slightly lopsided. Number five sounds like a train that never gets nearer. I started writing to them, then I asked if I could bring a microphone.</p><p>Every song here starts with the machine it was written beside, and runs at that machine’s speed.</p></div>
+</section>
+<section class="dates" id="dates">
+  <h2>Loads to come</h2>
+  <ul>
+    <li><time datetime="2027-02-12">12 Feb</time><b>Caird Street Launderette</b><span>Bring washing. 30 people</span><button class="line js-only" type="button" data-w>Sold out. Tell me</button></li>
+    <li><time datetime="2027-02-20">20 Feb</time><b>The Old Dye Works, Harrowby</b><span>Doors 19:30. Standing</span><a class="line" href="#dates">Tickets, £14</a></li>
+    <li><time datetime="2027-03-04">4 March</time><b>St Brannock’s Hall</b><span>Doors 19:00. Seated, step-free</span><a class="line" href="#dates">Tickets, £16</a></li>
+    <li><time datetime="2027-03-19">19 March</time><b>Municipal Baths, Lowmoor</b><span>Doors 20:00. Dry, we promise</span><a class="line" href="#dates">Tickets, £15</a></li>
+  </ul>
+</section>
+<section class="post"><h2>One letter when there is something to hear</h2>
+  <form id="mail" novalidate class="js-only"><label for="em">Your email</label><div class="field"><input id="em" type="email" autocomplete="email" aria-describedby="em-m"><button class="btn" type="submit">Send me the next one</button></div><p class="msg" id="em-m" role="status">Two or three a year. Nothing else.</p></form></section>
+</main>
+<div class="deck js-only" id="deck" role="region" aria-label="Player">
+  <div class="keys"><button type="button" id="prev" aria-label="Previous song"><svg viewBox="0 0 24 24"><path d="M5 4h3v16H5zM20 4v16L9 12z"/></svg></button><button type="button" id="play" class="play" aria-label="Play"><svg viewBox="0 0 24 24"><path d="M6 3l15 9-15 9z"/></svg></button><button type="button" id="next" aria-label="Next song"><svg viewBox="0 0 24 24"><path d="M16 4h3v16h-3zM4 4v16l11-8z"/></svg></button></div>
+  <p class="what"><b id="name">Quarters Only</b><span id="time">0:00 of 0:43</span></p>
+  <div class="seek"><input id="seek" type="range" min="0" max="100" step="1" value="0" aria-label="Position in the song"></div>
+  <label class="vol">Volume <input id="vol" type="range" min="0" max="100" value="70"></label>
+</div>
+<footer><p>Odile Renn, the songs, the dates and Fob washing powder are invented for this template. The music is played live by your browser from a few lines of code. No sound file is loaded.</p><a href="#top">Back to the machines</a></footer>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+/* ---------- The songs ----------
+   Written as data. Each bar has 16 steps. `mel` is semitones above the key, dots are rests.
+   Letters go past nine: a=10, b=11, c=12 and so on. `in` says in which bar each part joins. */
+const SONGS=[
+ {t:'Quarters Only',bpm:90,bars:16,key:57,ch:[[0,3,7,10],[-4,0,3,8],[3,7,10,14],[-2,2,5,10]],mel:['c...a.7...a.....','c...f.c...8.....','a...7.3...7.5...','5...2...7.......'],kick:'x.....x...x.....',tick:'..x...x...x...x.',knock:'.......x.x......',in:{bass:2,mel:4,knock:0}},
+ {t:'Red Sock',bpm:132,bars:28,key:60,ch:[[0,4,7],[-3,0,4],[5,9,12],[-5,-1,2]],mel:['7.7.c.7.4...7...','c.b.9.7.4.......','9.9.c.9.5...9...','b.9.7...2...7...'],kick:'x...x...x...x...',tick:'..x...x...x...xx',knock:'....x.......x...',in:{bass:1,mel:4,knock:2}},
+ {t:'Rinse, Hold',bpm:80,bars:16,key:53,ch:[[0,7,14,16],[0,7,14,16],[-3,4,12,14],[-7,0,9,12]],mel:['e.......g.......','................','c.......e.......','................'],kick:'x...............',tick:'....x.......x...',knock:'................',in:{bass:4,mel:2,knock:0},hold:[7,15]},
+ {t:'The Man Who Folds',bpm:72,bars:14,key:55,wz:1,ch:[[0,4,9,12],[2,5,9,12],[-5,2,5,11],[0,4,7,11]],mel:['7...9...c...b...','9...5.......4...','2...4...5...b...','7...............'],kick:'x.......x.......',tick:'....x.......x...',knock:'................',in:{bass:2,mel:2,knock:0}},
+ {t:'Closing at Eleven',bpm:66,bars:16,key:52,ch:[[0,3,7,14],[-4,3,7,12],[-9,0,3,7],[-2,2,7,9]],mel:['e.....c.7.......','f.....e.c.......','a.....7.3.......','9...............'],kick:'x...............',tick:'................',knock:'........x.......',in:{bass:6,mel:2,knock:0}}];
+const secs=s=>s.bars*240/s.bpm,mmss=v=>`${v/60|0}:${String(Math.floor(v%60)).padStart(2,'0')}`;
+let cx,out,wet,noise,cur=0,step=0,playing=false,nextT=0,timer,seeking=false;
+function start(){ // Browsers only allow sound after a press, so nothing exists until then.
+  cx=new(window.AudioContext||window.webkitAudioContext)();out=cx.createGain();const c=cx.createDynamicsCompressor();out.connect(c).connect(cx.destination);vol();
+  noise=cx.createBuffer(1,cx.sampleRate*2,cx.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  // A tiled room: two seconds of noise that dies away.
+  const ir=cx.createBuffer(2,cx.sampleRate*1.8,cx.sampleRate);for(let k=0;k<2;k++){const b=ir.getChannelData(k);for(let i=0;i<b.length;i++)b[i]=(Math.random()*2-1)*(1-i/b.length)**3.2}
+  wet=cx.createConvolver();wet.buffer=ir;const g=cx.createGain();g.gain.value=.34;wet.connect(g).connect(out)}
+function vol(){if(out)out.gain.setTargetAtTime(($('#vol').value/100)**1.6,cx.currentTime,.02);$('#vol').style.setProperty('--f',$('#vol').value+'%')}
+const hz=n=>440*2**((n-69)/12);let live=[];
+function env(t,a,peak,len,wetness=1){const g=cx.createGain();g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(peak,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+len);g.connect(out);if(wetness)g.connect(wet);return g}
+function tone(type,n,t,peak,a,len,cut,det=0){const o=cx.createOscillator(),f=cx.createBiquadFilter();o.type=type;o.frequency.value=hz(n);o.detune.value=det;f.frequency.value=cut;o.connect(f).connect(env(t,a,peak,len));o.start(t);o.stop(t+len+.05);live.push(o);if(live.length>160)live.splice(0,60)}
+function hiss(t,peak,len,freq,q=1){const s=cx.createBufferSource(),f=cx.createBiquadFilter();s.buffer=noise;f.type='bandpass';f.frequency.value=freq;f.Q.value=q;s.connect(f).connect(env(t,.004,peak,len,.3));s.start(t,Math.random());s.stop(t+len+.05);live.push(s)}
+function sound(s,st,t){const bar=st/16|0,i=st%16,b=60/s.bpm,c=s.ch[bar%4],held=s.hold&&s.hold.includes(bar),last=bar==s.bars-1;
+  if(i==0){c.forEach((n,k)=>{tone('triangle',s.key+n,t,.05,.35,b*4.6,900,k*4-6);tone('sawtooth',s.key+n,t,.014,.5,b*4.4,700,6-k*4)});
+    hiss(t,.05,b*2.4,340,.6);hiss(t+b*2,.035,b*2,220,.6)} // the drum itself, once each way
+  if(held||last)return;
+  if(s.kick[i]=='x'){const o=cx.createOscillator();o.frequency.setValueAtTime(118,t);o.frequency.exponentialRampToValueAtTime(44,t+.12);o.connect(env(t,.003,.42,.28,0));o.start(t);o.stop(t+.35)}
+  if(s.tick[i]=='x')hiss(t,.05,.06,7200,.8);
+  if(s.knock[i]=='x'&&bar>=s.in.knock){tone('sine',86,t,.05,.002,.12,5000);hiss(t,.09,.05,2400,6)}
+  if(bar>=s.in.bass&&(i==0||i==6||i==10))tone('triangle',s.key+c[0]-12,t,.2,.01,i==0?.55:.3,420);
+  const m=s.mel[bar%4][i];if(bar>=s.in.mel&&m!='.'){const n=s.key+12+parseInt(m,36);tone('sine',n,t,.13,.008,1.1,4000);tone('triangle',n+12,t,.022,.004,.5,5000)}}
+/* The timer only looks a little way ahead and hands exact times to the audio clock.
+   Timing by setTimeout alone would wobble. */
+function pump(){const s=SONGS[cur],d=15/s.bpm;while(nextT<cx.currentTime+.16){if(step>=s.bars*16){go((cur+1)%5,true);return}sound(s,step,nextT);step++;nextT+=d}show()}
+function hush(){live.forEach(o=>{try{o.stop()}catch{}});live=[]}
+function set(on){playing=on;clearInterval(timer);if(on){if(!cx)start();cx.resume();nextT=cx.currentTime+.06;timer=setInterval(pump,40)}else if(cx)hush();paint()}
+function go(i,on=playing){hush();cur=i;step=0;sheet(i);set(on);show()}
+function show(){const s=SONGS[cur],T=secs(s),at=Math.min(T,step*15/s.bpm);$('#time').textContent=`${mmss(at)} of ${mmss(T)}`;
+  if(!seeking){$('#seek').value=at/T*100;$('#seek').setAttribute('aria-valuetext',$('#time').textContent)}$('#seek').style.setProperty('--f',$('#seek').value+'%');
+  const m=$$('.machines li')[cur];m.style.setProperty('--p',at/T);m.querySelector('.led').textContent=mmss(T-at)}
+function paint(){$$('.machines li').forEach((l,i)=>{l.classList.toggle('on',i==cur);l.classList.toggle('playing',i==cur&&playing);l.style.setProperty('--beat',480/SONGS[i].bpm+'s');l.querySelector('.say').textContent=(i==cur&&playing?'Pause ':'Play ')+SONGS[i].t;if(i!=cur){l.style.setProperty('--p',0);l.querySelector('.led').textContent=mmss(secs(SONGS[i]))}});
+  $('#name').textContent=SONGS[cur].t;const p=$('#play');p.setAttribute('aria-label',playing?'Pause':'Play');p.querySelector('path').setAttribute('d',playing?'M5 3h5v18H5zM14 3h5v18h-5z':'M6 3l15 9-15 9z')}
+$$('.m').forEach((b,i)=>b.onclick=()=>i==cur?set(!playing):go(i,true));
+$('#play').onclick=()=>set(!playing);$('#next').onclick=()=>go((cur+1)%5);$('#prev').onclick=()=>step>40?(step=0,hush(),show()):go((cur+4)%5);
+$('#vol').oninput=vol;vol();
+$('#seek').oninput=e=>{seeking=true;const s=SONGS[cur];step=Math.round(e.target.value/100*(s.bars*16-1));hush();show()};$('#seek').onchange=()=>seeking=false;
+// ---------- Words
+const arts=$$('#sheet article');
+$('#tabs').innerHTML=SONGS.map((s,i)=>`<button type="button" data-t="${i}">${s.t}<i>${mmss(secs(s))}</i></button>`).join('');
+function sheet(i){arts.forEach((a,k)=>a.hidden=k!=i);$$('#tabs button').forEach((b,k)=>b.setAttribute('aria-pressed',k==i))}
+$('#tabs').onclick=e=>{const b=e.target.closest('button');if(b)sheet(+b.dataset.t)};sheet(0);paint();show();
+// ---------- Formats
+const NAME={lp:'record',tape:'tape',file:'download'};let bag={};
+$('#bag').onchange=e=>$('#sleeve').dataset.f=e.target.value;
+$('#bag').onsubmit=e=>{e.preventDefault();const f=$('[name=f]:checked').value;bag[f]=f=='file'?1:(bag[f]||0)+1;$('#got').textContent='In your bag: '+Object.entries(bag).map(([k,n])=>`${n} ${NAME[k]}${n>1?'s':''}`).join(', ')+'. £'+Object.entries(bag).reduce((s,[k,n])=>s+n*{lp:24,tape:9,file:7}[k],0)+' so far.'};
+$$('[data-w]').forEach(b=>{b.setAttribute('aria-pressed',false);b.onclick=()=>{const on=b.getAttribute('aria-pressed')!='true';b.setAttribute('aria-pressed',on);b.textContent=on?'We will tell you':'Sold out. Tell me'}});
+$('#mail').onsubmit=e=>{e.preventDefault();const i=$('#em'),m=$('#em-m'),ok=/^\S+@\S+\.\S+$/.test(i.value);i.setAttribute('aria-invalid',!ok);m.className='msg'+(ok?'':' bad');if(!ok){m.textContent=i.value?'That address is missing something. Try name@example.com.':'Type your email first.';i.focus();return}
+  // TEMPLATE: nothing is sent. Post the address to your mailing service here.
+  const b=e.submitter||e.target.querySelector('button');b.setAttribute('aria-busy',true);m.textContent='Adding you';setTimeout(()=>{b.removeAttribute('aria-busy');m.textContent='You are on the list. This is a sample page, so nothing was sent.';i.value=''},800)};
+</script>
+</body>
+</html>

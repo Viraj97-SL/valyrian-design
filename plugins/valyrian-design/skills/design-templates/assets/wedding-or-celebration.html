@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nadia and Callum, 12 June 2027</title>
+<!-- valyrian: {"title":"The building is invited","category":"Templates","use":"A wedding or big party where guests need the plan, the practical details and an easy way to reply","tags":["wedding","invitation","rsvp","celebration","form"],"tech":"CSS-drawn building with sash windows, inline SVG, RSVP form with every state, calendar file made in the browser"} -->
+<meta name="description" content="Nadia lives in flat 5. Callum lives in flat 4. On 12 June they are getting married in the building between them.">
+<style>
+@font-face{font-family:"Urbanist";src:url("../../design-library/fonts/urbanist.woff2") format("woff2");font-weight:100 900;font-display:swap}
+/* ---------- Knobs ---------- */
+:root{
+  --dusk:#174751;      /* the sky at half past nine in June */
+  --dusk-2:#2b6169;
+  --brick:#9c3f2f;
+  --brick-2:#8b3527;   /* mortar shadow */
+  --stone:#f2dfca;     /* sills, string courses */
+  --lit:#ffd987;       /* a lamp is on. Used for anyone who is home, and for what you can press */
+  --dark:#1c3038;      /* a window with nobody in */
+  --ink:#2a120d;
+  --face:"Urbanist","Futura","Century Gothic",Avenir,sans-serif;
+  --edge:clamp(1.25rem,6vw,8rem);
+  --rh:clamp(9.5rem,17vw,21rem);  /* height of the roof scene */
+}
+*,::before,::after{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;scroll-padding-top:1rem}
+body{margin:0;background:var(--dusk);color:var(--ink);font:500 1.1875rem/1.5 var(--face);overflow-x:clip}
+h1,h2,h3,p,ul,ol,dl,dd,fieldset,legend{margin:0;padding:0;border:0}ul,ol{list-style:none}
+h1,h2{font-weight:200;text-wrap:balance}h3{font-weight:700;font-size:1.35rem;line-height:1.2}
+p{text-wrap:pretty}a{color:inherit;text-underline-offset:.2em}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}svg{display:block}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.skip{position:absolute;left:1rem;top:-6rem;background:var(--lit);padding:.8rem 1rem;z-index:9}.skip:focus{top:.5rem}
+.press{display:inline-block;background:var(--lit);color:var(--ink);border:0;padding:.95rem 1.7rem;font-weight:700;text-decoration:none;min-height:3.3rem;line-height:1.35}
+.press:hover{background:#fff0c9}.press[aria-busy=true]{background:#cdbd97;cursor:progress}
+
+/* ---------- Sky and roof ---------- */
+.sky{position:relative;min-height:min(60rem,100svh);color:#f7efe3;display:grid;grid-template-rows:auto 1fr auto;padding:0 var(--edge);
+  /* Dusk in flat bands, as a screenprint would do it. They are measured up from the roof, so the
+     sentence above it always sits on a dark band. */
+  background:linear-gradient(to top,#eab87c 0 calc(var(--rh)*.5),#d9a36f 0 calc(var(--rh)*.96),#33696c 0 calc(var(--rh)*.96 + 14%),#23575e 0 calc(var(--rh)*.96 + 30%),#174751 0)}
+.sky header{display:flex;flex-wrap:wrap;gap:.3rem 2rem;padding:1.4rem 0;font-size:1.125rem}
+.sky header span{margin-right:auto}.sky header a{text-decoration:none}.sky header a:hover{text-decoration:underline}
+h1{font-size:clamp(4.2rem,15.6vw,19rem);line-height:.78;letter-spacing:-.055em;align-self:start;padding-top:clamp(1rem,4vh,4rem)}
+h1 span{display:block}h1 .b{text-align:right;margin-top:.05em}
+h1 i{font-style:normal;font-size:.2em;letter-spacing:-.02em;font-weight:400;display:block;line-height:1.2;margin:.25em 0 0 .3em}
+.when{position:relative;z-index:2;display:flex;flex-wrap:wrap;gap:1rem 3rem;align-items:end;padding-bottom:calc(var(--rh) + 1.4rem)}
+.roof{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:var(--rh)}
+.when p{font-size:clamp(1.25rem,1.9vw,1.9rem);line-height:1.3;max-width:24em;font-weight:400;color:#fff}
+
+/* ---------- The building ---------- 
+   Brick is two small gradients. Each floor ends in a stone ledge. */
+.house{position:relative;background-color:var(--brick);background-image:linear-gradient(var(--brick-2) 2px,transparent 0),linear-gradient(90deg,var(--brick-2) 2px,transparent 0),linear-gradient(90deg,transparent 50%,var(--brick-2) 50%,var(--brick-2) calc(50% + 2px),transparent 0);background-size:100% 18px,60px 36px,60px 36px;background-position:0 0,0 0,0 18px}
+/* Knocks the bond back where no words are, and keeps it out of the way where they are. */
+.floor{position:relative;padding:clamp(3.5rem,7vw,7rem) var(--edge);border-bottom:clamp(12px,1.4vw,22px) solid var(--stone);box-shadow:0 9px 0 rgb(42 18 13/.35)}
+.floor>h2{color:#fff;font-size:clamp(2.6rem,6vw,6.4rem);line-height:.9;letter-spacing:-.045em;margin-bottom:clamp(1.8rem,3.5vw,3.5rem);background:var(--brick);display:table;padding:.08em .22em .14em 0;box-shadow:-60vw 0 0 60vw transparent}
+.row{display:grid;gap:clamp(1.2rem,3vw,3.4rem);align-items:stretch}
+.sash,.pane{position:relative;border:clamp(8px,.8vw,13px) solid var(--stone);background:var(--dark);box-shadow:0 0 0 3px rgb(42 18 13/.5)}
+.sash::after,.pane::after{content:"";position:absolute;left:calc(clamp(8px,.8vw,13px)*-2.1);right:calc(clamp(8px,.8vw,13px)*-2.1);top:calc(100% + clamp(8px,.8vw,13px));height:clamp(11px,1.1vw,18px);background:var(--stone);box-shadow:0 7px 0 rgb(42 18 13/.35)}
+.sash{aspect-ratio:2/3}
+.sash svg{position:absolute;inset:0;width:100%;height:100%;fill:#0f1f26;stroke:#0f1f26;stroke-width:0}
+.sash.on{background:radial-gradient(circle at 50% 38%,#ffe9b3,var(--lit) 60%)}.sash.on svg{fill:#5c2417;stroke:#5c2417}
+/* The meeting rail of a sash window, halfway up. */
+.sash::before{content:"";position:absolute;z-index:1;left:0;right:0;top:calc(50% - 4px);height:8px;background:var(--stone)}
+.pane{background:var(--lit);padding:clamp(1.3rem,2.6vw,2.8rem)}
+.pane h3{margin-bottom:.7rem}.pane p+p{margin-top:.8rem}
+.pane.big p:not(.sig){font-size:clamp(1.35rem,2.1vw,2.1rem);line-height:1.3;font-weight:400}
+.sig{margin-top:1.2rem;font-weight:700}
+
+/* ---------- Fifth and fourth: the basket ---------- */
+.two{padding-bottom:clamp(4rem,8vw,8rem)}
+.pair{grid-template-columns:minmax(0,.6fr) minmax(0,2fr) minmax(7rem,.7fr)}
+.lower.pair{margin-top:clamp(3.4rem,7vw,7rem)}
+.pair .sash{aspect-ratio:auto;min-height:100%}
+.shaft{position:absolute;right:var(--edge);width:calc((100% - 2*var(--edge))*.19);top:0;bottom:0;pointer-events:none}
+.line{z-index:3;position:absolute;left:50%;width:4px;margin-left:-2px;background:var(--stone);top:clamp(15rem,26vw,30rem);height:var(--drop,9rem);transition:height .9s cubic-bezier(.4,0,.3,1)}
+.line svg{position:absolute;left:50%;top:100%;width:clamp(4.5rem,8vw,8.5rem);translate:-50% -6%}
+.notes{margin-top:clamp(3.4rem,6vw,6rem);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1rem 2rem;align-items:center;background:var(--stone);padding:clamp(1.2rem,2.5vw,2.4rem)}
+.notes .slip{font-size:clamp(1.6rem,3.4vw,3.6rem);line-height:1.08;font-weight:300;letter-spacing:-.03em;min-height:2.2em;display:grid;align-content:center}
+.notes small{display:block;font-size:1.125rem;font-weight:600;letter-spacing:0;line-height:1.4;margin-bottom:.3rem}
+.notes .press{background:var(--ink);color:#fff}.notes .press:hover{background:#5c2417}.notes :focus-visible,.pane :focus-visible{outline-color:var(--ink)}
+.notes ol{grid-column:1/-1;display:grid;gap:.5rem}
+
+/* ---------- Third: the day ---------- */
+.day{grid-template-columns:repeat(5,minmax(0,1fr))}
+.day li{display:flex;flex-direction:column}
+.day .pane{flex:1}
+.day time{display:block;font-weight:200;font-size:clamp(2.5rem,4.2vw,4.8rem);line-height:.9;letter-spacing:-.06em;margin-bottom:.8rem}
+.day .night{background:#e9b96a}
+/* ---------- Second: useful things ---------- */
+.useful{grid-template-columns:repeat(12,minmax(0,1fr));row-gap:clamp(3rem,5vw,5rem)}
+.useful>:nth-child(1){grid-column:span 5}.useful>:nth-child(2){grid-column:span 2}.useful>:nth-child(3){grid-column:span 5}
+.useful>:nth-child(4){grid-column:span 4}.useful>:nth-child(5){grid-column:span 5}.useful>:nth-child(6){grid-column:span 3}
+.useful .sash{aspect-ratio:auto;min-height:100%}
+/* ---------- First: who is home ---------- */
+.home{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:clamp(1.6rem,2.6vw,3rem) clamp(.7rem,1.6vw,2rem)}
+.home li{border:clamp(5px,.55vw,9px) solid var(--stone);background:var(--dark);aspect-ratio:3/4;display:grid;place-items:center;padding:.3rem;text-align:center;font-weight:700;font-size:clamp(1rem,1.15vw,1.35rem);line-height:1.12;overflow-wrap:anywhere;transition:background-color .8s}
+.home li.on{background:var(--lit)}.home li.you{background:#fff3d2;outline:4px solid #fff}
+.home li.away{background:#5d8790;color:#fff}
+.count{color:#fff;background:var(--brick);display:table;padding:.3rem .8rem .3rem 0;margin-top:1.8rem;font-size:1.25rem}
+/* ---------- Ground: the door ---------- */
+.ground{background:var(--stone);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:3rem clamp(2rem,6vw,7rem);padding:clamp(3.5rem,7vw,7rem) var(--edge) 0}
+.ground h2{font-size:clamp(3rem,6.8vw,7.4rem);line-height:.86;letter-spacing:-.05em}
+.ground .ask{display:flex;flex-direction:column}.ask p{max-width:28rem;margin-top:1.3rem}
+.door{margin-top:auto;padding-top:clamp(2rem,4vw,4rem);width:min(100%,24rem)}
+.bells{background:linear-gradient(160deg,#d9b267,#b98c3e 60%,#cda458);padding:clamp(1.3rem,3vw,3rem);margin-bottom:clamp(3rem,6vw,6rem);display:grid;gap:1.6rem;box-shadow:0 0 0 3px #7a5a22,0 14px 0 -4px rgb(42 18 13/.25);position:relative}
+.bells :focus-visible{outline-color:var(--ink)}
+.bells legend,.bells label.lab{font-weight:700;display:block;margin-bottom:.5rem;font-size:1.25rem}
+.bells :is([type=text],[type=email],textarea){width:100%;background:#fff8e9;border:2px solid var(--ink);border-radius:0;min-height:3.2rem;padding:.6rem .9rem;display:block}
+.bells textarea{min-height:5.6rem;resize:vertical}
+.bells [aria-invalid=true]{outline:3px solid #8f1507;outline-offset:0}
+.err{color:#6b0d02;font-weight:700;margin-top:.4rem}.err:empty{display:none}
+.btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}
+/* Each choice is a bell push with its name card. */
+.btns label{position:relative;display:flex;align-items:center;gap:.9rem;background:#fff8e9;border:2px solid var(--ink);padding:.6rem .8rem;min-height:3.6rem;font-weight:700;cursor:pointer;line-height:1.2}
+.btns input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
+.btns label::before{content:"";width:1.7rem;height:1.7rem;border-radius:50%;flex:none;background:radial-gradient(circle,#efe6d4 0 44%,#7a5a22 46% 60%,#e2c27c 62%)}
+.btns label:has(:checked)::before{background:radial-gradient(circle,#a3260f 0 44%,#7a5a22 46% 60%,#e2c27c 62%)}
+.btns label:has(:checked){background:var(--lit)}.btns label:has(:focus-visible){outline:3px solid var(--ink);outline-offset:3px}
+.go{display:grid;gap:1.6rem}.go[hidden]{display:none}
+.bells .press{background:var(--ink);color:#fff}.bells .press:hover{background:#5c2417}.bells .press[aria-busy=true]{background:#6a5046}
+.food{display:grid;gap:.3rem}.food label{display:flex;gap:.7rem;align-items:center;min-height:2.6rem}.food input{width:1.35rem;height:1.35rem;accent-color:var(--ink);margin:0}
+.num{display:flex;align-items:center}.num button{width:3.2rem;height:3.2rem;border:2px solid var(--ink);background:#fff8e9;font-weight:700;font-size:1.4rem}.num output{min-width:3.6rem;text-align:center;font-weight:700;font-size:1.5rem}
+.reply{background:var(--lit);padding:clamp(1.5rem,3.4vw,3.4rem);margin-bottom:clamp(3rem,6vw,6rem);border:clamp(8px,.8vw,13px) solid #fff8e9;box-shadow:0 0 0 3px var(--ink)}.reply[hidden]{display:none}
+.reply h3{font-weight:200;font-size:clamp(2.4rem,4.6vw,5rem);line-height:.92;letter-spacing:-.045em;margin-bottom:1rem}.reply p+p{margin-top:.7rem}
+.reply div{display:flex;flex-wrap:wrap;gap:.7rem;margin-top:1.6rem}.reply .press{background:var(--ink);color:#fff}.reply .press:hover{background:#5c2417}.reply .plain{background:none;color:var(--ink);border:2px solid var(--ink)}.reply .plain:hover{color:#fff}
+.reply :focus-visible{outline-color:var(--ink)}
+footer{background:#21333a;color:#e9e4da;padding:2.4rem var(--edge) 3rem;border-top:10px solid #8f9a98;display:flex;flex-wrap:wrap;gap:.8rem 3rem;justify-content:space-between}footer p{max-width:60ch}
+
+/* ---------- The lift: where you are in the building ---------- */
+.lift{position:fixed;z-index:5;right:.9rem;top:50%;translate:0 -50%;background:var(--ink);padding:.35rem;display:grid;gap:2px}
+.lift a{display:grid;place-items:center;width:2.2rem;height:2.2rem;color:#f2dfca;text-decoration:none;font-weight:700}
+.lift a:hover{background:#5c2417}.lift [aria-current]{background:var(--lit);color:var(--ink)}
+html:not(.js) .js-only{display:none!important}
+
+@media (max-width:1100px){.day{grid-template-columns:repeat(6,minmax(0,1fr));row-gap:3.4rem}.day li{grid-column:span 2}.day li:nth-child(n+4){grid-column:span 3}}
+@media (max-width:1100px){.lift{display:none}}
+@media (max-width:860px){
+  .ground{grid-template-columns:minmax(0,1fr)}.door{display:none}
+  .useful>:nth-child(n){grid-column:1/-1}.useful .sash{display:none}
+  .home{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media (max-width:640px){
+  body{font-size:1.125rem}
+  h1{font-size:25vw;line-height:.84;padding-top:1.5rem}
+  .day{grid-template-columns:minmax(0,1fr);row-gap:2.8rem}.day li:nth-child(n){grid-column:1}
+  .day time{font-size:3.6rem}
+  .pair{grid-template-columns:minmax(0,1fr) 5.2rem}.pair>.sash:first-child{display:none}.pair .sash{align-self:end;aspect-ratio:2/3;min-height:0}
+  .sky header span{flex-basis:100%}.home{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .shaft{width:5.2rem}
+  .notes{grid-template-columns:minmax(0,1fr)}.notes .press{justify-self:start}
+  .btns.many{grid-template-columns:minmax(0,1fr)}
+  .home li{font-size:1rem}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.line,.home li{transition:none}}
+@media (min-width:1900px){html{font-size:125%}}
+</style>
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<a class="skip" href="#ground">Skip to the reply form</a>
+<nav class="lift" aria-label="Floors"><a href="#roof" aria-label="R, the roof">R</a><a href="#five" aria-label="5, our story">5</a><a href="#three" aria-label="3, the day">3</a><a href="#two" aria-label="2, useful things">2</a><a href="#one" aria-label="1, who is home">1</a><a href="#ground" aria-label="G, reply">G</a></nav>
+<section class="sky" id="roof">
+  <header><span>Halcyon Court, Marl Street</span><a href="#three">The day</a><a href="#two">Useful things</a><a href="#ground">Reply</a></header>
+  <h1><span>Nadia</span><i>upstairs, and</i><span class="b">Callum</span></h1>
+  <div class="when"><p>are getting married on Saturday 12 June 2027, in the building between them. Please come home with us.</p><a class="press" href="#ground">Ring the bell</a></div>
+  <svg class="roof" viewBox="0 0 1600 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <g fill="#5c2417"><path d="M150 300V120h16v180zM1440 300V96h16v204z"/><path d="M250 300V196h90v104zM262 196v-26h20v26zM306 196v-34h20v34z"/><path d="M1190 128h130v96h-130zM1180 128l75-38 75 38zM1200 224l-10 76h12l12-76zM1300 224l10 76h-12l-12-76z"/><path d="M640 300v-70h300v70z" fill="#7d3023"/><path d="M720 300v-54h50v54z" fill="#ffd987"/></g>
+    <g fill="#2a120d"><circle cx="480" cy="196" r="13"/><path d="M462 300c0-60 2-88 18-88s20 28 20 88z"/><circle cx="516" cy="202" r="12"/><path d="M500 300c0-56 2-84 16-84s18 28 18 84z"/><path d="M468 226l-22 26M530 230l20 16" stroke="#2a120d" stroke-width="7" stroke-linecap="round"/><circle cx="1068" cy="200" r="13"/><path d="M1048 300c0-56 4-84 20-84s18 28 18 84zM1080 204h30l12-10v28l-12-9h-30z"/></g>
+    <path d="M0 26Q200 150 400 26Q600 150 800 26Q1000 150 1200 26Q1400 150 1600 26" fill="none" stroke="#2a120d" stroke-width="4"/><g fill="#ffd987" stroke="#2a120d" stroke-width="2.5"><circle cx="62" cy="68" r="8"/><circle cx="123" cy="90" r="8"/><circle cx="185" cy="101" r="8"/><circle cx="246" cy="97" r="8"/><circle cx="308" cy="80" r="8"/><circle cx="369" cy="54" r="8"/><circle cx="431" cy="54" r="8"/><circle cx="492" cy="80" r="8"/><circle cx="554" cy="97" r="8"/><circle cx="615" cy="101" r="8"/><circle cx="677" cy="90" r="8"/><circle cx="738" cy="68" r="8"/><circle cx="800" cy="39" r="8"/><circle cx="862" cy="68" r="8"/><circle cx="923" cy="90" r="8"/><circle cx="985" cy="101" r="8"/><circle cx="1046" cy="97" r="8"/><circle cx="1108" cy="80" r="8"/><circle cx="1169" cy="54" r="8"/><circle cx="1231" cy="54" r="8"/><circle cx="1292" cy="80" r="8"/><circle cx="1354" cy="97" r="8"/><circle cx="1415" cy="101" r="8"/><circle cx="1477" cy="90" r="8"/><circle cx="1538" cy="68" r="8"/><circle cx="1600" cy="39" r="8"/></g>
+    <path d="M0 268h1600v32H0z" fill="#f2dfca"/><path d="M0 292h1600v8H0z" fill="#c7a78a"/></svg>
+</section>
+<main class="house">
+<section class="floor two" id="five">
+  <h2>One floor apart</h2>
+  <div class="row pair"><div class="sash on" aria-hidden="true"><svg viewBox="0 0 120 180" preserveAspectRatio="xMidYMax slice"><path d="M8 148h104v32H8z"/><path d="M36 148c-4-30 4-42 24-42s28 12 24 42z"/><path d="M42 106c2-28 34-28 36 0" fill="none" stroke-width="5"/><path d="M84 126l18-14" stroke-width="7"/><path d="M58 104v-6h6v6z"/><path d="M104 96c-6-10 6-14 0-26M112 92c-5-9 5-12 0-22" fill="none" stroke-width="3"/></svg></div><div class="pane big"><h3>Flat 5, Nadia</h3><p>I moved in on a Tuesday. On Wednesday somebody downstairs began to learn the trumpet. It was the same four bars, every night, for eleven weeks. I knew exactly where the mistake would come. I started to miss it on Sundays.</p></div><div class="sash on" aria-hidden="true"><svg viewBox="0 0 120 180" preserveAspectRatio="xMidYMax slice"><path d="M38 180l6-34h34l6 34z"/><path d="M60 148C58 100 30 96 16 104c10 2 30 14 44 44zM60 146c4-52 34-60 48-50-14 2-36 20-48 50zM60 148c-6-40-2-72 8-88 6 24 4 56-8 88zM60 148C40 110 34 82 40 66c14 14 24 50 20 82z"/></svg></div></div>
+  <div class="row pair lower"><div class="sash on" aria-hidden="true"><svg viewBox="0 0 120 180" preserveAspectRatio="xMidYMax slice"><path d="M10 176h100v4H10zM10 118h100v5H10zM10 60h100v5H10z"/><path d="M16 60V24h9v36zM27 60V30h7v30zM36 60V20h11v40zM52 60l10-34 8 2-9 32zM82 60V28h12v32zM96 60V36h8v24zM16 118V82h12v36zM31 118V76h7v42zM41 118V88h10v30zM74 118V80h9v38zM85 118V74h8v44zM95 118V86h11v32zM20 176v-34h8v34zM30 176v-40h11v40zM44 176v-30h7v30zM64 176l12-34 8 3-10 31zM94 176v-38h10v38z"/></svg></div><div class="pane big"><h3>Flat 4, Callum</h3><p>Every night at eleven, somebody upstairs dropped a marble. Just one. It rolled the whole length of my ceiling and stopped above the bed. I thought: that is a person who lives alone and likes it. I was wrong about both, and about the marble.</p></div><div class="sash on" aria-hidden="true"><svg viewBox="0 0 120 180" preserveAspectRatio="xMidYMax slice"><circle cx="44" cy="74" r="15"/><path d="M20 180c0-50 4-84 26-84s28 30 28 84z"/><path d="M54 104l26-18 4 6-24 24z"/><path d="M58 76h42l14-13v34l-14-13H58z"/><path d="M76 72v-8M84 72v-8M92 72v-8" stroke-width="4"/></svg></div></div>
+  <div class="shaft js-only" aria-hidden="true"><div class="line" id="line"><svg viewBox="0 0 120 90"><path d="M22 40C30 2 90 2 98 40" fill="none" stroke="#f2dfca" stroke-width="5"/><path d="M10 38h100l-12 48H22z" fill="#d9a657" stroke="#2a120d" stroke-width="4" stroke-linejoin="round"/><path d="M16 54h88M20 70h80M34 40l6 46M60 40v46M86 40l-6 46" stroke="#8d5f1f" stroke-width="3.5"/><path id="paper" d="M44 38l6-24h32l-4 24z" fill="#fff8e9" stroke="#2a120d" stroke-width="3"/></svg></div></div>
+  <div class="notes"><div class="slip" id="slip" role="status"><ol id="log"><li><small>Down, from flat 5</small>Could the trumpet stop at ten?</li><li><small>Up, from flat 4</small>Could the marble?</li><li><small>Down</small>It is not a marble. It is the radiator.</li><li><small>Up</small>Then I owe you an apology and some soup.</li><li><small>Down</small>What kind of soup?</li><li><small>Up</small>Come and see.</li></ol></div><button class="press js-only" type="button" id="pull">Send the basket up</button></div>
+</section>
+<section class="floor" id="three">
+  <h2>The day, by the stairs clock</h2>
+  <ol class="row day">
+    <li><div class="pane"><time datetime="14:30">2.30</time><h3>Courtyard</h3><p>Find a chair. They are from all twelve flats, so no two match.</p></div></li>
+    <li><div class="pane"><time datetime="15:00">3.00</time><h3>We get married</h3><p>Twenty minutes. If it rains, we stand on the stairs and it echoes.</p></div></li>
+    <li><div class="pane"><time datetime="16:00">4.00</time><h3>Open doors</h3><p>Tea on five, cake on four, a quiet room with books on two.</p></div></li>
+    <li><div class="pane"><time datetime="18:30">6.30</time><h3>Supper</h3><p>Nadia’s mother is cooking. Nobody has ever left hungry, or early.</p></div></li>
+    <li><div class="pane night"><time datetime="21:00">9.00</time><h3>The roof</h3><p>Dancing until eleven, because Mrs Pike in flat 1 is ninety and has asked nicely.</p></div></li>
+  </ol>
+</section>
+<section class="floor" id="two">
+  <h2>Useful things</h2>
+  <div class="row useful">
+    <div class="pane"><h3>Getting here</h3><p>Halcyon Court, 18 Marl Street. The number 9 stops outside. There is no parking, and there never has been.</p><p>The lift holds four people or one wheelchair, and goes to every floor and the roof.</p></div>
+    <div class="sash on" aria-hidden="true"><svg viewBox="0 0 120 180" preserveAspectRatio="xMidYMax slice"><path d="M36 180c-6-30 2-58 22-66l-4-22 12 9h12l12-9-2 26c14 12 18 36 14 62z"/><path d="M96 178c22 2 20-26 10-34" stroke-width="7" fill="none" stroke-linecap="round"/></svg></div>
+    <div class="pane"><h3>Where to sleep</h3><p>We are holding ten rooms at the Marl Street Hotel until 1 May. Say it is for the building.</p><p>Four neighbours have spare beds. Tell us below if you would like one.</p></div>
+    <div class="pane"><h3>What to wear</h3><p>Something you can climb stairs in. Something warm for the roof.</p></div>
+    <div class="pane"><h3>Presents</h3><p>We are joining two kitchens and own five colanders. Please bring nothing. If you must, a plant.</p></div>
+    <div class="pane"><h3>Children</h3><p>Yes. All of them. There is a den on two.</p></div>
+  </div>
+</section>
+<section class="floor" id="one">
+  <h2>Who is home</h2>
+  <ul class="home" id="home" aria-label="Guests who have replied"><li class="on"><span>Auntie Farida</span></li><li class=""></li><li class="on"><span>The Okafors</span></li><li class="on"><span>Bo</span></li><li class=""></li><li class="on"><span>Flat 7</span></li><li class="on"><span>Wren and Sol</span></li><li class=""></li><li class=""></li><li class="on"><span>Grandad</span></li><li class=""></li><li class="on"><span>Mrs Pike, flat 1</span></li><li class=""></li><li class="on"><span>Theo</span></li><li class=""></li><li class=""></li><li class="on"><span>The trumpet class</span></li><li class=""></li><li class="on"><span>Lin</span></li><li class=""></li><li class=""></li><li class=""></li><li class="on"><span>Uncle Rob</span></li><li class=""></li></ul>
+  <p class="count" id="count" role="status">Each light is a reply.</p>
+</section>
+<section class="ground" id="ground">
+  <div class="ask"><h2>Ring to say if you are coming</h2><p>Please reply by 1 May. Coming or not, we will put a light on for you.</p>
+  <svg class="door" viewBox="0 0 300 420" aria-hidden="true"><path d="M0 420V150a150 150 0 0 1 300 0v270z" fill="#9c3f2f"/><path d="M24 420V152a126 126 0 0 1 252 0v268z" fill="#fff8e9"/><path d="M36 140a114 114 0 0 1 228 0z" fill="#ffd987"/><path d="M150 140V26M150 140L70 58M150 140l80-82" stroke="#fff8e9" stroke-width="7"/><path d="M36 152h110v268H36zM154 152h110v268H154z" fill="#174751"/><path d="M52 170h78v100H52zM52 288h78v108H52zM170 170h78v100h-78zM170 288h78v108h-78z" fill="none" stroke="#2b6169" stroke-width="6"/><circle cx="136" cy="282" r="7" fill="#e2c27c"/><circle cx="164" cy="282" r="7" fill="#e2c27c"/><path d="M60 158c8 8 170 8 180 0" fill="none" stroke="#ffd987" stroke-width="0"/></svg></div>
+  <div><noscript><p style="background:#fff8e9;padding:1.4rem;margin-bottom:3rem">The bell needs JavaScript. You can also ring us properly, on 01632 960 445.</p></noscript>
+  <!-- TEMPLATE: nothing is sent. Post the answers to your own form service or spreadsheet. -->
+  <form class="bells js-only" id="form" novalidate>
+    <div><label class="lab" for="who">Who is ringing?</label><input id="who" type="text" autocomplete="name" maxlength="32" aria-describedby="who-e"><p class="err" id="who-e"></p></div>
+    <fieldset><legend>Will you be there?</legend><div class="btns"><label><input type="radio" name="c" value="yes">Yes, letting myself in</label><label><input type="radio" name="c" value="no">No, but wave to me</label></div><p class="err" id="c-e"></p></fieldset>
+    <div class="go" id="go" hidden>
+      <fieldset><legend id="nl">How many of you?</legend><div class="num" role="group" aria-labelledby="nl"><button type="button" data-d="-1" aria-label="One fewer">−</button><output id="n">1</output><button type="button" data-d="1" aria-label="One more">+</button></div></fieldset>
+      <fieldset><legend>Anything the kitchen should know?</legend><div class="food"><label><input type="checkbox" value="vegetarian">Vegetarian</label><label><input type="checkbox" value="vegan">Vegan</label><label><input type="checkbox" value="halal">Halal</label><label><input type="checkbox" value="an allergy">An allergy. We will ring you about it</label></div></fieldset>
+      <fieldset><legend>Do you need a bed?</legend><div class="btns many"><label><input type="radio" name="bed" value="no" checked>No, I am sorted</label><label><input type="radio" name="bed" value="yes">Yes please, a neighbour’s</label></div></fieldset>
+    </div>
+    <div><label class="lab" for="song">One song for the roof, if you like</label><input id="song" type="text" autocomplete="off"></div>
+    <button class="press" type="submit" id="send">Ring the bell</button>
+  </form>
+  <div class="reply js-only" id="reply" tabindex="-1" hidden><h3 id="rh"></h3><p id="rt"></p><p>This is a sample page, so your reply stayed on this screen.</p><div><a class="press" href="#one">See your window</a><button class="press plain" type="button" id="cal">Add to my calendar</button><button class="press plain" type="button" id="edit">Change my answer</button></div></div></div>
+</section>
+</main>
+<footer><p>Nadia, Callum, Halcyon Court and everyone in it are invented for this template.</p><a href="#roof">Take the lift to the roof</a></footer>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+// ---------- The basket: six notes, up and down one rope
+const NOTES=$$('#log li').map(l=>[l.firstChild.textContent,l.lastChild.textContent]);let k=0;
+function note(){const[a,b]=NOTES[k];$('#slip').innerHTML='<p><small></small><span></span></p>';$('#slip small').textContent=a.length<5?a+(a=='Up'?', from flat 4':', from flat 5'):a;$('#slip span').textContent=b;
+  // Down means the basket hangs at flat 4. Up means it has been pulled back to flat 5.
+  const up=k%2;const L=$('#line'),p=$('#five .pair'),top=p.offsetTop+p.offsetHeight+22;L.style.top=top+'px';const w=$('.lower.pair .sash:last-child'),f=w.offsetTop+w.offsetHeight*.42-top;L.style.setProperty('--drop',(up?6:f)+'px');
+  $('#pull').textContent=k==5?'Read them again':up?'Send the basket down':'Send the basket up'}
+$('#pull').onclick=()=>{k=(k+1)%6;note()};note();addEventListener('resize',note);
+// ---------- The lift follows you
+const stops=$$('.lift a');const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)stops.forEach(a=>a.hash=='#'+e.target.id?a.setAttribute('aria-current','location'):a.removeAttribute('aria-current'))}),{rootMargin:'-49% 0px -50% 0px'});stops.forEach(a=>io.observe($(a.hash)));
+// ---------- Who is home
+const lights=()=>{const n=$$('#home li.on,#home li.away').length,t=$$('#home li').length;$('#count').textContent=`${n} lights on, ${t-n} windows still dark.`};lights();
+// ---------- The bell
+const err=(id,m)=>{$('#'+id+'-e').textContent=m;return!m};
+const who=()=>{const ok=!!$('#who').value.trim();$('#who').setAttribute('aria-invalid',!ok);return err('who',ok?'':'We need a name for the window.')};
+$('#who').onblur=()=>$('#who').value&&who();
+$$('[name=c]').forEach(r=>r.onchange=()=>{$('#go').hidden=r.value!='yes';err('c','')});
+$$('.num button').forEach(b=>b.onclick=()=>{const o=$('#n');o.textContent=Math.max(1,Math.min(6,+o.textContent+ +b.dataset.d))});
+let mine=null;
+$('#form').onsubmit=e=>{e.preventDefault();const c=$('[name=c]:checked'),a=who(),b=err('c',c?'':'Press one of the two.');if(!a)return $('#who').focus();if(!b)return $('[name=c]').focus();
+  const s=$('#send');s.setAttribute('aria-busy',true);s.textContent='Ringing';
+  setTimeout(()=>{s.removeAttribute('aria-busy');s.textContent='Ring the bell';const yes=c.value=='yes',name=$('#who').value.trim(),n=+$('#n').textContent;
+    mine=mine||$$('#home li:not(.on):not(.away)')[4];mine.className='you '+(yes?'on':'away');mine.innerHTML='<span></span>';mine.firstChild.textContent=name;lights();
+    const food=$$('.food :checked').map(x=>x.value);
+    $('#rh').textContent=yes?'Come on up.':'We will wave.';
+    $('#rt').textContent=yes?`${name}, that is ${n==1?'one of you':n+' of you'}${food.length?', '+food.join(' and '):''}${$('[name=bed]:checked').value=='yes'?', with a bed at a neighbour’s':''}.${$('#song').value?' We will play '+$('#song').value+', loudly.':''} See you on 12 June.`:`Thank you for telling us, ${name}. Your light is on all the same.${$('#song').value?' We will play '+$('#song').value+' for you.':''}`;
+    $('#cal').hidden=!yes;$('#form').style.display='none';$('#reply').hidden=false;$('#reply').focus()},900)};
+$('#edit').onclick=()=>{$('#reply').hidden=true;$('#form').style.display='';$('#who').focus()};
+// The calendar file is written here in the browser, so there is nothing to host.
+$('#cal').onclick=()=>{const t=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Halcyon Court//EN','BEGIN:VEVENT','UID:nadia-callum-2027','DTSTAMP:20270101T000000Z','DTSTART:20270612T143000','DTEND:20270612T230000','SUMMARY:Nadia and Callum get married','LOCATION:Halcyon Court\\, 18 Marl Street','END:VEVENT','END:VCALENDAR'].join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/calendar'}));a.download='nadia-and-callum.ics';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+</script>
+</body>
+</html>
