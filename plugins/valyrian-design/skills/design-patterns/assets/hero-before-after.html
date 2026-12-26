@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Before and after opening: Lift the Tarmac, yards into gardens (fictional)</title>
+<!-- valyrian: {"title":"Same yard, four years","category":"Heroes","use":"A service whose result is a visible change in one place, person or object, seen from exactly the same spot","tags":["before and after","comparison","slider","proof"],"tech":"Two inline SVG scenes sharing one set of houses, clip-path, native range input"} -->
+<style>
+@font-face { font-family: "Epilogue"; src: url("../../design-library/fonts/epilogue.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+
+/* ---- Knobs ---- */
+:root {
+  --cut: 46%;               /* where the two years meet at first. Keep it off centre: the result deserves more room */
+  --wet: #20262d;           /* text on the grey side */
+  --leaf: #0f3d24;          /* text on the green side, and the page */
+  --petal: #ff9fc0;
+  --face: "Epilogue", "Helvetica Neue", Arial, sans-serif;
+  --gutter: clamp(1.1rem, 3.6vw, 5rem);
+}
+@media (min-width: 120rem) { html { font-size: 125%; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--leaf); color: #fff; font: 450 1.125rem/1.5 var(--face); }
+h1, h2, p, ul, dl, dd { margin: 0; padding: 0; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
+
+.hero { position: relative; height: calc(100svh - 6.5rem); min-height: 34rem; max-height: 86rem; overflow: clip; }
+.year { position: absolute; inset: 0; color: var(--wet); }
+.year svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* The whole trick: the finished yard lies on top and is cut open from the left. */
+.later { color: var(--leaf); clip-path: inset(0 0 0 var(--cut)); }
+.year p { position: absolute; top: clamp(4.4rem, 9svh, 8rem); font-weight: 800; font-size: clamp(2.5rem, min(.8rem + 6.2vw, 13svh), 9rem); line-height: .9; letter-spacing: -.045em; }
+@media (max-width: 60rem), (max-aspect-ratio: 5/4) { .year p span { display: block; } }
+/* Very wide windows crop the sky, so the picture slides down and gives up some lawn instead. */
+@media (min-aspect-ratio: 19/10) { .year svg { height: 110%; } }
+@media (min-aspect-ratio: 22/10) { .year svg { height: 119%; } .year p { font-size: clamp(2.4rem, 9svh, 9rem); top: 4.4rem; } .year p small { margin-top: .3rem; } }
+@media (max-height: 36rem) { .year p { font-size: 2.6rem; } }
+.earlier p { left: var(--gutter); }
+.later p { right: var(--gutter); text-align: right; }
+.year p small { display: block; padding-left: .1em; font-size: 1.125rem; font-weight: 600; letter-spacing: 0; line-height: 1.3; margin-top: .9rem; }
+.name { position: absolute; z-index: 4; top: .8rem; left: calc(var(--gutter) - .8rem); background: #fff; color: var(--leaf); font-weight: 800; text-decoration: none; min-height: 2.75rem; display: inline-flex; align-items: center; padding: .15rem .8rem 0; }
+
+/* A real slider covers the picture, so dragging anywhere, arrow keys and screen readers all work.
+   pan-y keeps vertical swipes for scrolling the page. */
+.cut { appearance: none; position: absolute; inset: 0; z-index: 3; width: 100%; height: 100%; margin: 0; background: none; cursor: ew-resize; touch-action: pan-y; outline: none; }
+.cut::-webkit-slider-thumb { appearance: none; width: 3.5rem; height: 100vh; opacity: 0; }
+.cut::-moz-range-thumb { width: 3.5rem; height: 100%; opacity: 0; border: 0; }
+.edge { position: absolute; z-index: 2; top: 0; bottom: 0; left: var(--cut); width: 6px; margin-left: -3px; background: #fff; pointer-events: none; }
+.edge i { position: absolute; top: 74%; left: 50%; width: 4.25rem; height: 4.25rem; margin: -2.1rem; background: #fff; border-radius: 50%; display: grid; place-items: center; }
+.edge svg { width: 2.5rem; fill: none; stroke: var(--leaf); stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
+.cut:focus-visible ~ .edge i { box-shadow: 0 0 0 4px var(--leaf), 0 0 0 8px #fff; }
+html:not(.js) :is(.cut, .edge i, .views) { display: none; }
+
+.bar { min-height: 6.5rem; padding: 1rem var(--gutter); display: flex; flex-wrap: wrap; gap: .9rem 2rem; align-items: center; justify-content: space-between; }
+.bar h1 { font-size: clamp(1.2rem, 1rem + .7vw, 1.75rem); line-height: 1.2; font-weight: 700; letter-spacing: -.015em; max-width: 30em; }
+.views { display: flex; gap: .4rem; }
+@media (max-width: 60rem) { .hero { height: calc(100svh - 10rem); min-height: 30rem; } }
+@media (max-width: 40rem) { .earlier small { max-width: 6em; } }
+.views button, .go { font: 700 1rem/1 var(--face); min-height: 2.75rem; padding: .2rem 1rem 0; color: #fff; background: none; border: 2px solid #ffffff90; cursor: pointer; }
+.views button[aria-pressed=true] { background: #fff; color: var(--leaf); border-color: #fff; }
+
+.took { background: var(--petal); color: #3b0a20; padding: clamp(3rem, 7vw, 8rem) var(--gutter); display: grid; gap: 2.5rem 6vw; }
+.took h2 { font-weight: 800; font-size: clamp(2.4rem, 1.2rem + 4.6vw, 6.5rem); line-height: .95; letter-spacing: -.045em; text-wrap: balance; }
+.took ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.6rem; font-size: 1.25rem; line-height: 1.4; }
+.took b { display: block; font-size: 1.6rem; font-weight: 800; letter-spacing: -.02em; line-height: 1.2; }
+.took .go { justify-self: start; display: inline-flex; align-items: center; background: #3b0a20; border: 0; text-decoration: none; padding: .2rem 1.4rem 0; min-height: 3.25rem; font-size: 1.125rem; }
+@media (min-width: 60rem) { .took { grid-template-columns: 6fr 5fr; } .took ol { grid-area: 1 / 2 / 3 / 3; } }
+</style>
+</head>
+<body>
+<section class="hero" id="hero">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+    <!-- The houses are drawn once and used in both years. If anything there moved, nobody would believe the rest. -->
+    <g id="house"><path fill="var(--roof)" d="M0 452L30 372H290L320 452Z"/><path fill="var(--roof2)" d="M30 372H290L294 383H26ZM16 410H304L308 421H12Z"/><path fill="var(--brick2)" d="M238 316h40v66h-40z"/><path fill="var(--roof2)" d="M232 308h52v10h-52z"/><path fill="var(--pot)" d="M242 292h10v16h-10zM262 292h10v16h-10z"/>
+      <path fill="var(--brick)" d="M8 452H312V720H8Z"/><path fill="none" stroke="var(--brick2)" stroke-width="2" stroke-dasharray="22 14 9 30" d="M8 474H312M20 498H312M8 566H312M30 590H312M8 690H312M22 668H312"/>
+      <path fill="var(--trim)" d="M44 484h84v90H44zM192 484h84v90h-84zM44 616h100v104H44z"/><path fill="var(--glass)" d="M50 490h34v37H50zM88 490h34v37H88zM50 531h34v37H50zM88 531h34v37H88zM198 490h34v37h-34zM236 490h34v37h-34zM198 531h34v37h-34zM236 531h34v37h-34zM50 622h42v92H50zM96 622h42v92H96z"/><path fill="#fff" opacity=".28" d="M50 527l34-37H66l-16 17zM198 527l34-37h-18l-16 17zM50 680l42-46v-12H86l-36 40z"/>
+      <path fill="var(--trim)" d="M196 604h84v116h-84z"/><path fill="var(--door)" d="M204 612h68v108h-68z"/><path fill="var(--glass)" d="M214 622h48v26h-48z"/><circle cx="260" cy="672" r="4" fill="var(--trim)"/><path fill="var(--trim)" d="M36 574h100v9H36zM184 574h100v9H184z"/><path fill="var(--roof2)" d="M308 452h6v268h-6z"/></g>
+    <g id="row"><use href="#house" x="-410" style="--door:var(--d4)"/><use href="#house" x="-90" style="--door:var(--d1)"/><use href="#house" x="230" style="--door:var(--d2)"/><use href="#house" x="550" style="--door:var(--d3)"/><use href="#house" x="870" style="--door:var(--d1)"/><use href="#house" x="1190" style="--door:var(--d4)"/><use href="#house" x="1510" style="--door:var(--d2)"/></g>
+    <g id="car"><ellipse cx="118" cy="104" rx="126" ry="9" fill="#1c2127" opacity=".45"/><path fill="var(--car)" d="M4 92C0 68 4 58 26 54L58 50C76 24 92 16 130 16C164 16 176 26 192 50L222 56C236 60 238 74 234 92Z"/><path fill="#2f3a44" d="M70 50C84 30 94 26 114 26V50ZM122 26C156 25 164 30 178 50H122Z"/><path fill="#fff" opacity=".22" d="M78 50L98 28H108L88 50ZM10 66H226V70H8Z"/><path fill="#f1d9a0" d="M222 60h12v9h-10z"/><path fill="#a33" d="M4 62h10v9H3z"/><g fill="#15191d"><circle cx="56" cy="92" r="19"/><circle cx="184" cy="92" r="19"/></g><g fill="#8d979f"><circle cx="56" cy="92" r="9"/><circle cx="184" cy="92" r="9"/></g></g>
+    <g id="bin"><path fill="var(--b)" d="M4 14H52L47 84H9Z"/><path fill="#1b2025" d="M0 6H56V16H0Z"/><path fill="#fff" opacity=".16" d="M14 22h5l2 54h-5zM30 22h5l-1 54h-5z"/></g>
+  </defs></svg>
+
+  <div class="year earlier">
+    <svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Before: a wet tarmac yard behind a row of brick houses, with five cars, bins and a puddle." style="--roof:#5d646b;--roof2:#4a5158;--brick:#8d8480;--brick2:#7c7370;--pot:#7a716c;--trim:#c5cbce;--glass:#56636d;--d1:#59626a;--d2:#6b5c58;--d3:#505b60;--d4:#666a6c">
+      <rect y="-600" width="1600" height="1600" fill="#c4cdd3"/><path fill="#b5bfc6" d="M0 210C300 170 420 250 760 214S1300 150 1600 204V460H0Z"/><path fill="#a9b4bc" d="M0 330C260 290 520 350 800 316S1360 290 1600 330V460H0Z"/>
+      <g transform="translate(128 160) scale(.84)">
+      <use href="#row"/>
+      <path fill="#6f777d" d="M-300 700H1900V736H-300Z"/><path fill="#5b6268" d="M-300 700H1900V706H-300Z"/><path stroke="#5f676d" stroke-width="2" d="M-60 706V736M100 706V736M260 706V736M420 706V736M580 706V736M740 706V736M900 706V736M1060 706V736M1220 706V736M1380 706V736M1540 706V736M1690 706V736"/>
+      <path fill="#4b5259" d="M-300 736H1900V1000H-300Z"/><path fill="#434a51" d="M-300 736H1900V756H-300Z"/>
+      <path fill="#535b62" d="M90 800h150l20 40H120zM900 930h240l30 34H930zM1250 780h170l-20 26h-120z"/>
+      <path fill="none" stroke="#d3d9dc" stroke-width="7" opacity=".85" d="M-210 762L-376 1000M60 762L-60 1000M330 762L252 1000M600 762L566 1000M870 762L880 1000M1140 762L1194 1000M1410 762L1508 1000M1680 762L1822 1000"/>
+      <path fill="#8e9ca6" d="M620 936c40-22 150-26 214-14 50 8 40 30-10 36-70 10-150 12-196 2-26-6-26-16-8-24z"/><path fill="#c4cdd3" d="M650 940c40-14 110-16 150-10 24 4 10 12-20 14-50 4-90 6-122 4-16-2-18-4-8-8z"/>
+      <path fill="none" stroke="#3a4046" stroke-width="3" d="M960 800l40 26-12 34 52 30M150 900l60 14 20 34M430 980l34-30 60 4"/>
+      <use href="#bin" x="452" y="680" style="--b:#46525a"/><use href="#bin" x="512" y="676" style="--b:#5b6a5a"/><use href="#bin" x="1130" y="680" style="--b:#46525a"/>
+      <use href="#car" transform="translate(56 748)" style="--car:#79848d"/><use href="#car" transform="translate(322 752)" style="--car:#8f4a45"/><use href="#car" transform="translate(606 746)" style="--car:#a9b2b8"/><use href="#car" transform="translate(888 752)" style="--car:#4d6476"/><use href="#car" transform="translate(1180 748)" style="--car:#8d8a72"/>
+      </g>
+      <g stroke="#eef3f6" stroke-width="2" opacity=".5"><path d="M120 60l-14 44M340 300l-14 44M520 90l-14 44M700 420l-14 44M930 120l-14 44M1120 330l-14 44M1330 70l-14 44M1500 400l-14 44M220 560l-14 44M610 620l-14 44M1010 590l-14 44M1420 640l-14 44M60 380l-14 44M820 260l-14 44M440 200l-14 44"/></g>
+    </svg>
+    <p><span>Five</span> <span>cars.</span><small>February, year one</small></p>
+  </div>
+
+  <div class="year later">
+    <svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice" role="img" aria-label="After: the same yard as a garden, with trees, flowers, a pond, washing on a line and neighbours at a long table." style="--roof:#5b5f8c;--roof2:#4a4d78;--brick:#e08a5f;--brick2:#cc7349;--pot:#c96a3f;--trim:#fff6e6;--glass:#4d8fa8;--d1:#1c7a6d;--d2:#f2b632;--d3:#c43a5e;--d4:#33539e">
+      <rect y="-600" width="1600" height="1600" fill="#c7ecf4"/><path fill="#fff" d="M980 330c0-26 34-36 52-20 14-30 70-28 80 4 28-10 52 6 48 28zM90 250c0-20 28-28 42-14 12-24 56-22 64 4 22-8 40 4 38 20z"/>
+      <g transform="translate(128 160) scale(.84)"><!-- a step back: more sky, so the words have a quiet place -->
+      <use href="#row"/>
+      <!-- climbers on the walls -->
+      <g fill="#2f8a4a"><path d="M536 720c-6-70 14-90 2-140s20-70 14-110c18 26 30 60 18 100s18 80 4 150z"/><path d="M1172 720c-10-90 16-120 6-190s16-60 12-90c22 30 26 70 16 110s24 90 6 170z"/></g><g fill="#ff9fc0"><circle cx="548" cy="560" r="9"/><circle cx="560" cy="610" r="10"/><circle cx="544" cy="650" r="9"/><circle cx="566" cy="520" r="8"/><circle cx="1190" cy="560" r="10"/><circle cx="1204" cy="620" r="9"/><circle cx="1182" cy="660" r="10"/><circle cx="1198" cy="500" r="8"/></g>
+      <path fill="#6db35a" d="M-300 712H0C200 700 420 716 700 706S1300 700 1600 712H1900V1000H-300Z"/><path fill="#83c566" d="M-300 790C-200 800-100 794 0 780C260 740 520 800 860 768S1380 760 1600 790C1700 804 1800 800 1900 790V1000H-300Z"/>
+      <path fill="#f1dcb0" d="M700 712C690 790 560 820 520 880S500 970 480 1000H760C760 950 700 910 760 860S800 780 756 712Z"/><path fill="#e2c78f" d="M706 760l40 4 2 14-46-2zM640 822l50 6-10 16-52-6zM560 880l62 6-6 20-66-6zM540 950l80 4v22l-86-4z"/>
+      <!-- pond, where the puddle was -->
+      <path fill="#3f7f4a" d="M768 912c40-34 220-40 296-14 60 20 40 52-14 62-90 16-210 16-268 0-40-12-38-30-14-48z"/><path fill="#5fb7cf" d="M790 914c40-24 196-30 260-10 46 16 32 38-12 46-80 12-184 12-236 0-34-10-32-22-12-36z"/><path fill="#c7ecf4" d="M860 912c40-8 90-10 126-6 14 4 0 10-20 10-40 2-70 4-96 2-14 0-18-4-10-6z"/><g fill="#2f8a4a"><ellipse cx="850" cy="938" rx="24" ry="8"/><ellipse cx="1010" cy="926" rx="20" ry="7"/></g><path fill="#fff" d="M850 936l-12-12 10 2 4-10 5 10 10-2z"/>
+      <!-- trees -->
+      <g id="tree"><path fill="#7a4a2e" d="M262 806c8-90 4-150-2-200h26c-4 60-4 120 8 200z"/><path fill="none" stroke="#7a4a2e" stroke-width="11" d="M272 660c-20-26-40-40-60-48M276 640c18-28 38-40 58-50"/><g fill="#2f8a4a"><circle cx="196" cy="600" r="58"/><circle cx="272" cy="550" r="80"/><circle cx="350" cy="596" r="60"/><circle cx="270" cy="620" r="54"/></g><g fill="#4aa45a"><circle cx="186" cy="582" r="40"/><circle cx="258" cy="526" r="56"/><circle cx="342" cy="576" r="40"/></g><g fill="#7cc36a"><circle cx="176" cy="568" r="20"/><circle cx="244" cy="506" r="30"/><circle cx="334" cy="560" r="20"/></g></g>
+      <g transform="translate(1010 -36) scale(1.06)"><use href="#tree"/><g fill="#f04a3c"><circle cx="206" cy="620" r="9"/><circle cx="250" cy="580" r="9"/><circle cx="300" cy="604" r="9"/><circle cx="346" cy="622" r="9"/><circle cx="280" cy="540" r="8"/><circle cx="226" cy="550" r="8"/></g></g>
+      <!-- washing: the sign that people live here -->
+      <path fill="none" stroke="#fff" stroke-width="3" d="M306 640Q560 700 800 652"/><path fill="#7a4a2e" d="M796 640h9v150h-9z"/><g><path fill="#f2b632" d="M392 660l60 9-3 76-58-8z"/><path fill="#fff" d="M466 670l54 5-2 60-52-4z"/><path fill="#c43a5e" d="M540 677l20 1c4 8 14 8 18 1l20 0 12 22-14 8-6-8v46h-44v-46l-8 6-12-10z"/><path fill="#33539e" d="M632 678l58-3 4 78-22 1-6-48-8 48-24 1z"/></g>
+      <!-- the long table -->
+      <g><g><circle cx="1060" cy="744" r="17" fill="#8a4a2a"/><path fill="#33539e" d="M1036 812c0-36 8-48 24-48s26 12 26 48z"/><circle cx="1134" cy="738" r="17" fill="#f0c19b"/><path fill="#4a2a1a" d="M1116 738c0-26 36-26 36 0-8-10-28-10-36 0z"/><path fill="#fff" d="M1110 812c0-38 8-52 24-52s26 14 26 52z"/><circle cx="1212" cy="744" r="17" fill="#5c321f"/><path fill="#c43a5e" d="M1188 812c0-36 8-48 24-48s26 12 26 48z"/><path fill="#1a1a1a" d="M1194 742c0-28 38-26 36 2-10-12-26-12-36-2z"/><circle cx="1286" cy="750" r="14" fill="#f0c19b"/><path fill="#1c7a6d" d="M1266 812c0-32 8-42 20-42s22 10 22 42z"/><path fill="#c97a2c" d="M1271 750c0-22 30-22 30 0-6-8-24-8-30 0z"/></g>
+        <path fill="#fff6e6" d="M1010 800h330l12 22H998z"/><path fill="#e2c78f" d="M998 822h354v8H998z"/><path fill="#a8693d" d="M1022 830h12v72h-12zM1318 830h12v72h-12z"/>
+        <g><ellipse cx="1080" cy="806" rx="20" ry="5" fill="#f04a3c"/><path fill="#5fb7cf" d="M1128 778h20l4 28h-28z"/><ellipse cx="1190" cy="808" rx="24" ry="5" fill="#6db35a"/><path fill="#f2b632" d="M1246 788h26l-4 20h-18z"/></g></g>
+      <!-- flower beds: three plants repeated, closer ones larger -->
+      <defs><g id="f1"><path fill="none" stroke="#1d6b38" stroke-width="5" d="M0 0C-2-30 4-60 0-92M0-34c-14-4-20-16-22-26M0-20c14-6 20-14 22-24"/><g fill="var(--c)"><circle cx="0" cy="-104" r="11"/><circle cx="-14" cy="-94" r="11"/><circle cx="14" cy="-94" r="11"/><circle cx="-8" cy="-80" r="11"/><circle cx="8" cy="-80" r="11"/></g><circle cy="-92" r="8" fill="#ffe28a"/></g><g id="f2"><path fill="none" stroke="#1d6b38" stroke-width="4" d="M0 0V-96"/><g fill="var(--c)"><ellipse cy="-112" rx="6" ry="9"/><ellipse cx="-7" cy="-98" rx="7" ry="8"/><ellipse cx="7" cy="-94" rx="7" ry="8"/><ellipse cx="-8" cy="-80" rx="8" ry="8"/><ellipse cx="8" cy="-75" rx="8" ry="8"/><ellipse cx="-8" cy="-60" rx="8" ry="8"/><ellipse cx="7" cy="-54" rx="8" ry="8"/></g></g><g id="gr" fill="none" stroke="#2f8a4a" stroke-width="6" stroke-linecap="round"><path d="M0 0C-4-26-14-44-30-58M2 0C2-30 0-54-6-76M4 0C8-26 18-40 34-54"/></g>
+      <g id="bed"><use href="#gr" x="10"/><use href="#f2" x="34" style="--c:#7a5bd0"/><use href="#f1" x="70" y="6" style="--c:#ff9fc0"/><use href="#gr" x="96"/><use href="#f2" x="118" y="-4" style="--c:#7a5bd0"/><use href="#f1" x="150" y="8" style="--c:#f04a3c"/><use href="#gr" x="176"/><use href="#f1" x="206" y="2" style="--c:#fff"/><use href="#f2" x="236" y="8" style="--c:#c43a5e"/></g></defs>
+      <use href="#bed" transform="translate(-10 800) scale(.7)"/><use href="#bed" transform="translate(872 790) scale(.55)"/><use href="#bed" transform="translate(1400 830) scale(.85)"/>
+      <use href="#bed" transform="translate(-300 1016) scale(1.2)"/><use href="#bed" transform="translate(-200 806) scale(.75)"/><use href="#bed" transform="translate(1650 1016) scale(1.2)"/><use href="#bed" transform="translate(-20 1006) scale(1.25)"/><use href="#bed" transform="translate(250 1024) scale(1.1)"/><use href="#bed" transform="translate(1090 1020) scale(1.15)"/><use href="#bed" transform="translate(1366 1010) scale(1.3)"/>
+      <!-- hen -->
+      <g transform="translate(616 838)"><path fill="#fff" d="M0 0C-4-26 14-32 26-22 34-14 50-16 56-34 66-4 50 20 26 20 10 20 2 14 0 0Z"/><path fill="#f04a3c" d="M2-22c-4-10 4-12 6-8 2-6 10-4 8 2 6-2 6 6 2 8z"/><path fill="#f2b632" d="M-1-8l-12 4 12 4zM18 20h4v14h-4zM30 20h4v14h-4z"/><circle cx="8" cy="-9" r="2.4" fill="#1a1a1a"/></g>
+      </g>
+    </svg>
+    <p><span>One</span> <span>garden.</span><small>June, year four</small></p>
+  </div>
+  <a class="name" href="#took">Lift the Tarmac</a>
+  <input class="cut" id="cut" type="range" min="0" max="100" value="46" aria-label="Slide between the yard before and after">
+  <div class="edge" aria-hidden="true"><i><svg viewBox="0 0 40 24"><path d="M12 4L4 12l8 8M28 4l8 8-8 8"/></svg></i></div>
+</section>
+<div class="bar">
+  <h1>We help streets take up the yard behind them and plant it.</h1>
+  <div class="views" role="group" aria-label="Show"><button type="button" data-to="100">Before</button><button type="button" data-to="46" aria-pressed="true">Both</button><button type="button" data-to="0">After</button></div>
+</div>
+<section class="took" id="took">
+  <h2>What it took on Pell Street</h2>
+  <ol>
+    <li><b>Six Saturdays with a hired breaker</b>Eleven skips of tarmac left. The bins moved to the end of the row, where the lorry prefers them.</li>
+    <li><b>One argument about parking</b>It lasted a year. Three of the cars now stand on the road. Two were sold.</li>
+    <li><b>Four winters</b>Nothing in the picture was planted full size. The apple tree came in a pot.</li>
+  </ol>
+  <p>Pell Street is made up, like the people at the table. Put your own before, your own after and your own true costs here.</p>
+  <a class="go" href="#hero">Look again at your yard</a>
+</section>
+<script>
+document.documentElement.classList.add('js');
+const hero = document.getElementById('hero'), cut = document.getElementById('cut'), buttons = [...document.querySelectorAll('.views button')];
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+let frame;
+function set(v) {
+  hero.style.setProperty('--cut', `${v}%`);
+  cut.value = v;
+  cut.setAttribute('aria-valuetext', v < 3 ? 'Only the garden' : v > 97 ? 'Only the tarmac' : `${Math.round(v)}% tarmac, ${Math.round(100 - v)}% garden`);
+  buttons.forEach((b) => b.setAttribute('aria-pressed', Math.abs(b.dataset.to - v) < 1));
+}
+/* The browser's own slider jumps by thumb width at the ends, so the cut would drift from the finger.
+   Reading the pointer directly keeps the line exactly under it. Keys still use the native slider. */
+let start = null;
+const at = (e) => { const b = hero.getBoundingClientRect(); return Math.max(0, Math.min(100, (e.clientX - b.left) / b.width * 100)); };
+cut.addEventListener('pointerdown', (e) => { cancelAnimationFrame(frame); start = e.clientX; if (e.pointerType === 'mouse') set(at(e)); });
+cut.addEventListener('pointermove', (e) => { if (start !== null && Math.abs(e.clientX - start) > 3) set(at(e)); });
+for (const t of ['pointerup', 'pointercancel']) addEventListener(t, () => { start = null; });
+cut.addEventListener('input', () => { if (start === null) { cancelAnimationFrame(frame); set(+cut.value); } });
+document.querySelector('.views').addEventListener('click', (e) => {
+  const to = e.target.dataset.to; if (to === undefined) return;
+  const from = +cut.value, t0 = performance.now(); cancelAnimationFrame(frame);
+  if (calm.matches) return set(+to);
+  (function step(t) { const k = Math.min(1, Math.max(0, (t - t0) / 700)), e = 1 - (1 - k) ** 4; set(from + (to - from) * e); if (k < 1) frame = requestAnimationFrame(step); })(t0);
+});
+</script>
+</body>
+</html>

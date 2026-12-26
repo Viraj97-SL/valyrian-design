@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live data opening: Longshade, makers of public sundials (fictional)</title>
+<!-- valyrian: {"title":"The shadow right now","category":"Heroes","use":"A subject with a true, computable fact behind it, where the working answer is more convincing than a claim","tags":["live data","sun","time","computed"],"tech":"Canvas, solar position formula, Intl time zones, no network"} -->
+<style>
+@font-face { font-family: "Rubik"; src: url("../../design-library/fonts/rubik.woff2") format("woff2"); font-weight: 300 900; font-display: swap; }
+
+/* ---- Knobs. The script reads the four square colours from here too. ---- */
+:root {
+  --ground: #df7d52;        /* sunlit paving */
+  --shade: #75291f;         /* the same paving in shadow */
+  --night: #35222f;         /* the same paving after dark */
+  --block: #fffaf2;         /* tops of the standing numbers */
+  --ink: #2a0b07;
+  --face: "Rubik", "Arial Rounded MT Bold", "Helvetica Neue", sans-serif;
+  --gutter: clamp(1.1rem, 3.4vw, 5rem);
+}
+@media (min-width: 120rem) { html { font-size: 125%; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--ground); color: var(--ink); font: 400 1.125rem/1.45 var(--face); }
+h1, h2, p { margin: 0; }
+a { color: inherit; text-underline-offset: .25em; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+.square { position: relative; height: clamp(24rem, calc(100svh - 15.5rem), 80rem); overflow: clip; background: var(--ground); }
+.square canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.top { position: absolute; inset: 0 0 auto; z-index: 1; display: flex; justify-content: space-between; padding: .9rem var(--gutter); }
+.top a { min-height: 2.75rem; display: inline-flex; align-items: center; padding: 0 .8rem; margin: 0 -.2rem; background: var(--block); } /* solid, because a shadow may pass under it at any hour */
+.top a:first-child { font-weight: 800; font-size: 1.25rem; text-decoration: none; }
+/* Without a script: a finished picture of three in the afternoon, made of one word and forty-nine hard shadows. */
+.still { position: absolute; inset: 0; display: grid; place-items: center; font: 800 26vw/1 var(--face); color: var(--block); letter-spacing: -.02em; text-shadow: 0.18vw 0.11vw var(--shade), 0.36vw 0.22vw var(--shade), 0.54vw 0.33vw var(--shade), 0.72vw 0.44vw var(--shade), 0.90vw 0.55vw var(--shade), 1.08vw 0.66vw var(--shade), 1.26vw 0.77vw var(--shade), 1.44vw 0.88vw var(--shade), 1.62vw 0.99vw var(--shade), 1.80vw 1.10vw var(--shade), 1.98vw 1.21vw var(--shade), 2.16vw 1.32vw var(--shade), 2.34vw 1.43vw var(--shade), 2.52vw 1.54vw var(--shade), 2.70vw 1.65vw var(--shade), 2.88vw 1.76vw var(--shade), 3.06vw 1.87vw var(--shade), 3.24vw 1.98vw var(--shade), 3.42vw 2.09vw var(--shade), 3.60vw 2.20vw var(--shade), 3.78vw 2.31vw var(--shade), 3.96vw 2.42vw var(--shade), 4.14vw 2.53vw var(--shade), 4.32vw 2.64vw var(--shade), 4.50vw 2.75vw var(--shade), 4.68vw 2.86vw var(--shade), 4.86vw 2.97vw var(--shade), 5.04vw 3.08vw var(--shade), 5.22vw 3.19vw var(--shade), 5.40vw 3.30vw var(--shade), 5.58vw 3.41vw var(--shade), 5.76vw 3.52vw var(--shade), 5.94vw 3.63vw var(--shade), 6.12vw 3.74vw var(--shade), 6.30vw 3.85vw var(--shade), 6.48vw 3.96vw var(--shade), 6.66vw 4.07vw var(--shade), 6.84vw 4.18vw var(--shade), 7.02vw 4.29vw var(--shade), 7.20vw 4.40vw var(--shade), 7.38vw 4.51vw var(--shade), 7.56vw 4.62vw var(--shade), 7.74vw 4.73vw var(--shade), 7.92vw 4.84vw var(--shade), 8.10vw 4.95vw var(--shade), 8.28vw 5.06vw var(--shade), 8.46vw 5.17vw var(--shade), 8.64vw 5.28vw var(--shade), 8.82vw 5.39vw var(--shade); }
+.js .still { display: none; }
+
+.panel { background: var(--block); padding: 1.35rem var(--gutter) 1.6rem; display: grid; gap: 1rem 4vw; }
+.panel h1 { font-weight: 800; font-size: clamp(1.9rem, 1.1rem + 2.5vw, 3.75rem); line-height: 1.02; letter-spacing: -.025em; text-wrap: balance; }
+.panel p { max-width: 34em; }
+.panel strong { font-weight: 700; }
+.set { display: grid; gap: .5rem 1.25rem; align-content: start; }
+html:not(.js) .set { display: none; }
+@media (max-width: 40rem) { .square { height: calc(100svh - 20rem); } .panel > div:first-child { display: grid; gap: .5rem; } }
+.row { display: flex; flex-wrap: wrap; gap: .5rem .75rem; align-items: center; }
+label { font-weight: 600; }
+select, .now { font: 600 1.0625rem/1 var(--face); color: var(--ink); min-height: 2.75rem; border: 2px solid var(--ink); background: transparent; border-radius: 0; padding: 0 .8rem; cursor: pointer; }
+.now { background: var(--ink); color: var(--block); } .now[aria-pressed="true"] { background: transparent; color: var(--ink); }
+/* The slider's track is the day itself: dark, light, dark. The script sets the two edges. */
+input[type=range] { appearance: none; width: 100%; height: 2.75rem; margin: 0; background: transparent; cursor: ew-resize; --rise: 25%; --set: 75%; }
+input::-webkit-slider-runnable-track { height: 1rem; background: linear-gradient(90deg, var(--night) var(--rise), var(--ground) 0 var(--set), var(--night) 0); }
+input::-moz-range-track { height: 1rem; background: linear-gradient(90deg, var(--night) var(--rise), var(--ground) 0 var(--set), var(--night) 0); }
+input::-webkit-slider-thumb { appearance: none; width: 1rem; height: 2.5rem; margin-top: -.75rem; background: var(--block); border: 3px solid var(--ink); }
+input::-moz-range-thumb { width: .7rem; height: 2.2rem; border-radius: 0; background: var(--block); border: 3px solid var(--ink); }
+@media (min-width: 56rem) { .panel { grid-template-columns: 7fr 5fr; } .panel > div:first-child { display: grid; gap: .6rem; } }
+
+.after { background: var(--shade); color: #fff; padding: clamp(3rem, 7vw, 8rem) var(--gutter); }
+.after :focus-visible { outline-color: #fff; }
+.after h2 { font-weight: 800; font-size: clamp(2.2rem, 1.2rem + 4.2vw, 6rem); line-height: .98; letter-spacing: -.03em; max-width: 15ch; }
+.after p { max-width: 36em; margin-top: 1.5rem; font-size: 1.25rem; }
+</style>
+</head>
+<body>
+<section>
+  <div class="square" id="square">
+    <div class="top"><a href="#square">Longshade</a><a href="#ask">Put one in your square</a></div>
+    <div class="still" aria-hidden="true" id="still">15:00</div>
+    <canvas id="c" role="img" aria-label="A public square seen from straight above. The time stands on the paving as large blocks and casts a shadow."></canvas>
+  </div>
+  <div class="panel">
+    <div>
+      <h1 id="line">A post one metre tall can tell you the time.</h1>
+      <p id="facts">Its shadow turns with the sun and changes length all day. We build that post, in stone, for public squares. With a script running, this picture shows the real shadow in a city where the sun is up.</p>
+    </div>
+    <div class="set">
+      <div class="row"><label for="city">City</label><select id="city"></select><button class="now" id="now" type="button" aria-pressed="true">Now</button></div>
+      <label for="time">Time of day <output id="clock" for="time"></output></label>
+      <input id="time" type="range" min="0" max="1439" step="5">
+    </div>
+  </div>
+</section>
+<section class="after" id="ask">
+  <h2>Every clock is a copy of this one.</h2>
+  <p>The square above is worked out in your browser from the date, the time and the position of the city. Nothing is downloaded and nothing is recorded. The numbers stand three metres tall, north is at the top, and the sky is always clear, which is the only thing we made up. That, and Longshade.</p>
+</section>
+<script>
+const $ = (id) => document.getElementById(id);
+document.documentElement.classList.add('js');
+/* Name, latitude, longitude, time zone. Spread around the planet, so that somewhere it is always afternoon. */
+const CITIES = [['Auckland',-36.85,174.76,'Pacific/Auckland'],['Sydney',-33.87,151.21,'Australia/Sydney'],['Tokyo',35.68,139.69,'Asia/Tokyo'],['Singapore',1.35,103.82,'Asia/Singapore'],['Colombo',6.93,79.85,'Asia/Colombo'],['Mumbai',19.08,72.88,'Asia/Kolkata'],['Dubai',25.2,55.27,'Asia/Dubai'],['Nairobi',-1.29,36.82,'Africa/Nairobi'],['Cape Town',-33.92,18.42,'Africa/Johannesburg'],['Istanbul',41.01,28.98,'Europe/Istanbul'],['Berlin',52.52,13.4,'Europe/Berlin'],['London',51.51,-0.13,'Europe/London'],['Tromsø',69.65,18.96,'Europe/Oslo'],['Dakar',14.72,-17.47,'Africa/Dakar'],['São Paulo',-23.55,-46.63,'America/Sao_Paulo'],['New York',40.71,-74.01,'America/New_York'],['Lima',-12.05,-77.04,'America/Lima'],['Mexico City',19.43,-99.13,'America/Mexico_City'],['Denver',39.74,-104.99,'America/Denver'],['Los Angeles',34.05,-118.24,'America/Los_Angeles'],['Honolulu',21.31,-157.86,'Pacific/Honolulu']];
+const RAD = Math.PI / 180;
+
+/* Where is the sun? A short form of the usual almanac formula, good to about a hundredth of a degree,
+   far finer than anyone can see in a shadow. Returns height above the horizon and compass bearing, in degrees. */
+function sun(date, lat, lon) {
+  const n = date / 864e5 + 2440587.5 - 2451545;                    // days since noon on 1 January 2000
+  const g = (357.528 + 0.9856003 * n) * RAD;
+  const L = (280.46 + 0.9856474 * n + 1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g)) * RAD;
+  const tilt = (23.439 - 4e-7 * n) * RAD;
+  const ra = Math.atan2(Math.cos(tilt) * Math.sin(L), Math.cos(L));
+  const dec = Math.asin(Math.sin(tilt) * Math.sin(L));
+  const H = (280.46062 + 360.98564737 * n + lon) * RAD - ra;       // how far the city has turned past the sun
+  const p = lat * RAD;
+  const alt = Math.asin(Math.sin(p) * Math.sin(dec) + Math.cos(p) * Math.cos(dec) * Math.cos(H));
+  const az = Math.atan2(-Math.sin(H), Math.tan(dec) * Math.cos(p) - Math.sin(p) * Math.cos(H));
+  return { alt: alt / RAD, az: (az / RAD + 360) % 360 };
+}
+const formats = {};
+const localMinutes = (date, zone) => {
+  const f = formats[zone] ??= new Intl.DateTimeFormat('en-GB', { timeZone: zone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+  const [h, m] = f.format(date).split(':').map(Number); return h * 60 + m;
+};
+const hhmm = (m) => `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(Math.floor(m) % 60).padStart(2, '0')}`;
+const compass = (az) => ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'][Math.round(az / 45) % 8];
+
+/* First visit: the city where the sun stands nearest to 38 degrees in the afternoon: long shadows that still let the paving show. */
+const best = () => CITIES.map((c) => { const s = sun(Date.now(), c[1], c[2]); return [Math.abs(s.alt - 38) + (s.az > 180 ? 0 : 40), c]; }).sort((a, b) => a[0] - b[0])[0][1];
+let city = best(), offset = 0, live = true; // offset: minutes between now and the time being shown
+
+$('city').innerHTML = CITIES.map(([n]) => `<option>${n}</option>`).join('');
+$('city').value = city[0];
+
+/* ---- Drawing ----
+   Seen from straight above, the shadow of an upright block is its own outline, slid along the ground away from the sun.
+   So a shadow is one shape drawn many times along one line. Everything here uses that single rule. */
+const cv = $('c'), ctx = cv.getContext('2d'), tmp = document.createElement('canvas'), tx = tmp.getContext('2d');
+const css = getComputedStyle(document.documentElement);
+const [GROUND, SHADE, NIGHT, BLOCK] = ['--ground', '--shade', '--night', '--block'].map((v) => css.getPropertyValue(v).trim());
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+// People and trees sit in fractions of the square, clear of the numbers in the middle.
+const COATS = ['#1f4e79', '#fffaf2', '#f6c338', '#2f6f4f', '#c4224c', '#2a0b07', '#7fb7c9'];
+const PEOPLE = [[.08,.62],[.105,.65],[.19,.9],[.31,.2],[.33,.23],[.47,.11],[.56,.88],[.585,.9],[.6,.86],[.69,.17],[.83,.79],[.9,.44],[.925,.42],[.42,.93],[.74,.94],[.05,.3],[.96,.68],[.24,.8]].map(([x, y], i) => ({ x, y, coat: COATS[i % 7], turn: rnd() * 6.3, step: rnd() }));
+const TREES = [[.03,.93,1.25],[.13,1.02,1],[.965,.1,1.3],[.87,.0,1.05],[.995,.93,.9]].map(([x, y, s]) => ({ x, y, s, leaves: Array.from({ length: 26 }, () => { const a = rnd() * 6.3, r = Math.sqrt(rnd()); return [Math.cos(a) * r, Math.sin(a) * r, .34 + rnd() * .2, rnd()]; }) }));
+
+function draw(s, label) {
+  const dpr = Math.min(devicePixelRatio || 1, 2), W = cv.clientWidth, H = cv.clientHeight;
+  if (cv.width !== Math.round(W * dpr)) cv.width = tmp.width = Math.round(W * dpr);
+  if (cv.height !== Math.round(H * dpr)) cv.height = tmp.height = Math.round(H * dpr);
+  const tall = H > W * .8;                                         // on a phone the hours stand above the minutes
+  const size = tall ? Math.min(W * .66, H * .4) : Math.min(W * .3, H * .66), M = size / (tall ? 7 : 9); // M: one metre on screen
+  const up = s.alt > .4, day = Math.max(0, Math.min(1, (s.alt + 4) / 10));
+  const len = up ? 1 / Math.tan(s.alt * RAD) : 0;                  // shadow length for one metre of height
+  const dx = -Math.sin(s.az * RAD) * len, dy = Math.cos(s.az * RAD) * len;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.globalAlpha = 1; ctx.fillStyle = NIGHT; ctx.fillRect(0, 0, W, H);
+  ctx.globalAlpha = day; ctx.fillStyle = GROUND; ctx.fillRect(0, 0, W, H);
+  // Paving: rings around the middle, cut by radial joints, like many real squares.
+  ctx.globalAlpha = .16; ctx.strokeStyle = SHADE; ctx.lineWidth = Math.max(1, M * .05);
+  const far = Math.hypot(W, H) / 2;
+  for (let r = M * 1.5, k = 0; r < far; r += M * 1.1, k++) {
+    ctx.beginPath(); ctx.arc(W / 2, H / 2, r, 0, 7); ctx.stroke();
+    const n = Math.max(8, Math.round(r * 6.28 / (M * 2.2)));
+    ctx.beginPath(); for (let i = 0; i < n; i++) { const a = (i + (k % 2) / 2) / n * 6.2832; ctx.moveTo(W / 2 + Math.cos(a) * r, H / 2 + Math.sin(a) * r); ctx.lineTo(W / 2 + Math.cos(a) * (r + M * 1.1), H / 2 + Math.sin(a) * (r + M * 1.1)); } ctx.stroke();
+  }
+  // ---- all shadows are collected on one layer, so where they cross they do not get darker
+  tx.setTransform(1, 0, 0, 1, 0, 0); tx.clearRect(0, 0, tmp.width, tmp.height); tx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const text = (c) => {
+    c.font = `800 ${size}px Rubik, "Arial Rounded MT Bold", sans-serif`; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+    if (tall) { c.fillText(label.slice(0, 2), W / 2, H / 2 - size * .06 + 14); c.fillText(label.slice(3), W / 2, H / 2 + size * .78 + 14); }
+    else c.fillText(label, W / 2, H / 2 + size * .36 + 10);
+  };
+  const slide = (h1, h2, paint) => { // paint a shape at every height between h1 and h2 metres
+    const steps = Math.min(400, Math.ceil(Math.hypot(dx, dy) * (h2 - h1) * M / 2) + 1);
+    for (let i = 0; i <= steps; i++) { const h = (h1 + (h2 - h1) * i / steps) * M; tx.save(); tx.translate(dx * h, dy * h); paint(tx); tx.restore(); }
+  };
+  if (up) {
+    tx.fillStyle = SHADE;
+    // The numbers would need hundreds of copies. Doubling (copy the copy, then copy that) needs about ten.
+    text(tx);
+    const total = Math.min(Math.hypot(dx, dy) * 3 * M, far * 2.4), ux = dx / len, uy = dy / len;
+    for (let done = 1.5; ; done *= 2) { // each pass doubles the length already covered
+      const step = Math.min(done, total - done + 1.5); if (step <= 0) break;
+      tx.setTransform(1, 0, 0, 1, 0, 0); tx.drawImage(tmp, ux * step * dpr, uy * step * dpr); tx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (done >= total) break;
+    }
+    PEOPLE.forEach((p) => slide(0, 1.7, (c) => person(c, p, W, H, M, true)));
+    TREES.forEach((t) => { slide(0, 3, (c) => { c.beginPath(); c.arc(t.x * W, t.y * H, M * .22, 0, 7); c.fill(); }); slide(2.6, 4.6, (c) => { c.beginPath(); t.leaves.forEach(([x, y, r]) => { c.moveTo(t.x * W + x * M * 1.7 * t.s + 9, t.y * H + y * M * 1.7 * t.s); c.arc(t.x * W + x * M * 1.7 * t.s, t.y * H + y * M * 1.7 * t.s, r * M * t.s, 0, 7); }); c.fill(); }); });
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = .93 * Math.min(1, s.alt / 4); ctx.drawImage(tmp, 0, 0); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  } else {
+    // After sunset four lamps come on. They are decoration; the darkness is real.
+    ctx.globalAlpha = 1 - day; [[.2, .16], [.8, .16], [.2, .86], [.8, .86]].forEach(([x, y]) => { const g = ctx.createRadialGradient(x * W, y * H, 0, x * W, y * H, M * 4.2); g.addColorStop(0, '#ffd9a0'); g.addColorStop(.06, '#f0a35e'); g.addColorStop(.4, '#9a4f3c88'); g.addColorStop(1, '#9a4f3c00'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); });
+  }
+  ctx.globalAlpha = 1; PEOPLE.forEach((p) => person(ctx, p, W, H, M, false));
+    TREES.forEach((t) => { t.leaves.forEach(([x, y, r, k], i) => { ctx.fillStyle = ['#2e5a3c', '#3c7048', '#4f8752', '#6b9f5b'][Math.min(3, Math.floor(i / 7))]; ctx.beginPath(); const q = 1 - i / 46; ctx.arc((t.x * W) + x * M * 1.7 * t.s * q, (t.y * H) + y * M * 1.7 * t.s * q, r * M * t.s, 0, 7); ctx.fill(); }); });
+  if (day < 1) { ctx.globalAlpha = (1 - day) * .45; ctx.fillStyle = NIGHT; ctx.fillRect(0, 0, W, H); }
+  ctx.globalAlpha = .8 + .2 * day; ctx.fillStyle = BLOCK; text(ctx);
+  ctx.globalAlpha = 1;
+}
+function person(c, p, W, H, M, flat) {
+  c.save(); c.translate(p.x * W, p.y * H); c.rotate(p.turn); const s = M * 1.25; // a little larger than life, or phones lose them
+  if (!flat) { c.fillStyle = '#2a0b07'; c.beginPath(); c.ellipse(s * .14, -s * .2 * (p.step - .5), s * .14, s * .07, 0, 0, 7); c.ellipse(-s * .1, s * .3 * (p.step - .5), s * .14, s * .07, 0, 0, 7); c.fill(); c.fillStyle = p.coat; }
+  c.beginPath(); c.ellipse(0, 0, s * .15, s * .28, 0, 0, 7); c.fill();
+  if (!flat) c.fillStyle = p.step > .5 ? '#3a1a12' : '#8a4a2a';
+  c.beginPath(); c.arc(s * .03, 0, s * .125, 0, 7); c.fill(); c.restore();
+}
+
+/* ---- Words ---- */
+function update() {
+  const t0 = Date.now(), local = localMinutes(t0, city[3]);
+  if (live) offset = 0;
+  const minute = ((local + offset) % 1440 + 1440) % 1440, when = t0 + offset * 6e4;
+  const s = sun(when, city[1], city[2]), up = s.alt > .4;
+  // Search the whole local day in five-minute steps for sunrise and sunset.
+  let rise = null, set = null, wasUp = sun(when - minute * 6e4, city[1], city[2]).alt > 0;
+  const upAtMidnight = wasUp;
+  for (let m = 5; m <= 1440; m += 5) { const isUp = sun(when + (m - minute) * 6e4, city[1], city[2]).alt > 0; if (isUp && !wasUp && rise === null) rise = m; if (!isUp && wasUp) set = m; wasUp = isUp; }
+  const never = rise === null && set === null;
+  $('time').style.setProperty('--rise', `${(never ? (upAtMidnight ? 0 : 1440) : rise ?? 0) / 14.4}%`);
+  $('time').style.setProperty('--set', `${(set ?? 1440) / 14.4}%`);
+  const len = 1 / Math.tan(s.alt * RAD), m = len < 10 ? len.toFixed(2) : Math.round(len);
+  const now = live ? 'right now' : `at ${hhmm(minute)}`;
+  $('line').textContent = up ? `In ${city[0]} ${now}, one metre casts ${m === '1.00' ? 'exactly one metre' : `${m} metres`}.` : `In ${city[0]} ${now}, nothing has a shadow.`;
+  const angle = Math.abs(s.alt).toFixed(0);
+  $('facts').textContent = up ? `The sun is ${angle}° high in the ${compass(s.az)}, so every shadow in the city points ${compass(s.az + 180)}.${set ? ` They will all be gone at ${hhmm(set)}.` : ''}`
+    : `The sun is ${angle}° below the horizon. ${never ? 'It does not come up at all today.' : `The first shadow of the day ${minute < (rise ?? 0) ? 'comes' : 'came'} at ${hhmm(rise ?? 0)}.`}`;
+  $('clock').textContent = hhmm(minute); $('time').value = minute; $('time').setAttribute('aria-valuetext', `${hhmm(minute)}, ${up ? `sun ${angle} degrees up` : 'dark'}`);
+  $('now').setAttribute('aria-pressed', live); $('now').textContent = live ? 'Showing now' : 'Back to now';
+  draw(s, hhmm(minute));
+}
+let queued = 0; const soon = () => { cancelAnimationFrame(queued); queued = requestAnimationFrame(update); };
+$('city').addEventListener('change', () => { city = CITIES.find((c) => c[0] === $('city').value); live = true; soon(); });
+$('time').addEventListener('input', () => { live = false; offset = $('time').value - localMinutes(Date.now(), city[3]); soon(); });
+$('now').addEventListener('click', () => { live = true; soon(); });
+new ResizeObserver(soon).observe(cv);
+setInterval(() => { if (!document.hidden) soon(); }, 15000); // the picture changes once a minute; no animation loop is needed
+document.fonts.load('800 80px Rubik').then(soon, soon); update();
+</script>
+</body>
+</html>

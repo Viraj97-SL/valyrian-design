@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Search-first opening: Hobbold Orchard, thirty apples (fictional)</title>
+<!-- valyrian: {"title":"Finish the sentence","category":"Heroes","use":"A directory, catalogue or collection where people arrive with a need in their own words and should get an answer from the first letter","tags":["search","directory","filter","empty state"],"tech":"Plain HTML list, CSS variables in SVG symbols, small forgiving search, View Transitions"} -->
+<style>
+@font-face { font-family: "Gabarito"; src: url("../../design-library/fonts/gabarito.woff2") format("woff2"); font-weight: 400 900; font-display: swap; }
+
+/* ---- Knobs ---- */
+:root {
+  --sky: #9fd6f5;
+  --deep: #0c3b2a;          /* text, on sky it is 7.7:1 */
+  --marker: #fff27a;        /* the words that matched */
+  --apple: clamp(8.5rem, 13vw, 13rem);
+  --face: "Gabarito", "Nunito", "Trebuchet MS", sans-serif;
+  --gutter: clamp(1.1rem, 4vw, 6rem);
+}
+@media (min-width: 120rem) { html { font-size: 125%; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--sky); color: var(--deep); font: 500 1.125rem/1.35 var(--face); }
+h1, h2, p, ul { margin: 0; padding: 0; }
+:focus-visible { outline: 3px solid var(--deep); outline-offset: 4px; border-radius: 4px; }
+.top { display: flex; justify-content: space-between; align-items: center; gap: 0 1rem; flex-wrap: wrap; padding: 1rem var(--gutter) 0; }
+.top a { color: inherit; min-height: 2.75rem; display: inline-flex; align-items: center; text-underline-offset: .25em; }
+.top a:first-child { font-weight: 800; font-size: 1.3rem; text-decoration: none; }
+
+/* The heading and the field are one sentence, set in one size. That is the whole idea. */
+form { padding: clamp(1.25rem, 5svh, 4rem) var(--gutter) 0; }
+h1, .field input { font: 800 clamp(2.5rem, min(1rem + 6vw, 13svh), 8.5rem)/1 var(--face); letter-spacing: -.035em; }
+h1 label { display: block; }
+.field { position: relative; display: flex; align-items: center; border-bottom: .09em solid; font-size: clamp(2.5rem, min(1rem + 6vw, 13svh), 8.5rem); margin-top: .06em; }
+.field input { flex: 1; min-width: 0; width: 100%; padding: 0 0 .08em; height: 1.22em; border: 0; border-radius: 0; background: none; color: #a3122a; appearance: none; caret-color: currentColor; }
+.field input::placeholder { color: #245a6c; opacity: 1; font-weight: 500; }
+.field input:focus { outline: none; }
+.field:focus-within { box-shadow: 0 .045em 0 #a3122a; border-color: #a3122a; } /* focus: the line doubles and turns red */
+.field input::-webkit-search-cancel-button { display: none; }
+.clear, .try button { font: 600 1.0625rem/1 var(--face); color: inherit; cursor: pointer; }
+.clear { flex: none; background: none; border: 0; padding: .9rem .5rem; text-decoration: underline; text-underline-offset: .25em; }
+.try { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-top: 1rem; min-height: 2.75rem; }
+.try button { background: #ffffff80; border: 0; border-radius: 99px; min-height: 2.75rem; padding: 0 1.1rem; }
+.try button:hover { background: #fff; }
+.count { margin: clamp(1rem, 3svh, 2rem) var(--gutter) 0; font-size: 1.3rem; font-weight: 600; min-height: 1.4em; max-width: 38em; }
+
+.bed { list-style: none; padding: 1.25rem var(--gutter) 5rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--apple), 1fr)); gap: clamp(1.25rem, 2.4vw, 3rem) clamp(1rem, 2vw, 2.5rem); }
+.bed li { display: flex; flex-direction: column; }
+.bed svg { width: 100%; max-width: 20rem; aspect-ratio: 1; overflow: visible; display: block; margin-bottom: .4rem; }
+.bed h2 { font-size: 1.3rem; line-height: 1.05; font-weight: 800; letter-spacing: -.01em; }
+.bed p { font-size: 1.0625rem; margin-top: .3rem; }
+.bed mark { background: var(--marker); color: inherit; border-radius: 3px; box-shadow: 0 0 0 2px var(--marker); }
+/* Few answers deserve more room, so the fruit grows as the list shrinks. */
+.bed[data-size="few"] { --apple: clamp(9rem, 22vw, 21rem); } .bed[data-size="few"] h2 { font-size: 1.9rem; } .bed[data-size="few"] p { font-size: 1.25rem; }
+@media (max-width: 40rem) { .bed[data-size="few"] { --apple: 100%; } .bed[data-size="few"] li { display: grid; grid-template-columns: 8.5rem 1fr; column-gap: 1rem; } .bed[data-size="few"] svg { grid-row: 1 / 3; } .bed[data-size="few"] h2 { align-self: end; } }
+[hidden] { display: none !important; }
+html:not(.js) :is(.try, .clear, .field) { display: none; }
+::view-transition-group(*) { animation-duration: .35s; animation-timing-function: cubic-bezier(.2,.8,.2,1); }
+::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+@media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }
+</style>
+</head>
+<body>
+<!-- One drawing kit, four outlines. Every apple sets its own colours as CSS variables, which pass into <use>. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <radialGradient id="g1" cx=".72" cy=".38" r=".75"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+    <radialGradient id="g2" cx=".38" cy=".3" r=".85"><stop offset=".45" stop-color="#23052a" stop-opacity="0"/><stop offset="1" stop-color="#23052a" stop-opacity=".5"/></radialGradient>
+    <radialGradient id="g3"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+    <radialGradient id="g4"><stop offset="0" stop-color="#1d2b12" stop-opacity=".85"/><stop offset=".6" stop-color="#1d2b12" stop-opacity=".35"/><stop offset="1" stop-color="#1d2b12" stop-opacity="0"/></radialGradient>
+    <mask id="side" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200"><rect width="200" height="200" fill="url(#g1)"/></mask>
+    <path id="p-round" d="M100 50C116 36 150 34 170 54C190 76 188 116 172 148C158 176 132 186 100 180C68 186 42 176 28 148C12 116 10 76 30 54C50 34 84 36 100 50Z"/>
+    <path id="p-flat" d="M100 72C118 58 160 56 181 76C200 98 194 134 172 156C154 174 126 178 100 174C74 178 46 174 28 156C6 134 0 98 19 76C40 56 82 58 100 72Z"/>
+    <path id="p-cone" d="M100 46C116 30 152 28 172 48C190 68 186 104 170 138C158 166 138 188 118 188C108 188 106 182 100 182C94 182 92 188 82 188C62 188 42 166 30 138C14 104 10 68 28 48C48 28 84 30 100 46Z"/>
+    <path id="p-tall" d="M100 38C114 24 142 24 158 44C174 66 176 108 164 146C154 176 132 190 114 190C106 190 104 186 100 186C96 186 94 190 86 190C68 190 46 176 36 146C24 108 26 66 42 44C58 24 86 24 100 38Z"/>
+    <clipPath id="c-round"><use href="#p-round"/></clipPath><clipPath id="c-flat"><use href="#p-flat"/></clipPath><clipPath id="c-cone"><use href="#p-cone"/></clipPath><clipPath id="c-tall"><use href="#p-tall"/></clipPath>
+    <g id="skin"><!-- everything that happens on the surface, cut to shape by the clip above -->
+      <rect width="200" height="200" fill="var(--skin)"/>
+      <g mask="url(#side)"><rect width="200" height="200" fill="var(--flush)"/></g>
+      <g fill="none" stroke="var(--streak, transparent)" stroke-width="4" stroke-linecap="round" opacity=".8"><path d="M100 60C70 70 42 100 44 152M104 58C88 84 74 120 78 170M108 60C108 90 106 130 108 176M112 58C134 82 142 120 136 170M118 58C152 72 168 104 162 150" stroke-dasharray="34 9 18 12 46 14"/><path d="M96 58C62 62 30 84 26 126M102 62C80 80 58 116 60 162M106 62C98 90 90 130 94 176M110 62C122 88 124 130 122 176M116 56C146 76 158 110 150 162M122 54C162 62 184 92 178 130" stroke-width="2.4" stroke-dasharray="12 10 30 16 22 8"/></g>
+      <g fill="var(--russet, transparent)"><path d="M66 40C90 30 130 30 146 48C130 62 140 82 122 78C112 92 104 74 94 84C84 70 66 78 70 60Z" opacity=".85"/><path d="M150 110c14-8 24 4 18 16s-20 14-24 4 0-16 6-20zM40 120c10-6 22 2 18 14s-22 12-24 2 2-14 6-16z" opacity=".55"/><g opacity=".6"><circle cx="60" cy="96" r="5"/><circle cx="128" cy="98" r="7"/><circle cx="92" cy="122" r="6"/><circle cx="118" cy="146" r="8"/><circle cx="72" cy="154" r="5"/><circle cx="150" cy="78" r="5"/></g></g>
+      <g fill="#fff" opacity=".5"><circle cx="58" cy="112" r="1.5"/><circle cx="82" cy="104" r="1.3"/><circle cx="112" cy="116" r="1.6"/><circle cx="138" cy="106" r="1.3"/><circle cx="154" cy="132" r="1.4"/><circle cx="96" cy="142" r="1.5"/><circle cx="66" cy="142" r="1.3"/><circle cx="126" cy="156" r="1.5"/><circle cx="160" cy="92" r="1.2"/><circle cx="84" cy="164" r="1.3"/><circle cx="44" cy="90" r="1.2"/></g>
+      <rect width="200" height="200" fill="url(#g2)"/><ellipse cx="58" cy="82" rx="26" ry="19" fill="url(#g3)" transform="rotate(-32 58 82)"/>
+    </g>
+    <g id="stem"><ellipse cx="0" cy="8" rx="34" ry="11" fill="url(#g4)"/><path d="M-1 10C0-6 5-18 13-27" fill="none" stroke="#4a2c14" stroke-width="5.5" stroke-linecap="round"/><path d="M0 8C1-6 6-17 13-26" fill="none" stroke="#8d5f33" stroke-width="1.6" stroke-linecap="round"/></g>
+    <path id="leaf" d="M4-6C20-34 52-36 72-22C58-2 28 6 4-6Z" fill="#3f8a3a"/>
+  </defs>
+  <symbol id="round" viewBox="0 0 200 200"><g clip-path="url(#c-round)"><use href="#skin"/></g><use href="#stem" x="100" y="46"/></symbol>
+  <symbol id="flat" viewBox="0 0 200 200"><g clip-path="url(#c-flat)"><use href="#skin"/></g><use href="#stem" x="100" y="67"/></symbol>
+  <symbol id="cone" viewBox="0 0 200 200"><g clip-path="url(#c-cone)"><use href="#skin"/></g><use href="#leaf" x="100" y="40"/><use href="#stem" x="100" y="41"/></symbol>
+  <symbol id="tall" viewBox="0 0 200 200"><g clip-path="url(#c-tall)"><use href="#skin"/></g><use href="#stem" x="100" y="33"/></symbol>
+</svg>
+
+<header class="top"><a href="#top">Hobbold Orchard</a><a href="#bed">All thirty apples</a></header>
+<main id="top">
+<form role="search" action="#bed">
+  <h1><label for="q">Find an apple that is</label></h1>
+  <div class="field"><input id="q" name="q" type="search" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" placeholder="sharp, for a pie" aria-describedby="count"><button class="clear" type="button" hidden>Clear</button></div>
+  <div class="try" role="group" aria-label="Searches to try"><button type="button">sharp, for a pie</button><button type="button">ripe in August</button><button type="button">good at Christmas</button><button type="button">sweet and red</button><button type="button">slow to brown</button></div>
+</form>
+<p class="count" id="count" role="status">Thirty kinds grow here. All of them, and Hobbold itself, are invented for this demo.</p>
+
+<!-- The data is the page. Add an apple by adding an li: shape, colours, a name and one honest sentence.
+     data-also holds words people may type that the sentence does not use. -->
+<ul class="bed" id="bed">
+<li data-s="round" data-also="cooking baking sour green" style="--skin:#8cc63e;--flush:#a9d64f"><h2>Old Tolliver</h2><p>Sharp. Falls to fluff in a pie. Ripe in October, keeps to March.</p></li>
+<li data-s="cone" data-also="eating dessert" style="--skin:#e8344a;--flush:#8f0d2b"><h2>Widow’s Cloak</h2><p>Sweet, dark red, a little like wine. Ripe in September.</p></li>
+<li data-s="flat" data-also="eating dessert nutty" style="--skin:#d8b13c;--flush:#c9872b;--russet:#9c6a2c"><h2>Brass Button</h2><p>Nutty and dry, best with cheese. Ripe in October, keeps to January.</p></li>
+<li data-s="round" data-also="early eating summer" style="--skin:#ffd93b;--flush:#f4502e;--streak:#d81f2a"><h2>Hobbold Early</h2><p>Sweet and soft. Ripe in August. Eat it the day you pick it.</p></li>
+<li data-s="tall" data-also="eating dessert pears" style="--skin:#d3df6a;--flush:#e9cf4a"><h2>Long Ditch</h2><p>Tastes of pear. Crisp and yellow. Ripe in September.</p></li>
+<li data-s="flat" data-also="cooking sour baking" style="--skin:#cfd94a;--flush:#df3a37;--streak:#a5122a"><h2>Miss Amberley</h2><p>Sharp, holds its shape in a tart. Ripe in September, keeps to December.</p></li>
+<li data-s="cone" data-also="eating dessert pink crunchy" style="--skin:#ffb4a2;--flush:#ec4c74"><h2>Cat’s Nose</h2><p>Pink, crisp and very juicy. Children take two. Ripe in September.</p></li>
+<li data-s="round" data-also="cider drink tannic bitter" style="--skin:#c9262f;--flush:#6d0a22;--streak:#4d0518"><h2>Sexton’s Cough</h2><p>Bitter raw, lovely as cider. Ripe in November.</p></li>
+<li data-s="flat" data-also="storing winter late eating" style="--skin:#f1d357;--flush:#e98a2d"><h2>Frost Candle</h2><p>Hard in autumn, honeyed by Christmas. Keeps to April.</p></li>
+<li data-s="tall" data-also="cooking sour baking green sauce" style="--skin:#6fb33d;--flush:#93cc4a"><h2>Parson’s Elbow</h2><p>Very sharp. Makes a green sauce for pork. Ripe in August.</p></li>
+<li data-s="round" data-also="salad lunchbox white eating" style="--skin:#fbe88a;--flush:#f3a43f;--streak:#e0632a"><h2>Paper Lantern</h2><p>Slow to brown, so good in a salad. Mild. Ripe in October.</p></li>
+<li data-s="cone" data-also="eating dessert" style="--skin:#b51432;--flush:#5f0620"><h2>Black Tansy</h2><p>Nearly black, with white flesh. Sweet, thick skin. Ripe in October.</p></li>
+<li data-s="round" data-also="eating dessert russet" style="--skin:#b99a45;--flush:#a8803a;--russet:#7d5a2b"><h2>Dormouse</h2><p>Rough skin, tastes of hazelnut. Keeps to February.</p></li>
+<li data-s="flat" data-also="cooking baking stuffed large" style="--skin:#a6cf4b;--flush:#d2583b"><h2>Doorstop</h2><p>As big as a baby’s head. Bake it whole with raisins. Sharp. Ripe in October.</p></li>
+<li data-s="tall" data-also="early eating summer" style="--skin:#ffe05a;--flush:#ffc23a"><h2>Yellow Whistle</h2><p>Thin skin, tastes of lemon. Ripe in July, gone by August.</p></li>
+<li data-s="cone" data-also="eating dessert striped" style="--skin:#f6d24a;--flush:#f0673a;--streak:#c51b2c"><h2>Fair Day</h2><p>Sweet, striped, a bit of spice. Ripe in September, keeps to November.</p></li>
+<li data-s="round" data-also="cider drink sour" style="--skin:#dfe06a;--flush:#e57a55;--russet:#b08a3c"><h2>Tumbledown</h2><p>Sharp juice for cider and jelly. Ripe in October.</p></li>
+<li data-s="flat" data-also="eating dessert pineapple" style="--skin:#f4c738;--flush:#f3b02d"><h2>Harbour Light</h2><p>Gold all through, tastes of pineapple. Ripe in November, keeps to March.</p></li>
+<li data-s="round" data-also="eating strawberry pink early" style="--skin:#ffc9a8;--flush:#e23456;--streak:#b80f39"><h2>Little Alma</h2><p>Small, red to the core, smells of strawberries. Ripe in August.</p></li>
+<li data-s="cone" data-also="cooking pie sour" style="--skin:#bcd84c;--flush:#e8b63b"><h2>Pie Magistrate</h2><p>Sharp enough to need sugar, firm enough for a pie. Ripe in September.</p></li>
+<li data-s="tall" data-also="eating dessert crunchy" style="--skin:#e7472f;--flush:#b3142b"><h2>Ladder Red</h2><p>Red, sweet, cracks like ice when bitten. Ripe in October, keeps to December.</p></li>
+<li data-s="flat" data-also="storing winter late cooking" style="--skin:#7dab46;--flush:#8d3b3a"><h2>Night Porter</h2><p>Picked in November, ready in March. Sharp, then slowly sweet.</p></li>
+<li data-s="round" data-also="eating pears perfume" style="--skin:#e6e38b;--flush:#dba9a0"><h2>Quiet Agnes</h2><p>Pale, smells of roses. Bruises if you look at it. Ripe in September.</p></li>
+<li data-s="cone" data-also="lunchbox salad eating crunchy" style="--skin:#9fd04b;--flush:#7fbf3f"><h2>Green Tom</h2><p>Crisp, sour and sweet at once. Slow to brown. Keeps to January.</p></li>
+<li data-s="flat" data-also="eating dessert russet honey" style="--skin:#c98a3a;--flush:#b85c2c;--russet:#8a5526"><h2>Saddle Sore</h2><p>Leathery outside, honey inside. Ripe in October, keeps to February.</p></li>
+<li data-s="round" data-also="decoration crab jelly tiny" style="--skin:#ff8a3c;--flush:#e1332a"><h2>Hedge Penny</h2><p>A crab apple. Too sour to eat, makes the clearest jelly. Ripe in September.</p></li>
+<li data-s="tall" data-also="cooking baking dried rings" style="--skin:#efe07a;--flush:#e6943c;--streak:#cf5a2c"><h2>Ringer</h2><p>Dries into rings that taste of toffee. Mild. Ripe in October.</p></li>
+<li data-s="cone" data-also="christmas winter red eating decoration" style="--skin:#d7142c;--flush:#99081f"><h2>Twelfth Night</h2><p>Red and shiny, sweet from December. Hang it or eat it. Keeps to February.</p></li>
+<li data-s="round" data-also="baby puree soft sauce cooking" style="--skin:#f7e36c;--flush:#d6dc62"><h2>Nurse Pippin</h2><p>Sweet, cooks to a smooth sauce without sugar. Ripe in September.</p></li>
+<li data-s="flat" data-also="eating dessert aniseed" style="--skin:#e2c84a;--flush:#c7343a;--streak:#8f1430"><h2>Peddler</h2><p>Tastes of aniseed. Half the village hates it. Ripe in October.</p></li>
+</ul>
+</main>
+<script>
+document.documentElement.classList.add('js');
+const $ = (s) => document.querySelector(s);
+const q = $('#q'), bed = $('#bed'), count = $('#count'), clear = $('.clear');
+const words = (t) => t.toLowerCase().replace(/[’']/g, '').match(/[a-z]+/g) ?? [];
+// Words that carry no wish. "that is good for a pie" is really just "pie".
+const NOISE = new Set('a an and apple apples are at best but eat find for good goes i in is it like me of on one or something that the to want with'.split(' '));
+// People's words on the left, the orchard's words on the right.
+const SAME = { sour: 'sharp', tangy: 'sharp', acid: 'sharp', tart: 'sharp', crumble: 'pie', cake: 'pie', crunchy: 'crisp', brown: 'brown', winter: 'christmas', summer: 'august', xmas: 'christmas', store: 'keeps', keep: 'keeps', storing: 'keeps', stores: 'keeps', browning: 'brown', big: 'big', juice: 'juicy', autumn: 'october', children: 'children', kids: 'children' };
+
+const apples = [...bed.children].map((li, i) => {
+  li.insertAdjacentHTML('afterbegin', `<svg viewBox="0 0 200 200" aria-hidden="true"><use href="#${li.dataset.s}"/></svg>`);
+  li.style.viewTransitionName = `apple-${i}`;
+  const p = li.querySelector('p');
+  return { li, p, text: p.textContent, own: words(li.querySelector('h2').textContent + ' ' + p.textContent), also: words(li.dataset.also) };
+});
+
+// One wrong letter is forgiven in words of five letters or more.
+function near(a, b) {
+  if (a === b) return true;
+  if (a.length > 2 && b.startsWith(a)) return true;
+  if (a.length < 5 || Math.abs(a.length - b.length) > 1) return false;
+  let i = 0; while (a[i] === b[i] && i < a.length) i++;
+  const swapped = a.slice(i + 2) === b.slice(i + 2) && a[i] === b[i + 1] && a[i + 1] === b[i];
+  return swapped || a.slice(i + 1) === b.slice(i + 1) || a.slice(i + 1) === b.slice(i) || a.slice(i) === b.slice(i + 1);
+}
+const hit = (apple, term) => {
+  const terms = [term, SAME[term]].filter(Boolean);
+  if (apple.own.some((w) => terms.some((t) => near(t, w)))) return 2;
+  return apple.also.some((w) => terms.some((t) => near(t, w))) ? 1 : 0;
+};
+function search(text) {
+  const terms = [...new Set(words(text).filter((w) => !NOISE.has(w)))];
+  const unknown = terms.filter((t) => !apples.some((a) => hit(a, t)));
+  const known = terms.filter((t) => !unknown.includes(t));
+  const scored = apples.map((a) => ({ a, hits: known.map((t) => hit(a, t)) }));
+  let found = scored.filter((s) => s.hits.every(Boolean));
+  const loose = known.length > 1 && !found.length;            // nothing has every word, so offer the closest
+  if (loose) { const best = Math.max(...scored.map((s) => s.hits.filter(Boolean).length)); found = scored.filter((s) => s.hits.filter(Boolean).length === best); }
+  const sum = (s) => s.hits.reduce((x, y) => x + y, 0);
+  return { terms, known, unknown, loose, found: found.sort((x, y) => sum(y) - sum(x)).map((s) => s.a) };
+}
+const list = (a) => a.map((w) => `“${w}”`).join(' or ');
+function show(r) {
+  const all = !r.terms.length, none = !all && !r.known.length;
+  const shown = all || none ? apples : r.found;
+  apples.forEach((a) => {
+    a.li.hidden = !shown.includes(a);
+    a.p.innerHTML = a.text.replace(/[A-Za-z’]+/g, (w) => { // our own text, so no escaping is needed
+      const c = words(w)[0]; return r.known.some((t) => [t, SAME[t]].some((x) => x && near(x, c))) ? `<mark>${w}</mark>` : w; });
+  });
+  shown.forEach((a) => bed.append(a.li));
+  bed.dataset.size = shown.length < 7 ? 'few' : 'many';
+  const n = shown.length === 1 ? 'One apple fits' : `${['', '', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'][shown.length] ?? shown.length} apples fit`;
+  count.textContent = all ? 'Thirty kinds grow here. All of them, and Hobbold itself, are invented for this demo.'
+    : none ? `No apple here is ${list(r.unknown)}. Try a taste, a month or a dish. Here are all thirty.`
+    : r.loose ? `No apple is all of that. ${shown.length === 1 ? 'This one comes' : `These ${shown.length} come`} closest.`
+    : `${n}.${r.unknown.length ? ` We ignored ${list(r.unknown)}.` : ''}`;
+}
+let last = '';
+function run(animate = true) {
+  const r = search(q.value), key = r.terms.join(' ');
+  clear.hidden = !q.value;
+  if (key === last) return; last = key;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // The apples travel to their new places, so it is clear they are the same apples.
+  if (animate && !calm && document.startViewTransition) document.startViewTransition(() => show(r)).finished.catch(() => {}); else show(r);
+}
+let wait;
+q.addEventListener('input', () => { clearTimeout(wait); wait = setTimeout(run, 90); });
+$('form').addEventListener('submit', (e) => { e.preventDefault(); run(); q.blur(); count.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); });
+$('.try').addEventListener('click', (e) => { if (e.target.matches('button')) { q.value = e.target.textContent; run(); } });
+clear.addEventListener('click', () => { q.value = ''; run(); q.focus(); });
+// A search can be linked to: hero-search-first.html?q=cider
+q.value = new URLSearchParams(location.search).get('q') ?? ''; run(false);
+</script>
+</body>
+</html>

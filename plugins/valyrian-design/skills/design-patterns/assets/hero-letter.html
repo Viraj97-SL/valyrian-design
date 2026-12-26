@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Letter opening: a beekeeper writes to the street (fictional)</title>
+<!-- valyrian: {"title":"A letter from the roof","category":"Heroes","use":"One person speaks for the work, such as a maker, doctor, founder or neighbour, and the reader should feel written to rather than sold to","tags":["letter","personal","fill in","voice"],"tech":"Plain HTML letter with one inline field, SVG street, one drawn path"} -->
+<style>
+@font-face { font-family: "Crimson Pro"; src: url("../../design-library/fonts/crimsonpro.woff2") format("woff2"); font-weight: 200 900; font-display: swap; }
+@font-face { font-family: "Caveat"; src: url("../../design-library/fonts/caveat.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+
+/* ---- Knobs ---- */
+:root {
+  --clover: #cdb4ec;        /* the field the letter lies on */
+  --paper: #ffffff;
+  --ink: #1f1a4a;           /* blue-black, as from a pen */
+  --honey: #ffc21a;
+  --body: "Crimson Pro", "Iowan Old Style", Georgia, serif;
+  --hand: "Caveat", "Segoe Print", "Bradley Hand", cursive;
+  --size: clamp(1.3rem, 1rem + .62vw, 1.9rem);
+  --gutter: clamp(1rem, 4vw, 6rem);
+}
+@media (min-width: 120rem) { html { font-size: 125%; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--clover); color: var(--ink); font: 420 var(--size)/1.38 var(--body); }
+h1, h2, p { margin: 0; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
+
+.hero { position: relative; overflow: clip; padding: clamp(1rem, 4svh, 4rem) var(--gutter) 0; }
+/* The sheet leaves the page at the top, the way paper leaves a frame. No shadow, no fake creases. */
+.sheet { position: relative; z-index: 1; background: var(--paper); width: min(100%, 27em); margin: calc(-1 * clamp(1rem, 4svh, 4rem)) 0 0 clamp(0rem, 6vw, 14rem); padding: clamp(1.75rem, 5svh, 4.5rem) clamp(1.25rem, 2em, 5rem) 2.2em; }
+.sheet p + p { margin-top: .85em; }
+.from { font-size: .8em; line-height: 1.35; margin-bottom: 1.6em; }
+h1 { font: 700 clamp(2.4rem, 10.6vw, 2.9em)/.95 var(--hand); letter-spacing: -.01em; margin-bottom: .35em; }
+h1 input { font: inherit; color: #a5290c; width: 1.65em; padding: 0; border: 0; border-bottom: .06em solid; background: none; border-radius: 0; text-align: center; appearance: textfield; }
+h1 input::-webkit-inner-spin-button { display: none; }
+h1 input:focus-visible { outline: none; background: var(--honey); color: var(--ink); }
+[data-fact] { background: linear-gradient(var(--honey), var(--honey)) 0 100% / 100% .42em no-repeat; } /* the parts written for you */
+del { text-decoration-thickness: .09em; }
+.hand { font: 700 1.25em/1 var(--hand); color: #a5290c; }
+.sign { font: 700 2.6em/1 var(--hand); margin-top: .35em !important; }
+.sign small { display: block; font: 420 calc(var(--size) * .85)/1.4 var(--body); }
+
+.reply { position: relative; z-index: 2; margin-top: 1.5em; display: flex; flex-wrap: wrap; gap: .5rem .75rem; }
+.reply button { font: 700 1.25rem/1.15 var(--body); color: var(--ink); background: var(--honey); border: 0; min-height: 3.25rem; padding: .3rem 1.3rem; cursor: pointer; }
+.reply button + button { background: none; box-shadow: inset 0 0 0 2px var(--ink); }
+.reply button:hover { background: var(--ink); color: #fff; }
+.reply output { flex-basis: 100%; font: 700 1.6rem/1.1 var(--hand); color: #a5290c; min-height: 1.1em; }
+html:not(.js) .reply { display: none; }
+
+/* A jar in the margin, where a letter writer would draw one. */
+.jar { position: absolute; z-index: 1; width: clamp(9rem, 26vw, 34rem); right: clamp(1rem, 7vw, 12rem); top: clamp(4rem, 13svh, 12rem); }
+.jar text { font: 700 40px var(--hand); fill: var(--ink); text-anchor: middle; }
+@media (max-width: 62rem) { .jar { position: static; display: block; margin: 0 auto -1.5rem; width: 11rem; } .sheet { margin-left: 0; } .from { margin-bottom: 1.2em; } }
+@media (max-width: 62rem) { .hero { display: flex; flex-direction: column; } .sheet { order: -1; } .jar { margin: 1.5rem 0 0 auto; } }
+
+.street { display: block; width: calc(100% + 2 * var(--gutter)); margin: clamp(1rem, 2vw, 3rem) calc(-1 * var(--gutter)) 0; height: clamp(15rem, 24vw, 40rem); }
+.street text { font: 700 22px var(--hand); text-anchor: middle; }
+.door rect { transition: fill .3s; }
+.flight { fill: none; stroke: var(--ink); stroke-width: 3.5; stroke-dasharray: 1 11; stroke-linecap: round; }
+.bee { transform-box: fill-box; }
+
+.more { background: var(--ink); color: #fff; padding: clamp(3rem, 7vw, 8rem) var(--gutter); }
+.more h2 { font: 700 clamp(3rem, 2rem + 4vw, 7rem)/.9 var(--hand); color: var(--honey); }
+.more div { margin-left: clamp(0rem, 6vw, 14rem); max-width: 27em; display: grid; gap: .8em; }
+</style>
+</head>
+<body>
+<main class="hero" id="top">
+  <article class="sheet">
+    <p class="from">Marguerite Okafor-Lindqvist<br>Flat 9, up the ladder, Tansley Road</p>
+    <h1><label for="no">Dear number</label> <input id="no" type="number" inputmode="numeric" min="1" max="24" value="12">,</h1>
+    <p>My bees have been in your garden. I should have asked first.</p>
+    <p>There are about forty thousand of them and they live on the roof at the end of the road. You are <span data-fact="far">165 metres</span> away, which is <span data-fact="time">25 seconds</span> for a bee, and they like <span data-fact="plant">the lime tree over your wall</span> more than anything I have planted myself. <span class="hand">(I have tried!)</span></p>
+    <p>So some of this year’s honey is <del>mine</del> yours. By my sums I owe you <span data-fact="jars">two jars</span>. May I come on Sunday?</p>
+    <p class="sign">Marguerite<small>I don’t sting. They seldom do.</small></p>
+    <div class="reply" role="group" aria-label="Answer Marguerite"><button type="button" data-say="Lovely. I’ll knock at eleven. Keep the jar.">Yes, come round</button><button type="button" data-say="Quite right. I’ll leave it on your step.">Leave it on the step</button><output id="said"></output></div>
+  </article>
+  <svg class="jar" viewBox="0 0 300 380" aria-hidden="true">
+    <path fill="#a5290c" d="M52 26C54 12 246 12 248 26L252 74C200 88 100 88 48 74Z"/><path fill="#fff" opacity=".25" d="M66 24l-4 50 14 3 4-54zM98 21l-2 59 12 1 2-60z"/>
+    <path fill="#fff" d="M62 82C120 92 180 92 238 82C244 112 276 116 276 154V332C276 362 256 368 236 368H64C44 368 24 362 24 332V154C24 116 56 112 62 82Z"/>
+    <path fill="var(--honey)" d="M36 168C80 158 120 176 160 166S240 160 264 168V328C264 350 250 356 234 356H66C50 356 36 350 36 328Z"/><path fill="#f59a00" d="M36 300C100 312 200 312 264 300V328C264 350 250 356 234 356H66C50 356 36 350 36 328Z"/>
+    <path fill="#fff" d="M58 206H242V304H58Z"/><text x="150" y="246">Tansley Rd</text><text x="150" y="286" id="label">for no. 12</text>
+    <path fill="#fff" opacity=".75" d="M44 190c0-8 12-8 12 0v120c0 8-12 8-12 0z"/>
+  </svg>
+  <!-- The street. The script draws houses 1 to 24 from one rule; without it, a hill and the roof remain. -->
+  <svg class="street" id="street" viewBox="0 0 1600 380" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Tansley Road, with beehives on a flat roof at the left. A dotted line shows a bee flying to your house.">
+    <path fill="#9d7fcf" d="M0 300C260 210 560 250 860 270S1400 220 1600 250V380H0Z"/>
+    <g id="houses"></g>
+    <path fill="#2f8f5b" d="M0 352C400 342 1000 346 1600 350V380H0Z"/>
+    <g id="block"><path fill="#1f1a4a" d="M40 140H250V354H40Z"/><path fill="#ffe28a" d="M64 170h26v34H64zM108 170h26v34h-26zM196 170h26v34h-26zM64 226h26v34H64zM152 226h26v34h-26zM108 282h26v34h-26zM196 282h26v34h-26z"/><path fill="#4a4390" d="M152 170h26v34h-26zM108 226h26v34h-26zM196 226h26v34h-26zM64 282h26v34H64z"/>
+      <g fill="#fff"><path d="M66 96h42v44H66zM122 96h42v44h-42zM178 96h42v44h-42z"/></g><g fill="#a5290c"><path d="M62 88h50v10H62zM118 88h50v10h-50zM174 88h50v10h-50z"/><path d="M66 116h42v3H66zM122 116h42v3h-42zM178 116h42v3h-42z"/></g><path fill="#1f1a4a" d="M78 130h18v5H78zM134 130h18v5h-18zM190 130h18v5h-18z"/></g>
+    <path class="flight" id="flight" d="M200 84C360 10 640 30 860 226"/>
+    <g id="bee"><g class="bee"><ellipse cx="-4" cy="-13" rx="8" ry="12" fill="#fff" transform="rotate(-24 -4 -13)"/><ellipse cx="7" cy="-13" rx="7" ry="11" fill="#fff" transform="rotate(18 7 -13)"/><ellipse rx="17" ry="11" fill="#ffc21a"/><path fill="#1f1a4a" d="M-8-10h5v20h-5zM2-11h5v22H2zM12-8c8 2 8 14 0 16z"/></g></g>
+  </svg>
+</main>
+<section class="more"><div>
+  <h2>P.S.</h2>
+  <p>If you spray, please do it after sunset, when everyone is home. If one comes indoors, put a glass over her and open the window. She is lost, not cross.</p>
+  <p>I am not real, and neither is Tansley Road. A real letter page needs a real person: their name, their own way of talking, and a promise they will keep on Sunday.</p>
+</div></section>
+<script>
+document.documentElement.classList.add('js');
+const $ = (id) => document.getElementById(id), NS = 'http://www.w3.org/2000/svg';
+const field = $('no'), calm = matchMedia('(prefers-reduced-motion: reduce)');
+/* What Marguerite knows about each house. The letter only claims what is written here. */
+const PLANTS = ['the clover in your lawn', 'your runner beans', 'the ivy you never got round to', 'the lavender by your step', 'your apple tree', 'the lime tree over your wall', 'your window box', 'the brambles behind your shed'];
+const COUNT = ['no', 'one jar', 'two jars', 'three jars'];
+const x = (n) => 290 + (n - 1) * 54.6;
+$('houses').innerHTML = Array.from({ length: 24 }, (_, i) => {
+  const n = i + 1, h = 92 + ((n * 37) % 5) * 7, top = 354 - h, wall = ['#ff9f7a', '#fff', '#ffd9e6', '#8fd3c8', '#f7e08a'][(n * 7) % 5];
+  return `<g class="door" data-n="${n}"><path fill="#5a3f9e" d="M${x(n) - 27} ${top}L${x(n)} ${top - 34}L${x(n) + 27} ${top}Z"/><rect class="wall" x="${x(n) - 25}" y="${top}" width="50" height="${h}" fill="${wall}"/><rect x="${x(n) - 19}" y="${top + 10}" width="14" height="16" fill="#1f1a4a"/><rect x="${x(n) + 5}" y="${top + 10}" width="14" height="16" fill="#1f1a4a"/><rect class="d" x="${x(n) - 9}" y="318" width="18" height="36" fill="#a5290c"/><text x="${x(n)}" y="${top + 46}" fill="#1f1a4a">${n}</text></g>`;
+}).join('');
+let flying, before;
+function write() {
+  const n = Math.round(+field.value); if (!(n >= 1 && n <= 24)) return; // keep the last good letter while someone is typing
+  const metres = 45 + n * 10, secs = Math.round(metres / 6.5);         // a loaded bee, at a gentle 6.5 metres a second
+  const set = (k, v) => { document.querySelector(`[data-fact=${k}]`).textContent = v; };
+  set('far', `${metres} metres`); set('time', `${secs} seconds`); set('plant', PLANTS[(n * 5 + 1) % 8]); set('jars', COUNT[1 + (n + 1) % 3]);
+  $('label').textContent = `for no. ${n}`; if (n !== before) $('said').textContent = '';
+  document.querySelectorAll('.door').forEach((d) => { const me = +d.dataset.n === n; d.querySelector('.d').setAttribute('fill', me ? '#ffc21a' : '#a5290c'); d.querySelector('.wall').setAttribute('stroke', me ? '#1f1a4a' : 'none'); d.querySelector('.wall').setAttribute('stroke-width', 5); });
+  // A phone cannot show twenty-four houses, so it looks at your end of the road.
+  if (innerWidth < 760) { const w = 640; $('street').setAttribute('viewBox', `${Math.max(0, Math.min(1600 - w, x(n) - 400))} 0 ${w} 380`); } else $('street').setAttribute('viewBox', '0 0 1600 380');
+  const roof = 354 - (92 + ((n * 37) % 5) * 7) - 40, mid = (200 + x(n)) / 2;
+  $('flight').setAttribute('d', `M200 84C${mid - 60} 6 ${mid + 90} 16 ${x(n)} ${roof - 14}`);
+  if (n !== before) fly();
+  before = n;
+}
+/* One flight, then she lands. Nothing on this page moves for longer than two seconds. */
+function fly() {
+  cancelAnimationFrame(flying); const path = $('flight'), len = path.getTotalLength(), t0 = performance.now(), ms = calm.matches ? 0 : 1900;
+  const place = (k) => { const p = path.getPointAtLength(len * k), q = path.getPointAtLength(Math.min(len, len * k + 2)), w = k < 1 ? Math.sin(k * 42) * 6 : 0; $('bee').setAttribute('transform', `translate(${p.x} ${p.y + w}) rotate(${k < 1 ? Math.atan2(q.y - p.y, q.x - p.x) * 57.3 * .5 : 0})`); };
+  (function step(t) { const k = ms ? Math.min(1, Math.max(0, (t - t0) / ms)) : 1; place(k < .5 ? 2 * k * k : 1 - (2 - 2 * k) ** 2 / 2); if (k < 1) flying = requestAnimationFrame(step); })(t0);
+}
+field.addEventListener('input', write);
+matchMedia('(max-width: 759px)').addEventListener('change', write);
+field.addEventListener('focus', () => field.select());
+field.addEventListener('blur', () => { if (!(field.value >= 1 && field.value <= 24)) { field.value = Math.max(1, Math.min(24, Math.round(+field.value) || 12)); write(); } });
+document.querySelector('.reply').addEventListener('click', (e) => { if (e.target.dataset.say) $('said').textContent = e.target.dataset.say; });
+write();
+</script>
+</body>
+</html>

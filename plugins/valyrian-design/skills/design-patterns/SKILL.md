@@ -16,7 +16,7 @@ Each page in `assets/` works by itself. The behaviour is finished. The look belo
 | Topic | Guide |
 |---|---|
 | Openings: 16 types and when each fits | `references/openings.md` |
-| Hero sections | `references/heroes.md` |
+| Hero sections | `references/heroes.md`, `references/heroes-2.md` |
 | Type and image effects | `references/type-and-image-effects.md` |
 | Scrollytelling | `references/scrollytelling.md` |
 | Other scroll effects | `references/scroll-effects.md` |

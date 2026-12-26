@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Variable type tuner: one library door in three scripts (fictional)</title>
+<!-- valyrian: {"title":"Three scripts, one door","category":"Type","use":"Text that appears in two or more scripts or typefaces side by side and must look equally loud, with settings the reader can tune and copy","tags":["variable fonts","multilingual","Sinhala","Tamil","tuner"],"tech":"Variable weight axis, canvas ink measurement, bisection, native range inputs, copyable CSS"} -->
+<style>
+@font-face { font-family: "Commissioner"; src: url("../../design-library/fonts/commissioner.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Noto Sans Sinhala"; src: url("../../design-library/fonts/notosanssinhala.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62.5% 100%; font-display: swap; }
+@font-face { font-family: "Noto Sans Tamil"; src: url("../../design-library/fonts/notosanstamil.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62.5% 100%; font-display: swap; }
+
+/* ---- Knobs ---- */
+:root {
+  --door: #4a0f3c;
+  --band: #6b2257;          /* the height of a plain letter, painted behind each word */
+  --paint: #ffb524;
+  --wall: #f2d9ee;
+  --big: clamp(3.4rem, min(10.2vw, 19svh), 14rem);
+  --face: "Commissioner", "Noto Sans Sinhala", "Noto Sans Tamil", "Segoe UI", sans-serif;
+  --gutter: clamp(1.1rem, 4vw, 6rem);
+}
+@media (max-width: 61.99rem) { :root { --big: min(14vw, 8.5rem); } }
+@media (min-width: 120rem) { html { font-size: 125%; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--door); color: #fff; font: 450 1.125rem/1.45 var(--face); }
+h1, h2, p { margin: 0; }
+:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+
+.top { padding: clamp(1.1rem, 3.5svh, 2.75rem) var(--gutter) clamp(1rem, 2.5svh, 2rem); display: flex; flex-wrap: wrap; gap: 1rem 3rem; align-items: center; justify-content: space-between; }
+h1 { font-weight: 700; font-size: clamp(1.7rem, 1.1rem + 1.9vw, 3.4rem); line-height: 1.08; letter-spacing: -.025em; max-width: 21em; text-wrap: balance; min-height: 2.16em; }
+.do { display: flex; flex-wrap: wrap; gap: .5rem; }
+button, select { font: 700 1.0625rem/1.2 var(--face); min-height: 3rem; padding: .2rem 1.1rem; border: 2px solid #fff; border-radius: 0; background: none; color: #fff; cursor: pointer; }
+select option { color: #000; }
+.main { background: var(--paint); color: var(--door); border-color: var(--paint); } button:hover { background: #fff; color: var(--door); border-color: #fff; }
+
+.row { display: grid; align-items: center; gap: .25rem 3vw; padding: 0 var(--gutter); grid-template-columns: minmax(0, 1fr); overflow-x: clip; }
+.word { position: relative; font-size: var(--big); height: 1.42em; min-width: 0; color: var(--paint); }
+/* The painted band. The script reads the height of a plain letter from the font and sets both edges. */
+.word::before { content: ""; position: absolute; left: calc(-1 * var(--gutter)); right: 0; bottom: .42em; height: var(--body, .6em); background: var(--band); }
+.word span { position: absolute; left: 0; bottom: .42em; line-height: 0; white-space: nowrap; font-size: calc(1em * var(--size, 1)); font-weight: var(--wght, 650); }
+/* line-height 0 and a strut put the baseline exactly on the band's lower edge, whatever the font's own metrics say */
+.word span::before { content: ""; display: inline-block; height: 0; }
+.tune { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1.5rem; padding-bottom: .5rem; }
+.tune label { display: grid; font-weight: 600; } .tune output { font-weight: 450; font-variant-numeric: tabular-nums; }
+.tune p { grid-column: 1 / -1; font-size: 1.0625rem; }
+input[type=range] { appearance: none; width: 100%; height: 2.5rem; margin: 0; background: none; cursor: ew-resize; }
+input::-webkit-slider-runnable-track { height: 4px; background: #fff; } input::-moz-range-track { height: 4px; background: #fff; }
+input::-webkit-slider-thumb { appearance: none; width: 1.6rem; height: 1.6rem; margin-top: -.7rem; border-radius: 50%; background: var(--paint); border: 0; }
+input::-moz-range-thumb { width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--paint); border: 0; }
+@media (min-width: 62rem) { .row { grid-template-columns: minmax(0, 1fr) clamp(19rem, 25vw, 30rem); } }
+html:not(.js) :is(.tune, .do) { display: none; }
+
+.out { background: var(--wall); color: #2f0826; margin-top: 1.5rem; padding: clamp(3rem, 6vw, 7rem) var(--gutter); display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.5rem 6vw; }
+.out :focus-visible { outline-color: #2f0826; }
+.out h2 { font-weight: 700; font-size: clamp(2.2rem, 1.2rem + 3.4vw, 5rem); line-height: 1; letter-spacing: -.035em; text-wrap: balance; }
+.out p { max-width: 36em; margin-top: 1rem; }
+pre { margin: 0 0 1rem; background: #2f0826; color: #fff; padding: 1.25rem 1.4rem; font: 500 1rem/1.65 ui-monospace, "SF Mono", Menlo, Consolas, monospace; overflow-x: auto; }
+.out button { background: #2f0826; border-color: #2f0826; } .out button:hover { background: #fff; color: #2f0826; }
+@media (min-width: 62rem) { .out { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<main id="top">
+  <div class="top">
+    <h1 id="says">One door, three scripts. At the same font size and weight, they do not match.</h1>
+    <div class="do"><button class="main" type="button" id="match">Match them</button><button type="button" id="same">Same numbers</button><select id="sign" aria-label="Word on the door"><option value="0">Library</option><option value="1">Welcome</option><option value="2">Exit</option></select></div>
+  </div>
+  <div class="row" data-key="en"><div class="word" lang="en"><span>Library</span></div><div class="tune"></div></div>
+  <div class="row" data-key="si"><div class="word" lang="si"><span>පුස්තකාලය</span></div><div class="tune"></div></div>
+  <div class="row" data-key="ta"><div class="word" lang="ta"><span>நூலகம்</span></div><div class="tune"></div></div>
+</main>
+<section class="out">
+  <div>
+    <h2>Equal numbers are not equal letters.</h2>
+    <p>Font size measures the box a letter is drawn in, not the letter. Every script fills its box differently, and the same weight number gives a different stroke. On a shared sign, the smaller and thinner script looks like an afterthought. People notice whose it is.</p>
+    <p>“Match them” draws plain letters from each font, measures their height and the thickness of their strokes, then changes size and weight until both agree with the English. It is a start. Someone who reads the script should have the last word, and the sliders are for them.</p>
+  </div>
+  <div><pre tabindex="0" aria-label="CSS for these settings"><code id="css">:lang(en) { font-size: 1em; font-weight: 650; }
+:lang(si) { font-size: 1em; font-weight: 650; }
+:lang(ta) { font-size: 1em; font-weight: 650; }</code></pre><button type="button" id="copy">Copy this CSS</button> <span id="copied" role="status"></span></div>
+</section>
+<script>
+document.documentElement.classList.add('js');
+const $ = (id) => document.getElementById(id);
+/* plain: letters without marks above or below, used for measuring. For Latin, height means halfway between x and H,
+   because a word with one capital is read as something between the two. That is a convention, not a law. */
+const S = {
+  en: { name: 'English', family: 'Commissioner', plain: ['x', 'H', 'n', 'o'], tall: ['x', 'H'], words: ['Library', 'Welcome', 'Exit'] },
+  si: { name: 'Sinhala', family: 'Noto Sans Sinhala', plain: ['ප', 'ය', 'ක', 'ත'], tall: ['ප', 'ය', 'ත'], words: ['පුස්තකාලය', 'ආයුබෝවන්', 'පිටවීම'] },
+  ta: { name: 'Tamil', family: 'Noto Sans Tamil', plain: ['க', 'ப', 'ட', 'ம'], tall: ['ப', 'ட', 'ம'], words: ['நூலகம்', 'வணக்கம்', 'வெளியேறு'] },
+};
+const EM = 160, cv = Object.assign(document.createElement('canvas'), { width: 320, height: 260 }), ctx = cv.getContext('2d', { willReadFrequently: true });
+const memo = new Map();
+/* Draw the letters large, then look at the pixels.
+   Height: how far the ink reaches above the baseline.
+   Stroke: ink area divided by half the outline's length. For a long thin line that is its thickness. */
+function measure(key, weight) {
+  weight = Math.round(weight / 5) * 5; const id = key + weight; if (memo.has(id)) return memo.get(id);
+  const s = S[key]; let area = 0, edge = 0; const heights = [];
+  for (const l of s.plain) {
+    ctx.clearRect(0, 0, 320, 260); ctx.font = `${weight} ${EM}px "${s.family}"`; ctx.fillText(l, 50, 190);
+    const px = ctx.getImageData(0, 0, 320, 260).data, on = (x, y) => px[(y * 320 + x) * 4 + 3] > 127;
+    let top = 260; for (let y = 1; y < 260; y++) for (let x = 1; x < 320; x++) { const a = on(x, y); if (a) { area++; if (y < top) top = y; } if (a !== on(x - 1, y)) edge++; if (a !== on(x, y - 1)) edge++; }
+    if (s.tall.includes(l)) heights.push(190 - top);
+  }
+  const r = { height: heights.reduce((a, b) => a + b, 0) / heights.length / EM, stroke: 2 * area / (edge * Math.PI / 4) / EM }; // both as a share of the font size
+  memo.set(id, r); return r;
+}
+const now = { en: { size: 1, wght: 650 }, si: { size: 1, wght: 650 }, ta: { size: 1, wght: 650 } };
+for (const row of document.querySelectorAll('.row')) {
+  const k = row.dataset.key, s = S[k]; s.row = row;
+  row.querySelector('.tune').innerHTML = `<label>${s.name} size <input type="range" min=".6" max="1.4" step=".01" data-a="size"></label><label>Weight <input type="range" min="100" max="900" step="5" data-a="wght"></label><p></p>`;
+  row.addEventListener('input', (e) => { now[k][e.target.dataset.a] = +e.target.value; paint(); });
+}
+const seen = (k) => { const m = measure(k, now[k].wght); return { h: m.height * now[k].size, s: m.stroke * now[k].size }; };
+function paint() {
+  const ref = seen('en'), notes = [];
+  for (const [k, s] of Object.entries(S)) {
+    const v = now[k], me = seen(k), st = s.row.style;
+    st.setProperty('--size', v.size); st.setProperty('--wght', v.wght); st.setProperty('--body', `${me.h}em`);
+    const [a, b] = s.row.querySelectorAll('input'); a.value = v.size; b.value = v.wght;
+    a.setAttribute('aria-valuetext', `${Math.round(v.size * 100)} percent`);
+    const dh = Math.round((me.h / ref.h - 1) * 100), ds = Math.round((me.s / ref.s - 1) * 100);
+    s.row.querySelector('.tune p').textContent = `${Math.round(v.size * 100)}%, weight ${v.wght}. ${k === 'en' ? 'The other two are compared with this.' : `Letters ${dh ? `${Math.abs(dh)}% ${dh > 0 ? 'taller' : 'shorter'}` : 'equally tall'}, strokes ${ds ? `${Math.abs(ds)}% ${ds > 0 ? 'thicker' : 'thinner'}` : 'equally thick'}.`}`;
+    if (k !== 'en') notes.push({ name: s.name, dh, ds, worst: Math.max(Math.abs(dh), Math.abs(ds)) });
+  }
+  const w = notes.sort((a, b) => b.worst - a.worst)[0];
+  $('says').textContent = w.worst <= 2 ? 'Now the three scripts stand equally tall and speak equally loudly.'
+    : Math.abs(w.dh) >= Math.abs(w.ds) ? `${w.name} stands ${Math.abs(w.dh)}% ${w.dh > 0 ? 'taller' : 'shorter'} than English on this door.` : `${w.name} is painted ${Math.abs(w.ds)}% ${w.ds > 0 ? 'thicker' : 'thinner'} than English on this door.`;
+  $('css').textContent = Object.keys(S).map((k) => `:lang(${k}) { font-size: ${+now[k].size.toFixed(2)}em; font-weight: ${now[k].wght}; }`).join('\n');
+}
+function solve() {
+  const ref = seen('en');
+  for (const k of ['si', 'ta']) {
+    let lo = 100, hi = 900, size = 1;
+    for (let i = 0; i < 12; i++) { const mid = (lo + hi) / 2, m = measure(k, mid); size = ref.h / m.height; if (m.stroke * size < ref.s) lo = mid; else hi = mid; } // halve the range until it fits
+    const wght = Math.round((lo + hi) / 10) * 5; now[k] = { wght, size: Math.round(ref.h / measure(k, wght).height * 100) / 100 };
+  }
+  paint();
+}
+$('match').addEventListener('click', solve);
+$('same').addEventListener('click', () => { for (const k of ['si', 'ta']) now[k] = { ...now.en }; paint(); });
+$('sign').addEventListener('change', (e) => Object.values(S).forEach((s) => { s.row.querySelector('.word span').textContent = s.words[e.target.value]; }));
+$('copy').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('css').textContent); $('copied').textContent = 'Copied.'; } catch { getSelection().selectAllChildren($('css')); $('copied').textContent = 'Selected. Press Ctrl or Cmd and C.'; } });
+// Measuring before the fonts arrive would measure the wrong letters.
+Promise.all(Object.values(S).map((s) => document.fonts.load(`650 40px "${s.family}"`, s.plain.join('')))).then(() => { memo.clear(); paint(); });
+</script>
+</body>
+</html>

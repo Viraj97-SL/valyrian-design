@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moving type poster: Marl Street Launderette (fictional)</title>
+<!-- valyrian: {"title":"Wash, rinse, spin, dry","category":"Type","use":"Three to five short words that are actions, where each word can move the way it means, on a poster-like opening","tags":["marquee","kinetic type","poster","pause","speed"],"tech":"CSS keyframes on transform only, container units, Web Animations for speed and stop"} -->
+<style>
+@font-face { font-family: "Unbounded"; src: url("../../design-library/fonts/unbounded.woff2") format("woff2"); font-weight: 200 900; font-display: swap; }
+@font-face { font-family: "League Gothic"; src: url("../../design-library/fonts/leaguegothic.woff2") format("woff2"); font-weight: 400; font-stretch: 75% 100%; font-display: swap; }
+@font-face { font-family: "Wix Madefor Display"; src: url("../../design-library/fonts/wixmadefordisplay.woff2") format("woff2"); font-weight: 400 800; font-display: swap; }
+
+/* ---- Knobs ---- */
+:root {
+  --blue: #1433cc;  --aqua: #9deaf5;  --orange: #ff6d2e;  --lemon: #ffe14d;  --plum: #2c0a4a;
+  --cycle: 6s;              /* one wash. The other rows are fractions of it */
+  --shout: "Unbounded", "Arial Black", "Helvetica Neue", sans-serif;
+  --talk: "Wix Madefor Display", "Helvetica Neue", Arial, sans-serif;
+}
+@media (min-width: 120rem) { html { font-size: 125%; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--plum); color: #fff; font: 500 1.125rem/1.4 var(--talk); }
+h1, h2, p, dl, dd { margin: 0; }
+:focus-visible { outline: 4px solid var(--plum); outline-offset: 3px; }
+
+.poster { position: relative; height: 100svh; min-height: 36rem; display: grid; grid-template-rows: 1.15fr .9fr 1.45fr 1fr; overflow: clip; }
+/* Every row measures itself, so the letters fill it at any window size. Unbounded capitals are 0.72 of the font size. */
+.row { container-type: size; overflow: clip; position: relative; }
+.line { position: absolute; top: 0; left: 0; display: flex; white-space: nowrap; font: 900 119cqh/100cqh var(--shout); letter-spacing: -.045em; }
+.line > span { flex: none; display: flex; padding-right: .26em; }
+.wash { background: var(--blue); color: #fff; }
+.rinse { background: var(--aqua); color: var(--blue); }
+.spin { background: var(--orange); color: var(--plum); }
+.dry { background: var(--lemon); color: var(--blue); }
+/* Rest positions: cropped on purpose, but one whole word is always readable. */
+.wash .line { left: -.4em; } .spin .line { left: -.25em; } .rinse .line { left: .2em; } .dry .line { left: .12em; }
+.rinse i, .dry i { font-style: normal; display: block; }
+.rinse i::after { content: attr(data-l); display: block; } /* the second copy that follows the first down the drain */
+
+/* ---- Motion. Four words, four verbs. ----
+   It exists only when a script is there to stop it. */
+.js .wash .line { animation: agitate calc(var(--cycle) / 2) cubic-bezier(.6, 0, .4, 1) infinite alternate; }
+.js .rinse i { animation: pour calc(var(--cycle) / 2) cubic-bezier(.7, 0, .2, 1) infinite; animation-delay: calc(var(--n) * 90ms); }
+.js .spin .line { animation: whirl calc(var(--cycle) / 2.4) linear infinite; }
+.js .dry i { animation: tumble calc(var(--cycle) / 3) cubic-bezier(.35, 0, .65, 1) infinite alternate; animation-delay: calc(var(--n) * -310ms); }
+@keyframes agitate { from { transform: translateX(-1.1em); } to { transform: translateX(.3em); } }
+@keyframes pour { 0%, 18% { transform: translateY(-100cqh); } 70%, 100% { transform: translateY(0); } }
+.rinse i { transform: translateY(-100cqh); }
+html:not(.js) .rinse i { transform: none; }
+@keyframes whirl { to { transform: translateX(-25%); } } /* four equal copies, so a quarter is exactly one word */
+@keyframes tumble { from { transform: translateY(9cqh) rotate(-9deg); } to { transform: translateY(-7cqh) rotate(10deg); } }
+@media (prefers-reduced-motion: reduce) { .js .line, .js .row i { animation-play-state: paused; } }
+
+/* The still part of the poster: a care label sewn into the corner. */
+.label { position: absolute; right: clamp(1rem, 4vw, 5rem); bottom: clamp(1rem, 6svh, 4rem); width: min(24rem, 100% - 2rem); background: #fff; color: var(--plum); padding: 1.4rem 1.5rem 1.5rem; }
+.label h1 { font-weight: 800; font-size: 1.75rem; line-height: 1.08; letter-spacing: -.03em; }
+.label p { margin-top: .6rem; }
+.dial { display: grid; grid-template-columns: repeat(3, 1fr); gap: .35rem; margin-top: 1rem; }
+.dial button { font: 700 1rem/1.1 var(--talk); min-height: 2.9rem; padding: 0 .4rem; border: 2px solid var(--plum); background: #fff; color: var(--plum); cursor: pointer; }
+.dial button:hover { background: var(--lemon); } .dial button[aria-pressed=true] { background: var(--plum); color: #fff; }
+html:not(.js) .dial { display: none; }
+/* A tall window has short, narrow rows. A wide letter would be cut in half there, so a condensed one takes over. */
+@media (max-aspect-ratio: 4/5) {
+  .poster { grid-template-rows: 1fr .8fr 1.15fr .95fr auto; }
+  .line { font: 400 122cqh/108cqh "League Gothic", "Arial Narrow", Impact, sans-serif; letter-spacing: -.005em; } .line > span { padding-right: .18em; }
+  .wash .line { left: .12em; }
+  .label { position: static; width: 100%; padding: 1.1rem 1.1rem 1.2rem; }
+}
+
+.list { padding: clamp(3rem, 7vw, 8rem) clamp(1.1rem, 4vw, 6rem); display: grid; gap: 2rem 6vw; }
+.list h2 { font: 800 clamp(2rem, 1rem + 4.4vw, 6rem)/1 var(--shout); letter-spacing: -.045em; }
+.list dl { display: grid; font-size: 1.375rem; } .list dl div { display: flex; justify-content: space-between; gap: 1rem; padding: .7rem 0; border-top: 2px solid #ffffff55; } .list dd { font-weight: 800; }
+.list :focus-visible { outline-color: var(--lemon); }
+@media (min-width: 60rem) { .list { grid-template-columns: 7fr 5fr; align-items: end; } }
+</style>
+</head>
+<body>
+<section class="poster" id="poster">
+  <!-- Repetition is for the eye only. Screen readers get the sentence in the label once. -->
+  <div class="row wash" aria-hidden="true"><div class="line"><span>WASH</span><span>WASH</span><span>WASH</span><span>WASH</span></div></div>
+  <div class="row rinse" aria-hidden="true"><div class="line" data-split>RINSE</div></div>
+  <div class="row spin" aria-hidden="true"><div class="line"><span>SPIN</span><span>SPIN</span><span>SPIN</span><span>SPIN</span></div></div>
+  <div class="row dry" aria-hidden="true"><div class="line" data-split>DRY</div></div>
+  <div class="label">
+    <h1>Wash, rinse, spin and dry on Marl Street, all night.</h1>
+    <p>Eleven machines, one good chair, somebody else’s radio.</p>
+    <div class="dial" id="dial" role="group" aria-label="Speed of the poster"><button type="button" data-v="0">Stop</button><button type="button" data-v=".35">Delicate</button><button type="button" data-v="1">Normal</button></div>
+  </div>
+</section>
+<section class="list">
+  <h2>Bring coins and a book.</h2>
+  <dl><div><dt>Wash, 40 minutes</dt><dd>£4</dd></div><div><dt>Dry, 10 minutes</dt><dd>£1</dd></div><div><dt>Lost sock, any age</dt><dd>Free</dd></div><div><dt>Closed</dt><dd>Never</dd></div></dl>
+  <p>There is no Marl Street and no launderette. Swap in your own four verbs, then give each one a movement that would be wrong for the other three.</p>
+</section>
+<script>
+/* Split two words into letters. The words stay whole in the HTML, so they are easy to change.
+   Each row is filled with as many copies as a very wide window could need. */
+document.querySelectorAll('[data-split]').forEach((line) => {
+  const word = line.textContent.trim();
+  line.innerHTML = Array.from({ length: 5 }, (_, w) => `<span>${[...word].map((l, i) => `<i data-l="${l}" style="--n:${w * word.length + i}">${l}</i>`).join('')}</span>`).join('');
+});
+document.documentElement.classList.add('js');
+const poster = document.getElementById('poster'), dial = document.getElementById('dial');
+const moving = () => poster.getAnimations({ subtree: true });
+let current = 1;
+function speed(v) {
+  current = v;
+  // Changing playbackRate keeps every letter where it is. Changing animation-duration would make them jump.
+  moving().forEach((a) => { if (v) { a.updatePlaybackRate(v); a.play(); } else a.pause(); });
+  dial.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', +b.dataset.v === v));
+}
+dial.addEventListener('click', (e) => { if (e.target.dataset.v !== undefined) speed(+e.target.dataset.v); });
+speed(matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1);
+// Off screen nothing should move, and the visitor's choice must survive the trip.
+new IntersectionObserver(([e]) => { if (e.isIntersecting) speed(current); else moving().forEach((a) => a.pause()); }).observe(poster);
+</script>
+</body>
+</html>

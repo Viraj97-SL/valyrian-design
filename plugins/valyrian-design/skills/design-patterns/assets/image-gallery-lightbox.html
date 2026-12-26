@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gallery with lightbox: agates from one beach (fictional, computed)</title>
+<!-- valyrian: {"title":"Agates, cut and polished","category":"Images","use":"Ten to forty pictures of different shapes that people want to scan first and then study one by one with their captions","tags":["gallery","lightbox","justified","captions","dialog"],"tech":"CSS-only justified rows, native dialog, canvas pictures computed from noise, View Transitions"} -->
+<style>
+@font-face { font-family: "Bodoni Moda"; src: url("../../design-library/fonts/bodonimoda.woff2") format("woff2"); font-weight: 400 900; font-display: swap; }
+@font-face { font-family: "Work Sans"; src: url("../../design-library/fonts/worksans.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+
+/* ---- Knobs ---- */
+:root {
+  --table: #e9edf0;         /* cool and light, so warm stones glow */
+  --ink: #1b2127;
+  --row: clamp(9.5rem, 21vw, 27rem);  /* the height every row aims for */
+  --gap: clamp(.9rem, 1.7vw, 2.25rem);
+  --head: "Bodoni Moda", "Didot", "Bodoni 72", Georgia, serif;
+  --text: "Work Sans", "Helvetica Neue", Arial, sans-serif;
+  --gutter: clamp(1rem, 3vw, 4.5rem);
+}
+@media (min-width: 120rem) { html { font-size: 125%; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--table); color: var(--ink); font: 420 1.0625rem/1.45 var(--text); }
+h1, h2, p, ul, figure { margin: 0; padding: 0; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
+
+.head { padding: clamp(1.25rem, 4svh, 3rem) var(--gutter) clamp(1.5rem, 4svh, 3rem); display: grid; gap: 1rem 5vw; align-items: end; }
+h1 { font: 500 clamp(3.2rem, 1rem + 9.2vw, 13rem)/.86 var(--head); letter-spacing: -.045em; }
+.head p { max-width: 27em; font-size: 1.1875rem; }
+@media (min-width: 56rem) { .head { grid-template-columns: auto minmax(16rem, 1fr); } .head p { padding-bottom: .5em; } }
+
+/* ---- Justified rows without a script ----
+   Each picture asks for a width of ratio × row height, and may grow in proportion to its ratio.
+   (Times ten, because growing factors that add up to less than one do not fill a row.)
+   So all pictures in a row grow by the same factor and end at the same height. */
+.wall { list-style: none; display: flex; flex-wrap: wrap; gap: calc(var(--gap) * 1.5) var(--gap); padding: 0 var(--gutter) 5rem; }
+.wall li { flex: calc(var(--r) * 10) 1 calc(var(--r) * var(--row)); min-width: 0; }
+.wall::after { content: ""; flex: 9999 1 0; } /* soaks up the last row, so two leftovers do not become giants */
+.wall button { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; color: inherit; font: inherit; }
+/* The space is reserved by the ratio, and tinted with the stone's own colours until the picture is ready. */
+.pic { display: block; position: relative; aspect-ratio: var(--r); overflow: hidden; background: repeating-radial-gradient(ellipse 130% 110% at 40% 55%, var(--a) 0 2%, var(--b) 3% 5%, var(--c) 6% 7%, var(--d) 8% 10%, var(--a) 12%); }
+.pic canvas { position: absolute; inset: 0; width: 100%; height: 100%; transition: transform .6s cubic-bezier(.2, .8, .2, 1); }
+.wall button:hover canvas { transform: scale(1.035); }
+.wall h2 { font: 600 1.375rem/1.15 var(--head); letter-spacing: -.015em; margin-top: .6rem; }
+.wall p { font-size: 1rem; }
+@media (max-width: 34rem) { .wall { --row: 9.2rem; } }
+.end { padding: 0 var(--gutter) 4rem; max-width: 44rem; }
+
+/* ---- Lightbox: a native dialog. It traps focus, closes with Escape and hides the page behind it. ---- */
+dialog { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; border: 0; padding: 0; background: #14181c; color: #fff; }
+dialog::backdrop { background: #14181c; }
+.box { height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+.bar, .cap { padding: .75rem var(--gutter); display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.bar output { font-variant-numeric: tabular-nums; }
+dialog button { font: 600 1.0625rem/1 var(--text); color: #14181c; background: #fff; border: 0; min-height: 2.75rem; padding: 0 1.15rem; cursor: pointer; }
+dialog button:hover { background: #ffd9a8; } dialog :focus-visible { outline-color: #ffd9a8; }
+.view { display: grid; place-items: center; min-height: 0; padding: 0 var(--gutter); touch-action: pan-y pinch-zoom; container-type: size; }
+.view canvas { width: min(100cqw, 100cqh * var(--r)); aspect-ratio: var(--r); display: block; }
+.cap { align-items: end; padding-block: 1rem 1.25rem; min-height: 8rem; }
+.cap h2 { font: 500 clamp(1.8rem, 1.2rem + 2vw, 3.4rem)/1.02 var(--head); letter-spacing: -.03em; } .cap p { max-width: 38em; margin-top: .4rem; }
+.step { display: flex; gap: .4rem; }
+@media (max-width: 40rem) { .cap { flex-direction: column; align-items: stretch; min-height: 13.5rem; justify-content: space-between; } .step button { flex: 1; } }
+html:not(.js) .wall button { cursor: default; }
+::view-transition-group(stone) { animation-duration: .4s; animation-timing-function: cubic-bezier(.2, .8, .2, 1); }
+@media (prefers-reduced-motion: reduce) { .pic canvas { transition: none; } .wall button:hover canvas { transform: none; } ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }
+</style>
+</head>
+<body>
+<header class="head"><h1>Low tide,<br>cut open.</h1><p>Fourteen agates from one beach. Outside they look like potatoes. Choose any of them to see it large.</p></header>
+<main>
+<!-- One li per picture. --r is width divided by height; a to d are its colours, from the edge to the heart.
+     data-at is where the heart lies (0 to 1 across, 0 to 1 down), data-n how many bands, data-seed which stone. -->
+<ul class="wall" id="wall">
+  <li style="--r:1.5;--a:#5b2114;--b:#e8703a;--c:#ffe2c2;--d:#b23a1e" data-seed="11" data-at=".62 .55" data-n="34"><button type="button"><span class="pic"></span></button><h2>Fox Under Ice</h2><p>January, after the big storm</p></li>
+  <li style="--r:.8;--a:#1f3a4d;--b:#7fb0c4;--c:#f4f7f5;--d:#3f6f8c" data-seed="29" data-at=".4 .7" data-n="46"><button type="button"><span class="pic"></span></button><h2>Harbour Glass</h2><p>North end, by the pipe</p></li>
+  <li style="--r:1.25;--a:#6c1f3a;--b:#e59aa8;--c:#fff0ec;--d:#b14a68" data-seed="5" data-at=".3 .35" data-n="40"><button type="button"><span class="pic"></span></button><h2>Second Helping</h2><p>Found twice, lost once</p></li>
+  <li style="--r:1;--a:#3a2a12;--b:#d9a441;--c:#fff3cf;--d:#8a5a1c" data-seed="47" data-at=".5 .5" data-n="30"><button type="button"><span class="pic"></span></button><h2>Toast</h2><p>Weighs as much as a mouse</p></li>
+  <li style="--r:1.7;--a:#16352e;--b:#5fa58a;--c:#eef6e6;--d:#c96f3b" data-seed="83" data-at=".75 .4" data-n="52"><button type="button"><span class="pic"></span></button><h2>Moss Railway</h2><p>Under the third groyne</p></li>
+  <li style="--r:.75;--a:#4a1410;--b:#cf3f28;--c:#ffd9c0;--d:#f08a4b" data-seed="101" data-at=".55 .3" data-n="38"><button type="button"><span class="pic"></span></button><h2>Kiln Door</h2><p>Still warm, or so it looked</p></li>
+  <li style="--r:1.35;--a:#2c2440;--b:#8e7fb5;--c:#f3eff8;--d:#5a4a86" data-seed="131" data-at=".35 .6" data-n="44"><button type="button"><span class="pic"></span></button><h2>Bishop’s Thumb</h2><p>A present from a dog</p></li>
+  <li style="--r:1.1;--a:#23282c;--b:#a7b0b5;--c:#ffffff;--d:#59636a" data-seed="151" data-at=".6 .6" data-n="60"><button type="button"><span class="pic"></span></button><h2>Radio Static</h2><p>Sixty bands, counted with a pin</p></li>
+  <li style="--r:.85;--a:#0f3f4a;--b:#39a0a4;--c:#fdf1d8;--d:#e3a152" data-seed="173" data-at=".45 .42" data-n="36"><button type="button"><span class="pic"></span></button><h2>Island From a Plane</h2><p>Spring tide, far out</p></li>
+  <li style="--r:1.6;--a:#5a2b12;--b:#f0a35a;--c:#fff6ea;--d:#c4602a" data-seed="199" data-at=".2 .5" data-n="48"><button type="button"><span class="pic"></span></button><h2>Apricot Weather</h2><p>Sold as a doorstop, bought back</p></li>
+  <li style="--r:1.2;--a:#3b0f24;--b:#a81f4a;--c:#ffdfe2;--d:#e2667a" data-seed="223" data-at=".7 .7" data-n="32"><button type="button"><span class="pic"></span></button><h2>Opera Curtain</h2><p>Cut one millimetre too deep</p></li>
+  <li style="--r:.9;--a:#2b3a1c;--b:#a9b65a;--c:#fbf8dc;--d:#6f7f31" data-seed="241" data-at=".5 .45" data-n="42"><button type="button"><span class="pic"></span></button><h2>Pond With Opinions</h2><p>Green is rare here</p></li>
+  <li style="--r:1.45;--a:#152a52;--b:#5d86c9;--c:#f6f3ea;--d:#d98a4a" data-seed="263" data-at=".4 .3" data-n="50"><button type="button"><span class="pic"></span></button><h2>Night Bus Window</h2><p>Found by torchlight</p></li>
+  <li style="--r:1.15;--a:#4d3527;--b:#c9a68c;--c:#fffaf3;--d:#8d6149" data-seed="283" data-at=".55 .65" data-n="28"><button type="button"><span class="pic"></span></button><h2>The First One</h2><p>Kept on the kitchen shelf</p></li>
+</ul>
+<p class="end">No stone was cut. Every picture is worked out by about forty lines of arithmetic in this page, and the beach is imaginary. To use your own photographs, replace each <code>span</code> with an <code>img</code> that has a width, a height and alternative text.</p>
+</main>
+<dialog id="box" aria-labelledby="t"><div class="box">
+  <div class="bar"><output id="n"></output><button type="button" id="shut">Close</button></div>
+  <div class="view" id="view"><canvas id="big" role="img"></canvas></div>
+  <div class="cap"><div aria-live="polite"><h2 id="t"></h2><p id="p"></p></div><div class="step"><button type="button" id="prev">Previous</button><button type="button" id="next">Next</button></div></div>
+</div></dialog>
+<script>
+document.documentElement.classList.add('js');
+const $ = (id) => document.getElementById(id);
+/* ---- Growing an agate ----
+   A real agate fills a hole in rock from the wall inwards, one thin layer at a time. The picture does the same:
+   work out how deep each pixel lies between wall and heart, bend that depth with noise, and look the colour up in a list of layers. */
+const hash = (x, y, s) => { let h = Math.imul(x, 374761393) ^ Math.imul(y, 668265263) ^ Math.imul(s, 1274126177); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+function noise(x, y, s) { const i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v); const p = hash(i, j, s), q = hash(i + 1, j, s), r = hash(i, j + 1, s), t = hash(i + 1, j + 1, s); return p + (q - p) * a + (r - p) * b + (p - q - r + t) * a * b; }
+const cloud = (x, y, s) => noise(x, y, s) * .55 + noise(x * 2.1, y * 2.1, s + 1) * .29 + noise(x * 4.3, y * 4.3, s + 2) * .16;
+const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+
+function layers(st) { // 2048 colours from wall to heart. Uneven bands: mostly thin, a few wide, some with a dark hairline
+  let k = 0; const r = () => hash(k++, 7, st.seed), list = new Uint8ClampedArray(2048 * 3); let at = 0, last = st.c[0];
+  while (at < 2048) {
+    const wide = 2048 / st.n * (r() < .2 ? 2.4 : .35 + r() * .8), pick = st.c[at < 60 ? 0 : Math.floor(r() * 4)], tone = .82 + r() * .3, col = pick.map((v) => v * tone + (r() - .5) * 14), line = r() < .4;
+    for (let i = 0; i < wide && at < 2048; i++, at++) { const f = Math.min(1, i / 7), dim = line && i < 5 ? .62 : 1; for (let c = 0; c < 3; c++) list[at * 3 + c] = (last[c] + (col[c] - last[c]) * f) * dim; }
+    last = col;
+  }
+  return list;
+}
+/* Rows are painted in small slices, so the page never freezes. A newer job cancels an older one on the same canvas. */
+const jobs = new WeakMap();
+function grow(cv, st, W) {
+  const H = Math.round(W / st.r), list = st.list ??= layers(st), ctx = cv.getContext('2d'), img = new ImageData(W, H), px = img.data, job = {}; jobs.set(cv, job);
+  const [cx, cy] = st.at, s = st.seed, reach = 1.02; let y = 0;
+  return new Promise((done) => {
+    (function slice() {
+      if (jobs.get(cv) !== job) return done(false);
+      const until = performance.now() + 10;
+      for (; y < H && performance.now() < until; y++) for (let x = 0; x < W; x++) {
+        const u = (x / W - cx) * st.r, v = y / H - cy;                       // one unit is the height of the picture
+        const wx = (cloud(u * 2.2 + 9, v * 2.2 + 9, s) - .5) * .95, wy = (cloud(u * 2.2 + 40, v * 2.2 + 3, s + 9) - .5) * .95;
+        let d = 1 - Math.hypot((u + wx) * .8, v + wy) / reach;                // 0 at the wall, 1 at the heart
+        d += (noise(u * 26, v * 26, s + 4) - .5) * .008;                       // fibres
+        const o = (y * W + x) * 4; let R, G, B;
+        const heart = .84 + noise(u * 9, v * 9, s + 5) * .07;
+        if (d > heart) { // the hollow centre, lined with small crystals: pick the nearest of a few points, then light it as a facet
+          const gx = u * 34, gy = v * 34, i = Math.floor(gx), j = Math.floor(gy); let best = 9, id = 0;
+          for (let b = -1; b < 2; b++) for (let a = -1; a < 2; a++) { const e = Math.hypot(i + a + hash(i + a, j + b, s) - gx, j + b + hash(i + a, j + b, s + 1) - gy); if (e < best) { best = e; id = hash(i + a, j + b, s + 2); } }
+          const l = .35 + id * .75 - best * .3 - (d - heart) * 1.6; const c = st.c[2]; R = c[0] * l; G = c[1] * l; B = c[2] * l;
+        } else { const q = Math.max(0, Math.min(2047, Math.floor((d + .28) / 1.2 * 2047))) * 3, glow = .93 + cloud(u * 3, v * 3, s + 6) * .16; R = list[q] * glow; G = list[q + 1] * glow; B = list[q + 2] * glow; }
+        px[o] = R; px[o + 1] = G; px[o + 2] = B; px[o + 3] = 255;
+      }
+      if (y < H) return setTimeout(slice);
+      cv.width = W; cv.height = H; ctx.putImageData(img, 0, 0); done(true);
+    })();
+  });
+}
+const stones = [...document.querySelectorAll('.wall li')].map((li, i) => {
+  const v = (k) => li.style.getPropertyValue(k).trim(), btn = li.querySelector('button'), name = li.querySelector('h2').textContent;
+  btn.setAttribute('aria-label', `See ${name} large`); btn.setAttribute('aria-haspopup', 'dialog');
+  const cv = document.createElement('canvas'); cv.setAttribute('aria-hidden', 'true');
+  btn.addEventListener('click', () => open(i));
+  return { li, btn, cv, name, note: li.querySelector('p').textContent, r: +v('--r'), c: ['--a', '--b', '--c', '--d'].map((k) => rgb(v(k))), at: li.dataset.at.split(' ').map(Number), n: +li.dataset.n, seed: +li.dataset.seed };
+});
+/* Thumbnails: only when near the screen, one after another. */
+let queue = Promise.resolve();
+const io = new IntersectionObserver((es) => es.forEach((e) => { if (!e.isIntersecting) return; io.unobserve(e.target); const st = stones.find((s) => s.li === e.target);
+  queue = queue.then(() => grow(st.cv, st, Math.min(760, Math.round(st.btn.clientWidth * Math.min(Math.max(devicePixelRatio, 1.4), 2))))).then(() => st.btn.firstElementChild.append(st.cv)); }), { rootMargin: '400px' });
+stones.forEach((s) => io.observe(s.li));
+
+/* ---- Lightbox ---- */
+const box = $('box'), big = $('big'); let at = 0;
+const soft = (go) => (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches ? document.startViewTransition(go).finished.catch(() => {}) : go());
+function show(i) {
+  at = (i + stones.length) % stones.length; const s = stones[at];
+  $('view').style.setProperty('--r', s.r); $('t').textContent = s.name; $('p').textContent = `${s.note}.`; $('n').textContent = `${at + 1} of ${stones.length}`;
+  big.setAttribute('aria-label', `Polished slice of ${s.name}, ${s.n} bands around a crystal heart.`);
+  // The small picture at once, the sharp one when it is ready. Never an empty frame.
+  if (s.cv.width) { big.width = s.cv.width; big.height = s.cv.height; big.getContext('2d').drawImage(s.cv, 0, 0); } else big.width = 1;
+  requestAnimationFrame(() => grow(big, s, Math.min(1600, Math.round(big.clientWidth * Math.max(1.5, Math.min(devicePixelRatio, 2))) || 900)));
+}
+function open(i) { const s = stones[i]; s.cv.style.viewTransitionName = 'stone'; soft(() => { s.cv.style.viewTransitionName = ''; big.style.viewTransitionName = 'stone'; box.showModal(); show(i); }); }
+box.addEventListener('close', () => { jobs.delete(big); const b = stones[at].btn; b.focus(); b.scrollIntoView({ block: 'nearest' }); }); // go back to the last stone seen, not the first
+$('shut').addEventListener('click', () => box.close());
+$('next').addEventListener('click', () => show(at + 1)); $('prev').addEventListener('click', () => show(at - 1));
+box.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') show(at + 1); if (e.key === 'ArrowLeft') show(at - 1); });
+let x0 = null; $('view').addEventListener('pointerdown', (e) => { x0 = e.isPrimary ? e.clientX : null; });
+$('view').addEventListener('pointerup', (e) => { if (x0 !== null && Math.abs(e.clientX - x0) > 50) show(at + (e.clientX < x0 ? 1 : -1)); x0 = null; });
+</script>
+</body>
+</html>

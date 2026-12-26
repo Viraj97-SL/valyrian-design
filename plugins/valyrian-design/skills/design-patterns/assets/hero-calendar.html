@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calendar opening: The Nightly, one film an evening (fictional)</title>
+<!-- valyrian: {"title":"Tonight is the biggest day","category":"Heroes","use":"A place whose offer changes every day, such as a cinema, kitchen, club or course, where the first question is what is on now","tags":["calendar","events","today","grid"],"tech":"CSS grid tracks weighted by date, inline SVG posters, View Transitions, live countdown"} -->
+<style>
+@font-face { font-family: "Antonio"; src: url("../../design-library/fonts/antonio.woff2") format("woff2"); font-weight: 100 700; font-display: swap; }
+@font-face { font-family: "Host Grotesk"; src: url("../../design-library/fonts/hostgrotesk.woff2") format("woff2"); font-weight: 300 800; font-display: swap; }
+
+/* ---- Knobs ---- */
+:root {
+  --ink: #17151f;           /* the switched-off screen: page, past evenings */
+  --lit: #ffffff;
+  --big: 4.6;               /* how much wider and taller the chosen evening is */
+  --mid: 1.35;              /* its neighbours */
+  --title: "Antonio", "Oswald", "Arial Narrow", Impact, sans-serif;
+  --text: "Host Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --gutter: clamp(1rem, 2.4vw, 3.5rem);
+}
+@media (max-width: 50rem) { :root { --big: 3; --mid: 1; } }
+@media (min-width: 120rem) { html { font-size: 125%; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--ink); color: var(--lit); font: 450 1.125rem/1.4 var(--text); }
+h1, h2, p, ol { margin: 0; padding: 0; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 4px solid var(--lit); outline-offset: -8px; }
+
+.hero { min-height: 100svh; display: flex; flex-direction: column; }
+.top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .3rem 2rem; padding: clamp(.9rem, 2.4svh, 2rem) var(--gutter) .8rem; }
+h1 { font-weight: 700; font-size: clamp(1.7rem, 1rem + 2.4vw, 3.6rem); line-height: 1.05; letter-spacing: -.035em; }
+.top a { color: inherit; font-weight: 700; text-decoration: none; min-height: 2.75rem; display: inline-flex; align-items: center; }
+
+/* Five weeks, seven days. The script only sets which column and row are large; CSS grid does the rest.
+   Same rules without a script: a plain, even programme. */
+.week, .days { display: grid; grid-template-columns: var(--cols, repeat(7, minmax(0, 1fr))); }
+.week { font-weight: 600; font-size: 1rem; padding-bottom: .3rem; }
+.week span { padding-left: .55rem; overflow: hidden; }
+.days { list-style: none; flex: 1; grid-template-rows: var(--rows, repeat(5, minmax(5.5rem, 1fr))); min-height: clamp(26rem, 58svh, 80rem); }
+.days li { display: grid; min-width: 0; min-height: 0; }
+.day { position: relative; border: 0; padding: 0; margin: 0; background: var(--bg); color: var(--fg); text-align: left; overflow: hidden; border-radius: 0; font-family: var(--title); min-width: 0; }
+.day svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.day b { position: absolute; left: .5rem; top: .35rem; font-weight: 700; font-size: clamp(1.15rem, .9rem + .9vw, 2rem); line-height: 1; background: var(--bg); padding: .12em .22em .16em; margin: -.06em; }
+.day i { position: absolute; font-style: normal; font-weight: 700; left: .55rem; bottom: .5rem; right: .4rem; font-size: 1rem; line-height: 1.05; font-family: var(--text); width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.day:hover { box-shadow: inset 0 0 0 5px var(--fg); }
+/* The evening on the big screen */
+.day[aria-pressed=true] { container-type: size; }
+.day[aria-pressed=true] svg { left: auto; right: 0; width: min(100cqh, 72cqw); height: 100%; }
+.day[aria-pressed=true] b { font-size: clamp(3rem, 24cqh, 11rem); letter-spacing: -.04em; left: .12em; top: .06em; background: none; }
+.day[aria-pressed=true] i { width: auto; height: auto; overflow: visible; clip-path: none; font: 700 clamp(1.7rem, min(20cqh, 11.5cqw), 9rem)/.98 var(--title); letter-spacing: -.02em; left: .3em; bottom: .22em; right: calc(min(100cqh, 72cqw) * .92); text-wrap: balance; }
+.gone { --bg: var(--ink); --fg: #9a96aa; } /* the lamp is off, but you can still make out the poster */
+@media (max-width: 50rem) { .day[aria-pressed=true] i { width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .day[aria-pressed=true] svg { width: 100%; top: 16%; height: 84%; } }
+
+.tonight { background: var(--bg); color: var(--fg); padding: 1.1rem var(--gutter) 1.3rem; display: grid; gap: .8rem 3rem; align-items: center; }
+.tonight h2 { font: 700 clamp(2.4rem, 11vw, 3.5rem)/1 var(--title); letter-spacing: -.02em; }
+.tonight p { font-size: 1.25rem; line-height: 1.35; max-width: 34em; } .tonight p + p { font-weight: 700; }
+.seat { justify-self: start; font-weight: 700; font-size: 1.25rem; min-height: 3.5rem; padding: 0 1.6rem; border: 0; background: var(--fg); color: var(--bg); }
+.seat:hover { box-shadow: 0 0 0 4px var(--fg); } .tonight :focus-visible { outline-color: var(--fg); outline-offset: 4px; }
+@media (min-width: 50.01rem) { .tonight { grid-template-columns: 1fr auto; } .tonight h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+@media (max-width: 50rem) { .days { min-height: 21rem; } .tonight { padding-block: .9rem; } .tonight h2 { margin-bottom: .35rem; } .tonight p { font-size: 1.125rem; } }
+html:not(.js) :is(.tonight, .week) { display: none; }
+html:not(.js) .days { grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); grid-template-rows: none; grid-auto-rows: minmax(9rem, 1fr); }
+html:not(.js) .days li { background: var(--bg); color: var(--fg); padding: .8rem; align-items: end; font: 700 1.9rem/1.05 var(--title); }
+
+.about { background: var(--lit); color: var(--ink); padding: clamp(3rem, 7vw, 8rem) var(--gutter); display: grid; gap: 1.5rem 5vw; }
+.about h2 { font: 700 clamp(3rem, 1.4rem + 7vw, 10rem)/.95 var(--title); letter-spacing: -.03em; }
+.about p { font-size: 1.25rem; max-width: 32em; } .about p + p { margin-top: 1em; }
+@media (min-width: 60rem) { .about { grid-template-columns: 1fr 1fr; align-items: end; } }
+::view-transition-group(*) { animation-duration: .45s; animation-timing-function: cubic-bezier(.2, .8, .2, 1); }
+@media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }
+</style>
+</head>
+<body>
+<main class="hero" id="top">
+  <div class="top"><h1>One film a night, at eight.</h1><a href="#about">The Nightly, Orrin Street</a></div>
+  <div class="week" aria-hidden="true"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+  <!-- Sixteen films. The script places them on real dates; without it they stand here in order.
+       Each li: ground, drawing colour, second colour, then the title and one line about it. -->
+  <ol class="days" id="days">
+    <li style="--bg:#ffd400;--fg:#1a1433;--two:#e3262e" data-m="ladder" data-t="He only takes one rung from each.">The Ladder Thief</li>
+    <li style="--bg:#0b6e5f;--fg:#ffffff;--two:#ffb3c7" data-m="umbrella" data-t="Left on a tram, found by six people, wanted by all of them.">Nobody’s Umbrella</li>
+    <li style="--bg:#ff5b2e;--fg:#22060f;--two:#ffe9b8" data-m="key" data-t="A house with ten doors and one locksmith too many.">Eleven Keys</li>
+    <li style="--bg:#1b2a6b;--fg:#f4f1ff;--two:#ffcf33" data-m="moon" data-t="A cook, a rocket and a very small budget.">Salt for the Moon</li>
+    <li style="--bg:#ffb3c7;--fg:#5a0f2e;--two:#ffffff" data-m="lift" data-t="Two strangers, eleven floors, no conversation until the ninth.">The Quiet Lift</li>
+    <li style="--bg:#9fe0d2;--fg:#10384a;--two:#ff5b2e" data-m="fish" data-t="He was always the better swimmer.">My Brother the Fish</li>
+    <li style="--bg:#c4122f;--fg:#ffffff;--two:#1a1433" data-m="phone" data-t="It rings in an empty flat. You will want to answer it.">Wrong Number</li>
+    <li style="--bg:#f3efe6;--fg:#1f3b8c;--two:#ff5b2e" data-m="chair" data-t="A carpenter measures everybody he has loved.">A Chair for Ines</li>
+    <li style="--bg:#0d7fb8;--fg:#ffffff;--two:#ffd400" data-m="wave" data-t="She has counted since 1961 and she is nearly finished.">The Wave Counter</li>
+    <li style="--bg:#2b1a4a;--fg:#ffd9a0;--two:#ff7f6b" data-m="window" data-t="One building, one night, nineteen windows.">Lights Out, Nearly</li>
+    <li style="--bg:#ff9d1e;--fg:#3a1200;--two:#ffffff" data-m="hat" data-t="A magician forgets how the last trick ends.">The Tall Hat</li>
+    <li style="--bg:#e6e13c;--fg:#14342b;--two:#e3262e" data-m="spiral" data-t="Every turning is a left turning.">Spiral Street</li>
+    <li style="--bg:#40152b;--fg:#ffe9b8;--two:#ff9d1e" data-m="candle" data-t="A power cut, a dinner, a proposal, another power cut.">Candle, Candle</li>
+    <li style="--bg:#7fb5ff;--fg:#14143c;--two:#ffffff" data-m="glove" data-t="The search for the right one takes thirty years.">The Left Glove</li>
+    <li style="--bg:#ffffff;--fg:#d11f5b;--two:#14143c" data-m="eye" data-t="The same ten minutes, seen by nine people.">Look Again</li>
+    <li style="--bg:#1e8a4c;--fg:#fff7d6;--two:#ffd400" data-m="pear" data-t="Two orchards share one tree. For now.">The Pear Trial</li>
+  </ol>
+  <div class="tonight" id="tonight" aria-live="polite"><div><h2 id="name"></h2><p id="line"></p><p id="when"></p></div><button class="seat" id="seat" type="button">Keep me a seat</button></div>
+</main>
+<section class="about" id="about">
+  <h2>Forty seats. No trailers.</h2>
+  <div><p>Sixteen films go round and round, so if you miss one it comes back in sixteen evenings. That also means you can see something twice, and bring the person who should have been there the first time.</p><p>The Nightly and all of its films are invented. The dates, and the time left until eight, are real.</p></div>
+</section>
+<script>
+document.documentElement.classList.add('js');
+const $ = (id) => document.getElementById(id);
+/* ---- Posters. One picture per film in a 100 by 100 box: a = drawing colour, b = second colour ---- */
+const W = 't30 0'.repeat(14); // waves run out of the box on both sides, so a wide cell has no edge
+const ART = {
+  ladder: (a, b) => `<path stroke="${a}" stroke-width="5" d="M38 104L46-4M66 104L58-4"/><path stroke="${a}" stroke-width="4.5" d="M39.5 88H65M41 72H64M43 40H62M44 24H61"/><path stroke="${b}" stroke-width="4.5" d="M66 60L88 50"/><circle cx="90" cy="49" r="5" fill="${b}"/>`,
+  umbrella: (a, b) => `<path fill="${a}" d="M14 54C14 10 86 10 86 54C78 46 68 46 62 54C56 46 44 46 38 54C32 46 22 46 14 54Z"/><path fill="${b}" d="M38 54C38 30 44 21 50 21S62 30 62 54C56 46 44 46 38 54Z"/><path fill="none" stroke="${a}" stroke-width="4" stroke-linecap="round" d="M50 15V80c0 10 14 10 14 0"/>`,
+  key: (a, b) => `<path fill="${b}" d="M22-4H78V104H22Z"/><circle cx="50" cy="40" r="15" fill="${a}"/><path fill="${a}" d="M44 44H56L63 82H37Z"/>`,
+  moon: (a, b) => `<circle cx="56" cy="44" r="30" fill="${b}"/><circle cx="46" cy="36" r="6" fill="#e0a800"/><circle cx="66" cy="54" r="8" fill="#e0a800"/><circle cx="62" cy="28" r="4" fill="#e0a800"/><path fill="${a}" d="M20 104L30 74h10l10 30zM30 72l1-9h8l1 9z"/><g fill="${a}"><circle cx="38" cy="54" r="1.5"/><circle cx="42" cy="47" r="1.5"/><circle cx="36" cy="46" r="1.5"/><circle cx="46" cy="41" r="1.5"/></g>`,
+  lift: (a, b) => `<path fill="${a}" d="M20 12H80V104H20Z"/><path fill="${b}" d="M44 20H56V104H44Z"/><path fill="${a}" d="M46 60a4 4 0 0 1 8 0v44h-8z"/><circle cx="50" cy="49" r="4.5" fill="${a}"/><path fill="${b}" d="M50 3l4 6h-8z"/>`,
+  fish: (a, b) => `<path fill="${b}" d="M12 50C28 24 58 24 74 46L92 32V68L74 54C58 76 28 76 12 50Z"/><circle cx="29" cy="46" r="4.5" fill="${a}"/><path fill="none" stroke="${a}" stroke-width="3" d="M42 38q8 12 0 24M53 38q8 12 0 24"/><path fill="${a}" d="M36 28h26v-6H50V6H36z" transform="rotate(-8 48 20)"/>`,
+  phone: (a, b) => `<path fill="${a}" d="M12 34C12 14 88 14 88 34V42H70V34H30V42H12Z"/><path fill="${a}" d="M30 44H70L84 88H16Z"/><circle cx="50" cy="66" r="15" fill="${b}"/><g fill="${a}"><circle cx="50" cy="56" r="2.6"/><circle cx="58" cy="60" r="2.6"/><circle cx="60" cy="68" r="2.6"/><circle cx="55" cy="75" r="2.6"/><circle cx="42" cy="60" r="2.6"/><circle cx="40" cy="68" r="2.6"/><circle cx="45" cy="75" r="2.6"/></g>`,
+  chair: (a, b) => `<path fill="none" stroke="${a}" stroke-width="5" d="M34 6V94M34 56H70V94M34 14H42"/><path fill="${b}" d="M34 12H42V44H34ZM32 50H74V58H32Z"/>`,
+  wave: (a, b) => `<circle cx="70" cy="22" r="11" fill="${b}"/><g fill="none" stroke="${a}" stroke-width="5"><path d="M-250 44q15-16 30 0${W}"/><path d="M-260 60q15-16 30 0${W}"/><path d="M-250 76q15-16 30 0${W}"/><path d="M-260 92q15-16 30 0${W}"/></g>`,
+  window: (a, b) => [0, 1, 2, 3, 4].map((y) => [0, 1, 2, 3].map((x) => `<path fill="${(x * 3 + y * 5) % 7 === 2 ? b : a}" opacity="${(x * 3 + y * 5) % 7 === 2 || (x + y * 2) % 3 ? 1 : .2}" d="M${20 + x * 16} ${10 + y * 19}h11v13h-11z"/>`).join('')).join(''),
+  hat: (a, b) => `<path fill="${a}" d="M32 70L28 12H72L68 70ZM14 70H86V79H14Z"/><path fill="${b}" d="M31.5 58H68.5L68 70H32Z"/><path fill="${b}" d="M42 12C36-10 42-14 47 4L48 12ZM52 12C54-12 62-12 59 8L58 12Z"/>`,
+  spiral: (a, b) => `<path fill="none" stroke="${a}" stroke-width="7" d="M50 50c0-6 10-6 10 3 0 13-22 13-22-3 0-21 35-21 35 4 0 29-48 28-48-4 0-37 61-37 61 5 0 45-74 44-74-5C12-12 100-6 100 54"/><circle cx="50" cy="51" r="4.5" fill="${b}"/>`,
+  candle: (a, b) => `<path fill="${a}" d="M32 48h13v56H32zM56 62h13v42H56z"/><path fill="${b}" d="M38.5 42C28 34 34 24 39 12 44 24 50 34 38.5 42ZM62.5 57C54 50 58 42 63 32 68 42 72 50 62.5 57Z"/><path stroke="${a}" stroke-width="2" d="M38.5 48v-8M62.5 62v-8"/>`,
+  glove: (a, b) => `<path fill="${b}" d="M34 78V52L20 36c-5-7 4-13 9-7l8 9V16c0-8 10-8 10 0v18-24c0-8 10-8 10 0v24-20c0-8 10-8 10 0v22-12c0-8 9-8 9 0v32c0 10-5 14-7 22Z"/><path fill="${a}" d="M32 80H71V92H32Z"/>`,
+  eye: (a, b) => `<path fill="${a}" d="M4 50C26 14 74 14 96 50C74 86 26 86 4 50Z"/><circle cx="50" cy="50" r="19" fill="#fff"/><circle cx="50" cy="50" r="12" fill="${b}"/><circle cx="55" cy="45" r="4" fill="#fff"/>`,
+  pear: (a, b) => `<path fill="${b}" d="M50 20C62 20 62 36 68 48C84 76 68 90 50 90Z"/><path fill="${a}" d="M46 20C34 20 34 36 28 48C12 76 28 90 46 90Z"/><path fill="none" stroke="${a}" stroke-width="4" stroke-linecap="round" d="M48 16C48 8 52 4 56 2"/>`,
+};
+const films = [...document.querySelectorAll('#days li')].map((li) => ({ name: li.textContent, line: li.dataset.t, c: ['--bg', '--fg', '--two'].map((v) => li.style.getPropertyValue(v).trim()), art: ART[li.dataset.m] }));
+
+/* ---- Dates. The calendar starts on this week's Monday, so most of what you see is still ahead ----
+   Noon is used for the sums: at noon, clocks going forward or back can never push a date into its neighbour. */
+const DAY = 864e5, now = new Date(), noon = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12);
+const today = noon(now), monday = new Date(today); monday.setDate(today.getDate() - (today.getDay() + 6) % 7);
+const dayNumber = (d) => Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / DAY);
+const full = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }), weekday = new Intl.DateTimeFormat('en-GB', { weekday: 'long' }), long = new Intl.DateTimeFormat('en-GB', { month: 'long' }), month = new Intl.DateTimeFormat('en-GB', { month: 'short' });
+const nights = Array.from({ length: 35 }, (_, i) => { const d = new Date(monday); d.setDate(monday.getDate() + i); return { d, film: films[dayNumber(d) % 16], gone: d < today }; });
+const first = (today.getDay() + 6) % 7;                       // where today stands in the grid
+let chosen = first + (now.getHours() >= 20 ? 1 : 0);          // after eight, the next film is tomorrow's
+const seats = new Set();
+
+$('days').innerHTML = nights.map(({ d, film, gone }, i) => `<li><button type="button" class="day${gone ? ' gone' : ''}" style="${gone ? '' : `--bg:${film.c[0]};--fg:${film.c[1]};`}view-transition-name:n${i}"><svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" fill="none" aria-hidden="true">${gone ? film.art('#2b2838', '#383447') : film.art(film.c[1], film.c[2])}</svg><b><span class="sr">${weekday.format(d)} </span>${d.getDate()}${d.getDate() === 1 || i === 0 ? ` ${month.format(d)}` : `<span class="sr"> ${long.format(d)}</span>`}</b><i>${film.name}${gone ? '<span class="sr">, already shown</span>' : ''}</i></button></li>`).join('');
+const cells = [...document.querySelectorAll('.day')];
+const css = getComputedStyle(document.documentElement);
+
+function lay() {
+  const col = chosen % 7, row = Math.floor(chosen / 7), big = +css.getPropertyValue('--big'), mid = +css.getPropertyValue('--mid');
+  const tracks = (n, at, b) => Array.from({ length: n }, (_, i) => `minmax(0, ${i === at ? b : Math.abs(i - at) === 1 ? mid : 1}fr)`).join(' ');
+  document.querySelector('.hero').style.setProperty('--cols', tracks(7, col, big));
+  document.querySelector('.hero').style.setProperty('--rows', tracks(5, row, big * .82));
+  cells.forEach((c, i) => { c.setAttribute('aria-pressed', i === chosen); c.tabIndex = i === chosen ? 0 : -1; c.querySelector('svg').setAttribute('preserveAspectRatio', i === chosen ? 'xMidYMid meet' : 'xMidYMid slice'); });
+  const { film } = nights[chosen], t = $('tonight');
+  t.style.setProperty('--bg', film.c[0]); t.style.setProperty('--fg', film.c[1]);
+  $('name').textContent = film.name; $('line').textContent = film.line; words();
+}
+function words() {
+  const { d, gone } = nights[chosen], at = new Date(d); at.setHours(20, 0, 0, 0);
+  const min = Math.ceil((at - Date.now()) / 6e4), h = Math.floor(min / 60), days = chosen - first;
+  const unit = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+  $('when').textContent = gone ? `Shown on ${full.format(d)}. Back in ${unit(16 - (first - chosen), 'day')}.` : min <= 0 ? 'Tonight’s film has started. Please come in quietly.'
+    : days === 0 ? `Tonight. It starts in ${h ? unit(h, 'hour') : ''}${h && min % 60 ? ' and ' : ''}${min % 60 || !h ? unit(min % 60, 'minute') : ''}.` : `${days === 1 ? 'Tomorrow' : full.format(d)} at eight.`;
+  $('seat').hidden = gone || min <= 0; $('seat').textContent = seats.has(chosen) ? 'Seat kept. Undo' : 'Keep me a seat'; $('seat').setAttribute('aria-pressed', seats.has(chosen));
+}
+function choose(i, focus) {
+  if (i < 0 || i > 34) return; if (i === chosen) return;
+  const go = () => { chosen = i; lay(); if (focus) cells[i].focus(); };
+  if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.startViewTransition(go).finished.catch(() => {}); else go();
+}
+$('days').addEventListener('click', (e) => { const i = cells.indexOf(e.target.closest('.day')); if (i >= 0) choose(i); });
+$('days').addEventListener('keydown', (e) => { const s = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key]; if (s) { e.preventDefault(); choose(chosen + s, true); } });
+$('seat').addEventListener('click', () => { seats.has(chosen) ? seats.delete(chosen) : seats.add(chosen); words(); });
+matchMedia('(max-width: 50rem)').addEventListener('change', lay);
+setInterval(words, 20000); // once the minute changes, so does the sentence
+lay();
+</script>
+</body>
+</html>

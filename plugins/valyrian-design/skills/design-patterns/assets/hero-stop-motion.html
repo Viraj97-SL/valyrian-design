@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stop-motion opening: Snail Post, letters that arrive next year (fictional)</title>
+<!-- valyrian: {"title":"Cut-paper snail, eight pictures a second","category":"Heroes","use":"A brand with a handmade or patient character, where movement should look touched by hand and must be easy to stop","tags":["stop motion","illustration","frames","pause"],"tech":"One frame counter, inline SVG redrawn at 8 fps, onion skin when paused, no video"} -->
+<style>
+@font-face { font-family: "Chivo"; src: url("../../design-library/fonts/chivo.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+
+/* ---- Knobs. Drawing colours are here as well, because every scrap of paper uses them. ---- */
+:root {
+  --air: #b9e8cf;  --hill1: #86cfa4;  --hill2: #3f9f73;  --ground: #17624c;  --blade: #0e4a3b;
+  --body: #ff8f6e;  --body2: #ffb59b;  --shell: #2a45c8;  --shell2: #8fb4ff;  --post: #ffd64a;
+  --ink: #0d2f2b;
+  --face: "Chivo", "Arial Black", "Helvetica Neue", Arial, sans-serif;
+  --gutter: clamp(1.1rem, 4vw, 6rem);
+}
+@media (min-width: 120rem) { html { font-size: 125%; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--air); color: var(--ink); font: 450 1.125rem/1.45 var(--face); }
+h1, h2, p { margin: 0; }
+:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
+
+.hero { position: relative; height: 100svh; min-height: 40rem; max-height: 90rem; overflow: clip; isolation: isolate; background: var(--air); }
+.set { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
+/* Paper has grain. One small tile of noise lies still over the whole table, as the camera glass would. */
+.hero::after { content: ""; position: absolute; inset: 0; z-index: -1; opacity: .16; pointer-events: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.6 -.55'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.words { padding: 1rem var(--gutter) 0; }
+.name { color: inherit; font-weight: 800; font-size: 1.25rem; text-decoration: none; min-height: 2.75rem; display: inline-flex; align-items: center; }
+h1 { font-weight: 900; font-size: clamp(2.7rem, min(.9rem + 7.4vw, 15svh), 10.5rem); line-height: .92; letter-spacing: -.045em; margin-top: clamp(.5rem, 2.5svh, 2.5rem); }
+h1 span { display: block; }
+.words p { font-size: clamp(1.125rem, 1rem + .5vw, 1.5rem); max-width: 27em; margin-top: 1rem; font-weight: 500; }
+
+.foot { position: absolute; inset: auto 0 0; padding: 1rem var(--gutter) 1.25rem; display: flex; flex-wrap: wrap; gap: .75rem; justify-content: space-between; align-items: center; }
+.write { background: var(--post); color: var(--ink); font-weight: 800; font-size: 1.25rem; min-height: 3.25rem; padding: 0 1.4rem; display: inline-flex; align-items: center; text-decoration: none; }
+.write:hover { background: #fff; }
+.film { display: flex; gap: .4rem; align-items: center; }
+.film button { font: 700 1.0625rem/1 var(--face); min-height: 3.25rem; min-width: 3.25rem; padding: 0 1rem; border: 0; background: #fff; color: var(--ink); cursor: pointer; }
+.film button:hover { background: var(--post); }
+.foot :focus-visible { outline-color: #fff; }
+.film output { color: #fff; font-weight: 600; min-width: 5.6em; font-variant-numeric: tabular-nums; text-align: right; padding-right: .5rem; }
+.film button { white-space: nowrap; }
+@media (max-width: 40rem) { .set { height: calc(100% - 4rem); } .hero { background: linear-gradient(var(--air) 70%, var(--ground) 0); } .foot { flex-direction: column; align-items: start; gap: .5rem; } .film output { order: 9; text-align: left; padding-left: .5rem; } .film button, .write { min-height: 2.9rem; } .words p { margin-top: .7rem; } }
+html:not(.js) .film, html:not(.js) .strip { display: none; }
+
+.how { background: var(--shell); color: #fff; padding: clamp(3rem, 7vw, 8rem) var(--gutter); }
+.how :focus-visible { outline-color: var(--post); }
+.how h2 { font-weight: 900; font-size: clamp(2.4rem, 1.2rem + 4.6vw, 7rem); line-height: .94; letter-spacing: -.045em; max-width: 13ch; }
+.how > p { max-width: 36em; font-size: 1.25rem; margin-top: 1.4rem; }
+.strip { list-style: none; margin: 2.5rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(46%, 13rem), 1fr)); gap: .75rem; }
+.strip button { display: block; width: 100%; border: 0; padding: 0; cursor: pointer; background: var(--air); color: var(--ink); font: 700 1rem/1 var(--face); text-align: left; }
+.strip svg { display: block; width: 100%; aspect-ratio: 31 / 20; } .strip span { display: block; padding: .3rem .7rem .7rem; }
+.strip button:hover, .strip button[aria-current=true] { background: var(--post); }
+</style>
+</head>
+<body>
+<section class="hero" id="hero">
+  <!-- Without a script this is one finished picture. The script takes over the groups marked with an id. -->
+  <svg class="set" id="set" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" role="img" aria-label="A paper snail with a blue shell carries a yellow envelope through tall grass.">
+    <g id="far"><path fill="var(--hill1)" d="M-1700 900V640L-1500 560-1250 590-1010 500-760 600-500 540-240 620 100 560 350 590 590 500 840 600 1100 540 1360 620 1700 560 1950 590 2190 500 2440 600 2700 540 2960 620 3300 560V900Z"/></g>
+    <g id="mid"><path fill="#0d2f2b" opacity=".16" d="M-1700 912V720L-1380 672-1060 712-700 662-300 706 0 720 220 672 540 712 900 662 1300 706 1600 720 1820 672 2140 712 2500 662 2900 706 3300 720V912Z" transform="translate(7 -7)"/><path fill="var(--hill2)" d="M-1700 900V720L-1380 672-1060 712-700 662-300 706 0 720 220 672 540 712 900 662 1300 706 1600 720 1820 672 2140 712 2500 662 2900 706 3300 720V900Z"/></g>
+    <g id="plants"><g transform="translate(-72 806) rotate(0.9)"><path fill="#0d2f2b" opacity=".22" transform="translate(4 4)" d="M-14 0L-10 -62 12 -62 16 0Z"></path><path fill="#fff3e4" d="M-14 0L-10 -62 12 -62 16 0Z"></path></g><g transform="translate(-72 806) rotate(0.9)"><path fill="#0d2f2b" opacity=".22" transform="translate(5 5)" d="M-64 -52L-50 -92 -14 -116 24 -112 56 -86 66 -50 20 -58Z"></path><path fill="var(--body)" d="M-64 -52L-50 -92 -14 -116 24 -112 56 -86 66 -50 20 -58Z"></path></g><g transform="translate(-72 806)" fill="#fff3e4"><path d="M-30 -82l12-8 11 8-4 12-14 1zM16 -96l10-4 8 8-6 9-11-3zM30 -70l9-3 6 7-7 6z"></path></g><g transform="translate(184 806) rotate(0.3)"><path fill="#0d2f2b" opacity=".22" transform="translate(4 4)" d="M-5 0L-3 -150 4 -150 7 0Z"></path><path fill="var(--blade)" d="M-5 0L-3 -150 4 -150 7 0Z"></path></g><g transform="translate(184 806) rotate(0.3) translate(0 -156)"><g transform=""><path fill="#0d2f2b" opacity=".22" transform="translate(4 4)" d="M0 -46L14 -18 44 -20 24 4 36 32 6 24 -14 46 -18 16 -48 6 -22 -10 -24 -40Z"></path><path fill="#fff" d="M0 -46L14 -18 44 -20 24 4 36 32 6 24 -14 46 -18 16 -48 6 -22 -10 -24 -40Z"></path></g><path fill="var(--post)" d="M-12 -4L-2 -13 11 -7 11 8 -3 13Z"></path></g><g transform="translate(440 806) rotate(0.9)"><path fill="#0d2f2b" opacity=".22" transform="translate(4 4)" d="M-14 0L-10 -62 12 -62 16 0Z"></path><path fill="#fff3e4" d="M-14 0L-10 -62 12 -62 16 0Z"></path></g><g transform="translate(440 806) rotate(0.9)"><path fill="#0d2f2b" opacity=".22" transform="translate(5 5)" d="M-64 -52L-50 -92 -14 -116 24 -112 56 -86 66 -50 20 -58Z"></path><path fill="var(--body)" d="M-64 -52L-50 -92 -14 -116 24 -112 56 -86 66 -50 20 -58Z"></path></g><g transform="translate(440 806)" fill="#fff3e4"><path d="M-30 -82l12-8 11 8-4 12-14 1zM16 -96l10-4 8 8-6 9-11-3zM30 -70l9-3 6 7-7 6z"></path></g><g transform="translate(696 806) rotate(0.3)"><path fill="#0d2f2b" opacity=".22" transform="translate(4 4)" d="M-5 0L-3 -150 4 -150 7 0Z"></path><path fill="var(--blade)" d="M-5 0L-3 -150 4 -150 7 0Z"></path></g><g transform="translate(696 806) rotate(0.3) translate(0 -156)"><g transform=""><path fill="#0d2f2b" opacity=".22" transform="translate(4 4)" d="M0 -46L14 -18 44 -20 24 4 36 32 6 24 -14 46 -18 16 -48 6 -22 -10 -24 -40Z"></path><path fill="#fff" d="M0 -46L14 -18 44 -20 24 4 36 32 6 24 -14 46 -18 16 -48 6 -22 -10 -24 -40Z"></path></g><path fill="var(--post)" d="M-12 -4L-2 -13 11 -7 11 8 -3 13Z"></path></g><g transform="translate(952 806) rotate(0.9)"><path fill="#0d2f2b" opacity=".22" transform="translate(4 4)" d="M-14 0L-10 -62 12 -62 16 0Z"></path><path fill="#fff3e4" d="M-14 0L-10 -62 12 -62 16 0Z"></path></g><g transform="translate(952 806) rotate(0.9)"><path fill="#0d2f2b" opacity=".22" transform="translate(5 5)" d="M-64 -52L-50 -92 -14 -116 24 -112 56 -86 66 -50 20 -58Z"></path><path fill="var(--body)" d="M-64 -52L-50 -92 -14 -116 24 -112 56 -86 66 -50 20 -58Z"></path></g><g transform="translate(952 806)" fill="#fff3e4"><path d="M-30 -82l12-8 11 8-4 12-14 1zM16 -96l10-4 8 8-6 9-11-3zM30 -70l9-3 6 7-7 6z"></path></g><g transform="translate(1208 806) rotate(0.3)"><path fill="#0d2f2b" opacity=".22" transform="translate(4 4)" d="M-5 0L-3 -150 4 -150 7 0Z"></path><path fill="var(--blade)" d="M-5 0L-3 -150 4 -150 7 0Z"></path></g><g transform="translate(1208 806) rotate(0.3) translate(0 -156)"><g transform=""><path fill="#0d2f2b" opacity=".22" transform="translate(4 4)" d="M0 -46L14 -18 44 -20 24 4 36 32 6 24 -14 46 -18 16 -48 6 -22 -10 -24 -40Z"></path><path fill="#fff" d="M0 -46L14 -18 44 -20 24 4 36 32 6 24 -14 46 -18 16 -48 6 -22 -10 -24 -40Z"></path></g><path fill="var(--post)" d="M-12 -4L-2 -13 11 -7 11 8 -3 13Z"></path></g><g transform="translate(1464 806) rotate(0.9)"><path fill="#0d2f2b" opacity=".22" transform="translate(4 4)" d="M-14 0L-10 -62 12 -62 16 0Z"></path><path fill="#fff3e4" d="M-14 0L-10 -62 12 -62 16 0Z"></path></g><g transform="translate(1464 806) rotate(0.9)"><path fill="#0d2f2b" opacity=".22" transform="translate(5 5)" d="M-64 -52L-50 -92 -14 -116 24 -112 56 -86 66 -50 20 -58Z"></path><path fill="var(--body)" d="M-64 -52L-50 -92 -14 -116 24 -112 56 -86 66 -50 20 -58Z"></path></g><g transform="translate(1464 806)" fill="#fff3e4"><path d="M-30 -82l12-8 11 8-4 12-14 1zM16 -96l10-4 8 8-6 9-11-3zM30 -70l9-3 6 7-7 6z"></path></g><g transform="translate(1720 806) rotate(0.3)"><path fill="#0d2f2b" opacity=".22" transform="translate(4 4)" d="M-5 0L-3 -150 4 -150 7 0Z"></path><path fill="var(--blade)" d="M-5 0L-3 -150 4 -150 7 0Z"></path></g><g transform="translate(1720 806) rotate(0.3) translate(0 -156)"><g transform=""><path fill="#0d2f2b" opacity=".22" transform="translate(4 4)" d="M0 -46L14 -18 44 -20 24 4 36 32 6 24 -14 46 -18 16 -48 6 -22 -10 -24 -40Z"></path><path fill="#fff" d="M0 -46L14 -18 44 -20 24 4 36 32 6 24 -14 46 -18 16 -48 6 -22 -10 -24 -40Z"></path></g><path fill="var(--post)" d="M-12 -4L-2 -13 11 -7 11 8 -3 13Z"></path></g><g transform="translate(1976 806) rotate(0.9)"><path fill="#0d2f2b" opacity=".22" transform="translate(4 4)" d="M-14 0L-10 -62 12 -62 16 0Z"></path><path fill="#fff3e4" d="M-14 0L-10 -62 12 -62 16 0Z"></path></g><g transform="translate(1976 806) rotate(0.9)"><path fill="#0d2f2b" opacity=".22" transform="translate(5 5)" d="M-64 -52L-50 -92 -14 -116 24 -112 56 -86 66 -50 20 -58Z"></path><path fill="var(--body)" d="M-64 -52L-50 -92 -14 -116 24 -112 56 -86 66 -50 20 -58Z"></path></g><g transform="translate(1976 806)" fill="#fff3e4"><path d="M-30 -82l12-8 11 8-4 12-14 1zM16 -96l10-4 8 8-6 9-11-3zM30 -70l9-3 6 7-7 6z"></path></g></g>
+    <path fill="var(--ground)" d="M0 800L160 794 420 802 700 793 1010 801 1330 792 1600 800V900H0Z"/>
+    <g id="ghost" opacity=".3"></g>
+    <g id="snail" transform="translate(1010 800) scale(1.12)"><g transform="translate(186 -151.7) rotate(-0.7)"><path fill="#0d2f2b" opacity=".22" transform="translate(4 4)" d="M-7 6L-5 -70 6 -70 9 6Z"></path><path fill="var(--body)" d="M-7 6L-5 -70 6 -70 9 6Z"></path></g><g transform="translate(186 -151.7) rotate(-0.7) translate(0 -78)"><g transform=""><path fill="#0d2f2b" opacity=".22" transform="translate(4 4)" d="M-17 0L-12 -13 1 -18 14 -11 18 2 11 14 -3 17 -14 11Z"></path><path fill="#fff" d="M-17 0L-12 -13 1 -18 14 -11 18 2 11 14 -3 17 -14 11Z"></path></g><circle cx="6.9" cy="0" r="7" fill="var(--ink)"></circle></g><g transform=""><path fill="#0d2f2b" opacity=".22" transform="translate(6 6)" d="M-272 0L-228 -14 -152 -33.3 -52 -53.7 48 -57.7 120 -81.4 146 -138.8 174 -159.1 212 -155.4 238 -129.5 236 -92 212 -36 230 0Z"></path><path fill="var(--body)" d="M-272 0L-228 -14 -152 -33.3 -52 -53.7 48 -57.7 120 -81.4 146 -138.8 174 -159.1 212 -155.4 238 -129.5 236 -92 212 -36 230 0Z"></path></g><path fill="var(--body2)" d="M-258 0L-182 -13 -12 -20 128 -18 198 -26 224 0Z"></path><path fill="none" stroke="var(--ink)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" d="M206 -99.9L220 -95.3 234 -103.6"></path><path fill="#ff6a5a" opacity=".55" d="M180 -109.2l12-7 12 6-3 11-14 3z"></path><g transform="translate(212 -151.7) rotate(20.3)"><path fill="#0d2f2b" opacity=".22" transform="translate(4 4)" d="M-7 6L-5 -70 6 -70 9 6Z"></path><path fill="var(--body)" d="M-7 6L-5 -70 6 -70 9 6Z"></path></g><g transform="translate(212 -151.7) rotate(20.3) translate(0 -78)"><g transform=""><path fill="#0d2f2b" opacity=".22" transform="translate(4 4)" d="M-17 0L-12 -13 1 -18 14 -11 18 2 11 14 -3 17 -14 11Z"></path><path fill="#fff" d="M-17 0L-12 -13 1 -18 14 -11 18 2 11 14 -3 17 -14 11Z"></path></g><circle cx="6.9" cy="0" r="7" fill="var(--ink)"></circle></g><g transform="translate(-42 -133.1) rotate(0.5) scale(1 1)"><g transform="translate(-8 -148) rotate(-14.4)"><g transform=""><path fill="#0d2f2b" opacity=".22" transform="translate(6 6)" d="M-88 -52L87 -55 90 52 -86 55Z"></path><path fill="var(--post)" d="M-88 -52L87 -55 90 52 -86 55Z"></path></g><path fill="none" stroke="var(--ink)" stroke-width="4" stroke-linejoin="round" d="M-86 -50L2 10 85 -53M-84 53L-22 -6M88 50L26 -8"></path><path fill="var(--body)" d="M-10 0L2 -8 15 -1 16 13 3 21 -10 14Z"></path></g><g transform=""><path fill="#0d2f2b" opacity=".22" transform="translate(6 6)" d="M0 -114L42 -106 80 -82 106 -44 114 2 103 48 74 86 30 109 -18 112 -64 95 -98 60 -113 14 -107 -34 -82 -76 -44 -104Z"></path><path fill="var(--shell)" d="M0 -114L42 -106 80 -82 106 -44 114 2 103 48 74 86 30 109 -18 112 -64 95 -98 60 -113 14 -107 -34 -82 -76 -44 -104Z"></path></g><path fill="none" stroke="var(--shell2)" stroke-width="13" stroke-linejoin="bevel" stroke-linecap="butt" d="M4 -2L14 -10 26 2 20 22 0 30 -24 20 -32 -6 -18 -34 14 -44 46 -30 60 4 48 42 12 64 -34 58 -66 24 -70 -22 -44 -62 -2 -80 44 -74 78 -46"></path><path fill="none" stroke="#fff" stroke-width="4" d="M-34 -110L-26 -20M-26 -20L-92 68"></path></g></g>
+    <g id="grass"><g transform="translate(1889 910) rotate(1.2)"><path fill="#0d2f2b" opacity=".22" transform="translate(5 5)" d="M-15 0L-11.5 -95.7 -13 -159.6 2.5 -87.8 15 0Z"></path><path fill="var(--blade)" d="M-15 0L-11.5 -95.7 -13 -159.6 2.5 -87.8 15 0Z"></path></g><g transform="translate(-164.2 910) rotate(-1.8)"><path fill="#0d2f2b" opacity=".22" transform="translate(5 5)" d="M-15 0L-12 -127.9 -13.9 -213.2 2 -117.3 15 0Z"></path><path fill="var(--blade)" d="M-15 0L-12 -127.9 -13.9 -213.2 2 -117.3 15 0Z"></path></g><g transform="translate(-94.2 910) rotate(-2.3)"><path fill="#0d2f2b" opacity=".22" transform="translate(5 5)" d="M-15 0L2.9 -91 15.8 -151.7 16.9 -83.4 15 0Z"></path><path fill="var(--blade)" d="M-15 0L2.9 -91 15.8 -151.7 16.9 -83.4 15 0Z"></path></g><g transform="translate(-37.4 910) rotate(-0.9)"><path fill="#0d2f2b" opacity=".22" transform="translate(5 5)" d="M-15 0L-9.9 -78.4 -9.9 -130.7 4.1 -71.9 15 0Z"></path><path fill="var(--blade)" d="M-15 0L-9.9 -78.4 -9.9 -130.7 4.1 -71.9 15 0Z"></path></g><g transform="translate(46.8 910) rotate(2.5)"><path fill="#0d2f2b" opacity=".22" transform="translate(5 5)" d="M-15 0L-16.9 -65.8 -23.8 -109.7 -2.9 -60.3 15 0Z"></path><path fill="var(--blade)" d="M-15 0L-16.9 -65.8 -23.8 -109.7 -2.9 -60.3 15 0Z"></path></g><g transform="translate(109 910) rotate(1.7)"><path fill="#0d2f2b" opacity=".22" transform="translate(5 5)" d="M-15 0L-21.8 -92.8 -33.6 -154.7 -7.8 -85.1 15 0Z"></path><path fill="var(--blade)" d="M-15 0L-21.8 -92.8 -33.6 -154.7 -7.8 -85.1 15 0Z"></path></g><g transform="translate(181.7 910) rotate(-1.1)"><path fill="#0d2f2b" opacity=".22" transform="translate(5 5)" d="M-15 0L-19.2 -121.9 -28.4 -203.2 -5.2 -111.8 15 0Z"></path><path fill="var(--blade)" d="M-15 0L-19.2 -121.9 -28.4 -203.2 -5.2 -111.8 15 0Z"></path></g><g transform="translate(265 910) rotate(-1.5)"><path fill="#0d2f2b" opacity=".22" transform="translate(5 5)" d="M-15 0L1 -61.4 11.9 -102.4 15 -56.3 15 0Z"></path><path fill="var(--blade)" d="M-15 0L1 -61.4 11.9 -102.4 15 -56.3 15 0Z"></path></g><g transform="translate(318.9 910) rotate(-1.1)"><path fill="#0d2f2b" opacity=".22" transform="translate(5 5)" d="M-15 0L-1.1 -54.8 7.9 -91.4 12.9 -50.3 15 0Z"></path><path fill="var(--blade)" d="M-15 0L-1.1 -54.8 7.9 -91.4 12.9 -50.3 15 0Z"></path></g><g transform="translate(411.7 910) rotate(-0.7)"><path fill="#0d2f2b" opacity=".22" transform="translate(5 5)" d="M-15 0L-20.7 -92 -31.4 -153.4 -6.7 -84.4 15 0Z"></path><path fill="var(--blade)" d="M-15 0L-20.7 -92 -31.4 -153.4 -6.7 -84.4 15 0Z"></path></g><g transform="translate(455.8 910) rotate(1.3)"><path fill="#0d2f2b" opacity=".22" transform="translate(5 5)" d="M-15 0L6.2 -91.4 22.3 -152.4 20.2 -83.8 15 0Z"></path><path fill="var(--blade)" d="M-15 0L6.2 -91.4 22.3 -152.4 20.2 -83.8 15 0Z"></path></g><g transform="translate(540.9 910) rotate(1.8)"><path fill="#0d2f2b" opacity=".22" transform="translate(5 5)" d="M-15 0L4.6 -94 19.2 -156.6 18.6 -86.1 15 0Z"></path><path fill="var(--blade)" d="M-15 0L4.6 -94 19.2 -156.6 18.6 -86.1 15 0Z"></path></g><g transform="translate(609.7 910) rotate(0.3)"><path fill="#0d2f2b" opacity=".22" transform="translate(5 5)" d="M-15 0L-7.2 -87.2 -4.3 -145.3 6.8 -79.9 15 0Z"></path><path fill="var(--blade)" d="M-15 0L-7.2 -87.2 -4.3 -145.3 6.8 -79.9 15 0Z"></path></g><g transform="translate(677.8 910) rotate(-0.6)"><path fill="#0d2f2b" opacity=".22" transform="translate(5 5)" d="M-15 0L2.3 -81.1 14.5 -135.1 16.3 -74.3 15 0Z"></path><path fill="var(--blade)" d="M-15 0L2.3 -81.1 14.5 -135.1 16.3 -74.3 15 0Z"></path></g><g transform="translate(739.4 910) rotate(1.5)"><path fill="#0d2f2b" opacity=".22" transform="translate(5 5)" d="M-15 0L-5.3 -121.1 -0.7 -201.8 8.7 -111 15 0Z"></path><path fill="var(--blade)" d="M-15 0L-5.3 -121.1 -0.7 -201.8 8.7 -111 15 0Z"></path></g><g transform="translate(846.5 910) rotate(2.2)"><path fill="#0d2f2b" opacity=".22" transform="translate(5 5)" d="M-15 0L-4.7 -122.8 0.5 -204.7 9.3 -112.6 15 0Z"></path><path fill="var(--blade)" d="M-15 0L-4.7 -122.8 0.5 -204.7 9.3 -112.6 15 0Z"></path></g><g transform="translate(891.8 910) rotate(-0.4)"><path fill="#0d2f2b" opacity=".22" transform="translate(5 5)" d="M-15 0L4 -66.2 18 -110.4 18 -60.7 15 0Z"></path><path fill="var(--blade)" d="M-15 0L4 -66.2 18 -110.4 18 -60.7 15 0Z"></path></g><g transform="translate(990.7 910) rotate(1.6)"><path fill="#0d2f2b" opacity=".22" transform="translate(5 5)" d="M-15 0L-10 -70.2 -10 -117.1 4 -64.4 15 0Z"></path><path fill="var(--blade)" d="M-15 0L-10 -70.2 -10 -117.1 4 -64.4 15 0Z"></path></g><g transform="translate(1044.3 910) rotate(-2)"><path fill="#0d2f2b" opacity=".22" transform="translate(5 5)" d="M-15 0L6 -110.7 22.1 -184.4 20 -101.4 15 0Z"></path><path fill="var(--blade)" d="M-15 0L6 -110.7 22.1 -184.4 20 -101.4 15 0Z"></path></g><g transform="translate(1118.8 910) rotate(-0.6)"><path fill="#0d2f2b" opacity=".22" transform="translate(5 5)" d="M-15 0L-15.5 -65.6 -21 -109.4 -1.5 -60.2 15 0Z"></path><path fill="var(--blade)" d="M-15 0L-15.5 -65.6 -21 -109.4 -1.5 -60.2 15 0Z"></path></g><g transform="translate(1205 910) rotate(2.4)"><path fill="#0d2f2b" opacity=".22" transform="translate(5 5)" d="M-15 0L-5.4 -59.1 -0.8 -98.5 8.6 -54.1 15 0Z"></path><path fill="var(--blade)" d="M-15 0L-5.4 -59.1 -0.8 -98.5 8.6 -54.1 15 0Z"></path></g><g transform="translate(1274.2 910) rotate(1.9)"><path fill="#0d2f2b" opacity=".22" transform="translate(5 5)" d="M-15 0L-7.8 -99.3 -5.7 -165.4 6.2 -91 15 0Z"></path><path fill="var(--blade)" d="M-15 0L-7.8 -99.3 -5.7 -165.4 6.2 -91 15 0Z"></path></g><g transform="translate(1337.3 910) rotate(-1.3)"><path fill="#0d2f2b" opacity=".22" transform="translate(5 5)" d="M-15 0L-10.9 -83.8 -11.8 -139.6 3.1 -76.8 15 0Z"></path><path fill="var(--blade)" d="M-15 0L-10.9 -83.8 -11.8 -139.6 3.1 -76.8 15 0Z"></path></g><g transform="translate(1411.6 910) rotate(-0.9)"><path fill="#0d2f2b" opacity=".22" transform="translate(5 5)" d="M-15 0L-18.9 -86 -27.8 -143.3 -4.9 -78.8 15 0Z"></path><path fill="var(--blade)" d="M-15 0L-18.9 -86 -27.8 -143.3 -4.9 -78.8 15 0Z"></path></g><g transform="translate(1464.7 910) rotate(-1.7)"><path fill="#0d2f2b" opacity=".22" transform="translate(5 5)" d="M-15 0L8.2 -90.3 26.4 -150.5 22.2 -82.8 15 0Z"></path><path fill="var(--blade)" d="M-15 0L8.2 -90.3 26.4 -150.5 22.2 -82.8 15 0Z"></path></g><g transform="translate(1566.3 910) rotate(-0.7)"><path fill="#0d2f2b" opacity=".22" transform="translate(5 5)" d="M-15 0L-12.4 -76.6 -14.8 -127.7 1.6 -70.2 15 0Z"></path><path fill="var(--blade)" d="M-15 0L-12.4 -76.6 -14.8 -127.7 1.6 -70.2 15 0Z"></path></g><g transform="translate(1643 910) rotate(1.5)"><path fill="#0d2f2b" opacity=".22" transform="translate(5 5)" d="M-15 0L8.4 -108.5 26.8 -180.9 22.4 -99.5 15 0Z"></path><path fill="var(--blade)" d="M-15 0L8.4 -108.5 26.8 -180.9 22.4 -99.5 15 0Z"></path></g><g transform="translate(1688.5 910) rotate(1.7)"><path fill="#0d2f2b" opacity=".22" transform="translate(5 5)" d="M-15 0L-5.9 -131 -1.7 -218.4 8.1 -120.1 15 0Z"></path><path fill="var(--blade)" d="M-15 0L-5.9 -131 -1.7 -218.4 8.1 -120.1 15 0Z"></path></g><g transform="translate(1767.5 910) rotate(2.4)"><path fill="#0d2f2b" opacity=".22" transform="translate(5 5)" d="M-15 0L-3.9 -119.1 2.2 -198.6 10.1 -109.2 15 0Z"></path><path fill="var(--blade)" d="M-15 0L-3.9 -119.1 2.2 -198.6 10.1 -109.2 15 0Z"></path></g><g transform="translate(1816.9 910) rotate(1.1)"><path fill="#0d2f2b" opacity=".22" transform="translate(5 5)" d="M-15 0L7 -81.4 24.1 -135.6 21 -74.6 15 0Z"></path><path fill="var(--blade)" d="M-15 0L7 -81.4 24.1 -135.6 21 -74.6 15 0Z"></path></g></g>
+  </svg>
+  <div class="words">
+    <a class="name" href="#hero">Snail Post</a>
+    <h1><span>Post it now.</span> <span>It arrives next year.</span></h1>
+    <p>Write to somebody you will still know in twelve months. We keep the letter dry and walk it over.</p>
+  </div>
+  <div class="foot">
+    <a class="write" href="#how">Write a slow letter</a>
+    <div class="film" role="group" aria-label="Film"><output id="count"></output><button type="button" id="play">Stop the snail</button><button type="button" id="back" aria-label="−1, one picture back">−1</button><button type="button" id="on" aria-label="+1, one picture on">+1</button></div>
+  </div>
+</section>
+<section class="how" id="how">
+  <h2>One step is twelve pictures.</h2>
+  <p>Choose one and the snail above takes that pose, with a ghost of the picture before it. Animators call this an onion skin. It shows how far each scrap of paper has moved. Snail Post is invented, and so is its snail.</p>
+  <ol class="strip" id="strip"></ol>
+</section>
+<script>
+document.documentElement.classList.add('js');
+const $ = (id) => document.getElementById(id);
+const FPS = 8, STEP = 12, LOOP = 96;  // pictures a second, pictures in one step, pictures until everything repeats
+const REACH = 64;                     // how far one step goes, in drawing units
+
+/* Handmade means slightly wrong, the same way every time. A fixed table of small errors gives each picture its own
+   wobble. Real randomness would make frame 12 look different each time you step back to it. */
+const wob = Array.from({ length: 97 }, (_, i) => { const s = Math.sin(i * 127.1) * 43758.5453; return (s - Math.floor(s)) * 2 - 1; });
+const j = (f, k, size) => wob[(f * 7 + k * 13) % 97] * size;
+const near = (f, every) => Math.floor(f / every) * every;     // hold a pose for several pictures ("on twos")
+
+/* A piece of paper is a shape with a hard shadow under it. */
+const paper = (d, fill, t = '', lift = 6) => `<g transform="${t}"><path fill="#0d2f2b" opacity=".22" transform="translate(${lift} ${lift})" d="${d}"/><path fill="${fill}" d="${d}"/></g>`;
+
+/* ---- One pose. Everything the snail does is a function of the picture number. ---- */
+function snail(f) {
+  const p = f % STEP;
+  // First half: the front slides on. Second half: the back catches up. That is how a snail and a caterpillar cheat.
+  const front = [0, 8, 22, 40, 56, 64, 64, 64, 64, 64, 64, 64][p], back = [0, 0, 0, 0, 0, 0, 4, 16, 34, 50, 60, 64][p];
+  const F = front - 32, B = back - 32, mid = (F + B) / 2, squash = (front - back) / 64;    // 0 short and tall, 1 long and flat
+  const h = 1 - squash * .12, top = -58 * h, a = j(near(f, 2), 1, 1.2);
+  const foot = `M${-240 + B} 0L${-196 + B} -14 ${-120 + B} ${top * .62} ${-40 + mid} ${top} ${60 + mid} ${top - 4} ${112 + F} ${-88 * h} ${138 + F} ${-150 * h} ${166 + F} ${-172 * h} ${204 + F} ${-168 * h} ${230 + F} ${-140 * h} ${228 + F} -92 ${204 + F} -36 ${222 + F} 0Z`;
+  const belly = `M${-226 + B} 0L${-150 + B} -13 ${mid} -20 ${120 + F} -18 ${190 + F} -26 ${216 + F} 0Z`;
+  const sx = -30 + mid, sy = -146 * h + 2, turn = squash * 7 - 3 + a;
+  const stalk = (x, lean, k) => { const l = lean + j(near(f, 2), k, 5) - squash * 8, hx = F + x, hy = -164 * h; return paper('M-7 6L-5 -70 6 -70 9 6Z', 'var(--body)', `translate(${hx} ${hy}) rotate(${l})`, 4) + `<g transform="translate(${hx} ${hy}) rotate(${l}) translate(0 -78)">${paper('M-17 0L-12 -13 1 -18 14 -11 18 2 11 14 -3 17 -14 11Z', '#fff', '', 4)}${f % 48 > 44 ? '<path stroke="var(--ink)" stroke-width="5" d="M-11 1L12 0"/>' : `<circle cx="${5 + squash * 3}" cy="0" r="7" fill="var(--ink)"/>`}</g>`; };
+  const spiral = 'M4 -2L14 -10 26 2 20 22 0 30 -24 20 -32 -6 -18 -34 14 -44 46 -30 60 4 48 42 12 64 -34 58 -66 24 -70 -22 -44 -62 -2 -80 44 -74 78 -46';
+  return stalk(178, 6, 3)
+    + paper(foot, 'var(--body)') + `<path fill="var(--body2)" d="${belly}"/>`
+    + `<path fill="none" stroke="var(--ink)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" d="M${198 + F} ${-108 * h}L${212 + F} ${-103 * h} ${226 + F} ${-112 * h}"/><path fill="#ff6a5a" opacity=".55" d="M${172 + F} ${-118 * h}l12-7 12 6-3 11-14 3z"/>`
+    + stalk(204, 22, 5)
+    + `<g transform="translate(${sx} ${sy}) rotate(${turn}) scale(1 ${1 - squash * .035})">`
+    // The letter lags a picture behind the shell, so it feels loose.
+    + `<g transform="translate(-8 -148) rotate(${-9 - (((f + 10) % STEP) < 6 ? 5 : 0) + j(near(f, 2), 9, 1.5)})">${paper('M-88 -52L87 -55 90 52 -86 55Z', 'var(--post)')}<path fill="none" stroke="var(--ink)" stroke-width="4" stroke-linejoin="round" d="M-86 -50L2 10 85 -53M-84 53L-22 -6M88 50L26 -8"/><path fill="var(--body)" d="M-10 0L2 -8 15 -1 16 13 3 21 -10 14Z"/></g>`
+    + paper('M0 -114L42 -106 80 -82 106 -44 114 2 103 48 74 86 30 109 -18 112 -64 95 -98 60 -113 14 -107 -34 -82 -76 -44 -104Z', 'var(--shell)')
+    + `<path fill="none" stroke="var(--shell2)" stroke-width="13" stroke-linejoin="bevel" stroke-linecap="butt" d="${spiral}"/>`
+    + `<path fill="none" stroke="#fff" stroke-width="4" d="M-34 -110L-26 ${-20}M-26 -20L-92 68"/></g>`;
+}
+/* ---- The set around it. Near paper is moved further per picture than far paper. ---- */
+const plants = Array.from({ length: 13 }, (_, i) => ({ x: i * 172 + wob[i] * 60, k: i % 3, s: .8 + Math.abs(wob[i + 20]) * .6, c: ['#ff8f6e', '#fff', '#ffd64a'][(i * 2) % 3] }));
+const blades = Array.from({ length: 30 }, (_, i) => ({ x: i * 72 + wob[i + 40] * 22, h: 90 + Math.abs(wob[i + 9]) * 130, l: wob[i + 31] * 34 }));
+function scene(f) {
+  const go = Math.floor(f / STEP) * REACH + [0, 2, 6, 12, 18, 24, 30, 38, 46, 54, 60, 64][f % STEP], wrap = (x, w) => ((x % w) + w) % w;
+  const total = LOOP / STEP * REACH;                       // 512 units in one loop
+  $('far').setAttribute('transform', `translate(0 ${j(near(f, 4), 2, 1.5)})`); // the far hills only breathe
+  $('mid').setAttribute('transform', `translate(${j(near(f, 3), 4, 1.5)} 0)`);
+  $('plants').innerHTML = plants.slice(0, 9).map((p, i) => { // nine plants, spaced so that one loop brings each to its neighbour's place
+    const x = i * 256 - go / total * 512 - 60, q = plants[(i % 2)], sway = j(near(f, 3), i % 2 + 3, 3);
+    return i % 2 ? paper('M-5 0L-3 -150 4 -150 7 0Z', 'var(--blade)', `translate(${x} 806) rotate(${sway})`, 4) + `<g transform="translate(${x} 806) rotate(${sway}) translate(0 -156)">${paper('M0 -46L14 -18 44 -20 24 4 36 32 6 24 -14 46 -18 16 -48 6 -22 -10 -24 -40Z', '#fff', '', 4)}<path fill="var(--post)" d="M-12 -4L-2 -13 11 -7 11 8 -3 13Z"/></g>`
+      : paper('M-14 0L-10 -62 12 -62 16 0Z', '#fff3e4', `translate(${x} 806) rotate(${sway * .4})`, 4) + paper('M-64 -52L-50 -92 -14 -116 24 -112 56 -86 66 -50 20 -58Z', 'var(--body)', `translate(${x} 806) rotate(${sway * .4})`, 5) + `<g transform="translate(${x} 806)" fill="#fff3e4"><path d="M-30 -82l12-8 11 8-4 12-14 1zM16 -96l10-4 8 8-6 9-11-3zM30 -70l9-3 6 7-7 6z"/></g>`;
+  }).join('');
+  $('grass').innerHTML = blades.map((b, i) => { const x = wrap(b.x - go / total * 2160, 2160) - 200, sway = j(near(f, 2) , i, 2.5); return paper(`M-15 0L${b.l * .5 - 5} ${-b.h * .6} ${b.l} ${-b.h} ${b.l * .5 + 9} ${-b.h * .55} 15 0Z`, 'var(--blade)', `translate(${x} 910) rotate(${sway})`, 5); }).join('');
+}
+let frame = 3, playing = false, visible = true, timer;
+const wide = () => innerWidth / innerHeight;
+const spot = () => wide() < .75 ? 'translate(790 800) scale(.76)' : wide() < 1.4 ? 'translate(930 800)' : 'translate(1010 800) scale(1.12)'; // clear of the words on wide screens
+function shoot() {
+  scene(frame);
+  $('snail').setAttribute('transform', spot()); $('snail').innerHTML = snail(frame);
+  $('ghost').innerHTML = playing ? '' : `<g transform="${spot()} translate(-9 0)">${snail((frame + LOOP - 1) % LOOP)}</g>`;
+  $('count').textContent = playing ? '' : `Picture ${frame + 1}`;
+  document.querySelectorAll('#strip button').forEach((b, i) => b.setAttribute('aria-current', !playing && i === frame % STEP));
+}
+function run() {
+  clearInterval(timer);
+  if (playing && visible && !document.hidden) timer = setInterval(() => { frame = (frame + 1) % LOOP; shoot(); }, 1000 / FPS);
+  $('play').textContent = playing ? 'Stop the snail' : 'Let it walk';
+}
+const jump = (f) => { playing = false; frame = (f + LOOP) % LOOP; run(); shoot(); };
+$('play').addEventListener('click', () => { playing = !playing; run(); shoot(); });
+$('on').addEventListener('click', () => jump(frame + 1)); $('back').addEventListener('click', () => jump(frame - 1));
+new IntersectionObserver(([e]) => { visible = e.isIntersecting; run(); }).observe($('hero'));
+document.addEventListener('visibilitychange', run); addEventListener('resize', shoot);
+
+$('strip').innerHTML = Array.from({ length: STEP }, (_, i) => `<li><button type="button" aria-label="Show picture ${i + 1}"><svg viewBox="-310 -372 620 400" aria-hidden="true">${snail(i)}</svg><span>${i + 1}</span></button></li>`).join('');
+$('strip').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; jump([...$('strip').querySelectorAll('button')].indexOf(b)); $('hero').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); });
+playing = !matchMedia('(prefers-reduced-motion: reduce)').matches; // asked for calm: begin with a still and let them press play
+run(); shoot();
+</script>
+</body>
+</html>
