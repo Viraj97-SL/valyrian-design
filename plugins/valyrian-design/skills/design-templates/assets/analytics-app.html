@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overview, Runnel</title>
+<!-- valyrian: {"title":"Product analytics that shows the leak","category":"Templates","use":"A multi-view analytics product, where a team must see where people leave, ask why, and hand the answer to somebody.","tags":["analytics","app","dashboard","query builder","report","settings"],"tech":"Hash routes, SVG flow and line charts, one vanilla JS state object"} -->
+<style>
+/* Copy the font file you need next to your CSS, with its -OFL.txt file. */
+@font-face{font-family:"Manrope";src:url("../../design-library/fonts/manrope.woff2") format("woff2");font-weight:200 800;font-display:swap}
+
+/* RESTYLE HERE. --flow is people who stay. --loss is only ever people who leave. --s1 to --s3 are for comparing groups, checked for colour-blind readers. */
+:root{
+  --page:#f3f0f5; --panel:#fff; --ink:#26142f; --soft:#63546b; --rule:#dcd4e0; --side:#2a1234; --side-2:#45264f;
+  --flow:#f3ab45; --flow-2:#fbdcab; --loss:#bd1741; --act:#5b2170;
+  --s1:#b96a00; --s2:#3a5fd0; --s3:#a3206b;
+  --font:"Manrope","Avenir Next","Segoe UI",system-ui,sans-serif; --gutter:clamp(1rem,3vw,3rem);
+}
+*{box-sizing:border-box}
+html{color-scheme:light;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--page);color:var(--ink);font:1rem/1.5 var(--font);font-feature-settings:"tnum"}
+h1,h2,h3,p,ul,ol,dl,dd,figure,table,fieldset{margin:0;padding:0;border:0}ul,ol{list-style:none}
+h1{font-size:clamp(2.1rem,1.2rem + 3vw,4rem);font-weight:800;letter-spacing:-.05em;line-height:1;text-wrap:balance}
+h2{font-size:1.5rem;font-weight:800;letter-spacing:-.03em;line-height:1.15}
+h3{font-size:1.0625rem;font-weight:800;letter-spacing:-.01em}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+a{color:inherit;text-underline-offset:.2em}
+:focus-visible{outline:3px solid var(--act);outline-offset:3px;border-radius:4px}
+[tabindex="-1"]:focus{outline:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip{position:absolute;left:1rem;top:.5rem;z-index:20;background:var(--ink);color:#fff;padding:.7rem 1rem}
+.skip:not(:focus){clip-path:inset(50%);width:1px;height:1px;padding:0;overflow:hidden}
+.soft{color:var(--soft)}
+.btn{min-height:44px;padding:0 1.05rem;border:2px solid var(--act);border-radius:8px;background:var(--act);color:#fff;font-weight:700;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.btn:hover{background:#451655}
+.btn.plain{background:transparent;color:var(--act)}.btn.plain:hover{background:#eadff0}
+.btn[disabled]{opacity:.55;cursor:not-allowed}
+.quiet{border:0;background:none;min-height:44px;padding:0 .5rem;font-weight:700;text-decoration:underline;text-underline-offset:.2em}
+.acts{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+.field{min-height:44px;padding:0 .75rem;border:2px solid var(--ink);border-radius:8px;background:#fff}
+
+/* SHELL. Four places, four words. On a phone they sit under the thumb. */
+.side{background:var(--side);color:#fff;display:flex;flex-direction:column}
+.side>b{font-size:1.5rem;font-weight:800;letter-spacing:-.05em;padding:1.25rem 1.25rem .1rem}
+.side>p{padding:0 1.25rem 1.25rem;color:#d9c9df}
+.side a{display:flex;align-items:center;gap:.5rem;min-height:46px;padding:0 1.25rem;text-decoration:none;font-weight:700;color:#e6dbea;border-left:4px solid transparent}
+.side a:hover{background:var(--side-2)}.side a[aria-current]{background:var(--side-2);color:#fff;border-color:var(--flow)}
+.side a b{min-width:1.5rem;padding:0 .4rem;border-radius:1rem;background:var(--flow);color:var(--ink);font-size:.8125rem;line-height:1.5rem;text-align:center}
+.side :focus-visible{outline-color:var(--flow);outline-offset:-3px}
+@media(min-width:62rem){body{display:grid;grid-template-columns:13.5rem minmax(0,1fr);min-height:100vh}.side{position:sticky;top:0;height:100vh}.side .who{margin-top:auto;padding:1.25rem}}
+@media(max-width:61.99rem){
+  .side>b{padding:.9rem var(--gutter) 0}.side>p{padding:0 var(--gutter) .8rem}.side .who{display:none}
+  .side nav{position:fixed;z-index:10;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);background:var(--side);padding-bottom:env(safe-area-inset-bottom)}
+  .side a{justify-content:center;padding:0 .25rem;min-height:56px;border-left:0;border-top:4px solid transparent;font-size:.9375rem;gap:.3rem}
+  body{padding-bottom:4rem}
+}
+main{min-width:0}
+.view{padding:clamp(1.25rem,2.6vw,2.5rem) 0 4rem}
+.view+.view{border-top:1px solid var(--rule)}
+.js .view[hidden]{display:none}.js .view+.view{border:0}
+.in{padding:0 var(--gutter)}
+.topline{display:flex;flex-wrap:wrap;gap:1rem 2.5rem;justify-content:space-between;align-items:flex-start}
+.topline>div:first-child{max-width:52rem;flex:1 1 24rem}
+.topline p{margin-top:.75rem;max-width:58ch;font-size:1.0625rem}
+.seg{display:inline-flex;border:2px solid var(--ink);border-radius:8px;overflow:hidden;background:#fff}
+.seg label{position:relative}.seg input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.seg span{display:grid;place-items:center;min-height:42px;padding:0 .9rem;font-weight:700}
+.seg label:hover span{background:var(--page)}.seg input:checked+span{background:var(--ink);color:#fff}
+.seg input:focus-visible+span{box-shadow:inset 0 0 0 3px var(--flow)}
+
+/* RIVER. The product itself is the axis: five of its own screens, and the people between them. */
+.river{overflow-x:auto;overscroll-behavior-x:contain;margin-top:1.25rem;scrollbar-width:thin}
+.bed{position:relative;min-width:66rem;width:100%}
+.bed svg{display:block;width:100%;height:auto}
+.leak{fill:var(--flow-2);transition:opacity 200ms}.leak.worst{fill:var(--loss)}
+.stop{position:absolute;left:calc(var(--x)*1%);top:0;width:16.5%;translate:-50% 0;height:100%;border:0;background:none;padding:0;text-align:center;border-radius:10px}
+.stop .n{position:absolute;left:0;right:0;top:1.5%;line-height:1.25}
+.stop .n b{display:block;font-size:1.375rem;font-weight:800;letter-spacing:-.03em}
+.stop .ring{position:absolute;left:18%;right:18%;top:17.5%;height:61%;border-radius:1.6rem}
+.stop:hover .ring{box-shadow:0 0 0 3px var(--ink)}.stop[aria-pressed=true] .ring{box-shadow:0 0 0 4px var(--act)}
+.stop:focus-visible{outline-offset:-4px}
+.gone{position:absolute;left:calc(var(--x)*1%);bottom:2%;font-weight:700;line-height:1.25;pointer-events:none;background:rgb(243 240 245/.9);padding:.1rem .4rem;border-radius:5px}
+.gone.worst{color:var(--loss);font-size:1.1875rem;font-weight:800}
+
+.detail{background:var(--panel);padding:clamp(1.25rem,2.6vw,2.25rem) var(--gutter);display:grid;gap:2rem clamp(2rem,4vw,4rem)}
+@media(min-width:70rem){.detail{grid-template-columns:1.1fr 1fr 1fr}}
+.detail h2+p{margin-top:.6rem;max-width:44ch}.detail .acts{margin-top:1.25rem}
+.hbar{display:grid;gap:.75rem;margin-top:.9rem}
+.hbar li{display:grid;grid-template-columns:1fr auto;gap:.15rem 1rem}
+.hbar i{grid-column:1/-1;display:block;height:.7rem;border-radius:0 4px 4px 0;background:var(--loss);width:calc(var(--p)*1%);min-width:3px}
+.hbar b{font-weight:800}
+.alert{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin-top:1rem}.alert input{width:5rem}
+.news{padding-top:2.25rem}
+.news ul{margin-top:.5rem}
+.news li{display:grid;gap:.25rem 2rem;padding:1rem 0;border-top:1px solid var(--rule);align-items:center}
+.news li strong{font-size:1.1875rem;letter-spacing:-.02em;line-height:1.3;display:block}
+@media(min-width:48rem){.news li{grid-template-columns:minmax(0,1fr) 9rem auto}}
+.news svg{display:block;width:9rem;height:2.75rem;overflow:visible}
+
+/* EXPLORE. A query should read like the question somebody asked aloud. */
+.sentence{font-size:clamp(1.35rem,1rem + 1.5vw,2.25rem);font-weight:800;letter-spacing:-.035em;line-height:1.75}
+.sentence select{max-width:100%;padding:0 2.1rem .05em .35rem;border:0;border-bottom:3px solid var(--act);background:#eadff0 linear-gradient(45deg,transparent 50%,var(--act) 50%) right 1.15rem center/.55rem .4rem no-repeat;background-image:linear-gradient(45deg,transparent 50%,var(--act) 50%),linear-gradient(-45deg,transparent 50%,var(--act) 50%);background-position:right 1.1rem center,right .65rem center;border-radius:5px 5px 0 0;appearance:none;font-weight:800;letter-spacing:inherit;color:var(--act);cursor:pointer;min-height:1.35em;text-overflow:ellipsis}
+.sheet{background:var(--panel);margin-top:1.5rem;padding:clamp(1.25rem,2.6vw,2.25rem) var(--gutter)}
+.found{font-size:1.25rem;font-weight:700;letter-spacing:-.02em;max-width:56ch;line-height:1.35;min-height:2.7em}
+.legend{display:flex;flex-wrap:wrap;gap:.25rem 1.5rem;margin-top:1rem}
+.legend label{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;font-weight:700;cursor:pointer}
+.legend input{appearance:none;width:1.35rem;height:1.35rem;margin:0;border:3px solid var(--c);border-radius:5px;background:#fff;cursor:pointer}.legend input:checked{background:var(--c)}
+.chart{position:relative;margin-top:.5rem}
+.chart svg{display:block;width:100%;height:auto;overflow:visible;font:600 14px var(--font);fill:var(--ink)}
+.chart .g{stroke:var(--rule)}.chart .l{fill:none;stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
+.tip{position:absolute;top:0;z-index:2;pointer-events:none;background:var(--ink);color:#fff;border-radius:8px;padding:.6rem .8rem;font-size:.9375rem;line-height:1.45;white-space:nowrap}
+.tip i{display:inline-block;width:.7rem;height:.7rem;border-radius:2px;background:var(--c);margin-right:.45rem;box-shadow:0 0 0 1.5px #fff}
+.none{padding:3.5rem 1rem;text-align:center;display:grid;gap:.75rem;justify-items:center;background:var(--page);border-radius:8px;margin-top:1rem}
+details{margin-top:1.25rem}summary{min-height:44px;display:inline-flex;align-items:center;font-weight:700;cursor:pointer;text-decoration:underline;text-underline-offset:.2em}
+.tbl{max-height:22rem;overflow:auto}.tbl table{border-collapse:collapse;min-width:20rem}.tbl th,.tbl td{padding:.45rem 1.75rem .45rem 0;text-align:right;border-bottom:1px solid var(--rule)}.tbl th:first-child{text-align:left}.tbl thead th{position:sticky;top:0;background:#fff}
+
+/* REPORT. It is a letter with charts in it, because that is how it gets read. */
+.paper{background:var(--panel);max-width:58rem;margin:1.5rem auto 0;padding:clamp(1.25rem,5vw,4rem)}
+.paper textarea{display:block;width:100%;border:0;border-left:3px solid var(--rule);padding:.4rem .9rem;margin-top:.75rem;background:none;resize:vertical;font-size:1.0625rem;line-height:1.55;field-sizing:content;min-height:3.5rem}
+.paper textarea.t{resize:none;min-height:0;margin:0;width:100%;border:0;border-bottom:2px dashed var(--rule);font-size:clamp(1.75rem,1.2rem + 2vw,3rem);font-weight:800;letter-spacing:-.045em;line-height:1.1;padding:.2rem 0;background:none}
+.paper textarea:hover{border-color:var(--act)}
+.item{padding:2rem 0 1.25rem;border-top:2px solid var(--ink);margin-top:2rem}
+.item .acts{margin-top:.5rem}
+.sent{background:var(--flow-2);padding:1rem 1.25rem;border-radius:8px;margin-top:1rem;font-weight:600}
+
+/* SETTINGS */
+.set{display:grid;gap:0 4rem;max-width:72rem}
+.set section{display:grid;gap:1rem 4rem;padding:2rem 0;border-top:2px solid var(--ink)}
+@media(min-width:56rem){.set section{grid-template-columns:19rem minmax(0,1fr)}}
+.set section>div:first-child p{margin-top:.35rem;color:var(--soft);max-width:36ch}
+.rows{display:grid;gap:.9rem}.rows label{font-weight:700;display:block}
+.rows .field{width:min(100%,24rem);margin-top:.3rem;display:block}
+.rows .field[aria-invalid=true]{border-color:var(--loss)}
+.err{color:var(--loss);font-weight:700}.err:empty{display:none}
+.check{display:flex!important;gap:.75rem;align-items:flex-start;min-height:44px}.check input{width:1.4rem;height:1.4rem;margin:.1rem 0 0;accent-color:var(--act);flex:none}
+.save{position:sticky;bottom:0;z-index:5;background:var(--ink);color:#fff;padding:.75rem var(--gutter);display:flex;flex-wrap:wrap;gap:.75rem 1.5rem;align-items:center;justify-content:space-between}
+.save[hidden]{display:none}.save .btn{background:var(--flow);border-color:var(--flow);color:var(--ink)}.save .quiet{color:#fff}.save :focus-visible{outline-color:#fff}
+.toast{position:fixed;z-index:12;left:50%;bottom:1.5rem;translate:-50% 0;background:var(--ink);color:#fff;border-radius:10px;padding:.6rem .75rem .6rem 1.25rem;display:flex;gap:.75rem;align-items:center;width:max-content;max-width:calc(100vw - 2rem);box-shadow:0 .6rem 1.6rem rgb(38 20 47/.35);animation:up 220ms ease-out}
+.toast:empty{display:none}.toast .quiet,.toast a{color:var(--flow)}.toast :focus-visible{outline-color:#fff}.toast a{white-space:nowrap;font-weight:700;line-height:44px;padding-right:.5rem}
+@keyframes up{from{transform:translateY(1rem);opacity:0}}
+@media(max-width:61.99rem){.toast{bottom:5rem}.save{bottom:calc(3.5rem + env(safe-area-inset-bottom))}}
+html:not(.js) :is(.acts,.seg,.alert,details,.save){display:none}
+@media print{.side,.topline .acts,.item .acts,.toast,.skip{display:none!important}body{display:block;background:#fff}.paper{padding:0}}
+html:not(.js) .view[hidden]{display:block}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="side"><b>Runnel</b><p>Fretwork, the guitar app</p>
+  <nav aria-label="Views"><a href="#/overview">Overview</a><a href="#/explore">Explore</a><a href="#/report">Report <b id="count" data-pre>1</b></a><a href="#/settings">Settings</a></nav>
+  <p class="who">Signed in as Imke. All data is invented.</p></header>
+<main id="main">
+<section class="view" id="overview" aria-labelledby="h-overview">
+  <div class="in topline"><div><h1 id="h-overview" tabindex="-1" data-pre>Nearly one in three leaves at “Tune up”</h1><p id="lede" data-pre>3,624 people in 28 days, more than at any other screen. It was one in four until 11 June, when version 4.2 went out. Only Android changed.</p></div>
+    <fieldset class="seg" id="range"><legend class="sr">Period</legend><label><input type="radio" name="r" value="7"><span>7 days</span></label><label><input type="radio" name="r" value="28" checked><span>28 days</span></label><label><input type="radio" name="r" value="90"><span>90 days</span></label></fieldset></div>
+  <div class="river" tabindex="0" role="region" aria-label="People moving through five screens. Choose a screen for detail."><div class="bed" id="bed" data-pre><svg viewBox="0 0 1320 470" aria-hidden="true"><path fill="var(--flow)" d="M130 139.5C262.5 139.5 262.5 144.97 395 144.97V299.02C262.5 299.02 262.5 293.55 130 293.55Z"></path><path class="leak" d="M130 293.55C240 293.55 263.47 303.55 263.47 392V430H252.52V392C252.52 334.5 230 304.5 130 304.5Z"></path><path fill="var(--flow)" d="M395 144.97C527.5 144.97 527.5 168.78 660 168.78V275.21C527.5 275.21 527.5 251.39 395 251.39Z"></path><path class="leak worst" d="M395 251.39C505 251.39 546.81 261.39 546.81 392V430H499.18V392C499.18 329.02 495 299.02 395 299.02Z"></path><path fill="var(--flow)" d="M660 168.78C792.5 168.78 792.5 176.60 925 176.60V267.39C792.5 267.39 792.5 259.57 660 259.57Z"></path><path class="leak" d="M660 259.57C770 259.57 795.82 269.57 795.82 392V430H780.17V392C780.17 305.21 760 275.21 660 275.21Z"></path><path fill="var(--flow)" d="M925 176.60C1057.5 176.60 1057.5 185.73 1190 185.73V258.26C1057.5 258.26 1057.5 249.13 925 249.13Z"></path><path class="leak" d="M925 249.13C1035 249.13 1062.13 259.13 1062.13 392V430H1043.86V392C1043.86 297.39 1025 267.39 925 267.39Z"></path><path fill="var(--flow)" d="M1190 185.73H1320V258.26H1190Z"></path><g transform="translate(70 88)"><rect x="-6" y="-6" width="132" height="276" rx="24" fill="#26142f"></rect><rect width="120" height="264" rx="18" fill="#fff"></rect><rect x="42" y="8" width="36" height="7" rx="4" fill="#26142f"></rect><g transform="translate(0 40)"><circle cx="60" cy="88" r="32" fill="#f3ab45"></circle><circle cx="60" cy="88" r="11" fill="#26142f"></circle><path d="M60 88 94 34" stroke="#26142f" stroke-width="11"></path><path d="M88 44l12-20 12 7-12 20Z" fill="#26142f"></path><rect x="22" y="140" width="76" height="22" rx="11" fill="#5b2170"></rect></g></g><g transform="translate(335 88)"><rect x="-6" y="-6" width="132" height="276" rx="24" fill="#26142f"></rect><rect width="120" height="264" rx="18" fill="#fff"></rect><rect x="42" y="8" width="36" height="7" rx="4" fill="#26142f"></rect><g transform="translate(0 40)"><path d="M22 108a38 38 0 0 1 76 0" fill="none" stroke="#dcd4e0" stroke-width="9"></path><path d="M66 71a38 38 0 0 1 32 37" fill="none" stroke="#bd1741" stroke-width="9"></path><path d="M60 108 82 78" stroke="#26142f" stroke-width="5" stroke-linecap="round"></path><circle cx="60" cy="108" r="6" fill="#26142f"></circle><text x="60" y="146" font-size="28" font-weight="800" text-anchor="middle" fill="#26142f">E</text></g></g><g transform="translate(600 88)"><rect x="-6" y="-6" width="132" height="276" rx="24" fill="#26142f"></rect><rect width="120" height="264" rx="18" fill="#fff"></rect><rect x="42" y="8" width="36" height="7" rx="4" fill="#26142f"></rect><g transform="translate(0 40)"><path d="M32 52h56v84H32zM46 52v84M60 52v84M74 52v84M32 80h56M32 108h56" fill="none" stroke="#26142f" stroke-width="3"></path><path d="M30 51h60" stroke="#26142f" stroke-width="7"></path><circle cx="46" cy="94" r="7.5" fill="#f3ab45" stroke="#26142f" stroke-width="2.5"></circle><circle cx="60" cy="94" r="7.5" fill="#f3ab45" stroke="#26142f" stroke-width="2.5"></circle><circle cx="74" cy="66" r="7.5" fill="#f3ab45" stroke="#26142f" stroke-width="2.5"></circle></g></g><g transform="translate(865 88)"><rect x="-6" y="-6" width="132" height="276" rx="24" fill="#26142f"></rect><rect width="120" height="264" rx="18" fill="#fff"></rect><rect x="42" y="8" width="36" height="7" rx="4" fill="#26142f"></rect><g transform="translate(0 40)"><path d="M20 60h80M20 70h80M20 80h80M20 112h80M20 122h80M20 132h80" stroke="#b9acbf" stroke-width="2.5"></path><g fill="#26142f"><circle cx="36" cy="78" r="6"></circle><circle cx="60" cy="68" r="6"></circle><circle cx="84" cy="62" r="6"></circle><circle cx="36" cy="120" r="6"></circle></g><path d="M41 78V52M65 68V44M89 62V40M41 120V96" stroke="#26142f" stroke-width="3"></path><rect x="56" y="104" width="44" height="36" rx="5" fill="#f3ab45" opacity=".85"></rect></g></g><g transform="translate(1130 88)"><rect x="-6" y="-6" width="132" height="276" rx="24" fill="#26142f"></rect><rect width="120" height="264" rx="18" fill="#fff"></rect><rect x="42" y="8" width="36" height="7" rx="4" fill="#26142f"></rect><g transform="translate(0 40)"><path d="M60 134C20 108 26 66 46 66q10 0 14 12 4-12 14-12c20 0 26 42-14 68Z" fill="#bd1741" stroke="#26142f" stroke-width="3"></path><path d="M34 154h52" stroke="#dcd4e0" stroke-width="7" stroke-linecap="round"></path></g></g></svg><button class="stop" style="--x:9.84" data-step="0" aria-pressed="false"><span class="n">Welcome<b>12,555</b></span><span class="ring"></span></button><button class="stop" style="--x:29.92" data-step="1" aria-pressed="true"><span class="n">Tune up<b>11,722</b></span><span class="ring"></span></button><button class="stop" style="--x:50" data-step="2" aria-pressed="false"><span class="n">First chord<b>8,098</b></span><span class="ring"></span></button><button class="stop" style="--x:70.07" data-step="3" aria-pressed="false"><span class="n">First song<b>6,908</b></span><span class="ring"></span></button><button class="stop" style="--x:90.15" data-step="4" aria-pressed="false"><span class="n">Save it<b>5,518</b></span><span class="ring"></span></button><span class="gone" style="--x:20.41">832 left<br>7%</span><span class="gone worst" style="--x:41.88">3,624 left<br>31%</span><span class="gone" style="--x:60.74">1,190 left<br>15%</span><span class="gone" style="--x:80.91">1,389 left<br>20%</span></div></div>
+  <div class="detail" id="detail" data-pre><div><h2>31% leave at “Tune up”</h2><p>Version 4.2 asks for the microphone before it says why. People who say no see an empty tuner and no way back.</p><div class="acts"><a class="btn" href="#/explore" data-open="1">Look closer</a><button class="btn plain" data-add="1">Add to report</button></div><form class="alert" data-watch="1"><label for="al" style="font-weight:700">Tell me above</label><input class="field" id="al" type="number" min="1" max="99" value="36"><span>%</span><button class="btn plain">Watch</button><p class="err" id="ale" style="flex-basis:100%"></p></form></div><div><h3>Who leaves here</h3><ul class="hbar"><li><span>iPhone</span><b>27%</b><i style="--p:43.13"></i></li><li><span>Android</span><b>34%</b><i style="--p:54.81"></i></li><li><span>Tablet</span><b>32%</b><i style="--p:50.40"></i></li></ul></div><div><h3>The last thing they did</h3><ul class="hbar"><li><span>Said no to the microphone</span><b>58%</b><i style="--p:58;background:var(--ink)"></i></li><li><span>Tuned two strings, then stopped</span><b>24%</b><i style="--p:24;background:var(--ink)"></i></li><li><span>Closed it while the needle was moving</span><b>18%</b><i style="--p:18;background:var(--ink)"></i></li></ul></div></div>
+  <div class="in news"><h2>Also worth knowing</h2><ul id="news" data-pre><li><div><strong>More people are arriving</strong>About 448 a day, up from 410 in the spring.</div><svg viewBox="0 0 140 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0.0 2.0L2.4 16.1L4.7 28.3L7.1 33.8L9.5 38.0L11.9 37.4L14.2 34.6L16.6 36.4L19.0 33.6L21.4 30.4L23.7 32.3L26.1 31.9L28.5 30.3L30.8 26.8L33.2 24.4L35.6 23.3L38.0 24.1L40.3 20.3L42.7 19.5L45.1 21.1L47.5 24.4L49.8 25.9L52.2 28.4L54.6 27.4L56.9 29.7L59.3 31.2L61.7 28.5L64.1 30.1L66.4 30.1L68.8 28.1L71.2 27.1L73.6 27.9L75.9 26.5L78.3 26.9L80.7 23.8L83.1 22.7L85.4 23.2L87.8 24.8L90.2 22.3L92.5 21.3L94.9 23.3L97.3 22.7L99.7 23.0L102.0 22.9L104.4 24.4L106.8 24.0L109.2 21.6L111.5 21.3L113.9 22.5L116.3 23.9L118.6 24.8L121.0 23.5L123.4 23.6L125.8 22.5L128.1 19.8L130.5 19.4L132.9 16.8L135.3 17.8L137.6 14.9L140.0 14.4" fill="none" stroke="var(--act)" stroke-width="2.5" vector-effect="non-scaling-stroke"></path></svg><a class="btn plain" href="#/explore" data-q="{&quot;m&quot;:4,&quot;by&quot;:2,&quot;r&quot;:90}" aria-label="Look closer: More people are arriving">Look closer</a></li><li><div><strong>Tablets lose people a little at every screen</strong>No single leak. The layout is the phone one, stretched.</div><svg viewBox="0 0 140 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0.0 38.0L2.4 25.5L4.7 13.1L7.1 14.4L9.5 7.1L11.9 16.3L14.2 16.3L16.6 14.3L19.0 18.7L21.4 20.0L23.7 21.6L26.1 31.1L28.5 26.1L30.8 26.0L33.2 21.7L35.6 13.5L38.0 17.6L40.3 15.1L42.7 8.0L45.1 11.3L47.5 8.3L49.8 10.6L52.2 18.9L54.6 13.4L56.9 16.1L59.3 25.9L61.7 21.5L64.1 25.6L66.4 27.4L68.8 22.0L71.2 29.6L73.6 29.0L75.9 25.1L78.3 24.8L80.7 27.4L83.1 27.6L85.4 22.9L87.8 24.1L90.2 28.4L92.5 19.8L94.9 24.3L97.3 15.5L99.7 7.3L102.0 9.7L104.4 8.7L106.8 5.0L109.2 8.4L111.5 2.0L113.9 4.2L116.3 13.7L118.6 13.5L121.0 9.8L123.4 10.7L125.8 16.4L128.1 18.7L130.5 16.5L132.9 13.9L135.3 17.8L137.6 15.5L140.0 8.3" fill="none" stroke="var(--act)" stroke-width="2.5" vector-effect="non-scaling-stroke"></path></svg><a class="btn plain" href="#/explore" data-q="{&quot;m&quot;:2,&quot;by&quot;:0,&quot;r&quot;:90}" aria-label="Look closer: Tablets lose people a little at every screen">Look closer</a></li></ul></div>
+</section>
+<section class="view" id="explore" aria-labelledby="h-explore" hidden>
+  <div class="in"><h1 id="h-explore" tabindex="-1" class="sr">Explore</h1><p class="sentence" id="query" data-pre>Show me <select data-k="m" aria-label="What to show"><option value="0">people who got past the welcome screen</option><option value="1" selected="">people who finished tuning</option><option value="2">people who played a first chord through</option><option value="3">people who finished a first song</option><option value="4">new people</option></select> <select data-k="by" aria-label="How to split it"><option value="0" selected="">by kind of phone</option><option value="1">by app version</option><option value="2">all together</option></select> for the last <select data-k="r" aria-label="Period"><option value="7">7 days</option><option value="28" selected="">28 days</option><option value="90">90 days</option></select></p></div>
+  <div class="sheet"><p class="found" id="found" aria-live="polite" data-pre>Android went down, from 74% to 53%. The others stayed where they were, so look at what changed for Android only.</p><div class="legend" id="legend" data-pre><label style="--c:var(--s1)"><input type="checkbox" value="iPhone" checked="">iPhone</label><label style="--c:var(--s2)"><input type="checkbox" value="Android" checked="">Android</label><label style="--c:var(--s3)"><input type="checkbox" value="Tablet" checked="">Tablet</label></div><div id="plot" data-pre><div class="chart" id="chart" tabindex="0" role="group" aria-label="Chart. Left and right arrows read each day."><svg viewBox="0 0 1100 360" role="img" aria-label="Line chart, people who finished tuning, last 28 days. iPhone: 71% to 72%; Android: 73% to 53%; Tablet: 67% to 69%."><path class="g" d="M48 326H988"></path><text x="0" y="331">40%</text><path class="g" d="M48 253H988"></path><text x="0" y="258">50%</text><path class="g" d="M48 180H988"></path><text x="0" y="185">60%</text><path class="g" d="M48 107H988"></path><text x="0" y="112">70%</text><path class="g" d="M48 34H988"></path><text x="0" y="39">80%</text><text x="48" y="352" text-anchor="start">26 May</text><text x="291.70" y="352" text-anchor="middle">2 Jun</text><text x="535.40" y="352" text-anchor="middle">9 Jun</text><text x="744.29" y="352" text-anchor="middle">15 Jun</text><text x="988" y="352" text-anchor="end">22 Jun</text><path d="M605.03 22V326" stroke="var(--ink)" stroke-dasharray="3 5"></path><text x="611.03" y="18" text-anchor="start">4.2 goes out</text><path class="l" stroke="var(--s1)" d="M48.0 98.9L82.8 93.0L117.6 68.7L152.4 77.0L187.3 80.1L222.1 92.3L256.9 81.1L291.7 80.2L326.5 85.5L361.3 78.7L396.1 68.3L431.0 76.2L465.8 83.0L500.6 102.9L535.4 85.2L570.2 78.6L605.0 87.0L639.9 75.9L674.7 98.3L709.5 85.6L744.3 99.7L779.1 85.3L813.9 82.9L848.7 66.9L883.6 97.0L918.4 75.2L953.2 102.3L988.0 89.5"></path><path class="l" stroke="var(--s2)" d="M48.0 85.3L82.8 81.3L117.6 67.2L152.4 81.8L187.3 79.6L222.1 67.9L256.9 91.8L291.7 85.2L326.5 70.2L361.3 74.9L396.1 77.6L431.0 79.1L465.8 82.8L500.6 82.8L535.4 77.6L570.2 85.0L605.0 110.8L639.9 164.1L674.7 230.1L709.5 233.6L744.3 238.5L779.1 240.2L813.9 223.8L848.7 243.8L883.6 224.3L918.4 227.2L953.2 230.2L988.0 230.0"></path><path class="l" stroke="var(--s3)" d="M48.0 127.5L82.8 140.8L117.6 105.7L152.4 112.1L187.3 118.2L222.1 114.4L256.9 144.3L291.7 135.6L326.5 103.1L361.3 126.8L396.1 124.0L431.0 121.7L465.8 127.8L500.6 108.2L535.4 119.9L570.2 123.1L605.0 125.6L639.9 108.3L674.7 90.6L709.5 126.7L744.3 93.6L779.1 97.9L813.9 135.1L848.7 91.0L883.6 118.2L918.4 121.0L953.2 129.1L988.0 112.1"></path><text x="1000" y="94.46" font-weight="800">iPhone</text><text x="1000" y="117.10" font-weight="800">Tablet</text><text x="1000" y="235.04" font-weight="800">Android</text><g class="cur"></g></svg></div></div>
+    <div class="acts" style="margin-top:1.25rem"><button class="btn" id="add">Add to report</button></div>
+    <details><summary>See the numbers</summary><div class="tbl" tabindex="0" id="tbl"></div></details></div>
+</section>
+<section class="view" id="report" aria-labelledby="h-report" hidden>
+  <div class="in topline"><div><h1 id="h-report" tabindex="-1">Say it to someone</h1><p>Charts you added, in the order you want them read. Write one sentence under each. If you cannot, take the chart out.</p></div><div class="acts" id="repacts" data-pre><button class="btn" data-r="copy">Copy as text</button><button class="btn plain" data-r="print">Print</button></div></div>
+  <div class="in" id="sent" role="status"></div>
+  <div class="paper" id="paper" data-pre><label class="sr" for="rt">Report title</label><textarea class="t" id="rt" rows="1">Why new players stop at the tuner</textarea><section class="item" data-i="0"><h2>People who finished tuning, by kind of phone, last 28 days</h2><p class="soft" style="margin-top:.35rem">Android went down, from 74% to 53%. The others stayed where they were, so look at what changed for Android only.</p><div class="chart"><svg viewBox="0 0 840 320" role="img" aria-label="Line chart, people who finished tuning, last 28 days. iPhone: 71% to 72%; Android: 73% to 53%; Tablet: 67% to 69%."><path class="g" d="M48 286H728"></path><text x="0" y="291">40%</text><path class="g" d="M48 223H728"></path><text x="0" y="228">50%</text><path class="g" d="M48 160H728"></path><text x="0" y="165">60%</text><path class="g" d="M48 97H728"></path><text x="0" y="102">70%</text><path class="g" d="M48 34H728"></path><text x="0" y="39">80%</text><text x="48" y="312" text-anchor="start">26 May</text><text x="224.29" y="312" text-anchor="middle">2 Jun</text><text x="400.59" y="312" text-anchor="middle">9 Jun</text><text x="551.70" y="312" text-anchor="middle">15 Jun</text><text x="728" y="312" text-anchor="end">22 Jun</text><path d="M450.96 22V286" stroke="var(--ink)" stroke-dasharray="3 5"></path><text x="456.96" y="18" text-anchor="start">4.2 goes out</text><path class="l" stroke="var(--s1)" d="M48.0 90.0L73.2 84.9L98.4 63.9L123.6 71.1L148.7 73.8L173.9 84.3L199.1 74.7L224.3 73.9L249.5 78.4L274.7 72.6L299.9 63.6L325.0 70.4L350.2 76.2L375.4 93.5L400.6 78.2L425.8 72.5L451.0 79.7L476.1 70.2L501.3 89.5L526.5 78.5L551.7 90.7L576.9 78.2L602.1 76.2L627.3 62.4L652.4 88.3L677.6 69.5L702.8 93.0L728.0 81.9"></path><path class="l" stroke="var(--s2)" d="M48.0 78.3L73.2 74.8L98.4 62.6L123.6 75.3L148.7 73.3L173.9 63.3L199.1 83.9L224.3 78.2L249.5 65.3L274.7 69.3L299.9 71.6L325.0 72.9L350.2 76.1L375.4 76.1L400.6 71.6L425.8 78.0L451.0 100.2L476.1 146.3L501.3 203.3L526.5 206.2L551.7 210.5L576.9 212.0L602.1 197.8L627.3 215.0L652.4 198.2L677.6 200.8L702.8 203.4L728.0 203.2"></path><path class="l" stroke="var(--s3)" d="M48.0 114.7L73.2 126.2L98.4 95.9L123.6 101.4L148.7 106.6L173.9 103.4L199.1 129.2L224.3 121.7L249.5 93.6L274.7 114.1L299.9 111.7L325.0 109.7L350.2 114.9L375.4 98.1L400.6 108.1L425.8 110.9L451.0 113.0L476.1 98.2L501.3 82.9L526.5 114.0L551.7 85.5L576.9 89.1L602.1 121.3L627.3 83.2L652.4 106.7L677.6 109.1L702.8 116.1L728.0 101.4"></path><text x="740" y="86.87" font-weight="800">iPhone</text><text x="740" y="106.40" font-weight="800">Tablet</text><text x="740" y="208.19" font-weight="800">Android</text><g class="cur"></g></svg></div><label class="sr" for="no0">What this means</label><textarea id="no0" rows="2" placeholder="What does this mean, in one sentence?">Android fell by about twenty points in three days. Nothing moved on iPhone.</textarea><div class="acts"><button class="quiet" data-r="up" disabled="" hidden="">Move up</button><button class="quiet" data-r="down" disabled="" hidden="">Move down</button><button class="quiet" data-r="del">Take out</button></div></section></div>
+</section>
+<section class="view" id="settings" aria-labelledby="h-settings" hidden>
+  <div class="in"><h1 id="h-settings" tabindex="-1">Settings</h1><form class="set" id="set" style="margin-top:1.75rem" novalidate data-pre><section><div><h2>Screen names</h2><p>Use the words your team says. They change everywhere on Overview.</p></div><div class="rows"><div><label for="s0">Screen 1</label><input class="field" id="s0" data-n="0" value="Welcome" maxlength="18" aria-describedby="se0"><p class="err" id="se0"></p></div><div><label for="s1">Screen 2</label><input class="field" id="s1" data-n="1" value="Tune up" maxlength="18" aria-describedby="se1"><p class="err" id="se1"></p></div><div><label for="s2">Screen 3</label><input class="field" id="s2" data-n="2" value="First chord" maxlength="18" aria-describedby="se2"><p class="err" id="se2"></p></div><div><label for="s3">Screen 4</label><input class="field" id="s3" data-n="3" value="First song" maxlength="18" aria-describedby="se3"><p class="err" id="se3"></p></div><div><label for="s4">Screen 5</label><input class="field" id="s4" data-n="4" value="Save it" maxlength="18" aria-describedby="se4"><p class="err" id="se4"></p></div></div></section>
+  <section><div><h2>Time</h2><p>Decides where one day ends and the next begins.</p></div><div class="rows"><div><label for="zone">Time zone</label><select class="field" id="zone" data-k="zone"><option selected="">Europe/Berlin</option><option>Europe/London</option><option>America/New_York</option><option>Asia/Colombo</option><option>Asia/Tokyo</option></select></div><label class="check"><input type="checkbox" data-k="digest" checked=""><span>Send me the headline every Monday</span></label></div></section>
+  <section><div><h2>What we keep</h2><p>We count people without knowing who they are. No names, no addresses, no recordings of the microphone.</p></div><div class="rows"><div><label for="keep">Delete events after</label><select class="field" id="keep" data-k="keep"><option>3 months</option><option selected="">14 months</option><option>26 months</option></select></div><label class="check"><input type="checkbox" data-k="staff"><span>Count our own team as well</span></label></div></section>
+  <section><div><h2>Delete everything</h2><p>Removes all events and reports for Fretwork. It cannot be undone.</p></div><div class="rows"><div><label for="del">Type Fretwork to confirm</label><input class="field" id="del" autocomplete="off"></div><div><button type="button" class="btn" id="delbtn" disabled="" style="background:var(--loss);border-color:var(--loss)">Delete all data</button></div><p id="delmsg" role="status"></p></div></section></form></div>
+  <div class="save" id="save" hidden><span>You have changes that are not saved.</span><span class="acts"><button class="quiet" id="revert">Throw away</button><button class="btn" id="dosave">Save changes</button></span></div>
+</section>
+</main>
+<div id="toast" role="status" class="toast"></div>
+<div class="sr" role="status" id="live"></div>
+
+<script>
+document.documentElement.classList.add('js');
+const $=id=>document.getElementById(id), esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])), n0=n=>Math.round(n).toLocaleString('en-GB'), avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
+const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+
+/* ---------- DATA. 90 invented days, ending Sunday 22 June. Swap for your own API; the views only call series() and funnel(). ---------- */
+const DAYS=90, DROP=DAYS-12;                                   // version 4.2 went out 12 days before the end
+const dayName=i=>{const d=new Date(Date.UTC(2025,5,22)-(DAYS-1-i)*864e5);return d.getUTCDate()+' '+['Jan','Feb','Mar','Apr','May','Jun'][d.getUTCMonth()]};
+const GROUPS={phone:[['iPhone',.42],['Android',.48],['Tablet',.10]],version:[['4.1',.55],['4.2',.45]],all:[['Everyone',1]]};
+const BASE={phone:[[93,94,92],[73,74,68],[86,85,82],[81,80,77]]};
+const mem={};
+function daily(step,by,g){const k=step+by+g;if(mem[k])return mem[k];const r=rng(step*97+g*13+(by=='version'?500:7)),out=[];
+  for(let i=0;i<DAYS;i++){let v;if(by=='all'){v=GROUPS.phone.reduce((s,[,w],j)=>s+w*daily(step,'phone',j)[i],0)}
+    else if(by=='version'){v=g?(i<DROP?null:[93,57,85,80][step]+(r()+r()-1)*3):[93,73,85,80][step]+(r()+r()-1)*2.5}
+    else{v=BASE.phone[step][g]+(r()+r()-1)*(g==2?5:2.6)+Math.sin(i/7*6.28)*.8;if(step==1&&g==1&&i>=DROP)v-=21*Math.min(1,(i-DROP+1)/3)}
+    out.push(v)}
+  return mem[k]=out}
+const installs=(()=>{const r=rng(3);return Array.from({length:DAYS},(_,i)=>400+i*.7+Math.sin(i/7*6.28)*38+(r()+r()-1)*40)})();
+const METRICS=[['people who got past the welcome screen',0],['people who finished tuning',1],['people who played a first chord through',2],['people who finished a first song',3],['new people',-1]];
+const BYS=[['by kind of phone','phone'],['by app version','version'],['all together','all']];
+function series(q){const[,step]=METRICS[q.m],by=BYS[q.by][1];return GROUPS[by].map(([name,w],g)=>({name:by=='version'?'Version '+name:name,c:`var(--s${g+1})`,v:(step<0?installs.map((v,i)=>by=='version'?(g?(i<DROP?null:v*Math.min(.9,(i-DROP+1)*.12)):(i<DROP?v:v*(1-Math.min(.9,(i-DROP+1)*.12)))):v*w):daily(step,by,g)).slice(-q.r)}))}
+function funnel(r){let n=installs.slice(-r).reduce((a,b)=>a+b,0);const o=[n];for(let s=0;s<4;s++){n*=avg(daily(s,'all',0).slice(-r))/100;o.push(n)}return o}
+
+/* ---------- STATE. One object. Every view is drawn from it. ---------- */
+let st={r:28,step:1,q:{m:1,by:0,r:28},off:{},alert:{},
+  names:['Welcome','Tune up','First chord','First song','Save it'],zone:'Europe/Berlin',keep:'14 months',staff:false,digest:true,
+  title:'Why new players stop at the tuner',items:[{q:{m:1,by:0,r:28},note:'Android fell by about twenty points in three days. Nothing moved on iPhone.'}],to:null};
+const says=[
+  {why:['Closed the app',61],l:[['Read the welcome and closed it',61],['Looked at the price',27],['Did nothing for a minute',12]],t:'Most of these people were only looking. A small leak here is normal.'},
+  {why:[],l:[['Said no to the microphone',58],['Tuned two strings, then stopped',24],['Closed it while the needle was moving',18]],t:'Version 4.2 asks for the microphone before it says why. People who say no see an empty tuner and no way back.'},
+  {why:[],l:[['Repeated bar one four times or more',46],['Lowered the speed, then left',31],['Took a call',23]],t:'The first chord is a real step. People who lower the speed usually come back the next day.'},
+  {why:[],l:[['Stopped at the second change',52],['Skipped to the end',30],['Chose another song',18]],t:'Songs with two chords keep more people than songs with three.'},
+  {why:[],l:[],t:'The last screen. Everybody who arrives here has played something, which is the point of the app.'}];
+
+/* ---------- OVERVIEW ---------- */
+const MINI=[ // the five screens of the product, drawn small. Replace with crops of your own.
+  '<circle cx="60" cy="88" r="32" fill="#f3ab45"/><circle cx="60" cy="88" r="11" fill="#26142f"/><path d="M60 88 94 34" stroke="#26142f" stroke-width="11"/><path d="M88 44l12-20 12 7-12 20Z" fill="#26142f"/><rect x="22" y="140" width="76" height="22" rx="11" fill="#5b2170"/>',
+  '<path d="M22 108a38 38 0 0 1 76 0" fill="none" stroke="#dcd4e0" stroke-width="9"/><path d="M66 71a38 38 0 0 1 32 37" fill="none" stroke="#bd1741" stroke-width="9"/><path d="M60 108 82 78" stroke="#26142f" stroke-width="5" stroke-linecap="round"/><circle cx="60" cy="108" r="6" fill="#26142f"/><text x="60" y="146" font-size="28" font-weight="800" text-anchor="middle" fill="#26142f">E</text>',
+  '<path d="M32 52h56v84H32zM46 52v84M60 52v84M74 52v84M32 80h56M32 108h56" fill="none" stroke="#26142f" stroke-width="3"/><path d="M30 51h60" stroke="#26142f" stroke-width="7"/><circle cx="46" cy="94" r="7.5" fill="#f3ab45" stroke="#26142f" stroke-width="2.5"/><circle cx="60" cy="94" r="7.5" fill="#f3ab45" stroke="#26142f" stroke-width="2.5"/><circle cx="74" cy="66" r="7.5" fill="#f3ab45" stroke="#26142f" stroke-width="2.5"/>',
+  '<path d="M20 60h80M20 70h80M20 80h80M20 112h80M20 122h80M20 132h80" stroke="#b9acbf" stroke-width="2.5"/><g fill="#26142f"><circle cx="36" cy="78" r="6"/><circle cx="60" cy="68" r="6"/><circle cx="84" cy="62" r="6"/><circle cx="36" cy="120" r="6"/></g><path d="M41 78V52M65 68V44M89 62V40M41 120V96" stroke="#26142f" stroke-width="3"/><rect x="56" y="104" width="44" height="36" rx="5" fill="#f3ab45" opacity=".85"/>',
+  '<path d="M60 134C20 108 26 66 46 66q10 0 14 12 4-12 14-12c20 0 26 42-14 68Z" fill="#bd1741" stroke="#26142f" stroke-width="3"/><path d="M34 154h52" stroke="#dcd4e0" stroke-width="7" stroke-linecap="round"/>'];
+function overview(){
+  const f=funnel(st.r),loss=f.map((v,i)=>i<4?1-f[i+1]/v:0),W=1320,xs=[130,395,660,925,1190],k=165/f[0],mid=222,worst=loss.indexOf(Math.max(...loss)),pc=Math.round(loss[worst]*100),nm=st.names;
+  const words=pc>=48?'Half':pc>=35?'More than one in three':pc>=32?'One in three':pc>=28?'Nearly one in three':pc+' in a hundred';
+  $('h-overview').textContent=`${words} leave${pc>=28&&pc<48?'s':''} at “${nm[worst]}”`;
+  $('lede').textContent=`${n0(f[worst]-f[worst+1])} people in ${st.r} days, more than at any other screen. `+(st.r==90?'For most of this time it was one in four. It grew on Android when version 4.2 went out on 11 June.':'It was one in four until 11 June, when version 4.2 went out. Only Android changed.');
+  let s='';
+  for(let i=0;i<4;i++){const a=xs[i],b=xs[i+1],h=f[i]*k,h2=f[i+1]*k,lw=h-h2,t=mid-h/2,c=(a+b)/2;
+    s+=`<path fill="var(--flow)" d="M${a} ${t}C${c} ${t} ${c} ${mid-h2/2} ${b} ${mid-h2/2}V${mid+h2/2}C${c} ${mid+h2/2} ${c} ${t+h2} ${a} ${t+h2}Z"/>`;
+    s+=`<path class="leak${i==worst?' worst':''}" d="M${a} ${t+h2}C${a+110} ${t+h2} ${a+128+lw*.5} ${t+h2+10} ${a+128+lw*.5} 392V430H${a+128-lw*.5}V392C${a+128-lw*.5} ${mid+h/2+30} ${a+100} ${mid+h/2} ${a} ${mid+h/2}Z"/>`}
+  s+=`<path fill="var(--flow)" d="M${xs[4]} ${mid-f[4]*k/2}H${W}V${mid+f[4]*k/2}H${xs[4]}Z"/>`;
+  s+=xs.map((x,i)=>`<g transform="translate(${x-60} 88)"><rect x="-6" y="-6" width="132" height="276" rx="24" fill="#26142f"/><rect width="120" height="264" rx="18" fill="#fff"/><rect x="42" y="8" width="36" height="7" rx="4" fill="#26142f"/><g transform="translate(0 40)">${MINI[i]}</g></g>`).join('');
+  $('bed').innerHTML=`<svg viewBox="0 0 ${W} 470" aria-hidden="true">${s}</svg>`+xs.map((x,i)=>`<button class="stop" style="--x:${x/W*100}" data-step="${i}" aria-pressed="${i==st.step}"><span class="n">${esc(nm[i])}<b>${n0(f[i])}</b></span><span class="ring"></span></button>`).join('')+loss.slice(0,4).map((l,i)=>`<span class="gone${i==worst?' worst':''}" style="--x:${(xs[i]+128+(f[i]-f[i+1])*k/2+6)/W*100}">${n0(f[i]-f[i+1])} left<br>${Math.round(l*100)}%</span>`).join('');
+  const i=st.step,d=says[i],here=i<4;
+  $('detail').innerHTML=`<div><h2>${here?`${Math.round(loss[i]*100)}% leave at “${esc(nm[i])}”`:`${Math.round(f[4]/f[0]*100)}% get all the way to “${esc(nm[4])}”`}</h2><p>${d.t}</p>${here?`<div class="acts"><a class="btn" href="#/explore" data-open="${i}">Look closer</a><button class="btn plain" data-add="${i}">Add to report</button></div>${st.alert[i]?`<p style="margin-top:1rem;font-weight:700">Watching. You get a message above ${st.alert[i]}%. <button class="quiet" data-unwatch="${i}">Stop</button></p>`:`<form class="alert" data-watch="${i}"><label for="al" style="font-weight:700">Tell me above</label><input class="field" id="al" type="number" min="1" max="99" value="${Math.min(99,Math.round(loss[i]*100)+5)}"><span>%</span><button class="btn plain">Watch</button><p class="err" id="ale" style="flex-basis:100%"></p></form>`}`:''}</div>`+
+   (here?`<div><h3>Who leaves here</h3><ul class="hbar">${GROUPS.phone.map(([g],j)=>{const v=100-avg(daily(i,'phone',j).slice(-st.r));return`<li><span>${g}</span><b>${Math.round(v)}%</b><i style="--p:${v*1.6}"></i></li>`}).join('')}</ul></div><div><h3>The last thing they did</h3><ul class="hbar">${d.l.map(([t,p])=>`<li><span>${t}</span><b>${p}%</b><i style="--p:${p};background:var(--ink)"></i></li>`).join('')}</ul></div>`:'');
+}
+function news(){const sp=(v,c)=>{const a=v.filter(x=>x!=null),lo=Math.min(...a),hi=Math.max(...a);return`<svg viewBox="0 0 140 40" preserveAspectRatio="none" aria-hidden="true"><path d="M${a.map((y,i)=>(i/(a.length-1)*140).toFixed(1)+' '+(38-(y-lo)/(hi-lo)*36).toFixed(1)).join('L')}" fill="none" stroke="${c}" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg>`};
+  $('news').innerHTML=[[`More people are arriving`,`About ${n0(avg(installs.slice(-28)))} a day, up from ${n0(avg(installs.slice(0,28)))} in the spring.`,installs.slice(-60).map((v,i,a)=>avg(a.slice(Math.max(0,i-6),i+1))),{m:4,by:2,r:90}],['Tablets lose people a little at every screen','No single leak. The layout is the phone one, stretched.',daily(2,'phone',2).slice(-60).map((v,i,a)=>avg(a.slice(Math.max(0,i-6),i+1))),{m:2,by:0,r:90}]].map(([t,p,v,q])=>`<li><div><strong>${t}</strong>${p}</div>${sp(v,'var(--act)')}<a class="btn plain" href="#/explore" data-q='${JSON.stringify(q)}' aria-label="Look closer: ${t}">Look closer</a></li>`).join('')}
+
+/* ---------- LINE CHART, used by Explore and Report ---------- */
+function chart(q,off={},w=1100,h=360){
+  const all=series(q),S=all.filter(s=>!off[s.name]);if(!S.length)return`<div class="none"><h3>Every line is switched off</h3><p>Tick at least one group above to see something.</p><button class="btn plain" data-allon>Show them all</button></div>`;
+  const pct=METRICS[q.m][1]>=0,vals=S.flatMap(s=>s.v.filter(v=>v!=null)),n=q.r,L=48,R=w<700?16:112,B=34,T=34;
+  let lo=pct?Math.max(0,Math.floor((Math.min(...vals)-4)/10)*10):0,hi=pct?Math.min(100,Math.ceil(Math.max(...vals)/10)*10):Math.ceil(Math.max(...vals)/100)*100;
+  const X=i=>L+i/(n-1)*(w-L-R),Y=v=>h-B-(v-lo)/(hi-lo)*(h-B-T),st0=pct?(hi-lo>40?20:10):(hi>300?100:50),ticks=[];for(let v=lo;v<=hi;v+=st0)ticks.push(v);
+  const xt=w<700?[0,n>>1,n-1]:n==7?[0,1,2,3,4,5,6]:[0,.25,.5,.75,1].map(f=>Math.round(f*(n-1))),dx=n-(DAYS-DROP);
+  const ends=S.map(s=>({s,y:Y(s.v.at(-1))})).sort((a,b)=>a.y-b.y);for(let i=1;i<ends.length;i++)if(ends[i].y-ends[i-1].y<19)ends[i].y=ends[i-1].y+19;   // keep end labels apart
+  return`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Line chart, ${METRICS[q.m][0]}, last ${n} days. ${S.map(s=>`${s.name}: ${fmt(s.v.find(v=>v!=null),pct)} to ${fmt(s.v.at(-1),pct)}`).join('; ')}.">${ticks.map(v=>`<path class="g" d="M${L} ${Y(v)}H${w-R}"/><text x="0" y="${Y(v)+5}">${v}${pct?'%':''}</text>`).join('')}${xt.map((i,j)=>`<text x="${X(i)}" y="${h-8}" text-anchor="${j==0?'start':i==n-1?'end':'middle'}">${dayName(DAYS-n+i)}</text>`).join('')}${dx>0?`<path d="M${X(dx)} ${T-12}V${h-B}" stroke="var(--ink)" stroke-dasharray="3 5"/><text x="${X(dx)+(w<700?-6:6)}" y="${T-16}" text-anchor="${w<700&&dx/n>.5?'end':'start'}">4.2 goes out</text>`:''}${S.map(s=>{let on=false,d='';s.v.forEach((v,i)=>{if(v==null)return on=false;d+=(on?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1);on=true});return`<path class="l" stroke="${s.c}" d="${d}"/>`}).join('')}${w<700?'':ends.map(e=>`<text x="${w-R+12}" y="${e.y+5}" font-weight="800">${e.s.name}</text>`).join('')}<g class="cur"></g></svg>`}
+const fmt=(v,p)=>v==null?'none':p?Math.round(v)+'%':n0(v);
+const narrow=()=>innerWidth<700;
+
+/* ---------- EXPLORE ---------- */
+function explore(){
+  const q=st.q,S=series(q),pct=METRICS[q.m][1]>=0,sel=(k,o,l)=>`<select data-k="${k}" aria-label="${l}">${o.map(([t],i)=>`<option value="${i}"${q[k]==i?' selected':''}>${t}</option>`).join('')}</select>`;
+  $('query').innerHTML=`Show me ${sel('m',METRICS,'What to show')} ${sel('by',BYS,'How to split it')} for the last <select data-k="r" aria-label="Period">${[7,28,90].map(r=>`<option value="${r}"${q.r==r?' selected':''}>${r} days</option>`).join('')}</select>`;
+  plot()}
+function finding(q){const S=series(q),pct=METRICS[q.m][1]>=0;
+  if(q.by==1&&pct){const[a,b]=S.map(s=>avg(s.v.filter(v=>v!=null).slice(-7))),d=Math.round(a-b);return Math.abs(d)>3?`In the last week version 4.2 did ${Math.abs(d)} points ${d>0?'worse':'better'} than 4.1. It has been like that since the first day.`:'The two versions do equally well here. Whatever is wrong in 4.2 happens on another screen.'}
+  if(q.by==1)return'People move to 4.2 as their phones update, so one line falls while the other climbs. That is normal, not a loss.';
+  const mv=S.map(s=>{const v=s.v.filter(x=>x!=null),k=Math.max(1,Math.min(5,v.length>>1));return{s,a:avg(v.slice(0,k)),b:avg(v.slice(-k)),full:v.length==s.v.length}}).map(m=>({...m,d:pct?m.b-m.a:(m.b/m.a-1)*100})).filter(m=>m.full).sort((a,b)=>Math.abs(b.d)-Math.abs(a.d))[0];
+  if(!mv||Math.abs(mv.d)<(pct?4:6))return q.r==7?'A quiet week. Nothing moved more than it usually does. Try 28 days.':'Steady. The ups and downs here are no larger than an ordinary week.';
+  return`${mv.s.name} went ${mv.d<0?'down':'up'}, from ${fmt(mv.a,pct)} to ${fmt(mv.b,pct)}${pct?'':' a day'}. `+(q.m==1&&q.by==0&&q.r>7?'The others stayed where they were, so look at what changed for Android only.':'')}
+function plot(){const q=st.q,S=series(q),pct=METRICS[q.m][1]>=0;
+  $('found').textContent=finding(q);
+  $('legend').innerHTML=S.length<2?'':S.map(s=>`<label style="--c:${s.c}"><input type="checkbox" value="${s.name}"${st.off[s.name]?'':' checked'}>${s.name}</label>`).join('');
+  $('plot').innerHTML=`<div class="chart" id="chart" tabindex="0" role="group" aria-label="Chart. Left and right arrows read each day.">${narrow()?chart(q,st.off,420,320):chart(q,st.off)}</div>`;
+  $('add').disabled=S.every(s=>st.off[s.name]);
+  $('tbl').innerHTML=`<table><caption class="sr">${METRICS[q.m][0]}</caption><thead><tr><th scope="col">Day</th>${S.map(s=>`<th scope="col">${s.name}</th>`).join('')}</tr></thead><tbody>${Array.from({length:q.r},(_,i)=>`<tr><th scope="row">${dayName(DAYS-q.r+i)}</th>${S.map(s=>`<td>${fmt(s.v[i],pct)}</td>`).join('')}</tr>`).join('')}</tbody></table>`}
+let ci=-1;
+function cross(i){const c=$('chart'),svg=c&&c.querySelector('svg');if(!svg)return;const q=st.q,S=series(q).filter(s=>!st.off[s.name]),pct=METRICS[q.m][1]>=0,w=svg.viewBox.baseVal.width,h=svg.viewBox.baseVal.height,L=48,R=w<700?16:112;ci=Math.max(0,Math.min(q.r-1,i));
+  const x=L+ci/(q.r-1)*(w-L-R);svg.querySelector('.cur').innerHTML=`<path d="M${x} 34V${h-34}" stroke="var(--ink)" stroke-width="1.5"/>`;
+  let t=c.querySelector('.tip');if(!t){t=document.createElement('div');t.className='tip';c.append(t)}
+  t.innerHTML=`<b>${dayName(DAYS-q.r+ci)}</b><br>`+S.map(s=>`<i style="--c:${s.c}"></i>${s.name} ${fmt(s.v[ci],pct)}`).join('<br>');
+  const px=x/w*c.clientWidth;t.style.left=Math.max(0,Math.min(c.clientWidth-t.offsetWidth,px>c.clientWidth/2?px-t.offsetWidth-14:px+14))+'px'}
+const uncross=()=>{const c=$('chart');if(!c)return;c.querySelector('.tip')?.remove();const g=c.querySelector('.cur');if(g)g.innerHTML='';ci=-1};
+$('plot').addEventListener('pointermove',e=>{const s=e.target.closest('.chart')?.querySelector('svg');if(!s)return;const r=s.getBoundingClientRect(),w=s.viewBox.baseVal.width,R=w<700?16:112;cross(Math.round(((e.clientX-r.left)/r.width*w-48)/(w-48-R)*(st.q.r-1)))});
+$('plot').addEventListener('pointerleave',uncross);$('plot').addEventListener('focusout',uncross);
+$('plot').addEventListener('keydown',e=>{if(e.key!='ArrowLeft'&&e.key!='ArrowRight')return;e.preventDefault();cross(ci<0?st.q.r-1:ci+(e.key=='ArrowRight'?1:-1));$('live').textContent=$('chart').querySelector('.tip')?.innerText.replace(/\n/g,', ')||''});
+$('plot').onclick=e=>{if(e.target.closest('[data-allon]')){st.off={};plot()}};
+$('query').onchange=e=>{const k=e.target.dataset.k;st.q={...st.q,[k]:+e.target.value};st.off={};explore();$('query').querySelector(`[data-k=${k}]`).focus()};
+$('legend').onchange=e=>{const v=e.target.value;st.off={...st.off,[v]:!e.target.checked};plot();$('legend').querySelector(`[value="${v}"]`).focus()};
+$('add').onclick=()=>addItem({...st.q});
+
+/* ---------- REPORT ---------- */
+const qText=q=>{const t=METRICS[q.m][0];return t[0].toUpperCase()+t.slice(1)+(q.by==2?'':', '+BYS[q.by][0])+`, last ${q.r} days`};
+function addItem(q){if(st.items.some(i=>JSON.stringify(i.q)==JSON.stringify(q)))return toast('That chart is already in the report.','<a href="#/report">Open report</a>');
+  const it={q,note:''};st.items.push(it);report();toast('Added to the report.','<button class="quiet">Undo</button><a href="#/report">Open report</a>',()=>{st.items=st.items.filter(x=>x!==it);report()})}
+function report(){$('count').textContent=st.items.length;$('count').style.display=st.items.length?'':'none';
+  $('repacts').innerHTML=st.items.length?`<button class="btn" data-r="copy">Copy as text</button><button class="btn plain" data-r="print">Print</button>`:'';
+  $('paper').innerHTML=st.items.length?`<label class="sr" for="rt">Report title</label><textarea class="t" id="rt" rows="${narrow()?2:1}">${esc(st.title)}</textarea>`+st.items.map((it,i)=>`<section class="item" data-i="${i}"><h2>${qText(it.q)}</h2><p class="soft" style="margin-top:.35rem">${finding(it.q)}</p><div class="chart">${chart(it.q,{},narrow()?420:840,narrow()?300:320)}</div>${narrow()&&it.q.by<2?`<p style="font-weight:700">${series(it.q).map(s=>`<span style="white-space:nowrap;margin-right:1rem"><i style="display:inline-block;width:.8rem;height:.8rem;border-radius:2px;background:${s.c};margin-right:.35rem"></i>${s.name}</span>`).join('')}</p>`:''}<label class="sr" for="no${i}">What this means</label><textarea id="no${i}" rows="2" placeholder="What does this mean, in one sentence?">${esc(it.note)}</textarea><div class="acts"><button class="quiet" data-r="up"${i?'':' disabled hidden'}>Move up</button><button class="quiet" data-r="down"${i<st.items.length-1?'':' disabled hidden'}>Move down</button><button class="quiet" data-r="del">Take out</button></div></section>`).join(''):`<div class="none" style="background:none"><h2>Nothing in the report yet</h2><p style="max-width:40ch">Find something worth telling in Explore, then press “Add to report”.</p><a class="btn" href="#/explore">Go to Explore</a></div>`}
+$('paper').oninput=e=>{if(e.target.id=='rt')st.title=e.target.value;else st.items[+e.target.closest('.item').dataset.i].note=e.target.value;$('sent').innerHTML=''};
+const swapAt=(i,j)=>{[st.items[i],st.items[j]]=[st.items[j],st.items[i]];report();$('paper').querySelector(`[data-i="${j}"] textarea`).focus();$('live').textContent=`Moved to place ${j+1}`};
+$('report').addEventListener('click',async e=>{const a=e.target.dataset.r;if(!a)return;const i=+(e.target.closest('.item')?.dataset.i??-1);
+  if(a=='up')swapAt(i,i-1);if(a=='down')swapAt(i,i+1);
+  if(a=='del'){const it=st.items.splice(i,1)[0];report();$('h-report').focus();toast('Chart taken out.','<button class="quiet">Undo</button>',()=>{st.items.splice(i,0,it);report()})}
+  if(a=='print')print();
+  if(a=='copy'){const bare=st.items.filter(x=>!x.note.trim()).length,t=st.title+'\n\n'+st.items.map(x=>qText(x.q)+'\n'+finding(x.q)+(x.note?'\n'+x.note:'')).join('\n\n');try{await navigator.clipboard.writeText(t);$('sent').innerHTML=`<p class="sent">Copied. Paste it into a message.${bare?` ${bare==1?'One chart has':bare+' charts have'} no sentence yet.`:''}</p>`}catch{$('sent').innerHTML='<p class="sent">Your browser blocked copying. Use Print, or select the text below.</p>'}}});
+
+/* ---------- SETTINGS. Edits live in a draft until saved, so nothing half-done reaches the charts. ---------- */
+const fresh=()=>({names:[...st.names],zone:st.zone,keep:st.keep,staff:st.staff,digest:st.digest});let draft=fresh();
+function settings(){const o=(l,v)=>l.map(x=>`<option${x==v?' selected':''}>${x}</option>`).join('');
+  $('set').innerHTML=`<section><div><h2>Screen names</h2><p>Use the words your team says. They change everywhere on Overview.</p></div><div class="rows">${draft.names.map((n,i)=>`<div><label for="s${i}">Screen ${i+1}</label><input class="field" id="s${i}" data-n="${i}" value="${esc(n)}" maxlength="18" aria-describedby="se${i}"><p class="err" id="se${i}"></p></div>`).join('')}</div></section>
+  <section><div><h2>Time</h2><p>Decides where one day ends and the next begins.</p></div><div class="rows"><div><label for="zone">Time zone</label><select class="field" id="zone" data-k="zone">${o(['Europe/Berlin','Europe/London','America/New_York','Asia/Colombo','Asia/Tokyo'],draft.zone)}</select></div><label class="check"><input type="checkbox" data-k="digest"${draft.digest?' checked':''}><span>Send me the headline every Monday</span></label></div></section>
+  <section><div><h2>What we keep</h2><p>We count people without knowing who they are. No names, no addresses, no recordings of the microphone.</p></div><div class="rows"><div><label for="keep">Delete events after</label><select class="field" id="keep" data-k="keep">${o(['3 months','14 months','26 months'],draft.keep)}</select></div><label class="check"><input type="checkbox" data-k="staff"${draft.staff?' checked':''}><span>Count our own team as well</span></label></div></section>
+  <section><div><h2>Delete everything</h2><p>Removes all events and reports for Fretwork. It cannot be undone.</p></div><div class="rows"><div><label for="del">Type Fretwork to confirm</label><input class="field" id="del" autocomplete="off"></div><div><button type="button" class="btn" id="delbtn" disabled style="background:var(--loss);border-color:var(--loss)">Delete all data</button></div><p id="delmsg" role="status"></p></div></section>`;dirty()}
+const dirty=()=>{$('save').hidden=JSON.stringify(draft)==JSON.stringify(fresh())};
+$('set').addEventListener('input',e=>{const t=e.target;if(t.dataset.n)draft.names[+t.dataset.n]=t.value;else if(t.dataset.k)draft[t.dataset.k]=t.type=='checkbox'?t.checked:t.value;else if(t.id=='del')$('delbtn').disabled=t.value!='Fretwork';dirty()});
+$('set').onclick=e=>{if(e.target.id=='delbtn'){$('delmsg').textContent='This is a template, so nothing was deleted. In a real product, say here when the deletion will be finished.';$('del').value='';e.target.disabled=true}};
+$('set').onsubmit=e=>{e.preventDefault();$('dosave').click()};
+$('revert').onclick=()=>{draft=fresh();settings();toast('Changes thrown away.');$('h-settings').focus()};
+$('dosave').onclick=()=>{let bad;draft.names.forEach((n,i)=>{const v=n.trim(),m=!v?'Give this screen a name.':draft.names.some((x,j)=>j<i&&x.trim().toLowerCase()==v.toLowerCase())?'Another screen has this name already.':'';$('se'+i).textContent=m;$('s'+i).setAttribute('aria-invalid',!!m);if(m&&!bad)bad=$('s'+i)});if(bad)return bad.focus();
+  const old=fresh();Object.assign(st,draft,{names:draft.names.map(n=>n.trim())});draft=fresh();settings();overview();toast('Saved.','<button class="quiet">Undo</button>',()=>{Object.assign(st,old);draft=fresh();settings();overview()});$('h-settings').focus()};
+
+/* ---------- SHELL ---------- */
+let tt;function toast(m,html='',undo){clearTimeout(tt);$('toast').innerHTML=`<span></span>${html}`;$('toast').firstChild.textContent=m;const b=$('toast').querySelector('button');if(b)b.onclick=()=>{undo();$('toast').innerHTML='';$('live').textContent='Undone'};tt=setTimeout(()=>$('toast').innerHTML='',9000)}
+$('range').onchange=e=>{st.r=+e.target.value;overview()};
+$('overview').addEventListener('click',e=>{const t=e.target.closest('[data-step],[data-add],[data-open],[data-q],[data-unwatch]');if(!t)return;const d=t.dataset;
+  if(d.step){st.step=+d.step;overview();$('bed').querySelector(`[data-step="${d.step}"]`).focus({preventScroll:true});$('live').textContent=$('detail').querySelector('h2').textContent}
+  if(d.add)addItem({m:+d.add,by:0,r:st.r});
+  if(d.open){st.q={m:+d.open,by:0,r:st.r};st.off={};explore()}
+  if(d.q){st.q=JSON.parse(d.q);st.off={};explore()}
+  if(d.unwatch){delete st.alert[d.unwatch];overview()}});
+$('overview').addEventListener('submit',e=>{e.preventDefault();const v=+$('al').value;if(!(v>=1&&v<=99)){$('ale').textContent='Use a number from 1 to 99.';return $('al').focus()}st.alert[e.target.dataset.watch]=v;overview();$('detail').querySelector('[data-unwatch]').focus()});
+const VIEWS=['overview','explore','report','settings'];
+function route(first){const v=VIEWS.includes(location.hash.slice(2))?location.hash.slice(2):'overview';
+  if(location.hash&&!location.hash.startsWith('#/'))return;                     // plain anchors, such as the skip link
+  VIEWS.forEach(x=>$(x).hidden=x!=v);document.querySelectorAll('nav a').forEach(a=>a.getAttribute('href')=='#/'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  document.title=v[0].toUpperCase()+v.slice(1)+', Runnel';if(first!==true){scrollTo(0,0);$('h-'+v).focus({preventScroll:true});$('toast').innerHTML=''}}
+addEventListener('hashchange',route);
+let wasNarrow=narrow();addEventListener('resize',()=>{if(narrow()!=wasNarrow){wasNarrow=narrow();plot();report()}});
+overview();news();explore();report();settings();route(true);
+{const r=document.querySelector('.river');r.scrollLeft=(r.scrollWidth-r.clientWidth)*.22}   // on a phone, open on the leak
+</script>
+</body>
+</html>

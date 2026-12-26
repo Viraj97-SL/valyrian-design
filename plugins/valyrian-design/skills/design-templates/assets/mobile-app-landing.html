@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Already, the app that knows if the dog has been fed</title>
+<!-- valyrian: {"title":"Phone app shown working","category":"Templates","use":"A landing page for a phone app with one clear job, where visitors use the app on the page before they download it.","tags":["mobile app","landing","device","shared state","character"],"tech":"HTML phones with shared state, SVG character, vanilla JS"} -->
+<style>
+/* Copy the font file you need next to your CSS, with its -OFL.txt file. */
+@font-face{font-family:"Rubik";src:url("../../design-library/fonts/rubik.woff2") format("woff2");font-weight:300 900;font-display:swap}
+
+/* RESTYLE HERE. Tennis ball, collar, dog. --yes and --no paint the app itself. */
+:root{
+  --ball:#dbe64c; --ball-deep:#c4d02e; --ink:#17200a; --soft:#4b5530; --collar:#d3261c; --paper:#fff; --leaf:#1d4230;
+  --yes:#17200a; --no:#fff;
+  --font:"Rubik","Arial Rounded MT Bold","Avenir Next","Segoe UI",system-ui,sans-serif;
+  --gutter:clamp(1.1rem,4vw,4.5rem);
+}
+*{box-sizing:border-box}
+html{color-scheme:light;-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--ball);color:var(--ink);font:1.0625rem/1.5 var(--font)}
+h1,h2,h3,p,ul,ol,dl,dd,figure{margin:0;padding:0}ul,ol{list-style:none}
+h1,h2{font-weight:900;letter-spacing:-.045em;line-height:.92;text-wrap:balance}
+h2{font-size:clamp(2.5rem,1.4rem + 4.8vw,6rem)}
+h3{font-size:1.5rem;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:inherit;text-underline-offset:.2em}
+:focus-visible{outline:3px solid var(--collar);outline-offset:3px;border-radius:8px}
+.skip{position:absolute;left:1rem;top:.5rem;z-index:9;background:var(--ink);color:#fff;padding:.7rem 1rem}
+.skip:not(:focus){clip-path:inset(50%);width:1px;height:1px;padding:0;overflow:hidden}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.btn{min-height:50px;padding:.4rem 1.4rem;border:0;border-radius:99px;background:var(--ink);color:#fff;font-weight:700;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;text-align:center;line-height:1.2}
+.btn:hover{background:#33421c}
+.btn.red{background:var(--collar)}.btn.red:hover{background:#ad1a12}
+
+.bar{display:flex;align-items:center;gap:1.75rem;padding:1rem var(--gutter) 0}
+.bar b{font-weight:900;font-size:1.5rem;letter-spacing:-.04em;margin-right:auto}
+.bar a{font-weight:600;text-decoration:none;line-height:44px}@media(max-width:36rem){.bar{gap:1.1rem}.bar .o{display:none}}
+.bar a:hover{text-decoration:underline;text-decoration-thickness:3px}
+
+/* HERO. The headline judges the dog, and it changes when the facts do. */
+.hero{overflow:hidden;padding:0 var(--gutter)}
+.hero h1{font-size:clamp(3.75rem,10.7vw,15rem);margin:clamp(.5rem,1.4vw,1.5rem) 0 0 -.04em;letter-spacing:-.06em;line-height:.88}
+.hero h1 span{display:block}
+.under{display:flex;flex-wrap:wrap;gap:1rem 3rem;justify-content:space-between;align-items:center;margin-top:1.25rem}
+.under p{max-width:44ch;font-size:clamp(1.125rem,1rem + .4vw,1.375rem);line-height:1.4}
+.stage{display:grid;justify-items:center;align-items:end;margin-top:1.5rem;position:relative}
+.dogwrap{grid-area:1/1;width:min(100%,37rem)}
+.dog{display:block;width:100%;height:auto;overflow:visible}
+@media(min-width:62rem){
+  .hero h1{white-space:nowrap}.hero h1 span{display:inline}
+  .stage{grid-template-columns:auto minmax(0,1fr) auto;justify-items:center}
+  .stage .dogwrap{grid-area:1/2;width:min(100%,37rem);margin-top:-5.5rem}
+}
+
+/* DEVICE. Drawn, not a photograph of a brand's phone. Everything in the screen is real HTML. */
+.device{width:min(18.25rem,100%);text-align:left;z-index:2}
+.device>p{font-weight:600;margin:0 0 .6rem .5rem}
+.case{padding:.6rem;border-radius:2.9rem;background:#17200a;box-shadow:inset 0 0 0 2px #46522f,0 1.6rem 2.4rem -1rem rgb(23 32 10/.45)}
+.screen{position:relative;height:35rem;border-radius:2.35rem;overflow:hidden;background:var(--paper);display:flex;flex-direction:column;color:var(--ink);transition:background-color 350ms,color 350ms}
+.screen.fed{background:var(--leaf);color:#fff}
+.stat{display:flex;justify-content:space-between;padding:.85rem 1.6rem 0;font-weight:600;font-size:.875rem}
+.scr{flex:1;display:flex;flex-direction:column;padding:1.1rem 1.25rem 0;min-height:0}
+.scr .q{font-size:1.1875rem;font-weight:600;line-height:1.25}
+.scr .a{font-size:7.25rem;font-weight:900;letter-spacing:-.07em;line-height:.9;margin:.35rem 0 .3rem -.04em}
+.scr .d{font-size:1.0625rem;line-height:1.35;min-height:2.8em}
+.big{margin:auto auto .75rem;width:11.5rem;height:11.5rem;border:0;border-radius:50%;background:var(--collar);color:#fff;font-weight:800;font-size:1.5rem;line-height:1.1;box-shadow:0 .55rem 0 #8f130c;transition:transform 90ms,box-shadow 90ms}
+.big:hover{background:#dd3329}.big:active{transform:translateY(.4rem);box-shadow:0 .15rem 0 #8f130c}
+.row{display:grid;gap:.5rem;margin:auto 0 .75rem}
+.row button{min-height:48px;border-radius:14px;border:2px solid currentColor;background:none;font-weight:700}
+.row button:hover{background:rgb(255 255 255/.16)}
+.row .solid{background:#fff;color:var(--leaf);border-color:#fff}.row .solid:hover{background:var(--ball)}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);padding:0 .6rem .6rem}
+.tabs button{min-height:46px;border:0;background:none;font-weight:600;font-size:.9375rem;border-radius:12px}
+.tabs button[aria-pressed=true]{font-weight:800;box-shadow:inset 0 -3px currentColor;border-radius:0}
+.screen :focus-visible{outline-color:currentColor;outline-offset:2px}
+.note{position:absolute;left:.6rem;right:.6rem;top:.6rem;z-index:3;padding:.75rem 1rem;border-radius:1.4rem;background:#fff;color:var(--ink);box-shadow:0 .5rem 1.5rem rgb(0 0 0/.3);font-size:.9375rem;line-height:1.3;animation:drop 420ms cubic-bezier(.2,1.2,.4,1)}
+.note b{display:block}
+@keyframes drop{from{transform:translateY(-130%)}}
+.log{display:grid;gap:0;margin-top:.75rem}
+.log li{display:grid;grid-template-columns:3.4rem 1fr;padding:.55rem 0;border-top:1px solid rgb(128 140 100/.5);font-size:1rem;line-height:1.3}
+.log b{font-variant-numeric:tabular-nums}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:.25rem;margin-top:.75rem;text-align:center;font-size:.875rem}
+.week i{display:block;height:1.6rem;margin-top:.25rem;border-radius:6px;background:currentColor;opacity:.9}
+.week i.two{background:var(--collar);opacity:1}.week i.wait{background:none;box-shadow:inset 0 0 0 2px currentColor}
+.step{display:flex;align-items:center;justify-content:space-between;margin:.75rem 0 1rem}
+.step button{width:48px;height:48px;border-radius:50%;border:2px solid currentColor;background:none;font-size:1.5rem;font-weight:700;line-height:1}
+.step output{font-size:2.25rem;font-weight:900;letter-spacing:-.04em}
+.next{display:flex;flex-wrap:wrap;gap:.75rem 1.5rem;align-items:center;justify-content:center;padding:1.5rem var(--gutter);background:var(--ink);color:#fff;position:relative;z-index:3}
+.next .btn{background:var(--ball);color:var(--ink)}.next .btn:hover{background:#fff}
+.next :focus-visible{outline-color:#fff}
+/* One phone fits a phone. The second person becomes a message under it. */
+.b{display:none}
+.other{display:none}
+@media(min-width:62rem){.b{display:block}}
+@media(max-width:61.99rem){
+  .stage{grid-template-rows:auto auto}
+  .dogwrap{grid-area:1/1;width:min(108%,27rem);margin-bottom:-13rem}
+  .stage .a{grid-area:2/1}.stage .device{position:relative;margin-bottom:1.5rem}
+  .device>p{display:none}
+  .other{display:block;max-width:28rem;padding:0 0 1.5rem;margin:auto;text-align:center;font-weight:600}
+}
+
+/* DOG. Three moods, one drawing. */
+.dog .mood,.dog .lid{opacity:0}
+.dog[data-mood=beg] .m-beg,.dog[data-mood=sulk] .m-sulk,.dog[data-mood=joy] .m-joy{opacity:1}
+.ear,.brow,.head,.tail,.iris{transform-box:fill-box;transition:transform 420ms cubic-bezier(.3,1.3,.5,1)}
+.head{transform-origin:50% 90%}.ear.l{transform-origin:85% 10%}.ear.r{transform-origin:85% 10%}.tail{transform-origin:0 100%}
+.dog[data-mood=beg] .head{transform:rotate(-7deg)}
+.dog[data-mood=beg] .brow.l{transform:translateY(-9px) rotate(-16deg)}.dog[data-mood=beg] .brow.r{transform:translateY(-9px) rotate(16deg)}
+.dog[data-mood=sulk] .ear{transform:rotate(26deg) translateY(8px)}.dog[data-mood=sulk] .head{transform:rotate(3deg) translateY(12px)}
+.dog[data-mood=sulk] .lid{opacity:1}
+.dog[data-mood=joy] .ear{transform:rotate(-14deg)}.dog[data-mood=joy] .tail{animation:wag 260ms 8 alternate ease-in-out}
+@keyframes wag{to{transform:rotate(22deg)}}
+.food{transition:opacity 300ms}
+
+/* WAYS IN. Three panels of different widths because they are three different places. */
+.ways{background:var(--paper);padding-top:clamp(4rem,9vw,8rem)}
+.ways header{padding:0 var(--gutter);display:grid;gap:1.25rem 4rem;align-items:end}
+.ways header p{max-width:42ch;font-size:1.1875rem}
+.trio{display:grid;margin-top:clamp(2rem,5vw,4rem)}
+.trio>li{display:flex;flex-direction:column;overflow:hidden}
+.trio .pic{height:26rem;position:relative;overflow:hidden}
+.trio .txt{padding:1.5rem var(--gutter) 3rem}
+.trio .txt p{margin-top:.4rem;max-width:36ch}
+@media(min-width:62rem){.ways header{grid-template-columns:1.5fr 1fr}.trio{grid-template-columns:5fr 3.4fr 4.4fr}.trio .txt{padding:1.75rem 2.25rem 4rem}.trio>li:first-child .txt{padding-left:var(--gutter)}.trio .pic{height:31rem}}
+.p1{background:var(--leaf)}.p2{background:#b9c7cb}.p3{background:var(--collar)}
+.p1 .case{position:absolute;left:50%;top:3.25rem;width:21rem;margin-left:-10.5rem;border-radius:3.4rem;box-shadow:none}
+.lock{height:36rem;border-radius:2.85rem;background:#47611f;color:#fff;text-align:center;padding-top:2.75rem}
+.lock .t{font-size:6rem;font-weight:500;letter-spacing:-.05em;line-height:1}
+.lock .w{margin:1.75rem 1rem 0;padding:.75rem .75rem .75rem 1.25rem;border-radius:1.6rem;background:#fff;color:var(--ink);display:flex;align-items:center;gap:.75rem;text-align:left;font-weight:700;line-height:1.2}
+.lock .w span{flex:1}.lock .w small{display:block;font-weight:500;font-size:.9375rem;color:var(--soft)}
+.lock .w i{font-style:normal;width:4.4rem;height:4.4rem;border-radius:50%;background:var(--collar);color:#fff;display:grid;place-items:center;font-weight:800}
+.p2 svg{position:absolute;inset:0;width:100%;height:100%}
+.chat{display:grid;gap:.7rem;padding:3rem clamp(1.25rem,3vw,2.5rem);font-size:1.125rem;line-height:1.35}
+.chat li{max-width:19rem;padding:.8rem 1.1rem;border-radius:1.4rem;background:#fff}
+.chat li.me{justify-self:end;background:var(--ink);color:#fff;border-bottom-right-radius:.3rem}.chat li.them{border-bottom-left-radius:.3rem}
+.chat .card{padding:1rem 1.1rem;width:19rem}.chat .card b{display:block;font-size:1.375rem;font-weight:900;letter-spacing:-.03em;line-height:1.1;margin-bottom:.75rem}
+.chat .card span{display:block;padding:.7rem;border-radius:99px;background:var(--collar);color:#fff;text-align:center;font-weight:700}
+
+/* SWAP. The question is the product, so the reader gets to change it. */
+.swap{padding:clamp(4rem,9vw,8rem) var(--gutter);display:grid;gap:3rem clamp(2rem,6vw,6rem);background:var(--ball)}
+.swap .sentence{font-size:clamp(3.25rem,1.2rem + 8vw,9.5rem);font-weight:900;letter-spacing:-.06em;line-height:.88;min-height:3.5em;display:grid;align-content:end}
+.swap .sentence em{font-style:normal;color:var(--collar)}
+.opts{display:flex;flex-wrap:wrap;gap:.5rem;margin:1.5rem 0}
+.opts button{min-height:48px;padding:0 1.2rem;border:3px solid var(--ink);border-radius:99px;background:none;font-weight:700}
+.opts button:hover{background:#fff}.opts button[aria-pressed=true]{background:var(--ink);color:#fff}
+.swap .hint{max-width:44ch;font-size:1.1875rem;min-height:4.5em}
+@media(min-width:62rem){.swap{grid-template-columns:1fr auto;align-items:center}}
+.swap .device{margin:auto}
+
+/* TROUBLE */
+.trouble{background:var(--leaf);color:#fff;padding:clamp(4rem,9vw,8rem) var(--gutter)}
+.trouble dl{margin-top:clamp(2rem,4vw,3.5rem)}
+.trouble dl div{display:grid;gap:.5rem 4rem;padding:1.5rem 0;border-top:3px solid var(--ball)}
+.trouble dt{font-size:clamp(1.5rem,1.1rem + 1.6vw,2.5rem);font-weight:800;letter-spacing:-.03em;line-height:1.1;text-wrap:balance}
+.trouble dd{max-width:52ch;font-size:1.125rem}
+@media(min-width:62rem){.trouble dl div{grid-template-columns:1fr 1fr}}
+
+/* PRICE, GET */
+.get{position:relative;padding:clamp(4rem,9vw,8rem) var(--gutter) 0;overflow:hidden}
+.get .two{display:grid;gap:2rem 5rem}
+.get p{max-width:46ch;font-size:1.1875rem}.get .two p+p{margin-top:.9rem}
+.stores{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:1.75rem}
+@media(min-width:62rem){.get .two{grid-template-columns:1.25fr 1fr;align-items:start}}
+.get svg{display:block;width:min(100%,66rem);height:auto;margin:clamp(2rem,4vw,3rem) auto 0}
+.z{font-family:var(--font);font-weight:900}
+footer{background:var(--ink);color:#fff;padding:2rem var(--gutter);display:flex;flex-wrap:wrap;gap:.75rem 3rem;justify-content:space-between}
+footer p{max-width:62ch}footer a{line-height:44px}footer :focus-visible{outline-color:var(--ball)}
+html:not(.js) :is(.next,.opts){display:none}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the dog</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <clipPath id="eL"><ellipse cx="238" cy="196" rx="31" ry="34"/></clipPath><clipPath id="eR"><ellipse cx="362" cy="196" rx="31" ry="34"/></clipPath>
+</defs></svg>
+<header class="bar"><b>Already</b><a href="#ways">How</a><a class="o" href="#trouble">If it goes wrong</a><a href="#get">Get it</a></header>
+<main id="main">
+<section class="hero" aria-labelledby="h">
+  <h1 id="h" aria-live="polite">The dog is lying.</h1>
+  <div class="under"><p id="sub">Biscuit had his dinner at 17:31. Ada fed him. Already is a shared app for one question, and it never takes the dog's word for it.</p><a class="btn red" href="#get">Get Already</a></div>
+  <div class="stage">
+    <div class="device a"><p>Ada, in the kitchen</p><div class="case"><div class="screen fed" id="pa" data-pre><div class="stat"><span>17:42</span><span aria-hidden="true">78%</span></div><div class="scr"><p class="q">Has Biscuit had dinner?</p><p class="a">Yes.</p><p class="d">You fed him at 17:31, 180 g.</p><div class="row"><button data-do="ask">Feed him again</button><button data-do="undo">Undo</button></div></div><div class="tabs" role="group" aria-label="Ada's app"><button data-tab="0" aria-pressed="true">Now</button><button data-tab="1" aria-pressed="false">Diary</button><button data-tab="2" aria-pressed="false">Biscuit</button></div></div></div></div>
+    <div class="dogwrap">
+    <svg class="dog" id="dog" data-mood="beg" viewBox="40 40 560 676" role="img" aria-label="Biscuit, a black and white dog with a red collar, looking up at you as if he has never eaten">
+      <g class="tail"><path d="M452 600C520 596 566 540 556 470" fill="none" stroke="#1b1c1e" stroke-width="42" stroke-linecap="round"/>
+      <path d="M556 490Q558 478 556 468" fill="none" stroke="#fff" stroke-width="42" stroke-linecap="round"/></g>
+      <path fill="#1b1c1e" d="M300 320C410 330 446 440 462 540c12 80-10 120-62 120H200c-52 0-74-40-62-120C154 440 190 330 300 320Z"/>
+      <path fill="#2f3135" d="M182 470c-40 20-58 90-44 150 10 34 60 40 86 40 6-70 10-150-42-190ZM418 470c40 20 58 90 44 150-10 34-60 40-86 40-6-70-10-150 42-190Z"/>
+      <path fill="#fff" d="M300 340c64 6 84 90 72 190H228c-12-100 8-184 72-190Z"/>
+      <path fill="#fff" d="M226 500h68v130q0 32-36 32t-36-32ZM306 500h68l4 130q0 32-36 32t-36-32Z"/>
+      <path fill="none" stroke="#17200a" stroke-width="5" stroke-linecap="round" d="M244 640v18M270 640v18M330 640v18M356 640v18"/>
+      <path fill="#fff" d="M110 632q36-22 78 0t26 30H104q-14-14 6-30ZM490 632q-36-22-78 0t-26 30h110q14-14-6-30Z"/>
+      <g class="head">
+        <g class="ear l"><path fill="#1b1c1e" d="M206 98C150 72 104 116 96 188c-6 58 12 104 42 106 32 2 42-58 52-98 8-34 30-72 16-98Z"/><path fill="#4a3a3a" d="M180 122c-34-6-58 30-62 74-2 34 6 62 18 62 14 0 22-46 30-76 6-24 22-40 14-60Z"/></g>
+        <g transform="matrix(-1 0 0 1 600 0)"><g class="ear r"><path fill="#1b1c1e" d="M206 98C150 72 104 116 96 188c-6 58 12 104 42 106 32 2 42-58 52-98 8-34 30-72 16-98Z"/><path fill="#4a3a3a" d="M180 122c-34-6-58 30-62 74-2 34 6 62 18 62 14 0 22-46 30-76 6-24 22-40 14-60Z"/></g></g>
+        <path fill="#d3261c" d="M212 330q88 66 176 0l4 34q-92 66-184 0Z"/><circle cx="300" cy="400" r="24" fill="#f2b632" stroke="#17200a" stroke-width="4"/><path d="M291 389v22h10a6 6 0 0 0 0-12h-10m10 0a5 5 0 0 0 0-10h-10" fill="none" stroke="#17200a" stroke-width="4"/>
+        <path fill="#1b1c1e" d="M300 66c104 0 146 74 142 152-2 56-34 88-66 104-16 32-42 46-76 46s-60-14-76-46c-32-16-64-48-66-104C154 140 196 66 300 66Z"/>
+        <path fill="#fff" d="M300 70c12 44 16 92 32 132 42 22 52 62 40 98-12 42-38 62-72 62s-60-20-72-62c-12-36-2-76 40-98 16-40 20-88 32-132Z"/>
+        <ellipse class="brow l" cx="232" cy="142" rx="19" ry="11" fill="#c98645"/><ellipse class="brow r" cx="368" cy="142" rx="19" ry="11" fill="#c98645"/>
+        <g clip-path="url(#eL)"><path fill="#fff" d="M200 150h80v90h-80z"/><g class="iris"><circle cx="238" cy="194" r="25" fill="#6d3b16"/><circle cx="238" cy="194" r="17" fill="#120c08"/><circle cx="229" cy="183" r="8" fill="#fff"/><circle cx="246" cy="203" r="4" fill="#fff"/></g><path class="lid" fill="#1b1c1e" d="M200 150h80v44q-40-12-80 0Z"/></g>
+        <g clip-path="url(#eR)"><path fill="#fff" d="M322 150h80v90h-80z"/><g class="iris"><circle cx="362" cy="194" r="25" fill="#6d3b16"/><circle cx="362" cy="194" r="17" fill="#120c08"/><circle cx="353" cy="183" r="8" fill="#fff"/><circle cx="370" cy="203" r="4" fill="#fff"/></g><path class="lid" fill="#1b1c1e" d="M322 150h80v44q-40-12-80 0Z"/></g>
+        <g class="mood m-joy"><path fill="#7a1410" stroke="#17200a" stroke-width="5" d="M256 300q44 16 88 0-4 56-44 58t-44-58Z"/><path fill="#f58b8f" d="M276 326q24-12 48 0 4 60-24 62t-24-62Z"/><path d="M300 330v34" stroke="#c8585e" stroke-width="4"/></g>
+        <path class="mood m-beg" fill="none" stroke="#17200a" stroke-width="6" stroke-linecap="round" d="M300 284v18M258 322q16-20 42-20t42 20"/>
+        <path class="mood m-sulk" fill="none" stroke="#17200a" stroke-width="6" stroke-linecap="round" d="M300 284v24M262 312q20 0 38-4t46 6"/>
+        <path fill="#17200a" d="M270 250q30-12 60 0 8 22-30 38-38-16-30-38Z"/><path fill="#fff" opacity=".6" d="M284 254q10-4 20-2-6 8-20 2Z"/>
+      </g>
+      <g><ellipse cx="300" cy="650" rx="112" ry="15" fill="#6d1610"/><path class="food" id="food" fill="#8a5a2b" d="M206 648q16-24 40-16 18-20 48-10 26-16 50 4 34-6 50 22-94 22-188 0Z"/><path fill="#d3261c" d="M188 650q112 24 224 0l24 58H164Z"/></g>
+    </svg></div>
+    <div class="device b"><p>Theo, on the stairs</p><div class="case"><div class="screen fed" id="pb" data-pre><div class="stat"><span>17:42</span><span aria-hidden="true">78%</span></div><div class="scr"><p class="q">Has Biscuit had dinner?</p><p class="a">Yes.</p><p class="d">Ada fed him at 17:31, 180 g.</p><div class="row"><button data-do="ask">Feed him again</button></div></div><div class="tabs" role="group" aria-label="Theo's app"><button data-tab="0" aria-pressed="true">Now</button><button data-tab="1" aria-pressed="false">Diary</button><button data-tab="2" aria-pressed="false">Biscuit</button></div></div></div></div>
+  </div>
+  <p class="other" id="other" role="status">Theo's phone says the same thing.</p>
+</section>
+<div class="next"><span id="nexttext">Both phones work. Try to feed him twice, or</span><button class="btn" id="next">skip to breakfast</button></div>
+
+<section class="ways" id="ways" tabindex="-1">
+  <header><h2>One hand is holding the scoop</h2><p>So nobody has to unlock anything, open anything or remember a password. There are three ways to say “done”.</p></header>
+  <ul class="trio">
+    <li class="p1c"><div class="pic p1" aria-hidden="true"><div class="case"><div class="lock"><p>Tuesday</p><p class="t">17:31</p><div class="w"><span>Dinner for Biscuit<small>Not yet, 180 g</small></span><i>Fed</i></div></div></div></div><div class="txt"><h3>From the lock screen</h3><p>One button. It changes to “Already” for everyone else before you have put the scoop down.</p></div></li>
+    <li><div class="pic p2" aria-hidden="true"><svg viewBox="0 0 360 500" preserveAspectRatio="xMidYMid slice"><path fill="#f5f7f5" stroke="#17200a" stroke-width="5" d="M40-20h340v600H40z"/><path d="M40 150h340" stroke="#17200a" stroke-width="5"/><path d="M72 60v62M72 180v120" stroke="#17200a" stroke-width="12" stroke-linecap="round"/><g transform="rotate(-5 250 80)"><path fill="#fff6b8" stroke="#17200a" stroke-width="3" d="M176 26h140v96H176z"/><path d="M194 56h96M194 76h80M194 96h50" stroke="#17200a" stroke-width="4"/><circle cx="246" cy="28" r="11" fill="#d3261c"/></g><circle cx="226" cy="284" r="78" fill="#17200a" opacity=".16"/><circle cx="222" cy="276" r="78" fill="#d3261c" stroke="#17200a" stroke-width="5"/><path fill="#fff" d="M222 288c26 0 36 20 30 32-6 10-18 4-30 4s-24 6-30-4c-6-12 4-32 30-32Z"/><g fill="#fff"><ellipse cx="184" cy="272" rx="11" ry="15" transform="rotate(-24 184 272)"/><ellipse cx="208" cy="250" rx="12" ry="17" transform="rotate(-8 208 250)"/><ellipse cx="237" cy="250" rx="12" ry="17" transform="rotate(8 237 250)"/><ellipse cx="261" cy="272" rx="11" ry="15" transform="rotate(24 261 272)"/></g><g transform="rotate(16 300 440)"><rect x="232" y="352" width="136" height="260" rx="24" fill="#17200a"/><rect x="241" y="361" width="118" height="242" rx="17" fill="#dbe64c"/><path d="M276 420l18 20 32-40" fill="none" stroke="#17200a" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></g></svg></div><div class="txt"><h3>From the fridge</h3><p>A sticker you touch with your phone. The app comes with two, in the post.</p></div></li>
+    <li><div class="pic p3"><ul class="chat"><li class="me">Can you do Biscuit at one? Two scoops.</li><li class="them">No problem.</li><li class="them card"><b>Has Biscuit had lunch?</b><span>He has eaten</span></li><li class="them">Done. He says he hasn't.</li></ul></div><div class="txt"><h3>From a message</h3><p>For the walker, the neighbour, your mother. They press a link once. No app and no account.</p></div></li>
+  </ul>
+</section>
+
+<section class="swap" id="swap" tabindex="-1" aria-labelledby="sent">
+  <div><h2 class="sentence" id="sent" data-pre><span>Has <em>the cat</em> been fed?</span></h2><div class="opts" id="opts" role="group" aria-label="Change the question"></div><p class="hint" id="hint" data-pre>Cats are worse than dogs, because they eat in more than one house. Share the question with the neighbours too.</p></div>
+  <div class="device"><p style="display:none"></p><div class="case"><div class="screen" id="pc" data-pre><div class="stat"><span>18:20</span><span aria-hidden="true">64%</span></div><div class="scr"><p class="q">Has the cat been fed?</p><p class="a">No.</p><p class="d">Due 60 g. She will also try next door.</p><button class="big" data-u="">I fed her</button><p style="height:1rem"></p></div></div></div></div>
+</section>
+
+<section class="trouble" id="trouble" tabindex="-1">
+  <h2>What happens when it goes wrong</h2>
+  <dl>
+    <div><dt>I pressed it by mistake.</dt><dd>Press Undo on the same screen. It stays there until the next meal, and the others see it was taken back, not that it never happened.</dd></div>
+    <div><dt>There is no signal in our kitchen.</dt><dd>The app marks the meal on your phone and says “not shared yet”. It sends it as soon as it can. Until then the other phones still say no, so tell them the old way.</dd></div>
+    <div><dt>We both pressed at the same moment.</dt><dd>He is a lucky dog. Both meals are kept, both of you are told, and the diary marks the day in red.</dd></div>
+    <div><dt>I want to leave the household.</dt><dd>Leave, and your name becomes “someone” in the diary. Delete the household, and everything goes within a day.</dd></div>
+  </dl>
+</section>
+
+<section class="get" id="get" tabindex="-1">
+  <div class="two"><h2>£12, once, for the whole house</h2><div><p>Free for two people and one question. Pay once to add everybody else, and as many questions as you have worries.</p><p>No adverts, no streaks and no “Biscuit misses you”. We know your names and the times. We do not know where you live.</p>
+    <!-- TEMPLATE: link these to your own store pages. --><div class="stores"><button class="btn" type="button" data-store="iPhone">Get it for iPhone</button><button class="btn" type="button" data-store="Android">Get it for Android</button></div><p id="store" role="status" style="font-weight:700;min-height:1.6em"></p></div></div>
+  <svg viewBox="0 0 1000 330" role="img" aria-label="Biscuit asleep on his side next to an empty bowl">
+    <ellipse cx="470" cy="318" rx="420" ry="26" fill="#c4d02e"/>
+    <path fill="none" stroke="#1b1c1e" stroke-width="34" stroke-linecap="round" d="M770 262c70 10 100 28 96 34s-60 10-120 4"/><path stroke="#fff" stroke-width="34" stroke-linecap="round" d="M856 294h8"/>
+    <path fill="#1b1c1e" d="M330 300c-20-90 60-160 190-164s250 60 262 130c4 28-14 46-40 48H352Z"/>
+    <path fill="#2f3135" d="M640 180c80 0 140 50 142 96 0 26-20 38-60 38H610c-44-50-30-134 30-134Z"/>
+    <path fill="#fff" d="M600 292h150q30 0 30 13t-30 13H610q-24-10-10-26ZM330 288h160q26 2 26 16t-26 14H330Z"/>
+    <path fill="#fff" d="M330 206c40 10 70 50 66 96h-90Z"/>
+    <path fill="#1b1c1e" d="M150 232c10-66 80-96 142-82 54 12 82 58 74 104-6 36-40 58-92 60H170c-40 0-52-20-46-44 4-16 14-28 26-38Z"/>
+    <path fill="#fff" d="M222 156c-8 40-26 60-60 70-36 12-54 36-46 62 6 20 26 28 58 28h70c30-30 30-60 4-84-16-20-18-50-26-76Z"/>
+    <path fill="#17200a" d="M112 256q16-16 36-8 0 24-22 30-20-4-14-22Z"/><path fill="none" stroke="#17200a" stroke-width="6" stroke-linecap="round" d="M136 284q30 14 56 0"/>
+    <path fill="none" stroke="#17200a" stroke-width="7" stroke-linecap="round" d="M196 212q20 16 38-2"/><path fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" d="M250 210q18 14 34-4"/>
+    <path fill="#1b1c1e" stroke="#dbe64c" stroke-width="4" d="M296 158c50-10 92 30 98 86 4 42-18 66-42 60-30-8-34-50-48-80-10-24-30-54-8-66Z"/>
+    <path fill="none" stroke="#d3261c" stroke-width="22" d="M352 236c10 26 6 52-10 76"/>
+    <path fill="#d3261c" d="M20 260h84l18 54H2Z"/><ellipse cx="62" cy="260" rx="42" ry="8" fill="#6d1610"/>
+    <g fill="#17200a" class="z"><text x="196" y="112" font-size="44">z</text><text x="236" y="76" font-size="62">z</text><text x="292" y="38" font-size="46">z</text></g>
+  </svg>
+</section>
+</main>
+<footer><p>Already, Biscuit, Ada and Theo are invented for this template. The dog is based on every dog.</p><a href="#main">Back to the dog</a></footer>
+
+<script>
+document.documentElement.classList.add('js');
+const $=id=>document.getElementById(id);
+/* ONE HOUSEHOLD, TWO PHONES. Both screens are drawn from `home`; only the open tab belongs to a phone. That is the whole product. */
+const home={day:0,meal:'dinner',clock:'17:42',grams:180,log:[{t:'07:12',who:'Theo',meal:'Breakfast'},{t:'17:31',who:'Ada',meal:'Dinner'}],extra:false};
+const phones={Ada:{el:$('pa'),tab:0,ask:false,note:''},Theo:{el:$('pb'),tab:0,ask:false,note:''}};
+const cap=s=>s[0].toUpperCase()+s.slice(1), fed=()=>home.log.find(l=>l.meal.toLowerCase()==home.meal);
+const other=w=>w=='Ada'?'Theo':'Ada', plus=(t,m)=>{const[a,b]=t.split(':').map(Number),n=a*60+b+m;return String(n/60|0).padStart(2,'0')+':'+String(n%60).padStart(2,'0')};
+function screen(who){
+  const p=phones[who],f=fed(),W=['M','T','W','T','F','S','S'];let h='';
+  if(p.tab==0){
+    if(!f)h=`<p class="q">Has Biscuit had ${home.meal}?</p><p class="a">No.</p><p class="d">He is due ${home.grams} g. He knows.</p><button class="big" data-do="feed">I fed him</button>`;
+    else if(p.ask)h=`<p class="q">Feed him again?</p><p class="a" style="font-size:4.25rem;line-height:.95">He has had ${home.extra?'two':'one'}.</p><p class="d">${f.who=='You'?'You':f.who} gave him ${home.grams} g at ${f.t}. A second dinner will be marked in the diary.</p><div class="row"><button class="solid" data-do="cancel">No, he can wait</button><button data-do="again">Feed him anyway</button></div>`;
+    else h=`<p class="q">Has Biscuit had ${home.meal}?</p><p class="a">Yes.</p><p class="d">${f.who==who?'You':f.who} fed him at ${f.t}, ${home.grams} g.${home.extra?' And again after that.':''}</p><div class="row"><button data-do="ask">Feed him again</button>${f.who==who?'<button data-do="undo">Undo</button>':''}</div>`;
+  }else if(p.tab==1)h=`<p class="q" style="font-size:1.75rem;font-weight:900;letter-spacing:-.03em">Diary</p><ul class="log">${home.log.map(l=>`<li><b>${l.t}</b><span>${l.meal}, ${l.who==who?'you':l.who}</span></li>`).join('')||'<li style="display:block">Nothing yet today. The first meal will show here.</li>'}</ul><p style="margin-top:1.5rem;font-weight:600">This week</p><div class="week" aria-label="One red day with two dinners">${W.map((d,i)=>{const today=1+home.day;return`<div>${d}<i class="${i==today?(home.extra?'two':f?'':'wait'):i>today?'wait':''}" ${i>today?'style="opacity:.35"':''}></i></div>`}).join('')}</div><p style="font-size:.9375rem;margin-top:.75rem">Red means a meal too many.</p>`;
+  else h=`<p class="q" style="font-size:1.75rem;font-weight:900;letter-spacing:-.03em">Biscuit</p><p style="margin-top:.75rem">Each meal</p><div class="step"><button data-do="less" aria-label="10 grams less">−</button><output>${home.grams} g</output><button data-do="more" aria-label="10 grams more">+</button></div><ul class="log"><li style="grid-template-columns:6rem 1fr"><b>Breakfast</b>07:00</li><li style="grid-template-columns:6rem 1fr"><b>Dinner</b>17:30</li><li style="grid-template-columns:6rem 1fr"><b>People</b>Ada, Theo</li></ul><p style="font-size:.9375rem;margin-top:.75rem">Changes show on both phones.</p>`;
+  p.el.className='screen'+(f?' fed':'');
+  p.el.innerHTML=`${p.note?`<div class="note"><b>Already</b>${p.note}</div>`:''}<div class="stat"><span>${home.clock}</span><span aria-hidden="true">78%</span></div><div class="scr">${h}</div><div class="tabs" role="group" aria-label="${who}'s app">${['Now','Diary','Biscuit'].map((n,i)=>`<button data-tab="${i}" aria-pressed="${i==p.tab}">${n}</button>`).join('')}</div>`;
+}
+let timer=0;
+function tell(w,msg){phones[w].note=msg;$('other').textContent=`${w}'s phone: “${msg}”`;clearTimeout(timer);timer=setTimeout(()=>{if(phones[w].note){phones[w].note='';const n=phones[w].el.querySelector('.note');n&&n.remove()}},5200)}
+function mood(m){$('dog').dataset.mood=m}
+function world(){
+  const f=fed();screen('Ada');screen('Theo');
+  $('h').textContent=home.extra?'The dog has won.':f?'The dog is lying.':'The dog has a point.';
+  $('sub').textContent=home.extra?`Two ${home.meal}s. It is in the diary now, in red, and everyone knows who did it.`:f?`Biscuit had his ${home.meal} at ${f.t}. ${f.who} fed him. Already is a shared app for one question, and it never takes the dog's word for it.`:`It is ${home.clock} and nobody has fed Biscuit. Press the red button on ${matchMedia('(min-width:62rem)').matches?'either phone':'the phone'}.`;
+  $('food').style.opacity=home.extra?1:0;
+  $('nexttext').textContent=f?'Both phones work. Try to feed him twice, or':'He has waited long enough. Feed him, or';
+  $('next').textContent=home.meal=='dinner'?'skip to breakfast':'skip to dinner';
+}
+function act(who,what){
+  const p=phones[who],o=other(who),f=fed();
+  if(what=='feed'){home.log.push({t:home.clock,who,meal:cap(home.meal)});home.extra=false;tell(o,`${who} fed Biscuit, just now.`);mood('joy');setTimeout(()=>{if(fed()&&!home.extra)mood('sulk')},2600);setTimeout(()=>{if(fed()&&!home.extra)mood('beg')},6500)}
+  if(what=='ask'){p.ask=true;mood('joy')}
+  if(what=='cancel'){p.ask=false;mood('sulk')}
+  if(what=='again'){home.extra=true;p.ask=false;home.log.push({t:home.clock,who,meal:'Second '+home.meal});tell(o,`${who} fed Biscuit again. That makes two.`);mood('joy')}
+  if(what=='undo'){home.log=home.log.filter(l=>l!==f&&!l.meal.startsWith('Second'));home.extra=false;tell(o,`${who} took that back. Biscuit has not had ${home.meal}.`);mood('beg')}
+  if(what=='less'||what=='more')home.grams=Math.max(50,Math.min(400,home.grams+(what=='more'?10:-10)));
+  world();const b=p.el.querySelector(what=='less'||what=='more'?`[data-do=${what}]`:'.scr button');b&&b.focus({preventScroll:true});   // the pressed button is gone, so keep the keyboard inside the phone
+}
+for(const who in phones)phones[who].el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.tab){phones[who].tab=+b.dataset.tab;phones[who].ask=false;screen(who);phones[who].el.querySelector(`[data-tab="${b.dataset.tab}"]`).focus({preventScroll:true})}else act(who,b.dataset.do)});
+$('next').onclick=()=>{const morning=home.meal=='dinner';if(morning){home.day=(home.day+1)%5;home.log=[]}home.meal=morning?'breakfast':'dinner';home.clock=morning?'07:04':'17:38';home.extra=false;
+  if(!morning&&!home.log.length)home.log.push({t:'07:12',who:'Theo',meal:'Breakfast'});
+  for(const w in phones)Object.assign(phones[w],{tab:0,ask:false,note:''});$('other').textContent=`Theo's phone says no as well.`;mood('beg');world()};
+
+/* Eyes follow the pointer a little. On touch they look up at you, which is worse. */
+const irises=document.querySelectorAll('.iris'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const look=(x,y)=>irises.forEach(i=>i.style.transform=`translate(${x}px,${y}px)`);look(0,-6);
+if(!still)addEventListener('pointermove',e=>{if(e.pointerType=='touch')return;const r=$('dog').getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height*.27,d=Math.hypot(dx,dy)||1,k=Math.min(1,d/260);look(dx/d*11*k,dy/d*10*k)},{passive:true});
+
+/* Other questions. Each one is a row: who, verb, due, what the answer looks like. */
+const QS=[
+  {k:'Cat',a:'the cat',v:'been fed',h:'Has',d:'Due 60 g. She will also try next door.',b:'I fed her',t:'Cats are worse than dogs, because they eat in more than one house. Share the question with the neighbours too.'},
+  {k:'Tablets',a:'Grandad',v:'had his tablets',h:'Has',d:'Two, with food, before 9.',b:'He took them',t:'A shared yes is a comfort. It is not medical advice, and it will not ring a doctor. Use it next to the pill box, not in place of it.'},
+  {k:'Plants',a:'the ferns',v:'been watered',h:'Have',d:'Every four days. Today is day four.',b:'I watered them',t:'The most common way to kill a fern is two kind people. This is for them.'},
+  {k:'Bins',a:'the bins',v:'gone out',h:'Have',d:'Tonight it is glass and paper.',b:'They are out',t:'It asks on the right evening, and only until somebody says yes.'},
+  {k:'Back door',a:'the back door',v:'been locked',h:'Has',d:'Last person up, please.',b:'I locked it',t:'So you can answer it from bed, without getting up to check.'}];
+let qi=0,done=false;
+function swap(){const q=QS[qi];$('sent').innerHTML=`<span>${q.h} <em>${q.a}</em> ${q.v}?</span>`;$('hint').textContent=q.t;
+  $('opts').innerHTML=QS.map((x,i)=>`<button data-i="${i}" aria-pressed="${i==qi}">${x.k}</button>`).join('');
+  $('pc').className='screen'+(done?' fed':'');
+  $('pc').innerHTML=`<div class="stat"><span>18:20</span><span aria-hidden="true">64%</span></div><div class="scr"><p class="q">${q.h} ${q.a} ${q.v}?</p><p class="a">${done?'Yes.':'No.'}</p><p class="d">${done?'You, just now. Everyone can see it.':q.d}</p>${done?'<div class="row"><button data-u>Undo</button></div>':`<button class="big" data-u>${q.b}</button>`}<p style="height:1rem"></p></div>`}
+$('opts').onclick=e=>{const b=e.target.closest('button');if(!b)return;qi=+b.dataset.i;done=false;swap();$('opts').children[qi].focus({preventScroll:true})};
+$('pc').onclick=e=>{if(e.target.closest('[data-u]')){done=!done;swap();$('pc').querySelector('[data-u]').focus({preventScroll:true})}};
+document.querySelector('.stores').onclick=e=>{const s=e.target.dataset.store;if(s)$('store').textContent=`The ${s} link goes here when the app is real.`};
+world();swap();
+</script>
+</body>
+</html>
