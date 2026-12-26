@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Twelve small answers: micro-interactions at a sandwich counter</title>
+<!-- valyrian: {"title":"Twelve micro-interactions","category":"Motion","use":"The small answers a page gives when someone likes, saves, copies, switches, adds, deletes, sorts, counts, rates, confirms, sends or adjusts","tags":["feedback","buttons","undo","drag","states"],"tech":"Native controls first, CSS transitions on transform, Web Animations for the one flight, vanilla JS"} -->
+<style>
+@font-face { font-family: "Gabarito"; src: url("../../design-library/fonts/gabarito.woff2") format("woff2"); font-weight: 400 900; font-display: swap; }
+/* ---- Knobs ---- */
+:root {
+  --quick: 140ms;              /* the answer to a press: must feel instant */
+  --move: 260ms;               /* something changes place */
+  --spring: cubic-bezier(.3, 1.7, .5, 1);
+  --out: cubic-bezier(.2, .8, .2, 1);
+  --ink: #2a1510; --paper: #fff8ea;
+  --tomato: #dd3c28; --butter: #ffdf82; --lettuce: #a8d65a; --ham: #f8b7c0; --rye: #54301d; --beet: #861a4e; --cheddar: #ffad2b; --onion: #dcc9f0; --cress: #c9ecc4;
+  --display: "Gabarito", "Nunito", "Segoe UI", sans-serif;
+}
+@media (min-width: 120rem) { html { font-size: 125%; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--ink); color: var(--ink); font: 450 1.125rem/1.38 var(--display); }
+h1, h2, p, ul, ol, fieldset { margin: 0; padding: 0; border: 0; } ul, ol { list-style: none; }
+button, input { font: inherit; color: inherit; } button { cursor: pointer; touch-action: manipulation; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* One sheet of coloured papers, no gaps. Each cell is one interaction. */
+.board { display: grid; grid-template-columns: minmax(0, 1fr); }
+.cell { position: relative; padding: 1.5rem clamp(1.25rem, 2vw, 2.25rem) 1.6rem; min-height: 21rem; display: grid; grid-template-rows: auto 1fr auto; gap: 1rem; background: var(--bg); color: var(--fg, var(--ink)); overflow: clip; }
+.cell h2 { font-weight: 800; font-size: 1.625rem; line-height: 1; letter-spacing: -.02em; }
+.cell > p { max-width: 24rem; }
+.stage { display: grid; place-items: center; align-content: center; gap: .75rem; min-width: 0; }
+.stage > * { max-width: 100%; }
+.intro { background: var(--paper); display: flex; flex-direction: column; justify-content: space-between; gap: 2rem; }
+h1 { font-weight: 900; font-size: clamp(4.25rem, 1rem + 15vw, 7.5rem); line-height: .8; letter-spacing: -.05em; }
+.intro p { font-size: 1.375rem; line-height: 1.28; max-width: 25rem; }
+@media (min-width: 44rem) { .board { grid-template-columns: 1fr 1fr; grid-auto-flow: dense; } .intro, .wide { grid-column: span 2; } .tall { grid-row: span 2; } h1 { font-size: 15vw; } }
+@media (min-width: 72rem) { .board { grid-template-columns: repeat(4, 1fr); grid-auto-rows: minmax(max(20.5rem, 46svh), auto); } .intro { grid-row: span 2; } h1 { font-size: min(12.4vw, 27svh); } }
+
+.big { border: 0; background: none; padding: .5rem; min-width: 3rem; min-height: 3rem; }
+.solid { border: 0; background: var(--ink); color: var(--paper); font-weight: 700; font-size: 1.25rem; padding: .85rem 1.4rem; min-height: 3.25rem; transition: transform var(--quick) var(--out); }
+.solid:hover { background: #000; }
+.solid:active, .big:active > svg { transform: scale(.94); }
+.big > svg { display: block; transition: transform var(--quick) var(--out); }
+
+/* 1 like */
+.like svg { width: clamp(8rem, 14vw, 13rem); height: auto; overflow: visible; }
+.like .fill { transform: scale(0); transform-origin: 100px 104px; transition: transform var(--move) var(--out); }
+.like [aria-pressed=true] .fill { transform: scale(1); transition: transform 420ms var(--spring); }
+.like output { font-weight: 800; font-size: 1.5rem; font-variant-numeric: tabular-nums; }
+/* 2 save */
+.save .big { padding: 0; }
+.save svg { width: clamp(9rem, 15vw, 14rem); height: auto; }
+.save .ribbon { transform: translateY(-74px); transition: transform var(--move) var(--out); }
+.save .big:hover .ribbon { transform: translateY(-60px); }
+.save [aria-pressed=true] .ribbon, .save [aria-pressed=true]:hover .ribbon { transform: none; transition: transform 380ms var(--spring); }
+/* 3 copy */
+.copy .code { position: relative; font-weight: 900; font-size: clamp(3.25rem, 7.6vw, 9rem); line-height: 1; letter-spacing: -.03em; display: grid; user-select: all; }
+.copy .code i { position: absolute; inset: 0; font-style: normal; opacity: 0; user-select: none; }
+.copy .solid { min-width: 9.5rem; }
+/* 4 switch */
+.switch button { border: 0; background: none; padding: .5rem; display: grid; justify-items: center; gap: .6rem; font-weight: 800; font-size: 1.375rem; }
+.track { width: 12.5rem; height: 6.5rem; background: var(--rye); border-radius: 1.25rem; padding: .5rem; display: block; }
+.track svg { height: 5.5rem; width: auto; display: block; transition: transform var(--move) var(--out); }
+.track .toast { opacity: 0; transition: opacity 500ms linear; }
+[aria-checked=true] .track svg { transform: translateX(5.9rem); } [aria-checked=true] .toast { opacity: 1; }
+/* 5 basket */
+.basket .stage { grid-template-columns: 1fr 1fr; }
+.basket .egg { width: clamp(5rem, 9vw, 9rem); height: auto; display: block; }
+.basket .add { display: grid; gap: .75rem; justify-items: center; }
+.basket .tin { position: relative; width: min(100%, 17rem); }
+.basket .tin svg { width: 100%; height: auto; display: block; overflow: visible; }
+.basket .lid { transform-origin: 14px 62px; transition: transform var(--move) var(--out); }
+.basket .lid.up { transform: rotate(-24deg); }
+.basket .count { position: absolute; right: -4%; top: 22%; min-width: 2.75rem; height: 2.75rem; display: grid; place-items: center; background: var(--tomato); color: #fff; border-radius: 2rem; font-weight: 800; font-size: 1.375rem; padding: 0 .6rem; }
+/* 6 delete */
+.del .stage { place-items: stretch; align-content: center; }
+.del li { display: flex; align-items: center; justify-content: space-between; min-height: 3.75rem; border-top: 3px solid; font-weight: 700; font-size: 1.25rem; }
+.del li:last-child { border-bottom: 3px solid; }
+.del li button { background: none; border: 0; min-height: 2.75rem; padding: 0 .4rem; font-weight: 600; font-size: 1.125rem; text-decoration: underline; text-underline-offset: .2em; text-decoration-thickness: 2px; }
+.del li.gone { font-weight: 450; } .del li.gone span { text-decoration: line-through; }
+.del li.gone button { background: var(--ink); color: var(--paper); text-decoration: none; padding: 0 1.1rem; font-weight: 700; }
+/* 7 sort */
+.sort .stage { align-content: center; gap: 0; place-items: center stretch; }
+.stack { display: grid; gap: 6px; width: min(100%, 21rem); margin: 0 auto; }
+.crust { display: block; width: min(100%, 21rem); height: auto; margin: 0 auto; }
+.layer { position: relative; display: flex; align-items: center; height: 4rem; border-radius: 1.4rem; background: var(--l); color: var(--lt, var(--ink)); touch-action: none; cursor: grab; user-select: none; font-weight: 800; font-size: 1.25rem; padding-left: 1.2rem; }
+.layer span { flex: 1; }
+.layer button { border: 0; background: none; width: 2.75rem; height: 3.5rem; display: grid; place-items: center; }
+.layer button:focus-visible { outline-offset: -6px; }
+.layer.held { z-index: 2; cursor: grabbing; box-shadow: 0 10px 0 -2px rgb(42 21 16 / .28); }
+/* 8 step */
+.step .row { display: flex; align-items: center; gap: .25rem; }
+.step button { width: 3.5rem; height: 3.5rem; border: 3px solid; background: none; font-size: 2rem; line-height: 1; font-weight: 700; padding: 0 0 .15em; }
+.step button:disabled { opacity: .45; cursor: default; }
+.step output { display: block; min-width: 1.25em; text-align: center; font-weight: 900; font-size: clamp(6rem, 8vw, 11rem); line-height: .95; letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
+/* 9 rate */
+.rate .row { display: flex; }
+.rate label { cursor: pointer; padding: .25rem .1rem; }
+.rate svg { width: clamp(2.75rem, 3.9vw, 4.75rem); height: auto; display: block; transition: transform var(--quick) var(--out); }
+.rate label path:first-child { fill: none; stroke: currentColor; stroke-width: 4; }
+.rate label:has(~ label :checked) path:first-child, .rate label:has(:checked) path:first-child { fill: var(--tomato); stroke: var(--tomato); }
+.rate label:has(:checked) svg { transform: translateY(-.5rem) rotate(-8deg); transition: transform 380ms var(--spring); }
+.rate label:has(:focus-visible) { outline: 3px solid; outline-offset: 2px; }
+.rate output { font-weight: 800; font-size: 1.5rem; }
+/* 10 hold */
+.hold .solid { position: relative; overflow: hidden; min-width: 15rem; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; background: var(--ink); }
+.hold .solid span { position: relative; }
+.hold .solid::before { content: ""; position: absolute; inset: 0; background: var(--tomato); transform: scaleX(0); transform-origin: 0 50%; transition: transform 200ms var(--out); }
+.hold .solid.down::before { transform: none; transition: transform 1200ms linear; }
+.hold .plain { background: none; border: 0; min-height: 2.75rem; text-decoration: underline; text-underline-offset: .2em; font-weight: 600; }
+/* 11 send */
+.send .solid { min-width: 14rem; font-size: 1.5rem; min-height: 4rem; display: inline-grid; place-items: center; }
+.send .solid[aria-disabled=true] { background: #6b4636; cursor: progress; }
+.send .solid.ok { background: #205a2c; }
+.send [role=status] { min-height: 2.8em; text-align: center; font-weight: 600; }
+/* 12 slide */
+.slice .stage { grid-template-columns: 1fr; }
+.slice .loaf { height: 9.5rem; width: 100%; display: flex; align-items: end; justify-content: center; gap: 5px; }
+.slice .loaf svg { height: 100%; width: 100%; overflow: visible; }
+.slice input { width: 100%; height: 2.75rem; accent-color: var(--tomato); }
+.slice output { font-weight: 800; font-size: 1.5rem; }
+
+@media (prefers-reduced-motion: reduce) { *, *::before { transition-duration: 1ms !important; transition-delay: 0s !important; } .hold .solid.down::before { transition: transform 1200ms steps(4) !important; } }
+</style>
+</head>
+<body>
+<main class="board">
+<header class="cell intro"><h1>Twelve small answers</h1><p>Every press asks a question: did that work? At this sandwich counter the thing you touched gives the answer, right where your finger is.</p></header>
+
+<section class="cell like" style="--bg:var(--ham)"><h2>Like</h2><div class="stage"><button class="big" type="button" aria-pressed="false" aria-label="Like the tomato"><svg viewBox="0 0 200 190" aria-hidden="true"><defs><path id="heart" d="M100 176C40 138 12 104 14 66 16 30 46 12 70 18q20 4 30 24 10-20 30-24c24-6 54 12 56 48 2 38-26 72-86 110z"/><clipPath id="hc"><use href="#heart"/></clipPath></defs><use href="#heart" fill="#fff8ea"/><g clip-path="url(#hc)"><g class="fill"><circle cx="100" cy="104" r="130" fill="var(--tomato)"/><path d="M58 52q26-8 32 22 2 24-20 26-34-4-34-26 4-18 22-22zM142 52q-26-8-32 22-2 24 20 26 34-4 34-26-4-18-22-22zM100 156q-30-20-26-38 26-18 52 0 4 18-26 38z" fill="#f59a7f"/><g fill="#ffe6ad"><ellipse cx="56" cy="74" rx="4" ry="7"/><ellipse cx="74" cy="82" rx="4" ry="7"/><ellipse cx="144" cy="74" rx="4" ry="7"/><ellipse cx="126" cy="82" rx="4" ry="7"/><ellipse cx="92" cy="124" rx="4" ry="7"/><ellipse cx="108" cy="124" rx="4" ry="7"/></g></g></g><use href="#heart" fill="none" stroke="var(--ink)" stroke-width="7"/></svg></button><output>41 likes</output></div><p>The colour grows out from the middle, like a slice being cut. Press again and it leaves faster than it came.</p></section>
+
+<section class="cell save" style="--bg:var(--cress)"><h2>Save</h2><div class="stage"><button class="big" type="button" aria-pressed="false" aria-label="Save this recipe"><svg viewBox="0 0 220 180" aria-hidden="true"><path d="M8 24h204v148H8z" fill="#fff8ea" stroke="var(--ink)" stroke-width="6"/><path d="M28 64h84M28 90h110M28 116h96M28 142h60" stroke="var(--ink)" stroke-width="6"/><clipPath id="rc"><path d="M0 24h220v156H0z"/></clipPath><g clip-path="url(#rc)"><path class="ribbon" d="M156 0h36v104l-18-18-18 18z" fill="var(--tomato)" stroke="var(--ink)" stroke-width="6"/></g></svg></button><b id="saved">Not saved</b></div><p>A ribbon slips over the edge of the card. The words change too, because a picture alone can be missed.</p></section>
+
+<section class="cell sort tall" style="--bg:var(--butter)"><h2>Put in order</h2><div class="stage"><svg class="crust" viewBox="0 0 340 90" aria-hidden="true"><path d="M8 84Q-6 8 100 8h140q106 0 92 76z" fill="#c67a34"/><path d="M8 84q-1-6-1-12 166 14 326 0 0 6-1 12z" fill="#f3d6a2"/><path d="M80 34l14 6M130 24l14 6M190 30l14 4M240 26l12 8M160 48l14 4M110 52l12 4M220 52l14 2" stroke="#ffe9c4" stroke-width="6" stroke-linecap="round"/></svg>
+<ol class="stack" id="stack" aria-label="Fillings, from the top"><li class="layer" style="--l:#7fb93a"><span>Lettuce</span></li><li class="layer" style="--l:var(--tomato);--lt:#fff"><span>Tomato</span></li><li class="layer" style="--l:var(--cheddar)"><span>Cheddar</span></li><li class="layer" style="--l:#f295a5"><span>Ham</span></li></ol>
+<svg class="crust" viewBox="0 0 340 62" aria-hidden="true"><path d="M7 14h326q6 42-36 42H43Q1 56 7 14z" fill="#c67a34"/><path d="M6 6h328v14H6z" fill="#f3d6a2"/></svg></div><div><p id="order">Drag a filling, or use its arrows. The others step aside while you hold it, so you see the result before you let go.</p><p class="sr" role="status" id="sorted"></p></div></section>
+
+<section class="cell switch" style="--bg:#c62f1c;--fg:#fff"><h2>Switch</h2><div class="stage"><button type="button" role="switch" aria-checked="false"><span class="track"><svg viewBox="0 0 100 92" aria-hidden="true"><path d="M12 88V44Q-4 6 34 6h32q38 0 22 38v44z" fill="#b8692a"/><path d="M20 80V44Q8 14 36 14h28q28 0 16 30v36z" fill="#ffe9c4"/><path class="toast" d="M20 80V44Q8 14 36 14h28q28 0 16 30v36z" fill="#cd8238"/><path class="toast" d="M32 34h36M32 48h36M32 62h36" stroke="#7a3f14" stroke-width="6"/></svg></span><span id="toasted">Not toasted</span></button></div><p>It takes effect at once, with no Save button. That is what makes it a switch and not a checkbox.</p></section>
+
+<section class="cell step" style="--bg:var(--onion)"><h2>Count</h2><div class="stage"><div class="row" role="group" aria-label="Number of sandwiches"><button type="button" aria-label="One fewer" disabled>−</button><output aria-live="polite"><span>1</span></output><button type="button" aria-label="One more">+</button></div></div><p>The number moves the way it changes: up for more. At one, the minus button goes quiet.</p></section>
+
+<section class="cell basket wide" style="--bg:var(--lettuce)"><h2>Add to the lunch box</h2><div class="stage"><div class="add"><svg class="egg" viewBox="0 0 120 150" aria-hidden="true"><path d="M60 6c34 0 54 50 54 82s-24 56-54 56S6 120 6 88 26 6 60 6z" fill="#fff8ea" stroke="var(--ink)" stroke-width="6"/><circle cx="60" cy="92" r="27" fill="var(--cheddar)"/></svg><button class="solid" type="button">Add an egg</button></div>
+<div class="tin"><svg viewBox="0 0 280 180" aria-hidden="true"><path d="M14 66h252v84q0 22-22 22H36q-22 0-22-22z" fill="#2c6fa8" stroke="var(--ink)" stroke-width="6"/><path d="M14 104h252" stroke="#fff8ea" stroke-width="10"/><g class="lid"><path d="M10 66V46q0-22 22-22h216q22 0 22 22v20z" fill="#3f8cca" stroke="var(--ink)" stroke-width="6"/><path d="M108 24q0-16 14-16h36q14 0 14 16" fill="none" stroke="var(--ink)" stroke-width="8"/></g></svg><span class="count" aria-hidden="true">0</span></div></div><div><p>The egg travels to where it can be found again, and the box opens to take it. You learn where the basket is without a message.</p><p class="sr" role="status"></p></div></section>
+
+<section class="cell del" style="--bg:var(--cheddar)"><h2>Delete, with a way back</h2><div class="stage"><ul><li><span>Cheese toastie</span><button type="button">Remove</button></li><li><span>Pickled onions</span><button type="button">Remove</button></li><li><span>Ginger beer</span><button type="button">Remove</button></li></ul></div><p>No “Are you sure?”. It goes at once, and Undo waits in the same place for as long as you need.</p><p class="sr" role="status"></p></section>
+
+<section class="cell rate" style="--bg:var(--paper)"><h2>Rate</h2><div class="stage"><fieldset><legend class="sr">How hot do you want it?</legend><div class="row" id="chillies"></div></fieldset><output>Medium</output></div><p>Five real radio buttons. The picked chilli lifts, those before it fill, and a word says what three means.</p></section>
+
+<section class="cell copy wide" style="--bg:var(--beet);--fg:#fff"><h2>Copy</h2><div class="stage"><div class="code"><span id="code">EXTRAPICKLE</span><i aria-hidden="true">EXTRAPICKLE</i></div><button class="solid" type="button" style="background:#fff8ea;color:var(--ink)">Copy code</button></div><p role="status" id="copied">A second code peels off the first. The button says what happened, then goes back to its job.</p></section>
+
+<section class="cell hold" style="--bg:var(--rye);--fg:#fff"><h2>Hold to confirm</h2><div class="stage"><button class="solid" type="button"><span>Hold to throw away</span></button><button class="plain" type="button">Or do it in one press</button></div><p role="status">For the rare thing that cannot be undone. Let go early and nothing happens.</p></section>
+
+<section class="cell slice" style="--bg:var(--ham)"><h2>Adjust</h2><div class="stage"><div class="loaf"><svg viewBox="0 0 320 150" aria-hidden="true"></svg></div><label class="sr" for="thick">Slice thickness in millimetres</label><input id="thick" type="range" min="6" max="30" value="12"><output for="thick">12 mm</output></div><p>The loaf is cut again while you drag. You choose by looking, not by guessing at a number.</p></section>
+
+<section class="cell send wide" style="--bg:var(--cress)"><h2>Send</h2><div class="stage"><button class="solid" type="button">Send the order</button><p role="status">The kitchen is ready.</p></div><p>The button keeps its size through every state. The first try fails here on purpose: the order is kept, and the button offers the next step.</p></section>
+</main>
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  // Web Animations: runs once and leaves no inline style behind. With reduced motion it simply does not run.
+  const play = (el, frames, options) => calm ? null : el.animate(frames, options);
+  const spring = 'cubic-bezier(.3,1.7,.5,1)', out = 'cubic-bezier(.2,.8,.2,1)';
+  const flip = (b, attr = 'aria-pressed') => { const on = b.getAttribute(attr) !== 'true'; b.setAttribute(attr, on); return on; };
+
+  $('.like button').onclick = (e) => { $('.like output').textContent = flip(e.currentTarget) ? '42 likes, one is yours' : '41 likes'; };
+  $('.save button').onclick = (e) => { $('#saved').textContent = flip(e.currentTarget) ? 'Saved to your recipes' : 'Not saved'; };
+  $('.switch button').onclick = (e) => { $('#toasted').textContent = flip(e.currentTarget, 'aria-checked') ? 'Toasted' : 'Not toasted'; };
+
+  // Copy
+  { const b = $('.copy button'), ghost = $('.copy i'), note = $('#copied'), idle = note.textContent; let timer;
+    b.onclick = async () => {
+      let ok = true;
+      try { await navigator.clipboard.writeText('EXTRAPICKLE'); } catch { ok = false; }
+      clearTimeout(timer);
+      if (ok) { b.textContent = 'Copied'; play(ghost, [{ opacity: 1, transform: 'none' }, { opacity: 1, transform: 'translate(.12em,-.16em)', offset: .5 }, { opacity: 0, transform: 'translate(.12em,-.3em)' }], { duration: 620, easing: out }); }
+      else {                                              // some browsers refuse. Do the next best thing, and say so.
+        getSelection().selectAllChildren($('#code')); b.textContent = 'Selected'; note.textContent = 'This browser would not copy by itself. The code is selected: press Ctrl or Command and C.';
+      }
+      timer = setTimeout(() => { b.textContent = 'Copy code'; note.textContent = idle; }, ok ? 2200 : 8000);
+    }; }
+
+  // Lunch box
+  { const cell = $('.basket'), egg = $('.egg', cell), tin = $('.tin', cell), lid = $('.lid', cell), count = $('.count', cell); let n = 0;
+    $('button', cell).onclick = async () => {
+      n++;                                                // the truth changes first, the picture follows
+      $('[role=status]', cell).textContent = `${n} egg${n > 1 ? 's' : ''} in the lunch box`;
+      const now = n;
+      if (!calm) {
+        const a = egg.getBoundingClientRect(), b = tin.getBoundingClientRect(), c = egg.cloneNode(true);
+        Object.assign(c.style, { position: 'fixed', left: `${a.left}px`, top: `${a.top}px`, width: `${a.width}px`, zIndex: 9, pointerEvents: 'none' });
+        document.body.append(c); lid.classList.add('up');
+        const dx = b.left + b.width / 2 - a.left - a.width / 2, dy = b.top + b.height * .4 - a.top - a.height / 2;
+        // Two movements at once make a curve: steady across, up and then down.
+        c.animate([{ translate: '0 0' }, { translate: `${dx}px 0` }], { duration: 480, easing: 'linear', fill: 'forwards' });
+        await c.animate([{ transform: 'none' }, { transform: `translateY(${Math.min(0, dy) - 90}px) scale(.7) rotate(120deg)`, offset: .45, easing: 'ease-in' }, { transform: `translateY(${dy}px) scale(.25) rotate(300deg)` }], { duration: 480, easing: 'ease-out', fill: 'forwards' }).finished;
+        c.remove(); if (now === n) lid.classList.remove('up');
+        play(count, [{ transform: 'scale(1.35)' }, { transform: 'none' }], { duration: 300, easing: spring });
+      }
+      count.textContent = Math.max(+count.textContent, now);
+    }; }
+
+  // Delete with undo. The row keeps its place, so nothing below jumps under the finger.
+  $('.del ul').onclick = (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    const li = b.closest('li'), gone = li.classList.toggle('gone'), name = $('span', li).textContent;
+    b.textContent = gone ? 'Undo' : 'Remove';
+    $('.del [role=status]').textContent = gone ? `${name} removed. The same button now undoes it.` : `${name} is back.`;
+    play(li, [{ transform: `translateX(${gone ? 14 : -14}px)` }, { transform: 'none' }], { duration: 260, easing: out });
+  };
+
+  // Reorder: arrows for keys and taps, dragging for everyone else. Both call the same move().
+  { const stack = $('#stack'), say = $('#sorted');
+    const items = () => $$('.layer', stack);
+    const name = (li) => $('span', li).textContent;
+    items().forEach((li) => {
+      for (const [d, path] of [[-1, 'M4 14l8-8 8 8'], [1, 'M4 8l8 8 8-8']]) {
+        const b = document.createElement('button'); b.type = 'button'; b.dataset.d = d; b.setAttribute('aria-label', `Move ${name(li).toLowerCase()} ${d < 0 ? 'up' : 'down'}`);
+        b.innerHTML = `<svg width="24" height="24" viewBox="0 0 24 22" aria-hidden="true"><path d="${path}" fill="none" stroke="currentColor" stroke-width="3.5"/></svg>`;
+        b.onclick = () => { const i = items().indexOf(li); move(li, i + d); b.focus({ preventScroll: true }); };
+        li.append(b);
+      }
+    });
+    function move(li, to) {
+      const list = items(), from = list.indexOf(li); if (to < 0 || to >= list.length || to === from) return;
+      // FLIP: note where everything is, change the real order, then play each item from its old place to its new one.
+      const old = new Map(list.map((x) => [x, x.offsetTop]));
+      to > from ? list[to].after(li) : list[to].before(li);
+      items().forEach((x) => { const dy = old.get(x) - x.offsetTop; if (dy && !x.classList.contains('held')) play(x, [{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 240, easing: out }); });
+      say.textContent = `${name(li)} is now number ${to + 1} from the top`;
+    }
+    let held = null, startY = 0, home = 0;
+    stack.addEventListener('pointerdown', (e) => {
+      const li = e.target.closest('.layer'); if (!li || e.target.closest('button') || e.button) return;
+      held = li; startY = e.clientY + scrollY; home = li.offsetTop; li.setPointerCapture(e.pointerId); li.classList.add('held');
+    });
+    stack.addEventListener('pointermove', (e) => {
+      if (!held) return;
+      const want = home + e.clientY + scrollY - startY, list = items(), h = held.offsetHeight + 6;
+      const to = Math.max(0, Math.min(list.length - 1, Math.round((want - list[0].offsetTop) / h)));
+      if (to !== list.indexOf(held)) move(held, to);
+      held.style.transform = `translateY(${want - held.offsetTop}px) scale(1.03)`;
+    });
+    const drop = () => { if (!held) return; const li = held, from = li.style.transform; held = null; li.style.transform = ''; li.classList.remove('held'); play(li, [{ transform: from }, { transform: 'none' }], { duration: 220, easing: out }); };
+    stack.addEventListener('pointerup', drop); stack.addEventListener('pointercancel', drop); }
+
+  // Count
+  { const [less, more] = $$('.step button'), o = $('.step output'); let n = 1;
+    const go = (d) => {
+      n = Math.max(1, Math.min(20, n + d)); o.innerHTML = `<span style="display:inline-block">${n}</span>`;
+      play(o.firstChild, [{ transform: `translateY(${d * .28}em)`, opacity: .2 }, { transform: 'none', opacity: 1 }], { duration: 200, easing: out });
+      if (n === 1 && document.activeElement === less) more.focus();   // a button that switches off must not swallow the focus
+      less.disabled = n === 1; more.disabled = n === 20;
+    };
+    less.onclick = () => go(-1); more.onclick = () => go(1); }
+
+  // Rate
+  { const words = ['Barely there', 'Mild', 'Medium', 'Hot', 'Bring milk'];
+    $('#chillies').innerHTML = words.map((w, i) => `<label><input class="sr" type="radio" name="hot" value="${i + 1}"${i === 2 ? ' checked' : ''}><span class="sr">${i + 1} of 5, ${w}</span><svg viewBox="0 0 60 90" aria-hidden="true"><path d="M44 26Q56 70 12 84 4 86 6 80 26 62 22 30q0-10 12-10t10 6z"/><path d="M22 24q10-12 22 0M33 18q-2-10 6-14" fill="none" stroke="#3f7a2a" stroke-width="6" stroke-linecap="round"/></svg></label>`).join('');
+    $('#chillies').onchange = (e) => { $('.rate output').textContent = words[e.target.value - 1]; }; }
+
+  // Hold
+  { const [b, plain] = $$('.hold button'), label = $('span', b), note = $('.hold [role=status]'), idle = note.textContent; let timer, done = false;
+    const finish = () => { done = true; b.classList.remove('down'); label.textContent = 'Put it back'; plain.hidden = true; note.textContent = 'Thrown away. In this demo you can put it back.'; };
+    const down = () => { if (done || timer) return; b.classList.add('down'); timer = setTimeout(() => { timer = 0; finish(); skip = true; }, 1200); };
+    const up = () => { if (timer) { clearTimeout(timer); timer = 0; b.classList.remove('down'); note.textContent = 'Let go too soon, so nothing happened.'; } };
+    let skip = false;                                     // the click that ends the hold must not count as a new press
+    b.onpointerdown = (e) => { if (!e.button) { skip = false; down(); } }; b.onpointerup = b.onpointerleave = b.onpointercancel = up;
+    b.onkeydown = (e) => { if (e.key === ' ' || e.key === 'Enter') { if (!done) e.preventDefault(); if (!e.repeat) { skip = false; down(); } } };
+    b.onkeyup = up; b.onblur = up; b.oncontextmenu = (e) => e.preventDefault();
+    b.onclick = () => { if (skip) { skip = false; return; } if (done) { done = false; label.textContent = 'Hold to throw away'; plain.hidden = false; note.textContent = idle; } };
+    plain.onclick = () => { finish(); b.focus(); }; }
+
+  // Slice
+  { const svg = $('.slice svg'), input = $('#thick'), o = $('.slice output');
+    const cut = () => {
+      const mm = +input.value, n = Math.floor(240 / mm); let s = '';
+      for (let i = n - 1; i >= 0; i--) { const w = mm * .95, x = 10 + i * (300 / n); s += `<path d="M${x} 146V48q-6-34 ${w / 2 + 8}-34t${w / 2 + 8} 34v98z" fill="#b8692a"/><path d="M${x} 146V48q-4-28 8-28t8 28v98z" fill="#ffe9c4"/>`; }
+      svg.innerHTML = s; o.textContent = `${mm} mm, ${n} slices`;
+    };
+    input.oninput = cut; cut(); }
+
+  // Send
+  { const b = $('.send button'), note = $('.send [role=status]'); let state = 'ready', tries = 0;
+    const set = (text, says, c = '') => { b.textContent = text; note.textContent = says; b.className = `solid ${c}`; };
+    b.onclick = async () => {
+      if (state === 'busy') return;                       // aria-disabled keeps the focus; this line keeps out the second press
+      if (state === 'sent') { state = 'ready'; tries = 0; return set('Send the order', 'The kitchen is ready.'); }
+      state = 'busy'; b.setAttribute('aria-disabled', 'true'); set('Sending', 'On its way to the kitchen.');
+      await wait(1400); b.removeAttribute('aria-disabled');
+      if (++tries === 1) { state = 'ready'; set('Try again', 'The kitchen did not answer. Your order is still here.'); play(b, [{ transform: 'translateX(-7px)' }, { transform: 'translateX(6px)' }, { transform: 'translateX(-3px)' }, { transform: 'none' }], { duration: 260 }); }
+      else { state = 'sent'; set('Sent. Order another', 'The kitchen has it. Ready in ten minutes.', 'ok'); }
+    }; }
+})();
+</script>
+</body>
+</html>

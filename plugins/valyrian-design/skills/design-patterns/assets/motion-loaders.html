@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moving day: eight ways to say “wait”</title>
+<!-- valyrian: {"title":"Eight loaders that tell the truth","category":"Motion","use":"Choose a loading indicator by what you really know: a count, an amount, a queue, steps, a rate, or only the time that has passed","tags":["loading","progress","status","waiting"],"tech":"Each indicator is a pure function of time; inline SVG, native progress and range, vanilla JS"} -->
+<style>
+@font-face { font-family: "Rubik"; src: url("../../design-library/fonts/rubik.woff2") format("woff2"); font-weight: 300 900; font-display: swap; }
+/* ---- Knobs ---- */
+:root {
+  --card: #dba972; --card-2: #cf9a60; --ink: #24140a; --marker: #0f2f8a; --tape: #f8ecd9; --stop: #9c1c14;
+  --step: .25s;                 /* how softly one known value moves to the next */
+  --display: "Rubik", "Arial Rounded MT Bold", "Segoe UI", sans-serif;
+  --pad: clamp(1.25rem, 4.5vw, 6rem);
+}
+@media (min-width: 120rem) { html { font-size: 125%; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--card); color: var(--ink); font: 450 1.125rem/1.45 var(--display); }
+h1, h2, p, ul, ol { margin: 0; padding: 0; } ul, ol { list-style: none; }
+button { font: 600 1.0625rem/1.1 var(--display); cursor: pointer; color: inherit; }
+:focus-visible { outline: 3px solid var(--marker); outline-offset: 3px; }
+
+/* The page is the lid of a box: a strip of tape runs down the middle of it. */
+.open { padding: clamp(2rem, 5vw, 5rem) var(--pad) clamp(3rem, 6vw, 6rem); position: relative; display: grid; gap: 1.5rem 4vw; }
+h1 { font-weight: 900; font-size: clamp(3.4rem, 1rem + 10vw, 13rem); line-height: .84; letter-spacing: -.055em; max-width: 7.4em; text-wrap: balance; color: var(--marker); }
+.open p { max-width: 29rem; font-size: 1.3125rem; line-height: 1.38; }
+@media (min-width: 70rem) { .open { grid-template-columns: 1fr 23rem; align-items: end; } }
+
+.waits { display: grid; background: var(--ink); gap: 3px; border-block: 3px solid var(--ink); }
+.wait { background: var(--card); padding: clamp(1.5rem, 3vw, 3.25rem) var(--pad) clamp(2rem, 3.4vw, 3.5rem); display: grid; align-content: space-between; gap: 1.5rem; }
+.wait:nth-child(4n+2), .wait:nth-child(4n+3) { background: var(--card-2); }
+.wait h2 { font-weight: 800; font-size: clamp(1.75rem, 1.35rem + 1.2vw, 2.75rem); line-height: 1; letter-spacing: -.03em; }
+.pic { display: grid; align-items: end; min-height: clamp(11rem, 20vw, 21rem); }
+.pic > svg { width: 100%; height: auto; max-height: 24rem; display: block; overflow: visible; }
+.say { font-weight: 700; font-size: clamp(1.25rem, 1.1rem + .6vw, 1.75rem); line-height: 1.2; letter-spacing: -.015em; font-variant-numeric: tabular-nums; min-height: 2.4em; }
+.know { max-width: 30rem; margin-top: .6rem; }
+@media (min-width: 60rem) { .waits { grid-template-columns: 1fr 1fr; } .wait { padding-inline: var(--pad) 3vw; } .wait:nth-child(even) { padding-inline: 3vw var(--pad); } }
+
+progress { appearance: none; width: 100%; height: 14px; border: 2px solid var(--ink); background: var(--tape); display: block; margin-top: 1rem; }
+progress::-webkit-progress-bar { background: var(--tape); }
+progress::-webkit-progress-value { background: var(--marker); }
+progress::-moz-progress-bar { background: var(--marker); }
+
+.bx { transition: transform var(--step) cubic-bezier(.2, .8, .3, 1), opacity var(--step); }
+.bx.no { transform: translateX(60px); opacity: 0; }
+.album { display: grid; grid-template-columns: repeat(6, 1fr); gap: .5rem; }
+.album svg { width: 100%; height: auto; display: block; }
+.got { clip-path: inset(0 calc(100% - var(--p)) 0 0); }
+.firms { display: grid; border-top: 2px solid; }
+.firms li { display: grid; grid-template-columns: 1fr auto; gap: 1rem; align-items: center; min-height: 3.25rem; border-bottom: 2px solid; font-weight: 600; }
+.firms li.no-van { font-weight: 450; }
+.firms button { background: var(--marker); color: #fff; border: 0; min-height: 2.5rem; padding: .3rem 1rem; }
+.firms button[aria-pressed=true] { background: var(--tape); color: var(--ink); box-shadow: inset 0 0 0 3px var(--marker); }
+.firms button:hover { background: #0a1f60; } .firms button[aria-pressed=true]:hover { background: #fff; }
+.pp { transition: transform .5s cubic-bezier(.5, 0, .2, 1); } .pp > g { transition: opacity .35s; }
+.route { transition: transform .5s cubic-bezier(.5, 0, .2, 1); }
+.retry { background: var(--stop); color: #fff; border: 0; min-height: 2.75rem; padding: .3rem 1.1rem; margin-top: .75rem; justify-self: start; }
+.retry:hover { background: #6f0f09; }
+.retry.off { visibility: hidden; }
+
+.desk { position: fixed; z-index: 4; inset: auto 0 0; background: var(--ink); color: var(--tape); padding: .7rem var(--pad); display: flex; align-items: center; gap: 1.25rem; }
+.desk[hidden] { display: none; }
+.desk button { background: var(--tape); color: var(--ink); border: 0; min-height: 2.75rem; min-width: 6.5rem; padding: 0 1rem; }
+.desk button:hover { background: #fff; }
+.desk label { flex: 1; display: flex; align-items: center; gap: 1rem; font-weight: 600; }
+.desk input { flex: 1; min-width: 0; height: 2.5rem; accent-color: var(--card); }
+.desk output { font-variant-numeric: tabular-nums; min-width: 3.2rem; text-align: right; }
+.desk :focus-visible { outline-color: #fff; }
+.pick { padding: clamp(3rem, 7vw, 7rem) var(--pad) clamp(8rem, 11vw, 12rem); display: grid; gap: 1.5rem 5vw; background: var(--tape); }
+.pick h2 { font-weight: 900; font-size: clamp(2.5rem, 1.5rem + 4vw, 6rem); line-height: .92; letter-spacing: -.045em; max-width: 8em; }
+.pick ol { display: grid; gap: .9rem; font-size: 1.25rem; line-height: 1.35; max-width: 38rem; }
+.pick b { color: var(--marker); }
+@media (min-width: 60rem) { .pick { grid-template-columns: 1fr 1.1fr; } }
+@media (max-width: 30rem) { .desk label span { display: none; } }
+@media (prefers-reduced-motion: reduce) { .bx, .pp, .pp > g, .route { transition: none; } }
+</style>
+</head>
+<body>
+<header class="open"><h1>What are we waiting for?</h1><p>A spinner says “something”. On moving day you want to know what, how much, and whether to put the kettle on. Here are eight waits, each shown with the one thing the software truly knows.</p></header>
+<main>
+<div class="waits">
+<section class="wait"><h2>You can count it</h2><div class="pic"><svg viewBox="0 0 560 240" aria-hidden="true"><path d="M8 14H410V186H8z" fill="var(--tape)" stroke="var(--ink)" stroke-width="6"/><g class="bx" data-i="3"><path d="M20 26h36v34h-36z" fill="#e9bf8d"/><path d="M34 26h8v13h-8z" fill="#f6ead7"/></g><g class="bx" data-i="7"><path d="M58 26h36v34h-36z" fill="#b87d45"/><path d="M72 26h8v13h-8z" fill="#f6ead7"/></g><g class="bx" data-i="11"><path d="M96 26h36v34h-36z" fill="#dcae78"/><path d="M110 26h8v13h-8z" fill="#f6ead7"/></g><g class="bx" data-i="15"><path d="M134 26h36v34h-36z" fill="#c98f55"/><path d="M148 26h8v13h-8z" fill="#f6ead7"/></g><g class="bx" data-i="19"><path d="M172 26h36v34h-36z" fill="#e9bf8d"/><path d="M186 26h8v13h-8z" fill="#f6ead7"/></g><g class="bx" data-i="23"><path d="M210 26h36v34h-36z" fill="#b87d45"/><path d="M224 26h8v13h-8z" fill="#f6ead7"/></g><g class="bx no" data-i="27"><path d="M248 26h36v34h-36z" fill="#dcae78"/><path d="M262 26h8v13h-8z" fill="#f6ead7"/></g><g class="bx no" data-i="31"><path d="M286 26h36v34h-36z" fill="#c98f55"/><path d="M300 26h8v13h-8z" fill="#f6ead7"/></g><g class="bx no" data-i="35"><path d="M324 26h36v34h-36z" fill="#e9bf8d"/><path d="M338 26h8v13h-8z" fill="#f6ead7"/></g><g class="bx no" data-i="39"><path d="M362 26h36v34h-36z" fill="#b87d45"/><path d="M376 26h8v13h-8z" fill="#f6ead7"/></g><g class="bx" data-i="2"><path d="M20 62h36v34h-36z" fill="#c98f55"/><path d="M34 62h8v13h-8z" fill="#f6ead7"/></g><g class="bx" data-i="6"><path d="M58 62h36v34h-36z" fill="#e9bf8d"/><path d="M72 62h8v13h-8z" fill="#f6ead7"/></g><g class="bx" data-i="10"><path d="M96 62h36v34h-36z" fill="#b87d45"/><path d="M110 62h8v13h-8z" fill="#f6ead7"/></g><g class="bx" data-i="14"><path d="M134 62h36v34h-36z" fill="#dcae78"/><path d="M148 62h8v13h-8z" fill="#f6ead7"/></g><g class="bx" data-i="18"><path d="M172 62h36v34h-36z" fill="#c98f55"/><path d="M186 62h8v13h-8z" fill="#f6ead7"/></g><g class="bx" data-i="22"><path d="M210 62h36v34h-36z" fill="#e9bf8d"/><path d="M224 62h8v13h-8z" fill="#f6ead7"/></g><g class="bx" data-i="26"><path d="M248 62h36v34h-36z" fill="#b87d45"/><path d="M262 62h8v13h-8z" fill="#f6ead7"/></g><g class="bx no" data-i="30"><path d="M286 62h36v34h-36z" fill="#dcae78"/><path d="M300 62h8v13h-8z" fill="#f6ead7"/></g><g class="bx no" data-i="34"><path d="M324 62h36v34h-36z" fill="#c98f55"/><path d="M338 62h8v13h-8z" fill="#f6ead7"/></g><g class="bx no" data-i="38"><path d="M362 62h36v34h-36z" fill="#e9bf8d"/><path d="M376 62h8v13h-8z" fill="#f6ead7"/></g><g class="bx" data-i="1"><path d="M20 98h36v34h-36z" fill="#dcae78"/><path d="M34 98h8v13h-8z" fill="#f6ead7"/></g><g class="bx" data-i="5"><path d="M58 98h36v34h-36z" fill="#c98f55"/><path d="M72 98h8v13h-8z" fill="#f6ead7"/></g><g class="bx" data-i="9"><path d="M96 98h36v34h-36z" fill="#e9bf8d"/><path d="M110 98h8v13h-8z" fill="#f6ead7"/></g><g class="bx" data-i="13"><path d="M134 98h36v34h-36z" fill="#b87d45"/><path d="M148 98h8v13h-8z" fill="#f6ead7"/></g><g class="bx" data-i="17"><path d="M172 98h36v34h-36z" fill="#dcae78"/><path d="M186 98h8v13h-8z" fill="#f6ead7"/></g><g class="bx" data-i="21"><path d="M210 98h36v34h-36z" fill="#c98f55"/><path d="M224 98h8v13h-8z" fill="#f6ead7"/></g><g class="bx" data-i="25"><path d="M248 98h36v34h-36z" fill="#e9bf8d"/><path d="M262 98h8v13h-8z" fill="#f6ead7"/></g><g class="bx no" data-i="29"><path d="M286 98h36v34h-36z" fill="#b87d45"/><path d="M300 98h8v13h-8z" fill="#f6ead7"/></g><g class="bx no" data-i="33"><path d="M324 98h36v34h-36z" fill="#dcae78"/><path d="M338 98h8v13h-8z" fill="#f6ead7"/></g><g class="bx no" data-i="37"><path d="M362 98h36v34h-36z" fill="#c98f55"/><path d="M376 98h8v13h-8z" fill="#f6ead7"/></g><g class="bx" data-i="0"><path d="M20 134h36v34h-36z" fill="#b87d45"/><path d="M34 134h8v13h-8z" fill="#f6ead7"/></g><g class="bx" data-i="4"><path d="M58 134h36v34h-36z" fill="#dcae78"/><path d="M72 134h8v13h-8z" fill="#f6ead7"/></g><g class="bx" data-i="8"><path d="M96 134h36v34h-36z" fill="#c98f55"/><path d="M110 134h8v13h-8z" fill="#f6ead7"/></g><g class="bx" data-i="12"><path d="M134 134h36v34h-36z" fill="#e9bf8d"/><path d="M148 134h8v13h-8z" fill="#f6ead7"/></g><g class="bx" data-i="16"><path d="M172 134h36v34h-36z" fill="#b87d45"/><path d="M186 134h8v13h-8z" fill="#f6ead7"/></g><g class="bx" data-i="20"><path d="M210 134h36v34h-36z" fill="#dcae78"/><path d="M224 134h8v13h-8z" fill="#f6ead7"/></g><g class="bx" data-i="24"><path d="M248 134h36v34h-36z" fill="#c98f55"/><path d="M262 134h8v13h-8z" fill="#f6ead7"/></g><g class="bx no" data-i="28"><path d="M286 134h36v34h-36z" fill="#e9bf8d"/><path d="M300 134h8v13h-8z" fill="#f6ead7"/></g><g class="bx no" data-i="32"><path d="M324 134h36v34h-36z" fill="#b87d45"/><path d="M338 134h8v13h-8z" fill="#f6ead7"/></g><g class="bx no" data-i="36"><path d="M362 134h36v34h-36z" fill="#dcae78"/><path d="M376 134h8v13h-8z" fill="#f6ead7"/></g><path d="M410 60h72l52 62v64H410z" fill="var(--marker)" stroke="var(--ink)" stroke-width="6" stroke-linejoin="round"/><path d="M430 78h44l34 42h-78z" fill="var(--tape)"/><g fill="var(--ink)"><circle cx="96" cy="196" r="32"/><circle cx="462" cy="196" r="32"/></g><g fill="var(--tape)"><circle cx="96" cy="196" r="13"/><circle cx="462" cy="196" r="13"/></g></svg></div>
+<div><p class="say" id="van">27 of 40 boxes are in the van</p><p class="know"><b>Known:</b> the number of things. Count them, and never turn boxes into a percentage.</p></div></section>
+
+<section class="wait"><h2>You can measure it</h2><div class="pic"><div class="album" aria-hidden="true"><svg viewBox="0 0 80 74" class="ph"><path fill="#f6ead7" d="M0 0h80v74H0z"/><g class="got" style="--p:100%"><path fill="#7fa8a0" d="M0 0h80v74H0z"/><path d="M10 62h60v-22h-60zM16 40v-14h48v14" fill="none" stroke="#f1d8b4" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/></g></svg><svg viewBox="0 0 80 74" class="ph"><path fill="#f6ead7" d="M0 0h80v74H0z"/><g class="got" style="--p:100%"><path fill="#d9826b" d="M0 0h80v74H0z"/><path d="M20 62v-40h40v40M40 22v40" fill="none" stroke="#2f3f6b" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/></g></svg><svg viewBox="0 0 80 74" class="ph"><path fill="#f6ead7" d="M0 0h80v74H0z"/><g class="got" style="--p:100%"><path fill="#e9c46a" d="M0 0h80v74H0z"/><path d="M12 60h56M20 60v-24h40v24" fill="none" stroke="#7a3b2e" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/></g></svg><svg viewBox="0 0 80 74" class="ph"><path fill="#f6ead7" d="M0 0h80v74H0z"/><g class="got" style="--p:100%"><path fill="#5b7db1" d="M0 0h80v74H0z"/><path d="M40 12v18M22 48a18 18 0 0 1 36 0z" fill="none" stroke="#f6ead7" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/></g></svg><svg viewBox="0 0 80 74" class="ph"><path fill="#f6ead7" d="M0 0h80v74H0z"/><g class="got" style="--p:100%"><path fill="#b8c480" d="M0 0h80v74H0z"/><path d="M40 64v-28M40 40q-22-4-20-24 20 4 20 24M40 46q22-4 20-24-20 4-20 24" fill="none" stroke="#3b4a24" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/></g></svg><svg viewBox="0 0 80 74" class="ph"><path fill="#f6ead7" d="M0 0h80v74H0z"/><g class="got" style="--p:100%"><path fill="#e3b7c0" d="M0 0h80v74H0z"/><path d="M14 58h52v-26q0-10-26-10t-26 10z" fill="none" stroke="#8c2f45" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/></g></svg><svg viewBox="0 0 80 74" class="ph"><path fill="#f6ead7" d="M0 0h80v74H0z"/><g class="got" style="--p:100%"><path fill="#c9b3dd" d="M0 0h80v74H0z"/><path d="M20 62v-40h40v40M40 22v40" fill="none" stroke="#4a2f66" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/></g></svg><svg viewBox="0 0 80 74" class="ph"><path fill="#f6ead7" d="M0 0h80v74H0z"/><g class="got" style="--p:13%"><path fill="#f0a35e" d="M0 0h80v74H0z"/><path d="M10 62h60v-22h-60zM16 40v-14h48v14" fill="none" stroke="#3d2413" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/></g></svg><svg viewBox="0 0 80 74" class="ph"><path fill="#f6ead7" d="M0 0h80v74H0z"/><g class="got" style="--p:0%"><path fill="#9fc7d9" d="M0 0h80v74H0z"/><path d="M14 58h52v-26q0-10-26-10t-26 10z" fill="none" stroke="#1f4155" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/></g></svg><svg viewBox="0 0 80 74" class="ph"><path fill="#f6ead7" d="M0 0h80v74H0z"/><g class="got" style="--p:0%"><path fill="#d6d0c0" d="M0 0h80v74H0z"/><path d="M40 64v-28M40 40q-22-4-20-24 20 4 20 24M40 46q22-4 20-24-20 4-20 24" fill="none" stroke="#494234" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/></g></svg><svg viewBox="0 0 80 74" class="ph"><path fill="#f6ead7" d="M0 0h80v74H0z"/><g class="got" style="--p:0%"><path fill="#83b98a" d="M0 0h80v74H0z"/><path d="M40 12v18M22 48a18 18 0 0 1 36 0z" fill="none" stroke="#17402a" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/></g></svg><svg viewBox="0 0 80 74" class="ph"><path fill="#f6ead7" d="M0 0h80v74H0z"/><g class="got" style="--p:0%"><path fill="#f3cf57" d="M0 0h80v74H0z"/><path d="M12 60h56M20 60v-24h40v24" fill="none" stroke="#5a3a00" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/></g></svg></div><progress id="mbar" max="31" value="18" aria-label="Photos sent"></progress></div>
+<div><p class="say" id="photos">18.2 of 31 MB sent. 7 of 12 photos are safe.</p><p class="know"><b>Known:</b> bytes. Photos differ in size, so the bar follows megabytes and each picture fills as it goes.</p></div></section>
+
+<section class="wait"><h2>Some of it is here already</h2><div class="pic"><ul class="firms" id="firms"><li>Two Strong Aunts <span>£310</span></li><li>Careful Now Removals <span>£285</span></li><li>Piano &amp; Daughter <span>Asking…</span></li><li class="no-van">Slow Van Co. <span>No van that day</span></li><li>Left Hand Down <span>Asking…</span></li></ul></div>
+<div><p class="say" id="quotes">3 of 5 have answered. You can choose now.</p><p class="know"><b>Known:</b> each answer, the moment it comes. Show it and let people act on it. Do not hold the fast ones back.</p></div></section>
+
+<section class="wait"><h2>You are in a line</h2><div class="pic"><svg viewBox="0 0 470 190" aria-hidden="true"><path d="M0 60h44v112H0z" fill="var(--ink)"/><path d="M8 74h28v30H8z" fill="var(--tape)"/><path d="M0 172H470" stroke="var(--ink)" stroke-width="6"/><g class="pp" transform="translate(58 0)"><g><path d="M4 170v-62q0-26 24-26t24 26v62z" fill="#b3261e"/><circle cx="28" cy="58" r="20" fill="#f0c3a0"/><path d="M8 56q-2-24 20-24t20 24q-20-14-40 0z" fill="#22140b"/><path d="M50 74l8-26 6 2-8 28z" fill="#22140b"/></g></g><g class="pp" transform="translate(122 0)"><g><path d="M4 170v-62q0-26 24-26t24 26v62z" fill="#f6ead7"/><circle cx="28" cy="58" r="20" fill="#8a4b32"/><path d="M8 56q-2-24 20-24t20 24q-20-14-40 0z" fill="#7a3b2e"/><path d="M50 74l8-26 6 2-8 28z" fill="#22140b"/></g></g><g class="pp" transform="translate(186 0)"><g><path d="M4 170v-62q0-26 24-26t24 26v62z" fill="#5b7db1"/><circle cx="28" cy="58" r="20" fill="#f0c3a0"/><path d="M8 56q-2-24 20-24t20 24q-20-14-40 0z" fill="#d9a441"/><path d="M50 74l8-26 6 2-8 28z" fill="#22140b"/></g></g><g class="pp" transform="translate(250 0)"><g><path d="M4 170v-62q0-26 24-26t24 26v62z" fill="#3b4a24"/><circle cx="28" cy="58" r="20" fill="#c98a5e"/><path d="M8 56q-2-24 20-24t20 24q-20-14-40 0z" fill="#22140b"/><path d="M50 74l8-26 6 2-8 28z" fill="#22140b"/></g></g><g class="pp" transform="translate(314 0)"><g><path d="M4 170v-62q0-26 24-26t24 26v62z" fill="#d9826b"/><circle cx="28" cy="58" r="20" fill="#f0c3a0"/><path d="M8 56q-2-24 20-24t20 24q-20-14-40 0z" fill="#555"/><path d="M50 74l8-26 6 2-8 28z" fill="#22140b"/></g></g><g class="pp" transform="translate(378 0)"><g><path d="M4 170v-62q0-26 24-26t24 26v62z" fill="#12338f"/><circle cx="28" cy="58" r="20" fill="#8a4b32"/><path d="M8 56q-2-24 20-24t20 24q-20-14-40 0z" fill="#22140b"/><path d="M50 74l8-26 6 2-8 28z" fill="#22140b"/></g></g><path id="you" d="M386 20h44l-22 16z" fill="var(--marker)"/></svg></div>
+<div><p class="say" id="line">5 callers ahead of you</p><p class="know"><b>Known:</b> your place. The time is a guess from how fast the line has moved, so it is given as a range.</p></div></section>
+
+<section class="wait"><h2>It goes through steps</h2><div class="pic"><svg viewBox="0 0 540 200" aria-hidden="true"><path d="M50 150H490" stroke="var(--ink)" stroke-width="6"/><path id="done" d="M50 150H490" stroke="var(--marker)" stroke-width="14" pathLength="1" stroke-dasharray=".67 1"/><g id="desks" fill="var(--tape)" stroke="var(--ink)" stroke-width="6"><circle cx="50" cy="150" r="17"/><circle cx="197" cy="150" r="17"/><circle cx="343" cy="150" r="17"/><circle cx="490" cy="150" r="17"/></g><g class="route" id="letter" style="transform:translateX(293px)"><path d="M6 44h88v60H6z" fill="var(--tape)" stroke="var(--ink)" stroke-width="6" stroke-linejoin="round"/><path d="M6 44l44 34 44-34" fill="none" stroke="var(--ink)" stroke-width="6" stroke-linejoin="round"/><path d="M74 78h12v16H74z" fill="var(--stop)"/></g></svg></div>
+<div><p class="say" id="steps">Step 3 of 4: telling the electricity company</p><p class="know"><b>Known:</b> which step it is on. Name it. When one is slow, say so instead of letting the picture freeze.</p></div></section>
+
+<section class="wait"><h2>Nobody knows</h2><div class="pic"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="96" fill="var(--tape)" stroke="var(--ink)" stroke-width="6"/><path id="gone" fill="var(--card)" d=""/><g stroke="var(--ink)" stroke-width="3"><path d="M100 14v12" transform="rotate(0 100 100)"/><path d="M100 14v6" transform="rotate(6 100 100)"/><path d="M100 14v6" transform="rotate(12 100 100)"/><path d="M100 14v6" transform="rotate(18 100 100)"/><path d="M100 14v6" transform="rotate(24 100 100)"/><path d="M100 14v12" transform="rotate(30 100 100)"/><path d="M100 14v6" transform="rotate(36 100 100)"/><path d="M100 14v6" transform="rotate(42 100 100)"/><path d="M100 14v6" transform="rotate(48 100 100)"/><path d="M100 14v6" transform="rotate(54 100 100)"/><path d="M100 14v12" transform="rotate(60 100 100)"/><path d="M100 14v6" transform="rotate(66 100 100)"/><path d="M100 14v6" transform="rotate(72 100 100)"/><path d="M100 14v6" transform="rotate(78 100 100)"/><path d="M100 14v6" transform="rotate(84 100 100)"/><path d="M100 14v12" transform="rotate(90 100 100)"/><path d="M100 14v6" transform="rotate(96 100 100)"/><path d="M100 14v6" transform="rotate(102 100 100)"/><path d="M100 14v6" transform="rotate(108 100 100)"/><path d="M100 14v6" transform="rotate(114 100 100)"/><path d="M100 14v12" transform="rotate(120 100 100)"/><path d="M100 14v6" transform="rotate(126 100 100)"/><path d="M100 14v6" transform="rotate(132 100 100)"/><path d="M100 14v6" transform="rotate(138 100 100)"/><path d="M100 14v6" transform="rotate(144 100 100)"/><path d="M100 14v12" transform="rotate(150 100 100)"/><path d="M100 14v6" transform="rotate(156 100 100)"/><path d="M100 14v6" transform="rotate(162 100 100)"/><path d="M100 14v6" transform="rotate(168 100 100)"/><path d="M100 14v6" transform="rotate(174 100 100)"/><path d="M100 14v12" transform="rotate(180 100 100)"/><path d="M100 14v6" transform="rotate(186 100 100)"/><path d="M100 14v6" transform="rotate(192 100 100)"/><path d="M100 14v6" transform="rotate(198 100 100)"/><path d="M100 14v6" transform="rotate(204 100 100)"/><path d="M100 14v12" transform="rotate(210 100 100)"/><path d="M100 14v6" transform="rotate(216 100 100)"/><path d="M100 14v6" transform="rotate(222 100 100)"/><path d="M100 14v6" transform="rotate(228 100 100)"/><path d="M100 14v6" transform="rotate(234 100 100)"/><path d="M100 14v12" transform="rotate(240 100 100)"/><path d="M100 14v6" transform="rotate(246 100 100)"/><path d="M100 14v6" transform="rotate(252 100 100)"/><path d="M100 14v6" transform="rotate(258 100 100)"/><path d="M100 14v6" transform="rotate(264 100 100)"/><path d="M100 14v12" transform="rotate(270 100 100)"/><path d="M100 14v6" transform="rotate(276 100 100)"/><path d="M100 14v6" transform="rotate(282 100 100)"/><path d="M100 14v6" transform="rotate(288 100 100)"/><path d="M100 14v6" transform="rotate(294 100 100)"/><path d="M100 14v12" transform="rotate(300 100 100)"/><path d="M100 14v6" transform="rotate(306 100 100)"/><path d="M100 14v6" transform="rotate(312 100 100)"/><path d="M100 14v6" transform="rotate(318 100 100)"/><path d="M100 14v6" transform="rotate(324 100 100)"/><path d="M100 14v12" transform="rotate(330 100 100)"/><path d="M100 14v6" transform="rotate(336 100 100)"/><path d="M100 14v6" transform="rotate(342 100 100)"/><path d="M100 14v6" transform="rotate(348 100 100)"/><path d="M100 14v6" transform="rotate(354 100 100)"/></g><path id="hand" d="M100 112V26" stroke="var(--stop)" stroke-width="5" stroke-linecap="round" transform="rotate(84 100 100)"/><circle cx="100" cy="100" r="7" fill="var(--ink)"/></svg></div>
+<div><p class="say" id="bank">Asking the bank. 14 seconds so far.</p><p class="know"><b>Known:</b> only what is happening and how long it has taken. So show that. A bar here would be a lie. Say what people may do meanwhile: this one can finish without you.</p></div></section>
+
+<section class="wait"><h2>It moves at a steady rate</h2><div class="pic"><svg viewBox="0 0 480 250" aria-hidden="true"><defs><clipPath id="jug"><path d="M150 60h140l34 150q2 16-14 16H130q-16 0-14-16z"/></clipPath></defs><g clip-path="url(#jug)"><path d="M100 40h250v200H100z" fill="var(--tape)"/><path d="M100 104h250v130H100z" fill="#7fb4cf"/><path id="hot" d="M100 104h250v130H100z" fill="#d9573c" opacity=".5"/><g id="bub" fill="#fff"></g></g><path d="M150 60h140l34 150q2 16-14 16H130q-16 0-14-16z" fill="none" stroke="var(--ink)" stroke-width="7" stroke-linejoin="round"/><path d="M146 60q74-34 148 0zM214 40v-16h12v16M150 74l-54-26 34 74M298 76q76-10 70 52-4 44-50 58" fill="none" stroke="var(--ink)" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/><path d="M104 226h232v14H104z" fill="var(--ink)"/><path d="M424 40v172" stroke="var(--ink)" stroke-width="20" stroke-linecap="round"/><path d="M424 42v168" stroke="var(--tape)" stroke-width="11" stroke-linecap="round"/><path id="merc" d="M424 210V42" stroke="var(--stop)" stroke-width="11" stroke-linecap="round" pathLength="1" stroke-dasharray=".7 2"/></svg></div>
+<div><p class="say" id="kettle">71 °C. Boiling in about 6 seconds.</p><p class="know"><b>Known:</b> a reading and its speed. That is enough for an honest “about”, worked out again at every reading.</p></div></section>
+
+<section class="wait"><h2>It broke, and it carries on</h2><div class="pic"><svg viewBox="0 0 540 200" aria-hidden="true"><path d="M20 130C90 130 90 60 160 60S230 130 300 130" fill="none" stroke="var(--ink)" stroke-width="22" stroke-linecap="round"/><path id="wireA" d="M20 130C90 130 90 60 160 60S230 130 300 130" fill="none" stroke="var(--tape)" stroke-width="11" stroke-linecap="round" pathLength="1" stroke-dasharray="1 2"/><g id="plug" style="transition:transform .3s"><path d="M356 112h24v36h-24z" fill="var(--ink)"/><path d="M340 121h20M340 139h20" stroke="var(--ink)" stroke-width="7"/><path d="M380 130C430 130 440 70 520 70" fill="none" stroke="var(--ink)" stroke-width="22" stroke-linecap="round"/><path id="wireB" d="M384 130C430 130 440 70 520 70" fill="none" stroke="var(--tape)" stroke-width="11" stroke-linecap="round" pathLength="1" stroke-dasharray="0 2"/></g><path d="M300 104h34v52h-34z" fill="var(--ink)"/></svg><progress id="nbar" max="100" value="62" aria-label="House plan downloaded"></progress><button type="button" class="retry off" id="retry">Try now</button></div>
+<div><p class="say" id="net">Connection lost at 62%. Trying again in 3.</p><p class="know"><b>Known:</b> what arrived is still here. Stop at the true figure, say when the next try comes, and go on from there.</p></div></section>
+</div>
+<section class="pick"><h2>Choose by what you know</h2><ol><li><b>Under a second:</b> show nothing. A loader that flashes makes a quick thing feel slow.</li><li><b>You know the total:</b> count or measure.</li><li><b>Parts arrive one by one:</b> show the parts.</li><li><b>You know the order, not the time:</b> name the step, or the place in line.</li><li><b>You know the speed:</b> say “about”, and correct yourself.</li><li><b>You know nothing:</b> say what is happening, for how long, and what people can do.</li></ol></section>
+</main>
+<form class="desk" hidden onsubmit="return false"><button type="button" id="play">Pause</button><label><span>Time</span><input type="range" id="time" min="0" max="24" step="0.1" value="0" aria-label="Time, in seconds"><output for="time">0 s</output></label></form>
+<script>
+(() => {
+  /* Every indicator is a pure function of time: draw(t). That is why one slider can wind all eight back.
+     In a real product, t is replaced by events: a chunk was sent, a firm answered, the socket closed. */
+  const $ = (id) => document.getElementById(id);
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const put = (id, text) => { const e = $(id); if (e.textContent !== text) e.textContent = text; };
+  const END = 24;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const boxes = [...document.querySelectorAll('.bx')];
+  // People carry boxes in armfuls, with a tea break after the 27th. Real progress is uneven, so let it be.
+  const van = (t) => {
+    const n = Math.round(t < 9 ? t * 3 : t < 12 ? 27 : clamp(27 + (t - 12) * 1.6, 27, 40));
+    boxes.forEach((b) => b.classList.toggle('no', +b.dataset.i >= n));
+    put('van', n === 40 ? 'All 40 boxes are in the van' : t >= 9.4 && t < 12 ? '27 of 40 boxes. Tea break.' : `${n} of 40 boxes are in the van`);
+  };
+
+  const sizes = [2.1, 3.4, 1.6, 2.9, 4.2, 1.9, 2.4, 3.1, 1.7, 2.8, 2.6, 2.3], total = sizes.reduce((a, b) => a + b);
+  const got = [...document.querySelectorAll('.got')];
+  const photos = (t) => {
+    const mb = Math.min(total, t * 1.75);
+    let left = mb, safe = 0;
+    got.forEach((g, i) => { const p = clamp(left / sizes[i], 0, 1); left -= sizes[i]; if (p === 1) safe++; g.style.setProperty('--p', `${p * 100}%`); });
+    $('mbar').value = mb;
+    put('photos', safe === 12 ? 'All 12 photos are safe. You can delete them from your phone.' : `${mb.toFixed(1)} of ${total.toFixed(0)} MB sent. ${safe} of 12 photos are safe.`);
+  };
+
+  const firms = [['Two Strong Aunts', 3, 310], ['Careful Now Removals', 1.5, 285], ['Piano & Daughter', 9, 340], ['Slow Van Co.', 6, 0], ['Left Hand Down', 16, 260]];
+  const rows = [...$('firms').children];
+  let chosen = -1, lastT = 0;
+  const quotes = (t) => {
+    let n = 0;
+    firms.forEach(([name, at, price], i) => {
+      const state = t < at ? 'ask' : price ? 'yes' : 'no', li = rows[i];
+      if (t >= at) n++;
+      if (li.dataset.s !== state) {                       // rebuild a row only when its answer changes, or focus would be lost
+        li.dataset.s = state; li.className = state === 'no' ? 'no-van' : '';
+        li.innerHTML = `<span></span> ${state === 'yes' ? `<button type="button" aria-label="Choose ${name.replace('&', 'and')}, ${price} pounds">£${price}</button>` : `<span>${state === 'no' ? 'No van that day' : 'Asking…'}</span>`}`;
+        li.firstChild.textContent = name;
+        if (state !== 'yes' && chosen === i) chosen = -1;
+      }
+      li.querySelector('button')?.setAttribute('aria-pressed', chosen === i);
+    });
+    put('quotes', chosen >= 0 ? `${firms[chosen][0]} it is. The others can stop looking.` : n === 5 ? 'All 5 have answered.' : n > 0 ? `${n} of 5 have answered. You can choose now.` : 'Asking 5 firms');
+  };
+  $('firms').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { const i = rows.indexOf(b.closest('li')); chosen = chosen === i ? -1 : i; quotes(lastT); } });
+
+  const people = [...document.querySelectorAll('.pp')], leaves = [2.5, 6, 8, 13, 17.5];
+  const line = (t) => {
+    const gone = leaves.filter((l) => t >= l).length, ahead = 5 - gone;
+    people.forEach((p, i) => { p.style.transform = `translateX(${58 + Math.max(-.2, i - gone) * 64}px)`; p.firstChild.style.opacity = i < gone ? 0 : 1; });
+    $('you').style.transform = `translateX(${-gone * 64}px)`;
+    const pace = gone ? t / gone : 4;
+    put('line', !ahead ? 'You are through. Hello!' : `${ahead} caller${ahead > 1 ? 's' : ''} ahead of you. ${gone < 2 ? 'Too early to say how long.' : `Perhaps ${Math.round(pace * ahead * .7)} to ${Math.round(pace * ahead * 1.3)} seconds.`}`);
+  };
+
+  const names = ['checking your new address', 'telling the water company', 'telling the electricity company', 'sending you a letter'], starts = [0, 3, 6, 15, 19];
+  const desks = [...$('desks').children];
+  const steps = (t) => {
+    const n = starts.filter((s) => t >= s).length - 1, on = Math.min(n, 3);
+    $('letter').style.transform = `translateX(${on * 146.7}px)`;
+    $('done').setAttribute('stroke-dasharray', `${on / 3} 2`); $('done').style.visibility = on ? 'visible' : 'hidden';
+    desks.forEach((d, i) => { d.style.fill = i < n ? 'var(--marker)' : ''; });
+    put('steps', n > 3 ? 'Done. Everyone knows where you live.' : n === 2 && t > 10 ? 'Still step 3 of 4: the electricity company is slow today. Nothing is lost.' : `Step ${n + 1} of 4: ${names[n]}`);
+  };
+
+  const bank = (t) => {
+    const s = Math.min(t, 21), a = s * 6 * Math.PI / 180;
+    $('hand').setAttribute('transform', `rotate(${s * 6} 100 100)`);
+    $('gone').setAttribute('d', s ? `M100 100V8A92 92 0 ${a > Math.PI ? 1 : 0} 1 ${100 + 92 * Math.sin(a)} ${100 - 92 * Math.cos(a)}z` : '');
+    put('bank', t >= 21 ? 'The bank said yes. It took 21 seconds.' : t >= 10 ? `Asking the bank. ${Math.floor(s)} seconds so far. You can close this page; we will write to you.` : `Asking the bank. ${Math.floor(s)} seconds so far.`);
+  };
+
+  const NS = 'http://www.w3.org/2000/svg';
+  const bub = Array.from({ length: 16 }, (_, i) => { const c = document.createElementNS(NS, 'circle'); c.setAttribute('cx', 130 + (i * 73) % 180); c.setAttribute('r', 3 + i % 4 * 1.6); $('bub').append(c); return c; });
+  const kettle = (t) => {
+    const deg = Math.min(100, 18 + t * 4.4), left = (100 - deg) / 4.4;
+    $('merc').setAttribute('stroke-dasharray', `${deg / 100} 2`);
+    $('hot').style.opacity = (deg - 18) / 82 * .55;
+    bub.forEach((c, i) => { const live = deg > 45 + i * 3, y = (t * (24 + i % 5 * 9) + i * 31) % 118; c.setAttribute('cy', 224 - y); c.style.opacity = live && deg < 100 ? .9 : 0; });
+    put('kettle', deg >= 100 ? 'Boiled. Tea?' : `${Math.round(deg)} °C. Boiling in about ${Math.max(1, Math.round(left))} seconds.`);
+  };
+
+  let early = 0;                                          // seconds saved by pressing "Try now"
+  const net = (t) => {
+    const cut = 7, back = 14 - early, at = (x) => Math.min(100, x * 8.86);
+    const off = t >= cut && t < back, pc = t < cut ? at(t) : off ? 62 : Math.min(100, 62 + (t - back) * 7);
+    $('nbar').value = pc;
+    $('plug').style.transform = off ? 'translate(26px, 12px)' : 'translate(-22px, 0)';
+    $('wireB').setAttribute('stroke-dasharray', `${pc / 100} 2`); $('wireB').style.visibility = pc > 1 ? 'visible' : 'hidden';
+    $('wireA').style.opacity = off ? .25 : 1;
+    $('retry').classList.toggle('off', !off);
+    put('net', off ? `Connection lost at 62%. Trying again in ${Math.ceil(back - t)}.` : pc >= 100 ? 'The house plan is here' : t >= back && t < back + 2 ? `Back again. Carrying on from 62%.` : `${Math.round(pc)}% of the house plan is here`);
+  };
+  $('retry').onclick = () => { early = 14 - lastT; $('retry').blur(); draw(lastT); if (!playing) start(); };
+
+  const all = [van, photos, quotes, line, steps, bank, kettle, net];
+  const range = $('time'), out = document.querySelector('.desk output'), play = $('play');
+  function draw(t) {
+    lastT = t; if (t < 7) early = 0;
+    all.forEach((f) => f(t));
+    range.value = t; out.textContent = `${Math.floor(t)} s`; range.setAttribute('aria-valuetext', `${Math.floor(t)} seconds`);
+  }
+  let playing = false, prev = 0, acc = 0;
+  function frame(now) {
+    if (!playing) return;
+    const dt = Math.min(.1, (now - prev) / 1000); prev = now; acc += dt;
+    // Text that changes sixty times a second cannot be read. Ten times is plenty; two, if motion is unwelcome.
+    if (acc > (calm ? .5 : .1)) { draw(Math.min(END, lastT + acc)); acc = 0; }
+    if (lastT >= END) return stop();
+    requestAnimationFrame(frame);
+  }
+  function start() { if (lastT >= END) { chosen = -1; draw(0); } playing = true; prev = performance.now(); play.textContent = 'Pause'; requestAnimationFrame(frame); }
+  function stop() { playing = false; play.textContent = lastT >= END ? 'Again' : 'Play'; }
+  play.onclick = () => playing ? stop() : start();
+  range.oninput = () => { stop(); draw(+range.value); stop(); };
+  document.addEventListener('visibilitychange', () => { prev = performance.now(); });
+  document.querySelector('.desk').hidden = false;
+  people.forEach((p) => p.removeAttribute('transform'));
+  if (calm) { draw(8); stop(); } else { draw(0); start(); }
+})();
+</script>
+</body>
+</html>

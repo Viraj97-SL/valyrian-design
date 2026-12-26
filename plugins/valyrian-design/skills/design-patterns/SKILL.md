@@ -20,6 +20,7 @@ Each page in `assets/` works by itself. The behaviour is finished. The look belo
 | Type and image effects | `references/type-and-image-effects.md` |
 | Scrollytelling | `references/scrollytelling.md` |
 | Other scroll effects | `references/scroll-effects.md` |
+| More scroll effects, loaders, micro-interactions, WebGL | `references/scroll-and-motion-2.md` |
 | Canvas, 3D and pointer effects | `references/canvas-3d-and-pointer.md` |
 | Marquees | `references/marquee.md` |
 | Transitions | `references/transitions.md` |

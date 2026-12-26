@@ -12,11 +12,11 @@ try { pw = req('playwright'); } catch { pw = req(join(execFileSync('npm', ['root
 const only = process.argv.slice(2);
 const queue = catalog().filter((i) => !only.length || only.includes(i.id));
 const browser = await pw.chromium.launch();
-await Promise.all([1, 2, 3].map(async () => {
+await Promise.all([1, 2, 3, 4].map(async () => {
   for (let i = queue.shift(); i; i = queue.shift()) {
     const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 0.5 });
     await page.goto(pathToFileURL(root + i.path).href);
-    await page.waitForTimeout(1500);
+    await page.waitForTimeout(3000);
     await page.screenshot({ path: `${root}showcase/${i.id}.jpg`, type: 'jpeg', quality: 82 });
     await page.close();
   }

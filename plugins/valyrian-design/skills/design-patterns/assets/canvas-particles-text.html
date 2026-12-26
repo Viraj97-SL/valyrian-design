@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Umbrella Square: a crowd that spells</title>
+<!-- valyrian: {"title":"A crowd that spells","category":"Canvas and 3D","use":"Many small things that only mean something together: a community, a petition, a choir, a data set of people","tags":["particles","text","canvas","crowd","interactive"],"tech":"2D canvas sprites, text sampled into standing places, a small steering rule, stops drawing when everyone has arrived"} -->
+<style>
+@font-face { font-family: "Chivo"; src: url("../../design-library/fonts/chivo.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+/* ---- Knobs (the crowd itself is set at the top of the script) ---- */
+:root { --wet: #2f4c5c; --line: #3b5b6c; --dry: #d8e4e6; --ink: #13232c; --hot: #ffb7a8; --display: "Chivo", "Helvetica Neue", Arial, sans-serif; --pad: clamp(1rem, 3.2vw, 4rem); }
+@media (min-width: 120rem) { html { font-size: 125%; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--dry); color: var(--ink); font: 400 1.125rem/1.45 var(--display); }
+h1, h2, p { margin: 0; }
+button, input { font: inherit; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.square { position: relative; height: calc(100svh - 5.5rem); min-height: 30rem; background: var(--wet); color: #fff; overflow: clip; touch-action: pan-y; }
+.square canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.head { position: relative; z-index: 1; pointer-events: none; padding: clamp(1.1rem, 2.6vw, 2.75rem) var(--pad); display: flex; flex-wrap: wrap; justify-content: space-between; gap: .75rem 3rem; }
+h1 { font-weight: 900; font-size: clamp(2.25rem, 1.4rem + 3vw, 5rem); line-height: .92; letter-spacing: -.045em; }
+.head p { max-width: 21rem; }
+.still { position: absolute; left: 50%; top: 58%; width: min(92%, 80rem); translate: -50% -50%; }
+.ready .still { display: none; }
+.desk { min-height: 5.5rem; padding: .9rem var(--pad); display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; }
+.desk[hidden] { display: none; }
+.desk label { font-weight: 700; }
+.desk input { width: 9.5em; font-weight: 800; text-transform: uppercase; letter-spacing: .02em; font-size: 1.375rem; color: var(--ink); background: #fff; border: 3px solid var(--ink); padding: .4rem .7rem; min-height: 3.25rem; border-radius: 0; }
+.desk button { min-height: 3.25rem; padding: 0 1.1rem; border: 3px solid var(--ink); background: none; color: var(--ink); font-weight: 700; cursor: pointer; }
+.desk button:hover { background: var(--hot); }
+.desk .go { background: var(--ink); color: #fff; } .desk .go:hover { background: #000; }
+.desk output { margin-left: auto; font-variant-numeric: tabular-nums; font-weight: 500; }
+.about { background: #fff; padding: clamp(3rem, 7vw, 7rem) var(--pad); display: grid; gap: 2rem 6vw; }
+.about h2 { font-weight: 900; font-size: clamp(2.5rem, 1.5rem + 4vw, 6.5rem); line-height: .92; letter-spacing: -.045em; max-width: 9em; text-wrap: balance; }
+.about p { max-width: 32rem; font-size: 1.25rem; } .about p + p { margin-top: 1rem; }
+@media (min-width: 60rem) { .about { grid-template-columns: 1.2fr 1fr; align-items: end; } }
+@media (max-width: 47.99rem) { .square { height: 72svh; } .desk { gap: .5rem; } .desk label { width: 100%; } .desk input { flex: 1; width: 6em; } .desk output { width: 100%; margin: 0; } .desk .pick { flex: 1; padding: 0 .5rem; } }
+</style>
+</head>
+<body>
+<main>
+<section class="square" id="square"><div class="head"><h1>Nobody here<br>can spell alone</h1><p>One person with an umbrella is a dot. It takes a few hundred to say something.</p></div>
+<svg class="still" viewBox="0 0 230 74" role="img" aria-label="Umbrellas seen from above, standing so that they spell RAIN"><g id="dots" stroke="#13232c" stroke-opacity=".35" stroke-width=".5"><circle cx="6" cy="7" r="5.4" fill="#ff5a45"/><circle cx="16" cy="7" r="5.4" fill="#ffd34d"/><circle cx="26" cy="7" r="5.4" fill="#fff3e2"/><circle cx="36" cy="7" r="5.4" fill="#ff9ac0"/><circle cx="6" cy="17" r="5.4" fill="#ff8b2b"/><circle cx="46" cy="17" r="5.4" fill="#7fe0d0"/><circle cx="6" cy="27" r="5.4" fill="#ff5a45"/><circle cx="46" cy="27" r="5.4" fill="#ffd34d"/><circle cx="6" cy="37" r="5.4" fill="#fff3e2"/><circle cx="16" cy="37" r="5.4" fill="#ff9ac0"/><circle cx="26" cy="37" r="5.4" fill="#ff8b2b"/><circle cx="36" cy="37" r="5.4" fill="#7fe0d0"/><circle cx="6" cy="47" r="5.4" fill="#ff5a45"/><circle cx="26" cy="47" r="5.4" fill="#ffd34d"/><circle cx="6" cy="57" r="5.4" fill="#fff3e2"/><circle cx="36" cy="57" r="5.4" fill="#ff9ac0"/><circle cx="6" cy="67" r="5.4" fill="#ff8b2b"/><circle cx="46" cy="67" r="5.4" fill="#7fe0d0"/><circle cx="75" cy="7" r="5.4" fill="#ff5a45"/><circle cx="85" cy="7" r="5.4" fill="#ffd34d"/><circle cx="95" cy="7" r="5.4" fill="#fff3e2"/><circle cx="65" cy="17" r="5.4" fill="#ff9ac0"/><circle cx="105" cy="17" r="5.4" fill="#ff8b2b"/><circle cx="65" cy="27" r="5.4" fill="#7fe0d0"/><circle cx="105" cy="27" r="5.4" fill="#ff5a45"/><circle cx="65" cy="37" r="5.4" fill="#ffd34d"/><circle cx="75" cy="37" r="5.4" fill="#fff3e2"/><circle cx="85" cy="37" r="5.4" fill="#ff9ac0"/><circle cx="95" cy="37" r="5.4" fill="#ff8b2b"/><circle cx="105" cy="37" r="5.4" fill="#7fe0d0"/><circle cx="65" cy="47" r="5.4" fill="#ff5a45"/><circle cx="105" cy="47" r="5.4" fill="#ffd34d"/><circle cx="65" cy="57" r="5.4" fill="#fff3e2"/><circle cx="105" cy="57" r="5.4" fill="#ff9ac0"/><circle cx="65" cy="67" r="5.4" fill="#ff8b2b"/><circle cx="105" cy="67" r="5.4" fill="#7fe0d0"/><circle cx="134" cy="7" r="5.4" fill="#ff5a45"/><circle cx="144" cy="7" r="5.4" fill="#ffd34d"/><circle cx="154" cy="7" r="5.4" fill="#fff3e2"/><circle cx="144" cy="17" r="5.4" fill="#ff9ac0"/><circle cx="144" cy="27" r="5.4" fill="#ff8b2b"/><circle cx="144" cy="37" r="5.4" fill="#7fe0d0"/><circle cx="144" cy="47" r="5.4" fill="#ff5a45"/><circle cx="144" cy="57" r="5.4" fill="#ffd34d"/><circle cx="134" cy="67" r="5.4" fill="#fff3e2"/><circle cx="144" cy="67" r="5.4" fill="#ff9ac0"/><circle cx="154" cy="67" r="5.4" fill="#ff8b2b"/><circle cx="183" cy="7" r="5.4" fill="#7fe0d0"/><circle cx="223" cy="7" r="5.4" fill="#ff5a45"/><circle cx="183" cy="17" r="5.4" fill="#ffd34d"/><circle cx="193" cy="17" r="5.4" fill="#fff3e2"/><circle cx="223" cy="17" r="5.4" fill="#ff9ac0"/><circle cx="183" cy="27" r="5.4" fill="#ff8b2b"/><circle cx="203" cy="27" r="5.4" fill="#7fe0d0"/><circle cx="223" cy="27" r="5.4" fill="#ff5a45"/><circle cx="183" cy="37" r="5.4" fill="#ffd34d"/><circle cx="203" cy="37" r="5.4" fill="#fff3e2"/><circle cx="223" cy="37" r="5.4" fill="#ff9ac0"/><circle cx="183" cy="47" r="5.4" fill="#ff8b2b"/><circle cx="213" cy="47" r="5.4" fill="#7fe0d0"/><circle cx="223" cy="47" r="5.4" fill="#ff5a45"/><circle cx="183" cy="57" r="5.4" fill="#ffd34d"/><circle cx="223" cy="57" r="5.4" fill="#fff3e2"/><circle cx="183" cy="67" r="5.4" fill="#ff9ac0"/><circle cx="223" cy="67" r="5.4" fill="#ff8b2b"/></g></svg>
+<canvas aria-hidden="true"></canvas></section>
+<form class="desk" id="desk" hidden><label for="word">Ask them to spell</label><input id="word" maxlength="8" value="RAIN" autocomplete="off" spellcheck="false"><button class="go" type="submit">Spell it</button><button class="pick" type="button" id="brolly">Make an umbrella</button><button class="pick" type="button" id="gust">Send a gust</button><output id="count" aria-live="polite"></output></form>
+<section class="about"><h2>Closed, they are a crowd. Open, they are a word.</h2><div><p>Everyone in the square walks to a place of their own. People inside the letters open their umbrellas; everyone else keeps theirs shut and leaves the letters clear.</p><p>When all of them have arrived, the picture stops working. Nothing moves until you ask for another word.</p></div></section>
+</main>
+<script>
+(() => {
+  // ---- Knobs ----
+  const PEOPLE = innerWidth < 768 ? 460 : 1100;           // fewer on small screens: the letters are smaller too
+  const COLOURS = ['#ff5a45', '#ffd34d', '#fff3e2', '#ff9ac0', '#ff8b2b', '#7fe0d0'];
+  const SPEED = 330;                                      // the fastest walk, in pixels a second
+
+  const square = document.getElementById('square'), canvas = square.querySelector('canvas'), ctx = canvas.getContext('2d');
+  const count = document.getElementById('count'), input = document.getElementById('word');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!ctx) return;
+  let W = 0, H = 0, dpr = 1, size = 12, sprites = [], running = false, last = 0, gust = 0, gx = 0, gy = 0, seen = true, shape = 'RAIN', people = [];
+
+  /* An umbrella is drawn once per colour and per eighth of a turn, then stamped.
+     Stamping a small picture is far cheaper than drawing sixteen lines a thousand times a frame. */
+  function makeSprites() {
+    const px = Math.ceil(size * 2.5 * dpr);
+    sprites = COLOURS.map((c) => [0, 1, 2, 3].map((turn) => {
+      const s = document.createElement('canvas'); s.width = s.height = px; const g = s.getContext('2d'); g.translate(px / 2, px / 2); g.scale(dpr, dpr); g.rotate(turn * Math.PI / 16);
+      const r = size;
+      for (let i = 0; i < 8; i++) {                       // eight panels, lit from the upper left
+        const a = i * Math.PI / 4, b = a + Math.PI / 4, m = a + Math.PI / 8;
+        g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(a) * r, Math.sin(a) * r); g.quadraticCurveTo(Math.cos(m) * r * .93, Math.sin(m) * r * .93, Math.cos(b) * r, Math.sin(b) * r); g.closePath();
+        g.fillStyle = c; g.fill();
+        const light = Math.cos(m + turn * Math.PI / 16 + 2.36); g.fillStyle = light > 0 ? `rgb(255 255 255 / ${light * .3})` : `rgb(19 35 44 / ${-light * .3})`; g.fill();
+      }
+      g.fillStyle = '#13232c'; g.beginPath(); g.arc(0, 0, Math.max(1, r * .1), 0, 7); g.fill();
+      return s;
+    }));
+  }
+
+  // Draw the word where nobody sees it, then ask of every place on a grid: is there ink here?
+  function places(text) {
+    const top = square.querySelector('.head').offsetHeight + 8, w = W * .93, h = H - top - 26, x0 = W * .035;
+    const m = document.createElement('canvas'), k = .5; m.width = Math.ceil(W * k); m.height = Math.ceil(H * k);
+    const g = m.getContext('2d', { willReadFrequently: true }); g.scale(k, k); g.fillStyle = '#000';
+    if (text) {
+      g.font = '900 100px Chivo, Arial, sans-serif'; g.textAlign = 'center'; if ('letterSpacing' in g) g.letterSpacing = '5px';
+      const b = g.measureText(text), tw = b.actualBoundingBoxLeft + b.actualBoundingBoxRight, th = b.actualBoundingBoxAscent + b.actualBoundingBoxDescent;
+      // Letters may grow taller than drawn, up to 2.4 times, so that a short word still fills a tall phone.
+      const sx = Math.min(w / tw, h / th * 1.15), sy = Math.min(h / th, sx * 2.4);
+      g.translate(x0 + w / 2 - (b.actualBoundingBoxRight - b.actualBoundingBoxLeft) / 2 * sx, top + h / 2 + (th / 2 - b.actualBoundingBoxDescent) * sy); g.scale(sx, sy); g.fillText(text, 0, 0);
+    } else {
+      const r = Math.min(w / 2.3, h * .52); g.translate(W / 2, top + h * .53); g.scale(r, r);
+      g.beginPath(); g.moveTo(-1, 0); g.bezierCurveTo(-.95, -1.25, .95, -1.25, 1, 0); g.quadraticCurveTo(.83, -.2, .66, 0); g.quadraticCurveTo(.5, -.2, .33, 0); g.quadraticCurveTo(0, -.24, -.33, 0); g.quadraticCurveTo(-.5, -.2, -.66, 0); g.quadraticCurveTo(-.83, -.2, -1, 0); g.fill();
+      g.lineWidth = .13; g.beginPath(); g.moveTo(0, -.15); g.lineTo(0, .68); g.arc(.17, .68, .17, Math.PI, 0, true); g.stroke();
+    }
+    const data = g.getImageData(0, 0, m.width, m.height).data;
+    const ink = (x, y) => x >= 0 && y >= 0 && x < W && y < H && data[((y * k | 0) * m.width + (x * k | 0)) * 4 + 3] > 120;
+    // Find the spacing at which three people in four have a place inside the letters.
+    let lo = 4, hi = 60, spots = [];
+    for (let i = 0; i < 14; i++) {
+      const d = (lo + hi) / 2; spots = [];
+      for (let r = 0, y = d / 2; y < H; y += d * .866, r++) for (let x = r % 2 ? d : d / 2; x < W; x += d) if (ink(x, y)) spots.push([x, y]);
+      spots.length > PEOPLE * .74 ? lo = d : hi = d; size = d * .62;
+    }
+    return { spots: spots.slice(0, PEOPLE), ink };
+  }
+
+  function ask(text) {
+    shape = text;
+    const { spots, ink } = places(text); makeSprites();
+    const first = !people.length; if (first) people = Array.from({ length: PEOPLE }, (_, i) => ({ x: Math.random() * W, y: H * .25 + Math.random() * H * .75, vx: 0, vy: 0, open: 0, c: i * 7 % COLOURS.length, t: i % 4, late: 0 }));
+    // Each place takes the nearest free person. Places are taken in random order, or one side of the square would empty first.
+    const free = new Set(people), off = square.getBoundingClientRect();
+    const words = [...square.querySelectorAll('h1, p')].map((e) => { const b = e.getBoundingClientRect(); return { left: b.left - off.left, right: b.right - off.left, top: b.top - off.top, bottom: b.bottom - off.top }; });
+    spots.sort(() => Math.random() - .5);
+    for (const [x, y] of spots) {
+      let best = null, bd = 1e9;
+      for (const p of free) { const d = (p.x - x) ** 2 + (p.y - y) ** 2; if (d < bd) { bd = d; best = p; } }
+      free.delete(best); best.tx = x; best.ty = y; best.want = 1;
+    }
+    for (const p of free) {                               // the rest wait on the paving, clear of the letters and of the headline
+      let x, y, n = 0; do { x = Math.random() * W; y = Math.random() * H; } while (n++ < 60 && (words.some((b) => x > b.left - 14 && x < b.right + 14 && y > b.top - 12 && y < b.bottom + 12) || [0, 1, 2, 3, 4, 5, 6, 7].some((a) => ink(x + Math.cos(a * .785) * size * 1.9, y + Math.sin(a * .785) * size * 1.9))));
+      p.tx = x; p.ty = y; p.want = 0;
+    }
+    people.forEach((p) => { p.late = Math.random() * .35; });
+    // On arrival the word is already half there: a page should not open on something nobody can read.
+    if (first) people.forEach((p) => { const a = Math.random() * 6.3, r = Math.random() * size * 1.1; p.x = p.tx + Math.cos(a) * r; p.y = p.ty + Math.sin(a) * r; p.open = p.want * .8; });
+    count.textContent = `${spots.length} umbrellas open, ${free.size} closed`;
+    if (calm) { people.forEach((p) => { p.x = p.tx; p.y = p.ty; p.open = p.want; }); draw(); } else wake();
+  }
+
+  function step(dt) {
+    let busy = false;
+    for (const p of people) {
+      if (p.late > 0) { p.late -= dt; busy = true; continue; }
+      const dx = p.tx - p.x, dy = p.ty - p.y, d = Math.hypot(dx, dy);
+      // Arrive: walk at full speed when far, slow down in proportion when near.
+      const v = Math.min(SPEED, d * 4.2), k = Math.min(1, dt * 7);
+      p.vx += ((d ? dx / d * v : 0) - p.vx) * k; p.vy += ((d ? dy / d * v : 0) - p.vy) * k;
+      if (gust > 0) { const ax = p.x - gx, ay = p.y - gy, a = Math.hypot(ax, ay) || 1, f = Math.max(0, 1 - a / (Math.min(W, H) * .5)) * gust * 5200 * dt; p.vx += ax / a * f; p.vy += ay / a * f; }
+      p.x += p.vx * dt; p.y += p.vy * dt;
+      const aim = p.want && d < size * 5 ? 1 : p.want ? .32 : 0;   // open up only on arrival
+      p.open += (aim - p.open) * Math.min(1, dt * 9);
+      if (d > .4 || Math.abs(p.vx) + Math.abs(p.vy) > 2 || Math.abs(aim - p.open) > .01) busy = true;
+    }
+    gust = Math.max(0, gust - dt * 2.4);
+    return busy || gust > 0;
+  }
+  function paving() {
+    ctx.fillStyle = '#2f4c5c'; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = '#3b5b6c'; ctx.lineWidth = 1.5; ctx.beginPath();
+    const s = Math.max(46, W / 22); for (let y = 0, r = 0; y < H; y += s * .62, r++) { ctx.moveTo(0, y); ctx.lineTo(W, y); for (let x = r % 2 ? s / 2 : 0; x < W; x += s) { ctx.moveTo(x, y); ctx.lineTo(x, y + s * .62); } } ctx.stroke();
+  }
+  function draw() {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); paving();
+    ctx.fillStyle = 'rgb(12 26 34 / .5)';                 // shadows first, all in one path
+    ctx.beginPath(); for (const p of people) { const r = size * (.2 + p.open * .75); ctx.moveTo(p.x + r * 1.25, p.y + r * .5); ctx.arc(p.x + r * .25, p.y + r * .5, r, 0, 7); } ctx.fill();
+    for (const p of people) if (p.open < .3) {            // a closed umbrella: head, shoulders and a furled stripe
+      const r = Math.max(2, size * .26), a = p.t * 1.6 + p.c; ctx.fillStyle = '#9db4bf'; ctx.beginPath(); ctx.ellipse(p.x, p.y, r * 1.5, r * .85, a, 0, 7); ctx.fill();
+      ctx.strokeStyle = COLOURS[p.c]; ctx.lineWidth = r * .55; ctx.beginPath(); ctx.moveTo(p.x + Math.cos(a) * r * 1.5, p.y + Math.sin(a) * r * 1.5); ctx.lineTo(p.x + Math.cos(a + .9) * r * 3, p.y + Math.sin(a + .9) * r * 3); ctx.stroke();
+      ctx.fillStyle = '#13232c'; ctx.beginPath(); ctx.arc(p.x, p.y, r * .68, 0, 7); ctx.fill();
+    }
+    const full = size * 2.5;
+    for (const p of people) if (p.open >= .3) { const s = full * p.open; ctx.drawImage(sprites[p.c][p.t], p.x - s / 2, p.y - s / 2, s, s); }
+  }
+  function frame(now) {
+    if (!running) return;
+    const dt = Math.min(.034, (now - last) / 1000); last = now;
+    const busy = step(dt); draw();
+    if (busy && seen && !document.hidden) requestAnimationFrame(frame); else running = false;   // everyone is home: stop asking for frames
+  }
+  function wake() { if (!running && seen) { running = true; last = performance.now(); requestAnimationFrame(frame); } }
+  function resize() {
+    const b = square.getBoundingClientRect(); if (Math.abs(b.width - W) < 1 && Math.abs(b.height - H) < 90) return;   // a phone's address bar must not restart the crowd
+    const ox = W, oy = H; W = b.width; H = b.height; dpr = Math.min(2, devicePixelRatio || 1); canvas.width = W * dpr; canvas.height = H * dpr;
+    if (ox) people.forEach((p) => { p.x *= W / ox; p.y *= H / oy; });
+    ask(shape);
+  }
+  document.getElementById('desk').onsubmit = (e) => { e.preventDefault(); const t = input.value.toUpperCase().trim(); if (t) ask(t); };
+  document.getElementById('brolly').onclick = () => ask('');
+  const blow = (x, y) => { if (calm) return; gx = x; gy = y; gust = 1; people.forEach((p) => { p.late = 0; }); wake(); };
+  document.getElementById('gust').onclick = () => blow(W * (.3 + Math.random() * .4), H * .6);
+  canvas.onclick = (e) => { const b = canvas.getBoundingClientRect(); blow(e.clientX - b.left, e.clientY - b.top); };
+  if (calm) document.getElementById('gust').hidden = true;
+  new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen && people.length && !calm) wake(); }).observe(square);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && !calm) wake(); });
+  document.getElementById('desk').hidden = false;
+  // The font must be here before it is sampled, or the crowd learns the wrong letters.
+  document.fonts.load('900 100px Chivo').catch(() => {}).then(() => { square.classList.add('ready'); resize(); addEventListener('resize', resize); });
+})();
+</script>
+</body>
+</html>

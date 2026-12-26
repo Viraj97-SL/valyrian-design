@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Not everything should come up: a reveal system</title>
+<!-- valyrian: {"title":"Reveal system with a budget","category":"Scroll","use":"Decide once, for a whole site, what may appear with movement, how, how often, and what must simply be there","tags":["reveal","system","motion tokens","intersection observer"],"tech":"IntersectionObserver sets one attribute, CSS does the rest; four moves, five tokens, a switch to compare with the usual fade-up"} -->
+<style>
+@font-face { font-family: "Fraunces"; src: url("../../design-library/fonts/fraunces.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+/* ==== The system. Copy this block. ============================================================
+   Four moves. Each has one job. Text never has one, because text that hides is text you wait for.
+
+   data-reveal="rise"    one object that has a ground to stand on    once a page
+   data-reveal="open"    a picture worth a second look               one in three pictures
+   data-reveal="follow"  up to twelve things that form ONE shape     when their order means something
+   data-reveal="draw"    a line that is read from end to end         one a page                      */
+:root {
+  --rise: 900ms; --open: 750ms; --follow: 420ms; --gap: 45ms; --draw: 1500ms;
+  --out: cubic-bezier(.16, 1, .3, 1);      /* fast first, then settles: the eye gets the thing early */
+  --slow: 1;                               /* the inspector sets this to 5 */
+}
+/* The hidden state exists only inside [data-reveal][data-wait], and only the script sets data-wait.
+   No script, reduced motion, or already scrolled past: nothing is ever hidden. */
+[data-reveal="rise"] > * { transition: transform calc(var(--rise) * var(--slow)) var(--out); }
+[data-reveal="rise"][data-wait] > * { transform: translateY(102%); transition: none; }
+[data-reveal="open"] > * { clip-path: circle(72% at 50% 50%); transition: clip-path calc(var(--open) * var(--slow)) var(--out); }
+[data-reveal="open"][data-wait] > * { clip-path: circle(11.5% at 50% 50%); transition: none; }
+[data-reveal="follow"] .pop { transform-box: fill-box; transform-origin: 50% 100%; transition: transform calc(var(--follow) * var(--slow)) cubic-bezier(.3, 1.5, .5, 1) calc(var(--i) * var(--gap) * var(--slow)); }
+[data-reveal="follow"][data-wait] .pop { transform: scale(0); transition: none; }
+[data-reveal="draw"] .ink { stroke-dasharray: 1; transition: stroke-dashoffset calc(var(--draw) * var(--slow)) cubic-bezier(.5, 0, .2, 1); }
+[data-reveal="draw"][data-wait] .ink { stroke-dashoffset: 1; transition: none; }
+/* ==== End of the system ======================================================================= */
+
+:root { --ground: #ffc49b; --ink: #32101c; --moss: #2d6248; --red: #a8201a; --pale: #fff3e4; --display: "Fraunces", "Cooper Black", Georgia, serif; --pad: clamp(1.25rem, 5vw, 7rem); }
+@media (min-width: 120rem) { html { font-size: 125%; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--ground); color: var(--ink); font: 450 1.25rem/1.45 var(--display); padding-bottom: 4rem; }
+h1, h2, h3, p, figure, table { margin: 0; }
+button { font: 650 1.0625rem/1.2 var(--display); cursor: pointer; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
+.defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+h1, h2 { font-weight: 900; letter-spacing: -.035em; line-height: .88; text-wrap: balance; }
+h2 { font-size: clamp(3rem, 1.4rem + 6.4vw, 9rem); }
+
+.open { min-height: calc(100svh - 4rem); display: grid; grid-template: 1fr auto / minmax(0, 1fr); overflow: clip; }
+.open > div:first-child { padding: clamp(1.75rem, 4vw, 4rem) var(--pad) 1.5rem; display: grid; gap: 1.5rem 4vw; align-content: start; }
+h1 { font-size: min(14.5vw, 17.5svh); }
+.open p { max-width: 25rem; font-size: 1.375rem; line-height: 1.3; }
+.row { display: flex; align-items: flex-end; justify-content: space-between; gap: 1vw; padding: 0 var(--pad); background: linear-gradient(#0000 calc(100% - 2.6vw), var(--moss) 0); }
+.row { height: max(30svh, 9rem); }
+.row svg { flex: 1 1 0; width: 0; min-width: 0; height: 100%; display: block; margin-bottom: -.4vw; }
+.row svg:nth-child(2) { flex-grow: .55; } .row svg:nth-child(3) { flex-grow: 1.35; } .row svg:nth-child(4) { flex-grow: .7; } .row svg:nth-child(5) { flex-grow: .95; }
+@media (max-width: 47.99rem) { .row svg:nth-child(n+5) { display: none; } h1 { font-size: min(17vw, 13svh); } }
+@media (min-width: 64rem) { .open > div:first-child { grid-template-columns: 1fr auto; align-items: end; } h1 { max-width: 8em; } }
+
+section { position: relative; }
+.move { padding: clamp(4rem, 10vw, 9rem) var(--pad); display: grid; gap: 2rem 6vw; }
+.move p { max-width: 27rem; }
+.move p + p { margin-top: .9rem; }
+.move h2 + p, .move h2 + div { margin-top: 1.5rem; }
+.use { font-weight: 700; }
+.again { background: none; color: inherit; border: 2px solid; padding: .7rem 1.1rem; margin-top: 1.5rem; }
+.again:hover { background: var(--ink); color: var(--pale); }
+.still { background: var(--pale); }
+.still p { font-size: clamp(1.5rem, 1rem + 1.9vw, 2.75rem); line-height: 1.22; max-width: 25em; font-weight: 500; }
+@media (min-width: 64rem) { .still { grid-template-columns: 1fr 1.6fr; } }
+
+.rise { padding-bottom: 0; background: var(--red); color: var(--pale); overflow: clip; }
+.rise .again:hover, .ringed .again:hover { background: var(--pale); color: var(--ink); }
+.plot { overflow: hidden; align-self: end; height: min(86svh, 46rem); justify-self: center; }
+.plot svg { height: 100%; width: auto; display: block; }
+.soil { position: absolute; inset: auto 0 0; height: 0; border-top: 14px solid var(--ink); }
+.eye { overflow: hidden; border-radius: 50%; width: min(100%, 86svh); aspect-ratio: 1; justify-self: center; }
+.eye svg { width: 100%; height: 100%; display: block; }
+.eyes { overflow: clip; }
+@media (min-width: 64rem) {
+  .rise { grid-template-columns: 1fr 1fr; } .rise > div:first-child { padding-bottom: 7rem; align-self: end; }
+  .eyes { grid-template-columns: 1.1fr 1fr; align-items: center; } .eye { order: -1; width: min(108%, 92svh); margin-left: -8vw; }
+}
+.ringed { background: var(--moss); color: var(--pale); }
+.ringed svg { width: 100%; height: auto; display: block; overflow: visible; }
+@media (max-width: 47.99rem) { .ringed svg { width: calc(100% + 1.5rem); margin-left: -.75rem; } }
+@media (min-width: 64rem) { .ringed > div:first-child { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem 6vw; align-items: end; } }
+.life svg { width: 100%; height: auto; overflow: visible; }
+.life .ink { fill: none; stroke: var(--red); stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
+.life ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; font-size: 1.0625rem; line-height: 1.3; }
+.life b { display: block; font-size: 1.375rem; }
+@media (max-width: 47.99rem) { .life ol { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 64rem) { .life > div:first-child { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem 6vw; align-items: end; } }
+
+.budget { background: var(--ink); color: var(--pale); padding: clamp(4rem, 9vw, 8rem) var(--pad); }
+.scroll { overflow-x: auto; margin-top: 2.5rem; }
+table { border-collapse: collapse; width: 100%; min-width: 42rem; font-size: 1.125rem; line-height: 1.35; }
+th, td { text-align: left; vertical-align: top; padding: 1rem 1.5rem 1rem 0; border-top: 1px solid #7c5a66; }
+tbody th { font-size: 1.625rem; font-weight: 800; line-height: 1.1; }
+
+.desk { position: fixed; z-index: 5; inset: auto 0 0; min-height: 4rem; background: var(--ink); color: var(--pale); display: flex; align-items: center; gap: .5rem 1rem; padding: .5rem var(--pad); }
+.desk[hidden], .again[hidden] { display: none; }
+.desk button { background: var(--ground); color: var(--ink); border: 0; min-height: 2.75rem; padding: .3rem 1rem; }
+.desk button:hover { background: #fff; }
+.desk button[aria-pressed=true] { background: var(--pale); box-shadow: inset 0 -5px var(--red); }
+.desk p { margin-left: auto; font-size: 1.0625rem; line-height: 1.2; }
+@media (max-width: 47.99rem) { .desk { padding: .5rem .75rem; gap: .5rem; } .desk button { padding: .3rem .6rem; font-size: 1rem; } .desk p { font-size: .9375rem; } }
+
+/* The comparison: the default that most sites use. Every block waits, then floats up. */
+.usual .fade { opacity: 1; transform: none; transition: opacity calc(.8s * var(--slow)) ease, transform calc(.8s * var(--slow)) ease; transition-delay: calc(var(--n) * .15s * var(--slow)); }
+.usual .fade[data-wait] { opacity: 0; transform: translateY(40px); transition: none; }
+@media print { [data-wait] > *, [data-wait] .pop { transform: none !important; clip-path: none !important; } }
+</style>
+</head>
+<body>
+<svg class="defs" aria-hidden="true">
+<symbol id="agaric" viewBox="0 0 200 240"><path d="M84 110q8 60-6 122 22 12 46 0-14-62-6-122z" fill="#fff3e4"/><path d="M104 112q8 60 6 124 8 0 14-4-14-62-6-122z" fill="#e8c9b4"/><path d="M76 146q24 12 48 0l6 20q-30 12-60 0z" fill="#fff3e4"/><path d="M6 108Q14 16 100 14t94 94q-94 26-188 0z" fill="#d3271f"/><path d="M6 108q94 26 188 0-2 12-20 16-74 16-148 0-18-4-20-16z" fill="#f6d9c4"/><g fill="#fff3e4"><ellipse cx="62" cy="52" rx="13" ry="10"/><ellipse cx="112" cy="36" rx="15" ry="10"/><ellipse cx="152" cy="66" rx="11" ry="10"/><ellipse cx="96" cy="78" rx="14" ry="10"/><ellipse cx="38" cy="86" rx="9" ry="8"/><ellipse cx="176" cy="98" rx="7" ry="6"/><ellipse cx="136" cy="100" rx="9" ry="6"/></g></symbol>
+<symbol id="parasol" viewBox="0 0 300 560"><path d="M138 130q10 200-10 400 22 20 48 0-16-200-14-400z" fill="#f3d9bd"/><path d="M154 130q4 200 8 408 8-2 14-8-16-200-14-400z" fill="#c99b78"/><path d="M134 230l32 14M132 270l34 14M131 310l36 14M130 350l38 14M129 390l40 14M129 430l42 14M128 470l44 14" stroke="#a9704f" stroke-width="5"/><path d="M122 176q28 14 56 0l8 22q-36 16-72 0z" fill="#fff3e4"/><path d="M4 140Q40 44 118 34q10-24 32-24t32 24q78 10 114 106-146 34-292 0z" fill="#e6bd94"/><path d="M118 34q10-24 32-24t32 24q-32 12-64 0z" fill="#7a3e28"/><g fill="#8d4a30"><path d="M70 72l22-8 6 12-20 8zM112 62l18-4 4 14-18 4zM170 58l22 6-6 12-18-4zM214 72l22 12-10 10-18-12zM46 100l18-8 8 12-18 8zM92 98l22-6 6 14-22 6zM146 90l22 2-2 14-20-2zM196 102l22 4-6 14-20-6zM244 108l18 8-8 10-16-8zM32 126l16-4 4 10-16 4zM74 126l20-4 4 12-20 2zM126 126l22-2 2 12-22 2zM182 130l20 2-2 10-20-2z"/></g><path d="M4 140q146 34 292 0-4 12-24 16-122 20-244 0-20-4-24-16z" fill="#fff3e4"/></symbol>
+<symbol id="chant" viewBox="0 0 200 240"><path d="M10 60q30-30 60-12 30-24 60 0 34-18 62 14-30 40-56 74-14 60-10 98-26 14-52 0 6-40-8-98Q38 102 10 60z" fill="#f2a516"/><path d="M40 84q26 36 40 58M72 72q16 40 18 80M104 70q-2 40-2 90M134 76q-14 40-20 76M164 78q-26 36-36 60M88 170l2 54M112 170l-2 54" stroke="#b96b06" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M10 60q30-30 60-12 30-24 60 0 34-18 62 14-40 22-92 16-54 4-90-18z" fill="#ffc64a"/></symbol>
+<symbol id="ink" viewBox="0 0 200 240"><path d="M90 150h22l4 84h-30z" fill="#fff3e4"/><path d="M46 184Q40 20 100 12t56 172q-8 12-16 0-10 14-20 2-10 12-20 0-10 14-20-2-10 12-16 0-10 10-18 0z" fill="#fbe9da"/><path d="M46 184q-1-20 0-36 54 14 109 0 1 18 1 36-8 12-16 0-10 14-20 2-10 12-20 0-10 14-20-2-10 12-16 0-10 10-18 0z" fill="#32101c"/><path d="M76 56l16 12M110 46l14 14M66 92l18 12M104 86l18 12M134 90l10 10M88 122l16 8" stroke="#c99b78" stroke-width="7" stroke-linecap="round"/></symbol>
+<symbol id="blew" viewBox="0 0 200 240"><path d="M80 130q4 50-14 98 34 18 70 0-18-48-14-98z" fill="#c9a4e0"/><path d="M4 128Q30 40 104 44t92 80q-20 26-96 26T4 128z" fill="#7d4aa5"/><path d="M4 128q96 26 192-4-14 30-94 32T4 128z" fill="#e2c7f1"/></symbol></svg>
+<header class="open"><div><h1>Not everything should come up</h1><p>A system for things that appear as you scroll: four moves, a budget, and a long list of what stays still. This first screen does not move at all.</p></div>
+<div class="row" aria-hidden="true"><svg viewBox="0 0 200 240" preserveAspectRatio="xMidYMax meet"><use href="#agaric"/></svg><svg viewBox="0 0 200 240" preserveAspectRatio="xMidYMax meet"><use href="#ink"/></svg><svg viewBox="0 0 200 240" preserveAspectRatio="xMidYMax meet"><use href="#chant"/></svg><svg viewBox="0 0 200 240" preserveAspectRatio="xMidYMax meet"><use href="#agaric"/></svg><svg viewBox="0 0 200 240" preserveAspectRatio="xMidYMax meet"><use href="#blew"/></svg><svg viewBox="0 0 200 240" preserveAspectRatio="xMidYMax meet"><use href="#ink"/></svg></div></header>
+<main>
+<section class="move still"><h2>Still</h2><div><p>This is the first rule and the one used most. Headings, sentences, prices, forms and buttons are there when you arrive. You are reading, and reading is already movement. Below, only the pictures do anything, and only once.</p></div></section>
+
+<section class="move rise"><div><h2>Rise</h2><p class="use">For one object that has a ground to stand on.</p><p>It comes from behind an edge you can see, so there is a reason for the direction. Nothing fades. A parasol mushroom really does this, over a few days.</p><p>Once a page. A second one makes the first look like a habit.</p><button class="again" type="button" hidden>Play rise again</button></div>
+<div class="plot" data-reveal="rise"><svg viewBox="0 0 300 560" role="img" aria-label="A tall parasol mushroom with a scaly cap"><use href="#parasol"/></svg></div><div class="soil"></div></section>
+
+<section class="move eyes"><div><h2>Open</h2><p class="use">For a picture that rewards a second look.</p><p>It starts at the detail you want seen first, here the cut stem, and widens to the whole. The size on the page never changes, so nothing around it jumps.</p><p>One picture in three, at most. Pictures people compare or shop from should simply be there.</p><button class="again" type="button" hidden>Play open again</button></div>
+<div class="eye" data-reveal="open"><svg viewBox="0 0 1000 1000" role="img" aria-label="The underside of a mushroom: thin gills run from the stem to the edge like spokes"><circle cx="500" cy="500" r="492" fill="#a8201a"/><circle cx="500" cy="500" r="474" fill="#f7dcc6"/><path d="M588 500L962 500M587 508L961 545M586 517L955 590M584 525L945 635M581 533L928 677M577 541L910 719M573 548L881 754M568 555L856 792M562 562L829 829M555 568L793 858M548 573L758 886M541 577L716 904M533 581L676 926M525 584L633 940M517 586L590 953M508 587L545 960M500 588L500 958M491 587L454 957M482 586L410 951M474 584L364 945M466 581L322 928M458 577L283 905M451 573L242 886M444 568L208 854M437 562L172 827M431 555L145 791M426 548L119 754M422 541L89 719M418 533L75 675M415 525L60 633M413 517L43 590M412 508L37 545M412 500L39 500M412 491L36 454M413 482L46 409M415 474L56 365M418 466L75 324M422 458L89 280M426 451L114 242M431 444L139 204M437 437L171 171M444 431L207 144M451 426L243 116M458 422L283 94M466 418L324 75M474 415L366 61M482 413L410 48M491 412L454 39M500 412L499 41M508 412L545 38M517 413L589 48M525 415L633 59M533 418L677 70M541 422L717 92M548 426L755 117M555 431L792 142M562 437L827 172M568 444L854 209M573 451L887 241M577 458L904 284M581 466L928 322M584 474L944 365M586 482L949 410M587 491L962 454" stroke="#d99f80" stroke-width="7"/><path d="M749 512L962 522M747 536L958 568M742 560L950 612M735 584L938 656M725 606L919 698M714 628L899 739M700 648L868 772M685 667L842 810M667 685L812 844M648 700L775 872M628 714L739 899M606 725L696 914M584 735L655 934M560 742L611 946M536 747L567 957M512 749L522 962M487 749L477 957M463 747L432 954M439 742L388 946M415 735L343 938M393 725L301 919M371 714L263 893M351 700L223 872M332 685L191 840M314 667L156 810M299 648L131 773M285 628L107 735M274 606L79 698M264 584L67 654M257 560L54 611M252 536L39 568M250 512L35 522M250 487L40 477M252 463L39 431M257 439L51 387M264 415L63 343M274 393L84 303M285 371L100 260M299 351L127 223M314 332L154 187M332 314L187 155M351 299L225 130M371 285L263 104M393 274L303 84M415 264L345 67M439 257L388 55M463 252L432 44M487 250L477 37M512 250L522 42M536 252L567 41M560 257L611 53M584 264L655 66M606 274L698 80M628 285L737 103M648 299L774 130M667 314L810 157M685 332L843 188M700 351L868 226M714 371L899 260M725 393L914 304M735 415L936 343M742 439L950 387M747 463L953 432M749 487L963 477" stroke="#e8b99c" stroke-width="5"/><circle cx="500" cy="500" r="120" fill="#e3ae8e"/><path d="M500 392q120 0 112 112-8 110-116 106-108-6-104-112 6-104 108-106z" fill="#fff3e4"/><path d="M500 440a60 60 0 1 0 2 0M500 468a32 32 0 1 0 2 0" fill="none" stroke="#e8c9b4" stroke-width="7"/></svg></div></section>
+
+<section class="move ringed"><div><h2>Follow</h2><div><p class="use">For things that make one shape together.</p><p>A fairy ring grows outwards from a single point, and the order here goes round it. Twelve caps start 45 ms apart, so all of it is over in under a second. If the items are only neighbours, such as cards in a grid, show them all at once.</p><button class="again" type="button" hidden>Play follow again</button></div></div>
+<div data-reveal="follow"><svg viewBox="0 0 1000 420" role="img" aria-label="Twelve mushrooms growing in a ring"><ellipse cx="514" cy="120" rx="39" ry="9" fill="#1f4a35"/><g class="pop" style="--i:0"><use href="#agaric" x="454" y="12" width="93" height="112"/></g><ellipse cx="714" cy="137" rx="40" ry="10" fill="#1f4a35"/><g class="pop" style="--i:1"><use href="#blew" x="652" y="26" width="96" height="115"/></g><ellipse cx="314" cy="137" rx="40" ry="10" fill="#1f4a35"/><g class="pop" style="--i:11"><use href="#blew" x="252" y="26" width="96" height="115"/></g><ellipse cx="168" cy="185" rx="44" ry="10" fill="#1f4a35"/><g class="pop" style="--i:10"><use href="#agaric" x="101" y="64" width="104" height="125"/></g><ellipse cx="860" cy="185" rx="44" ry="10" fill="#1f4a35"/><g class="pop" style="--i:2"><use href="#agaric" x="794" y="64" width="104" height="125"/></g><ellipse cx="914" cy="250" rx="49" ry="12" fill="#1f4a35"/><g class="pop" style="--i:3"><use href="#chant" x="842" y="116" width="116" height="139"/></g><ellipse cx="114" cy="250" rx="49" ry="12" fill="#1f4a35"/><g class="pop" style="--i:9"><use href="#chant" x="42" y="116" width="116" height="139"/></g><ellipse cx="860" cy="315" rx="53" ry="13" fill="#1f4a35"/><g class="pop" style="--i:4"><use href="#agaric" x="783" y="167" width="127" height="152"/></g><ellipse cx="168" cy="315" rx="53" ry="13" fill="#1f4a35"/><g class="pop" style="--i:8"><use href="#agaric" x="90" y="167" width="127" height="152"/></g><ellipse cx="314" cy="363" rx="57" ry="13" fill="#1f4a35"/><g class="pop" style="--i:7"><use href="#blew" x="233" y="205" width="135" height="162"/></g><ellipse cx="714" cy="363" rx="57" ry="13" fill="#1f4a35"/><g class="pop" style="--i:5"><use href="#blew" x="633" y="205" width="135" height="162"/></g><ellipse cx="514" cy="380" rx="58" ry="14" fill="#1f4a35"/><g class="pop" style="--i:6"><use href="#agaric" x="431" y="219" width="138" height="166"/></g></svg></div></section>
+
+<section class="move life"><div><h2>Draw</h2><div><p class="use">For a line that is read from one end to the other.</p><p>A route, a process or a trend. The words below it do not wait for the line to arrive.</p><button class="again" type="button" hidden>Play draw again</button></div></div>
+<div data-reveal="draw"><svg viewBox="0 0 1200 300" aria-hidden="true"><path class="ink" pathLength="1" d="M60 90C60 60 100 60 100 90S60 120 60 90C60 200 120 250 210 250C260 250 250 200 300 210S340 262 390 246 430 196 480 214 520 262 560 250C620 230 590 180 640 176S690 240 650 250H790C830 250 822 190 818 150H748C750 70 800 36 854 36S958 70 960 150H890C886 190 880 250 918 250H1040C1100 250 1130 200 1130 90C1130 60 1090 60 1090 90S1130 120 1130 90"/></svg>
+<ol><li><b>Spore</b>Lands on damp soil</li><li><b>Thread</b>Spreads out of sight</li><li><b>Knot</b>Two threads meet and swell</li><li><b>Cap</b>Opens, and lets new spores go</li></ol></div></section>
+
+<section class="budget"><h2>The budget</h2><div class="scroll" tabindex="0" role="region" aria-label="Reveal budget"><table>
+<thead><tr><th scope="col">Move</th><th scope="col">Give it to</th><th scope="col">Time</th><th scope="col">How often</th><th scope="col">Never for</th></tr></thead><tbody>
+<tr><th scope="row">Still</th><td>All text, controls and prices</td><td>0 ms</td><td>Most of the page</td><td>There is no wrong place</td></tr>
+<tr><th scope="row">Rise</th><td>The main object</td><td>900 ms</td><td>Once a page</td><td>Text, cards, anything without an edge to come from</td></tr>
+<tr><th scope="row">Open</th><td>A picture with a focus</td><td>750 ms</td><td>One picture in three</td><td>Pictures people compare</td></tr>
+<tr><th scope="row">Follow</th><td>Parts of one shape</td><td>420 ms each, 45 ms apart</td><td>Up to twelve parts</td><td>Lists, search results, grids of cards</td></tr>
+<tr><th scope="row">Draw</th><td>A line with a direction</td><td>1.5 s</td><td>Once a page</td><td>Decoration, underlines</td></tr>
+</tbody></table></div></section>
+</main>
+<div class="desk" role="group" aria-label="Compare" hidden><button type="button" id="usual" aria-pressed="false">Try the usual fade-up</button><button type="button" id="slow" aria-pressed="false">Slow motion</button><p aria-live="polite" id="say">Words that ever hide: 0</p></div>
+<script>
+(() => {
+  const root = document.documentElement;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const moves = [...document.querySelectorAll('[data-reveal]')];
+  if (calm || !('IntersectionObserver' in window)) return;   // everything is simply there
+
+  // One observer for the page. It removes one attribute; CSS knows the rest.
+  // The huge margin at the top counts everything above the window as seen, so a jump to the end leaves nothing hidden behind it.
+  const seen = new IntersectionObserver((list) => {
+    for (const e of list) if (e.isIntersecting) { e.target.removeAttribute('data-wait'); seen.unobserve(e.target); }
+  }, { rootMargin: '99999px 0px -22% 0px', threshold: .15 });
+
+  function arm(el) {
+    // Only things still below the window may hide. After a reload half-way down, nothing above plays or blinks.
+    if (el.getBoundingClientRect().top < innerHeight * .85) return;
+    el.setAttribute('data-wait', ''); seen.observe(el);
+  }
+  moves.forEach(arm);
+  // A keyboard user, or a search inside the page, can arrive before the observer does. Show at once.
+  document.addEventListener('focusin', (e) => e.target.closest('section')?.querySelectorAll('[data-wait]').forEach((el) => el.removeAttribute('data-wait')));
+
+  document.querySelectorAll('.again').forEach((b) => {
+    b.hidden = false;
+    b.onclick = () => {
+      const el = b.closest('section').querySelector('[data-reveal]');
+      el.setAttribute('data-wait', '');
+      el.getBoundingClientRect();                            // makes the browser accept the start state first
+      requestAnimationFrame(() => el.removeAttribute('data-wait'));
+    };
+  });
+
+  // ---- Not part of the system: the switch that shows why it exists ----
+  const desk = document.querySelector('.desk'), say = document.getElementById('say');
+  const blocks = [...document.querySelectorAll('main h2, main p, main li, main tr, main .again')];
+  desk.hidden = false;
+  document.getElementById('usual').onclick = (e) => {
+    const on = root.classList.toggle('usual');
+    e.currentTarget.setAttribute('aria-pressed', on);
+    blocks.forEach((el) => {
+      el.classList.toggle('fade', on); el.removeAttribute('data-wait'); seen.unobserve(el);
+      el.style.setProperty('--n', [...el.parentElement.children].indexOf(el));
+      if (on) { el.setAttribute('data-wait', ''); seen.observe(el); }
+    });
+    const words = blocks.reduce((n, el) => n + el.textContent.trim().split(/\s+/).length, 0);
+    say.textContent = `Words that ever hide: ${on ? words : 0}`;
+  };
+  document.getElementById('slow').onclick = (e) => {
+    const on = e.currentTarget.getAttribute('aria-pressed') !== 'true';
+    e.currentTarget.setAttribute('aria-pressed', on);
+    root.style.setProperty('--slow', on ? 5 : 1);
+  };
+})();
+</script>
+</body>
+</html>

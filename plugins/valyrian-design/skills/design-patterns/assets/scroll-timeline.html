@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A was an ox: 3,800 years of one letter</title>
+<!-- valyrian: {"title":"Timeline to scale","category":"Scroll","use":"History where the length of the gaps matters as much as the events, with every century given the same distance","tags":["timeline","history","sticky","typography"],"tech":"CSS sticky and calc for a true time scale, native scrolling, a few lines of script for the year"} -->
+<style>
+@font-face { font-family: "Epilogue"; src: url("../../design-library/fonts/epilogue.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "EB Garamond"; src: url("../../design-library/fonts/ebgaramond.woff2") format("woff2"); font-weight: 400 800; font-display: swap; }
+/* ---- Knobs ---- */
+:root {
+  --ground: #c5dc92; --ink: #3a0f33; --mark: #a8203a;
+  /* The one rule of this page: a century is this tall, everywhere. */
+  --century: max(25svh, 11rem);
+  --rail: clamp(3.25rem, 9vw, 10rem);     /* space for the line and its ticks */
+  --display: "Epilogue", "Avenir Next", "Segoe UI", Arial, sans-serif;
+  --book: "EB Garamond", Garamond, "Times New Roman", serif;
+}
+@media (min-width: 120rem) { html { font-size: 125%; } }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--ground); color: var(--ink); font: 450 1.1875rem/1.5 var(--display); }
+h1, h2, p, ol { margin: 0; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
+
+.open { min-height: 100svh; padding: clamp(2rem, 7svh, 5rem) 1.25rem 5rem var(--rail); display: grid; align-content: space-between; gap: 2rem; overflow: clip; }
+h1 { font-weight: 800; font-size: min(31vw, 40svh); line-height: .82; letter-spacing: -.055em; margin-left: -.05em; }
+h1 span { display: block; }
+.open p { max-width: 27rem; font-size: 1.375rem; line-height: 1.35; }
+
+/* ---- The line. One tick every hundred years, a longer one every five hundred. ---- */
+.line { position: relative; }
+.line::before { content: ""; position: absolute; inset: 0 auto 0 0; width: calc(var(--rail) * .62);
+  background:
+    linear-gradient(var(--ink) 0 0) 100% 0 / 3px 100% no-repeat,
+    /* 1800 BC is the top, so the fives fall three centuries further down */
+    linear-gradient(var(--ink) 0 3px, #0000 0) 100% calc(var(--century) * 3) / 72% calc(var(--century) * 5),
+    linear-gradient(var(--ink) 0 2px, #0000 0) 100% 0 / 36% var(--century); }
+.era { position: relative; min-height: calc(var(--years) / 100 * var(--century)); padding-left: var(--rail); display: flex; flex-direction: column; justify-content: space-between; }
+.era:last-of-type { min-height: 100svh; } .era:last-of-type .hold { min-height: calc(100svh - 2.75rem); }
+.stay { flex: 1; }   /* the glyph is sticky inside this box, so it stops before the note below it */
+.era::before { content: ""; position: absolute; left: calc(var(--rail) * .62 - .8rem); top: -.7rem; width: 1.4rem; height: 1.4rem; background: var(--mark); border-radius: 50%; }
+/* The glyph holds for exactly as long as the shape did. */
+.hold { position: sticky; top: 0; min-height: min(100svh - 2.75rem, var(--years) / 100 * var(--century)); padding: 1.5rem clamp(1.25rem, 3vw, 3rem) 1.5rem 0; display: grid; gap: 1rem 4vw; align-content: center; }
+.glyph { color: var(--ink); height: min(30svh, 72vw); }
+.glyph svg { height: 100%; width: auto; max-width: 100%; display: block; overflow: visible; }
+.glyph text { font-family: var(--book); font-weight: 500; fill: currentColor; }
+.tell h2 { font-weight: 800; font-size: clamp(2rem, 1.3rem + 2.5vw, 4.5rem); line-height: 1; letter-spacing: -.045em; text-wrap: balance; }
+.tell h2 span { display: block; font-size: 1.1875rem; line-height: 1.5; letter-spacing: 0; font-weight: 600; color: var(--mark); margin-bottom: .5rem; }
+.tell p { margin-top: .9rem; max-width: 25rem; }
+.gap { padding: 0 1.25rem 7rem 0; max-width: 24rem; font-weight: 600; font-size: 1.375rem; line-height: 1.35; }
+@media (min-width: 56rem) {
+  .hold { grid-template-columns: minmax(0, 1.35fr) minmax(20rem, 1fr); align-items: center; }
+  .glyph { height: min(56svh, 38vw); }
+  .tell { padding-right: 3rem; }
+}
+
+/* ---- Where am I: a year that counts, and a small line to jump along ---- */
+.year { position: fixed; z-index: 3; left: 0; top: 50%; translate: 0 -50%; background: var(--mark); color: #fff; font-weight: 800; font-size: clamp(1.0625rem, 1.9vw, 2rem); line-height: 1; letter-spacing: -.02em; padding: .55em .6em .42em; font-variant-numeric: tabular-nums; opacity: 0; }
+.year.on { opacity: 1; }
+/* On a phone the badge waits in the corner, where it covers no words. */
+@media (max-width: 55.99rem) { .year { top: auto; bottom: 2.75rem; translate: 0; } }
+.jump { position: fixed; z-index: 3; inset: auto 0 0; background: var(--ink); color: #f1f7dd; }
+.jump ol { list-style: none; padding: 0; display: flex; justify-content: space-between; }
+.jump a { display: grid; place-items: center; min-height: 2.75rem; padding: .2rem .1rem 0; text-align: center; line-height: 1.05; color: inherit; text-decoration: none; font-weight: 600; font-size: clamp(.75rem, 2.9vw, 1rem); }
+.jump li { flex: 1; }
+.jump a:hover { text-decoration: underline; text-underline-offset: .3em; }
+.jump a[aria-current] { background: var(--ground); color: var(--ink); }
+.jump :focus-visible { outline-color: #fff; outline-offset: -3px; }
+
+.end { background: var(--ink); color: #f1f7dd; padding: clamp(3rem, 8vw, 7rem) clamp(1.25rem, 5vw, 6rem) 7rem; display: grid; gap: 2.5rem 6vw; align-items: center; }
+.end h2 { font-weight: 800; font-size: clamp(2.5rem, 1.3rem + 4.6vw, 6.5rem); line-height: .95; letter-spacing: -.05em; text-wrap: balance; }
+.end p { margin-top: 1.25rem; max-width: 26rem; }
+.end svg { width: min(100%, 30rem); height: auto; justify-self: center; transition: transform 1.1s cubic-bezier(.3, 1.35, .5, 1); }
+.end .eyes { opacity: 0; transition: opacity .3s .7s; }
+.turned svg { transform: rotate(180deg); } .turned .eyes { opacity: 1; }
+.end button { font: 700 1.125rem/1 var(--display); background: var(--ground); color: var(--ink); border: 0; padding: 1.15rem 1.4rem 1rem; margin-top: 1.75rem; cursor: pointer; }
+.end button:hover { background: #fff; }
+.end :focus-visible { outline-color: #fff; }
+@media (min-width: 56rem) { .end { grid-template-columns: 1fr 1fr; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .end svg, .end .eyes { transition: none; } }
+</style>
+</head>
+<body>
+<header class="open"><h1><span>A was</span> <span>an ox</span></h1><p>One letter, 3,800 years. Every century on this page has the same height, so the long quiet stretches are as long as they were.</p></header>
+<main class="line">
+<section class="era" id="ybc1800" style="--years:800" data-y="-1800">
+<div class="stay"><div class="hold"><div class="glyph"><svg viewBox="0 0 400 400" role="img" aria-label="An ox head seen from the front, with two curved horns"><g fill="none" stroke="currentColor" stroke-width="25" stroke-linecap="round" stroke-linejoin="round"><path d="M118 150C40 142 28 82 54 34M282 150C360 142 372 82 346 34"/><path d="M118 150C150 128 250 128 282 150C290 220 256 300 236 344Q200 376 164 344C144 300 110 220 118 150z"/><path d="M118 172L74 196M282 172L326 196" stroke-width="20"/></g><g fill="currentColor"><circle cx="160" cy="206" r="13"/><circle cx="240" cy="206" r="13"/></g></svg></div><div class="tell"><h2><span>about 1800 BC</span> An ox</h2><p>In the Sinai desert, workers scratched small pictures into rock. This one was read as ’alep, their word for ox. It stood for the first sound of the word.</p></div></div></div>
+<p class="gap">For eight hundred years the head gets simpler and lies down on its side.</p>
+</section>
+<section class="era" id="ybc1000" style="--years:250" data-y="-1000">
+<div class="stay"><div class="hold"><div class="glyph"><svg viewBox="0 0 400 400" role="img" aria-label="Two strokes meeting in a point on the left, crossed by an upright"><path fill="none" stroke="currentColor" stroke-width="30" stroke-linecap="butt" stroke-linejoin="round" d="M352 74L62 214 372 300M262 26L240 378"/></svg></div><div class="tell"><h2><span>about 1000 BC</span> Three strokes</h2><p>Phoenician traders had accounts to keep. The face became a point, the horns became two lines, and the letter kept its name.</p></div></div></div>
+</section>
+<section class="era" id="ybc750" style="--years:863" data-y="-750">
+<div class="stay"><div class="hold"><div class="glyph"><svg viewBox="0 0 400 400" role="img" aria-label="A pointed letter A with a sloping crossbar"><path fill="none" stroke="currentColor" stroke-width="30" stroke-linecap="butt" stroke-linejoin="round" d="M72 380L206 24 318 380M96 292L296 226"/></svg></div><div class="tell"><h2><span>about 750 BC</span> A vowel</h2><p>Greeks borrowed the letter but had no use for its sound, a catch in the throat. They gave it to a vowel, stood it on its feet and called it alpha.</p></div></div></div>
+<p class="gap">The longest wait on this page. The letter crosses to Italy, and is cut in stone more often than it is written.</p>
+</section>
+<section class="era" id="y113" style="--years:687" data-y="113">
+<div class="stay"><div class="hold"><div class="glyph"><svg viewBox="0 0 400 400" role="img" aria-label="A Roman capital A with serifs"><text x="200" y="372" font-size="560" text-anchor="middle">A</text></svg></div><div class="tell"><h2><span>AD 113</span> Cut to be seen from below</h2><p>On Trajan’s Column in Rome the strokes swell and narrow, and each ends in a small foot. Capital letters have changed little since.</p></div></div></div>
+<p class="gap">Pens are quicker than chisels. Written fast on parchment, the point turns round and closes into a bowl.</p>
+</section>
+<section class="era" id="y800" style="--years:670" data-y="800">
+<div class="stay"><div class="hold"><div class="glyph"><svg viewBox="0 0 400 400" role="img" aria-label="A small letter a with a hooked top and a round bowl, drawn with a broad pen"><path fill="currentColor" d="M118 118C150 66 262 52 272 132L276 300Q280 334 326 322L334 346C286 382 236 372 226 326C196 368 150 386 112 366C52 330 74 226 160 206Q196 198 222 200L220 150C214 96 160 104 134 144zM222 226C170 226 136 252 138 296C142 346 196 340 224 298z"/></svg></div><div class="tell"><h2><span>about 800</span> The small a</h2><p>Scribes in Charlemagne’s empire settled on one clear hand for copying books. Here is the shape that you are reading in this sentence.</p></div></div></div>
+<p class="gap">Scripts turn narrow and dark, and then scholars in Italy go looking for the old, open one.</p>
+</section>
+<section class="era" id="y1470" style="--years:493" data-y="1470">
+<div class="stay"><div class="hold"><div class="glyph"><svg viewBox="0 0 400 400" role="img" aria-label="A small roman letter a, as printed"><text x="190" y="376" font-size="900" text-anchor="middle">a</text></svg></div><div class="tell"><h2><span>1470</span> Cast in metal</h2><p>In Venice, Nicolas Jenson cut a roman type. The pen’s movement is still in it, but now every a is exactly the same.</p></div></div></div>
+<p class="gap">Type changes in thousands of ways. The skeleton does not.</p>
+</section>
+<section class="era" id="y1963" style="--years:63" data-y="1963">
+<div class="stay"><div class="hold"><div class="glyph"><svg viewBox="0 0 400 400" role="img" aria-label="A capital A made of square dots, five wide and seven high"><rect x="106" y="-18" width="56" height="52" fill="currentColor"/><rect x="172" y="-18" width="56" height="52" fill="currentColor"/><rect x="238" y="-18" width="56" height="52" fill="currentColor"/><rect x="40" y="44" width="56" height="52" fill="currentColor"/><rect x="304" y="44" width="56" height="52" fill="currentColor"/><rect x="40" y="106" width="56" height="52" fill="currentColor"/><rect x="304" y="106" width="56" height="52" fill="currentColor"/><rect x="40" y="168" width="56" height="52" fill="currentColor"/><rect x="106" y="168" width="56" height="52" fill="currentColor"/><rect x="172" y="168" width="56" height="52" fill="currentColor"/><rect x="238" y="168" width="56" height="52" fill="currentColor"/><rect x="304" y="168" width="56" height="52" fill="currentColor"/><rect x="40" y="230" width="56" height="52" fill="currentColor"/><rect x="304" y="230" width="56" height="52" fill="currentColor"/><rect x="40" y="292" width="56" height="52" fill="currentColor"/><rect x="304" y="292" width="56" height="52" fill="currentColor"/><rect x="40" y="354" width="56" height="52" fill="currentColor"/><rect x="304" y="354" width="56" height="52" fill="currentColor"/></svg></div><div class="tell"><h2><span>1963</span> Number 65</h2><p>The first ASCII standard gave each character a number, so that machines from different makers could agree. Capital A is 65, or 1000001.</p></div></div></div>
+</section>
+</main>
+<section class="end"><div><h2>The ox never left. It is upside down.</h2><p>Turn the letter over and the horns point up again.</p><button type="button" hidden aria-pressed="false">Turn it over</button></div>
+<svg viewBox="0 0 400 400" role="img" aria-label="A capital letter A. Upside down it looks like an ox head with two horns."><path d="M66 370L200 30 334 370M116 246H284" fill="none" stroke="#c5dc92" stroke-width="42" stroke-linejoin="round"/><g class="eyes" fill="#c5dc92"><circle cx="180" cy="186" r="9"/><circle cx="220" cy="186" r="9"/></g></svg></section>
+<nav class="jump" aria-label="Years"><ol><li><a href="#ybc1800" aria-label="about 1800 BC: An ox" style="--at:0.0000"><span>1800 BC</span></a></li><li><a href="#ybc1000" aria-label="about 1000 BC: Three strokes" style="--at:0.2091"><span>1000 BC</span></a></li><li><a href="#ybc750" aria-label="about 750 BC: A vowel" style="--at:0.2744"><span>750 BC</span></a></li><li><a href="#y113" aria-label="AD 113: Cut to be seen from below" style="--at:0.5000"><span>113</span></a></li><li><a href="#y800" aria-label="about 800: The small a" style="--at:0.6796"><span>800</span></a></li><li><a href="#y1470" aria-label="1470: Cast in metal" style="--at:0.8547"><span>1470</span></a></li><li><a href="#y1963" aria-label="1963: Number 65" style="--at:0.9835"><span>1963</span></a></li></ol></nav>
+<div class="year" aria-hidden="true"></div>
+<script>
+(() => {
+  // Everything above works without this. The script adds a year that counts and marks the current stop.
+  const eras = [...document.querySelectorAll('.era')], links = [...document.querySelectorAll('.jump a')], year = document.querySelector('.year');
+  let asked = false;
+  function draw() {
+    asked = false;
+    const at = year.getBoundingClientRect(), mid = (at.top + at.bottom) / 2;   // the year is true for the height at which the badge sits
+    const n = eras.findLastIndex((e) => e.getBoundingClientRect().top <= mid);
+    links.forEach((l, i) => i === n ? l.setAttribute('aria-current', 'step') : l.removeAttribute('aria-current'));
+    year.classList.toggle('on', n >= 0 && eras.at(-1).getBoundingClientRect().bottom > mid);
+    if (n < 0) return;
+    const box = eras[n].getBoundingClientRect(), from = +eras[n].dataset.y, span = +getComputedStyle(eras[n]).getPropertyValue('--years');
+    let y = Math.round(from + (mid - box.top) / box.height * span);
+    if (y >= 0 && from < 0) y += 1;          // there is no year 0
+    year.textContent = y < 0 ? `${-y} BC` : y;
+  }
+  const ask = () => { if (!asked) { asked = true; requestAnimationFrame(draw); } };
+  addEventListener('scroll', ask, { passive: true }); addEventListener('resize', ask); draw();
+  const end = document.querySelector('.end'), b = end.querySelector('button');
+  b.hidden = false;
+  b.onclick = () => { const on = end.classList.toggle('turned'); b.setAttribute('aria-pressed', on); };
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Slow Cycle, an all-night laundrette (fictional)</title>
+<!-- valyrian: {"title":"A living scene you can pause","category":"Motion","use":"A place or service with a mood of its own, shown as one illustrated scene where every movement belongs to something that really moves","tags":["illustration","svg","ambient","pause","scene"],"tech":"Inline SVG, CSS keyframes on transform and opacity, machines are real toggle buttons"} -->
+<style>
+@font-face { font-family: "Unbounded"; src: url("../../design-library/fonts/unbounded.woff2") format("woff2"); font-weight: 200 900; font-display: swap; }
+@font-face { font-family: "Outfit"; src: url("../../design-library/fonts/outfit.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+/* ---- Knobs ---- */
+:root {
+  --wall: #74c7b8; --wall-2: #5fb5a6; --ink: #1d2142; --enamel: #fff6e9; --enamel-2: #e9d8c4; --panel: #ffb49a; --ring: #f2557a; --floor: #f2557a; --floor-2: #fff6e9; --dusk: #31386e;
+  --tempo: 1;                    /* one dial for the whole scene: 2 is twice as slow */
+  --display: "Unbounded", "Arial Rounded MT Bold", sans-serif; --text: "Outfit", "Segoe UI", sans-serif; --pad: clamp(1.25rem, 3.4vw, 5rem);
+}
+@media (min-width: 120rem) { html { font-size: 125%; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--wall); color: var(--ink); font: 450 1.1875rem/1.45 var(--text); }
+h1, h2, p, dl, dd { margin: 0; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
+.top { padding: clamp(1.5rem, 3.4vw, 3.5rem) var(--pad) 1rem; display: grid; gap: 1.25rem 4vw; }
+h1 { font-family: var(--display); font-weight: 800; font-size: clamp(2.2rem, 1rem + 4.4vw, 7rem); line-height: 1; letter-spacing: -.035em; text-wrap: balance; }
+.top p { max-width: 24rem; font-size: 1.3125rem; line-height: 1.35; }
+@media (min-width: 64rem) { .top { grid-template-columns: 1fr 22rem; align-items: end; } h1 { grid-row: 1 / 3; align-self: center; } }
+.scene { position: relative; }
+.slide { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+.slide svg { display: block; width: 100%; min-width: 62rem; height: auto; }
+.hold { justify-self: start; font: 700 1.0625rem/1 var(--text); background: var(--ink); color: #fff; border: 0; min-height: 2.75rem; padding: 0 1.2rem; cursor: pointer; }
+.hold:hover { background: #000; } .hold[hidden] { display: none; }
+
+.m { cursor: pointer; outline: none; }
+.m:not([role]) { cursor: default; }
+.lamp { fill: var(--enamel-2); } .run .lamp { fill: #17a673; }
+.m:focus-visible .body > path:first-child, .m:focus-visible { outline: 5px solid var(--ink); outline-offset: 6px; }
+.m[role]:hover .knob circle { fill: var(--ring); }
+.water { opacity: 0; } .run .water { opacity: .62; }
+.m:not(.run) .load { transform: translateY(16px); }
+
+/* ---- What moves, and why. Nothing runs unless the script has put .move on the page, so there is always a pause. ---- */
+.load { transform-origin: 0 0; }
+.move .run .load { animation: turn calc(2.8s * var(--tempo)) linear infinite; }                 /* wash: slow */
+.move .run.fast .load { animation-duration: calc(.75s * var(--tempo)); }                         /* spin: fast */
+.move .run .water { animation: slosh calc(1.9s * var(--tempo)) linear infinite; }
+.move .run.fast .body { animation: rattle .16s steps(2) infinite; }                              /* only the spinning one shakes */
+.fast .water { display: none; }
+.tail { transform-origin: 566px 226px; } .move .tail { animation: tail calc(3.4s * var(--tempo)) ease-in-out infinite; }
+.lid { transform: scaleY(0); transform-box: fill-box; transform-origin: 50% 0; } .move .lid { animation: blink calc(5.3s * var(--tempo)) infinite; }
+.foot { transform-box: fill-box; transform-origin: 8% 92%; } .move .foot { animation: tap calc(1.1s * var(--tempo)) ease-in-out infinite; }
+.page { transform-origin: 1111px 0; transform: scaleX(1); } .move .page { animation: leaf calc(9s * var(--tempo)) ease-in-out infinite; }
+.chest { transform-origin: 1130px 520px; } .move .chest { animation: breathe calc(4.2s * var(--tempo)) ease-in-out infinite; }
+.drops { opacity: .8; } .move .drops { animation: fall calc(1.1s * var(--tempo)) linear infinite; }
+.move .sway { transform-origin: 940px 0; animation: sway calc(6s * var(--tempo)) ease-in-out infinite; }
+.sway { transform-origin: 940px 0; }
+@keyframes turn { to { transform: rotate(360deg); } }
+@keyframes slosh { to { transform: translateX(70px); } }
+@keyframes rattle { 50% { transform: translate(1.6px, -1.2px); } }
+@keyframes tail { 0%, 55%, 100% { transform: none; } 68% { transform: rotate(-20deg); } 82% { transform: rotate(9deg); } }
+@keyframes blink { 0%, 95%, 100% { transform: scaleY(0); } 97.5% { transform: scaleY(1); } }
+@keyframes tap { 0%, 60%, 100% { transform: none; } 78% { transform: rotate(-13deg); } }
+@keyframes leaf { 0%, 82% { transform: scaleX(1); } 90% { transform: scaleX(.04) skewY(-10deg); } 98%, 100% { transform: scaleX(-1); } }
+@keyframes breathe { 50% { transform: scaleY(1.018); } }
+@keyframes fall { to { transform: translate(-75px, 280px); } }
+@keyframes sway { 50% { transform: rotate(1.6deg); } }
+.rest *, .rest { animation-play-state: paused !important; }
+
+.info { background: var(--ink); color: #fff; padding: clamp(3rem, 6vw, 6rem) var(--pad); display: grid; gap: 2rem 5vw; }
+.info h2 { font-family: var(--display); font-weight: 700; font-size: clamp(1.75rem, 1rem + 2.7vw, 4rem); line-height: 1.04; letter-spacing: -.045em; text-wrap: balance; }
+.info dl { display: grid; grid-template-columns: auto 1fr; gap: .7rem 2rem; font-size: 1.25rem; align-content: start; } .info dt { font-weight: 700; color: #ffb49a; }
+@media (min-width: 64rem) { .info { grid-template-columns: 1.2fr 1fr; } }
+</style>
+</head>
+<body>
+<main>
+<header class="top"><h1>Forty minutes with nothing to do</h1><p>The Slow Cycle is open all night. Put your washing in, sit down, and let something else go round. <span id="hint"></span></p><button class="hold" id="hold" type="button" hidden>Hold everything still</button></header>
+<div class="scene" id="scene"><div class="slide" id="slide" tabindex="0" role="region" aria-label="The laundrette, seen from the front">
+<svg viewBox="0 0 1600 760"><defs><clipPath id="drum"><circle r="66"/></clipPath><clipPath id="win"><path d="M1262 40h270v264h-270z"/></clipPath></defs>
+<path d="M0 0h1600v580H0z" fill="var(--wall)"/><path d="M0 400h1600v180H0z" fill="var(--wall-2)"/><path d="M0 396h1600v8H0z" fill="var(--enamel)"/>
+<path d="M0 580h1600v180H0z" fill="var(--floor-2)"/><path d="M0 580h80v60h-80zM160 580h80v60h-80zM320 580h80v60h-80zM480 580h80v60h-80zM640 580h80v60h-80zM800 580h80v60h-80zM960 580h80v60h-80zM1120 580h80v60h-80zM1280 580h80v60h-80zM1440 580h80v60h-80zM80 640h80v60h-80zM240 640h80v60h-80zM400 640h80v60h-80zM560 640h80v60h-80zM720 640h80v60h-80zM880 640h80v60h-80zM1040 640h80v60h-80zM1200 640h80v60h-80zM1360 640h80v60h-80zM1520 640h80v60h-80zM0 700h80v60h-80zM160 700h80v60h-80zM320 700h80v60h-80zM480 700h80v60h-80zM640 700h80v60h-80zM800 700h80v60h-80zM960 700h80v60h-80zM1120 700h80v60h-80zM1280 700h80v60h-80zM1440 700h80v60h-80z" fill="var(--floor)"/><path d="M0 576h1600v8H0z" fill="var(--ink)"/>
+<!-- window: rain, a street lamp, houses -->
+<g clip-path="url(#win)"><path d="M1262 40h270v264h-270z" fill="var(--dusk)"/><path d="M1262 236h60v-70l34-28 34 28v70h30v-96h64v96h50v70h-272z" fill="#1d2142"/><path d="M1340 178h14v18h-14zM1362 178h14v18h-14zM1436 160h14v18h-14zM1458 190h14v18h-14z" fill="#ffd166"/><circle cx="1506" cy="120" r="46" fill="#ffd166" opacity=".25"/><circle cx="1506" cy="120" r="13" fill="#ffd166"/><path d="M1506 130v176" stroke="#0f1230" stroke-width="6"/><path class="drops" d="M1555 40l-7 26M1303 46l-7 26M1510 52l-7 26M1395 59l-7 26M1280 65l-7 26M1262 71l-7 26M1336 78l-7 26M1601 84l-7 26M1562 90l-7 26M1502 97l-7 26M1453 103l-7 26M1425 110l-7 26M1273 116l-7 26M1401 122l-7 26M1512 129l-7 26M1363 135l-7 26M1473 141l-7 26M1537 148l-7 26M1538 154l-7 26M1611 160l-7 26M1310 167l-7 26M1360 173l-7 26M1550 180l-7 26M1545 186l-7 26M1397 192l-7 26M1601 199l-7 26M1574 205l-7 26M1307 211l-7 26M1479 218l-7 26M1433 224l-7 26M1309 230l-7 26M1447 237l-7 26M1471 243l-7 26M1390 250l-7 26M1489 256l-7 26M1310 262l-7 26M1362 269l-7 26M1587 275l-7 26M1411 281l-7 26M1311 288l-7 26M1285 294l-7 26M1563 300l-7 26M1364 307l-7 26M1597 313l-7 26M1630 -240l-7 26M1378 -234l-7 26M1585 -228l-7 26M1470 -221l-7 26M1355 -215l-7 26M1337 -209l-7 26M1411 -202l-7 26M1676 -196l-7 26M1637 -190l-7 26M1577 -183l-7 26M1528 -177l-7 26M1500 -170l-7 26M1348 -164l-7 26M1476 -158l-7 26M1587 -151l-7 26M1438 -145l-7 26M1548 -139l-7 26M1612 -132l-7 26M1613 -126l-7 26M1686 -120l-7 26M1385 -113l-7 26M1435 -107l-7 26M1625 -100l-7 26M1620 -94l-7 26M1472 -88l-7 26M1676 -81l-7 26M1649 -75l-7 26M1382 -69l-7 26M1554 -62l-7 26M1508 -56l-7 26M1384 -50l-7 26M1522 -43l-7 26M1546 -37l-7 26M1465 -30l-7 26M1564 -24l-7 26M1385 -18l-7 26M1437 -11l-7 26M1662 -5l-7 26M1486 1l-7 26M1386 8l-7 26M1360 14l-7 26M1638 20l-7 26M1439 27l-7 26M1672 33l-7 26" stroke="#a9def0" stroke-width="3" stroke-linecap="round"/></g>
+<path d="M1262 40h270v264h-270zM1397 40v264" fill="none" stroke="var(--enamel)" stroke-width="13"/><path d="M1246 304h302v16h-302z" fill="var(--enamel)"/>
+<path d="M1296 304v-34h34v34z" fill="var(--ring)"/><path d="M1313 272q-26-10-24-44 22 10 24 44 0-40 22-56 8 34-22 56" fill="#1c6b4d"/>
+<!-- hanging lamp -->
+<g class="sway"><path d="M914 0h52v9h-52zM940 0v84" stroke="var(--ink)" stroke-width="5"/><path d="M886 130q4-48 54-48t54 48z" fill="var(--ring)"/><path d="M922 130h36q-2 16-18 16t-18-16z" fill="#ffe9a8"/></g>
+<!-- clock: shows the visitor's own time -->
+<g transform="translate(1130 118)"><circle r="56" fill="var(--ink)"/><circle r="47" fill="var(--enamel)"/><g stroke="var(--ink)" stroke-width="4"><path d="M0-41v8" transform="rotate(0)"/><path d="M0-41v8" transform="rotate(30)"/><path d="M0-41v8" transform="rotate(60)"/><path d="M0-41v8" transform="rotate(90)"/><path d="M0-41v8" transform="rotate(120)"/><path d="M0-41v8" transform="rotate(150)"/><path d="M0-41v8" transform="rotate(180)"/><path d="M0-41v8" transform="rotate(210)"/><path d="M0-41v8" transform="rotate(240)"/><path d="M0-41v8" transform="rotate(270)"/><path d="M0-41v8" transform="rotate(300)"/><path d="M0-41v8" transform="rotate(330)"/></g><path id="hh" d="M0 5V-24" stroke="var(--ink)" stroke-width="8" stroke-linecap="round" transform="rotate(312)"/><path id="mm" d="M0 7V-34" stroke="var(--ink)" stroke-width="5" stroke-linecap="round" transform="rotate(144)"/><circle r="5" fill="var(--ring)"/></g>
+<!-- shelf of soap -->
+<path d="M80 170h330v12H80z" fill="var(--ink)"/><path d="M110 100h54v70h-54z" fill="#ffd166"/><path d="M110 122h54v24h-54z" fill="var(--ink)"/><path d="M182 88h46v82h-46z" fill="var(--enamel)"/><circle cx="205" cy="128" r="15" fill="var(--ring)"/><path d="M250 170v-46q0-10 12-12v-16h18v16q12 2 12 12v46z" fill="#8f7ae5"/><path d="M318 112h62v58h-62z" fill="var(--panel)"/><path d="M330 126h38M330 140h38M330 154h22" stroke="var(--ink)" stroke-width="4"/>
+<g class="m run" data-n="1" data-l="Towels" transform="translate(60 250)"><g class="body">
+<path d="M0 0h196v330H0z" fill="var(--enamel)"/><path d="M0 0h196v62H0z" fill="var(--panel)"/><path d="M0 318h196v12H0z" fill="var(--ink)"/><path d="M178 62h18v256h-18z" fill="var(--enamel-2)"/>
+<path d="M14 16h62v30H14z" fill="var(--enamel)"/><path d="M22 31h46" stroke="var(--ink)" stroke-width="4"/><g class="knob" transform="translate(110 31)"><circle r="16" fill="var(--ink)"/><path d="M0-14V-4" stroke="var(--enamel)" stroke-width="4"/></g><circle class="lamp" cx="160" cy="31" r="9"/>
+<g transform="translate(92 188)"><circle r="86" fill="var(--ring)"/><circle r="70" fill="var(--ink)"/><g clip-path="url(#drum)"><circle r="66" fill="#23405c"/><g class="load"><path d="M-52-10q20-34 52-22 34 16 18 40-30 22-56 6z" fill="#ffd166"/><path d="M4 4q36-20 48 6 6 30-22 40-34 4-34-22z" fill="#fff6e9"/><path d="M-30 14q10 34 36 36-14 14-40-2-18-18-14-34z" fill="#ef476f"/><path d="M-14-54q30-8 44 8-14 24-40 14z" fill="#7bdff2"/></g><path class="water" d="M-140 26q17-10 35 0t35 0 35 0 35 0 35 0 35 0 35 0 35 0V80H-140z" fill="#a9def0" opacity=".62"/></g><path d="M-46-34Q-28-56 0-58" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".85"/><path d="M70-14h20v28H70z" fill="var(--ink)"/></g></g></g><g class="m run" data-n="2" data-l="Something red" transform="translate(272 250)"><g class="body">
+<path d="M0 0h196v330H0z" fill="var(--enamel)"/><path d="M0 0h196v62H0z" fill="var(--panel)"/><path d="M0 318h196v12H0z" fill="var(--ink)"/><path d="M178 62h18v256h-18z" fill="var(--enamel-2)"/>
+<path d="M14 16h62v30H14z" fill="var(--enamel)"/><path d="M22 31h46" stroke="var(--ink)" stroke-width="4"/><g class="knob" transform="translate(110 31)"><circle r="16" fill="var(--ink)"/><path d="M0-14V-4" stroke="var(--enamel)" stroke-width="4"/></g><circle class="lamp" cx="160" cy="31" r="9"/>
+<g transform="translate(92 188)"><circle r="86" fill="var(--ring)"/><circle r="70" fill="var(--ink)"/><g clip-path="url(#drum)"><circle r="66" fill="#23405c"/><g class="load"><path d="M-52-10q20-34 52-22 34 16 18 40-30 22-56 6z" fill="#ef476f"/><path d="M4 4q36-20 48 6 6 30-22 40-34 4-34-22z" fill="#ff9f1c"/><path d="M-30 14q10 34 36 36-14 14-40-2-18-18-14-34z" fill="#fff6e9"/><path d="M-14-54q30-8 44 8-14 24-40 14z" fill="#ffd166"/></g><path class="water" d="M-140 26q17-10 35 0t35 0 35 0 35 0 35 0 35 0 35 0 35 0V80H-140z" fill="#a9def0" opacity=".62"/></g><path d="M-46-34Q-28-56 0-58" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".85"/><path d="M70-14h20v28H70z" fill="var(--ink)"/></g></g></g><g class="m" data-n="3" data-l="White shirts" transform="translate(484 250)"><g class="body">
+<path d="M0 0h196v330H0z" fill="var(--enamel)"/><path d="M0 0h196v62H0z" fill="var(--panel)"/><path d="M0 318h196v12H0z" fill="var(--ink)"/><path d="M178 62h18v256h-18z" fill="var(--enamel-2)"/>
+<path d="M14 16h62v30H14z" fill="var(--enamel)"/><path d="M22 31h46" stroke="var(--ink)" stroke-width="4"/><g class="knob" transform="translate(110 31)"><circle r="16" fill="var(--ink)"/><path d="M0-14V-4" stroke="var(--enamel)" stroke-width="4"/></g><circle class="lamp" cx="160" cy="31" r="9"/>
+<g transform="translate(92 188)"><circle r="86" fill="var(--ring)"/><circle r="70" fill="var(--ink)"/><g clip-path="url(#drum)"><circle r="66" fill="#23405c"/><g class="load"><path d="M-52-10q20-34 52-22 34 16 18 40-30 22-56 6z" fill="#fff6e9"/><path d="M4 4q36-20 48 6 6 30-22 40-34 4-34-22z" fill="#fff6e9"/><path d="M-30 14q10 34 36 36-14 14-40-2-18-18-14-34z" fill="#fff6e9"/><path d="M-14-54q30-8 44 8-14 24-40 14z" fill="#fff6e9"/></g><path class="water" d="M-140 26q17-10 35 0t35 0 35 0 35 0 35 0 35 0 35 0 35 0V80H-140z" fill="#a9def0" opacity=".62"/></g><path d="M-46-34Q-28-56 0-58" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".85"/><path d="M70-14h20v28H70z" fill="var(--ink)"/></g></g></g><g class="m run fast" data-n="4" data-l="Bed sheets" transform="translate(696 250)"><g class="body">
+<path d="M0 0h196v330H0z" fill="var(--enamel)"/><path d="M0 0h196v62H0z" fill="var(--panel)"/><path d="M0 318h196v12H0z" fill="var(--ink)"/><path d="M178 62h18v256h-18z" fill="var(--enamel-2)"/>
+<path d="M14 16h62v30H14z" fill="var(--enamel)"/><path d="M22 31h46" stroke="var(--ink)" stroke-width="4"/><g class="knob" transform="translate(110 31)"><circle r="16" fill="var(--ink)"/><path d="M0-14V-4" stroke="var(--enamel)" stroke-width="4"/></g><circle class="lamp" cx="160" cy="31" r="9"/>
+<g transform="translate(92 188)"><circle r="86" fill="var(--ring)"/><circle r="70" fill="var(--ink)"/><g clip-path="url(#drum)"><circle r="66" fill="#23405c"/><g class="load"><path d="M-52-10q20-34 52-22 34 16 18 40-30 22-56 6z" fill="#7bdff2"/><path d="M4 4q36-20 48 6 6 30-22 40-34 4-34-22z" fill="#fff6e9"/><path d="M-30 14q10 34 36 36-14 14-40-2-18-18-14-34z" fill="#8f7ae5"/><path d="M-14-54q30-8 44 8-14 24-40 14z" fill="#ffd166"/></g><path class="water" d="M-140 26q17-10 35 0t35 0 35 0 35 0 35 0 35 0 35 0 35 0V80H-140z" fill="#a9def0" opacity=".62"/></g><path d="M-46-34Q-28-56 0-58" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".85"/><path d="M70-14h20v28H70z" fill="var(--ink)"/></g></g></g>
+<!-- the cat, asleep on the warm one -->
+<g><path class="tail" d="M560 238q46 6 44 44-2 22-20 20" fill="none" stroke="#ff9f1c" stroke-width="15" stroke-linecap="round"/><path d="M322 250q-6-62 74-66 60-6 116 14 60 14 56 52z" fill="#ff9f1c" transform="translate(4 0)"/><path d="M430 188q14 22 6 40M466 190q14 22 6 40M502 198q12 18 6 34" stroke="#c96a00" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M318 206l-2-44 30 20h28l28-20 2 44q2 42-42 42t-44-42z" fill="#ffb03f"/><path d="M336 212q8 7 17 0M369 212q8 7 17 0" stroke="var(--ink)" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M356 222h9l-4.500 5z" fill="var(--ring)"/></g>
+<!-- basket -->
+<path d="M912 580l-14-92h150l-14 92z" fill="#ffd166"/><path d="M890 478h166v18H890z" fill="#e8b33a"/><path d="M932 500l8 74M960 500l4 74M988 500l-4 74M1016 500l-8 74" stroke="#c98f1b" stroke-width="7"/><path d="M906 478q6-40 46-32 30-26 56 4 34-4 32 28z" fill="#8f7ae5"/><path d="M952 446q14 20 8 32M1008 450q-10 14-6 28" stroke="#6b56c4" stroke-width="5" fill="none"/>
+<!-- bench and reader -->
+<path d="M1070 500h400v22h-400zM1100 522h16v58h-16zM1424 522h16v58h-16z" fill="var(--ink)"/>
+<g><path d="M1196 500q-4-32 20-34h70v34z" fill="#1d2142"/><path d="M1190 478h70q24 0 22 24l-6 70h-34l-2-54h-52z" fill="#3a4a9a" transform="translate(-52 0)"/><path d="M1150 498l36 2-2 74h-32z" fill="#2d3a80"/>
+<path d="M1146 566h42v14h-62q0-12 20-14z" fill="var(--enamel)"/><g class="foot"><path d="M1192 566h36v14h-58q0-12 22-14z" fill="var(--enamel)"/></g>
+<g class="chest"><path d="M1168 500q-10-120 34-150 60-18 82 24 16 50 10 126z" fill="#ffd166"/><path d="M1284 390q30 30 26 110h-26z" fill="#e8b33a"/><circle cx="1212" cy="300" r="46" fill="#8a4b32"/><path d="M1172 296q-10-62 50-62 56 4 48 74-2 26-24 34-4-40-24-52-22 12-50 6z" fill="#1d2142"/><circle cx="1262" cy="252" r="24" fill="#1d2142"/><path d="M1180 304h14" stroke="#1d2142" stroke-width="4" stroke-linecap="round"/><path class="lid" d="M1178 298h18v10h-18z" fill="#8a4b32"/><path d="M1184 326q8 6 16 2" stroke="#1d2142" stroke-width="4" fill="none" stroke-linecap="round"/></g>
+<path d="M1111 366l-58-16v104l58 16 58-16V350z" fill="#fff"/><path d="M1111 366v104M1064 370l36 10M1064 386l36 10M1064 402l36 10M1064 418l24 7" stroke="var(--ink)" stroke-width="4"/><path d="M1122 380l38-10v30l-38 10z" fill="var(--ring)"/><path d="M1122 426l38-10M1122 442l38-10" stroke="var(--ink)" stroke-width="4"/>
+<path class="page" d="M1111 366l58-16v104l-58 16z" fill="#fff" stroke="var(--enamel-2)" stroke-width="3"/>
+<path d="M1262 392q-6 62-74 60l-28-10 4-18 30 6q34-2 38-46z" fill="#ffbf3f"/><path d="M1168 420q-20-6-24 8 4 16 24 16z" fill="#8a4b32"/></g>
+<!-- umbrella drying -->
+<path d="M1500 580l-14-190q14-26 28 0z" fill="#8f7ae5"/><path d="M1500 580v14M1500 380v-26q0-16 14-16t14 14" stroke="var(--ink)" stroke-width="6" fill="none"/>
+</svg></div></div>
+<section class="info"><h2>Coins, cards, or a good story for the attendant.</h2><dl><dt>Wash</dt><dd>40 minutes, £4</dd><dt>Spin</dt><dd>8 minutes, with the wash</dd><dt>Dry</dt><dd>£1 for each quarter of an hour</dd><dt>Cat</dt><dd>Free, not for sale</dd></dl></section>
+</main>
+<script>
+(() => {
+  const scene = document.getElementById('scene'), hold = document.getElementById('hold'), slide = document.getElementById('slide');
+  // With reduced motion the scene starts still, but the choice stays with the visitor: the same button can start it.
+  let on = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const show = () => { scene.classList.toggle('move', on || scene.classList.contains('move')); scene.classList.toggle('rest', !on); hold.textContent = on ? 'Hold everything still' : 'Let it move'; };
+  hold.hidden = false; hold.onclick = () => { on = !on; show(); }; show();
+
+  // Each machine is a toggle button. A <g> is not one by itself, so it gets the role, the state, a name and the two keys.
+  document.getElementById('hint').textContent = 'You can start and stop the machines.';
+  document.querySelectorAll('.m').forEach((m) => {
+    m.setAttribute('role', 'button'); m.setAttribute('tabindex', '0'); m.setAttribute('aria-label', `Machine ${m.dataset.n}, ${m.dataset.l.toLowerCase()}`);
+    const say = () => m.setAttribute('aria-pressed', m.classList.contains('run')); say();
+    const flip = () => { m.classList.toggle('run'); say(); };
+    m.onclick = flip; m.onkeydown = (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); flip(); } };
+  });
+
+  const clock = () => { const d = new Date(), m = d.getMinutes(); document.getElementById('mm').setAttribute('transform', `rotate(${m * 6})`); document.getElementById('hh').setAttribute('transform', `rotate(${(d.getHours() % 12) * 30 + m / 2})`); };
+  clock(); setInterval(clock, 20000);
+  // Nothing turns where nobody can see it.
+  new IntersectionObserver(([e]) => { scene.classList.toggle('rest', !on || !e.isIntersecting); }).observe(scene);
+  slide.scrollLeft = (slide.scrollWidth - slide.clientWidth) * .3;                                   // a phone opens on the cat
+})();
+</script>
+</body>
+</html>
