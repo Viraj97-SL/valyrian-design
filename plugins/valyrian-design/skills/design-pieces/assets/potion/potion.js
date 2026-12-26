@@ -403,7 +403,7 @@ function pacer(fps = 30, heavy = true) {
  * events:  progress {value}, complete
  */
 export function mount(element, options = {}) {
-  const o = { value: 0, max: 100, indeterminate: false, label: 'Loading', color: '#0fd6a0', doneColor: '#ffab2e', showValue: true, busyText: 'Brewing', doneText: 'Ready', fallback: './still.webp', ...options };
+  const o = { value: 0, max: 100, indeterminate: false, label: 'Loading', color: '#0fd6a0', doneColor: '#ffab2e', showValue: true, busyText: 'Brewing', doneText: 'Ready', fallback: new URL('./still.webp', import.meta.url).href, ...options };
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const emit = (n, detail) => element.dispatchEvent(new CustomEvent(n, { detail, bubbles: true }));
   element.classList.add('pt');

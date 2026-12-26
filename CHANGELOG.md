@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- `npx github:Viraj97-SL/valyrian-design add <id>` puts a piece, theme or page into Next.js, Vite, Vue, Svelte, Astro or plain HTML projects
+- The MCP server can list pieces, return their source files and suggest what fits a trade and a task
 - Pieces: a letterpress title, leaf shadows on plaster and a shelf of cloth-bound books
 - Two handbook chapters: pictures and art direction, and the modern web toolkit
 - Pieces are listed by the job they do and what they weigh, with the longer descriptions in a separate catalogue

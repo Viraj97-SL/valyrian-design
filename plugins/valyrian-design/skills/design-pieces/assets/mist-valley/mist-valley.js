@@ -198,7 +198,7 @@ function pacer(fps = 30, heavy = true) {
  * events:  hour {hour}, pause, play
  */
 export function mount(element, options = {}) {
-  const o = { hour: .78, scroll: false, stir: 1, thickness: 1, weather: 21, controls: true, pauseLabel: 'Pause the mist', pines: './pines.webp', fallback: './still.webp', ...options };
+  const o = { hour: .78, scroll: false, stir: 1, thickness: 1, weather: 21, controls: true, pauseLabel: 'Pause the mist', pines: new URL('./pines.webp', import.meta.url).href, fallback: new URL('./still.webp', import.meta.url).href, ...options };
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const emit = (n, detail) => element.dispatchEvent(new CustomEvent(n, { detail, bubbles: true }));
   element.classList.add('mv');

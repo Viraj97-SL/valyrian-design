@@ -189,7 +189,7 @@ function pacer(fps = 30, heavy = true) {
  * events:  pausechange {paused}
  */
 export function mount(element, options = {}) {
-  const o = { scroll: false, progress: 0, drift: true, warm: [1, .46, .15], cool: [.42, .92, .86], lamp: [1, .94, .84], mist: 1, glow: 1, seed: 7, pausable: true, pauseLabel: 'Pause the cavern', fallback: './still.webp', ...options };
+  const o = { scroll: false, progress: 0, drift: true, warm: [1, .46, .15], cool: [.42, .92, .86], lamp: [1, .94, .84], mist: 1, glow: 1, seed: 7, pausable: true, pauseLabel: 'Pause the cavern', fallback: new URL('./still.webp', import.meta.url).href, ...options };
   const calm = matchMedia('(prefers-reduced-motion: reduce)'), clamp = v => Math.max(0, Math.min(1, +v || 0));
   element.classList.add('cc'); const css = document.createElement('style'); css.textContent = CSS; const canvas = document.createElement('canvas'); canvas.setAttribute('aria-hidden', 'true'); element.prepend(css, canvas);
   let btn = null, paused = false, engine = null, dead = false, goal = clamp(o.progress);

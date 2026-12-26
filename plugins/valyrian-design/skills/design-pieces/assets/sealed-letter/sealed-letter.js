@@ -124,7 +124,7 @@ function pacer(fps = 30, heavy = true) {
 }
 
 export function mount(element, options = {}) {
-  const o = { sealLabel: 'Break the seal and open the letter', foldLabel: 'Fold the letter', fallback: './still.webp', open: false, ...options, letter: { ...DEFAULT, ...options.letter } }
+  const o = { sealLabel: 'Break the seal and open the letter', foldLabel: 'Fold the letter', fallback: new URL('./still.webp', import.meta.url).href, open: false, ...options, letter: { ...DEFAULT, ...options.letter } }
   const reduce = matchMedia('(prefers-reduced-motion: reduce)'), uid = 'sl' + Math.random().toString(36).slice(2, 8)
   const root = document.createElement('div'); root.className = 'sealed-letter'
   root.innerHTML = `<style>

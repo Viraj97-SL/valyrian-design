@@ -247,7 +247,7 @@ function pacer(fps = 30, heavy = true) {
 }
 
 export function mount(element, options = {}) {
-  const o = { label: 'Fortune card, The Slack Tide', front: 'Picture side: a full moon behind a tower, above a running tide.', back: 'Verse side: What the tide takes from the tower it carries home to the patient.', turnOnPress: true, fallback: './still.webp', stage: [.115, .034, .040], ...options }
+  const o = { label: 'Fortune card, The Slack Tide', front: 'Picture side: a full moon behind a tower, above a running tide.', back: 'Verse side: What the tide takes from the tower it carries home to the patient.', turnOnPress: true, fallback: new URL('./still.webp', import.meta.url).href, stage: [.115, .034, .040], ...options }
   const reduce = matchMedia('(prefers-reduced-motion: reduce)')
   const root = document.createElement('div'); root.className = 'foil-card'
   root.innerHTML = `<style>.foil-card{position:absolute;inset:0;overflow:hidden;background:#1c0b0d;touch-action:pan-y}.foil-card canvas,.foil-card img{position:absolute;inset:0;width:100%;height:100%;display:block}.foil-card img{object-fit:cover}
