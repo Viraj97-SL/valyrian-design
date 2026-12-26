@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ticket tear</title>
+<style>
+  html, body { height: 100%; margin: 0; background: #a9492a; }
+  #stage { height: 100vh; height: 100dvh; }
+</style>
+</head>
+<body>
+<main id="stage"></main>
+<script type="module">
+  import { mount } from './ticket-tear.js';
+  const ticket = mount(document.getElementById('stage'), {
+    title: 'Supper club', date: 'Saturday 14 March', time: '19:30', detail: 'Table for two, garden room', price: '£48', number: 'Sample 0418',
+  });
+  if (location.search === '?test') window.__piece = ticket;
+</script>
+</body>
+</html>

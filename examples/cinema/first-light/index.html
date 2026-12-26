@@ -1,0 +1,278 @@
+<!doctype html>
+<!-- valyrian: {"title":"First light","use":"Roast, grind and brew one coffee bean as you scroll, from green seed to a full cup in morning sun.","poster":"frames/d/f119.webp"} -->
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>First light, coffee by Memnon</title>
+<meta name="description" content="One coffee bean, from green seed to a full cup in morning sun. Scroll to roast it, then choose a coffee and work out how to brew it.">
+<link rel="preload" as="font" href="fonts/winkysans.woff2" type="font/woff2" crossorigin>
+<link rel="preload" as="image" href="frames/d/f000.webp" media="(min-aspect-ratio: 9/10)">
+<link rel="preload" as="image" href="frames/m/f000.webp" media="(max-aspect-ratio: 9/10)">
+<style>
+@font-face{font-family:Winky;src:url(fonts/winkysans.woff2) format("woff2");font-weight:300 900;font-display:swap}
+:root{--plaster:#f7ecd5;--milk:#fffaf0;--ink:#2a150a;--soft:#583a26;--leaf:#566021;--roast:#8c3d10;--line:#cdb893;--edge:clamp(1.25rem,4.4vw,4.75rem)}
+*{box-sizing:border-box}
+html{background:var(--plaster)}
+body{margin:0;color:var(--ink);font:430 clamp(1.125rem,.5vw + 1rem,1.375rem)/1.42 Winky,"Trebuchet MS",sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,ol,dl,dd,figure,fieldset{margin:0;padding:0;border:0}
+h1,h2{letter-spacing:-.035em;line-height:.88;text-wrap:balance}
+:focus-visible{outline:3px solid var(--roast);outline-offset:4px;border-radius:4px}
+.skip{position:fixed;left:-99rem;z-index:9;background:var(--ink);color:var(--milk);padding:.8rem 1.2rem}.skip:focus{left:1rem;top:1rem}
+.top{position:absolute;inset:0 0 auto;z-index:4;display:flex;justify-content:space-between;align-items:center;padding:.9rem var(--edge)}
+.top b{font-weight:800;font-size:1.5em;letter-spacing:-.03em;line-height:1;padding:.55rem 1.1rem .7rem;margin-left:-1.1rem;border-radius:99px;background:rgb(255 250 240/.72)}
+.top a{color:inherit;padding:.8rem 1.15rem;border-radius:99px;background:rgb(255 250 240/.88);text-decoration:none;font-weight:600}
+.top a:hover{background:var(--ink);color:var(--milk)}
+
+/* The film: a tall section with one screen that stays put. How far you have scrolled is the time. */
+.film{position:relative;height:860svh}
+.stage{position:sticky;top:0;height:100svh;overflow:clip;background:var(--plaster)}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%}
+#air{pointer-events:none}
+/* Morning haze behind the words. It is the colour of the wall, so it reads as light and not as a box. */
+.haze{position:absolute;inset:0 auto 0 0;width:54%;background:linear-gradient(to right,rgb(250 240 220/.90),rgb(250 240 220/.80) 58%,transparent);opacity:var(--h,0)}
+.say{position:absolute;left:var(--edge);top:50%;width:min(31rem,35vw);display:grid;gap:1.5rem;opacity:var(--o,0);transform:translate3d(0,calc(-50% + var(--y,0rem)),0)}
+.say:not(.on){visibility:hidden}.say.end:not(.on){visibility:visible;pointer-events:none}
+/* The letters put on weight as the bean swells. */
+.say h1{font-size:clamp(5rem,13.4vw,16rem);line-height:.76;margin-left:-.05em;padding-bottom:.17em;font-weight:var(--w,340)}
+.say h2{font-size:clamp(2.9rem,5.6vw,6.25rem);font-weight:var(--w,700)}
+.say p{max-width:26rem}
+.say.slim{width:min(24rem,25.5vw)}
+.end div{display:flex;flex-wrap:wrap;gap:.8rem}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:3.25rem;padding:0 1.6rem;border-radius:99px;background:var(--ink);color:var(--milk);font:650 1.125rem Winky,sans-serif;text-decoration:none;border:2px solid var(--ink);cursor:pointer;transition:background-color .2s,color .2s}
+.btn:hover{background:var(--roast);border-color:var(--roast)}
+.btn.line{background:rgb(255 250 240/.82);color:var(--ink)}.btn.line:hover{background:var(--ink);color:var(--milk);border-color:var(--ink)}
+/* The roaster's tag: the colour of the bean and the number that matters now. */
+.tag{position:absolute;left:var(--edge);bottom:clamp(1.4rem,4.5svh,3rem);display:flex;align-items:center;gap:.8rem;padding:.45rem 1.3rem .45rem .45rem;border-radius:99px;background:rgb(255 250 240/.90);opacity:var(--t,1)}
+.tag i{width:2.6rem;height:2.6rem;border-radius:50%;background:var(--bean,#9da05c);position:relative;overflow:hidden}
+.tag i::after{content:'';position:absolute;left:47%;top:-8%;width:9%;height:116%;border-radius:50%;background:rgb(30 12 4/.6);transform:rotate(24deg) skewY(18deg)}
+.tag p{line-height:1.12;font-size:1.0625rem}.tag strong{display:block;font-weight:800;font-size:1.5rem;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+
+/* After the film: three coffees, side by side like jars on a shelf */
+.shelf{padding:clamp(4rem,12vh,8rem) 0 0}
+.shelf header{padding:0 var(--edge) clamp(2rem,5vh,3.5rem);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:1.5rem 4rem}
+.shelf h2,.brew h2{font-size:clamp(3rem,7.2vw,8rem);font-weight:750}
+.shelf header p{max-width:27rem}
+.jars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.jar{position:relative;display:flex;flex-direction:column;color:var(--c);background:var(--b)}
+.jar img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}
+.jar .in{padding:1.6rem clamp(1.25rem,2.2vw,2.25rem) 2rem;display:grid;gap:1rem;align-content:start;flex:1;grid-template-rows:auto auto auto 1fr auto}
+.jar:first-child .in{padding-left:var(--edge)}
+.jar h3{font-size:clamp(2.5rem,4.2vw,4.5rem);font-weight:800;letter-spacing:-.035em;line-height:.9}
+.jar .taste{font-weight:700;font-size:1.2em;line-height:1.2}
+.jar input{position:absolute;opacity:0;width:1px;height:1px}
+.pick{justify-self:start;cursor:pointer;display:inline-flex;align-items:center;gap:.65rem;min-height:3rem;padding:0 1.3rem;border-radius:99px;border:2px solid currentColor;font-weight:700}
+.pick:hover{background:var(--c);color:var(--b)}
+.jar:has(:checked) .pick{background:var(--c);color:var(--b);border-color:var(--c)}
+.jar:has(:focus-visible) .pick{outline:3px solid var(--c);outline-offset:4px}
+.pick::before{content:'';width:1rem;height:1rem;border-radius:50%;border:2px solid currentColor}.jar:has(:checked) .pick::before{background:currentColor}
+.pick::after{content:'Brew this one'}.jar:has(:checked) .pick::after{content:'On the brew card'}
+
+.brew{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:3rem clamp(2rem,6vw,7rem);padding:clamp(4.5rem,14vh,9rem) var(--edge) clamp(4rem,12vh,8rem);align-items:start}
+.brew .l{display:grid;gap:1.9rem}
+.brew .l>p{max-width:28rem}
+fieldset{min-width:0}legend{padding:0;margin-bottom:.7rem;font-weight:700}
+.step{display:inline-flex;align-items:center;border-radius:99px;background:var(--milk);border:2px solid var(--ink)}
+.step button{width:3.25rem;height:3.25rem;border:0;border-radius:50%;background:none;color:inherit;font:700 1.75rem/1 Winky,sans-serif;cursor:pointer}
+.step button:hover{background:var(--ink);color:var(--milk)}
+.step input{width:3.5rem;border:0;background:none;text-align:center;color:inherit;font:800 1.6rem Winky,sans-serif;-moz-appearance:textfield;appearance:textfield;height:3.25rem}
+.step input::-webkit-inner-spin-button{appearance:none}
+.seg{display:flex;flex-wrap:wrap;gap:.6rem}
+.seg label{position:relative;cursor:pointer}
+.seg input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:inherit}
+.seg span{display:flex;align-items:center;min-height:3.1rem;padding:0 1.25rem;border-radius:99px;border:2px solid var(--ink);font-weight:600}
+.seg label:hover span{background:var(--milk)}.seg :checked+span{background:var(--ink);color:var(--milk)}.seg :focus-visible+span{outline:3px solid var(--roast);outline-offset:3px}
+.card{background:var(--milk);border-radius:1.5rem;padding:clamp(1.4rem,3vw,2.75rem)}
+.sum{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:1rem 1.5rem;padding-bottom:1.5rem;border-bottom:2px solid var(--line)}
+.sum dt{font-weight:600;color:var(--soft)}
+.sum dd{font-size:clamp(2.1rem,4.4vw,4.4rem);font-weight:800;letter-spacing:-.045em;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sum dd small{font-size:.45em;font-weight:650;letter-spacing:-.01em;margin-left:.15em}
+.how{list-style:none;margin-top:.6rem}
+.how li{display:grid;grid-template-columns:4.1rem minmax(0,1fr);gap:.4rem;padding:.75rem .8rem;margin:0 -.8rem;border-radius:.8rem}
+.how time{font-weight:800;font-variant-numeric:tabular-nums}
+.how li.now{background:#f3d58d}
+.run{display:flex;flex-wrap:wrap;gap:.8rem 1.3rem;align-items:center;margin-top:1.3rem}
+.run output{font-weight:800;font-size:2rem;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.note{color:var(--soft);font-size:1.0625rem;margin-top:1rem}
+footer{padding:0 var(--edge) 2.5rem;color:var(--soft);font-size:1.0625rem}
+footer p{max-width:54rem;border-top:2px solid var(--line);padding-top:1.2rem}
+
+@media (max-aspect-ratio:9/10){
+  .say{top:auto;bottom:clamp(6.4rem,14svh,8.5rem);width:auto;right:var(--edge);gap:.9rem;transform:translate3d(0,var(--y,0rem),0)}
+  .say h1{font-size:clamp(3.8rem,min(27vw,12.4svh),13rem)}.say h2{font-size:clamp(2.5rem,12.4vw,6rem)}
+  .haze{inset:auto 0 0;width:auto;height:54svh;background:linear-gradient(to top,rgb(250 240 220/.93),rgb(250 240 220/.86) 66%,transparent)}
+  .say.end{bottom:clamp(1.2rem,3svh,2rem)}.say.slim{width:auto}
+}
+@media (max-aspect-ratio:9/10) and (max-height:700px){.say:not(.end){bottom:4.9rem;gap:.7rem}.tag{bottom:.7rem}.haze{height:60svh}}
+@media (max-width:860px){.brew{grid-template-columns:minmax(0,1fr)}.jars{grid-template-columns:minmax(0,1fr)}.jar img{aspect-ratio:16/9}.jar .in,.jar:first-child .in{padding-inline:var(--edge)}}
+@media (max-width:420px){.sum{gap:.8rem}.end .btn{padding:0 1.15rem}}
+
+/* Scripts off, or motion turned off: the same morning told in still pictures. */
+.stills{display:none}
+.calm .film{height:auto}.calm .stage{position:static;height:auto;overflow:visible}
+.calm .stage>canvas,.calm .tag,.calm .haze,.calm #again{display:none}
+.calm .say{position:static;opacity:1;visibility:visible;transform:none;width:auto;padding:1.8rem var(--edge) 4.5rem;--w:700}
+.calm .say h1{font-size:clamp(4.6rem,12vw,12rem)}
+.calm .stills{display:block;width:100%;height:auto}
+</style>
+<script>
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+if(calm.matches)document.documentElement.className='calm';
+calm.addEventListener('change',()=>location.reload());
+</script>
+<noscript><style>
+.film{height:auto!important}.stage{position:static!important;height:auto!important;overflow:visible!important}
+.stage>canvas,.tag,.haze,#again,.pick,.run,.brew fieldset{display:none!important}
+.say{position:static!important;opacity:1!important;visibility:visible!important;transform:none!important;width:auto!important;padding:1.8rem var(--edge) 4.5rem;--w:700}
+.stills{display:block!important;width:100%;height:auto}
+</style></noscript>
+</head>
+<body>
+<a class="skip" href="#coffees">Skip the film</a>
+<main>
+<section class="film" id="film-section" aria-label="One coffee bean, from green seed to a full cup">
+  <div class="stage">
+    <header class="top"><b>Memnon</b><a href="#brew">Brew guide</a></header>
+    <canvas id="film" role="img" aria-label="A pale green coffee bean hangs in morning sun. It roasts to yellow, cinnamon and dark brown, and cracks. Many beans fall, break into grounds and settle in a paper filter. Hot water makes the bed swell and bubble. A thread of coffee fills a glass cup, which stands steaming on a pale wooden table."></canvas>
+    <canvas id="air" aria-hidden="true"></canvas>
+    <div class="haze" aria-hidden="true"></div>
+    <div class="tag" aria-hidden="true"><i></i><p><strong id="num">20 °C</strong><span id="lab">Green bean</span></p></div>
+
+    <picture class="stills"><source media="(max-aspect-ratio:9/10)" srcset="frames/m/f000.webp" width="576" height="1024"><img class="stills" src="frames/d/f000.webp" width="1280" height="720" alt="A pale green coffee bean, close up, with papery skin and a dark crease"></picture>
+    <div class="say" data-in="-1" data-out=".07"><h1>First light</h1><p>This is a coffee bean before the roast. It is green, hard and smells a little of hay. Scroll to turn up the heat.</p></div>
+    <picture class="stills"><source media="(max-aspect-ratio:9/10)" srcset="frames/m/f017.webp" width="576" height="1024"><img class="stills" src="frames/d/f017.webp" width="1280" height="720" alt="The same bean, now golden yellow" loading="lazy"></picture>
+    <div class="say" data-in=".125" data-out=".245"><h2>Green turns to gold</h2><p>First the bean dries. Past 150 °C its sugars and amino acids begin to brown, and it starts to smell like toast.</p></div>
+    <picture class="stills"><source media="(max-aspect-ratio:9/10)" srcset="frames/m/f031.webp" width="576" height="1024"><img class="stills" src="frames/d/f031.webp" width="1280" height="720" alt="The bean, dark brown and swollen, with fine cracks in its back" loading="lazy"></picture>
+    <div class="say" data-in=".305" data-out=".42"><h2>Then you hear it crack</h2><p>Near 200 °C, steam inside the bean breaks it open with a snap. Roasters call this first crack. From here, every second counts.</p></div>
+    <picture class="stills"><source media="(max-aspect-ratio:9/10)" srcset="frames/m/f060.webp" width="576" height="1024"><img class="stills" src="frames/d/f060.webp" width="1280" height="720" alt="Falling beans break into grounds in the air" loading="lazy"></picture>
+    <div class="say" data-in=".515" data-out=".615"><h2>Grind it last</h2><p>Whole beans keep their scent. Ground coffee loses it fast, so grind just before you brew.</p></div>
+    <picture class="stills"><source media="(max-aspect-ratio:9/10)" srcset="frames/m/f092.webp" width="576" height="1024"><img class="stills" src="frames/d/f092.webp" width="1280" height="720" alt="Hot water makes the bed of coffee swell and bubble" loading="lazy"></picture>
+    <div class="say slim" data-in=".735" data-out=".835"><h2>Let it breathe</h2><p>Fresh coffee still holds gas from the roast. The first water lets it out and the bed swells. Wait 45 seconds.</p></div>
+    <picture class="stills"><source media="(max-aspect-ratio:9/10)" srcset="frames/m/f119.webp" width="576" height="1024"><img class="stills" src="frames/d/f119.webp" width="1280" height="720" alt="A glass cup of black coffee steams on a pale wooden table, with amber light in its shadow" loading="lazy"></picture>
+    <div class="say end" data-in=".945" data-out="2"><h2>Good morning</h2><p>One cup, 15 grams of beans and about three minutes of your day.</p><div><a class="btn" href="#coffees">Choose a coffee</a><button class="btn line" id="again" type="button">Play it backwards</button></div></div>
+  </div>
+</section>
+
+<form id="kitchen" novalidate>
+<section class="shelf" id="coffees" aria-labelledby="ch">
+  <header><h2 id="ch">Three to wake up to</h2><p>One light, one in the middle, one dark. We say who each one is for, and who should leave it on the shelf.</p></header>
+  <div class="jars" role="radiogroup" aria-labelledby="ch">
+    <article class="jar" style="--b:#efc873;--c:#2a150a"><img src="stills/light.webp" width="960" height="720" alt="Light brown beans" loading="lazy"><div class="in"><h3>Eos</h3><p>Yirgacheffe, Ethiopia. Washed. Light roast.</p><p class="taste">Flowers, lemon, black tea</p><p>Bright and thin in the good sense, like tea. If you take milk, or want something heavy, choose another.</p><label class="pick"><input type="radio" name="bean" value="eos" checked aria-label="Eos, light roast from Ethiopia"></label></div></article>
+    <article class="jar" style="--b:#8c3d10;--c:#fff4e0"><img src="stills/medium.webp" width="960" height="720" alt="Chestnut brown beans" loading="lazy"><div class="in"><h3>Lark</h3><p>Antigua, Guatemala. Washed. Medium roast.</p><p class="taste">Cocoa, baking spice, dried fruit</p><p>The one for a house that cannot agree. Good black and good with milk. It will not surprise you, and that is the point.</p><label class="pick"><input type="radio" name="bean" value="lark" aria-label="Lark, medium roast from Guatemala"></label></div></article>
+    <article class="jar" style="--b:#2e160b;--c:#fbe7c6"><img src="stills/dark.webp" width="960" height="720" alt="Dark brown beans with a light sheen" loading="lazy"><div class="in"><h3>Nyx</h3><p>Sumatra, Indonesia. Wet hulled. Dark roast.</p><p class="taste">Earth, savoury spice, dark chocolate</p><p>Heavy, low in acidity and a little smoky. Strong with milk. If you like fruit in your cup, you will find none here.</p><label class="pick"><input type="radio" name="bean" value="nyx" aria-label="Nyx, dark roast from Sumatra"></label></div></article>
+  </div>
+</section>
+
+<section class="brew" id="brew" aria-labelledby="bh">
+  <div class="l">
+    <h2 id="bh">Brew it by weight</h2>
+    <p>You need a cone, a paper filter, a kettle and a kitchen scale. Rinse the paper with hot water first. Grind to about the size of coarse sand.</p>
+    <fieldset><legend id="cl">Cups</legend><div class="step"><button type="button" id="less" aria-label="One cup fewer">−</button><input id="cups" type="number" inputmode="numeric" min="1" max="8" value="1" aria-labelledby="cl"><button type="button" id="more" aria-label="One cup more">+</button></div></fieldset>
+    <fieldset><legend>Strength</legend><div class="seg"><label><input type="radio" name="ratio" value="55"><span>Lighter, 55 g a litre</span></label><label><input type="radio" name="ratio" value="60" checked><span>Our usual, 60 g</span></label><label><input type="radio" name="ratio" value="65"><span>Stronger, 65 g</span></label></div></fieldset>
+  </div>
+  <div class="card">
+    <dl class="sum" aria-live="polite"><div><dt>Coffee</dt><dd><span id="g">15</span><small>g</small></dd></div><div><dt>Water</dt><dd><span id="ml">250</span><small>ml</small></dd></div><div><dt>Heat</dt><dd><span id="heat">95</span><small>°C</small></dd></div></dl>
+    <ol class="how" id="how">
+      <li data-t="0"><time>0:00</time><span>Pour <b id="s1">30 ml</b>. Wet all the grounds, then wait for the bloom.</span></li>
+      <li data-t="45"><time>0:45</time><span>Pour slowly in circles until the scale reads <b id="s2">150 ml</b>.</span></li>
+      <li data-t="75"><time>1:15</time><span>Pour the rest, up to <b id="s3">250 ml</b>.</span></li>
+      <li data-t="180"><time>3:00</time><span>The water should be nearly through. If it ran faster, grind finer. If it is still slow, grind coarser.</span></li>
+    </ol>
+    <div class="run"><button class="btn" type="button" id="go">Start the timer</button><output id="clock">0:00</output></div>
+    <p class="note" id="batch">One cup here is 250 ml of water. The grounds keep a little of it.</p>
+  </div>
+</section>
+</form>
+</main>
+<footer><p>Memnon is not a real roastery, and Eos, Lark and Nyx are not for sale. In the old Greek stories Memnon was a king of Ethiopia and the child of Eos, the dawn. The origins, tasting notes and brewing advice describe real coffee. Every picture is a 3D render made for this page with Blender. Set in Winky Sans.</p></footer>
+
+<script>
+const $=s=>document.querySelector(s),clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),smooth=t=>t*t*(3-2*t);
+/* The brew card */
+const HEAT={eos:95,lark:93,nyx:90},form=$('#kitchen'),cups=$('#cups');
+form.addEventListener('submit',e=>e.preventDefault());
+function card(){const f=new FormData(form),n=clamp(Math.round(+cups.value)||1,1,8),ml=n*250,g=ml*f.get('ratio')/1000,gs=Number.isInteger(g)?g:g.toFixed(1).replace('.0','');
+ $('#g').textContent=n>1?Math.round(g):gs;$('#ml').textContent=ml;$('#heat').textContent=HEAT[f.get('bean')];const G=n>1?Math.round(g):g,b=Math.round(G*2/5)*5;$('#s1').textContent=b+' ml';$('#s2').textContent=ml*.6+' ml';$('#s3').textContent=ml+' ml';
+ $('#less').disabled=n<=1;$('#more').disabled=n>=8;
+ $('#batch').textContent=n<=2?'One cup here is 250 ml of water. The grounds keep a little of it.':`A small cone makes one or two cups. For ${n}, brew in batches or use a larger cone and allow more time.`}
+form.addEventListener('input',card);cups.addEventListener('change',()=>{cups.value=clamp(Math.round(+cups.value)||1,1,8);card()});
+for(const[id,d]of[['#less',-1],['#more',1]])$(id).addEventListener('click',()=>{cups.value=clamp((+cups.value||1)+d,1,8);card()});card();
+let t0=0,tick_=0;const steps=[...document.querySelectorAll('.how li')];
+$('#go').addEventListener('click',()=>{if(tick_){clearInterval(tick_);tick_=0;$('#go').textContent='Start the timer';steps.forEach(l=>l.classList.remove('now'));$('#clock').textContent='0:00';return}
+ t0=Date.now();$('#go').textContent='Stop';const run=()=>{const s=Math.floor((Date.now()-t0)/1000);$('#clock').textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;let k=0;steps.forEach((l,i)=>{if(s>=+l.dataset.t)k=i});steps.forEach((l,i)=>l.classList.toggle('now',i===k));if(s>=600){clearInterval(tick_);tick_=0;$('#go').textContent='Start the timer'}};run();tick_=setInterval(run,250)});
+
+if(!document.documentElement.classList.contains('calm')){
+/* CUP is written by scene.py: where the coffee stands on screen in each frame, [x, y, width]. */
+const CUP=/*CUP*/{"d":[...Array(112),[0.67,0.339,0.443],[0.67,0.349,0.425],[0.67,0.363,0.399],[0.669,0.378,0.372],[0.669,0.391,0.348],[0.669,0.401,0.329],[0.669,0.407,0.317],[0.669,0.41,0.313]],"m":[...Array(112),[0.448,0.403,0.716],[0.453,0.396,0.692],[0.461,0.389,0.667],[0.471,0.384,0.644],[0.481,0.379,0.624],[0.49,0.376,0.608],[0.496,0.374,0.598],[0.499,0.373,0.594]]}/*END*/;
+const N=120,sec=$('#film-section'),cv=$('#film'),ctx=cv.getContext('2d',{alpha:false}),av=$('#air'),ax=av.getContext('2d');
+/* Rest where there is something to read, travel in between: [scroll, film time]. */
+const BEATS=[[0,0],[.075,.045],[.145,.125],[.235,.165],[.32,.245],[.41,.285],[.475,.42],[.53,.49],[.605,.53],[.69,.68],[.75,.765],[.83,.795],[.90,.90],[.955,1],[1,1]];
+const time=p=>{for(let i=1;i<BEATS.length;i++){const[a,x]=BEATS[i-1],[b,y]=BEATS[i];if(p<=b){const u=clamp((p-a)/(b-a));return x+(y-x)*(u*.55+smooth(u)*.45)}}return 1};
+
+/* Frames load coarse to fine, so a fast scroll always finds a neighbour to show. Only one frame is ever drawn. */
+let set,imgs,W,H,run=0,dirty=true;
+function load(){const want=innerWidth/innerHeight<.9?'m':'d';if(want===set)return;set=want;imgs=[];const id=++run,q=[0,N-1];
+ for(let s=32;s>=1;s/=2)for(let i=0;i<N;i+=s)if(!q.includes(i))q.push(i);
+ const next=()=>{if(id!==run||!q.length)return;const i=q.shift(),im=new Image();im.src=`frames/${set}/f${String(i).padStart(3,'0')}.webp`;im.decode().then(()=>{if(id===run){imgs[i]=im;dirty=true}}).catch(()=>{}).finally(next)};
+ for(let k=0;k<6;k++)next()}
+const near=i=>{for(let d=0;d<N;d++){if(imgs[i-d])return imgs[i-d];if(imgs[i+d])return imgs[i+d]}};
+/* A trace of film grain keeps the pale wall smooth, where small files would show steps. */
+const grain=(()=>{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d'),d=x.createImageData(256,256);for(let i=0;i<d.data.length;i+=4){const v=Math.random()<.5?0:255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=Math.random()*(v?16:7)}x.putImageData(d,0,0);return ctx.createPattern(c,'repeat')})();
+let fit={x:0,y:0,w:1,h:1};
+function draw(im){const s=Math.max(W/im.naturalWidth,H/im.naturalHeight),w=im.naturalWidth*s,h=im.naturalHeight*s;fit={x:(W-w)*(set==='d'?.62:.5),y:(H-h)/2,w,h};ctx.drawImage(im,fit.x,fit.y,w,h);ctx.save();ctx.translate(-Math.random()*256,-Math.random()*256);ctx.fillStyle=grain;ctx.fillRect(0,0,W+256,H+256);ctx.restore()}
+function size(){const r=Math.min(devicePixelRatio||1,1.75);W=cv.width=av.width=Math.round(cv.clientWidth*r);H=cv.height=av.height=Math.round(cv.clientHeight*r);load();seed();dirty=true}
+
+/* The roaster's tag. Temperatures are what a probe among the beans would read. */
+const HUE=[[0,[157,160,92]],[.10,[186,170,92]],[.18,[203,150,72]],[.24,[150,84,38]],[.29,[92,46,22]],[.35,[52,27,15]],[1,[52,27,15]]],DEG=[[0,20],[.045,60],[.125,150],[.185,178],[.232,200],[.285,212],[.32,218]];
+const along=(L,t)=>{let i=1;while(i<L.length-1&&t>L[i][0])i++;const[a,x]=L[i-1],[b,y]=L[i],u=clamp((t-a)/(b-a));return Array.isArray(x)?x.map((v,k)=>v+(y[k]-v)*u):x+(y-x)*u};
+const bean=$('.tag i'),num=$('#num'),lab=$('#lab');
+function tag(t){bean.style.setProperty('--bean',`rgb(${along(HUE,t).map(Math.round)})`);let n,l;
+ if(t<.40){n=Math.round(along(DEG,t))+' °C';l=t<.06?'Green bean':t<.12?'Drying':t<.205?'Browning':t<.25?'First crack':t<.30?'Roasting on':'Out of the roaster'}
+ else if(t<.62){n='15 g';l=t<.48?'Whole beans':'Medium grind'}
+ else if(t<.84){const s=Math.round(clamp((t-.655)/.14)*45);n='0:'+String(s).padStart(2,'0');l=t<.655?'Ready for water':'Bloom'}
+ else{const m=Math.round(clamp((t-.80)/.14)*250/10)*10;n=m+' ml';l=m<250?'Pouring':'Poured'}
+ if(num.textContent!==n)num.textContent=n;if(lab.textContent!==l)lab.textContent=l}
+
+/* The live layer. While the bean roasts, chaff drifts through the sun. When the cup is full, steam rises from it. The pointer moves both. */
+let C=[],S=[],spawn=0;const ptr={x:-1e4,y:-1e4,vx:0,vy:0};
+const flake=()=>({x:Math.random(),y:Math.random(),vx:0,vy:0,z:.35+Math.random()**2*1.5,a:Math.random()*6.3,b:Math.random()*6.3,s:.4+Math.random(),l:.5+Math.random()*.9,k:Math.random()});
+function seed(){C=Array.from({length:Math.round(clamp(W*H/26000,26,64))},()=>{const f=flake();f.x*=W;f.y*=H;return f})}
+addEventListener('pointermove',e=>{if(!W)return;const r=W/cv.clientWidth,x=e.clientX*r,y=e.clientY*r;if(ptr.x>-1e3){ptr.vx+=(x-ptr.x)*.2;ptr.vy+=(y-ptr.y)*.2}ptr.x=x;ptr.y=y},{passive:true});
+const puff=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(255,252,246,.5)');g.addColorStop(.35,'rgba(255,251,243,.26)');g.addColorStop(.7,'rgba(255,250,240,.07)');g.addColorStop(1,'rgba(255,250,240,0)');x.fillStyle=g;x.fillRect(0,0,128,128);return c})();
+const push=(o,R,k)=>{const dx=o.x-ptr.x,dy=o.y-ptr.y,q=Math.exp(-(dx*dx+dy*dy)/(2*R*R));o.vx+=ptr.vx*q*k;o.vy+=ptr.vy*q*k};
+function air(t,dt,vel,now){ax.clearRect(0,0,W,H);const u=Math.sqrt(W*H)/1100;
+ const ch=smooth(clamp((t-.03)/.09))*(1-smooth(clamp((t-.42)/.12)));
+ if(ch>.01)for(const f of C){push(f,120*u,1.6);f.vx*=1-1.4*dt;f.vy*=1-1.4*dt;f.x+=(f.vx+(Math.sin(now*.0004*f.s+f.a)*14-10)*u*f.z)*dt;f.y+=(f.vy+(13+Math.sin(now*.0007*f.s+f.b)*9)*u*f.z)*dt-vel*H*3*f.z;
+   const g=40*u;if(f.x<-g)f.x+=W+2*g;if(f.x>W+g)f.x-=W+2*g;if(f.y<-g)f.y+=H+2*g;if(f.y>H+g)f.y-=H+2*g;
+   f.a+=dt*.5*f.s;f.b+=dt*(.9*f.s+Math.hypot(f.vx,f.vy)*.004);const flat=Math.cos(f.b),w=11*u*f.z*f.l,h=w*.42*(.18+.82*Math.abs(flat)),far=f.z>1.25;
+   ax.save();ax.translate(f.x,f.y);ax.rotate(f.a);ax.globalAlpha=ch*(far?.42:.8);ax.fillStyle=flat>0?`hsl(${34+f.k*8} 62% ${66+f.k*12}%)`:`hsl(${28+f.k*8} 48% ${50+f.k*10}%)`;if(far)ax.filter=`blur(${1.6*u}px)`;
+   ax.beginPath();ax.moveTo(-w,0);ax.quadraticCurveTo(-w*.2,-h*1.5,w,-h*.15);ax.quadraticCurveTo(w*.15,h*.55,-w,0);ax.fill();ax.restore()}
+ const st=smooth(clamp((t-.95)/.05));
+ if(CUP&&(st>0||S.length)){const k=CUP[set][Math.round(t*(N-1))],X=fit.x+k[0]*fit.w,Y=fit.y+k[1]*fit.h,R=k[2]*fit.w*.5;spawn+=dt*26*st;
+  while(spawn>1){spawn--;const a=Math.random()*2-1;S.push({x:X+a*R*.62,y:Y+R*.05,vx:0,vy:0,l:0,m:2.6+Math.random()*2.2,p:Math.random()*9,q:a})}
+  for(let i=S.length-1;i>=0;i--){const s=S[i];s.l+=dt;if(s.l>s.m||st===0){S.splice(i,1);continue}const v=s.l/s.m;push(s,R*.45,2.2);s.vx*=1-1.1*dt;s.vy*=1-1.1*dt;const c=Math.sin(s.y/R*2.1+now*.0009+s.q*1.4)+.6*Math.sin(s.y/R*4.3-now*.0013+s.p*.2);s.x+=(s.vx+c*R*.16*(.3+v))*dt;s.y+=(s.vy-R*(.62+.2*Math.sin(s.p)))*dt;
+   const r=R*(.13+.42*v);ax.globalAlpha=st*.34*Math.min(1,v*5)*(1-v)**1.4;ax.save();ax.translate(s.x,s.y);ax.rotate(c*.25);ax.scale(.62,1.5);ax.drawImage(puff,-r,-r,r*2,r*2);ax.restore()}}
+ ax.globalAlpha=1;ptr.vx*=.8;ptr.vy*=.8}
+
+const says=[...document.querySelectorAll('.say')].map(el=>({el,a:+el.dataset.in,b:+el.dataset.out}));
+let cur=-1,last=0,shown=-1,vel=0;const haze=$('.haze'),tg=$('.tag');
+function tick(now){requestAnimationFrame(tick);const dt=Math.min(.05,(now-last)/1000);last=now;
+ const box=sec.getBoundingClientRect();if(box.bottom<0||document.hidden)return;
+ const goal=clamp(-box.top/(box.height-innerHeight));if(cur<0)cur=goal;const before=cur;cur+=(goal-cur)*(1-Math.exp(-dt*9));if(Math.abs(goal-cur)<.00004)cur=goal;vel=vel*.8+(cur-before)*.2;
+ const t=time(cur),i=Math.round(t*(N-1)),tall=set==='m';
+ if((dirty||i!==shown)&&W){const im=near(i);if(im){draw(im);shown=i;dirty=false}tag(t)}
+ let g=0;for(const b of says){const o=Math.min(smooth(clamp((cur-b.a)/.022)),1-smooth(clamp((cur-b.b)/.022)));b.el.classList.toggle('on',o>.01);b.el.style.setProperty('--o',o.toFixed(3));b.el.style.setProperty('--y',((cur>b.b?-1:1)*(1-o)*1.6).toFixed(2)+'rem');
+  if(o>.01){const u=b.a<0?clamp(cur/b.b):clamp((cur-b.a)/(Math.min(1,b.b)-b.a));b.el.style.setProperty('--w',Math.round(b.a<0?330+u*330:480+smooth(clamp(u*1.4))*330))}g=Math.max(g,o*(b.b>1?(tall?.9:.45):1))}
+ haze.style.setProperty('--h',(g*(tall?1:.75)).toFixed(3));tg.style.setProperty('--t',(1-smooth(clamp((cur-.925)/.02))).toFixed(3));
+ if(W)air(t,dt,vel,now)}
+
+/* The ending: run the film backwards, from the cup to the green bean. Any touch, wheel or key stops it. */
+let back=0;const stop=()=>{back++};for(const e of['wheel','touchstart','keydown','pointerdown'])addEventListener(e,stop,{passive:true});
+$('#again').addEventListener('click',()=>{const id=++back,from=scrollY,to=sec.offsetTop,s0=performance.now(),d=11000;const step=n=>{if(id!==back)return;const u=clamp((n-s0)/d);scrollTo(0,from+(to-from)*(u*.35+smooth(u)*.65));if(u<1)requestAnimationFrame(step)};requestAnimationFrame(step)});
+/* Tabbing to the buttons at the end of the film must bring them into view. */
+sec.addEventListener('focusin',e=>{if(e.target.closest('.end')&&cur<.95)scrollTo(0,sec.offsetTop+sec.offsetHeight-innerHeight)});
+addEventListener('resize',size);size();requestAnimationFrame(tick);
+}
+</script>
+</body>
+</html>

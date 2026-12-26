@@ -15,6 +15,7 @@ Start here. Each is a complete site built around pictures that look photographed
 <!-- sites:start -->
 | Folder in `assets/sites/` | Trade | Idea |
 |---|---|---|
+| `ai-software` | AI software: contract reading | Every answer comes with its line: the software is shown as real paper, with a brass marker round the sentence each answer came from. |
 | `engineer-portfolio` | Personal portfolio, AI and machine learning engineering | Each project is an instrument on a workbench in morning light, and one of them works: you move the gate on a sorting tray and the errors are counted again from the beads. |
 <!-- sites:end -->
 

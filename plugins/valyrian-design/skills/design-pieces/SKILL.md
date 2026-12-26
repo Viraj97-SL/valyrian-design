@@ -24,6 +24,7 @@ KB is the piece's own files. Pieces marked three.js share one more file of about
 | `key-switch` | Button | Main action, developer or hardware product | 257 | yes |  |
 | `lantern` | Button | Light and dark theme switch | 142 | yes |  |
 | `obsidian-hold` | Button | Hold to confirm something that cannot be undone | 190 | yes |  |
+| `passport-stamp` | Button | Confirm, check in or collect | 131 |  |  |
 | `wax-seal` | Button | Submit, sign or send | 267 | yes | yes |
 | `wood-toggle` | Button | Settings, on and off | 69 |  | yes |
 | `zip-reveal` | Button | Reveal an offer or hidden content | 387 |  |  |
@@ -39,6 +40,7 @@ KB is the piece's own files. Pieces marked three.js share one more file of about
 | `book-spines` | Navigation | Site menu or tabs, up to a shelf of books | 152 | yes |  |
 | `drawer-nav` | Navigation | Site navigation, catalogue or archive | 163 |  |  |
 | `moon-phases` | Navigation | Dock or tabs, up to five | 213 |  |  |
+| `sunlit-steps` | Navigation | Steps in a checkout or setup | 268 |  |  |
 | `terrazzo-tabs` | Navigation | Segmented control, tabs | 191 |  | yes |
 | `compass-nav` | Navigation | Section navigation | 181 | yes |  |
 | `grimoire-tabs` | Navigation | Tabs with reading content | 238 | yes |  |
@@ -48,6 +50,7 @@ KB is the piece's own files. Pieces marked three.js share one more file of about
 | `price-tag` | Card | Price and product details | 600 |  |  |
 | `sealed-letter` | Card | Invitation or message | 249 | yes |  |
 | `foil-card` | Card | Membership, prize or profile card | 175 | yes |  |
+| `ticket-tear` | Card | Confirming a booking | 360 |  |  |
 | `balance-scales` | Input | Split between two things | 64 | yes |  |
 | `film-camera-dial` | Input | Choose one of up to eight options | 360 |  |  |
 | `glass-search` | Input | Search | 169 |  |  |
@@ -62,6 +65,7 @@ KB is the piece's own files. Pieces marked three.js share one more file of about
 | `frost-thaw` | Loader | Progress that can go back | 621 |  |  |
 | `potion` | Loader | Progress, short waits | 95 | yes |  |
 | `balloon-words` | Text | Celebration heading | 99 |  |  |
+| `embroidered-title` | Text | Crafted heading that sews itself in | 175 |  |  |
 | `gold-leaf` | Text | Heading uncovered by rubbing | 210 |  |  |
 | `letterpress-title` | Text | Heading in any words, for print, craft or events | 235 |  |  |
 | `molten-title` | Text | Opening title with a build-up | 211 |  |  |

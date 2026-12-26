@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Whole site: an AI product that reads contracts and shows the sentence behind every answer
+- A self-inking desk stamp, and steps in stone lit by one bar of sun
+- Third film: First light, one shot from a green coffee bean to a steaming cup, with a brew calculator and timer
+- `design-upgrade`: a skill for the site that already works and looks AI-made, with a worked example, an inventory script that proves nothing was lost and side-by-side pictures
+- The engineer portfolio has sharper pictures, its own picture for phones and all its content in one file
+- Any words sewn in satin stitch on denim
+- A letterpress ticket you tear along its perforation
 - A beeswax candle that burns down as work gets done
 - Backdrops: a tiled pool with moving light, and low sun through wooden blinds
 - Eight pieces take the page's own colour with `stage`, and melt into it with `edge: 'fade'`: wax seal, wood toggle, terrazzo tabs, marble bars, ceramic card, clay loader, enamel line and paper globe

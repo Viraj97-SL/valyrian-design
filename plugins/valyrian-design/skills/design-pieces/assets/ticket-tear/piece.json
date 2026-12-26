@@ -1,0 +1,29 @@
+{
+ "id": "ticket-tear",
+ "title": "Ticket tear",
+ "category": "Card",
+ "job": "Confirming a booking",
+ "what": "A thick cotton ticket, letterpressed in navy and red, lies on persimmon card in low sun. Draw the stub down its perforation and it parts a hole at a time, lifting and leaving two ragged edges, and a red BOOKED stamp lands on what is left.",
+ "touch": "Drag down the line of holes, or across it on a narrow screen. Past two thirds it finishes by itself. Enter or Space tears it for you; a plain tap only tugs, so nothing is booked by mistake.",
+ "tech": "Path-traced card and cotton height fields, letterpress relief from your own text, tear, curl and shadow worked out per pixel from distance shapes, ratchet physics, WebGL2 without a library",
+ "tags": [
+  "card",
+  "ticket",
+  "booking",
+  "confirm",
+  "tear",
+  "letterpress",
+  "paper",
+  "swipe",
+  "webgl"
+ ],
+ "files": [
+  "ticket-tear.js",
+  "card.webp",
+  "paper.webp",
+  "besley.woff2",
+  "besley-OFL.txt"
+ ],
+ "size_kb": 360,
+ "prompt": "Build a web component: a booking confirmation where the person tears the stub off a printed ticket.\n\nPicture: a flat-lay product photograph seen straight down. A thick cream cotton ticket with rounded corners, about 15 by 6.4 cm, sits a few degrees askew on heavy persimmon-orange card with visible tooth. It is letterpress printed in deep navy with one red spot colour, double frame lines, the details on the large part and a stub to the right with a line of punched holes between. On a narrow screen the ticket stands upright with the stub at the foot.\n\nLight: one low warm sun from the upper left (direction -0.55, 0.62, 0.56) with a cool sky fill and soft window-bar shadows. Path trace the card and the cotton as height fields once and export WebP.\n\nLive layer (one WebGL2 shader, no library): draw the words on a canvas with ink in one channel and a blurred depth in another, and shade the dent by comparing depth toward and away from the sun. Model the ticket as signed distance shapes in centimetres. The torn edge is one noise line shared by both parts, with half holes and pale fibres. The stub rotates about the tip of the tear, curls up to 7 mm, and casts a shadow that softens with height. A visible cut edge shows the thickness. A rubber stamp in worn red ink lands when the stub is free.\n\nPhysics: the finger sets a target; the paper parts one hole (3.1 mm) at a time, each followed on a spring of stiffness 900 and damping 42. Past 68 percent it finishes itself. Free, the stub slides about 8 mm away and turns 5 degrees.\n\nControl: a real button over the stub and perforation, a description of the booking, arrow keys tear two holes, Enter tears it all, a tap only tugs, events for progress and confirm, a status announcement, a navy and cream focus outline round the stub. Reduced motion confirms without animation. Without WebGL show the still and a plain button. One animation loop, device pixel ratio at most 2, pause off screen."
+}

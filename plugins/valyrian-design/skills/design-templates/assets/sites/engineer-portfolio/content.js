@@ -14,12 +14,46 @@ window.SITE = {
     status: "Open to engineering roles from spring (sample)."
   },
 
+  /* Words on the page that are about these projects in particular. */
+  text: {
+    experienceTitle: "Where the work happened",
+    writingTitle: "Notes from the bench",
+    contactTitle: "Bring me a decision that is going wrong.",
+    counterCaption: "The counter reads 4.17 pounds per 100 questions (sample). Cost sits beside accuracy on every report, not in a bill at the end of the month.",
+    disclaimer: "A sample portfolio. The person, employers, projects, figures and tile data are invented. Pictures are computer renders.",
+    heroAlt: "A workbench in morning light holding a tray of red and cream beads with a brass gate, a brass balance, a wooden card index with one card pulled up, and a small mechanical counter.",
+    scalesAlt: "A brass balance in window light: three brass weights in one pan, porcelain beads in the other, the beam slightly tipped.",
+    cardsAlt: "A wooden card drawer with one card pulled up above the rest. It reads: 4.2 Brake gap, followed by five short steps, marked as a sample.",
+    counterAlt: "Close view of a mechanical counter with brass rims, reading 00417, the last drum turning."
+  },
+
+  /* Words that are drawn INTO the pictures. After a change, render again (see site.json, "adapt"). */
+  pictures: {
+    counter: "00417",
+    counterPlate: "PENCE  PER  100  ASKS",
+    drawerLabel: "MANUALS  A to F",
+    tabs: ["brakes", "doors", "drive", "ropes", "safety", "wiring", "pit"],
+    cardTab: "brakes",
+    cardTitle: "4.2  Brake gap",
+    cardLines: [
+      "1. Isolate and lock off the drive.",
+      "2. Hold the car. Check it cannot move.",
+      "3. Measure the gap at both shoes.",
+      "4. Turn each nut evenly. Measure again.",
+      "5. Test run, then sign the log."
+    ],
+    cardFoot: "Sample card. Not a real procedure."
+  },
+
   /* The one instrument visitors can operate. */
   sorter: {
     title: "Set the gate yourself",
     intro: "{n} tiles from a sample inspection line. Each bead is one tile, placed by the score the model gave it. Red beads were really cracked. Move the gate and every number below is counted again from the beads.",
-    positive: "cracked",
-    negative: "sound",
+    item: "tile",                  /* one bead is one ... */
+    items: "tiles",
+    positive: "cracked",           /* red beads, truth 1 */
+    negative: "sound",             /* cream beads, truth 0 */
+    miss: "missed crack",          /* used in "A missed crack costs as much as" */
     start: 0.50,
     /* Why some tiles fool the model. Used for the list of wrong cases. */
     missReasons: ["hairline crack under a glaze streak", "crack runs along the tile edge", "crack hidden by camera glare", "dark speckle glaze lowers contrast", "chip and crack read as one stain"],
