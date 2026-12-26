@@ -1,11 +1,14 @@
 #!/usr/bin/env node
 // Photographs two versions of a site at the same sizes and sets them side by side.
 //   node before-after.mjs <before> [<after>] [--out design/before-after] [--routes /,/prices.html]
-//        [--widths 320,390,768,1440] [--dom]
+//        [--widths 320,390,768,1440] [--column 720] [--dom]
+// A route may end in #id to photograph that section. --column sets how wide each side of a pair is.
+// This makes the pictures only. For overflow, contrast, scroll shots and the rest, run
+// design-review's capture.mjs.
 // <before> and <after> are folders (served here on 127.0.0.1) or http addresses of running servers.
 // With one site it only photographs it, for the record taken before any change.
 // --dom also saves the rendered HTML under <out>/dom/, which inventory.mjs can read for framework sites.
-// Exit code: 0 done, 1 the after version has a script error or scrolls sideways, 2 bad call, 3 no Playwright.
+// Exit code: 0 done, 1 the after version has a script error or a failed request, 2 bad call, 3 no Playwright.
 import { execFileSync } from 'node:child_process';
 import { createReadStream, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -13,7 +16,7 @@ import { createRequire } from 'node:module';
 import { dirname, extname, join, resolve, sep } from 'node:path';
 
 const args = process.argv.slice(2);
-const options = { out: 'design/before-after', routes: '/', widths: '320,390,768,1440' };
+const options = { out: 'design/before-after', routes: '/', widths: '320,390,768,1440', column: '720' };
 const sites = [];
 for (let i = 0; i < args.length; i++) {
   const name = args[i].slice(2);
@@ -25,7 +28,7 @@ for (let i = 0; i < args.length; i++) {
 const widths = options.widths.split(',').map(Number);
 const usable = (s) => /^https?:\/\//.test(s) || (existsSync(s) && statSync(s).isDirectory());
 if (sites.length < 1 || sites.length > 2 || !sites.every((s) => s && usable(s)) || !widths.every((w) => w >= 200)) {
-  console.error('Usage: node before-after.mjs <before-folder-or-url> [<after-folder-or-url>] [--out dir] [--routes /,/x.html] [--widths 390,1440] [--dom]');
+  console.error('Usage: node before-after.mjs <before-folder-or-url> [<after-folder-or-url>] [--out dir] [--routes /,/x.html] [--widths 390,1440] [--column px] [--dom]');
   process.exit(2);
 }
 
@@ -78,12 +81,15 @@ async function shoot(base, route, width, label) {
     scrollTo({ top: 0, behavior: 'instant' });
   });
   await page.waitForTimeout(300);
-  const wide = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-  if (wide > 0) errors.push(`scrolls sideways by ${wide}px`);
+  const anchor = route.split('#')[1];
+  if (anchor) {
+    await page.evaluate((id) => document.getElementById(id)?.scrollIntoView({ behavior: 'instant' }), anchor);
+    await page.waitForTimeout(400);
+  }
   const first = await page.screenshot();
   const full = await page.screenshot({ fullPage: true });
   if (options.dom && width === widths.at(-1)) {
-    const file = join(out, 'dom', label, route.endsWith('/') ? `${route}index.html` : route);
+    const file = join(out, 'dom', label, route.split('#')[0].replace(/\/$/, '/index.html'));
     mkdirSync(dirname(file), { recursive: true });
     writeFileSync(file, await page.content());
   }
@@ -93,9 +99,9 @@ async function shoot(base, route, width, label) {
 }
 
 async function pair(name, before, after, width) {
-  const context = await browser.newContext({ viewport: { width: 1200, height: 600 } });
+  const context = await browser.newContext({ viewport: { width: 1200, height: 100 } }); // short, so the picture ends where the pages do
   const page = await context.newPage();
-  const column = width < 700 ? width : 720;
+  const column = width < 700 ? width : Number(options.column);
   const cell = (label, data) => `<figure><figcaption>${label}</figcaption><img src="data:image/png;base64,${data.toString('base64')}"></figure>`;
   await page.setContent(`<style>body{margin:0;background:#202020;display:flex;gap:16px;padding:16px;align-items:flex-start;width:max-content;font:600 16px system-ui,sans-serif;color:#fff}figure{margin:0;width:${column}px}figcaption{padding:0 0 10px}img{width:100%;display:block}</style>${cell('Before', before)}${cell('After', after)}`, { waitUntil: 'load' });
   writeFileSync(join(out, name), await page.screenshot({ fullPage: true }));
@@ -103,7 +109,7 @@ async function pair(name, before, after, width) {
 }
 
 for (const route of options.routes.split(',')) {
-  const slug = route.replace(/^\/|\.html?$|\/$/g, '').replace(/[^\w-]+/g, '-') || 'home';
+  const slug = route.replace(/^\/#?|\.html?$|\/$/g, '').replace(/[^\w-]+/g, '-') || 'home';
   for (const width of widths) {
     const before = await shoot(bases[0], route, width, 'before');
     if (bases.length === 1) {

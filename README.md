@@ -4,9 +4,9 @@
 
 **From the left side to the right side.** The same bike shop, with the same services, prices and booking form, taken through the [upgrade skill](plugins/valyrian-design/skills/design-upgrade/SKILL.md), which also checks that nothing was lost.
 
-[![Before: a purple gradient page with emoji cards. After: a wheel on a truing stand, real tools and a plain price list](showcase/before-after.webp)](examples/upgrade)
+[![Before: a purple gradient page with emoji cards. After: a wheel on a truing stand and a plain price list](showcase/before-after.webp)](examples/upgrade)
 
-We wrote the "before" page for this example, to be as typical as possible. A fair test on sites we did not write is still to come.
+We wrote the "before" page for this example, to be as typical as possible, and the shop and its pictures are invented. A fair test on sites we did not write is still to come.
 
 ## Films
 

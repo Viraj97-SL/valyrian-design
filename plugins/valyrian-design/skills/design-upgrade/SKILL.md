@@ -86,7 +86,7 @@ node scripts/inventory.mjs --compare design/upgrade/before.json <new-built-site>
 1. Open every pair at every width. For each section ask: is the new one clearly better, or only different? Put back or redo the ones that are only different.
 2. Clear every `broken` line. Explain every `check` line, or restore what it names.
 3. Run the existing tests and your behaviour check on both versions.
-4. Run `design-review` for contrast, overflow and focus.
+4. Run `design-review`'s `capture.mjs` on the new site: scroll shots, contact sheets, contrast measured on the pixels behind the words, overflow and page weight. `before-after.mjs` only makes the pairs.
 5. Weigh the page before and after. Say what the pictures cost.
 
 ## 7. Hand over
