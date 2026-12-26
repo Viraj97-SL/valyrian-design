@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hollin Yard Cycles | Bike Repair and Servicing</title>
+<meta name="description" content="Bike repair and servicing at Hollin Yard Cycles. Quotes before work starts, most jobs back the same or next day. A sample business for a design example.">
+<link rel="canonical" href="https://hollinyard.example.com/">
+<meta property="og:title" content="Hollin Yard Cycles">
+<meta property="og:description" content="Bike repair and servicing, quoted before we start.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://hollinyard.example.com/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BicycleStore","name":"Hollin Yard Cycles","url":"https://hollinyard.example.com/","telephone":"+441632960418","openingHours":"Tu-Sa 08:30-17:30"}</script>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<nav class="nav" aria-label="Main">
+  <a class="logo" href="#top">🚲 Hollin Yard Cycles</a>
+  <button id="menu-toggle" aria-expanded="false" aria-controls="nav-links">Menu</button>
+  <ul id="nav-links">
+    <li><a href="#services">Services</a></li>
+    <li><a href="#prices">Prices</a></li>
+    <li><a href="#how">How it works</a></li>
+    <li><a href="#booking" data-track="nav_book">Book</a></li>
+  </ul>
+</nav>
+<main id="top">
+<header class="hero">
+  <span class="pill">✨ Now booking for this week</span>
+  <h1>Your Trusted Partner for <span class="grad">Bike Repair</span></h1>
+  <p>Seamless servicing that keeps you rolling. Expert care for road, hybrid, cargo and electric-assist bikes.</p>
+  <p><a class="btn" href="#booking" data-track="hero_book">Book a Repair</a> <a class="btn ghost" href="#prices" data-track="hero_prices">See Prices</a></p>
+</header>
+<section id="services">
+  <h2>Why Choose Us</h2>
+  <div class="cards">
+    <article class="card"><div class="icon">🔧</div><h3>Expert Mechanics</h3><p>Careful work on every bike, from a flat tyre to a full strip-down.</p></article>
+    <article class="card"><div class="icon">⚡</div><h3>Fast Turnaround</h3><p>Most jobs are back the same day or the next day.</p></article>
+    <article class="card"><div class="icon">💰</div><h3>Fair Pricing</h3><p>We quote before we start. No surprise bills.</p></article>
+  </div>
+</section>
+<section id="prices" class="alt">
+  <h2>Simple, Transparent Pricing</h2>
+  <p class="sub">Labour prices. Parts are extra. Sample prices.</p>
+  <div class="cards">
+    <article class="card"><h3>Safety check</h3><p class="price">£20</p><p>Brakes, tyres, chain, bolts and a short ride.</p></article>
+    <article class="card"><h3>Basic service</h3><p class="price">£45</p><p>Safety check plus brake and gear adjustment.</p></article>
+    <article class="card pop"><h3>Full service</h3><p class="price">£85</p><p>Strip, clean, re-grease and rebuild the moving parts.</p></article>
+    <article class="card"><h3>Puncture repair</h3><p class="price">£12</p><p>Tube patched or replaced, tyre checked.</p></article>
+    <article class="card"><h3>Wheel truing</h3><p class="price">£18</p><p>Spoke tension evened and the rim run true.</p></article>
+    <article class="card"><h3>Brake service</h3><p class="price">£25</p><p>Pads, cables and rotors, per end.</p></article>
+    <article class="card"><h3>Gear tune</h3><p class="price">£25</p><p>Indexing, cable and hanger alignment.</p></article>
+  </div>
+</section>
+<section id="how">
+  <h2>How It Works</h2>
+  <div class="cards">
+    <article class="card"><div class="num">01</div><h3>Drop off</h3><p>We tag your bike and note what you have noticed.</p></article>
+    <article class="card"><div class="num">02</div><h3>We quote</h3><p>If we find more, we ring you before doing it.</p></article>
+    <article class="card"><div class="num">03</div><h3>Ride away</h3><p>Collect it, take it for a spin and pay.</p></article>
+  </div>
+  <h3 class="faqh">Common questions</h3>
+  <details><summary>Do you work on electric bikes?</summary><p>Yes to the bicycle parts. We do not open batteries or motors.</p></details>
+  <details><summary>Can I wait while you work?</summary><p>For punctures, usually. For anything bigger, leave it with us.</p></details>
+</section>
+<section id="booking" class="alt">
+  <h2>Ready to Get Started?</h2>
+  <p class="sub">Book your repair today. We will confirm by phone.</p>
+  <form id="booking-form" name="booking" action="/api/bookings" method="post">
+    <label>Your name<input name="name" autocomplete="name" required></label>
+    <label>Phone<input name="phone" type="tel" autocomplete="tel" required></label>
+    <label>Email<input name="email" type="email" autocomplete="email"></label>
+    <label>Bike type<select name="bike_type" id="bike-type"><option value="road">Road</option><option value="hybrid">Hybrid</option><option value="mtb">Mountain</option><option value="cargo">Cargo</option><option value="ebike">Electric-assist</option></select></label>
+    <label>Service<select name="service" id="service"><option value="safety">Safety check</option><option value="basic">Basic service</option><option value="full">Full service</option><option value="puncture">Puncture repair</option><option value="truing">Wheel truing</option><option value="brakes">Brake service</option><option value="gears">Gear tune</option></select></label>
+    <label>Drop-off day<input name="drop_date" id="drop-date" type="date" required></label>
+    <label class="wide">What have you noticed?<textarea name="notes" rows="3"></textarea></label>
+    <button type="submit" class="btn" data-track="booking_button">Book my repair</button>
+    <p id="form-status" role="status" aria-live="polite"></p>
+  </form>
+</section>
+</main>
+<footer>
+  <p>Hollin Yard Cycles, Unit 3, Hollin Yard (sample address)</p>
+  <p>Tuesday to Saturday, 8:30 to 17:30</p>
+  <p><a href="tel:+441632960418">01632 960418</a> · <a href="mailto:hello@hollinyard.example.com">hello@hollinyard.example.com</a></p>
+  <p><a href="privacy.html">Privacy</a> · Invented business, sample details. © <span id="year"></span></p>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>
