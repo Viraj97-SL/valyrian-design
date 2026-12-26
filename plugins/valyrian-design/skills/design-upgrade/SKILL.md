@@ -25,7 +25,7 @@ Commit or branch first, so every step can be undone. Keep an untouched copy or b
 
 ```bash
 node scripts/inventory.mjs <built-site> --out design/upgrade/before.json
-node scripts/before-after.mjs <old-site> <old-site> --out design/upgrade/start --routes /,/prices
+node scripts/before-after.mjs <old-site> --out design/upgrade/start --routes /,/prices
 ```
 
 Paths are from this skill's folder. For a framework or server site, pass the running address and add `--dom`, then take the inventory from the saved `dom/` folder. Open every picture, phone first.
@@ -73,6 +73,7 @@ Pictures come first because no amount of styling rescues a page with nothing to 
 - Restyle existing markup before replacing it. Keep `id`, `name`, `data-*` and class names that scripts or tests use.
 - Put new behaviour in new files, so removing it is one deleted line.
 - Fonts from `design-library`, served locally, with their licences. Pictures with `width`, `height`, `alt` and a phone size.
+- Check the header and the words against the picture at in-between widths too, around 768, 960 and 1200px. That is where a picture that suits a phone and a desktop collides with the menu.
 - Anything animated works without scripts, respects `prefers-reduced-motion`, can be used by keyboard, and rests when off screen.
 
 ## 6. Compare and prove

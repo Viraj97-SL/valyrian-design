@@ -57,7 +57,7 @@ Sixteen changes that lift a generic page, strongest and safest first. Each says 
 .hero .words { align-self: center; max-width: 30rem; padding-inline: 5vw }
 ```
 
-**Risk:** medium. Text over pictures fails contrast easily, and a large picture delays the first view.
+**Risk:** medium. Text over pictures fails contrast easily, and a large picture delays the first view. Leave room in the frame for the header as well as the headline.
 **Not when:** people arrive to do a task, such as logging in. Put the task first.
 
 ## 4. A headline only this business could write
@@ -123,12 +123,12 @@ h1 { font: 800 clamp(3rem, 8vw, 7.5rem)/.92 "Display", "Arial Narrow", sans-seri
 
 **Symptom:** seven prices in seven boxes.
 **Why generic:** people cannot compare numbers that are not in a column.
-**Do:** a table or a list, name left, price right, one short line under each. Sit it beside a picture that does not move as the list scrolls.
+**Do:** a list or a table, name left, price right, one short line under each. Where each item had its own heading, keep it: a list with `h3` inside loses nothing for search or screen readers.
 
 ```html
-<table class="rates"><caption>Labour prices. Parts are extra.</caption>
-  <tbody><tr><th scope="row">Full service<span>Strip, clean, re-grease.</span></th><td>£85</td></tr></tbody>
-</table>
+<ul class="rates">
+  <li><h3>Full service</h3><p>Strip, clean, re-grease.</p><strong>£85</strong></li>
+</ul>
 ```
 
 **Risk:** medium: every price and condition must come across. The inventory lists them.
@@ -166,7 +166,7 @@ section { padding-block: 6rem }                       /* before: all of them */
 
 **Symptom:** nothing on the page answers the hand.
 **Why generic:** it could be a printed leaflet.
-**Do:** one object from the idea, that does one thing with weight: spin, press, pour, stamp. Pre-rendered frames with light baked in look better and cost less than live 3D. Start from `design-pieces` if one fits the subject.
+**Do:** one object from the idea, that does one thing with weight: spin, press, pour, stamp. Pre-rendered frames with light baked in look better and cost less than live 3D. Look for symmetry: a wheel whose spokes repeat every eighth of a turn needs frames for one eighth only, and their average is its motion blur. Start from `design-pieces` if one fits the subject.
 
 ```js
 velocity *= Math.exp(-dt * friction);

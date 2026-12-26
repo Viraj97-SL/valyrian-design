@@ -85,7 +85,7 @@ test('the command writes JSON, compares it and sets the exit code', (t) => {
 });
 
 test('before-after explains a bad call without needing a browser', (t) => {
-  for (const args of [[], [project(t)], [project(t), '/no/such/folder']]) assert.equal(run(join(SKILL, 'scripts/before-after.mjs'), args).status, 2);
+  for (const args of [[], [project(t), '/no/such/folder'], [project(t), project(t), project(t)], [project(t), project(t), '--widths', '10']]) assert.equal(run(join(SKILL, 'scripts/before-after.mjs'), args).status, 2);
 });
 
 test('the skill body stays short and describes about fifteen moves in full', () => {

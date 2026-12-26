@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 // Photographs two versions of a site at the same sizes and sets them side by side.
-//   node before-after.mjs <before> <after> [--out design/before-after] [--routes /,/prices.html]
+//   node before-after.mjs <before> [<after>] [--out design/before-after] [--routes /,/prices.html]
 //        [--widths 320,390,768,1440] [--dom]
 // <before> and <after> are folders (served here on 127.0.0.1) or http addresses of running servers.
+// With one site it only photographs it, for the record taken before any change.
 // --dom also saves the rendered HTML under <out>/dom/, which inventory.mjs can read for framework sites.
 // Exit code: 0 done, 1 the after version has a script error or scrolls sideways, 2 bad call, 3 no Playwright.
 import { execFileSync } from 'node:child_process';
@@ -23,8 +24,8 @@ for (let i = 0; i < args.length; i++) {
 }
 const widths = options.widths.split(',').map(Number);
 const usable = (s) => /^https?:\/\//.test(s) || (existsSync(s) && statSync(s).isDirectory());
-if (sites.length !== 2 || !sites.every((s) => s && usable(s)) || !widths.every((w) => w >= 200)) {
-  console.error('Usage: node before-after.mjs <before-folder-or-url> <after-folder-or-url> [--out dir] [--routes /,/x.html] [--widths 390,1440] [--dom]');
+if (sites.length < 1 || sites.length > 2 || !sites.every((s) => s && usable(s)) || !widths.every((w) => w >= 200)) {
+  console.error('Usage: node before-after.mjs <before-folder-or-url> [<after-folder-or-url>] [--out dir] [--routes /,/x.html] [--widths 390,1440] [--dom]');
   process.exit(2);
 }
 
@@ -105,6 +106,10 @@ for (const route of options.routes.split(',')) {
   const slug = route.replace(/^\/|\.html?$|\/$/g, '').replace(/[^\w-]+/g, '-') || 'home';
   for (const width of widths) {
     const before = await shoot(bases[0], route, width, 'before');
+    if (bases.length === 1) {
+      for (const view of ['first', 'full']) writeFileSync(join(out, `${slug}-${width}-${view}.png`), before[view]);
+      continue;
+    }
     const after = await shoot(bases[1], route, width, 'after');
     for (const view of ['first', 'full']) await pair(`${slug}-${width}-${view}.png`, before[view], after[view], width);
   }
@@ -112,5 +117,5 @@ for (const route of options.routes.split(',')) {
 await browser.close();
 for (const s of servers) { s.closeAllConnections(); s.close(); }
 for (const p of problems) console.log(p.text);
-console.log(`Pairs written to ${out}. Open each one and look.`);
+console.log(`${bases.length === 1 ? 'Pictures' : 'Pairs'} written to ${out}. Open each one and look.`);
 process.exitCode = problems.some((p) => p.label === 'after') ? 1 : 0;

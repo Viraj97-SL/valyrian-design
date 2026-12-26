@@ -106,7 +106,7 @@ footer { display: grid; grid-template-columns: 7fr 5fr; gap: 2rem; background: v
   .hero { display: flex; flex-direction: column; height: auto; min-height: 0 }
   .words { position: static; width: auto; padding: 6.5rem 1.25rem 0 }
   h1 { font-size: clamp(3.4rem, 15vw, 6.5rem); max-width: 9em }
-  .stage { position: relative; width: 100%; max-width: 640px; margin: 0 auto; aspect-ratio: 4 / 5 }
+  .stage { position: relative; width: 100%; aspect-ratio: 4 / 5 }
   /* the picture's own wall carries on upwards behind the words */
   .stage picture img { -webkit-mask-image: linear-gradient(transparent, #000 9%); mask-image: linear-gradient(transparent, #000 9%) }
   .promise, .board, .how, .booking, footer { grid-template-columns: minmax(0, 1fr) }
@@ -116,14 +116,24 @@ footer { display: grid; grid-template-columns: 7fr 5fr; gap: 2rem; background: v
   .booking { gap: 3rem; padding-block: 4.5rem }
   .spin { right: .75rem; bottom: .75rem }
 }
-@media (max-width: 640px) {
-  .nav { padding: .7rem 1.25rem }
-  #menu-toggle { margin-left: auto; display: block; min-height: 44px; border: 2px solid var(--ink); border-radius: 3px; background: transparent; color: var(--ink); padding: .4rem 1rem; font: 600 1rem 'Familjen', system-ui, sans-serif }
+/* Phones, and the narrow desktop where the links would run into the wheel: the menu folds. */
+@media (max-width: 640px), (min-width: 900px) and (max-width: 1150px) {
+  #menu-toggle { display: block; margin-left: auto; min-height: 44px; border: 2px solid var(--ink); border-radius: 3px; background: var(--paper); color: var(--ink); padding: .4rem 1rem; font: 600 1rem 'Familjen', system-ui, sans-serif; cursor: pointer }
   #nav-links { display: none; width: 100%; flex-direction: column; align-items: stretch; gap: 0; margin-top: .6rem; background: var(--paper); padding: .5rem 1rem 1rem; box-shadow: 0 12px 30px rgb(0 0 0 / .2) }
   #nav-links.open { display: flex }
   #nav-links a { display: block; padding: .8rem .2rem }
   #nav-links .navbook { padding-inline: 1rem; text-align: center }
+}
+/* Tablets: a narrower picture that fades into the page at both sides, so more of the wheel is in the first view. */
+@media (min-width: 641px) and (max-width: 899px) {
+  .stage { width: 82%; margin: -2.5rem auto 0; -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent) }
+  .spin { right: 10% }
+}
+@media (min-width: 900px) and (max-width: 1150px) { #menu-toggle { margin-left: 1rem } #nav-links { max-width: 18rem } }
+@media (max-width: 640px) {
+  .nav { padding: .7rem 1.25rem }
   fieldset { grid-template-columns: minmax(0, 1fr) }
 }
-@media (max-width: 640px) and (scripting: none) { #nav-links { display: flex } #menu-toggle { display: none } }
+@media (scripting: none) { #nav-links { display: flex } #menu-toggle { display: none } }
+@media (max-width: 640px) and (scripting: none) { #nav-links { flex-direction: column } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto } .btn { transition: none } }
