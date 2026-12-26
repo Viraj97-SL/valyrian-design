@@ -18,11 +18,11 @@ SCALE, SPP, ONLY = arg('scale', 1.0), arg('spp', 96), arg('shot', '')
 os.makedirs(OUT, exist_ok=True)
 
 # name: (width, height, phone width or 0, quality)
-SIZES = {'hero': (2000, 1250, 0, 74), 'hero-phone': (900, 1500, 0, 72),
-         'sheet-off': (1100, 1300, 620, 70), 'sheet-lit': (1100, 1300, 620, 70),
-         'spread': (1800, 1170, 800, 66), 'edge': (2000, 860, 0, 68), 'edge-phone': (750, 1000, 0, 66),
-         'loupe': (1200, 1300, 800, 70), 'desk': (1300, 1200, 800, 70),
-         **{f'q{i}': (1200, 900, 700, 70) for i in range(1, 6)}}
+SIZES = {'hero': (2000, 1250, 0, 70), 'hero-phone': (1280, 1600, 800, 68),
+         'sheet-off': (1360, 1600, 700, 62), 'sheet-lit': (1360, 1600, 700, 62),
+         'spread': (1800, 1170, 900, 58), 'edge': (2000, 860, 0, 66), 'edge-phone': (1200, 1600, 750, 62),
+         'loupe': (1480, 1600, 800, 66), 'desk': (1600, 1480, 800, 64), 'plans': (1360, 1600, 800, 66),
+         **{f'q{i}': (1600, 1200, 800, 60) for i in range(1, 6)}}
 
 def webp():
     dest = os.path.join(HERE, 'images'); os.makedirs(dest, exist_ok=True)
@@ -35,8 +35,9 @@ def webp():
         if sw:
             ph = round(sw * h / w)
             small = im
-            if name == 'spread': ph = 520                       # phone crop keeps the marked page large
+            if name == 'spread': ph = 600                       # phone crop keeps the marked page large
             if name == 'loupe': ph = 700
+            if name == 'plans': ph = 700
             if name == 'desk': ph = 600
             if ph != round(sw * h / w):
                 cw = min(im.width, round(im.height * sw / ph)); ch = min(im.height, round(cw * ph / sw))
@@ -77,7 +78,12 @@ def page(n, mark=(), back=False, seed=0):
     pg = next((p for p in DOC['pages'] if p['n'] == n), None)
     rnd = random.Random(seed or n or 1)
     num = n or rnd.randrange(5, 200)
-    im = Image.new('RGB', (PW, PH), (244, 242, 236)); d = ImageDraw.Draw(im)
+    im = Image.new('RGB', (PW, PH), (250, 246, 236)); d = ImageDraw.Draw(im)
+    fr = random.Random(1000 + num)
+    for _ in range(14000):                                     # short pale and dark fibres
+        x, y, a, ln = fr.random() * PW, fr.random() * PH, fr.random() * 6.283, fr.uniform(5, 22)
+        c = fr.choice(((226, 219, 204), (232, 226, 212), (255, 253, 246), (216, 208, 192)))
+        d.line((x, y, x + ln * math.cos(a), y + ln * math.sin(a)), fill=c, width=fr.choice((1, 1, 2)))
     ink = (28, 28, 34)
     x0, x1, lh = 170, PW - 170, 61
     d.text((x0, 112), 'Cold Chain Services Agreement', font=SMALL, fill=(90, 90, 100))
@@ -130,6 +136,7 @@ def reset():
     sc.view_settings.view_transform = 'AgX'
     try: sc.view_settings.look = 'AgX - Medium High Contrast'
     except TypeError: pass
+    sc.view_settings.exposure = .7                             # sunlit paper reads near white
     sc.render.image_settings.file_format = 'PNG'
     return sc
 
@@ -171,11 +178,11 @@ def mat(name, color=(.8, .8, .8), rough=.6, metal=0.0, bumps=(), tex=None, vary=
 def image(pil, name):
     p = os.path.join(OUT, f'_tex_{name}.png'); pil.save(p); return bpy.data.images.load(p)
 
-PAPER_BUMPS = ((38, .35, .006), (210, .45, .0016))
+PAPER_BUMPS = ((38, .4, .007), (170, .65, .0022))
 def paper_mat(tex, name): return mat(name, rough=.72, tex=tex, bumps=PAPER_BUMPS, spec=.25)
 def brass():
     return mat('brass', (.78, .55, .22), .27, 1.0, bumps=((55, .12, .004), (400, .15, .0006)), vary=.16)
-def table(color=(.012, .050, .30)):
+def table(color=(.004, .022, .19)):
     g = mesh('table', [(-30, -30, 0), (30, -30, 0), (30, 30, 0), (-30, 30, 0)], [(0, 1, 2, 3)],
              mat('board', color, .82, bumps=((9, .25, .02), (70, .55, .006), (260, .4, .0015)), vary=.13, spec=.3))
     return g
@@ -215,8 +222,8 @@ def sheet(name, m, cx, cy, ang, zf, nx=60, ny=84):
 def stack(cx, cy, ang, n=108, t=.0042, seed=4, wild=1.0):
     """n separate sheets, each a little out of line, so the edges read as paper."""
     rnd = random.Random(seed)
-    shades = [mat(f'edge{i}', (v, v * .975, v * .92), .85, bumps=((160, .7, .003),), vary=.1, spec=.2)
-              for i, v in enumerate((.80, .74, .68, .77))]
+    shades = [mat(f'edge{i}', (v, v * .965, v * .89), .85, bumps=((160, .7, .003),), vary=.1, spec=.2)
+              for i, v in enumerate((.90, .85, .80, .88))]
     parts = [([], []) for _ in shades]
     ox = oy = 0.0
     for k in range(n):
@@ -378,7 +385,7 @@ def px(x, y):                                                   # page pixel to 
 def hero(name):
     reset(); table(); daylight(az=142, el=33, sun=4.3, offset=(-1.2, .6))
     br = brass()
-    sx, sy, sa = (1.72, 1.32, math.radians(-17)) if name == 'hero' else (1.02, 2.55, math.radians(-14))
+    sx, sy, sa = (1.72, 1.32, math.radians(-17)) if name == 'hero' else (1.02, 2.20, math.radians(-14))
     top = stack(sx, sy, sa, n=132, wild=1.3)
     sheet('top', paper_mat(image(page(3)[0], 'p3'), 'p3'), sx + .004, sy - .006, sa + .006, lambda x, y: top + .002, 2, 2)
     # one sheet half drawn out of the middle of the stack, sagging under its own weight
@@ -405,7 +412,7 @@ def hero(name):
     if name == 'hero':
         camera((wx + 1.5, wy - 6.5, 5.4), (wx, wy, .1), 53, 3.0, target, shift=(.035, .14))
     else:
-        camera((wx + .9, wy - 6.6, 7.4), (wx, wy, .1), 62, 3.2, target, shift=(.04, .13))
+        camera((wx + .9, wy - 6.6, 7.4), (wx + .12, wy + .45, .1), 66, 3.2, target, shift=(.02, .03))
     render(name)
 
 def answer(i):
@@ -457,11 +464,13 @@ def edge(name):
     daylight(az=205, el=24, sun=4.2, sky=.45, window=False)
     top = stack(0, 0, math.radians(4), n=150, t=.0046, seed=9, wild=1.7)
     sheet('top', paper_mat(image(page(41, ('14.2',))[0], 'edge'), 'edge'), 0, 0, math.radians(4.3), lambda x, y: top + .002, 2, 2)
+    blue = mat('far', (.004, .022, .19), .85, bumps=((9, .3, .02), (60, .5, .006)), vary=.13, spec=.25)
+    mesh('far', [(-20, 7, -1), (20, 7, -1), (20, 7, 12), (-20, 7, 12)], [(0, 1, 2, 3)], blue)
     front = rot(.25, -H2, math.radians(4))
     if name == 'edge':
-        camera((front[0] - 1.1, front[1] - 3.3, 1.42), (front[0] - .05, front[1], .60), 85, 2.4, (front[0], front[1], .5))
+        camera((front[0] - 1.1, front[1] - 3.6, top + .22), (front[0] - .05, front[1], top - .06), 80, 2.6, (front[0], front[1], .5), shift=(0, .095))
     else:
-        camera((front[0] - .7, front[1] - 3.1, 1.7), (front[0] + .1, front[1], .62), 80, 2.4, (front[0], front[1], .5))
+        camera((front[0] - .7, front[1] - 3.4, top + .25), (front[0] + .1, front[1], top - .05), 70, 2.6, (front[0], front[1], .5), shift=(0, .17))
     render(name)
 
 def lens_shot(name):
@@ -489,11 +498,33 @@ def desk(name):
     camera((2.4, -4.4, 4.4), (-.12, -.45, .15), 70, 2.0, (.1 + bx, .2 + by, top))
     render('desk')
 
+def plans():
+    reset(); table(); br = brass()
+    daylight(az=150, el=34, sun=4.0, offset=(-.5, .4))
+    for i, (x, y, n, a) in enumerate(((-1.15, -2.5, 12, 9), (1.15, .1, 58, -6), (-.95, 2.9, 150, 7))):
+        a = math.radians(a)
+        top = stack(x, y, a, n=n, t=.0046, seed=20 + i)
+        sheet('top', paper_mat(image(page(None, seed=60 + i)[0], f'plan{i}'), f'plan{i}'), x, y, a + .004, lambda px_, py, z=top: z + .002, 2, 2)
+        if i == 1:
+            bx, by = rot(-.02, .35, a); marker(x + bx, y + by, top + .004, a - .06, 1.3, .14, br, 1.25)
+    camera((3.4, -13.0, 11.0), (.0, .25, .2), 72, 3.6, (1.15, .1, .25))
+    render('plans')
+
 def held_sheet():
     """One page hung from a brass clip: first in room light, then with the sun behind it."""
     reset()
-    front, _ = page(33)
-    back, _ = page(None, back=True, seed=71)
+    front, boxes = page(33)
+    ImageDraw.Draw(front).rectangle((0, boxes['11.6'][-1][3] + 22, PW, PH - 160), fill=(250, 246, 236))     # lower half left blank
+    back = Image.new('RGB', (PW, PH), (250, 246, 236)); d = ImageDraw.Draw(back)
+    d.text((170, 1350), 'Schedule 7. Unrecovered investment', font=font(78, 700), fill=(10, 10, 14))
+    rows = (('Ended in contract year', 'Customer pays'), ('Two', '£180,000'), ('Three', '£95,000'), ('Four or later', 'Nothing'))
+    for k, (l, r) in enumerate(rows):
+        y = 1490 + k * 150
+        d.line((170, y, PW - 170, y), fill=(10, 10, 14), width=7)
+        f = font(66, 700 if k == 0 else 500)
+        d.text((195, y + 36), l, font=f, fill=(10, 10, 14)); d.text((PW - 195, y + 36), r, font=f, fill=(10, 10, 14), anchor='ra')
+    d.line((170, 2090, PW - 170, 2090), fill=(10, 10, 14), width=7)
+    back = back.transpose(Image.FLIP_LEFT_RIGHT)
     br = brass()
     def translucent(tex_f, tex_b):
         m = bpy.data.materials.new('held'); m.use_nodes = True
@@ -504,9 +535,10 @@ def held_sheet():
         def scale(sock, k):
             n = t.nodes.new('ShaderNodeVectorMath'); n.operation = 'SCALE'; t.links.new(sock, n.inputs[0]); n.inputs['Scale'].default_value = k; return n.outputs[0]
         both = t.nodes.new('ShaderNodeVectorMath'); both.operation = 'MULTIPLY'
-        dim = t.nodes.new('ShaderNodeMix'); dim.data_type = 'RGBA'; dim.inputs[0].default_value = .42
+        dim = t.nodes.new('ShaderNodeMix'); dim.data_type = 'RGBA'; dim.inputs[0].default_value = .9
         dim.inputs[6].default_value = (1, 1, 1, 1); t.links.new(g.outputs[0], dim.inputs[7])
-        t.links.new(f.outputs[0], both.inputs[0]); t.links.new(dim.outputs[2], both.inputs[1])
+        dense = t.nodes.new('ShaderNodeGamma'); t.links.new(f.outputs[0], dense.inputs[0]); dense.inputs[1].default_value = 2.6   # ink on the front stays black
+        t.links.new(dense.outputs[0], both.inputs[0]); t.links.new(dim.outputs[2], both.inputs[1])
         # cloudy fibre: thicker and thinner patches show only when lit from behind
         geo = t.nodes.new('ShaderNodeNewGeometry')
         def nz(s, lo, hi):
@@ -517,7 +549,7 @@ def held_sheet():
             return r.outputs[0]
         k = t.nodes.new('ShaderNodeMath'); k.operation = 'MULTIPLY'; t.links.new(nz(7, .88, 1.1), k.inputs[0]); t.links.new(nz(45, .92, 1.08), k.inputs[1])
         thin = t.nodes.new('ShaderNodeVectorMath'); thin.operation = 'SCALE'; t.links.new(both.outputs[0], thin.inputs[0]); t.links.new(k.outputs[0], thin.inputs['Scale'])
-        t.links.new(scale(f.outputs[0], .62), b.inputs['Color']); t.links.new(scale(thin.outputs[0], .38), tl.inputs['Color'])
+        t.links.new(scale(f.outputs[0], .5), b.inputs['Color']); t.links.new(scale(thin.outputs[0], .5), tl.inputs['Color'])
         t.links.new(b.outputs[0], add.inputs[0]); t.links.new(tl.outputs[0], add.inputs[1]); t.links.new(add.outputs[0], out.inputs[0])
         return m
     m = translucent(image(front, 'held-f'), image(back, 'held-b'))
@@ -548,18 +580,19 @@ def held_sheet():
     mesh('wall', [(-9, 2.2, -7), (9, 2.2, -7), (9, 2.2, 7), (-9, 2.2, 7)], [(0, 1, 2, 3)], wall)
     w = bpy.data.worlds.new('w'); bpy.context.scene.world = w; w.use_nodes = True
     bg = w.node_tree.nodes['Background']; bg.inputs[0].default_value = (.6, .72, 1, 1); bg.inputs[1].default_value = .35
-    camera((.55, -8.4, .1), (.03, 0, .06), 105, 2.8, (0, 0, 0))
-    room = area((-3.2, -3.0, 2.4), (0, 0, 0), 2.2, 150, (.95, .96, 1.0))
+    camera((.55, -8.4, .1), (.03, 0, .05), 96, 3.2, (0, 0, 0))
+    room = area((-3.2, -3.0, 2.4), (0, 0, 0), 2.2, 62, (.92, .95, 1.0))
+    bg.inputs[1].default_value = .22
     render('sheet-off')
-    room.data.energy = 60
+    room.data.energy = 30
     # sun through a window behind the page
-    area((.25, 1.25, .5), (0, 0, 0), 1.9, 165, (1.0, .86, .66), 2.6)
+    area((.1, 1.3, -.1), (0, 0, -.1), 2.4, 135, (1.0, .84, .62), 3.0)
     area((-2.6, 1.0, 2.6), (.5, 2.2, -.5), .5, 130, (1.0, .80, .55), 3.0)
     render('sheet-lit')
 
 SHOTS = {'hero': lambda: hero('hero'), 'hero-phone': lambda: hero('hero-phone'), 'sheet': held_sheet,
          'spread': lambda: spread('spread'), 'edge': lambda: edge('edge'), 'edge-phone': lambda: edge('edge-phone'),
-         'loupe': lambda: lens_shot('loupe'), 'desk': lambda: desk('desk'),
+         'loupe': lambda: lens_shot('loupe'), 'plans': plans, 'desk': lambda: desk('desk'),
          **{f'q{i}': (lambda i=i: answer(i)) for i in range(1, 6)}}
 for key in (ONLY.split(',') if ONLY else SHOTS):
     SHOTS[key]()

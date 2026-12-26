@@ -25,14 +25,14 @@ p{margin:0}
 .skip{position:absolute;left:1rem;top:-5rem;background:var(--white);color:var(--ink);padding:.6rem 1rem;z-index:20}.skip:focus{top:1rem}
 
 nav{position:absolute;z-index:5;inset:0 0 auto;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.25rem 2rem;padding:1.1rem var(--edge);color:var(--white)}
-.word{font-weight:850;font-size:1.5rem;letter-spacing:-.04em;text-decoration:none;box-shadow:inset 0 -.28em 0 var(--mark);padding:0 .1em;text-shadow:0 1px 2px #06102e}
+.word{font-weight:850;font-size:1.5rem;letter-spacing:-.04em;text-decoration:none;border-bottom:4px solid var(--mark);line-height:1.15}
 nav ul{display:flex;flex-wrap:wrap;gap:0 1.6rem;list-style:none;margin:0;padding:0}
 nav ul a{display:inline-block;padding:.65rem 0;text-decoration:none;font-weight:600;font-size:.95rem}
 nav ul a:hover{text-decoration:underline}
 
 .hero{position:relative;background:var(--blue);color:var(--white);min-height:min(100svh,58rem);display:flex;align-items:flex-start;overflow:hidden}
 .hero picture img{position:absolute;inset:0;height:100%;object-fit:cover;object-position:62% 60%}
-.hero div{position:relative;padding:clamp(6rem,15vh,10rem) var(--edge) 2rem;max-width:min(100%,58rem);text-shadow:0 0 1.2rem rgb(8 22 80/.75)}
+.hero div{position:relative;padding:clamp(6rem,15vh,10rem) var(--edge) 2rem;max-width:min(100%,58rem)}
 .hero h1{max-width:13ch}
 .hero p{max-width:23rem;margin-top:1.4rem;font-size:1.2rem;line-height:1.5}
 .hero p a{display:inline-block;padding:.5rem 0;font-weight:700}
@@ -65,26 +65,26 @@ mark{background:var(--mark);color:inherit;box-decoration-break:clone;-webkit-box
 mark.near{background:none;outline:2px dashed #c2410c;outline-offset:1px}
 
 .light{position:relative;background:#0e1f5c;color:var(--white);height:260vh}
-.light .stick{position:sticky;top:0;height:100svh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;overflow:hidden}
+.light .stick{position:sticky;top:0;height:100svh;display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);align-items:center;overflow:hidden}
 .sheet{position:relative;height:100%}
 .sheet img{position:absolute;inset:0;height:100%;object-fit:cover}
 #lit{opacity:var(--lit,1)}
 .light .words{padding:2rem var(--edge)}
 .light .words p{margin-top:1.4rem;max-width:30rem;font-size:1.15rem}
+.light .words .state{font-weight:700;border-top:1px solid rgb(255 255 255/.5);padding-top:1rem}
 
-.how{padding:0 0 clamp(4rem,9vw,8rem)}
 .how>picture img{max-height:52rem;object-fit:cover}
-.how header{padding:clamp(3rem,7vw,6rem) var(--edge) 2.5rem}
-.how ol{list-style:none;margin:0;padding:0 var(--edge);counter-reset:s}
-.how li{counter-increment:s;display:grid;grid-template-columns:6rem minmax(0,1fr) minmax(0,1.4fr);gap:.5rem 2.5rem;border-top:1px solid var(--ink);padding:1.6rem 0 2.2rem;align-items:baseline}
-.how li::before{content:counter(s);font:300 4.5rem/1 Crimson,Georgia,serif}
-.how li h3{font:600 clamp(1.6rem,3vw,2.6rem)/1.12 Crimson,Georgia,serif;letter-spacing:-.01em}
-.how li p{max-width:36rem;font-size:1.15rem}
+.steps{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:2rem clamp(2rem,5vw,6rem);padding:clamp(3rem,7vw,6rem) var(--edge) clamp(4rem,8vw,7rem)}
+.how ol{list-style:none;margin:0;padding:0;counter-reset:s;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:3rem}
+.how li{counter-increment:s;border-top:1px solid var(--ink);padding:1.2rem 0 2.4rem}
+.how li::before{content:counter(s);display:block;font:300 3.4rem/1 Crimson,Georgia,serif;margin-bottom:.8rem}
+.how li h3{font:600 clamp(1.5rem,2.3vw,2.1rem)/1.15 Crimson,Georgia,serif;letter-spacing:-.01em;margin-bottom:.6rem}
+.how li p{max-width:30rem}
 
 .edge{position:relative;background:var(--blue);color:var(--white)}
 .edge img{min-height:26rem;object-fit:cover}
-.edge div{position:absolute;inset:0 0 auto;padding:clamp(2rem,6vw,5rem) var(--edge);text-shadow:0 0 1rem rgb(8 22 80/.8)}
-.edge h2{max-width:12ch}
+.edge div{position:absolute;inset:0 0 auto;padding:clamp(2rem,4.5vw,4.5rem) var(--edge)}
+.edge h2{max-width:22ch}
 
 .limits{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center}
 .limits picture img{height:100%;object-fit:cover;min-height:24rem}
@@ -101,14 +101,16 @@ mark.near{background:none;outline:2px dashed #c2410c;outline-offset:1px}
 .safe dt{font:600 clamp(1.5rem,2.3vw,1.9rem)/1.2 Crimson,Georgia,serif;margin-bottom:.6rem}
 .safe dd{margin:0}
 
-.price{padding:clamp(4rem,9vw,8rem) var(--edge)}
-.price table{width:100%;border-collapse:collapse;margin-top:3rem;text-align:left}
-.price th,.price td{padding:1.4rem 1rem 1.4rem 0;border-top:1px solid var(--ink);vertical-align:baseline}
-.price thead th{border:0;font-size:.9rem;color:var(--soft);font-weight:600;padding-bottom:.6rem}
-.price tbody th{font-size:clamp(1.3rem,2.6vw,2rem);letter-spacing:-.02em}
-.price td.n{font:400 clamp(2rem,4.5vw,3.8rem)/1 Crimson,Georgia,serif;white-space:nowrap}
-.price td.n small{font:600 .85rem Schibsted,system-ui,sans-serif;color:var(--soft);display:block;margin-top:.3rem}
-.price>p{margin-top:1.5rem;color:var(--soft);max-width:42rem}
+.price{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);background:var(--paper)}
+.price>picture img{height:100%;object-fit:cover}
+.price>div{padding:clamp(3rem,6vw,6rem) var(--edge)}
+.price table{width:100%;border-collapse:collapse;margin-top:2.5rem;text-align:left}
+.price th,.price td{padding:1.4rem 0;border-top:1px solid var(--ink);vertical-align:top}
+.price th{font-size:clamp(1.5rem,2.4vw,2rem);letter-spacing:-.02em;padding-right:1.5rem}
+.price th small{display:block;font-size:1rem;font-weight:400;letter-spacing:0;color:var(--soft);margin-top:.3rem}
+.price td{text-align:right;font:400 clamp(2rem,3.8vw,3.4rem)/1 Crimson,Georgia,serif;white-space:nowrap}
+.price caption{text-align:left;font-weight:600;color:var(--soft);padding-bottom:.8rem}
+.price div>p{margin-top:1.5rem;color:var(--soft);max-width:36rem}
 
 .contact{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);border-top:1px solid var(--rule)}
 .contact>picture img{height:100%;object-fit:cover}
@@ -125,21 +127,24 @@ form button:hover{background:var(--blue)}
 footer{background:var(--deep);color:var(--white);padding:3.5rem var(--edge);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:2rem}
 footer a{display:inline-block;padding:.35rem 0}
 
+@media (max-width:860px),(max-aspect-ratio:5/4){
+.hero{flex-direction:column;align-items:stretch;min-height:0}
+.hero div{order:-1;padding-bottom:0;max-width:none}
+.hero picture img{position:static;height:auto;aspect-ratio:4/5;max-height:90svh;object-fit:cover;object-position:50% 70%;-webkit-mask-image:linear-gradient(transparent,#000 22%);mask-image:linear-gradient(transparent,#000 22%)}
+}
 @media (max-width:860px){
-.hero{min-height:max(100svh,44rem)}
-.hero picture img{object-position:50% 100%}
 .bench{grid-template-columns:minmax(0,1fr)}.bench>div:first-child{position:static}
 .light{height:230vh}
 .light .stick{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
 .light .words{padding:1.5rem var(--edge) 2rem}
 .light .words h2{font-size:2rem}.light .words p{font-size:1rem;margin-top:.8rem}
-.limits,.contact{grid-template-columns:minmax(0,1fr)}
-.how li{grid-template-columns:3rem minmax(0,1fr)}.how li::before{font-size:2.8rem;grid-row:span 2}
-.edge img{aspect-ratio:3/4}
+.limits,.contact,.price,.steps{grid-template-columns:minmax(0,1fr)}
+.edge img{aspect-ratio:3/4}.edge h2{max-width:11ch}
 }
 @media (max-width:560px){
 nav ul{gap:0 1rem}nav ul a{font-size:.85rem}
-.price thead{display:none}.price tr{display:block;border-top:1px solid var(--ink);padding:1rem 0}.price th,.price td{display:block;border:0;padding:.3rem 0}
+.how ol{grid-template-columns:minmax(0,1fr)}
+.price tr{display:block;border-top:1px solid var(--ink);padding:1rem 0}.price th,.price td{display:block;border:0;padding:.3rem 0;text-align:left}
 #text .cl{grid-template-columns:2.4rem 1fr}
 }
 @media (max-height:480px){.light{height:auto}.light .stick{position:static;height:auto;min-height:30rem}}
@@ -155,7 +160,7 @@ nav ul{gap:0 1rem}nav ul a{font-size:.85rem}
 <main id="top">
 <header class="hero">
 <picture>
-<source media="(max-width:860px)" srcset="images/hero-phone.webp" width="900" height="1500">
+<source media="(max-width:860px),(max-aspect-ratio:5/4)" srcset="images/hero-phone-s.webp 800w, images/hero-phone.webp 1280w" sizes="100vw" width="1280" height="1600">
 <img src="images/hero.webp" width="2000" height="1250" alt="A thick stack of printed contract pages on a blue surface in low sunlight. One sheet lies drawn out, with a brass marker framing a single highlighted sentence." fetchpriority="high">
 </picture>
 <div>
@@ -177,7 +182,7 @@ nav ul{gap:0 1rem}nav ul a{font-size:.85rem}
 </div>
 <div class="proof">
 <figure>
-<picture><img id="shot" src="images/q1.webp" srcset="images/q1-s.webp 700w, images/q1.webp 1200w" sizes="(max-width:860px) 100vw, 55vw" width="1200" height="900" loading="lazy" alt=""></picture>
+<picture><img id="shot" src="images/q1.webp" srcset="images/q1-s.webp 800w, images/q1.webp 1600w" sizes="(max-width:860px) 100vw, 55vw" width="1600" height="1200" loading="lazy" alt=""></picture>
 <figcaption id="cap">The line, on paper. Rendered picture of the sample page.</figcaption>
 </figure>
 <div class="doc">
@@ -191,28 +196,31 @@ nav ul{gap:0 1rem}nav ul a{font-size:.85rem}
 <section class="light" aria-labelledby="light-h">
 <div class="stick">
 <div class="sheet">
-<picture><source media="(max-width:860px)" srcset="images/sheet-off-s.webp"><img src="images/sheet-off.webp" width="1100" height="1300" loading="lazy" alt="A single printed page hanging in front of a window."></picture>
-<picture><source media="(max-width:860px)" srcset="images/sheet-lit-s.webp"><img id="lit" src="images/sheet-lit.webp" width="1100" height="1300" loading="lazy" alt="The same page with daylight coming through it, so the print on the back shows."></picture>
+<picture><source media="(max-width:860px)" srcset="images/sheet-off-s.webp"><img src="images/sheet-off.webp" width="1360" height="1600" loading="lazy" alt="A printed page of the contract hung from a brass clip in soft room light."></picture>
+<picture><source media="(max-width:860px)" srcset="images/sheet-lit-s.webp"><img id="lit" src="images/sheet-lit.webp" width="1360" height="1600" loading="lazy" alt="The same page with sun behind it. A table printed on the back, headed Schedule 7, unrecovered investment, shows through reversed."></picture>
 </div>
 <div class="words">
 <h2 id="light-h">Both sides of every page.</h2>
-<p>Footnotes, schedules, the table on the back of page 160. A clause that changes another clause is often somewhere you would not look. Lineproof reads all of it before it answers, and shows you each place it relied on.</p>
+<p>Clause 14.3 says leaving early has a price. The figures are in a schedule, printed on the back of another page. Lineproof reads footnotes, schedules and both sides before it answers.</p>
+<p class="state" id="state">Daylight behind the page: Schedule 7 shows through, back to front.</p>
 </div>
 </div>
 </section>
 
 <section class="how" id="how" aria-labelledby="how-h">
 <picture>
-<source media="(max-width:860px)" srcset="images/spread-s.webp" width="800" height="520">
+<source media="(max-width:860px)" srcset="images/spread-s.webp" width="900" height="600">
 <img src="images/spread.webp" width="1800" height="1170" loading="lazy" alt="Many contract pages laid out in rows seen from above, with a brass marker on one sentence of one page.">
 </picture>
-<header><h2 id="how-h">How it works</h2></header>
+<div class="steps">
+<h2 id="how-h">How it works</h2>
 <ol>
 <li><h3>You add the contract</h3><p>A PDF or Word file, scanned or born digital. Scans are read as text first, and pages that read badly are flagged for you to check.</p></li>
 <li><h3>It splits it into sentences</h3><p>Every sentence keeps its address: page, clause and position. That address travels with it, so an answer can never float free of the document.</p></li>
 <li><h3>You ask in plain English</h3><p>Lineproof finds the sentences that bear on your question and writes a short answer from those sentences only.</p></li>
 <li><h3>You check the line</h3><p>Each answer opens the page with the sentence marked. If no sentence answers the question, it says so and shows you the closest ones it found.</p></li>
 </ol>
+</div>
 </section>
 
 <section class="edge" aria-labelledby="edge-h">
@@ -226,7 +234,7 @@ nav ul{gap:0 1rem}nav ul a{font-size:.85rem}
 <section class="limits" aria-labelledby="lim-h">
 <picture>
 <source media="(max-width:860px)" srcset="images/loupe-s.webp" width="800" height="700">
-<img src="images/loupe.webp" width="1200" height="1300" loading="lazy" alt="A brass reading glass over a printed clause, the words enlarged through the lens.">
+<img src="images/loupe.webp" width="1480" height="1600" loading="lazy" alt="A brass reading glass over a printed clause, the words enlarged through the lens.">
 </picture>
 <div>
 <h2 id="lim-h">What it will not do</h2>
@@ -252,22 +260,28 @@ nav ul{gap:0 1rem}nav ul a{font-size:.85rem}
 </section>
 
 <section class="price" id="price" aria-labelledby="price-h">
+<picture>
+<source media="(max-width:860px)" srcset="images/plans-s.webp" width="800" height="700">
+<img src="images/plans.webp" width="1360" height="1600" loading="lazy" alt="Three stacks of contract pages, small, middling and tall, standing for the three plans.">
+</picture>
+<div>
 <h2 id="price-h">Priced by the page</h2>
 <table>
-<thead><tr><th scope="col">Plan</th><th scope="col">Pages read a month</th><th scope="col">People</th><th scope="col">Price, a month</th></tr></thead>
+<caption>Price a month, by pages read</caption>
 <tbody>
-<tr><th scope="row">Desk</th><td>Up to 1,000 pages</td><td>3 people</td><td class="n">&#163;60<small>about five contracts this long</small></td></tr>
-<tr><th scope="row">Office</th><td>Up to 8,000 pages</td><td>15 people</td><td class="n">&#163;340<small>shared library and audit log</small></td></tr>
-<tr><th scope="row">Firm</th><td>Agreed with you</td><td>No limit</td><td class="n">Quote<small>single sign-on and your own retention rules</small></td></tr>
+<tr><th scope="row">Desk<small>Up to 1,000 pages, about five contracts this long. 3 people.</small></th><td>&#163;60</td></tr>
+<tr><th scope="row">Office<small>Up to 8,000 pages. 15 people, shared library and audit log.</small></th><td>&#163;340</td></tr>
+<tr><th scope="row">Firm<small>Pages agreed with you. No limit on people, single sign-on and your own retention rules.</small></th><td>Quote</td></tr>
 </tbody>
 </table>
 <p>Sample prices, excluding VAT. Asking questions costs nothing extra once a page has been read. Cancel monthly and take your files with you.</p>
+</div>
 </section>
 
 <section class="contact" id="contact" aria-labelledby="con-h">
 <picture>
 <source media="(max-width:860px)" srcset="images/desk-s.webp" width="800" height="600">
-<img src="images/desk.webp" width="1300" height="1200" loading="lazy" alt="The corner of the stack with a brass bar marker resting on the top page, seen in sunlight.">
+<img src="images/desk.webp" width="1600" height="1480" loading="lazy" alt="The corner of the stack with a brass bar marker resting on the top page, seen in sunlight.">
 </picture>
 <div>
 <h2 id="con-h">Bring your worst one.</h2>
@@ -363,7 +377,7 @@ function pick(i,move){
   const first=$('c'+(q.mark||q.near)[0]);
   text.scrollTo({top:first.offsetTop-90,behavior:move&&!matchMedia('(prefers-reduced-motion:reduce)').matches?'smooth':'auto'});
   $('where').textContent='Page '+q.page+' of '+C.total;
-  shot.srcset=`images/q${i+1}-s.webp 700w, images/q${i+1}.webp 1200w`;shot.src=`images/q${i+1}.webp`;
+  shot.srcset=`images/q${i+1}-s.webp 800w, images/q${i+1}.webp 1600w`;shot.src=`images/q${i+1}.webp`;
   shot.alt=q.near?'A contract page with the brass marker lying to one side: no sentence is marked.':'A contract page with a brass marker around '+q.cite+', highlighted.';
   $('cap').textContent=q.near?'Nothing to mark. The marker stays off the page.':'The line, on paper. Rendered picture of the sample page.';
 }
@@ -376,6 +390,8 @@ function light(){
   queued=false;const r=sec.getBoundingClientRect(),run=r.height-innerHeight;
   const p=still.matches||run<100?1:Math.min(1,Math.max(0,(-r.top/run-.12)/.6));
   lit.style.setProperty('--lit',p.toFixed(3));
+  const say=p<.5?'Room light: you see one side. Keep scrolling.':'Daylight behind the page: Schedule 7 shows through, back to front.';
+  if($('state').textContent!==say)$('state').textContent=say;
 }
 const ask2=()=>{if(!queued){queued=true;requestAnimationFrame(light)}};
 addEventListener('scroll',ask2,{passive:true});addEventListener('resize',ask2);still.addEventListener('change',ask2);light();
