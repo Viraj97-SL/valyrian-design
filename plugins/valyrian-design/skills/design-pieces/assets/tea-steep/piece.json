@@ -1,0 +1,29 @@
+{
+ "id": "tea-steep",
+ "title": "Tea steep",
+ "category": "Loader",
+ "job": "Showing progress",
+ "what": "A glass teapot on pale oak in window light. As progress rises, amber threads fall and curl from the leaves, gather at the foot, climb, and become one clear brew that throws its own colour on the table.",
+ "touch": "Watch it steep, or move the pointer across the pot to stir it.",
+ "tech": "Path-traced glass teapot in two states, clear and brewed, mixed by absorption so that only the liquid changes, procedural falling threads and a settling layer, stirring, steam, progressbar semantics, WebGL2 without a library",
+ "tags": [
+  "loader",
+  "progress",
+  "tea",
+  "teapot",
+  "glass",
+  "liquid",
+  "steeping",
+  "waiting",
+  "webgl"
+ ],
+ "files": [
+  "tea-steep.js",
+  "clear.webp",
+  "brew.webp",
+  "besley.woff2",
+  "besley-OFL.txt"
+ ],
+ "size_kb": 300,
+ "prompt": "Build a web component: a progress loader that is a glass teapot brewing as the value goes from 0 to 1.\n\nPicture: product photography in morning window light. A round borosilicate teapot with a glass lid, spout, loop handle and a glass infuser full of loose dark leaves stands on a pale oak table against a warm white limewash wall with soft window-bar shadows. A few dry leaves lie on the wood. The camera looks down 12 degrees with a long lens. The pot fills about 60 percent of the stage height. The glass must read clear, never milky: give it tall softboxes for bright edges and narrow dark cards for black ones.\n\nBake (Blender Cycles, 24 transmission bounces, water a hair inside the glass at IOR 1.34 in glass at 1.47, transparent shadow rays): render the identical scene twice, once with clear water and once with amber volume absorption. Export both as WebP.\n\nLive layer (one WebGL2 shader, no library): colour = clear * (brewed / clear) ^ c, per channel, where c is the tea's strength at that place. Nothing outside the liquid changes because the ratio is one there. Build c from three parts in centimetres: thin ridges of slowly folding noise that drift downward under the infuser, a settled layer that rises from the foot with a wavy edge, and a final even mix from 55 to 100 percent. Tint the table's caustic by progress. Add a wisp of steam at the spout.\n\nPhysics: the brew follows the value at a rate of 2.4 per second; a sideways pointer sweep over the pot adds a swirl that bends the noise and dies away with exp(-1.3 t).\n\nControl: set(value), a role=progressbar with aria-valuenow, a caption with the percentage, a status announcement at each quarter, a done event once. Reduced motion: still threads and no steam. Without WebGL show the still. Pause off screen or hidden, device pixel ratio at most 2, 30 frames a second, one animation loop."
+}
