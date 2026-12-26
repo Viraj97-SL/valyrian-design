@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef } from 'react';
+// @ts-ignore plain ES module, no types needed
 import { mount } from './brass-bell.js';
 
 export type BrassBellProps = {

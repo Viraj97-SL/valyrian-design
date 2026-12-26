@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- All React wrappers checked under strict TypeScript with React 19. Four that would have failed are fixed
 - A glass teapot that steeps with progress, and sunlight moving off water on a wall
 - Whole site: an AI product that reads contracts and shows the sentence behind every answer
 - A self-inking desk stamp, and steps in stone lit by one bar of sun
