@@ -4,6 +4,8 @@
   "category": "Button",
   "what": "A submit button that is a pool of molten sealing wax on a cotton envelope. Press it and a brass stamp swings in, sinks, squeezes the wax up round its edge and lifts to leave a luna moth in crisp relief.",
   "touch": "Press it; hold to push deeper. Press again to melt it. In the demo every third letter fails and the wax cracks.",
+  "stage": true,
+  "edge": true,
   "tech": "three.js, a live height-field texture shared by wax, paper and shadows, custom softbox environment, HDR finish",
   "tags": [
     "button",

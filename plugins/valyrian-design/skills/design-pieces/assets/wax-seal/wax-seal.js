@@ -6,10 +6,27 @@
  * shadows all read that one texture, so light, contact and shape can never disagree.
  *
  * mount(element, options) -> { press(), fail(), reset(), setLabel(), state, destroy() }
+ *   stage: any CSS colour for the envelope (its writing turns light or dark). edge: 'fade' melts it into the page.
  * Events on element: "wax-seal:press", "wax-seal:sealed", "wax-seal:error", "wax-seal:reset"
  */
 import * as THREE from '../_shared/three.module.min.js';
 import { PAPER, SCRIPT, CAPITALS } from './wax-seal.assets.js';
+import { colour, ink as inkOn, hex, fade } from './stage-option.js';
+
+const EXPOSURE = 1.22; // of the finished picture
+
+/**
+ * The light the paper has to send out for `rgb` (sRGB, 0 to 1) to appear on screen: the grade's ACES curve and its two
+ * colour matrices, run backwards.
+ */
+function unfilmAces(rgb) {
+  const lin = rgb.map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+  const mul = (m, v) => m.map((row) => row[0] * v[0] + row[1] * v[1] + row[2] * v[2]);
+  const back = mul([[0.64304, 0.31119, 0.04578], [0.05927, 0.93144, 0.00929], [0.00596, 0.06393, 0.93012]], lin);
+  const fit = (x) => (x * (x + 0.0245786) - 0.000090537) / (x * (0.983729 * x + 0.432951) + 0.238081);
+  const curve = back.map((v) => { let lo = 0, hi = 40; for (let i = 0; i < 48; i++) { const m = (lo + hi) / 2; if (fit(m) < v) lo = m; else hi = m; } return lo; });
+  return mul([[1.76474, -0.67578, -0.08896], [-0.14703, 1.16025, -0.01322], [-0.03634, -0.16244, 1.19877]], curve).map((v) => Math.max(0, v) / EXPOSURE);
+}
 
 const DEFAULTS = {
   label: 'Seal the letter', sealedLabel: 'Sealed', errorLabel: 'The seal broke. Try again', busyLabel: 'Sealing',
@@ -202,13 +219,19 @@ export function mount(element, options = {}) {
   Object.assign(live.style, { position: 'absolute', width: '1px', height: '1px', overflow: 'hidden', clipPath: 'inset(50%)' });
   element.append(button, live);
 
+  // a stage colour of the caller's own: the envelope is that colour on screen, and the writing on it turns to suit
+  const own = colour(o.stage), writing = own && inkOn(own, '#2a1712'), before = element.style.background;
+  let unfade = () => {};
+  if (own) element.style.background = hex(own);
+  if (o.edge === 'fade') element.style.background = 'transparent';
+
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   let timer = 0, state = 'idle', label = '', stage = 0, clock = 0, held = false, pending = null, failed = false, dead = false;
   const emit = (name, detail) => element.dispatchEvent(new CustomEvent(`wax-seal:${name}`, { bubbles: true, detail }));
 
   /* ---- the look ---- */
   const ink = { want: '', shown: '', wipe: 0 };
-  let film = darkroom(element, { fov: 26, film: 'aces', bloom: 0.10, threshold: 1.6, vignette: 0.7, manual: o.manual, update,
+  let film = darkroom(element, { fov: 26, film: 'aces', bloom: 0.10, threshold: own ? 8 : 1.6, vignette: own ? 0 : 0.7, manual: o.manual, update,
     busy: () => held || (stage > 0 && stage < 4) || ink.wipe < 1 || (stage === 0 && imprint > 0) || Math.abs(drop.v) + Math.abs(slide.v) + Math.abs(crackS.v) > 0.05 || Math.abs(hoverTo - hover) + Math.abs(focusTo - focus) > 0.02,
     lost() { film.destroy(); film = scene3 = null; caption = fallback(element, button); caption.textContent = button.getAttribute('aria-label') || button.textContent; }, // the photograph takes over, and still works
     before() { // repaint the height field only while the wax is alive
@@ -221,6 +244,7 @@ export function mount(element, options = {}) {
       camera.position.set(0, Math.sin(a) * d, Math.cos(a) * d); camera.lookAt(0, 0, 0.12);
       button.style.width = `${(3.0 / (2 * Math.tan((camera.fov * Math.PI) / 360) * d)) * h}px`;
     } });
+  if (film && o.edge === 'fade') unfade = fade(element.querySelector('canvas'), { wide: true, x: 0.16, y: 0.16, bottom: 0.035 });
   let caption = film ? null : fallback(element, button);
   const say = (name, text, aloud = true) => { state = name; element.dataset.state = name; label = text; button.setAttribute('aria-label', text); if (aloud) live.textContent = text; ink.want = text; if (caption) caption.textContent = text; };
   say('idle', o.label, false);
@@ -250,7 +274,8 @@ export function mount(element, options = {}) {
     const inkCanvas = document.createElement('canvas'); inkCanvas.width = 1024; inkCanvas.height = 160;
     const inkTex = new THREE.CanvasTexture(inkCanvas); inkTex.anisotropy = 8;
     U = { field: { value: fieldRT.texture }, die: { value: new THREE.Vector4(0, 9, 0, 1) }, key: { value: LIGHT }, waxOn: { value: 1 },
-      heat: field.u.heat, crack: field.u.crack, bulge: field.u.bulge, seed: field.u.seed, waxColor: { value: new THREE.Color(o.wax) }, paperTex: { value: paperTex }, inkTex: { value: inkTex }, wipe: { value: 0 }, focus: { value: 0 }, brass: { value: new THREE.Color(0.75, 0.42, 0.15) } };
+      heat: field.u.heat, crack: field.u.crack, bulge: field.u.bulge, seed: field.u.seed, waxColor: { value: new THREE.Color(o.wax) }, paperTex: { value: paperTex }, inkTex: { value: inkTex }, wipe: { value: 0 }, focus: { value: 0 }, brass: { value: new THREE.Color(0.75, 0.42, 0.15) },
+      uOwn: { value: own ? 1 : 0 }, uFlat: { value: new THREE.Vector3(...(own ? unfilmAces(own) : [0, 0, 0])) }, uInk: { value: new THREE.Vector3(...(own ? unfilmAces(colour(writing)) : [0, 0, 0])) } };
 
     const light = new THREE.DirectionalLight(new THREE.Color(1, 0.88, 0.74), 3.4); light.position.copy(LIGHT).multiplyScalar(10); scene.add(light);
 
@@ -292,21 +317,26 @@ export function mount(element, options = {}) {
         float lip=smoothstep(-.034,-.004,s)*(1.-smoothstep(-.004,.004,s));g-=out_*lip*.95;
         float fall=1.-.72*(1.-smoothstep(0.,.085,s))*smoothstep(-.003,.004,s);float seam=1.-.35*exp(-max(s,0.)*9.)*smoothstep(-.003,.004,s);
         vec4 f=F(P.xz);N=normalize(vec3(-g.x,1.,-g.y));
+        gSeam=seam;gTex=(1.+.10*(fib-.5))*(.95+.10*fbm(P.xz*1.3))*(1.-.04*step(.8,fib));
         vec3 tone=mix(vec3(.74,.655,.53),vec3(.82,.75,.63),smoothstep(.25,.75,fib));tone*=.93+.10*fbm(P.xz*1.3);tone*=1.-.05*step(.8,fib);
         // hot wax leaves a faint oily halo in the fibres
-        float near=0.;for(int i=0;i<8;i++){float a=float(i)*.785;near+=step(.004,F(P.xz+vec2(cos(a),sin(a))*.075).r);}tone*=1.-.17*vec3(.7,1.,1.15)*near*.125;
+        float near=0.;for(int i=0;i<8;i++){float a=float(i)*.785;near+=step(.004,F(P.xz+vec2(cos(a),sin(a))*.075).r);}tone*=1.-.17*vec3(.7,1.,1.15)*near*.125;gHalo=1.-.17*vec3(.7,1.,1.15)*near*.125;
         // ink
         vec2 iu=vec2(P.x/3.3+.5,.5-(P.z-1.93)/.5156);float it=0.;if(all(greaterThan(iu,vec2(0.)))&&all(lessThan(iu,vec2(1.))))it=texture2D(inkTex,iu).a*smoothstep(iu.x-.03,iu.x+.03,wipe*1.1-.05);
-        tone=mix(tone,vec3(.045,.020,.016),it*(.80+.18*fib));
+        tone=mix(tone,vec3(.045,.020,.016),it*(.80+.18*fib));gInk=it;gLeaf=0.;
         // keyboard focus: a hairline of gold leaf rubbed into the paper
         float rr=length(P.xz-vec2(.02,.03));float leaf=focus*smoothstep(.030,.018,abs(rr-1.72))*smoothstep(.22,.42,fib+.12*vn(P.xz*30.));
-        diffuseColor.rgb=mix(tone,vec3(.95,.60,.22),leaf);`,
+        diffuseColor.rgb=mix(tone,vec3(.95,.60,.22),leaf);gLeaf=leaf;`,
       rough: 'roughnessFactor=mix(mix(.92,.80,fib)-.25*it,.26,leaf);', metal: 'metalnessFactor=leaf;',
       light: `float sh=shade(vec3(P.x,.0,P.z),h21(gl_FragCoord.xy))*fall;float un=under(P);
         float oc=0.;for(int i=0;i<10;i++){float a=float(i)*2.4,r=.05+.032*float(i);oc+=F(P.xz+vec2(cos(a),sin(a))*r).r/(r+.10);}oc=exp(-oc*.115);
         float pool=exp(-dot(P.xz-vec2(-.35,-.1),P.xz-vec2(-.35,-.1))*.055);sh*=pool;oc*=.35+.65*pool;
         reflectedLight.directDiffuse*=sh;reflectedLight.directSpecular*=sh;reflectedLight.indirectDiffuse*=oc*un*seam;reflectedLight.indirectSpecular*=oc*un;
-        reflectedLight.indirectDiffuse+=waxColor*(1.-oc)*.12*un;`, // red bounce beside the wax
+        reflectedLight.indirectDiffuse+=waxColor*(1.-oc)*.12*un; // red bounce beside the wax
+        // the caller's colour: full where the light is open, darker only where the wax and the die shade it
+        vec3 nw_=normalize(N);gLit=.62*(sh/pool)*max(dot(nw_,key),0.)/key.y*un+.38*min(oc/(.35+.65*pool),1.)*un;`,
+      head: 'float gSeam,gTex,gInk,gLeaf,gLit;vec3 gHalo;',
+      end: `if(uOwn>.5){vec3 c=uFlat*gTex*gHalo*gSeam*mix(.35,1.,gLit);c=mix(c,uInk,gInk);gl_FragColor.rgb=mix(c,gl_FragColor.rgb,gLeaf);}`,
     }, U);
     const sheet = new THREE.Mesh(new THREE.PlaneGeometry(26, 20).rotateX(-Math.PI / 2), paperMat); scene.add(sheet);
 
@@ -330,13 +360,14 @@ export function mount(element, options = {}) {
   }
 
   /** Adds our own colour, normal, roughness and shadowing to a standard three.js material. */
-  function patch(material, { vertex = '', vertexHead = '', fragmentHead = '', color = '', rough = '', metal = '', light = '' }, uniforms, local = false) {
+  function patch(material, { vertex = '', vertexHead = '', fragmentHead = '', color = '', rough = '', metal = '', light = '', head = '', end = '' }, uniforms, local = false) {
     material.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, uniforms);
-      const decl = `uniform float heat,crack,wipe,focus;uniform vec3 waxColor,brass;uniform sampler2D paperTex,inkTex;`;
+      const decl = `uniform float heat,crack,wipe,focus,uOwn;uniform vec3 waxColor,brass,uFlat,uInk;uniform sampler2D paperTex,inkTex;`;
       s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nvarying vec3 vP;${SHARED}${vertexHead}`)
         .replace('#include <begin_vertex>', `#include <begin_vertex>\n${vertex}\nvP=${local ? 'position' : '(modelMatrix*vec4(transformed,1.)).xyz'};`);
-      s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vP;${decl}${NOISE}${SHARED}${fragmentHead}`)
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vP;${decl}${NOISE}${SHARED}${fragmentHead}${head}`)
+        .replace('#include <opaque_fragment>', `#include <opaque_fragment>\n${end}`)
         .replace('#include <color_fragment>', `vec3 P=vP,N=vec3(0.);${color}`)
         .replace('#include <roughnessmap_fragment>', `float roughnessFactor=roughness;${rough}`)
         .replace('#include <metalnessmap_fragment>', `float metalnessFactor=metalness;${metal}`)
@@ -359,7 +390,7 @@ export function mount(element, options = {}) {
   const tilt = new Spring(0.16, 70, 9);
   const bulge = new Spring(0, 150, 9);       // squeezed rim: loose, so it overshoots
   const crackS = new Spring(0, 260, 15);
-  if (film) film.grade.exposure.value = 1.22;
+  if (film) film.grade.exposure.value = EXPOSURE;
   let imprint = 0, heat = 1, hover = 0, hoverTo = 0, focusTo = 0, focus = 0;
 
   /* stage: 0 waiting, 1 coming down, 2 pressing, 3 lifting, 4 at rest */
@@ -431,7 +462,7 @@ export function mount(element, options = {}) {
     ready, button, press: begin, fail, reset, setLabel(text) { o.label = text; if (state === 'idle') say('idle', text, false); }, get state() { return state; },
     tick: (dt) => film?.tick(dt), advance: (s) => film?.advance(s), // for capture with { manual: true }
     destroy() {
-      dead = true; clearTimeout(timer); removeEventListener('pointerup', release); removeEventListener('pointercancel', release); button.remove(); live.remove();
+      dead = true; clearTimeout(timer); removeEventListener('pointerup', release); removeEventListener('pointercancel', release); button.remove(); live.remove(); unfade(); element.style.background = before;
       if (scene3) { scene3.fieldRT.dispose(); scene3.env.dispose(); scene3.crest.dispose(); scene3.paperTex.dispose(); scene3.inkTex.dispose(); } film?.destroy();
     },
   };

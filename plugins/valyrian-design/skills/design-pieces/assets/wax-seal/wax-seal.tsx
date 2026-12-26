@@ -15,6 +15,10 @@ export interface WaxSealProps {
   /** Return a promise to keep the stamp down while you save; a rejection cracks the wax. */
   onSubmit?: () => void | Promise<unknown>;
   onStateChange?: (state: WaxSealState) => void;
+  /** Any CSS colour for the surface round the object. Lettering turns light or dark to suit it. */
+  stage?: string;
+  /** 'fade' dissolves the picture into the page, so there is no rectangle. */
+  edge?: 'fade';
   className?: string; style?: CSSProperties;
 }
 
