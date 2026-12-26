@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Crystal ball</title>
+<style>
+html,body{margin:0;height:100%;background:#4a3423;overflow:hidden}
+body{font-family:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif}
+#stage{width:100vw;height:100vh;height:100dvh}
+</style>
+</head>
+<body>
+<main id="stage" data-piece></main>
+<script type="module">
+import { mount } from './crystal-ball.js';
+const stage = document.getElementById('stage');
+const ball = stage.piece = mount(stage, {});
+// It speaks once by itself, so a visitor sees what it does; after that it waits to be asked.
+if (!location.search.includes('hold')) ball.ready.then(() => { const t = setTimeout(() => ball.ask(), 2600); stage.addEventListener('ask', () => clearTimeout(t), { once: true }); });
+</script>
+</body>
+</html>

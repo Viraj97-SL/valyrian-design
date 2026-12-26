@@ -1,0 +1,33 @@
+{
+  "id": "crystal-ball",
+  "title": "Crystal Ball",
+  "category": "3D",
+  "what": "A solid glass sphere gripped by bronze claws, with the room hanging upside down inside it and pale mist turning in its depths. Ask it, and the mist closes in, the room dims, and an answer gathers in gold light in the middle of the glass.",
+  "touch": "Move over the glass to draw in the mist. Press it, or use Enter or Space, to ask. Pass your own list of answers, or a function that fetches one while the mist turns.",
+  "tech": "Raw WebGL2, analytic sphere refraction into a path-traced panorama, ray-marched mist over a live 2D fluid, seven-layer light lettering, traced caustic on linen",
+  "tags": [
+    "crystal ball",
+    "glass",
+    "refraction",
+    "mist",
+    "fluid",
+    "oracle",
+    "answer",
+    "3d",
+    "magic",
+    "webgl"
+  ],
+  "files": [
+    "crystal-ball.js",
+    "fraunces-italic.woff2",
+    "fraunces-OFL.txt",
+    "near.webp",
+    "wide.webp",
+    "mask.webp",
+    "room.webp",
+    "quiet.webp",
+    "still.webp"
+  ],
+  "size_kb": 270,
+  "prompt": "Build a crystal ball that answers, as an ES module with mount(element, options) returning ask(question), stir(x, y, dx, dy) and destroy(). Options take a list of answers, or an async function that supplies one. Raw WebGL2.\n\nStage: a scholar's room late in the day, ochre plaster, thrown far out of focus: a small-paned window on the left, books on the right, two candles. In front, a table under umber linen with a visible weave and real folds. On it stands one solid glass sphere held by three bronze dragon claws on a small moulded foot, about 65% of the stage height.\n\nLight: one small hard lamp high, left and a little behind, so the ball throws a shadow with a bright focused caustic inside it onto the linen in front. A cool window gives the rim, candles warm the right. Path-trace the room and stand without the ball as plates, a mask of the bronze, and an equirectangular panorama from the ball's centre without the stand. The live shader does the glass.\n\nGlass: solve the sphere per pixel. Reflect by Fresnel (4% head on, rising to 1 at the rim) from the panorama, with windows boosted about 13 times so their panes read as sharp highlights. Refract at index 1.52, find the exit point, refract out and look up the panorama from that point, so the window and shelf hang upside down. Use three indices for colour fringing. Solid glass needs a dark band just inside the rim, a hair of bright light at the very edge, one small hot lamp reflection and a spot where the lamp focuses low on the far side.\n\nMist: walk the chord in 22 jittered steps through tiling 3D noise that turns slowly. Drive it with a real fluid on a 144 squared grid for the middle slice: advection, eight pressure steps, dye. Keep it deep inside, gone by 84% of the radius, so clear glass surrounds it.\n\nTouch: moving a pointer over the ball pushes the fluid and leaves dye, so you can draw strands.\n\nAsking: a press without a drag, Enter or Space asks. The mist closes in and turns, the room dims, the core glows blue, for at least 1.7 seconds and until the answer is known. Then the middle clears and the words condense over 1.5 seconds in candle gold in a soft italic, on seven sheets one behind another, each found along its own refracted ray, so the strokes recede as shafts of light. Break lines by weighing size against balance, never leaving one word alone, and keep them above the claws. After 6.5 seconds the letters tear away..\n\nAccess: the ball is a real button with a name and aria-busy while it thinks; the answer is written to a status region as plain text. Focus shows as a warm ring round the glass. Reduced motion slows the mist. Pause when hidden or off screen, cap DPR at 2, lower resolution when slow. Without WebGL2 print the answer over a still."
+}

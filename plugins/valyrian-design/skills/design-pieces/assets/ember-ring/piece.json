@@ -1,0 +1,29 @@
+{
+  "id": "ember-ring",
+  "title": "Ember Ring",
+  "category": "Loader",
+  "what": "A twisted ring of forged iron lies on pale ash while heat travels round it, spitting sparks and lighting the ground. When the circle closes the whole ring flares, then cools through cherry red to the dark blue and purple of tempered steel.",
+  "touch": "Set a value from code. Sweep a pointer over the hot iron to fan it, or press to strike it and send a crest of heat both ways round. Shrink it to 48 px and it becomes a clean icon-sized loader.",
+  "tech": "Raw WebGL2, path-traced plate with normal map, 96-point heat conduction, live relighting from 24 ring lights, thin-film temper colours, one shared context",
+  "tags": [
+    "progress",
+    "loader",
+    "spinner",
+    "iron",
+    "fire",
+    "ember",
+    "sparks",
+    "forge",
+    "small",
+    "webgl"
+  ],
+  "files": [
+    "ember-ring.js",
+    "near.webp",
+    "normal.webp",
+    "wide.webp",
+    "still.webp"
+  ],
+  "size_kb": 430,
+  "prompt": "Build a circular progress indicator that is a forged iron ring being brought to heat on a bed of ash, as an ES module with mount(element, options) returning set(value), indeterminate, strike(angle, strength) and destroy(). Raw WebGL2, no library..\n\nObject: a square iron bar hammered into a ring, bar thickness about a sixth of the ring's radius, softened edges, dented faces, three stretches twisted a whole turn, black mill scale with a blue-grey sheen, and bright worn steel on the proud edges of the twists. It lies sunk a little in pale ash with a few dead coals. Camera 56 degrees up on a long lens, so the ring is a wide ellipse taking about 65% of the stage height.\n\nLight: plain daylight. One softbox high on the left, a long pale strip behind for the edges, a cool rim on the right. Path-trace that once as a colour plate plus a map of surface normals and an iron mask, and a second low-detail plate for wide screens. Everything hot is live.\n\nHeat: keep 96 temperatures round the ring. Each moves toward its goal at about 6.5 per second when heating and 1.5 when cooling, and shares with its neighbours so the edge of the glow is soft. Progress is how much of the ring glows, clockwise from the far side, with a hotter crest at the leading edge.\n\nColour by temperature: nothing, blood red, cherry, orange, straw yellow; brightness grows with the cube. Let scale, dents and flanks run cooler so the form stays readable. Let 24 points of the ring light the ash, the coals and the cold iron through the normals with inverse-square falloff. Darken the daylight by half as the iron brightens. Bend the picture slightly above hot stretches with rising noise.\n\nSparks: up to 110 streaks with drag, turbulence, gravity and one weak bounce. A strike throws thirty.\n\nTouch: a pointer passing over hot iron fans it brighter. A press strikes it: sparks fly and a crest of heat runs both ways round the ring at 0.75 turns per second.\n\nAt 100% the whole ring flares for 0.9 seconds, then cools unevenly over about eight seconds and keeps temper colours: a film of straw, purple and mostly dark blue that varies along the bar. For an unknown wait a hot spot runs round at 0.42 turns per second with a cooling tail.\n\nSmall size: below 160 px drop the ash, the number and the touch play, make the background clear, frame the ring edge to edge and keep a faint warm halo that fades before the box ends. Share one WebGL context between all rings on the page and copy each into its own 2D canvas.\n\nAccess: role=progressbar with a name, min, max, aria-valuenow and valuetext; drop valuenow when indeterminate; announce completion. With reduced motion remove shimmer and sparks and slow the running spot. Stop drawing when cold, hidden or off screen, cap DPR at 2, lower resolution when slow, show a still without WebGL2."
+}

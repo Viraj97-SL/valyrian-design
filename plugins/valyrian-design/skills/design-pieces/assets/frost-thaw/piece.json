@@ -1,0 +1,31 @@
+{
+  "id": "frost-thaw",
+  "title": "Frost Thaw",
+  "category": "Loader",
+  "what": "A round window in a winter wall, grown over with real fern frost. As work gets done the ice lets go from the sash inward, beads gather and run, and a gold crown by candlelight comes clear behind the glass; take progress away and the ferns grow back.",
+  "touch": "Press and hold a warm hand on the glass to melt a hole, then watch it freeze shut. Set a value from code, call freeze(), or switch to the unknown wait, where a thaw walks round the rim.",
+  "tech": "Raw WebGL2, path-traced plates, tip-grown frost height map, 384 px ice, water and heat simulation, merging drops with lens refraction",
+  "tags": [
+    "progress",
+    "loader",
+    "ice",
+    "frost",
+    "glass",
+    "window",
+    "water",
+    "winter",
+    "reveal",
+    "webgl"
+  ],
+  "files": [
+    "frost-thaw.js",
+    "ferns.webp",
+    "near.webp",
+    "wide.webp",
+    "glow.webp",
+    "inside.webp",
+    "still.webp"
+  ],
+  "size_kb": 621,
+  "prompt": "Build a progress indicator that is a real frosted window, as an ES module with mount(element, options) returning set(value), indeterminate, freeze(), warm(x, y, strength) and destroy(). Raw WebGL2.\n\nStage: a pale limestone wall in cold winter daylight. In the middle a round window about 75% of the stage height: a moulded surround of eleven wedge stones, a thin patinated bronze sash, and a drift of snow lying in its lower curve. Behind the glass is a warm candlelit room with a gold crown on a crimson cushion.\n\nLight: soft daylight softbox high on the left, low blue sky fill, candles inside. Path-trace the wall and sash as a transparent plate, a second lit only by the window, and the room, so live code handles only the glass.\n\nFrost: grow it, do not paint it. Start tips along the rim and from a few specks. Each tip walks forward on a slowly curving path, drops side barbs at about 56 degrees, each barb drops finer barbs, and every tip stops when it meets other crystal. Store the result as a height map with fine rime between the ferns. It is a thin clear crystal, not feathers: bend and blur the warm room through it with slight colour fringing, add a cold white haze only on ribs (about 60% cover) and in the thickest rime. Thickness falls off over a wide band toward the melting line, and thin ice keeps only its ribs, so the front is lace and never an outline.\n\nPane simulation, 384 by 384, in one texture: ice, water, warmth. Each spot has a melting point from its distance to the sash (area-true, so 50% clears about half), crystal thickness and noise. Above it, ice melts at 1.5 to 3 per second and becomes water. Below it, ice may only grow beside ice, at 9 per second along ribs and 0.35 between them, so fern tips race ahead and the gaps fill in.\n\nWater: two sizes of still beads where the glass is wet, plus up to 72 running drops. A drop sits until its radius passes 0.024 of the pane, then slips in fits and starts, wobbles, merges with others by volume, leaves small beads and wipes a clear streak. Each drop is a lens with a dark rim.\n\nTouch: a hovering hand warms the glass slightly, a press melts a hole with a ragged edge that later freezes shut.\n\nProgress eases as a spring (stiffness 30, damping 11). At 100% the film dries, drops run off to the snow, the glass is truly clear and the room brightens by a third. Going back to 0 freezes it over. Unknown wait: a thaw walks round the rim.\n\nAccess: role=progressbar with name, min, max, aria-valuenow and valuetext; drop valuenow when indeterminate; announce completion once. Keep the number at 4.5:1 against the stone. With reduced motion stop the flicker and parallax and slow the drops. Cap DPR at 2, lower resolution when slow, show a still without WebGL2."
+}

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ember ring</title>
+<style>
+html,body{margin:0;height:100%;background:#6f6c68;overflow:hidden}
+body{font-family:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif}
+#stage{width:100vw;height:100vh;height:100dvh}
+</style>
+</head>
+<body>
+<main id="stage" data-piece></main>
+<script type="module">
+import { mount } from './ember-ring.js';
+const stage = document.getElementById('stage');
+const q = new URLSearchParams(location.search), px = +q.get('size');
+if (px) Object.assign(stage.style, { width: `${px}px`, height: `${px}px`, position: 'absolute', left: '50%', top: '50%', transform: 'translate(-50%,-50%)' });
+const ring = stage.piece = mount(stage, { value: 0, label: 'Forging the ring' });
+if (!q.has('hold')) {
+  // Stand-in for real work: uneven steps, a long look at the cooling iron, then an unknown wait.
+  let v = 0;
+  const work = () => {
+    v = Math.min(100, v + 2 + Math.random() * 8); ring.set(v);
+    if (v < 100) return setTimeout(work, 380 + Math.random() * 560);
+    setTimeout(() => { ring.indeterminate = true; setTimeout(() => { v = 0; work(); }, 7000); }, 13000);
+  };
+  setTimeout(work, 900);
+}
+</script>
+</body>
+</html>

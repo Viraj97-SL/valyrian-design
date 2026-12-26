@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Frost window, ember ring, crystal ball
 - Seven more pieces: door knocker, gold coin, crystal button, molten title, gold leaf, night sea, crystal cavern
 
 ## 0.4.0
