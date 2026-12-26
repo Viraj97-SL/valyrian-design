@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brass bell</title>
+<style>
+  html, body { height: 100%; margin: 0; background: #8d8578; }
+  #stage { height: 100vh; height: 100dvh; }
+</style>
+</head>
+<body>
+<main id="stage"></main>
+<script type="module">
+  import { mount } from './brass-bell.js';
+  const bell = mount(document.getElementById('stage'), { label: 'Ring for service', sent: 'Request sent', sound: true });
+  if (location.search === '?test') window.__piece = bell;
+</script>
+</body>
+</html>
