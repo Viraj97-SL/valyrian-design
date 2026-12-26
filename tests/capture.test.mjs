@@ -29,7 +29,7 @@ test('capture: good, bad and clipped pages', (t) => {
   for (const shot of ['phone-first-screen', 'phone-full', 'tablet-full', 'desktop-full', 'reduced-motion', 'no-script']) assert.ok(existsSync(join(out, 'good', `${shot}.png`)), shot);
 
   const bad = capture('bad');
-  assert.equal(bad.status, 1);
+  assert.equal(bad.status, 1, bad.stderr);
   const errors = bad.report.errors.join('\n');
   assert.match(errors, /^320px: page scrolls sideways, first cause <div class="wide">/m);
   assert.doesNotMatch(errors, /^390px/m);
@@ -40,7 +40,7 @@ test('capture: good, bad and clipped pages', (t) => {
 
   // Decoration hidden by overflow-x: hidden does not make the page scroll.
   const clipped = capture('clipped');
-  assert.equal(clipped.status, 0, clipped.stdout);
+  assert.equal(clipped.status, 0, clipped.stdout + clipped.stderr);
   assert.match(clipped.report.warnings.join('\n'), /^320px: content wider than the page is cut off/m);
 });
 
