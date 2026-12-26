@@ -36,3 +36,20 @@ To make it yours:
 - Step 6, render from this folder: .venv/bin/python scene.py --shot hero,hero_tall,cards,counter --out ../raw then .venv/bin/python scene.py --pack ../raw images. Name only the shots you need; --pack updates only the pictures found in ../raw. For engraved numbers like ours, set ENGRAVE to a TTF file; without it Blender's own font is used.
 - Step 7. Read the page at 390 and 1440 px and print it. Card lines longer than about 40 characters are shrunk to fit; keep five or fewer. The counter takes five digits. If your name or sentence is long, wide screens put the words above the picture by themselves.
 - Remove every 'sample' label only when the content is real and yours to publish.
+
+## `independent-watchmaker`
+
+**Penhallow: one watch, taken apart** (Independent watchmaking). The page is one watch taken apart: each section goes a layer deeper, from the finished face to the balance wheel, then the visitor puts it back together.
+
+Use it for: For a small workshop that sells a configurable, hand-finished product with a waiting list.
+
+Sections: Finished watch; The face; Turn it over (scroll sequence, four layers); The balance; Parts on the cloth; The strap; Put it back together (configurator and place holding); Workshop, hours, buying and aftercare.
+
+To make it yours:
+
+- Replace the watch with your object and write down its layers from outside to inside.
+- Change the models in scene.py, then re-render with the same shot names.
+- Swap dials, hands and straps for your own three choices; prices and extra months live in data-p and data-w on each radio.
+- Set the base price and base lead time in the update function.
+- Connect the form to your own booking or email service; the sample sends nothing.
+- Replace every price, specification, address and hour. All are sample data.
