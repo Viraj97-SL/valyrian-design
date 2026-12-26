@@ -48,6 +48,7 @@ KB is the piece's own files. Pieces marked three.js share one more file of about
 | `price-tag` | Card | Price and product details | 600 |  |  |
 | `sealed-letter` | Card | Invitation or message | 249 | yes |  |
 | `foil-card` | Card | Membership, prize or profile card | 175 | yes |  |
+| `ticket-tear` | Card | Confirming a booking | 360 |  |  |
 | `balance-scales` | Input | Split between two things | 64 | yes |  |
 | `film-camera-dial` | Input | Choose one of up to eight options | 360 |  |  |
 | `glass-search` | Input | Search | 169 |  |  |
