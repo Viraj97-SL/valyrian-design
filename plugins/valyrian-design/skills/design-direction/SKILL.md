@@ -18,6 +18,7 @@ Work through the gates below. Each one writes a file, so the decisions survive i
 | Request | Do |
 |---|---|
 | New site, product UI or full redesign | All gates |
+| One page or screen, no brand yet | All gates, kept short: brief and references in half a page, samples showing only the first screen, storyboard as a list |
 | One new page in an existing design | Read the existing `DESIGN.md` or styles, then gates 1 and 6. Keep the established look |
 | User already gave a firm visual direction | Follow it exactly. Record it as the decision at gate 4, skip 2 and 3 |
 | User says to skip the process | Skip it. Write a five-line brief, in chat or as a comment if nobody is reading, name the direction you chose and why, and build |
@@ -57,7 +58,7 @@ Look at each sample in a browser before showing it, at phone, desktop and in-bet
 
 Stop here. Show the three samples, say in one sentence each what they are betting on, name the one you would pick and why, then ask.
 
-Do not fill in `decision.md` as if the user had chosen when they have not. Quote their words in it. Choosing is the part of design that belongs to the person whose site it is. If they have already told you to decide or not to wait, choose, and record in `decision.md` that they delegated it, quoting them. Delegating the choice does not cancel the comparison: still render the three samples, because the first idea is usually the default one. If only one file was requested, keep the `design/` folder beside it. If you are running unattended without that, end your turn here with the samples ready. "Mix A's type with B's layout" is a fine answer; render the mix once before moving on.
+Do not fill in `decision.md` as if the user had chosen when they have not. Quote their words in it. Choosing is the part of design that belongs to the person whose site it is. If they have already told you to decide or not to wait, choose, and record in `decision.md` that they delegated it, quoting them. Delegating the choice does not cancel the comparison: still render the three samples, because the first idea is usually the default one. If only one file was requested, keep the `design/` folder beside it. If you are running unattended without that, end your turn here with the samples ready. "Mix A's type with B's layout" is a fine answer. Render the mix once before gate 5, or treat the first built section as that check.
 
 ### 5. Visual system → `DESIGN.md`
 
@@ -105,4 +106,5 @@ Read only what the current gate needs.
 | `references/colour.md`, `references/typography.md`, `references/layout.md` | Gates 3, 5 and 6 |
 | `references/product.md` | Product mode, gates 3 and 6 |
 | `references/motion.md` | Gate 6, or earlier if a sample moves |
+| `references/illustration.md` | When there are no photographs |
 | `references/rules.md` | Acceptance criteria, or when asked why a rule exists |

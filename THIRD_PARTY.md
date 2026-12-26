@@ -1,8 +1,10 @@
 # Third-party material
 
-The plugin contains no third-party code or images.
+The `valyrian-design` plugin contains no third-party code or images.
 
-`design-library/fonts/` holds 24 font families from [google/fonts](https://github.com/google/fonts), each under the SIL Open Font License 1.1 with its licence file beside it. The files are Latin subsets converted to WOFF2. None of the families included declares a Reserved Font Name. If you copy a font, copy its licence file too.
+The separate `valyrian-react-kit` plugin holds 298 components copied under the MIT licence from [shadcn/ui](https://github.com/shadcn-ui/ui), [Magic UI](https://github.com/magicuidesign/magicui), [Motion Primitives](https://github.com/ibelick/motion-primitives), [Cult UI](https://github.com/nolly-studio/cult-ui), [Kibo UI](https://github.com/haydenbleasel/kibo) and [HyperUI](https://github.com/markmead/hyperui). Every file names its source, commit and licence, and the full texts are in `plugins/valyrian-react-kit/licenses/`. Our thanks to their authors.
+
+`design-library/fonts/` holds 57 font families from [google/fonts](https://github.com/google/fonts), each under the SIL Open Font License 1.1 with its licence file beside it. The files are subsets converted to WOFF2: Latin, plus Sinhala and Tamil for those two families. None of the families included declares a Reserved Font Name. If you copy a font, copy its licence file too.
 
 `examples/` includes fonts from [google/fonts](https://github.com/google/fonts), each under the SIL Open Font License 1.1 with its licence file beside it: Archivo, Hanken Grotesk, Literata and Sofia Sans.
 

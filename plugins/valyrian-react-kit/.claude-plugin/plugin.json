@@ -1,0 +1,13 @@
+{
+  "name": "valyrian-react-kit",
+  "version": "0.1.0",
+  "description": "298 credited MIT components for React, Tailwind and HTML, with a searchable index and rules for restyling them to fit the project.",
+  "author": {
+    "name": "Viraj97-SL",
+    "url": "https://github.com/Viraj97-SL"
+  },
+  "homepage": "https://github.com/Viraj97-SL/valyrian-design",
+  "repository": "https://github.com/Viraj97-SL/valyrian-design",
+  "license": "MIT",
+  "keywords": ["react", "tailwind", "components", "shadcn", "ui", "html"]
+}

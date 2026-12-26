@@ -2,7 +2,7 @@
 
 Last reviewed: 2026-12-26. This list ages quickly. When banned looks are avoided, the next most likely look takes their place, so use it to notice defaults rather than as a blacklist.
 
-Everything here is legitimate when the subject calls for it. The question is always: **what in this brief made me choose it?**
+Everything here is legitimate when the subject calls for it. An observatory may be dark with a red light, because that is how astronomers keep their night vision. The question is always: **what in this brief made me choose it?**
 
 ## Whole looks
 

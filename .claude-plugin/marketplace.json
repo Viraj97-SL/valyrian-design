@@ -10,6 +10,12 @@
       "source": "./plugins/valyrian-design",
       "description": "Design knowledge, themes, working page parts and templates, plus a process that shows three rendered directions before building and reviews the finished page.",
       "category": "design"
+    },
+    {
+      "name": "valyrian-react-kit",
+      "source": "./plugins/valyrian-react-kit",
+      "description": "298 credited MIT components for React, Tailwind and HTML from shadcn/ui, Magic UI, Motion Primitives, Cult UI, Kibo UI and HyperUI, with a search tool and cautions for overused effects.",
+      "category": "design"
     }
   ]
 }

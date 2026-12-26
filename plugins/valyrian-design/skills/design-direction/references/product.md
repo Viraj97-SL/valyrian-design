@@ -11,9 +11,28 @@ Write down:
 - **Where it is used.** Lighting, distance from the screen, gloves, noise, time pressure, one screen or three.
 - **What the user compares.** Put those things next to each other, in the same units, with aligned figures.
 
+## Open with the place, not the table
+
+People recognise a picture of the real thing faster than a list of names. When the work happens somewhere, draw it: the building, the shelf, the vehicle, the network, the body. Put the problem in its position, in the one strong colour. Then say the finding as a sentence, then the few things to do, in order, as actions people can tick or press.
+
+Rows and charts come after that, for checking. In our first blind vote, a screen built this way was preferred to a denser one led by a chart. One vote is weak evidence, but the reasoning holds: orientation comes before detail.
+
+Skip the picture when location and shape change nothing, as with invoices. Then find the form that fits the thing itself. A pill strip for a pharmacy or a stave for a choir says more than a progress bar.
+
+## Making a tool feel premium
+
+Decoration does not do it. These do:
+
+- the first sentence answers the question the person arrived with
+- one strong idea for how the data is drawn, taken from the subject
+- a real colour as ground or field, not grey on white by default
+- numbers set large enough to read from standing height, aligned and in one unit
+- every action visibly changes the screen, at once, and can be undone
+- empty, late and broken states written with the same care as the good one
+
 ## Let normal be quiet
 
-If every row has a coloured badge, none stands out. Show normal states in plain text and spend colour, size and position on the exceptions. Rank problems by how soon someone must act, not by when they arrived. Never rely on colour alone.
+If every row has a coloured badge, none stands out. Show normal states in plain text and spend colour, size and position on the exceptions. Quiet does not mean grey: the whole screen can still have a colour and a character. Rank problems by how soon someone must act, not by when they arrived. Never rely on colour alone.
 
 ## Tell the truth about data
 

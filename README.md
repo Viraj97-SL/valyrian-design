@@ -2,7 +2,7 @@
 
 **Design knowledge, working examples and a process for building sites that do not look AI-made.**
 
-**48 working pages, a 15-chapter handbook, 18 themes and 24 font families**, for you to read and for your AI agent to build from.
+**48 working pages, a 15-chapter handbook, 18 themes and 57 font families**, for you to read and for your AI agent to build from.
 
 | [![Product stage](showcase/hero-product-stage.jpg)](plugins/valyrian-design/skills/design-patterns/assets/hero-product-stage.html) | [![Tidal island house](showcase/luxury-hotel.jpg)](plugins/valyrian-design/skills/design-templates/assets/luxury-hotel.html) | [![Pictured operations screen](showcase/app-dashboard.jpg)](plugins/valyrian-design/skills/design-templates/assets/app-dashboard.html) |
 |---|---|---|
@@ -16,7 +16,7 @@ Every picture is one HTML file, drawn in code, with no libraries. To browse them
 | | |
 |---|---|
 | [**Handbook**](plugins/valyrian-design/skills/design-handbook/references) | Theory from zero, with worked examples, exercises and sources |
-| [**Library**](plugins/valyrian-design/skills/design-library) | 18 themes, 10 dark companions, 24 palettes, 14 font systems, 24 open-licence font families |
+| [**Library**](plugins/valyrian-design/skills/design-library) | 18 themes, 10 dark companions, 24 palettes, 14 font systems, 57 open-licence font families |
 | [**Patterns**](plugins/valyrian-design/skills/design-patterns/SKILL.md) | 33 page parts: heroes, scrollytelling, 3D, type, marquee, navigation, forms, charts, dashboards |
 | [**Templates**](plugins/valyrian-design/skills/design-templates/SKILL.md) | 13 whole pages: portfolios, SaaS, AI product, agency, hotel, dashboard, shop, article, data story, docs, event |
 | [**Direction**](plugins/valyrian-design/skills/design-direction/SKILL.md) | A process: brief, three rendered directions, your choice, tokens, storyboard |
@@ -54,6 +54,12 @@ The direction skill adds the missing step. The agent studies your subject, rende
 
 ```text
 /plugin install valyrian-design --marketplace Viraj97-SL/valyrian-design
+```
+
+For React and Tailwind projects, add the [component kit](plugins/valyrian-react-kit/README.md): 298 components from shadcn/ui, Magic UI, Motion Primitives, Cult UI, Kibo UI and HyperUI, with credit and a search tool.
+
+```text
+/plugin install valyrian-react-kit --marketplace Viraj97-SL/valyrian-design
 ```
 
 **Tools with MCP but no skills**: there is a small read-only [MCP server](packages/mcp-server/README.md).
