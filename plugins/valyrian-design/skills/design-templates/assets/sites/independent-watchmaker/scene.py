@@ -1,5 +1,8 @@
 """Penhallow No. 3: every picture on the page.
-Run: python scene.py --shot hero --out out [--scale 1] [--spp 96] [--dial persimmon --hands leaf --strap tan]
+All of them, rendered and encoded to images/ (about an hour on 4 CPU cores):
+    python scene.py --build            (add --draft for a quick pipeline check)
+One picture, to look at:
+    python scene.py --shot hero --out out [--scale .5] [--spp 32] [--dial persimmon --hands leaf --strap tan]
 Needs bpy 5.3, numpy, pillow, fonttools, brotli. 1 unit = 10 mm."""
 import bpy, bmesh, math, sys, os, random
 import numpy as np
@@ -287,7 +290,6 @@ def movement(layer=0,parent=None):
     for i in range(15):
         for f,r in ((0,.17),(.10,.175),(.30,.262),(.52,.268),(.50,.232),(.40,.175),(.7,.17)):
             a=(i+f)*TAU/15; pts.append((r*math.cos(a),r*math.sin(a)))
-    holes=[[( .055*math.cos(TAU*k/4)+r*math.cos(t),.055*math.sin(TAU*k/4)+r*math.sin(t)) for r,t in ((.02,0),)] for k in ()]
     hs=[[(r*math.cos(t),r*math.sin(t)) for r,t in [(.14,TAU*k/5+d) for d in np.linspace(.15,1.1,10)]+[(.065,TAU*k/5+d) for d in np.linspace(1.0,.25,6)]] for k in range(5)]
     prism('escape',[pts]+hs,.10,.13,polished,e,.004,None,1,(E[0],E[1],0))
     lathe('escaxle',[(.05,.13),(.045,.15),(.018,.155),(.018,.34),(0,.345)],polished,e,32,(E[0],E[1],0))
@@ -525,7 +527,7 @@ def strap(colname,parent,s,path,width=(2.18,1.82),tail=True,holes=False):
 def buckle_keeper(parent,frame,widthat,top,d,s,colname):
     col,thread,rough,suede=STRAPS[colname]; lm=leather_mat(col,rough,suede)
     p,tg,nr=frame(d); w=widthat(d)/2+.04
-    loop=[]; 
+    loop=[]
     for i in range(48):
         q=TAU*i/48; cx,cz=math.cos(q),math.sin(q)
         loop.append((w*math.copysign(abs(cx)**.25,cx),s*p.y,p.z+.07+.24*math.copysign(abs(cz)**.6,cz)))
@@ -535,7 +537,7 @@ def buckle_keeper(parent,frame,widthat,top,d,s,colname):
 # ---------------- whole watch ----------------
 def watch(parent=None,dialc='persimmon',hs='leaf',strapc='tan',glass=True,paths=None,holes=True):
     e=empty('watch',parent=parent)
-    case_body(e); dial(dialc,e,.56); hands(hs,e,.60)
+    case_body(e); dial(dialc,e,.56); hands(hs,e,.60,(10,12) if SHOT in ('hero','herop','dial') else (10,9))
     if glass: crystal(e,.735)
     paths=paths or ([(1.82,.26),(2.6,.20),(3.4,-.02),(4.4,-.06),(5.8,-.06),(7.2,-.06)],)*2
     f=strap(strapc,e,1,paths[0],(2.16,1.84),True,False)
@@ -555,7 +557,7 @@ def area(loc,target,sx,sy,power,colr,vis=False):
     o=link(bpy.data.objects.new('a',l)); o.location=loc; o.rotation_euler=(Vector(target)-Vector(loc)).to_track_quat('-Z','Y').to_euler(); o.visible_camera=False; return o
 def sun(az,el,strength,angle,colr):
     l=bpy.data.lights.new('s','SUN'); l.energy=strength; l.angle=math.radians(angle); l.color=colr
-    o=link(bpy.data.objects.new('s',l)); d=Vector((math.cos(el)*math.cos(az),math.cos(el)*math.sin(az),math.sin(el))) if False else None
+    o=link(bpy.data.objects.new('s',l))
     a,e_=math.radians(az),math.radians(el); d=Vector((math.cos(e_)*math.cos(a),math.cos(e_)*math.sin(a),math.sin(e_)))
     o.rotation_euler=(-d).to_track_quat('-Z','Y').to_euler(); return o
 def world(strength=.55):
@@ -577,7 +579,7 @@ def blinds(az,el,dist=14,slats=((-4.2,.5),(3.4,.9)),across=60):
         bm.faces.new([bm.verts.new(v) for v in q]); o=mesh('blind',bm,inkd,smooth=False); o.visible_camera=False; o.visible_glossy=False; o.visible_diffuse=False
 def camera(loc,target,lens,fstop=0,focus=None,roll=0,w=1600,h=1000,shift=(0,0)):
     cam=bpy.data.cameras.new('c'); o=link(bpy.data.objects.new('c',cam)); sc.camera=o; cam.lens=lens; cam.sensor_width=36; cam.sensor_fit='AUTO'
-    o.location=loc; q=(Vector(target)-Vector(loc)).to_track_quat('-Z','Y'); o.rotation_mode='QUATERNION'; o.rotation_quaternion=q@Matrix.Rotation(math.radians(roll),3,'Z').to_quaternion()
+    o.location=loc; q=(Vector(target)-Vector(loc)).to_track_quat('-Z','Y'); o.rotation_mode='QUATERNION'; o.rotation_quaternion=q @ Matrix.Rotation(math.radians(roll),3,'Z').to_quaternion()
     cam.shift_x,cam.shift_y=shift
     if fstop:
         cam.dof.use_dof=True; cam.dof.focus_distance=(Vector(focus or target)-Vector(loc)).length
@@ -660,6 +662,43 @@ def layout():
     for i in range(7):
         e=put(2.6+i*.42,-3.6,-.15); jewel(0,0,0,.07,e,i%2==0)
 
+
+# the dial square cut from the top view; the page lays it over the watch at the same place
+DIAL_BOX='.2673,.3136,.7327,.6864'
+def build():
+    import subprocess, tempfile
+    from PIL import Image
+    draft='--draft' in argv       # minutes, not an hour: checks the pipeline and leaves images/ alone
+    tmp=tempfile.mkdtemp(prefix='penhallow-'); img=os.path.join(tmp if draft else HERE,'images'); os.makedirs(img,exist_ok=True)
+    def r(name,shot,spp=80,*extra):
+        if draft:
+            spp=1; extra=list(extra)
+            if '--scale' in extra: extra[extra.index('--scale')+1]='.15'
+            else: extra+=['--scale','.15']
+        subprocess.run([sys.executable,os.path.abspath(__file__),'--shot',shot,'--name',name,'--out',tmp,'--spp',str(spp),*extra],check=True,stdout=subprocess.DEVNULL)
+    def save(src,dst,q,width=None,crop=None):
+        im=Image.open(f'{tmp}/{src}.png').convert('RGB')
+        if crop: im=im.crop(tuple(round(v*(im.height if i%2 else im.width)) for i,v in enumerate(crop)))
+        if width: im=im.resize((width,round(im.height*width/im.width)),Image.LANCZOS)
+        im.save(f'{img}/{dst}.webp','WEBP',quality=q,method=6)
+    for n,shot in (('hero','hero'),('herop','herop'),('dial','dial'),('balance','balance')): r(n,shot,96)
+    for i in range(3): r(f'move{i}','move',80,'--layer',str(i),'--scale','.91')
+    r('parts','parts'); r('strap','strap')
+    save('hero','hero',80); save('herop','hero-phone',76,750)
+    save('dial','dial',68); save('dial','dial-s',70,800)
+    save('balance','balance',76); save('balance','balance-s',72,800)
+    for i in range(3): save(f'move{i}',f'move{i}',62,880)
+    save('parts','parts',64); save('parts','parts-s',62,750,(.02,0,.68,1))
+    save('strap','strap',66,1200); save('strap','strap-s',68,700)
+    for st in STRAPS:
+        r(f'face-{st}','face',80,'--strap',st,'--scale','1.1111'); save(f'face-{st}',f'face-{st}',66,900)
+    for d in DIALS:
+        for h in ('leaf','moon','baton'):
+            n=f'dial-{d}-{h}'; r(n,'crop',80,'--dial',d,'--hands',h,'--border',DIAL_BOX,'--scale','1.1111'); save(n,n,68,400)
+    print('pictures in',img)
+
+if '--build' in argv:
+    build(); sys.exit()
 shot()
 if BORDER:
     x0,y0,x1,y1=map(float,BORDER.split(','))
