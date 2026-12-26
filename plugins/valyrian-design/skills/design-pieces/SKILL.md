@@ -35,6 +35,7 @@ KB is the piece's own files. Pieces marked three.js share one more file of about
 | `paper-globe` | 3D | Places on a map: offices, travel, shipping | 258 | yes |
 | `perfume-bottle` | 3D | Product hero, turned by hand | 183 |  |
 | `vinyl-player` | 3D | Audio player | 240 | yes |
+| `book-spines` | Navigation | Site menu or tabs, up to a shelf of books | 152 | yes |
 | `drawer-nav` | Navigation | Site navigation, catalogue or archive | 163 |  |
 | `moon-phases` | Navigation | Dock or tabs, up to five | 213 |  |
 | `terrazzo-tabs` | Navigation | Segmented control, tabs | 191 |  |
@@ -59,11 +60,13 @@ KB is the piece's own files. Pieces marked three.js share one more file of about
 | `potion` | Loader | Progress, short waits | 95 | yes |
 | `balloon-words` | Text | Celebration heading | 99 |  |
 | `gold-leaf` | Text | Heading uncovered by rubbing | 210 |  |
+| `letterpress-title` | Text | Heading in any words, for print, craft or events | 235 |  |
 | `molten-title` | Text | Opening title with a build-up | 211 |  |
 | `moon-ink` | Text | Quiet, dark heading | 185 |  |
 | `neon-sign` | Text | Sign or heading that switches on | 34 |  |
 | `split-flap` | Text | Changing words: times, status, counts | 447 | yes |
 | `crystal-cavern` | Background | Full-screen dark scene | 117 |  |
+| `leaf-shadow` | Background | Warm, quiet backdrop that text stays readable on | 360 |  |
 | `mist-valley` | Background | Full-screen dark scene | 319 | yes |
 | `night-sea` | Background | Full-screen dark scene | 153 |  |
 | `rain-window` | Background | Full-screen scene over your own picture | 174 |  |
