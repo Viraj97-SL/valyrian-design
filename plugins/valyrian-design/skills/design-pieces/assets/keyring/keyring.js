@@ -221,7 +221,7 @@ export function mount(element, options = {}) {
   function resize() {
     W = Math.max(1, root.clientWidth); H = Math.max(1, root.clientHeight); renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1)); renderer.setSize(W, H, false); renderer.getDrawingBufferSize(size2); hdr.setSize(size2.x, size2.y); sharp.setSize(size2.x, size2.y); g1.setSize(Math.ceil(size2.x / 4), Math.ceil(size2.y / 4)); g2.setSize(Math.ceil(size2.x / 4), Math.ceil(size2.y / 4))
     const T = Math.tan(12 * Math.PI / 180), asp = W / H, d = Math.max(1.95 / (.80 * 2 * T), 1.92 / (.95 * 2 * T * asp)) + RING * .6, el = .27, cy = -.52; camera.aspect = asp; camera.position.set(0, cy + Math.sin(el) * d, Math.cos(el) * d); camera.lookAt(0, cy, 0); camera.updateProjectionMatrix(); camera.updateMatrixWorld(); for (const m of [crevice, final]) m.uniforms.c.value.set(.5, 30, .5 / T, d - RING * .55); // near, far, focal, focus
-    scene.fog.near = d - RING; scene.fog.far = d + 2.4; root.style.setProperty('--u', H / (2 * T * (d - RING))); wake()
+    scene.fog.near = d - RING; scene.fog.far = d + 2.4; root.style.setProperty('--u', H / (2 * T * (d - RING)) + 'px'); wake()
   }
 
   /* ----------------------------------------------------------------------- input */

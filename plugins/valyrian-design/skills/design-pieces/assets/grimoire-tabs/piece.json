@@ -1,0 +1,33 @@
+{
+  "id": "grimoire-tabs",
+  "title": "The Marked Book",
+  "category": "Navigation",
+  "what": "Tabs as the ribbon markers of a thick old book. Pull one and the leaves between here and there lift, bend, let the window light through and fall open at the section, where the words are real HTML lying on the page.",
+  "touch": "Press a ribbon or its name, use the arrow keys, or swipe across the pages. Jump from the first ribbon to the last to see several leaves in the air at once.",
+  "tech": "three.js, path-traced plate relit by ratio, bending leaf geometry in the vertex shader, translucent paper, ray-tested leaf shadows, live HTML placed with matrix3d",
+  "tags": [
+    "navigation",
+    "tabs",
+    "tablist",
+    "book",
+    "paper",
+    "leather",
+    "brass",
+    "ribbon",
+    "page turn",
+    "translucency",
+    "webgl"
+  ],
+  "size_kb": 238,
+  "files": [
+    "grimoire-tabs.js",
+    "grimoire-tabs.tsx",
+    "book.webp",
+    "cloth.webp",
+    "imfell-roman.woff2",
+    "imfell-italic.woff2",
+    "imfell-OFL.txt",
+    "still.webp"
+  ],
+  "prompt": "Build tabs as a thick old book lying open on ochre cloth. Choosing a tab must make real pages lift, bend and fall. It must look like a photograph.\n\nMethod: path-trace the open book with blank pages, seen from 62 degrees above: worn brown leather boards, brass corner guards, clasps on straps, about 45 separately modelled leaves a side with uneven edges, coarse cloth. Use the render as the background.\n\nPages: each section is an HTML panel laid on the page with a matrix3d computed from the projected page corners, so text stays selectable and readable by assistive technology. The right page holds the text, the left an ink engraving drawn on canvas. Set type in an old roman face, 14 pixels or larger. On a phone, frame the right-hand page.\n\nTurning leaf: a strip of 28 segments whose slope at each point runs from the resting curve of the right page to its mirror on the left, by a progress value between 0 and 1. The free edge gets extra progress from a spring: it is pulled ahead at first, then trails in the air. Give one corner a small lead. Lengths must never stretch.\n\nRelighting: texture the leaf with the photograph of the page it left, and multiply by light now divided by light at rest. At both ends of the turn it then matches the photograph exactly. When the sheet stands between the window and the eye, add warm light coming through it, with the printing on the far side as a faint ghost. For shadows, test a ray from each point to the window against each leaf's bent cross-section, softer with distance.\n\nWords in flight: measure every word of the HTML where the browser placed it, draw it at that spot on a canvas, and put that on the leaves. Show the live HTML only while the book is still.\n\nPhysics: a hand force of 13.5 lifts until just past upright, then gravity of 6.2 times the cosine of the angle takes over, with air drag 2.1 and a cushion before landing. Run it at 0.6 speed: about 1.3 seconds for one step. Neighbouring sections turn two leaves, distant ones up to six, started 0.12 seconds apart. If another tab is chosen in mid-turn, hurry, then go on.\n\nRibbons: five faded silk ribbons leave the block at the depth of their chapter and drape over the edge onto the cloth, names beneath. The chosen one slides out further on a spring and brightens.\n\nControl: tablist, tabs and tabpanels, roving tabindex, arrows, Home, End, swipe. Clear gold focus ring. With reduced motion swap the pages with a short fade. Without WebGL show the text on a plain paper card with the same tabs. Pause off screen, cap pixel ratio at 2."
+}

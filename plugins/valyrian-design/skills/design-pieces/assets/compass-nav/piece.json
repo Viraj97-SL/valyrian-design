@@ -1,0 +1,33 @@
+{
+  "id": "compass-nav",
+  "title": "The Chart Table",
+  "category": "Navigation",
+  "what": "Section navigation as a ship's compass in a brass-cornered box, lying on a sea chart in morning window light. Turn the brass ring to a name and the blued needle chases the mark, swings past, comes back and settles while the window slides across the domed glass.",
+  "touch": "Drag the brass ring round and let go near a name, or press a name. Press the glass to rock the bowl on its gimbals. Arrow keys work too.",
+  "tech": "three.js, path-traced background plates with matched live geometry, screen-space engraving, analytic window reflection on a dome, damped magnet and gimbal springs",
+  "tags": [
+    "navigation",
+    "radial",
+    "tabs",
+    "compass",
+    "brass",
+    "glass",
+    "mahogany",
+    "daylight",
+    "physics",
+    "drag",
+    "webgl"
+  ],
+  "size_kb": 181,
+  "files": [
+    "compass-nav.js",
+    "compass-nav.tsx",
+    "table.webp",
+    "chart.webp",
+    "room.webp",
+    "imfell-italic.woff2",
+    "imfell-OFL.txt",
+    "still.webp"
+  ],
+  "prompt": "Build radial site navigation as an old ship's compass lying on a sea chart. It must look like a photograph taken in morning window light.\n\nMethod: path-trace the parts that never move (chart, table, box, their shadows) as two image plates from one fixed camera, a sharp one for the box and a soft wide one for the sheet. Draw everything that moves live in three.js with exactly the same camera, sun direction and lens. Also render a small panorama from inside the box and use it, plus a bright nine-pane window, as the reflection environment.\n\nObject: a square open box in oiled mahogany, 2.84 units wide, with brass corner straps, countersunk screws and a dark baize floor. Inside hangs a brass gimbal ring on left and right pins, and in it a bowl on front and back pins. The bowl holds an aged paper card with a 32-point rose, a blued steel needle with a ring near its tip and a small counterweight, and a domed glass. Around the glass sits a turning brass ring with a coin edge, engraved degrees and a red enamel arrowhead. Camera 54 degrees above the horizon, long lens.\n\nLight: one low warm sun through a barred window from the upper left, soft sky fill, warm dim room. Bars of shadow cross the chart.\n\nGlass: draw only its reflections. For each pixel reflect the view ray off the dome, test it against the nine panes, and multiply by Fresnel. Add a fainter second image and a little dust. When the bowl rocks, the window must slide over the dome.\n\nPhysics: ring spring stiffness 95, damping 15. Needle torque 27 times the sine of its error, damping 1.75, so it overshoots by about half on a long swing, then settles in three or four swings. The card is dragged by the needle (stiffness 9, damping 1.5). Bowl lean: stiffness 46, damping 2.6, kicked by the needle's acceleration. At rest everything drifts by about half a degree, as at sea.\n\nNames: HTML text in an old italic face, set around the box like ink on the chart, clear of the box's shadow. At rest each lies back 38 degrees into the paper. The chosen one stands up, grows by a third, turns oxblood and casts a soft shadow.\n\nControl: a nav of links with aria-current when items have hrefs, otherwise a tablist with aria-selected, roving tabindex and linked panels. Arrow keys, Home and End move. Dragging the ring selects the nearest name on release. Targets are at least 44 pixels. Focus is an oxblood outline on pale paper. With reduced motion the needle goes straight to its place with a short fade. Pause off screen, cap pixel ratio at 2, draw less often at rest, and show a still with plain links when WebGL is missing."
+}

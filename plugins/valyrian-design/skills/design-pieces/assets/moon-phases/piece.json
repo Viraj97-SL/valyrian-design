@@ -1,0 +1,34 @@
+{
+  "id": "moon-phases",
+  "title": "Five Moons",
+  "category": "Navigation",
+  "what": "A dock of five cratered stone moons in a hollow carved from pale travertine. The chosen moon is full and lights the stone around it; the others wane away from it on either side. Choose another and the light rolls round while the rest follow like a tide.",
+  "touch": "Press a moon, or use the arrow keys. Press the full one again to send it through a whole month. Give it a box 64 pixels high and it becomes a bottom bar.",
+  "tech": "plain WebGL2, no library, procedural crater atlas baked on the GPU, per-pixel crater shadows, path-traced slab with a three-direction bounce-light map",
+  "tags": [
+    "navigation",
+    "dock",
+    "tab bar",
+    "bottom bar",
+    "tabs",
+    "moon",
+    "stone",
+    "travertine",
+    "craters",
+    "compact",
+    "webgl2"
+  ],
+  "size_kb": 213,
+  "files": [
+    "moon-phases.js",
+    "moon-phases.tsx",
+    "slab.webp",
+    "slab-glow.webp",
+    "bar.webp",
+    "bar-glow.webp",
+    "imfell-sc.woff2",
+    "imfell-OFL.txt",
+    "still.webp"
+  ],
+  "prompt": "Build a navigation dock of five moons in raw WebGL2, no library, one full-screen rectangle. It must look like a photograph of real stone at dusk, and it must also work as a 64 pixel high bottom bar.\n\nSlab: path-trace a travertine panel with a capsule-shaped hollow carved into it: quarter-round walls, a beaded lip, a border with 30 small notches like nights of the month, pits and tool marks. Light it with dim blue dusk and a weak warm lamp from the upper left. Render a second image of the light a full moon would throw back into the hollow, once lit from its left, once from the front and once from its right, and store those in red, green and blue. For the bar, render a plain running trough that can extend to any width.\n\nMoons: on the graphics card, once, bake an atlas of five hemispheres. Use five generations of impact craters from cellular noise, each with a flat floor, raised rim and ejecta, bigger ones with a central peak, plus darker smooth seas and fine grain. Store slope, height and tone. Draw each moon as an exact sphere. Shade it like dusty ground, a mix of Lambert and Lommel-Seeliger, so a full disc is evenly bright. March nine steps over the heights towards the sun so rims cast shadows, longest at the terminator. On the dark side keep faint dusk, the lamp and a neighbour's shine.\n\nPhases: the chosen moon is full. Others have their light turned by 1.30, 2.04, 2.46 and 2.72 radians with distance, always lit from the side the chosen moon is on. The hollow glows according to every moon's current phase.\n\nPhysics: each light angle is a spring, stiffness 34, damping 6.2, passing full by about a tenth before settling. Neighbours start 85 milliseconds later per step, like a tide. The stone rocks in its socket (stiffness 16, damping 2.4). Hovering turns a moon slightly towards full. Pressing the full moon again runs a whole lunar cycle. At rest there is a very slow sway.\n\nNames: HTML in old small capitals under each moon, shaded as if cut into the stone. The chosen one is warm and softly lit. At least 15 pixels on the stage and 12 in the bar.\n\nControl: a nav of links with aria-current when items have hrefs, otherwise a tablist with aria-selected, roving tabindex and linked panels. Left, Right, Home and End move. The focus ring is a pale circle round the moon and a frame on its name. With reduced motion, change phase with a short fade. Draw about 15 frames a second at rest, pause off screen, cap pixel ratio at 2, rebuild after a lost context, and show a still with plain links when WebGL2 is missing."
+}
