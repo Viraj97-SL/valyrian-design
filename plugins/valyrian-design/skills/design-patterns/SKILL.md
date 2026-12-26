@@ -4,7 +4,7 @@ description: Working, dependency-free page parts to build from, including hero s
 license: MIT
 compatibility: Plain HTML, CSS and JavaScript that can be adapted to any framework.
 metadata:
-  version: "0.4.0"
+  version: "0.5.0"
 ---
 
 # Design patterns

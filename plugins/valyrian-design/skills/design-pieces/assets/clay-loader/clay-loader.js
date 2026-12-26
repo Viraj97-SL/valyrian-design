@@ -116,7 +116,7 @@ export function mount(element, options = {}) {
         const k = press.on && !end ? .115 : 0; press.v += (170 * (k - press.x) - 15 * press.v) * dt; press.x += press.v * dt; if (end && pour === 1 && !speed && Math.abs(press.x) < .001) live = false; }
       const m = quiet ? 0 : 1; cx += (px * m - cx) * Math.min(1, dt * 3); cy += (py * m - cy) * Math.min(1, dt * 3); if (Math.abs(px * m - cx) + Math.abs(py * m - cy) > .004) live = true; look(); return live; }
     function render() {
-      shape(); const k = canvas.width / W, wet = 1 - smooth(.0, .5, pour), wob = 1 - smooth(.02, .17, Math.max(s, cone * .16)), wall = rgb(o.stage), a = -spin, off = .075 * wob; const common = p => { p.use(); p.f('uEye', ...cam.e); p.f('uWall', ...wall); p.f('uRes', canvas.width, canvas.height); p.f('uTime', time); p.f('uSpin', a); p.f('uTop', top); gl.uniform1fv(gl.getUniformLocation(gl.getParameter(gl.CURRENT_PROGRAM), 'uRad'), rad); p.f('uWet', wet); p.f('uSlip', 1); };
+      if (gl.isContextLost()) return; shape(); const k = canvas.width / W, wet = 1 - smooth(.0, .5, pour), wob = 1 - smooth(.02, .17, Math.max(s, cone * .16)), wall = rgb(o.stage), a = -spin, off = .075 * wob; const common = p => { p.use(); p.f('uEye', ...cam.e); p.f('uWall', ...wall); p.f('uRes', canvas.width, canvas.height); p.f('uTime', time); p.f('uSpin', a); p.f('uTop', top); gl.uniform1fv(gl.getUniformLocation(gl.getParameter(gl.CURRENT_PROGRAM), 'uRad'), rad); p.f('uWet', wet); p.f('uSlip', 1); };
       gl.disable(gl.DEPTH_TEST); common(room); room.f('uX', ...cam.X); room.f('uY', ...cam.Y); room.f('uZ', ...cam.Z); room.f('uFoc', foc * k); room.f('uMid', canvas.width / 2, canvas.height / 2 + mid[1] * k, 0, 0); P.draw();
       gl.enable(gl.DEPTH_TEST); gl.clear(gl.DEPTH_BUFFER_BIT); common(pot); gl.uniform4fv(gl.getUniformLocation(gl.getParameter(gl.CURRENT_PROGRAM), 'uProf'), prof); pot.m('uCam', [...cam.X, ...cam.Y, ...cam.Z]); pot.f('uEyeV', ...cam.e); pot.f('uLens', 2 * foc / W, 2 * foc / H, 0, 2 * mid[1] / H); pot.f('uSpinV', spin); pot.f('uLump', .085 * wob); pot.f('uOff', Math.cos(spin) * off, Math.sin(spin) * off); pot.f('uGroove', smooth(.16, .45, s) * (1 - cone * .4) + cone * .5); pot.f('uPour', pour); pot.f('uClay', ...rgb(o.clay)); pot.f('uGlaze', ...rgb(o.glaze)); gl.bindVertexArray(vao); gl.drawElements(gl.TRIANGLES, idx.length, gl.UNSIGNED_SHORT, 0); gl.bindVertexArray(null); }
     const local = e => { const r = element.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }, heightAt = y => .80 + (H / 2 - mid[1] - y) / (foc / DIST) / Math.cos(UP);
@@ -151,15 +151,41 @@ function painter(canvas, attrs = {}) {
 }
 const picture = src => new Promise((yes, no) => { const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => yes(i); i.onerror = () => no(new Error(`missing ${src}`)); i.src = src; });
 
-/** One animation loop. step(dt) says whether anything still moves; at rest every third frame is drawn, and none with reduced motion. */
+/**
+ * Smooth in motion, sharp at rest. Slow frames lower the resolution, but only while something moves and never in the first
+ * second, when shaders compile; 0.3 s after it comes to rest every pixel is back, and pictures at rest are rationed.
+ */
+function pacer(fps = 30, heavy = true) {
+  let age = 0, still = 0, run = 0, low = 1, was = 1, n = 0, bad = 0, sum = 0, mean = 0, given = false, shown = 0, gap = 0, late = 0, back = 9;
+  const P = {
+    scale: 1, get calm() { return P.scale === 1; },
+    /** Pixels per CSS pixel: 2 at most, 1.5 for heavy shaders on a phone, and 2.6 million in all. */
+    ratio(w, h, least = 0) { const phone = heavy && Math.min(innerWidth, innerHeight) < 600 && matchMedia('(pointer:coarse)').matches; return Math.min(Math.max(devicePixelRatio || 1, least), phone ? 1.5 : 2, Math.sqrt(2.6e6 / (w * h))) * P.scale; },
+    /** Is the next picture at rest due? Slow machines get fewer of them. */
+    due(now, every = Math.max(gap, 1000 / fps / low)) { if (now - shown < every - 4) return false; shown = now; return true; },
+    /** After each picture: seconds since the last one, and whether anything moves. True when the size has to change. */
+    tick(raw, moving, limit = 1 / 42) {
+      raw = Math.min(raw, .5); age += raw; still = moving ? 0 : still + raw; run = moving ? run + raw : 0; back += raw;
+      if (!moving || given || age < 1) n = bad = sum = 0;
+      else { n++; sum += raw; if (raw > limit) bad++;
+        if (n === 24 || sum > .7) { const m = sum / n; if (bad > n * .6) { if (mean && m > mean * .9 && m < .036) { low = was; given = true; } // fewer pixels did not help: the screen itself is slow
+          else if (low > .5) { was = low; mean = m; low = Math.max(.5, low * Math.min(.85, Math.sqrt(limit * .7 / m))); } } n = bad = sum = 0; } }
+      if (still > .6) { late = raw > Math.max(gap / 1000, 1 / fps / low) * 1.3 ? Math.max(0, late) + 1 : Math.min(0, late) - 1; // even that is too much: leave the machine half its time, and ask again later
+        if (late > 3) { gap = Math.min(160, raw * 2000); late = 0; } else if (late < -24) { gap *= .6; late = 0; } }
+      const want = moving ? run > (back < 2 ? .4 : .1) ? low : P.scale : still > .28 ? 1 : P.scale; if (want === P.scale) return false; if (!moving) back = 0; P.scale = want; return true;
+    } };
+  return P;
+}
+
+/** One animation loop. step(dt) says whether anything still moves; at rest 20 pictures a second are drawn, and none with reduced motion. */
 function clock(element, on, calm, { step, render, resize, hz = 120, sleep = false }) {
-  let raf = 0, last = 0, seen = true, live = true, manual = false, dead = false, scale = 1, slow = 0, n = 0, odd = 0;
-  const able = () => seen && !document.hidden && !manual && !dead, loop = () => { if (!raf && able() && (live || !(sleep || calm.matches))) raf = requestAnimationFrame(frame); };
+  let raf = 0, last = 0, seen = true, live = true, manual = false, dead = false; const pace = pacer(20);
+  const able = () => seen && !document.hidden && !manual && !dead, loop = () => { if (!raf && able() && (live || !(sleep || calm.matches) || !pace.calm)) raf = requestAnimationFrame(frame); };
   const run = s => { let any = false; for (let k = Math.max(1, Math.ceil(s * hz - 1e-6)), h = s / k; k--;) any = step(h) || any; return any; };
-  const size = () => resize(clamp(devicePixelRatio || 1, 1, 2) * scale);
+  const size = () => { const r = pace.ratio(element.clientWidth || 1, element.clientHeight || 1, 1); resize(r, r / pace.scale); };
   function frame(now) {
-    raf = 0; if (!live && (odd = (odd + 1) % 3)) return loop(); const raw = last ? (now - last) / 1000 : 1 / 60; last = now;
-    if (live && raw < .5) { slow += raw; if (++n === 40) { if (slow / n > 1 / 42 && scale > .55) { scale = Math.max(.55, scale * .85); size(); } slow = n = 0; } }   // too slow: fewer pixels
+    raf = 0; if (!live && !pace.due(now)) return loop(); const raw = last ? (now - last) / 1000 : 1 / 60; last = now;
+    if (pace.tick(raw, live)) size();
     live = run(Math.min(raw, .1)); render(); loop(); }
   const wake = () => { if (!able()) { cancelAnimationFrame(raf); raf = 0; } else if (!raf) { last = 0; loop(); } }, poke = () => { live = true; wake(); };
   const io = new IntersectionObserver(x => { seen = x[x.length - 1].isIntersecting; wake(); }), ro = new ResizeObserver(() => { size(); if (!manual) { live = run(1 / 240); render(); } wake(); });

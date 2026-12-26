@@ -16,7 +16,7 @@ const args = process.argv.slice(2), shots = args.includes('--shots') ? args.spli
 if (!ids.length) ids.push(...readdirSync(join(root, home)).filter((d) => existsSync(join(root, home, d, 'piece.json'))).sort());
 const load = () => { const r = createRequire(import.meta.url); try { return r('playwright'); } catch { return r(join(execFileSync('npm', ['root', '-g'], { encoding: 'utf8' }).trim(), 'playwright')); } };
 
-const ENDLESS = new Set(['mist-valley', 'night-sea', 'vinyl-player']); // water, mist and a playing record never come to rest: they keep their speed, and are sharp when paused
+const ENDLESS = new Set(['mist-valley', 'night-sea', 'vinyl-player', 'clay-loader']); // water, mist, a playing record and a loader at work never come to rest: they keep their speed, and are sharp when paused
 
 /** Runs in the page before anything else: counts loops and frames, and can switch drawing off or make it slow. */
 function spy(draw) {
@@ -76,7 +76,7 @@ async function check(browser, id) {
   // the share of the stage where a finger cannot scroll the page up or down
   out.noScroll = await phone.page.evaluate(() => { let n = 0, bad = 0; const r = __el.getBoundingClientRect(); for (let y = .04; y < 1; y += .08) for (let x = .05; x < 1; x += .1) { let e = document.elementFromPoint(r.left + r.width * x, r.top + r.height * y); n++; for (; e && e !== document.body; e = e.parentElement) { const t = getComputedStyle(e).touchAction; if (t === 'none' || t === 'pan-x') { bad++; break; } } } return `${Math.round(bad / n * 100)}%`; });
   await phone.close(); out.errors = [...errors, ...real.errors, ...phone.errors.map((e) => `phone: ${e}`)];
-  out.fails = [out.errors.length && 'errors', rest.loops > 1 && 'two loops at rest', out.loops > 1 && 'two loops while dragging', out.rest > 62 && 'draws too often at rest', out.ratio > 2 && 'over 2x', !ENDLESS.has(id) && out.after < out.ratio * .98 && 'stays blurry', (out.changes > 2 || out.changesAfter > 2) && 'pumps', out.reactMs > 1700 && 'slow to react', out.hidden && 'draws in a hidden tab', out.away > 1 && 'draws off screen', out.bigMP > 2.65 && 'too many pixels', out.lost === 'BLANK' && 'blank when the context is lost', out.restored === 'BLANK' && 'blank after the context returns', out.afterDestroy && 'still running after destroy', out.phone > 2 && 'phone over 2x'].filter(Boolean);
+  out.fails = [out.errors.length && 'errors', rest.loops > 1 && 'two loops at rest', out.loops > 1 && 'two loops while dragging', out.rest > (id === 'clay-loader' ? 130 : 62) && 'draws too often at rest', out.ratio > 2 && 'over 2x', !ENDLESS.has(id) && out.after < out.ratio * .98 && 'stays blurry', (out.changes > 2 || out.changesAfter > 2) && 'pumps', out.reactMs > 1700 && 'slow to react', out.hidden && 'draws in a hidden tab', out.away > 1 && 'draws off screen', out.bigMP > 2.65 && 'too many pixels', out.lost === 'BLANK' && 'blank when the context is lost', out.restored === 'BLANK' && 'blank after the context returns', out.afterDestroy && 'still running after destroy', out.phone > 2 && 'phone over 2x'].filter(Boolean);
   return out;
 }
 

@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.5.0
+
+53 pieces and two films.
 
 - Pieces stay sharp at rest, draw far fewer pixels on large screens, idle at 30 frames a second or less, and survive a lost graphics context. `tests/browser/pieces.mjs` measures this
 - Second film: The last move, a marble chess game that ends in checkmate, with its Blender scene
