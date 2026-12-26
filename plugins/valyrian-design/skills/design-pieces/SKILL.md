@@ -16,6 +16,7 @@ KB is the piece's own files. Pieces marked three.js share one more file of about
 <!-- table:start -->
 | Folder in `assets/` | Kind | Use it for | KB | three.js |
 |---|---|---|---|---|
+| `brass-bell` | Button | Call for help or send a request | 170 |  |
 | `citrus-slice` | Button | Like, vote or count | 266 |  |
 | `crystal-key` | Button | Main call to action | 451 | yes |
 | `door-knocker` | Button | Call, notify, ask to enter | 386 | yes |
@@ -48,6 +49,7 @@ KB is the piece's own files. Pieces marked three.js share one more file of about
 | `sealed-letter` | Card | Invitation or message | 249 | yes |
 | `foil-card` | Card | Membership, prize or profile card | 175 | yes |
 | `balance-scales` | Input | Split between two things | 64 | yes |
+| `film-camera-dial` | Input | Choose one of up to eight options | 360 |  |
 | `glass-search` | Input | Search | 169 |  |
 | `hourglass` | Input | Set and run a timer | 123 | yes |
 | `quill-ink` | Input | Signature | 109 | yes |

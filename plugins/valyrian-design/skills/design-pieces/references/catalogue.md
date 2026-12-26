@@ -5,6 +5,7 @@ Read the rows for the few you are considering. Each folder also has `still.webp`
 <!-- table:start -->
 | Folder in `assets/` | What it looks and feels like |
 |---|---|
+| `brass-bell` | A polished hotel reception bell on a travertine counter, with the window and the lamps of the room in its dome. Press it and the plunger drops, the bell is struck, the dome shivers and everything reflected in it ripples. |
 | `citrus-slice` | Half a blood orange on wet black slate, sun coming in low behind it. Press it and it is squeezed: the pulp bulges, juice beads and sprays into the light, and one drop runs down over the stone into a small red pool where the count goes up. |
 | `crystal-key` | A cut crystal button in a brass collar on sunlit plaster. It sinks against a hard stop and turns one notch, and the colours the sun throws through it slide and flare across the wall. |
 | `door-knocker` | A horned beast in old bronze holds a heavy ring in its teeth on a weathered oak door. The ring strikes, the boards shudder and shed dust, a lamp comes on behind the gaps, two feet stop at the sill, and the beast opens its eyes when you are answered. |
@@ -37,6 +38,7 @@ Read the rows for the few you are considering. Each folder also has `still.webp`
 | `sealed-letter` | A folded sheet of heavy cotton paper held shut by crimson wax. The seal snaps along a ragged crack, crumbs scatter, and the sheet opens flap by flap with daylight sliding over the creases. The writing is real, selectable HTML. |
 | `foil-card` | A thick cotton fortune card with a window cut into it. Behind the window a moon, a tower and three running tides sit on separate sheets of paper, and the foil sky throws colour only when the angle changes. |
 | `balance-scales` | A slider for splitting one whole between two sides, as a brass balance on a green marble foot. Move the split and coins leap from pan to pan, each landing with a knock that swings the beam, sways the chains and slowly settles. |
+| `film-camera-dial` | The satin top plate of an invented camera, black pebbled leather under it, on an ochre sweep. A heavy knurled dial engraved with your eight options clicks round under your hand while the streaks of light in its spun face stay with the lamp. |
 | `glass-search` | A search field that is a bar of thick optical glass lying on a printed photograph of poppies. Stems jump and swell as they pass beneath it. Focus lifts it off the page, warm light gathers in its rim, and suggestions slide out from under it as thinner strips of glass. |
 | `hourglass` | A blown-glass hourglass in brass and walnut that sets a timer by being tipped. Sand rides with the glass, breaks into a slide when it gets too steep, and pours from bulb to bulb; let go and it swings upright and runs for exactly the time you chose. |
 | `quill-ink` | A signature pad where a barred feather quill follows your hand and lays wet ink on laid paper. The line shines, sinks into the fibres, creeps along them and dries, and if you hesitate it leaves a blot. |
