@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Two handbook chapters: pictures and art direction, and the modern web toolkit
 - Pieces are listed by the job they do and what they weigh, with the longer descriptions in a separate catalogue
 - React wrappers carry `'use client'`, so they can be imported in the Next.js App Router
 - Clearer limits between the skills: when a film is worth it, when to review before redesigning, and flat templates described as layout drafts

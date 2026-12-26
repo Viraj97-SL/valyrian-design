@@ -63,6 +63,8 @@ Then open the address it prints. It needs Node 22 or later and installs nothing.
 13. [Case studies of real sites](plugins/valyrian-design/skills/design-handbook/references/13-case-studies.md)
 14. [Trends](plugins/valyrian-design/skills/design-handbook/references/14-trends.md)
 15. [Process and spec-driven work](plugins/valyrian-design/skills/design-handbook/references/15-process.md)
+16. [Pictures and art direction](plugins/valyrian-design/skills/design-handbook/references/16-pictures-and-art-direction.md)
+17. [The modern web toolkit](plugins/valyrian-design/skills/design-handbook/references/17-the-modern-web-toolkit.md)
 
 ## Why
 
