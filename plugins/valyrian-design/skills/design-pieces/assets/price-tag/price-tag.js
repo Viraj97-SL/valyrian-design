@@ -125,12 +125,14 @@ function pacer(fps = 30, heavy = true) {
 
 /**
  * options: { name, note, price, size, details: [[label, value]], footer, ink='#1b2440', edge='#c8401f', paper='#f4ecdd', side='front', hint='Turn over for details' }
- *          stage: any CSS colour to dye the linen. edge: 'fade' melts the picture into the page.
+ *          stage: any CSS colour to dye the linen. edge: 'fade' melts the picture into the page (the painted edge's colour is then edgeColor).
  * events:  price-tag:flip {side} as it starts to turn, price-tag:settled {side}
  */
 export function mount(element, options = {}) {
   const o = { name: '', note: '', price: '', size: '', details: [], footer: '', ink: '#1b2440', edge: '#c8401f', paper: '#f4ecdd', side: 'front', hint: 'Turn over for details', ...options };
   const calm = matchMedia('(prefers-reduced-motion: reduce)'), ac = new AbortController(), on = (t, n, f, x) => t.addEventListener(n, f, { signal: ac.signal, ...x }), make = (tag, cls) => { const n = document.createElement(tag); n.className = cls; return n; };
+  // `edge` has always been the colour of the card's painted edge here: 'fade' asks for the soft edge instead
+  const soften = o.edge === 'fade'; if (soften) o.edge = o.edgeColor || '#c8401f';
   // a stage colour of the caller's own dyes the linen: met exactly on screen. The curve here ends with a little
   // extra saturation, which is undone first
   const own = colour(options.stage), before = element.style.backgroundColor; let unfade = () => {}, mean = 1;
@@ -139,14 +141,14 @@ export function mount(element, options = {}) {
   /** The average light in one of the two photographs of the cloth. */
   const brightness = img => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(img, 0, 0, 64, 64); const d = x.getImageData(0, 0, 64, 64).data; let sum = 0; for (let i = 0; i < d.length; i += 4) sum += .2126 * (d[i] / 255) ** 2.2 + .7152 * (d[i + 1] / 255) ** 2.2 + .0722 * (d[i + 2] / 255) ** 2.2; return sum / 4096 * MAX; };
   if (own) element.style.backgroundColor = hex(own);
-  if (o.edge === 'fade') element.style.backgroundColor = 'transparent';
+  if (soften) element.style.backgroundColor = 'transparent';
   element.classList.add('pt'); const css = make('style', ''); css.textContent = CSS; const btn = make('button', 'pt-hit'); btn.type = 'button'; const text = make('div', 'pt-sr'), live = make('div', 'pt-sr'); live.setAttribute('role', 'status'); text.id = `pt-${Math.random().toString(36).slice(2, 8)}`; btn.setAttribute('aria-describedby', text.id); element.append(css, btn, text, live);
   let side = o.side === 'back' ? 'back' : 'front', dead = false, stage = null, turn = () => {}, rewrite = () => {};
   const front = () => [o.name, o.note, o.price, o.size].filter(Boolean).join(', '), back = () => [...o.details.map(d => d.join(': ')), o.footer].filter(Boolean).join('. ');
   function words() { btn.setAttribute('aria-label', `${front()}. ${o.hint}`); btn.setAttribute('aria-pressed', side === 'back'); text.textContent = back(); }
   function sideIs(s) { if (s === side || dead) return; side = s; btn.setAttribute('aria-pressed', s === 'back'); live.textContent = s === 'back' ? back() : front(); element.dispatchEvent(new CustomEvent('price-tag:flip', { detail: { side }, bubbles: true })); }
   words();
-  const api = { flip: s => { if (!s || s !== side) turn(1); }, get side() { return side; }, update(x) { Object.assign(o, x); words(); rewrite(); }, destroy() { dead = true; ac.abort(); stage?.destroy(); [css, btn, text, live].forEach(n => n.remove()); element.classList.remove('pt', 'flat'); element.style.backgroundImage = ''; element.style.backgroundColor = before; unfade(); delete element.dataset.ready; } };
+  const api = { flip: s => { if (!s || s !== side) turn(1); }, get side() { return side; }, update(x) { Object.assign(o, x); if (o.edge === 'fade') o.edge = o.edgeColor || '#c8401f'; words(); rewrite(); }, destroy() { dead = true; ac.abort(); stage?.destroy(); [css, btn, text, live].forEach(n => n.remove()); element.classList.remove('pt', 'flat'); element.style.backgroundImage = ''; element.style.backgroundColor = before; unfade(); delete element.dataset.ready; } };
 
   function flat() { // the same tag in plain HTML, on the same cloth
     element.classList.add('flat'); element.style.backgroundImage = `url("${url('sun.webp')}")`;
@@ -157,7 +159,7 @@ export function mount(element, options = {}) {
   return api;
 
   function build() {
-    const canvas = document.createElement('canvas'); canvas.setAttribute('aria-hidden', 'true'); canvas.style.cssText = 'opacity:0;transition:opacity .4s'; const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' }); if (!gl) throw new Error('no webgl2'); element.insertBefore(canvas, btn); if (o.edge === 'fade') unfade = fade(canvas, element.clientWidth < 600 ? { wide: true, x: .035, y: .06, bottom: .035 } : { wide: true, x: .18, y: .12, bottom: .08 });
+    const canvas = document.createElement('canvas'); canvas.setAttribute('aria-hidden', 'true'); canvas.style.cssText = 'opacity:0;transition:opacity .4s'; const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' }); if (!gl) throw new Error('no webgl2'); element.insertBefore(canvas, btn); if (soften) unfade = fade(canvas, element.clientWidth < 600 ? { wide: true, x: .035, y: .06, bottom: .035 } : { wide: true, x: .18, y: .12, bottom: .08 });
     let prog, loc = {}, up = false, waiting = 3, pageTex = null; const imgs = [], at = n => loc[n] ??= gl.getUniformLocation(prog, n), U = (n, ...v) => { const k = at(n); if (k) gl[`uniform${v.length}f`](k, ...v); };
 
     /* ---- setting the type. Sizes in centimetres ---- */
