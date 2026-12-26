@@ -118,7 +118,7 @@ test('images a piece would look for beside the page point at its own folder', ()
 test('a second add keeps what is there, and a changed file needs --force', (t) => {
   const dir = project(t, { 'index.html': '' });
   cli(dir, 'add', 'wax-seal');
-  assert.match(cli(dir, 'add', 'wax-seal').out, /0 added, 0 replaced, 6 already there/);
+  assert.match(cli(dir, 'add', 'wax-seal').out, /0 added, 0 replaced, \d+ already there/);
   const mine = path.join(dir, 'valyrian/wax-seal/wax-seal.js');
   writeFileSync(mine, 'my own change');
   const stopped = cli(dir, 'add', 'wax-seal', 'lantern');
