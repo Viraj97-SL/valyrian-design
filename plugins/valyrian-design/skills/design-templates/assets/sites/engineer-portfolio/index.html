@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Noor Halloran, AI and machine learning engineer (sample portfolio)</title>
+<meta name="description" content="A sample portfolio: three machine learning systems, each shown as an instrument on a workbench.">
+<style>
+@font-face { font-family: Besley; src: url(fonts/besley.woff2) format("woff2"); font-weight: 400 900; font-display: swap; }
+@font-face { font-family: "Instrument Sans"; src: url(fonts/instrumentsans.woff2) format("woff2"); font-weight: 400 700; font-stretch: 75% 100%; font-display: swap; }
+:root {
+  --wall: #d5bfae; --paper: #efe4d4; --sheet: #f7f0e4;
+  --ink: #26101c; --soft: #533d47; --plum: #331423; --cream: #f4e9d8;
+  --red: #96230c; --sage: #414b34; --brass: #b4863c; --line: rgb(38 16 28 / .22);
+  --pad: clamp(1.1rem, 5vw, 4.5rem);
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 1.0625rem/1.6 "Instrument Sans", system-ui, sans-serif; overflow-wrap: break-word; }
+img { display: block; max-width: 100%; height: auto; }
+a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--red); outline-offset: 3px; }
+.dark :focus-visible { outline-color: #f0c979; }
+h1, h2, h3 { font-family: Besley, Georgia, serif; font-weight: 600; line-height: 1.08; margin: 0; letter-spacing: -.012em; text-wrap: balance; }
+h2 { font-size: clamp(2.1rem, 5.2vw, 4.4rem); }
+h3 { font-size: 1.3rem; }
+p { margin: 0 0 1em; text-wrap: pretty; }
+.skip { position: absolute; left: -999rem; } .skip:focus { left: 1rem; top: 1rem; z-index: 9; background: var(--sheet); padding: .5rem 1rem; }
+
+/* ---------- top ---------- */
+.top { position: absolute; inset: 0 0 auto; z-index: 3; display: flex; flex-wrap: wrap; gap: .4rem 2rem; justify-content: space-between; align-items: center; padding: .9rem var(--pad); }
+.top b { font: 700 1.1rem Besley, serif; }
+.top nav { display: flex; flex-wrap: wrap; gap: .1rem 1.4rem; align-items: center; }
+.top a, .top button { display: inline-block; padding: .45rem 0; }
+@media (max-width: 30rem) { .top nav { gap: .1rem .85rem; font-size: .95rem; } }
+button { font: inherit; color: inherit; cursor: pointer; background: none; border: 0; }
+.top button { text-decoration: underline; text-underline-offset: .2em; }
+
+/* ---------- hero: words on the wall, instruments on the bench ---------- */
+.hero { position: relative; background: var(--wall); }
+.hero picture img { width: 100%; }
+.hero .words { padding: 6.2rem var(--pad) 1rem; }
+.hero h1 { font-size: clamp(2.35rem, 5.4vw, 5.4rem); max-width: 17ch; }
+.hero .lede { font-size: clamp(1.05rem, 1.35vw, 1.3rem); max-width: 34rem; margin: 1.1rem 0 0; }
+@media (max-width: 48rem) {
+  .hero { display: flex; flex-direction: column; }
+  .hero .words { order: -1; padding-top: .8rem; }
+  .top { position: static; background: var(--wall); }
+  .hero picture img { -webkit-mask-image: linear-gradient(transparent, #000 14%); mask-image: linear-gradient(transparent, #000 14%); }
+}
+@media (min-width: 62rem) {
+  .hero picture img { min-height: 40rem; object-fit: cover; object-position: 50% 100%; }
+  .hero .words { position: absolute; inset: 0 0 auto; padding-top: clamp(5rem, 7vw, 8rem); }
+  .hero .words > div { display: flex; gap: 3rem; justify-content: space-between; align-items: start; }
+  .hero h1 { font-size: clamp(2.4rem, 3.7vw, 4.3rem); max-width: 22ch; }
+  .hero .lede { max-width: 20rem; margin: .5rem 0 0; }
+}
+.bench-index { background: var(--plum); color: var(--cream); margin: 0; padding: 0 var(--pad); list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); column-gap: 3rem; }
+.bench-index a { display: block; padding: 1.1rem 0 1.2rem; text-decoration: none; border-top: 1px solid rgb(244 233 216 / .25); }
+.bench-index span { display: block; font: 600 1.35rem/1.2 Besley, serif; }
+.bench-index a:hover span { text-decoration: underline; }
+
+/* ---------- the sorting tray ---------- */
+.sorter { padding: clamp(3.5rem, 8vw, 7rem) var(--pad) 2rem; }
+.head { display: flex; flex-wrap: wrap; gap: 1.2rem 4rem; align-items: end; justify-content: space-between; margin-bottom: 2.2rem; }
+.head h2 { max-width: 13ch; } .head p { max-width: 32rem; margin: 0; }
+.bench { display: grid; gap: 2rem 3rem; }
+@media (min-width: 68rem) { .bench { grid-template-columns: minmax(0, 2.2fr) minmax(17rem, 1fr); align-items: start; } }
+.board { position: relative; aspect-ratio: 1400 / 992; container-type: inline-size; touch-action: pan-y; cursor: ew-resize; user-select: none; box-shadow: 0 30px 50px -28px rgb(38 16 28 / .6); background: #a98f77; }
+.board > picture img { width: 100%; height: 100%; }
+.bead, .ring, .gate { position: absolute; pointer-events: none; }
+.bead { width: 10.32%; transform: translate(-50%, -50%); }
+.ring { width: 3.9%; aspect-ratio: 1; border-radius: 50%; transform: translate(-50%, -50%); border: max(1.5px, .42cqi) solid #1d0814; box-shadow: 0 0 0 max(1px, .2cqi) #fff3dd; }
+.ring.alarm { border-style: dashed; }
+.gate { width: 16.13%; top: -2.35%; transform: translateX(-50%); transition: left .28s cubic-bezier(.3, 1.35, .5, 1); }
+.dial { margin: .8rem 0 0; }
+.dial label { display: flex; justify-content: space-between; gap: 1rem; font-weight: 600; }
+.dial output { font-variant-numeric: tabular-nums; }
+/* the slider's thumb centre travels exactly under the ruler in the picture */
+input[type=range] { -webkit-appearance: none; appearance: none; background: none; display: block; margin: .2rem 0 0 calc(13.55% - 14px); width: calc(72.58% + 28px); height: 44px; }
+input[type=range]::-webkit-slider-runnable-track { height: 4px; background: var(--ink); border-radius: 2px; }
+input[type=range]::-moz-range-track { height: 4px; background: var(--ink); border-radius: 2px; }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -12px; border-radius: 50%; border: 0; background: radial-gradient(circle at 35% 30%, #fbe6b4, #b4863c 45%, #5d3f14); box-shadow: 0 3px 6px rgb(38 16 28 / .45); }
+input[type=range]::-moz-range-thumb { width: 28px; height: 28px; border-radius: 50%; border: 0; background: radial-gradient(circle at 35% 30%, #fbe6b4, #b4863c 45%, #5d3f14); }
+.key { display: flex; flex-wrap: wrap; gap: .4rem 1.5rem; font-size: .92rem; margin: .4rem 0 0; padding: 0; list-style: none; }
+.key i { display: inline-block; width: .9em; height: .9em; border-radius: 50%; margin-right: .45em; vertical-align: -.08em; }
+.score { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1.5rem; margin: 0; }
+.score div { border-top: 3px solid var(--ink); padding: .5rem 0 1.2rem; }
+.score dt { font-weight: 600; }
+.score dd { margin: 0; font: 600 clamp(3rem, 6vw, 4.6rem)/1 Besley, serif; font-variant-numeric: tabular-nums; }
+.score small { display: block; color: var(--soft); font-size: .9rem; line-height: 1.4; margin-top: .3rem; }
+.tally { width: 100%; border-collapse: collapse; margin-bottom: 1.4rem; font-variant-numeric: tabular-nums; }
+.tally td, .tally th { border-bottom: 1px solid var(--line); padding: .45rem 0; text-align: left; font-weight: 400; }
+.tally td { text-align: right; font: 600 1.25rem Besley, serif; }
+.tally .bad th, .tally .bad td { color: var(--red); }
+.cost { background: var(--sheet); padding: 1rem 1.1rem 1.1rem; }
+.cost select, .btn { font: inherit; color: var(--ink); border: 1.5px solid var(--ink); border-radius: 2px; background: var(--sheet); padding: .35rem .6rem; min-height: 44px; }
+.btn { cursor: pointer; font-weight: 600; } .btn:hover { background: var(--ink); color: var(--cream); }
+.cost p { margin: .6rem 0; }
+.wrong { margin-top: 2.5rem; display: grid; gap: 1.5rem 3rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); }
+.wrong h3 { border-bottom: 3px solid var(--ink); padding-bottom: .5rem; }
+.wrong ul { list-style: none; margin: 0; padding: 0; max-height: 14.5rem; overflow: auto; }
+.wrong li { display: flex; gap: 1rem; padding: .45rem 0; border-bottom: 1px solid var(--line); }
+.wrong li b { font-variant-numeric: tabular-nums; min-width: 6.5rem; }
+
+/* ---------- case study text ---------- */
+.case dl { display: grid; gap: 0 3rem; margin: 0; }
+.case dt { font: 600 1.3rem Besley, serif; margin-bottom: .4rem; }
+.case dd { margin: 0 0 1.8rem; max-width: 36rem; }
+.case .when { color: var(--soft); margin: .8rem 0 2rem; }
+.dark .case .when { color: #d9c3b4; }
+.sorter-case { padding: 3rem var(--pad) clamp(4rem, 8vw, 7rem); }
+.sorter-case h2, .dark h2 { max-width: 20ch; }
+@media (min-width: 55rem) { .sorter-case dl { grid-template-columns: 1fr 1fr; } }
+
+/* architecture: a line of stations joined by a brass rod */
+.flow { margin: 1rem 0 2.8rem; }
+.flow ol { list-style: none; margin: 0; padding: 0; display: grid; counter-reset: s; }
+.flow li { counter-increment: s; position: relative; padding: 0 0 1.4rem 3.4rem; }
+.flow li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 2.4rem; height: 2.4rem; border-radius: 50%; display: grid; place-items: center; font: 700 1rem Besley, serif; color: #26101c; background: radial-gradient(circle at 35% 30%, #fbe6b4, #c79a4e 55%, #8c6426); box-shadow: 0 3px 5px rgb(0 0 0 / .3); }
+.flow li:not(:last-child)::after { content: ""; position: absolute; left: calc(1.2rem - 2px); top: 2.55rem; bottom: .15rem; width: 4px; background: var(--brass); }
+.flow strong { display: block; line-height: 1.3; }
+.flow span { font-size: .94rem; line-height: 1.4; display: block; }
+.flow .back { margin: 0; border: 2px dashed currentColor; border-top: 0; padding: .7rem 1rem; font-size: .94rem; border-radius: 0 0 14px 14px; }
+@media (min-width: 62rem) {
+  .flow.wide ol { grid-template-columns: repeat(5, 1fr); }
+  .flow.wide li { padding: 3.3rem 1.2rem 1rem 0; }
+  .flow.wide li:not(:last-child)::after { left: 2.55rem; right: .15rem; width: auto; top: calc(1.2rem - 2px); bottom: auto; height: 4px; }
+  .flow.wide .back { margin: 0 10% 0 1.2rem; text-align: center; }
+  .flow.wide .back::before { content: "\2191"; float: left; margin-top: -1.6rem; margin-left: -1.5rem; font-size: 1.3rem; }
+}
+
+/* ---------- the balance and the card index ---------- */
+.split { display: grid; }
+.split figure { margin: 0; position: relative; }
+.split figure picture, .split figure img { width: 100%; height: 100%; object-fit: cover; }
+.split figure img { max-height: 85vh; }
+.split .case { padding: clamp(2.5rem, 6vw, 5.5rem) var(--pad); }
+@media (min-width: 62rem) {
+  .split { grid-template-columns: 1fr 1fr; }
+  .split figure img { position: sticky; top: 0; height: 100vh; max-height: none; object-position: 50% 75%; }
+  .split.flip figure { order: 2; }
+}
+.scales-sec { background: var(--sheet); }
+.dark { background: var(--plum); color: var(--cream); }
+.dark .back { border-color: #e2c48a; }
+
+/* ---------- the counter: a wide slit that opens ---------- */
+.counter { margin: 0; background: #2b1a14; }
+.counter img { width: 100%; max-height: 92vh; object-fit: cover; }
+.counter figcaption { color: var(--cream); background: var(--plum); padding: 1.2rem var(--pad); border-top: 1px solid rgb(244 233 216 / .25); }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .counter picture { display: block; animation: open linear both; animation-timeline: view(); animation-range: entry 20% cover 45%; }
+    @keyframes open { from { clip-path: inset(30% 14% 30% 14%); } to { clip-path: inset(0); } }
+  }
+}
+
+/* ---------- experience, writing, contact ---------- */
+.ledger { padding: clamp(4rem, 8vw, 7rem) var(--pad); display: grid; gap: 2rem 4rem; }
+@media (min-width: 62rem) { .ledger { grid-template-columns: 1fr 2.2fr; } }
+.jobs { list-style: none; margin: 0; padding: 0; border-top: 3px solid var(--ink); }
+.jobs li { display: grid; gap: .2rem 2rem; padding: 1.2rem 0; border-bottom: 1px solid var(--line); }
+@media (min-width: 40rem) { .jobs li { grid-template-columns: 11rem 1fr; } }
+.jobs h3 { margin-bottom: .2rem; } .jobs p { margin: 0; }
+.writing { padding: 0 var(--pad) clamp(4rem, 8vw, 7rem); }
+.writing ul { list-style: none; margin: 2rem 0 0; padding: 0; }
+.writing li { border-top: 1px solid var(--line); padding: 1.6rem 0; display: grid; gap: .4rem 3rem; }
+.writing h3 { font-size: clamp(1.5rem, 3.2vw, 2.7rem); font-weight: 500; }
+.writing p { margin: 0; max-width: 24rem; }
+@media (min-width: 55rem) { .writing li { grid-template-columns: 2fr 1fr; align-items: baseline; } }
+.contact { padding: clamp(4rem, 10vw, 9rem) var(--pad) 2.5rem; }
+.contact .mail { display: inline-block; font: 500 clamp(1.6rem, 7vw, 6rem)/1.15 Besley, serif; margin: 1.5rem 0; overflow-wrap: anywhere; }
+.contact footer { border-top: 1px solid rgb(244 233 216 / .25); margin-top: 4rem; padding-top: 1.5rem; font-size: .93rem; display: flex; flex-wrap: wrap; gap: .5rem 3rem; justify-content: space-between; }
+.contact footer p { margin: 0; max-width: 40rem; }
+.cv, noscript div { display: none; }
+noscript div { display: block; padding: 7rem var(--pad); }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition: none !important; animation: none !important; } }
+
+/* ---------- print: a two page CV ---------- */
+@page { size: A4; margin: 14mm 15mm; }
+@media print {
+  body { background: #fff; color: #000; font-size: 9.6pt; line-height: 1.42; }
+  body > :not(.cv) { display: none !important; }
+  .cv { display: block; }
+  .cv h1 { font-size: 24pt; } .cv h2 { font-size: 13pt; border-bottom: 1.5pt solid #000; padding-bottom: 2pt; margin: 11pt 0 6pt; }
+  .cv h3 { font-size: 10.5pt; margin: 7pt 0 2pt; }
+  .cv p { margin: 0 0 3pt; }
+  .cv article, .cv li { break-inside: avoid; }
+  .cv ul { margin: 0; padding-left: 12pt; }
+}
+</style>
+</head>
+<body>
+<noscript><div><h1>Noor Halloran, AI and machine learning engineer (sample)</h1><p>This portfolio is drawn from its data file by a small script. Turn scripts on to read it, or write to <a href="mailto:noor@example.com">noor@example.com</a>.</p></div></noscript>
+<a class="skip" href="#main">Skip to the work</a>
+<header class="top">
+  <b data-t="person.name"></b>
+  <nav aria-label="Main"><a href="#sorter">Work</a><a href="#experience">Experience</a><a href="#writing">Writing</a><a href="#contact">Contact</a><button type="button" id="print">Print CV</button></nav>
+</header>
+
+<main id="main">
+<section class="hero">
+  <picture>
+    <source media="(max-width: 48rem)" srcset="images/hero-tall.webp" width="900" height="700">
+    <img src="images/hero.webp" srcset="images/hero-800.webp 900w, images/hero.webp 1700w" sizes="100vw" width="1700" height="1000" fetchpriority="high"
+      alt="A workbench in morning light holding a tray of red and cream beads with a brass gate, a brass balance, a wooden card index with one card pulled up, and a small mechanical counter.">
+  </picture>
+  <div class="words"><div>
+    <h1 data-t="person.line"></h1>
+    <p class="lede"><span data-t="person.name"></span>, <span data-t="person.role"></span>. <span data-t="person.status"></span></p>
+  </div></div>
+</section>
+<ul class="bench-index" id="bench-index"></ul>
+
+<section class="sorter" id="sorter" aria-labelledby="sorter-h">
+  <div class="head"><h2 id="sorter-h" data-t="sorter.title"></h2><p id="sorter-intro"></p></div>
+  <div class="bench">
+    <div>
+      <div class="board" id="board">
+        <picture><source media="(max-width: 40rem)" srcset="images/tray-700.webp">
+          <img src="images/tray.webp" width="1400" height="992" loading="lazy" alt="Seen from above: a sorting tray with twenty grooves and a ruler from 0 to 1. Each bead is one tile. The counts are given in the text beside it."></picture>
+        <div id="beads" aria-hidden="true"></div>
+        <img class="gate" id="gate" src="images/gate.webp" width="226" height="1039" alt="" loading="lazy">
+      </div>
+      <div class="dial">
+        <label for="t"><span>Gate position (threshold)</span><output id="t-out" for="t"></output></label>
+        <input type="range" id="t" min="0.05" max="0.95" step="0.05">
+        <ul class="key">
+          <li><i style="background:#b52a12"></i>really cracked</li>
+          <li><i style="background:#e9ddc2;border:1px solid #533d47"></i>really sound</li>
+          <li><i style="border:2px solid #26101c"></i>cracked, but passed</li>
+          <li><i style="border:2px dashed #26101c"></i>sound, but stopped</li>
+        </ul>
+      </div>
+    </div>
+    <div>
+      <dl class="score">
+        <div><dt>Recall</dt><dd id="recall"></dd><small id="recall-s"></small></div>
+        <div><dt>Precision</dt><dd id="precision"></dd><small id="precision-s"></small></div>
+      </dl>
+      <table class="tally"><caption class="skip">Counts at this gate position</caption><tbody>
+        <tr><th scope="row">Cracked and stopped</th><td id="tp"></td></tr>
+        <tr class="bad"><th scope="row">Cracked but passed</th><td id="fn"></td></tr>
+        <tr class="bad"><th scope="row">Sound but stopped</th><td id="fp"></td></tr>
+        <tr><th scope="row">Sound and passed</th><td id="tn"></td></tr>
+      </tbody></table>
+      <div class="cost">
+        <label for="ratio">A missed crack costs as much as</label>
+        <select id="ratio"><option value="1">1 wasted check</option><option value="3">3 wasted checks</option><option value="10" selected>10 wasted checks</option><option value="30">30 wasted checks</option></select>
+        <p id="best"></p>
+        <button type="button" class="btn" id="go">Move the gate there</button>
+      </div>
+    </div>
+  </div>
+  <p class="skip" role="status" id="live"></p>
+  <div class="wrong">
+    <div><h3 id="fn-h"></h3><ul id="fn-list" tabindex="0" aria-labelledby="fn-h"></ul></div>
+    <div><h3 id="fp-h"></h3><ul id="fp-list" tabindex="0" aria-labelledby="fp-h"></ul></div>
+  </div>
+</section>
+<section class="sorter-case case" id="case-sorter"></section>
+
+<section class="split scales-sec" id="scales">
+  <figure><picture><source media="(max-width: 40rem)" srcset="images/scales-600.webp"><img src="images/scales.webp" width="1000" height="1200" loading="lazy" alt="A brass balance in window light: three brass weights in one pan, porcelain beads in the other, the beam slightly tipped."></picture></figure>
+  <div class="case" id="case-scales"></div>
+</section>
+
+<section class="split flip dark" id="cards">
+  <figure><picture><source media="(max-width: 40rem)" srcset="images/cards-600.webp"><img src="images/cards.webp" width="1000" height="1200" loading="lazy" alt="A wooden card drawer. One card, headed 4.2 Brake gap, stands pulled up above the rest."></picture></figure>
+  <div class="case" id="case-cards"></div>
+</section>
+
+<figure class="counter">
+  <picture><source media="(max-width: 40rem)" srcset="images/counter-600.webp"><img src="images/counter.webp" width="1600" height="800" loading="lazy" alt="Close view of a mechanical counter with brass rims, reading 00417, the last drum turning."></picture>
+  <figcaption>The counter reads 4.17 pounds per 100 questions (sample). Cost sits beside accuracy on every report, not in a bill at the end of the month.</figcaption>
+</figure>
+
+<section class="ledger" id="experience" aria-labelledby="exp-h">
+  <div><h2 id="exp-h">Where the work happened</h2><p style="margin-top:1.2rem" data-t="person.standfirst"></p><p id="skills"></p></div>
+  <ol class="jobs" id="jobs"></ol>
+</section>
+
+<section class="writing" id="writing" aria-labelledby="wr-h"><h2 id="wr-h">Notes from the bench</h2><ul id="posts"></ul></section>
+</main>
+
+<section class="contact dark" id="contact" aria-labelledby="co-h">
+  <h2 id="co-h">Bring me a decision that is going wrong.</h2>
+  <a class="mail" id="mail"></a>
+  <p data-t="person.place"></p>
+  <footer>
+    <p>A sample portfolio. The person, employers, projects, figures and tile data are invented. Pictures are computer renders.</p>
+    <p><a href="#main">Back to the bench</a></p>
+  </footer>
+</section>
+
+<div class="cv" id="cv"></div>
+
+<script src="content.js"></script>
+<script>
+(() => {
+  const S = window.SITE, $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const P = S.person, sorter = S.sorter;
+
+  document.querySelectorAll("[data-t]").forEach(el => el.textContent = el.dataset.t.split(".").reduce((o, k) => o[k], S));
+  document.title = `${P.name}, ${P.role} (sample portfolio)`;
+  $("mail").textContent = P.email; $("mail").href = "mailto:" + P.email;
+  $("sorter-intro").textContent = sorter.intro.replace("{n}", sorter.samples.length);
+  const anchors = { sorter: "#sorter", scales: "#scales", cards: "#cards" };
+  $("bench-index").innerHTML = S.projects.map(p => `<li><a href="${anchors[p.id]}"><span>${esc(p.instrument)}</span>${esc(p.title)}</a></li>`).join("");
+
+  /* case studies */
+  S.projects.forEach(p => {
+    $("case-" + p.id).innerHTML = `
+      <h2>${esc(p.title)}</h2><p class="when">${esc(p.instrument)} · ${esc(p.when)}</p>
+      <div class="flow ${p.id === "sorter" ? "wide" : ""}">
+        <ol aria-label="How the system is put together">${p.flow.map(f => `<li><strong>${esc(f[0])}</strong><span>${esc(f[1])}</span></li>`).join("")}</ol>
+        <p class="back">${esc(p.loop)}</p>
+      </div>
+      <dl>${[["The problem", p.problem], ["What was built", p.built], ["How it was measured", p.measured], ["What failed", p.failed], ["What I would change", p.change]]
+        .map(([h, t]) => `<div><dt>${h}</dt><dd>${esc(t)}</dd></div>`).join("")}</dl>`;
+  });
+
+  $("jobs").innerHTML = S.experience.map(j => `<li><span>${esc(j.when)}</span><div><h3>${esc(j.role)}</h3><p>${esc(j.where)}. ${esc(j.what)}</p></div></li>`).join("");
+  $("skills").textContent = "Daily tools: " + S.skills;
+  $("posts").innerHTML = S.writing.map(w => `<li><h3>${esc(w.title)}</h3><p>${esc(w.about)} <span style="white-space:nowrap">${esc(w.when)}, sample.</span></p></li>`).join("");
+
+  /* the printed CV */
+  $("cv").innerHTML = `
+    <h1>${esc(P.name)}</h1><p><strong>${esc(P.role)}</strong> · ${esc(P.email)} · ${esc(P.place)}</p>
+    <p>${esc(P.standfirst)}</p>
+    <h2>Experience</h2>${S.experience.map(j => `<article><h3>${esc(j.role)}, ${esc(j.when)}</h3><p>${esc(j.where)}. ${esc(j.what)}</p></article>`).join("")}
+    <h2>Skills</h2><p>${esc(S.skills)}</p>
+    <h2>Selected projects</h2>${S.projects.map(p => `<article><h3>${esc(p.title)}, ${esc(p.when)}</h3>
+      <p><strong>Problem.</strong> ${esc(p.problem)}</p><p><strong>Built.</strong> ${esc(p.built)}</p>
+      <p><strong>Flow.</strong> ${p.flow.map(f => esc(f[0])).join(" → ")}</p>
+      <p><strong>Measured.</strong> ${esc(p.measured)}</p><p><strong>Failed.</strong> ${esc(p.failed)}</p><p><strong>Next time.</strong> ${esc(p.change)}</p></article>`).join("")}
+      <h2>Writing</h2><ul>${S.writing.map(w => `<li>${esc(w.title)} (${esc(w.when)})</li>`).join("")}</ul>
+      <p style="margin-top:10pt">All names, employers, projects and figures in this CV are sample content.</p>`;
+  $("print").addEventListener("click", () => window.print());
+
+  /* ---- the sorting tray ---- */
+  /* Picture coordinates: the tray photo is 1.24 units wide and 0.8786 high, seen from straight above. */
+  const px = x => (x + .62) / 1.24 * 100, py = y => (.4393 - y) / .8786 * 100;
+  const tiles = sorter.samples.map(([score, cracked], i) => ({ score, cracked, no: i + 101 }));
+  const columns = {};
+  tiles.forEach(t => (columns[Math.min(19, Math.floor(t.score * 20 + 1e-6))] ||= []).push(t));
+  const holder = $("beads");
+  Object.entries(columns).forEach(([c, list]) => {
+    list.sort((a, b) => b.cracked - a.cracked || a.score - b.score);
+    /* a column holds 12 beads; a fuller one is packed closer so none leaves the tray */
+    const step = Math.min(.0462, .52 / Math.max(1, list.length - 1));
+    list.forEach((t, k) => {
+      const x = -.475 + c * .05, y = -.292 + k * step;
+      const img = new Image(145, 145); img.className = "bead"; img.alt = ""; img.loading = "lazy";
+      img.src = `images/bead-${t.cracked ? "red" : "cream"}.webp`;
+      img.style.left = px(x) + "%"; img.style.top = py(y) + "%"; holder.append(img);
+      t.ring = document.createElement("span"); t.ring.className = "ring"; t.ring.hidden = true;
+      t.ring.style.left = px(x) + "%"; t.ring.style.top = py(y) + "%";
+    });
+  });
+  tiles.forEach(t => holder.append(t.ring));   /* rings sit above every bead */
+
+  const count = th => {
+    const r = { tp: [], fp: [], fn: [], tn: [] };
+    tiles.forEach(t => { const flag = t.score >= th - 1e-9; r[flag ? (t.cracked ? "tp" : "fp") : (t.cracked ? "fn" : "tn")].push(t); });
+    return r;
+  };
+  const pct = (a, b) => b ? Math.round(a / b * 100) + "%" : "n/a";
+  const slider = $("t"), gate = $("gate");
+  let liveTimer;
+
+  function draw(announce) {
+    const th = +slider.value, r = count(th), n = k => r[k].length;
+    gate.style.left = px(-.5 + th) + "%";
+    $("t-out").value = th.toFixed(2);
+    $("recall").textContent = pct(n("tp"), n("tp") + n("fn"));
+    $("precision").textContent = pct(n("tp"), n("tp") + n("fp"));
+    $("recall-s").textContent = `${n("tp")} of ${n("tp") + n("fn")} cracked tiles stopped`;
+    $("precision-s").textContent = n("tp") + n("fp") ? `${n("tp")} of ${n("tp") + n("fp")} stopped tiles really cracked` : "nothing is stopped";
+    ["tp", "fn", "fp", "tn"].forEach(k => $(k).textContent = n(k));
+    tiles.forEach(t => {
+      const flag = t.score >= th - 1e-9, wrong = flag !== !!t.cracked;
+      t.ring.hidden = !wrong; t.ring.classList.toggle("alarm", !t.cracked);
+    });
+    list("fn", r.fn.slice().sort((a, b) => a.score - b.score), sorter.missReasons, "Passed, but cracked", "No crack gets through here.");
+    list("fp", r.fp.slice().sort((a, b) => b.score - a.score), sorter.alarmReasons, "Stopped, but sound", "No sound tile is stopped here.");
+    const words = `Gate at ${th.toFixed(2)}. Recall ${$("recall").textContent}, precision ${$("precision").textContent}. ${n("fn")} ${n("fn") === 1 ? "crack" : "cracks"} passed, ${n("fp")} sound ${n("fp") === 1 ? "tile" : "tiles"} stopped.`;
+    slider.setAttribute("aria-valuetext", words);
+    clearTimeout(liveTimer); if (announce) liveTimer = setTimeout(() => $("live").textContent = words, 600);
+  }
+  function list(k, items, reasons, title, none) {
+    $(k + "-h").textContent = `${title}: ${items.length}`;
+    $(k + "-list").innerHTML = items.length
+      ? items.map(t => `<li><b>Tile ${t.no}, ${t.score.toFixed(2)}</b><span>${esc(reasons[t.no % reasons.length])}</span></li>`).join("")
+      : `<li>${none}</li>`;
+  }
+
+  /* cheapest gate position for a given cost ratio; ties go to the lower, safer gate */
+  function best() {
+    const k = +$("ratio").value; let out = { cost: Infinity };
+    for (let i = 1; i <= 19; i++) { const r = count(i / 20), cost = r.fn.length * k + r.fp.length; if (cost < out.cost) out = { cost, t: i / 20 }; }
+    $("best").textContent = `Then the cheapest gate for these tiles is ${out.t.toFixed(2)}.`;
+    return out.t;
+  }
+  $("ratio").addEventListener("change", best);
+  $("go").addEventListener("click", () => { slider.value = best(); draw(true); });
+  slider.addEventListener("input", () => draw(true));
+
+  const board = $("board");
+  const drag = e => {
+    const b = board.getBoundingClientRect(), x = (e.clientX - b.left) / b.width * 1.24 - .62;
+    slider.value = Math.round((x + .5) * 20) / 20; draw(true);
+  };
+  board.addEventListener("pointerdown", e => { board.setPointerCapture(e.pointerId); drag(e); });
+  board.addEventListener("pointermove", e => board.hasPointerCapture(e.pointerId) && drag(e));
+
+  slider.value = sorter.start; best(); draw(false);
+  if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+})();
+</script>
+</body>
+</html>
