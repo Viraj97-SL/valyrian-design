@@ -32,6 +32,8 @@ shadcn reads files from GitHub as text, so images and fonts would arrive broken.
 
 **three.js.** A piece that uses it brings `public/valyrian/_shared/three.module.min.js` and its licence. It is not the npm package: the runtime imports that file by a relative path and your bundler never sees it. All pieces share the one copy, and adding a second piece leaves it as it is. If your project also uses `three` from npm, the two are separate and the browser loads both.
 
+Tested with `shadcn@4.24.1`: `wax-seal` then `lantern` added from GitHub into a new Next.js 16 app. The build passed, both drew, the second add left the shared three.js alone, and the files matched the repository. `ui.shadcn.com` was not reachable, so `components.json` was written by hand with an empty `baseColor`, and the registry format was taken from the published `shadcn` package, not its documentation.
+
 `registry.json` and `packages/cli/shadcn/` are generated. After changing a piece, run `npm run build:registry`; `npm test` fails when they are out of date.
 
 ## Where files go
