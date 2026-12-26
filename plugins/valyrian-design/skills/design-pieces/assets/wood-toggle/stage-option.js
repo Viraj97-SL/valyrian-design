@@ -45,3 +45,13 @@ export function fade(node, { wide = false, solid = .56, x = .12, y = .22, bottom
   if (wide) { node.style.maskComposite = 'intersect'; node.style.webkitMaskComposite = 'source-in'; }
   return () => { for (const k of ['maskImage', 'webkitMaskImage', 'maskComposite', 'webkitMaskComposite']) node.style[k] = ''; };
 }
+/**
+ * `edge: 'fade'` for a piece: `picture(node)` masks the canvas, or the element itself when a photograph stands in
+ * for it, and clears the element's own ground; `off()` puts both back. Does nothing when `on` is false.
+ */
+export function soft(element, on, shape) {
+  const before = element.style.backgroundColor; let undo = () => {};
+  if (!on) return { picture() {}, off() {} };
+  return { picture(node) { undo(); element.style.backgroundColor = 'transparent'; if (node) undo = fade(node, shape); },
+    off() { undo(); element.style.backgroundColor = before; } };
+}
