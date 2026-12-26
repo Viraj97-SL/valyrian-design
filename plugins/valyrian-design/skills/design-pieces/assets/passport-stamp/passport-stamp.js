@@ -1,6 +1,6 @@
 /**
- * Passport stamp: a self-inking rubber stamp on a sheet of laid paper, used as a button. Press it: it
- * lifts across, comes down, sinks onto its foot with a clack and leaves your words and the date in ink
+ * Passport stamp: a desk stamp in a steel frame on a sheet of laid paper, used as a button. Press it: it
+ * lifts across, comes down, its die block sinks with a clack and leaves your words and the date in ink
  * that never prints quite the same way twice.
  *
  *   const stamp = mount(element, { text: 'Visited', place: 'The Reading Room', ink: '#2c4596' });
@@ -10,18 +10,20 @@
  * It is a plain keepsake mark: keep it unlike any official stamp, seal or record.
  *
  * How it works, the parts that matter:
- *  1. The stamp is rendered in Blender in two parts, looking down at an angle without perspective, so that
- *     moving it is moving pictures, and pressing is one part sliding over the other. Its shadow is live.
+ *  1. The desk stamp is path traced in Blender in layers, looking down at an angle without perspective, so
+ *     that moving it is moving pictures and pressing is the die block sliding down inside its frame. Its
+ *     shadow is its own traced picture.
  *  2. Each impression is inked on a canvas: uneven pressure, thin where the paper's fibres stand up, heavier
  *     at the edges of the letters, turned a degree or two.
  *  3. The paper is drawn with the chain and laid lines of its mould, and the ink is pressed a little into it.
  */
 const url = f => new URL(f, import.meta.url).href, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ease = x => x * x * (3 - 2 * x);
 const COS = .788, SIN = .616, SPAN = 5.4;       // the camera of the bake: 38 degrees from upright; units across a sprite
+const YAW = 10 * Math.PI / 180;                 // the stamp lies turned a little, and prints that way
 const VERT = `#version 300 es
 in vec2 p; void main(){ gl_Position=vec4(p,0.,1.); }`;
 const FRAG = `#version 300 es
-precision highp float; out vec4 o; uniform sampler2D tInk,tFoot,tTop; uniform vec2 uRes; uniform float uCss,uUnit; uniform vec4 uSheet,uAt; uniform float uFocus;   // uAt: footprint centre, height, squeeze
+precision highp float; out vec4 o; uniform sampler2D tInk,tFoot,tTop,tFront,tShadow; uniform vec2 uRes; uniform float uCss,uUnit; uniform vec4 uSheet,uAt; uniform float uFocus;   // uAt: footprint centre, height, squeeze
 float h2(vec2 p){ vec3 q=fract(p.xyx*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
 float n2(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y); }
 vec3 lin(vec3 c){ return pow(c,vec3(2.2)); }
@@ -51,17 +53,14 @@ void main(){
     vec3 c=paper*mix(vec3(1.),ic,clamp(ink.a*1.04,0.,1.));
     c*=vec3(.34,.36,.42)+vec3(1.04,.98,.90)*max(0.,dot(N,L))*(.90+.22*pool);
     col=mix(col,c,smoothstep(1.,-.6,d)); }
-  // ---- the stamp's shadow: soft under it, longer away from the sun ----
-  float u=uUnit, h=uAt.z; vec2 foot=uAt.xy;
-  float spread=3.+h*u*.30, sh=0.;
-  for(int i=0;i<6;i++){ float k=float(i)/5.; vec2 off=vec2(.55,.40)*u*(h*.9+k*(1.25-uAt.w*.3)); vec2 q=p-foot-off; sh+=smoothstep(spread+k*u*.3,-spread-k*u*.2,rr(q,vec2(1.66,1.02*COS_)*u,.24*u)); }
-  col*=1.-.50*(sh/6.)/(1.+h*.35);
-  col*=1.-.42*smoothstep(u*.22,-u*.05,rr(p-foot,vec2(1.66,1.0*COS_)*u,.2*u))*(1.-clamp(h*3.,0.,1.));
+  // ---- the stamp's shadow, path traced; lifted, it slides away from the window, spreads and thins ----
+  float u=uUnit, h=uAt.z; vec2 foot=uAt.xy; float side=${SPAN.toFixed(2)}*u; vec2 corner=foot-side*.5-vec2(0.,1.1*SIN_*u);
+  { vec2 su=(p-corner-vec2(.62,.45)*u*h)/side; if(all(greaterThan(su,vec2(0.)))&&all(lessThan(su,vec2(1.)))){ float a=textureLod(tShadow,su,h*3.2+uAt.w*.6).a; col*=1.-min(1.,a*1.05)/(1.+h*.75); } }
   // ---- the stamp itself: the foot, then the housing over it ----
-  float side=${SPAN.toFixed(2)}*u; vec2 corner=foot-side*.5-vec2(0.,1.1*SIN_*u);
   vec2 fu=(p-corner+vec2(0.,h*SIN_*u))/side; vec2 tu=(p-corner+vec2(0.,(h-uAt.w)*SIN_*u))/side;
   if(all(greaterThan(fu,vec2(0.)))&&all(lessThan(fu,vec2(1.)))){ vec4 t=texture(tFoot,fu); vec3 c=pow(t.a>0.?t.rgb/t.a:vec3(0.),vec3(2.2)); col=mix(col,c,t.a); }
   if(all(greaterThan(tu,vec2(0.)))&&all(lessThan(tu,vec2(1.)))){ vec4 t=texture(tTop,tu); vec3 c=pow(t.a>0.?t.rgb/t.a:vec3(0.),vec3(2.2)); col=mix(col,c,t.a); }
+  if(all(greaterThan(fu,vec2(0.)))&&all(lessThan(fu,vec2(1.)))){ vec4 t=texture(tFront,fu); vec3 c=pow(t.a>0.?t.rgb/t.a:vec3(0.),vec3(2.2)); col=mix(col,c,t.a); }
   // the ring that shows the keyboard is on it
   float ring=abs(rr(p-foot-vec2(0.,(-.62-h*SIN_)*u),vec2(2.08,1.72)*u,.4*u)); col=mix(col,vec3(.02,.014,.01),uFocus*smoothstep(3.0,1.6,ring));      // dark ink ring: it has to show on cream
   vec2 v=gl_FragCoord.xy/uRes-.5; col*=1.-.22*dot(v,v); col=col/(1.+max(col-.8,0.)*.7); col=pow(clamp(col,0.,1.),vec3(1./2.2)); col+=(h2(gl_FragCoord.xy)-.5)*.010; o=vec4(col,1.);
@@ -139,14 +138,14 @@ export function mount(element, options = {}) {
   const name = () => { const l = o.label ?? `Stamp: ${o.text}, ${day(o.date)}`; btn.setAttribute('aria-label', l); btn.textContent = l; }; name();
   let marks = [], total = 0, dead = false, stage = null, seq = 7;
   // the next free place on the sheet, if the hand does not choose one
-  const SLOTS = [[0, .08], [1, .34], [0, .62], [1, .90], [1, .02], [0, .36], [1, .62], [0, .92]];   // across and down the free part of the page
+  const SLOTS = [[0, 0], [1, .5], [0, 1], [1, 0], [0, .5], [1, 1], [.5, .25], [.5, .75]];   // across and down the free part of the page
   function record(x, y, quiet) {
     const rnd = random(seq += 101); const mark = { x: clamp(x + (rnd() - .5) * .025), y: clamp(y + (rnd() - .5) * .025), turn: (rnd() - .5) * .15, seed: seq, text: String(o.text), place: String(o.place), date: day(o.date), ink: o.ink };
     marks.push(mark); if (marks.length > 24) marks.shift(); if (quiet) return mark; total++;
     live.textContent = `Stamped: ${mark.text}, ${mark.date}. ${total} ${total === 1 ? 'time' : 'times'}.`;
     element.dispatchEvent(new CustomEvent('passport-stamp:stamp', { bubbles: true, detail: { count: total, text: mark.text, date: mark.date, x: +mark.x.toFixed(3), y: +mark.y.toFixed(3) } })); return mark;
   }
-  if (o.first) record(0, .08, true);
+  if (o.first) record(0, 0, true);
   const flat = () => { element.classList.add('flat'); const m = make('div', 'ps-mark'); m.style.color = o.ink; element.insertBefore(m, btn); btn.textContent = `Stamp: ${o.text}`; on(btn, 'click', () => { const k = record(.5, .5); m.innerHTML = ''; const s = make('small'), d = make('small'); s.textContent = k.place; d.textContent = k.date; m.append(s, k.text, d); }); element.dataset.ready = ''; };
   const api = {
     stamp: (x, y) => stage?.press(x, y), clear() { marks = []; total = 0; stage?.redraw(); live.textContent = 'The page is clear.'; }, get count() { return total; },
@@ -161,17 +160,17 @@ export function mount(element, options = {}) {
     const canvas = make('canvas'); canvas.setAttribute('aria-hidden', 'true'); const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, powerPreference: 'low-power' }); if (!gl) throw Error('no WebGL2');
     const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, FRAG]]) { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(x)); gl.attachShader(p, x); gl.deleteShader(x); }
     gl.bindAttribLocation(p, 0, 'p'); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p)); gl.useProgram(p);
-    const U = Object.fromEntries(['tInk', 'tFoot', 'tTop', 'uRes', 'uCss', 'uUnit', 'uSheet', 'uAt', 'uFocus'].map(n => [n, gl.getUniformLocation(p, n)]));
+    const U = Object.fromEntries(['tInk', 'tFoot', 'tTop', 'tFront', 'tShadow', 'uRes', 'uCss', 'uUnit', 'uSheet', 'uAt', 'uFocus'].map(n => [n, gl.getUniformLocation(p, n)]));
     const quad = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
     const texture = i => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); return t; };
-    const tex = [texture(0), texture(1), texture(2)]; gl.uniform1i(U.tInk, 0); gl.uniform1i(U.tFoot, 1); gl.uniform1i(U.tTop, 2);
+    const tex = [0, 1, 2, 3, 4].map(texture); ['tInk', 'tFoot', 'tTop', 'tFront', 'tShadow'].forEach((n, i) => gl.uniform1i(U[n], i));
     const layer = make('canvas'), lg = layer.getContext('2d');
     const pace = pacer(20); let raf = 0, last = 0, seen = true, manual = false, ready = false, live_ = true, vw = 1, vh = 1, unit = 80, sheet = [0, 0, 1, 1], rest = [0, 0], job = null, focus = 0, settle = calm.matches ? 9 : 0;
     const at = { x: 0, y: 0, h: calm.matches ? 0 : .9, c: 0 };
 
     function layout() {
       vw = Math.max(1, element.clientWidth); vh = Math.max(1, element.clientHeight); const tall = vw < vh * .9;
-      unit = tall ? Math.min(vw / 5.9, vh / 10.5) : Math.min(vw / 10.6, vh / 5.9);
+      unit = tall ? Math.min(vw / 5.6, vh / 10) : Math.min(vw / 9.8, vh / 5.5);
       const m = Math.max(12, Math.min(vw, vh) * .045); sheet = tall ? [m, m, vw - m * 2, vh - m * 2] : [Math.max(m, (vw - unit * 13) / 2), m, Math.min(vw - m * 2, unit * 13), vh - m * 2];
       rest = tall ? [sheet[0] + sheet[2] * .60, sheet[1] + sheet[3] * .76] : [sheet[0] + sheet[2] * .755, sheet[1] + sheet[3] * .56];
       if (!job) { at.x = rest[0]; at.y = rest[1]; }
@@ -180,11 +179,11 @@ export function mount(element, options = {}) {
     /** Where an impression goes, in css pixels, keeping clear of the stamp at rest. */
     function spot(mark) {
       const tall = vw < vh * .9, w = 3.1 * unit, h = 1.8 * COS * unit, area = tall ? [sheet[0], sheet[1], sheet[2], sheet[3] * .56] : [sheet[0], sheet[1], sheet[2] * .56, sheet[3]];
-      return [area[0] + w * .56 + Math.max(0, area[2] - w * 1.12) * mark.x, area[1] + h * .7 + Math.max(0, area[3] - h * 1.4) * mark.y, w, h];
+      return [area[0] + w * .56 + Math.max(0, area[2] - w * 1.12) * mark.x, area[1] + h * 1.02 + Math.max(0, area[3] - h * 2.04) * mark.y, w, h];
     }
     function print(mark) {
       const [x, y, w] = mark.free ? [sheet[0] + mark.x * sheet[2], sheet[1] + mark.y * sheet[3], 3.1 * unit] : spot(mark), k = layer.width / sheet[2], img = inked(mark, w * k, 1.8 * unit * k, mark.ink);
-      lg.save(); lg.translate((x - sheet[0]) * k, (y - sheet[1]) * k); lg.scale(1, COS); lg.rotate(mark.turn); lg.drawImage(img, -img.width / 2, -img.height / 2); lg.restore();
+      lg.save(); lg.translate((x - sheet[0]) * k, (y - sheet[1]) * k); lg.scale(1, COS); lg.rotate(YAW + mark.turn); lg.drawImage(img, -img.width / 2, -img.height / 2); lg.restore();
     }
     function upload() { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex[0]); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, layer); }
     function redraw() { const k = Math.min(2, devicePixelRatio || 1, 1600 / sheet[2]); layer.width = Math.max(2, Math.round(sheet[2] * k)); layer.height = Math.max(2, Math.round(sheet[3] * k)); lg.clearRect(0, 0, layer.width, layer.height); marks.forEach(print); upload(); render(); poke(); }
@@ -210,7 +209,7 @@ export function mount(element, options = {}) {
       if (!ready || job) return;
       let mark;
       if (x == null) { const [sx, sy] = SLOTS[(total + (o.first ? 1 : 0)) % SLOTS.length], [px, py] = spot({ x: sx, y: sy }); mark = record((px - sheet[0]) / sheet[2], (py - sheet[1]) / sheet[3]); mark.free = true; }
-      else { const hw = 1.65 * unit / sheet[2], hh = .9 * COS * unit / sheet[3]; mark = record(clamp(x, hw, 1 - hw), clamp(y, hh, 1 - hh)); mark.free = true; }
+      else { const hw = 1.7 * unit / sheet[2], hh = 1.2 * COS * unit / sheet[3]; mark = record(clamp(x, hw, 1 - hw), clamp(y, hh, 1 - hh)); mark.free = true; }
       const to = [sheet[0] + mark.x * sheet[2], sheet[1] + mark.y * sheet[3]];
       if (calm.matches) { print(mark); upload(); render(); poke(); return; }
       job = { t: 0, to, mark, done: false }; poke();
@@ -227,9 +226,9 @@ export function mount(element, options = {}) {
     on(document, 'visibilitychange', wake);
     on(canvas, 'webglcontextlost', e => { e.preventDefault(); if (!dead && stage) { const s = stage; stage = null; s.destroy(); flat(); } });
     element.prepend(canvas); layout(); size();
-    const images = [], load = (file, i) => new Promise((ok, no) => { const img = new Image(); images.push(img); img.onload = () => { if (!dead && stage) { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, tex[i]); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img); } ok(); }; img.onerror = no; img.src = url(file); });
+    const images = [], load = (file, i) => new Promise((ok, no) => { const img = new Image(); images.push(img); img.onload = () => { if (!dead && stage) { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, tex[i]); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img); if (i === 4) { gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); } } ok(); }; img.onerror = no; img.src = url(file); });
     const font = new FontFace('Stamp Face', `url("${url('oswald.woff2')}")`, { weight: '200 700' }); document.fonts.add(font);
-    Promise.all([load('foot.webp', 1), load('top.webp', 2), font.load().catch(() => {})]).then(() => { if (dead || !stage) return; ready = true; redraw(); element.dataset.ready = ''; })
+    Promise.all([load('foot.webp', 1), load('top.webp', 2), load('front.webp', 3), load('shadow.webp', 4), font.load().catch(() => {})]).then(() => { if (dead || !stage) return; ready = true; redraw(); element.dataset.ready = ''; })
       .catch(e => { console.warn('passport-stamp: a picture did not load', e); if (!dead && stage) { const s = stage; stage = null; s.destroy(); flat(); } });
     /** Freeze the clock and step it by hand, for tests and recording. */
     api.advance = s => { manual = true; wake(); for (let n = Math.max(1, Math.round(s * 120)); n--;) step(1 / 120); render(); }; api.resume = () => { manual = false; poke(); };
