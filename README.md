@@ -10,7 +10,7 @@ These skills add the missing step. The agent studies your subject, renders three
 
 *One request, three directions: a deadline, a supply line, a logbook. [See the example](examples/pump-control/README.md).*
 
-> Early version. The process, checks and tests work. Whether people prefer the results in a blind comparison has not been measured yet, and will be published here either way.
+> Early version. The process, checks and tests work. Whether people prefer the results is not shown: the [first blind vote](evals/README.md) went to the version made without these skills. Every result is published there.
 
 ## Install
 
