@@ -6,7 +6,9 @@
 // The trick: the value is nothing but where the coins lie. Each coin counts only once it has landed, so the beam
 // gets real weight and a real knock, and swings like the heavy, badly damped thing it is. Pulling a pan down makes
 // coins jump across until the balance agrees with your hand.
+// stage: any CSS colour for the sweep the scales stand on (the figures follow it). edge: 'fade' melts it into the page.
 import * as THREE from '../_shared/three.module.min.js'
+import { colour, unfilmAces, hex, ink, fade } from './stage-option.js'
 
 const TAU = Math.PI * 2, { clamp } = THREE.MathUtils, V = (x, y, z) => new THREE.Vector3(x, y, z)
 const ARM = 1.02, TOP = 1.93, HANG = .98, PAN = .385, MAX = .235   // arm length, pivot height, chain drop, pan radius, steepest rest angle
@@ -16,12 +18,15 @@ const COIN = { r: .092, h: .023 }
 const N3 = `float h3(vec3 p){ p=fract(p*vec3(.1031,.1030,.0973)); p+=dot(p,p.yxz+33.33); return fract((p.x+p.y)*p.z); }
 float n3(vec3 p){ vec3 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z); }
 float f3(vec3 p){ float a=.5,s=0.; for(int i=0;i<4;i++){ s+=a*n3(p); p=p.yzx*2.03+7.1; a*=.5; } return s; }\n`
-function patch(m, key, { color = '', rough = '', normal = '', post = '' }) {
+function patch(m, key, { color = '', rough = '', normal = '', post = '' }, flat) {
   m.onBeforeCompile = s => {
+    // flat: the caller's colour, with only the scales' shadow and the shade under the foot on it
+    if (flat) { s.uniforms.uFlat = { value: flat }; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uFlat;').replace('#include <shadowmap_pars_fragment>', '#include <shadowmap_pars_fragment>\n#include <shadowmask_pars_fragment>'); }
+    const last = flat ? 'float rr_=length(vO.xz), low_=1.-smoothstep(0.,.6,vO.y); outgoingLight=uFlat*(.985+.03*f3(vO*11.))*(1.-.45*(1.-getShadowMask()))*(1.-low_*(.45*exp(-max(rr_-.50,0.)/.050)+.20*exp(-max(rr_-.5,0.)/.30)));' : '';
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vO,vOn; varying mat3 vNM;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvO=position; vOn=normal; vNM=normalMatrix;')
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vO,vOn; varying mat3 vNM;\n' + N3)
       .replace('#include <color_fragment>', '#include <color_fragment>\n' + color).replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n' + rough).replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + normal)
-      .replace('#include <opaque_fragment>', post + '\n#include <opaque_fragment>')
+      .replace('#include <opaque_fragment>', post + last + '\n#include <opaque_fragment>')
   }
   m.customProgramCacheKey = () => 'bal-' + key; return m
 }
@@ -93,12 +98,17 @@ export function mount(element, options = {}) {
   @font-face{font-family:"Balance Face";src:url("${new URL('./figures.woff2', import.meta.url)}") format("woff2");font-display:block}
   .balance{position:absolute;inset:0;overflow:hidden;background:#7f8f8d;font-family:"Balance Face",Georgia,serif;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
   .balance canvas,.balance>img{position:absolute;inset:0;width:100%;height:100%;display:block}.balance>img{object-fit:cover}.balance canvas{touch-action:pan-y}
-  .balance .rail{position:absolute;left:50%;transform:translate(-50%,-50%);display:flex;justify-content:space-between;outline:0;border-radius:8px;touch-action:pan-y;cursor:ew-resize;color:#172120}
-  .balance .side{width:7.4em;text-align:center;font-size:clamp(14px,calc(var(--u,200px)*.088),26px);line-height:1.1;letter-spacing:.02em;text-shadow:0 1px 0 #ffffff80}
+  .balance .rail{position:absolute;left:50%;transform:translate(-50%,-50%);display:flex;justify-content:space-between;outline:0;border-radius:8px;touch-action:pan-y;cursor:ew-resize;color:var(--bs-ink,#172120)}
+  .balance .side{width:7.4em;text-align:center;font-size:clamp(14px,calc(var(--u,200px)*.088),26px);line-height:1.1;letter-spacing:.02em;text-shadow:0 1px 0 var(--bs-halo,#ffffff80)}
   .balance .side b{display:block;font-weight:500;font-size:1.75em;font-variant-numeric:lining-nums tabular-nums;letter-spacing:0}
-  .balance .rail:focus-visible{outline:2px solid #28302f;outline-offset:3px;box-shadow:0 0 0 3px #ffffff38}
+  .balance .rail:focus-visible{outline:2px solid var(--bs-ink,#28302f);outline-offset:3px;box-shadow:0 0 0 3px #ffffff38}
   .balance.flat .rail{top:auto!important;bottom:0;transform:none;left:0;width:100%!important;height:max(18%,72px);box-sizing:border-box;padding:0 8%;align-items:center;border-radius:0;background:#7f8f8d}
   </style><div class="rail" role="slider" tabindex="0" aria-orientation="horizontal"><span class="side"><b></b><span></span></span><span class="side"><b></b><span></span></span></div><input type="hidden">`
+  // a stage colour of the caller's own: the sweep is that colour on screen, and the figures turn light or dark to suit
+  const mine = colour(options.stage), lettering = mine && ink(mine, '#172120'), sweepFlat = mine ? new THREE.Vector3(...unfilmAces(mine, 1 / .6)) : null; let unfade = () => {}
+  if (mine) { root.style.background = hex(mine); root.style.setProperty('--bs-ink', lettering); root.style.setProperty('--bs-halo', 'transparent') }
+  if (o.edge === 'fade') root.style.background = 'transparent'
+  const ground = root.style.background
   element.append(root); const rail = root.querySelector('.rail'), nums = [...root.querySelectorAll('b')], names = [...root.querySelectorAll('.side>span')], hidden = root.querySelector('input[type=hidden]')
   names.forEach((n, i) => { n.textContent = o.labels[i] }); if (o.name) hidden.name = o.name; rail.setAttribute('aria-label', `${o.label}: ${o.labels[0]} and ${o.labels[1]}`); rail.setAttribute('aria-valuemin', 0); rail.setAttribute('aria-valuemax', o.total); if (o.disabled) rail.setAttribute('aria-disabled', 'true')
   const ac = new AbortController(), on = (el, n, f, x) => el.addEventListener(n, f, { signal: ac.signal, ...x }), tell = n => element.dispatchEvent(new CustomEvent('balance-scales:' + n, { bubbles: true, detail: { value: right * o.step, left: o.total - right * o.step } }))
@@ -112,8 +122,9 @@ export function mount(element, options = {}) {
 
   const canvas = document.createElement('canvas'); canvas.setAttribute('aria-hidden', 'true')
   let renderer; try { renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' }) } catch { /* no WebGL */ }
-  if (!renderer) { root.classList.add('flat'); const img = new Image(); img.src = o.fallback; img.alt = ''; root.prepend(img); return Object.assign(api, { destroy() { dead = true; ac.abort(); root.remove() } }) }
+  if (!renderer) { root.classList.add('flat'); root.style.background = ''; root.style.removeProperty('--bs-ink'); root.style.removeProperty('--bs-halo'); const img = new Image(); img.src = o.fallback; img.alt = ''; root.prepend(img); return Object.assign(api, { destroy() { dead = true; ac.abort(); root.remove() } }) }
   root.prepend(canvas)
+  if (o.edge === 'fade') unfade = fade(canvas, element.clientWidth < 600 ? { wide: true, x: .035, y: .06, bottom: .035 } : { wide: true, x: .14, y: .12, bottom: .05 })
 
   /* ------------------------------------------------------------------------------ scene */
   const trash = [], own = x => (trash.push(x), x)
@@ -127,7 +138,7 @@ export function mount(element, options = {}) {
 
   // sweep of pale plaster: table and wall in one, no horizon
   { const R = 1.5, back = -1.9, pts = [[7, 0]]; for (let i = 0; i <= 24; i++) { const a = i / 24 * Math.PI / 2; pts.push([back + R - Math.sin(a) * R, R - Math.cos(a) * R]) } pts.push([back, 9]); const v = [], ix = []; pts.forEach(([z, y]) => v.push(-9, y, z, 9, y, z)); for (let i = 0; i < pts.length - 1; i++) { const k = i * 2; ix.push(k, k + 1, k + 2, k + 1, k + 3, k + 2) } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.setIndex(ix); g.computeVertexNormals()
-    add(g, own(patch(new THREE.MeshStandardMaterial({ color: new THREE.Color(.40, .49, .48), roughness: .93, envMapIntensity: .75 }), 'sweep', { color: 'float w0=f3(vO*vec3(1.6)+2.), w1=f3(vO*11.); diffuseColor.rgb*=.86+.22*w0+.10*(w1-.5); vec2 lp=vec2(vO.x+.35,(vO.y-1.75)+max(vO.z+1.2,0.)*-.55); float pool=smoothstep(2.6,.3,length(lp*vec2(.85,1.))); diffuseColor.rgb*=mix(vec3(.30,.36,.40),vec3(1.12,1.08,1.02),pool); float rb=length(vO.xz*vec2(1.,1.)); float near=1.-smoothstep(0.,.6,vO.y); diffuseColor.rgb*=1.-near*(.72*exp(-max(rb-.50,0.)/.050)+.30*exp(-max(rb-.5,0.)/.30));', rough: 'roughnessFactor=.86+.14*w1;', normal: 'vec3 pp=vO*vec3(20.,20.,20.); normal=normalize(normal+vNM*(vec3(f3(pp),f3(pp+5.),f3(pp+11.))-.47)*.10);' })), scene, false) }
+    add(g, own(patch(new THREE.MeshStandardMaterial({ color: new THREE.Color(.40, .49, .48), roughness: .93, envMapIntensity: .75 }), 'sweep', { color: 'float w0=f3(vO*vec3(1.6)+2.), w1=f3(vO*11.); diffuseColor.rgb*=.86+.22*w0+.10*(w1-.5); vec2 lp=vec2(vO.x+.35,(vO.y-1.75)+max(vO.z+1.2,0.)*-.55); float pool=smoothstep(2.6,.3,length(lp*vec2(.85,1.))); diffuseColor.rgb*=mix(vec3(.30,.36,.40),vec3(1.12,1.08,1.02),pool); float rb=length(vO.xz*vec2(1.,1.)); float near=1.-smoothstep(0.,.6,vO.y); diffuseColor.rgb*=1.-near*(.72*exp(-max(rb-.50,0.)/.050)+.30*exp(-max(rb-.5,0.)/.30));', rough: 'roughnessFactor=.86+.14*w1;', normal: 'vec3 pp=vO*vec3(20.,20.,20.); normal=normalize(normal+vNM*(vec3(f3(pp),f3(pp+5.),f3(pp+11.))-.47)*.10);' }, sweepFlat)), scene, false) }
 
   // foot: honed black marble on a brass ring, then the turned pillar
   const marble = own(patch(new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: .16, clearcoat: .4, clearcoatRoughness: .08 }), 'marble', { color: 'vec3 mq=vO*3.1+f3(vO*4.)*1.7; float vn=abs(f3(mq)-.47); float vn2=abs(f3(mq*2.7+8.)-.47); diffuseColor.rgb=mix(vec3(.010,.016,.015),vec3(.030,.055,.048),smoothstep(.3,.6,f3(mq*1.7+3.))); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.46,.47,.42),pow(1.-smoothstep(0.,.055,vn),2.5)*smoothstep(.42,.60,f3(vO*3.+20.))*.7+pow(1.-smoothstep(0.,.03,vn2),3.)*.05);' }))
@@ -186,9 +197,9 @@ export function mount(element, options = {}) {
   /* ----------------------------------------------------------------------------- finish */
   const RT = x => own(new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, depthBuffer: false, ...x })), hdr = RT({ depthBuffer: true, samples: 4 }), g1 = RT(), g2 = RT(), qs = new THREE.Scene(), qc = new THREE.Camera(), quad = new THREE.Mesh(own(new THREE.PlaneGeometry(2, 2))); quad.frustumCulled = false; qs.add(quad)
   const pass = f => own(new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { t: { value: null }, g: { value: null }, d: { value: new THREE.Vector2() }, s: { value: 0 } }, vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }', fragmentShader: 'varying vec2 vUv; uniform sampler2D t,g; uniform vec2 d; uniform float s;\n' + f }))
-  const bright = pass('void main(){ vec3 c=vec3(0.); for(int i=0;i<4;i++) c+=min(texture2D(t,vUv+d*(vec2(i%2,i/2)*2.-1.)).rgb,vec3(6.)); c*=.25; float l=max(c.r,max(c.g,c.b)); gl_FragColor=vec4(c*smoothstep(1.8,3.6,l),1.); }')
+  const bright = pass('void main(){ vec3 c=vec3(0.); for(int i=0;i<4;i++) c+=min(texture2D(t,vUv+d*(vec2(i%2,i/2)*2.-1.)).rgb,vec3(6.)); c*=.25; float l=max(c.r,max(c.g,c.b)); gl_FragColor=vec4(c*smoothstep(' + (mine ? '5.,8.' : '1.8,3.6') + ',l),1.); }')
   const blur = pass('void main(){ vec3 c=texture2D(t,vUv).rgb; float w=1.; for(int i=1;i<8;i++){ float k=exp(-float(i*i)/18.); c+=(texture2D(t,vUv+d*float(i)).rgb+texture2D(t,vUv-d*float(i)).rgb)*k; w+=2.*k; } gl_FragColor=vec4(c/w,1.); }')
-  const final = pass('float h(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y);} void main(){ vec3 k=texture2D(t,vUv).rgb+texture2D(g,vUv).rgb*.22; vec2 q=vUv-vec2(.46,.54); k*=1.-dot(q,q)*.95; gl_FragColor=vec4(k,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\ngl_FragColor.rgb+=(h(gl_FragCoord.xy+s)-.5)*.018; }')
+  const final = pass('float h(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y);} void main(){ vec3 k=texture2D(t,vUv).rgb+texture2D(g,vUv).rgb*.22; vec2 q=vUv-vec2(.46,.54); k*=1.-dot(q,q)*' + (mine ? '0.' : '.95') + '; gl_FragColor=vec4(k,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\ngl_FragColor.rgb+=(h(gl_FragCoord.xy+s)-.5)*.018; }')
   const draw = (m, t, rt) => { m.uniforms.t.value = t; quad.material = m; renderer.setRenderTarget(rt); renderer.render(qs, qc) }
 
   /* ---------------------------------------------------------------------------- physics */
@@ -270,7 +281,7 @@ export function mount(element, options = {}) {
     if (g.coin) { const c = g.coin, side = c.pos.x > 0 ? 1 : 0, home = c.home; fly(c, side); c.t = side === home ? .35 : .3; if (reduce.matches) { c.air = false; c.wait = 0; c.t = 1; pans[side].n++; st.th = rest(); st.v = 0 } if (side !== home) { right += side ? 1 : -1; show(); tell('input') } }
     if (right !== g.was) tell('change'); wake() }
   on(window, 'pointerup', drop); on(window, 'pointercancel', drop)
-  on(document, 'visibilitychange', () => wake()); on(reduce, 'change', () => wake()); on(canvas, 'webglcontextlost', e => { e.preventDefault(); cancelAnimationFrame(raf); raf = 1; canvas.style.visibility = 'hidden'; root.classList.add('flat'); root.style.background = `center/cover url("${o.fallback}")` }); on(canvas, 'webglcontextrestored', () => { canvas.style.visibility = root.style.background = ''; root.classList.remove('flat'); const old = scene.environment; scene.environment = own(studio(renderer)); old.dispose(); raf = 0; wake() })
+  on(document, 'visibilitychange', () => wake()); on(reduce, 'change', () => wake()); on(canvas, 'webglcontextlost', e => { e.preventDefault(); cancelAnimationFrame(raf); raf = 1; canvas.style.visibility = 'hidden'; root.classList.add('flat'); root.style.background = `center/cover url("${o.fallback}")` }); on(canvas, 'webglcontextrestored', () => { canvas.style.visibility = ''; root.style.background = ground; root.classList.remove('flat'); const old = scene.environment; scene.environment = own(studio(renderer)); old.dispose(); raf = 0; wake() })
   const ro = new ResizeObserver(() => resize()); ro.observe(root); const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; wake() }); io.observe(root)
   place(); coins.forEach(c => seat(c, c.pos, c.q)); resize()
 
