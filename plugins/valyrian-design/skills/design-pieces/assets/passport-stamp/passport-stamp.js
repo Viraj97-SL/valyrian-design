@@ -63,7 +63,7 @@ void main(){
   if(all(greaterThan(fu,vec2(0.)))&&all(lessThan(fu,vec2(1.)))){ vec4 t=texture(tFoot,fu); vec3 c=pow(t.a>0.?t.rgb/t.a:vec3(0.),vec3(2.2)); col=mix(col,c,t.a); }
   if(all(greaterThan(tu,vec2(0.)))&&all(lessThan(tu,vec2(1.)))){ vec4 t=texture(tTop,tu); vec3 c=pow(t.a>0.?t.rgb/t.a:vec3(0.),vec3(2.2)); col=mix(col,c,t.a); }
   // the ring that shows the keyboard is on it
-  float ring=abs(rr(p-foot-vec2(0.,h*-SIN_*u),vec2(2.0,1.35)*u,.4*u)); col=mix(col,vec3(.02,.014,.01),uFocus*smoothstep(3.0,1.6,ring));      // dark ink ring: it has to show on cream
+  float ring=abs(rr(p-foot-vec2(0.,(-.62-h*SIN_)*u),vec2(2.08,1.72)*u,.4*u)); col=mix(col,vec3(.02,.014,.01),uFocus*smoothstep(3.0,1.6,ring));      // dark ink ring: it has to show on cream
   vec2 v=gl_FragCoord.xy/uRes-.5; col*=1.-.22*dot(v,v); col=col/(1.+max(col-.8,0.)*.7); col=pow(clamp(col,0.,1.),vec3(1./2.2)); col+=(h2(gl_FragCoord.xy)-.5)*.010; o=vec4(col,1.);
 }`.replace(/COS_/g, COS.toFixed(3)).replace(/SIN_/g, SIN.toFixed(3));
 
