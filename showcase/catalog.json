@@ -645,6 +645,22 @@
     "tech": "clip-path, SVG filters, native radio and range inputs, scroll-driven animation"
   },
   {
+    "id": "scroll-draw-line",
+    "skill": "design-patterns",
+    "path": "plugins/valyrian-design/skills/design-patterns/assets/scroll-draw-line.html",
+    "title": "A route drawn by scrolling",
+    "category": "Scroll",
+    "use": "A journey, a process or an investigation where the shape of the path is the story, not only its stops",
+    "tags": [
+      "path",
+      "map",
+      "route",
+      "sticky",
+      "storytelling"
+    ],
+    "tech": "SVG stroke-dashoffset, getPointAtLength, a camera on one group, CSS sticky"
+  },
+  {
     "id": "scrollytelling",
     "skill": "design-patterns",
     "path": "plugins/valyrian-design/skills/design-patterns/assets/scrollytelling.html",
@@ -707,6 +723,21 @@
     "tech": "CSS scroll-driven animation on transform, inline SVG, no script"
   },
   {
+    "id": "scroll-reveal-system",
+    "skill": "design-patterns",
+    "path": "plugins/valyrian-design/skills/design-patterns/assets/scroll-reveal-system.html",
+    "title": "Reveal system with a budget",
+    "category": "Scroll",
+    "use": "Decide once, for a whole site, what may appear with movement, how, how often, and what must simply be there",
+    "tags": [
+      "reveal",
+      "system",
+      "motion tokens",
+      "intersection observer"
+    ],
+    "tech": "IntersectionObserver sets one attribute, CSS does the rest; four moves, five tokens, a switch to compare with the usual fade-up"
+  },
+  {
     "id": "scroll-sequence",
     "skill": "design-patterns",
     "path": "plugins/valyrian-design/skills/design-patterns/assets/scroll-sequence.html",
@@ -720,6 +751,21 @@
       "rotation"
     ],
     "tech": "2D canvas, sticky stage, frames drawn on demand from scroll position"
+  },
+  {
+    "id": "scroll-split-screen",
+    "skill": "design-patterns",
+    "path": "plugins/valyrian-design/skills/design-patterns/assets/scroll-split-screen.html",
+    "title": "Split screen that meets",
+    "category": "Scroll",
+    "use": "Two things that move against each other and depend on each other, with one moment where they line up",
+    "tags": [
+      "split screen",
+      "sticky",
+      "opposite motion",
+      "illustration"
+    ],
+    "tech": "CSS sticky, two columns moved by transform, one SVG picture shared by both halves"
   },
   {
     "id": "scroll-stacked-cards",
@@ -737,6 +783,83 @@
     "tech": "CSS sticky, SVG blend modes, no script needed for the stack"
   },
   {
+    "id": "scroll-timeline",
+    "skill": "design-patterns",
+    "path": "plugins/valyrian-design/skills/design-patterns/assets/scroll-timeline.html",
+    "title": "Timeline to scale",
+    "category": "Scroll",
+    "use": "History where the length of the gaps matters as much as the events, with every century given the same distance",
+    "tags": [
+      "timeline",
+      "history",
+      "sticky",
+      "typography"
+    ],
+    "tech": "CSS sticky and calc for a true time scale, native scrolling, a few lines of script for the year"
+  },
+  {
+    "id": "scroll-zoom-through",
+    "skill": "design-patterns",
+    "path": "plugins/valyrian-design/skills/design-patterns/assets/scroll-zoom-through.html",
+    "title": "Zoom through scale",
+    "category": "Scroll",
+    "use": "Show that something small explains something large, by travelling through every size in between on one continuous zoom",
+    "tags": [
+      "zoom",
+      "scale",
+      "sticky",
+      "storytelling"
+    ],
+    "tech": "Inline SVG scenes nested by real size, one logarithmic camera, transform and opacity only"
+  },
+  {
+    "id": "svg-illustration-motion",
+    "skill": "design-patterns",
+    "path": "plugins/valyrian-design/skills/design-patterns/assets/svg-illustration-motion.html",
+    "title": "A living scene you can pause",
+    "category": "Motion",
+    "use": "A place or service with a mood of its own, shown as one illustrated scene where every movement belongs to something that really moves",
+    "tags": [
+      "illustration",
+      "svg",
+      "ambient",
+      "pause",
+      "scene"
+    ],
+    "tech": "Inline SVG, CSS keyframes on transform and opacity, machines are real toggle buttons"
+  },
+  {
+    "id": "motion-loaders",
+    "skill": "design-patterns",
+    "path": "plugins/valyrian-design/skills/design-patterns/assets/motion-loaders.html",
+    "title": "Eight loaders that tell the truth",
+    "category": "Motion",
+    "use": "Choose a loading indicator by what you really know: a count, an amount, a queue, steps, a rate, or only the time that has passed",
+    "tags": [
+      "loading",
+      "progress",
+      "status",
+      "waiting"
+    ],
+    "tech": "Each indicator is a pure function of time; inline SVG, native progress and range, vanilla JS"
+  },
+  {
+    "id": "motion-micro-interactions",
+    "skill": "design-patterns",
+    "path": "plugins/valyrian-design/skills/design-patterns/assets/motion-micro-interactions.html",
+    "title": "Twelve micro-interactions",
+    "category": "Motion",
+    "use": "The small answers a page gives when someone likes, saves, copies, switches, adds, deletes, sorts, counts, rates, confirms, sends or adjusts",
+    "tags": [
+      "feedback",
+      "buttons",
+      "undo",
+      "drag",
+      "states"
+    ],
+    "tech": "Native controls first, CSS transitions on transform, Web Animations for the one flight, vanilla JS"
+  },
+  {
     "id": "marquee",
     "skill": "design-patterns",
     "path": "plugins/valyrian-design/skills/design-patterns/assets/marquee.html",
@@ -749,6 +872,38 @@
       "pause"
     ],
     "tech": "CSS animation"
+  },
+  {
+    "id": "canvas-particles-text",
+    "skill": "design-patterns",
+    "path": "plugins/valyrian-design/skills/design-patterns/assets/canvas-particles-text.html",
+    "title": "A crowd that spells",
+    "category": "Canvas and 3D",
+    "use": "Many small things that only mean something together: a community, a petition, a choir, a data set of people",
+    "tags": [
+      "particles",
+      "text",
+      "canvas",
+      "crowd",
+      "interactive"
+    ],
+    "tech": "2D canvas sprites, text sampled into standing places, a small steering rule, stops drawing when everyone has arrived"
+  },
+  {
+    "id": "webgl-globe-or-terrain",
+    "skill": "design-patterns",
+    "path": "plugins/valyrian-design/skills/design-patterns/assets/webgl-globe-or-terrain.html",
+    "title": "A valley you can light",
+    "category": "Canvas and 3D",
+    "use": "A place, building or object where the third dimension decides something: sun, view, slope, fit, reach",
+    "tags": [
+      "webgl",
+      "3d",
+      "terrain",
+      "map",
+      "keyboard"
+    ],
+    "tech": "Raw WebGL2 mesh, sun and shadow worked out in JavaScript, HTML labels projected on to the model, contour map as fallback"
   },
   {
     "id": "css-3d-object",
@@ -781,6 +936,22 @@
       "pause"
     ],
     "tech": "2D canvas, 26,000 particles in typed arrays, inline SVG fallback"
+  },
+  {
+    "id": "webgl-shader-surface",
+    "skill": "design-patterns",
+    "path": "plugins/valyrian-design/skills/design-patterns/assets/webgl-shader-surface.html",
+    "title": "Shot silk in a shader",
+    "category": "Canvas and 3D",
+    "use": "A material whose whole point is how it answers light: fabric, paper, water, metal, paint, when a photograph would freeze the best part",
+    "tags": [
+      "webgl",
+      "shader",
+      "material",
+      "fabric",
+      "configurator"
+    ],
+    "tech": "One WebGL2 fragment shader on a single triangle, pause and still states, CSS weave as fallback"
   },
   {
     "id": "transitions",

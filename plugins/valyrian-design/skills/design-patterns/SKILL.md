@@ -43,15 +43,26 @@ Each page in `assets/` works by itself. The behaviour is finished. The look belo
 | `type-kinetic.html` | Type | A short word whose meaning is physical, such as stretch, press, breathe or grow, on a page that can afford one playful moment |
 | `type-reveals.html` | Type | One headline on a page deserves an entrance, and the way it enters can say what the words say |
 | `image-reveals.html` | Images | A picture holds more than one glance can take in: a before and after, a hidden layer, a small detail, a moment of unveiling |
+| `scroll-draw-line.html` | Scroll | A journey, a process or an investigation where the shape of the path is the story, not only its stops |
 | `scrollytelling.html` | Scroll | Explain an idea in steps while one graphic stays in place and changes. |
 | `scroll-chapters.html` | Scroll | A long read in clearly different parts, where readers want to know where they are and jump between them |
 | `scroll-horizontal-gallery.html` | Scroll | A row of things whose sideways order is real: a street, a timeline, a shelf, a set of plates |
 | `scroll-parallax-scene.html` | Scroll | One opening picture where depth itself is the message: a place, a journey, a scale from near to far |
+| `scroll-reveal-system.html` | Scroll | Decide once, for a whole site, what may appear with movement, how, how often, and what must simply be there |
 | `scroll-sequence.html` | Scroll | One object that must be seen from several sides, where each side has something to say |
+| `scroll-split-screen.html` | Scroll | Two things that move against each other and depend on each other, with one moment where they line up |
 | `scroll-stacked-cards.html` | Scroll | Three to six steps where each one is laid over the last, so covering the old card is part of the meaning |
+| `scroll-timeline.html` | Scroll | History where the length of the gaps matters as much as the events, with every century given the same distance |
+| `scroll-zoom-through.html` | Scroll | Show that something small explains something large, by travelling through every size in between on one continuous zoom |
+| `svg-illustration-motion.html` | Motion | A place or service with a mood of its own, shown as one illustrated scene where every movement belongs to something that really moves |
+| `motion-loaders.html` | Motion | Choose a loading indicator by what you really know: a count, an amount, a queue, steps, a rate, or only the time that has passed |
+| `motion-micro-interactions.html` | Motion | The small answers a page gives when someone likes, saves, copies, switches, adds, deletes, sorts, counts, rates, confirms, sends or adjusts |
 | `marquee.html` | Motion | A moving strip of names that also exist in a normal list, with a real pause button. |
+| `canvas-particles-text.html` | Canvas and 3D | Many small things that only mean something together: a community, a petition, a choir, a data set of people |
+| `webgl-globe-or-terrain.html` | Canvas and 3D | A place, building or object where the third dimension decides something: sun, view, slope, fit, reach |
 | `css-3d-object.html` | Canvas and 3D | A boxy product with something to read on every side: packaging, a book, a card, a device |
 | `canvas-generative.html` | Canvas and 3D | When the subject has a real pattern, rule or data set of its own that can draw itself behind the words |
+| `webgl-shader-surface.html` | Canvas and 3D | A material whose whole point is how it answers light: fabric, paper, water, metal, paint, when a photograph would freeze the best part |
 | `transitions.html` | Interaction | Move from list to detail, filter with reordering, and open a dialog without losing focus. |
 | `page-transitions.html` | Interaction | A small site where moving between pages should show how they relate: into a thing, along to the next, across to somewhere else |
 | `pointer-interactions.html` | Interaction | When the hand can do something words cannot: look under, catch the light, aim easily, or throw |
