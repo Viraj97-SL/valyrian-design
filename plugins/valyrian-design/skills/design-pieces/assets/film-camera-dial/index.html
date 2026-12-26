@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Film camera dial</title>
+<style>
+  html, body { height: 100%; margin: 0; background: #7c532d; }
+  #stage { height: 100vh; height: 100dvh; }
+</style>
+</head>
+<body>
+<main id="stage"></main>
+<script type="module">
+  import { mount } from './film-camera-dial.js';
+  const cam = mount(document.getElementById('stage'), { label: 'Shutter speed', options: ['B', '30', '60', '125', '250', '500', '1000', 'A'], value: '125' });
+  if (location.search === '?test') window.__piece = cam;
+</script>
+</body>
+</html>
