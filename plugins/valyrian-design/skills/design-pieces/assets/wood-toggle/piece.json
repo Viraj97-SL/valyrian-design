@@ -4,6 +4,8 @@
   "category": "Button",
   "what": "A switch made like a fine wooden toy: a turned beech ball on a stem, lying in a felt-lined tray on lilac paper. Push it and it swings up over the top, falls on the other side and knocks, uncovering red felt when it is on. Three of them make a row of settings.",
   "touch": "Click it, or drag the ball over and let go. Space and Enter work too. Open row.html for three settings.",
+  "stage": true,
+  "edge": true,
   "tech": "WebGL2 ray-marched solid with an exact ball, solid beech grain, traced soft shadow, pendulum physics, no libraries",
   "tags": [
     "toggle",
@@ -18,6 +20,7 @@
     "accessible"
   ],
   "files": [
+    "stage-option.js",
     "wood-toggle.js",
     "row.html",
     "gabarito.woff2",
