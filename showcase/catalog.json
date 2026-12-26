@@ -496,6 +496,21 @@
     "tech": "CSS grid and borders for the lines, SVG perspective in vanilla JS, IntersectionObserver"
   },
   {
+    "id": "hero-letter",
+    "skill": "design-patterns",
+    "path": "plugins/valyrian-design/skills/design-patterns/assets/hero-letter.html",
+    "title": "A letter from the roof",
+    "category": "Heroes",
+    "use": "One person speaks for the work, such as a maker, doctor, founder or neighbour, and the reader should feel written to rather than sold to",
+    "tags": [
+      "letter",
+      "personal",
+      "fill in",
+      "voice"
+    ],
+    "tech": "Plain HTML letter with one inline field, SVG street, one drawn path"
+  },
+  {
     "id": "hero-portfolio",
     "skill": "design-patterns",
     "path": "plugins/valyrian-design/skills/design-patterns/assets/hero-portfolio.html",
@@ -509,6 +524,36 @@
       "interactive"
     ],
     "tech": "SVG portrait, Web Audio synthesis, progressive enhancement of a plain list"
+  },
+  {
+    "id": "hero-stop-motion",
+    "skill": "design-patterns",
+    "path": "plugins/valyrian-design/skills/design-patterns/assets/hero-stop-motion.html",
+    "title": "Cut-paper snail, eight pictures a second",
+    "category": "Heroes",
+    "use": "A brand with a handmade or patient character, where movement should look touched by hand and must be easy to stop",
+    "tags": [
+      "stop motion",
+      "illustration",
+      "frames",
+      "pause"
+    ],
+    "tech": "One frame counter, inline SVG redrawn at 8 fps, onion skin when paused, no video"
+  },
+  {
+    "id": "hero-search-first",
+    "skill": "design-patterns",
+    "path": "plugins/valyrian-design/skills/design-patterns/assets/hero-search-first.html",
+    "title": "Finish the sentence",
+    "category": "Heroes",
+    "use": "A directory, catalogue or collection where people arrive with a need in their own words and should get an answer from the first letter",
+    "tags": [
+      "search",
+      "directory",
+      "filter",
+      "empty state"
+    ],
+    "tech": "Plain HTML list, CSS variables in SVG symbols, small forgiving search, View Transitions"
   },
   {
     "id": "openings",
@@ -569,6 +614,21 @@
     "tech": "WebGL still life over a CSS fallback, drawn only when the light moves"
   },
   {
+    "id": "hero-map",
+    "skill": "design-patterns",
+    "path": "plugins/valyrian-design/skills/design-patterns/assets/hero-map.html",
+    "title": "Paddle the map",
+    "category": "Heroes",
+    "use": "A route, site or region where knowing how the places connect is the reason to go",
+    "tags": [
+      "map",
+      "pan and zoom",
+      "route",
+      "travel"
+    ],
+    "tech": "Hand-drawn SVG, one CSS transform for the camera, native range input, plain list as fallback"
+  },
+  {
     "id": "hero-product-stage",
     "skill": "design-patterns",
     "path": "plugins/valyrian-design/skills/design-patterns/assets/hero-product-stage.html",
@@ -582,6 +642,51 @@
       "exploded view"
     ],
     "tech": "CSS sticky, scroll-driven animation, inline SVG, no JavaScript"
+  },
+  {
+    "id": "hero-before-after",
+    "skill": "design-patterns",
+    "path": "plugins/valyrian-design/skills/design-patterns/assets/hero-before-after.html",
+    "title": "Same yard, four years",
+    "category": "Heroes",
+    "use": "A service whose result is a visible change in one place, person or object, seen from exactly the same spot",
+    "tags": [
+      "before and after",
+      "comparison",
+      "slider",
+      "proof"
+    ],
+    "tech": "Two inline SVG scenes sharing one set of houses, clip-path, native range input"
+  },
+  {
+    "id": "hero-live-data",
+    "skill": "design-patterns",
+    "path": "plugins/valyrian-design/skills/design-patterns/assets/hero-live-data.html",
+    "title": "The shadow right now",
+    "category": "Heroes",
+    "use": "A subject with a true, computable fact behind it, where the working answer is more convincing than a claim",
+    "tags": [
+      "live data",
+      "sun",
+      "time",
+      "computed"
+    ],
+    "tech": "Canvas, solar position formula, Intl time zones, no network"
+  },
+  {
+    "id": "hero-calendar",
+    "skill": "design-patterns",
+    "path": "plugins/valyrian-design/skills/design-patterns/assets/hero-calendar.html",
+    "title": "Tonight is the biggest day",
+    "category": "Heroes",
+    "use": "A place whose offer changes every day, such as a cinema, kitchen, club or course, where the first question is what is on now",
+    "tags": [
+      "calendar",
+      "events",
+      "today",
+      "grid"
+    ],
+    "tech": "CSS grid tracks weighted by date, inline SVG posters, View Transitions, live countdown"
   },
   {
     "id": "hero-split-story",
@@ -627,6 +732,69 @@
       "entrance"
     ],
     "tech": "CSS keyframes on transform, clip-path and font axes, IntersectionObserver to start them"
+  },
+  {
+    "id": "type-on-path",
+    "skill": "design-patterns",
+    "path": "plugins/valyrian-design/skills/design-patterns/assets/type-on-path.html",
+    "title": "The sentence is the train",
+    "category": "Type",
+    "use": "A line of words that belongs to a route, a thread, a road or a ride, where following the shape is part of reading it",
+    "tags": [
+      "text on path",
+      "scroll",
+      "drag",
+      "svg text"
+    ],
+    "tech": "SVG textPath, stroke dashes as cars, speed worked out from height, sticky scroll plus a real slider"
+  },
+  {
+    "id": "type-variable-play",
+    "skill": "design-patterns",
+    "path": "plugins/valyrian-design/skills/design-patterns/assets/type-variable-play.html",
+    "title": "Three scripts, one door",
+    "category": "Type",
+    "use": "Text that appears in two or more scripts or typefaces side by side and must look equally loud, with settings the reader can tune and copy",
+    "tags": [
+      "variable fonts",
+      "multilingual",
+      "Sinhala",
+      "Tamil",
+      "tuner"
+    ],
+    "tech": "Variable weight axis, canvas ink measurement, bisection, native range inputs, copyable CSS"
+  },
+  {
+    "id": "type-marquee-poster",
+    "skill": "design-patterns",
+    "path": "plugins/valyrian-design/skills/design-patterns/assets/type-marquee-poster.html",
+    "title": "Wash, rinse, spin, dry",
+    "category": "Type",
+    "use": "Three to five short words that are actions, where each word can move the way it means, on a poster-like opening",
+    "tags": [
+      "marquee",
+      "kinetic type",
+      "poster",
+      "pause",
+      "speed"
+    ],
+    "tech": "CSS keyframes on transform only, container units, Web Animations for speed and stop"
+  },
+  {
+    "id": "image-gallery-lightbox",
+    "skill": "design-patterns",
+    "path": "plugins/valyrian-design/skills/design-patterns/assets/image-gallery-lightbox.html",
+    "title": "Agates, cut and polished",
+    "category": "Images",
+    "use": "Ten to forty pictures of different shapes that people want to scan first and then study one by one with their captions",
+    "tags": [
+      "gallery",
+      "lightbox",
+      "justified",
+      "captions",
+      "dialog"
+    ],
+    "tech": "CSS-only justified rows, native dialog, canvas pictures computed from noise, View Transitions"
   },
   {
     "id": "image-reveals",

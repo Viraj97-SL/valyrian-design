@@ -33,15 +33,26 @@ Each page in `assets/` works by itself. The behaviour is finished. The look belo
 <!-- table:start -->
 | Page in `assets/` | Kind | Use |
 |---|---|---|
+| `hero-letter.html` | Heroes | One person speaks for the work, such as a maker, doctor, founder or neighbour, and the reader should feel written to rather than sold to |
 | `hero-portfolio.html` | Heroes | A personal site, studio or freelancer whose skill can be shown in the first ten seconds instead of described |
+| `hero-stop-motion.html` | Heroes | A brand with a handmade or patient character, where movement should look touched by hand and must be easy to stop |
+| `hero-search-first.html` | Heroes | A directory, catalogue or collection where people arrive with a need in their own words and should get an answer from the first letter |
 | `openings.html` | Heroes | Compare a working product, a statement, an index of work and live data as first screens. |
 | `hero-editorial.html` | Heroes | A publication, issue, collection or long read where one strong picture and ranked cover lines should pull people inside |
 | `hero-video-poster.html` | Heroes | A place, journey or process that is best understood by seeing it move, with a finished still picture first and a pause button always in reach |
 | `hero-luxury.html` | Heroes | A rare or costly thing that gains value from being left alone: jewellery, a single edition, a room, an instrument |
+| `hero-map.html` | Heroes | A route, site or region where knowing how the places connect is the reason to go |
 | `hero-product-stage.html` | Heroes | One physical product whose parts explain why it is good, taken apart and put back together by the reader's own scrolling |
+| `hero-before-after.html` | Heroes | A service whose result is a visible change in one place, person or object, seen from exactly the same spot |
+| `hero-live-data.html` | Heroes | A subject with a true, computable fact behind it, where the working answer is more convincing than a claim |
+| `hero-calendar.html` | Heroes | A place whose offer changes every day, such as a cinema, kitchen, club or course, where the first question is what is on now |
 | `hero-split-story.html` | Heroes | Two ideas that explain each other, such as source and product or plan and result, where the overlap itself makes the point |
 | `type-kinetic.html` | Type | A short word whose meaning is physical, such as stretch, press, breathe or grow, on a page that can afford one playful moment |
 | `type-reveals.html` | Type | One headline on a page deserves an entrance, and the way it enters can say what the words say |
+| `type-on-path.html` | Type | A line of words that belongs to a route, a thread, a road or a ride, where following the shape is part of reading it |
+| `type-variable-play.html` | Type | Text that appears in two or more scripts or typefaces side by side and must look equally loud, with settings the reader can tune and copy |
+| `type-marquee-poster.html` | Type | Three to five short words that are actions, where each word can move the way it means, on a poster-like opening |
+| `image-gallery-lightbox.html` | Images | Ten to forty pictures of different shapes that people want to scan first and then study one by one with their captions |
 | `image-reveals.html` | Images | A picture holds more than one glance can take in: a before and after, a hidden layer, a small detail, a moment of unveiling |
 | `scroll-draw-line.html` | Scroll | A journey, a process or an investigation where the shape of the path is the story, not only its stops |
 | `scrollytelling.html` | Scroll | Explain an idea in steps while one graphic stays in place and changes. |
