@@ -13,10 +13,13 @@
  *  3. The hand pulls through grease. The cap trails a fast finger, coasts a little when thrown, and stops by dry
  *     friction, not by easing. In the middle there is a ball and a notch: it drops in, and takes a nudge to leave.
  *  4. Lamp and window are separate pictures, added live, so the meter can warm up with the signal.
+ *
+ *   edge: 'fade' dissolves the photograph into the page. Its colours are photographed, so there is no stage colour: it suits pages close in tone to the picture.
  */
 import * as THREE from '../_shared/three.module.min.js';
 import { createStage, clamp, smooth, DECODE } from './stage.js';
 
+import { soft } from './stage-option.js';
 const url = f => new URL(f, import.meta.url).href, PI = Math.PI;
 /* centimetres, z up; the panel's face is at TOP */
 const TOP = .56, PW = 3.1, PL = 7.9, CY = -1.42, REACH = 1.15, RIDE = .645, KNOB = [0, 1.36], METER = [0, 2.92], MW = 2.36, ML = 1.26, CARD = .445, TURN = 2.36;   // TURN: the knob's swing either side, in radians
@@ -67,7 +70,7 @@ export function mount(element, options = {}) {
   const o = { level: null, title: '', lamp: '#ffb35c', sound: false, fallback: url('rest.webp'), ...options };
   const spec = { fader: { label: 'Level', min: -12, max: 12, step: .1, value: 0, unit: 'dB', marks: ['+12', '+6', '0', '−6', '−12'], detent: true, ...o.fader }, knob: { label: 'Tone', min: -50, max: 50, step: 1, value: 0, unit: '', marks: ['−', '+'], detent: true, ...o.knob } };
   const calm = matchMedia('(prefers-reduced-motion: reduce)'), ac = new AbortController(), on = (t, n, f, x) => t.addEventListener(n, f, { signal: ac.signal, ...x }), el = (t, c, p) => Object.assign(document.createElement(t), { className: c, ...p });
-  const css = el('style', '', { textContent: `@font-face{font-family:sfd-type;src:url("${url('dmmono.woff2')}") format("woff2")}${CSS}` }); element.classList.add('sfd'); element.append(css);
+  const css = el('style', '', { textContent: `@font-face{font-family:sfd-type;src:url("${url('dmmono.woff2')}") format("woff2")}${CSS}` }); const edge = soft(element, o.edge === 'fade', { wide: true, x: .2, y: .18, bottom: .045 }); element.classList.add('sfd'); element.append(css);
   const parts = {}; let hot = null, pushed = null, dead = false, stage = null;
   for (const name of ['fader', 'knob']) { const s = spec[name], input = el('input', 'sfd-in', { type: 'range', min: s.min, max: s.max, step: s.step }); input.value = s.value; input.setAttribute('aria-label', s.label); if (name === 'fader') input.setAttribute('aria-orientation', 'vertical');
     // x: where the part is, -1..1. to: where it is wanted. v: its speed
@@ -79,16 +82,16 @@ export function mount(element, options = {}) {
   const tellAll = p => { const v = toV(p, p.x); if (v === p.shown) return; const first = p.shown === null; p.shown = v; p.input.value = v; speak(p, v); if (!first) emit('input', p, v); };
   for (const p of Object.values(parts)) { p.x = p.to = toX(p, p.s.value); tellAll(p); on(p.input, 'input', () => { p.to = toX(p, +p.input.value); p.v ||= 0; p.led = true; if (!stage) { p.x = p.to; } const v = +p.input.value; p.shown = v; speak(p, v); emit('input', p, v); stage?.wake(); }); on(p.input, 'change', () => emit('change', p, +p.input.value)); }
   const api = { value: n => parts[n].shown, set(n, v) { const p = parts[n]; p.to = toX(p, clamp(v, p.s.min, p.s.max)); p.led = true; p.free = false; if (!stage) p.x = p.to; p.shown = toV(p, p.to); p.input.value = p.shown; speak(p, p.shown); stage?.wake(); }, level(v) { pushed = v; stage?.wake(); },
-    destroy() { dead = true; ac.abort(); stage?.destroy(); audio?.close(); css.remove(); Object.values(parts).forEach(p => { p.input.remove(); p.label.remove(); p.grip?.remove(); }); element.classList.remove('sfd', 'flat', 'held'); element.style.backgroundImage = ''; } };
-  let audio = null; const flat = () => { element.classList.add('flat'); element.style.backgroundImage = `url("${o.fallback}")`; };
+    destroy() { dead = true; ac.abort(); stage?.destroy(); audio?.close(); css.remove(); Object.values(parts).forEach(p => { p.input.remove(); p.label.remove(); p.grip?.remove(); }); edge.off(); element.classList.remove('sfd', 'flat', 'held'); element.style.backgroundImage = ''; } };
+  let audio = null; const flat = () => { element.classList.add('flat'); edge.picture(element); element.style.backgroundImage = `url("${o.fallback}")`; };
   try { build(); } catch (e) { console.warn('studio-fader: no WebGL, showing a photograph', e); stage = null; flat(); }
   return api;
 
   function build() {
     const V3 = THREE.Vector3, u = (x = 0) => ({ value: x }), W = { uEye: u(new V3(...VIEW.pos)), uRight: u(new V3()), uUp: u(new V3()), uFwd: u(new V3()), uLamp: u(new THREE.Color()), uHome: u(new THREE.Matrix4()), uSlide: u(0), uNeedle: u(0), uFocusF: u(0), uFocusK: u(0), tPrint: u(null), tCard: u(null) };
     const st = createStage(element, { view: VIEW, calm, plate: { src: url('desk.webp'), wide: url('room.webp'), wideFov: 62, depth: url('depth.webp'), near: DEPTH[0], far: DEPTH[1], extra: { tGlow: url('lamp.webp'), tRatio: url('cap-shade.webp'), tWhite: url('light.webp') }, uniforms: W, glsl: SHADE },
-      frame: a => ({ zoom: Math.max(.99, .92 / a), x: 0, y: -.035 }), grade: { exposure: 1, bloom: .26, knee: [1.8, 5], vignette: .36, center: [.5, .55] }, step, fps: 30, onResize: place, onLost: flat, onFound: () => { element.classList.remove('flat'); element.style.backgroundImage = ''; } });
-    stage = st; const { scene, keep, shift } = st, light = st.pano(url('around.webp'), 'float az=atan(d.x,d.y); c=mix(c,vec3(dot(c,vec3(.33))),.7); c+=vec3(1.,.97,.92)*.42*(1.-smoothstep(.35,.62,abs(az-.55)))*smoothstep(.42,.55,d.z)*(1.-smoothstep(.72,.90,d.z)); c*=1.-.8*(1.-smoothstep(.30,.42,abs(abs(az)-2.75)))*smoothstep(-.02,.06,d.z)*(1.-smoothstep(.7,.9,d.z))*step(max(c.r,c.b),2.);');
+      frame: a => ({ zoom: Math.max(.99, .92 / a), x: 0, y: -.035 }), grade: { exposure: 1, bloom: .26, knee: [1.8, 5], vignette: .36, center: [.5, .55] }, step, fps: 30, onResize: place, onLost: flat, onFound: () => { edge.picture(element.querySelector('canvas')); element.classList.remove('flat'); element.style.backgroundImage = ''; } });
+    stage = st; edge.picture(element.querySelector('canvas')); const { scene, keep, shift } = st, light = st.pano(url('around.webp'), 'float az=atan(d.x,d.y); c=mix(c,vec3(dot(c,vec3(.33))),.7); c+=vec3(1.,.97,.92)*.42*(1.-smoothstep(.35,.62,abs(az-.55)))*smoothstep(.42,.55,d.z)*(1.-smoothstep(.72,.90,d.z)); c*=1.-.8*(1.-smoothstep(.30,.42,abs(abs(az)-2.75)))*smoothstep(-.02,.06,d.z)*(1.-smoothstep(.7,.9,d.z))*step(max(c.r,c.b),2.);');
     W.uRight.value.setFromMatrixColumn(st.cam.matrixWorld, 0); W.uUp.value.setFromMatrixColumn(st.cam.matrixWorld, 1); W.uFwd.value.setFromMatrixColumn(st.cam.matrixWorld, 2).negate();
     const h = .5 * Math.tan(VIEW.fov * PI / 360); st.cam.projectionMatrix.makePerspective(-h * VIEW.aspect, h * VIEW.aspect, h, -h, .5, 60, st.cam.coordinateSystem); W.uHome.value.copy(st.cam.projectionMatrix).multiply(st.cam.matrixWorld.clone().invert());
 

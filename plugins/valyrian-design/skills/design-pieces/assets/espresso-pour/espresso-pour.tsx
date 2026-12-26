@@ -14,6 +14,8 @@ export type EspressoPourProps = {
   /** Fires when the last drop has settled, about four seconds after value reaches 1. */
   onDone?: () => void;
   onAgain?: () => void;
+  /** 'fade' dissolves the photograph into the page. It suits pages close in tone to the picture. */
+  edge?: 'fade';
   className?: string; style?: CSSProperties;
 };
 

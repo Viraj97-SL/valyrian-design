@@ -16,7 +16,10 @@
  *     keeps its bright glass pattern, sunlight that crossed below it is gone.
  *  4. The crema is the white foam photograph, tinted by a flow pattern. The light on it is real.
  * One pass, plain WebGL2, no library.
+ *
+ *   edge: 'fade' dissolves the photograph into the page. Its colours are photographed, so there is no stage colour: it suits pages close in tone to the picture.
  */
+import { soft } from './stage-option.js';
 const url = f => new URL(f, import.meta.url).href, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 
@@ -165,7 +168,7 @@ export function mount(element, options = {}) {
   const o = { value: 0, label: 'Loading', ready: 'Ready', again: '', ...options };
   const calm = matchMedia('(prefers-reduced-motion: reduce)'), ac = new AbortController(), on = (t, n, f, x) => t.addEventListener(n, f, { signal: ac.signal, ...x });
   const make = (tag, cls) => { const n = document.createElement(tag); n.className = cls; return n; };
-  element.classList.add('ep'); const css = make('style', ''); css.textContent = CSS;
+  const edge = soft(element, o.edge === 'fade', { solid: .6 }); element.classList.add('ep'); const css = make('style', ''); css.textContent = CSS;
   const bar = make('div', 'ep-bar'); bar.setAttribute('role', 'progressbar'); bar.setAttribute('aria-label', o.label); bar.setAttribute('aria-valuemin', 0); bar.setAttribute('aria-valuemax', 100);
   const btn = make('button', 'ep-again'); btn.type = 'button'; btn.hidden = true; btn.setAttribute('aria-label', o.again); const live = make('div', 'ep-sr'); live.setAttribute('role', 'status');
   element.append(css, bar, btn, live);
@@ -176,10 +179,10 @@ export function mount(element, options = {}) {
   function finish() { if (done || dead) return; done = true; live.textContent = o.ready; if (o.again) btn.hidden = false; element.dataset.state = 'done'; emit('done'); }
   function again() { if (dead) return; const had = document.activeElement === btn; delete element.dataset.state; set(0); emit('again'); if (had) { element.tabIndex = -1; element.style.outline = 'none'; element.focus({ preventScroll: true }); } }
   on(btn, 'click', again);
-  const api = { set, again, get value() { return value; }, get done() { return done; }, destroy() { dead = true; ac.abort(); stage?.destroy(); [css, bar, btn, live].forEach(n => n.remove()); element.classList.remove('ep', 'flat'); element.style.backgroundImage = ''; element.style.outline = ''; delete element.dataset.state; delete element.dataset.ready; } };
+  const api = { set, again, get value() { return value; }, get done() { return done; }, destroy() { edge.off(); dead = true; ac.abort(); stage?.destroy(); [css, bar, btn, live].forEach(n => n.remove()); element.classList.remove('ep', 'flat'); element.style.backgroundImage = ''; element.style.outline = ''; delete element.dataset.state; delete element.dataset.ready; } };
 
   function flat() { // two photographs, one uncovered from the bottom up
-    element.classList.add('flat'); element.style.backgroundImage = `url("${url('rest.webp')}")`; const full = make('div', 'ep-full'); full.style.backgroundImage = `url("${url('done.webp')}")`; element.insertBefore(full, bar); let t = 0;
+    element.classList.add('flat'); edge.picture(element); element.style.backgroundImage = `url("${url('rest.webp')}")`; const full = make('div', 'ep-full'); full.style.backgroundImage = `url("${url('done.webp')}")`; element.insertBefore(full, bar); let t = 0;
     moved = () => { full.style.clipPath = value >= 1 ? 'inset(0)' : `inset(${72 - value * 30}% 0 0 0)`; clearTimeout(t); if (value >= 1) t = setTimeout(finish, 600); }; moved(); return { destroy() { clearTimeout(t); full.remove(); } };
   }
   try { stage = build(); } catch (e) { console.warn('espresso-pour: no WebGL, showing photographs', e); stage = flat(); }
@@ -187,7 +190,7 @@ export function mount(element, options = {}) {
 
   function build() {
     const canvas = document.createElement('canvas'); canvas.setAttribute('aria-hidden', 'true'); const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' }); if (!gl) throw new Error('no webgl2');
-    canvas.style.cssText = 'opacity:0;transition:opacity .4s'; element.insertBefore(canvas, bar);
+    canvas.style.cssText = 'opacity:0;transition:opacity .4s'; element.insertBefore(canvas, bar); edge.picture(canvas);
     let U, prog; const NAMES = ['Empty', 'Coffee', 'Crema', 'Data', 'Foot'], imgs = []; let waiting = NAMES.length, up = false;
     function setup() {
       const sh = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(gl.getShaderInfoLog(x)); return x; };

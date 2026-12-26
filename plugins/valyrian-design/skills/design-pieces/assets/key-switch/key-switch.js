@@ -13,10 +13,13 @@
  *     Light adds, so lamp and room are mixed live, and the lamp can take any colour.
  *  3. The cap was photographed in neutral grey-white and is a real mesh carrying that photograph. Its colour and
  *     its legend are multiplied in, under the same light, so any colour looks like dyed plastic.
+ *
+ *   edge: 'fade' dissolves the photograph into the page. Its colours are photographed, so there is no stage colour: it suits pages close in tone to the picture.
  */
 import * as THREE from '../_shared/three.module.min.js';
 import { createStage, clamp, smooth, DECODE, NOISE } from './stage.js';
 
+import { soft } from './stage-option.js';
 const url = f => new URL(f, import.meta.url).href;
 /* centimetres, z up. TRAVEL is how far the cap goes down, CAP where its skirt starts. */
 const TRAVEL = .38, CAP = 1.60, TOP = .70, HALF = 1.38;
@@ -62,7 +65,7 @@ const spell = k => [k.ctrl && 'Control', k.alt && 'Alt', k.shift && 'Shift', k.m
 export function mount(element, options = {}) {
   const o = { legend: 'K', note: '', shortcut: '', preventDefault: true, capColor: '#f6ae22', inkColor: '#1c1408', light: '#ffc98a', stemTint: '#ffffff', disabled: false, sound: false, fallback: url('rest.webp'), ...options };
   const calm = matchMedia('(prefers-reduced-motion: reduce)'), ac = new AbortController(), on = (t, n, f, x) => t.addEventListener(n, f, { signal: ac.signal, ...x }), el = (t, c, p) => Object.assign(document.createElement(t), { className: c, ...p });
-  const css = el('style', '', { textContent: `@font-face{font-family:ks-legend;src:url("${url('outfit.woff2')}") format("woff2");font-weight:100 900}${CSS}` }), btn = el('button', 'ks-hit', { type: 'button', disabled: o.disabled }); element.classList.add('ks'); element.append(css, btn);
+  const css = el('style', '', { textContent: `@font-face{font-family:ks-legend;src:url("${url('outfit.woff2')}") format("woff2");font-weight:100 900}${CSS}` }), btn = el('button', 'ks-hit', { type: 'button', disabled: o.disabled }); const edge = soft(element, o.edge === 'fade', { solid: .68 }); element.classList.add('ks'); element.append(css, btn);
   const name = () => { btn.setAttribute('aria-label', o.label || [o.note, o.legend].filter(Boolean)[0]); btn.textContent = [o.legend, o.note].filter(Boolean).join('  '); }; name();
   let combo = parse(o.shortcut); const tell = () => (combo ? btn.setAttribute('aria-keyshortcuts', spell(combo)) : btn.removeAttribute('aria-keyshortcuts')); tell();
   const emit = (n, by) => element.dispatchEvent(new CustomEvent(`key-switch:${n}`, { detail: { by }, bubbles: true }));
@@ -80,10 +83,10 @@ export function mount(element, options = {}) {
   on(btn, 'click', e => { if (performance.now() - own > 400 && !by && e.detail === 0) tap('code'); });                                                   // assistive technology clicks without pressing
   on(window, 'keydown', e => { if (!combo || e.key.toLowerCase() !== combo.key.toLowerCase() || e.ctrlKey !== combo.ctrl || e.metaKey !== combo.meta || e.altKey !== combo.alt || e.shiftKey !== combo.shift) return; const bare = !combo.ctrl && !combo.meta && !combo.alt; if (bare && e.target.closest?.('input,textarea,select,[contenteditable]')) return; if (bare && e.target === btn && (e.key === ' ' || e.key === 'Enter')) return; if (o.preventDefault) e.preventDefault(); if (!e.repeat) down('shortcut'); });
 
-  const flat = () => { element.classList.add('flat'); element.style.backgroundImage = `url("${o.fallback}")`; };
+  const flat = () => { element.classList.add('flat'); edge.picture(element); element.style.backgroundImage = `url("${o.fallback}")`; };
   let paint = () => {}, audio = null; const colors = {};
   const api = { press: () => tap('code'), setLegend(legend, note = o.note) { o.legend = legend; o.note = note; name(); paint(); }, setShortcut(s) { combo = parse(s); tell(); }, set disabled(v) { btn.disabled = v; wake(); }, get disabled() { return btn.disabled; }, get pressed() { return !!by; },
-    destroy() { dead = true; ac.abort(); stage?.destroy(); audio?.close(); css.remove(); btn.remove(); element.classList.remove('ks', 'flat'); element.style.backgroundImage = ''; } };
+    destroy() { dead = true; ac.abort(); stage?.destroy(); audio?.close(); css.remove(); btn.remove(); element.classList.remove('ks', 'flat'); element.style.backgroundImage = ''; edge.off(); } };
   try { build(); } catch (e) { console.warn('key-switch: no WebGL, showing a photograph', e); stage = null; flat(); }
   return api;
 
@@ -92,8 +95,8 @@ export function mount(element, options = {}) {
     const lost = () => { flat(); };
     const st = createStage(element, { view: VIEW, calm, plate: { src: url('room.webp'), wide: url('room-wide.webp'), wideFov: 60, depth: url('depth.webp'), near: DEPTH[0], far: DEPTH[1], extra: { tShade: url('press-shade.webp'), tLitUp: url('lamp-up.webp'), tLitDown: url('lamp-down.webp') }, uniforms: PU,
       glsl: `uniform sampler2D tShade,tLitUp,tLitDown; uniform float uDown; uniform vec3 uLamp; vec3 shade(vec3 c, vec2 u){ vec2 v=clamp(u,0.,1.); float in_=step(0.,min(u.x,u.y))*step(max(u.x,u.y),1.); vec2 e=smoothstep(vec2(0.),vec2(.08),v)*smoothstep(vec2(0.),vec2(.08),1.-v); float k=in_*e.x*e.y; c*=mix(vec3(1.),texture2D(tShade,v).rgb*2.,uDown*k); return c+mix(open(texture2D(tLitUp,v).rgb),open(texture2D(tLitDown,v).rgb),uDown)*uLamp*k; }` },
-      frame: a => ({ zoom: Math.max(.97, .96 / a), x: 0, y: 0 }), grade: { exposure: 1.02, bloom: .34, knee: [1.8, 5], vignette: .34, center: [.5, .56] }, step, onResize: place, onLost: lost, onFound: () => { element.classList.remove('flat'); element.style.backgroundImage = ''; } });
-    stage = st; const { scene, keep, U, shift } = st;
+      frame: a => ({ zoom: Math.max(.97, .96 / a), x: 0, y: 0 }), grade: { exposure: 1.02, bloom: .34, knee: [1.8, 5], vignette: .34, center: [.5, .56] }, step, onResize: place, onLost: lost, onFound: () => { edge.picture(element.querySelector('canvas')); element.classList.remove('flat'); element.style.backgroundImage = ''; } });
+    stage = st; edge.picture(element.querySelector('canvas')); const { scene, keep, U, shift } = st;
     /* the base hides what falls behind it */
     const hide = keep(new THREE.MeshBasicMaterial({ colorWrite: false })), box = new THREE.Mesh(keep(new THREE.CylinderGeometry(HALF * 1.32, HALF * 1.32, TOP, 4, 1).rotateY(Math.PI / 4).rotateX(Math.PI / 2)), hide); box.position.z = TOP / 2; box.renderOrder = -5; scene.add(box);
     const rr = (h, r) => { const s = new THREE.Shape(); s.moveTo(-h + r, -h); s.lineTo(h - r, -h); s.absarc(h - r, -h + r, r, -Math.PI / 2, 0); s.lineTo(h, h - r); s.absarc(h - r, h - r, r, 0, Math.PI / 2); s.lineTo(-h + r, h); s.absarc(-h + r, h - r, r, Math.PI / 2, Math.PI); s.lineTo(-h, -h + r); s.absarc(-h + r, -h + r, r, Math.PI, Math.PI * 1.5); return s; };

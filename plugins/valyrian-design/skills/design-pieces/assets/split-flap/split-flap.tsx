@@ -16,6 +16,8 @@ export type SplitFlapProps = {
   layout?: 'auto' | 'wide' | 'tall';
   ink?: string; accentColor?: string; label?: string; sound?: boolean;
   onSettle?: (text: string) => void;
+  /** 'fade' dissolves the photograph into the page. It suits pages close in tone to the picture. */
+  edge?: 'fade';
   className?: string; style?: CSSProperties;
 };
 

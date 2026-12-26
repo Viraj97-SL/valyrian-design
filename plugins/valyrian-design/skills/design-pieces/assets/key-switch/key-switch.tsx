@@ -19,6 +19,8 @@ export type KeySwitchProps = {
   /** At the bump, while the key is still going down. */
   onPress?: (by: 'pointer' | 'key' | 'shortcut' | 'code') => void;
   onRelease?: () => void;
+  /** 'fade' dissolves the photograph into the page. It suits pages close in tone to the picture. */
+  edge?: 'fade';
   className?: string; style?: CSSProperties;
 };
 
