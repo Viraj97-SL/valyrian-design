@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Luggage tag</title>
+<style>
+  html, body { height: 100%; margin: 0; background: #9aa59f; }
+  #stage { height: 100vh; height: 100dvh; }
+</style>
+</head>
+<body>
+<main id="stage"></main>
+<script type="module">
+  import { mount } from './luggage-tag.js';
+  const tag = mount(document.getElementById('stage'), {
+    mark: 'AR', title: 'Cabin', note: 'If found, please return',
+    details: [['Name', 'Sample traveller'], ['Home', '1 Sample Street, Leeds'], ['Route', 'Leeds to Kyoto'], ['Bag', '2 of 2']],
+  });
+  if (location.search === '?test') window.__piece = tag;
+</script>
+</body>
+</html>

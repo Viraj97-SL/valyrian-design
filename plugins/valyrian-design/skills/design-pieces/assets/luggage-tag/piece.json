@@ -1,0 +1,31 @@
+{
+ "id": "luggage-tag",
+ "title": "Luggage tag",
+ "category": "Card",
+ "job": "Contact or booking details",
+ "what": "A saddle leather luggage tag, your initials pressed into it in gold, hangs from a buckled strap on a brass peg. Brush it and it swings; flick it and it turns over to the card behind its window.",
+ "touch": "Move the pointer across it to set it swinging. Click it, or drag and let go, to turn it over. Enter, Space and the left and right arrow keys turn it too.",
+ "tech": "Path-traced wall, brass peg and buckled strap, ray-traced leather slab with baked hide grain, raised stitches and eyelet, gold foil pressed from your own text, torsion pendulum, WebGL2 without a library",
+ "tags": [
+  "card",
+  "leather",
+  "tag",
+  "luggage",
+  "travel",
+  "contact",
+  "flip",
+  "foil",
+  "webgl"
+ ],
+ "files": [
+  "luggage-tag.js",
+  "wall.webp",
+  "leather.webp",
+  "strap.webp",
+  "peg.webp",
+  "besley.woff2",
+  "besley-OFL.txt"
+ ],
+ "size_kb": 270,
+ "prompt": "Build a web component: a card that is a saddle leather luggage tag, showing a mark on the front and contact details on the back.\n\nPicture: product photography. A tan pebbled leather tag, about 6.6 by 10 cm, shouldered at the head and rounded at the foot, hangs by a stitched leather strap with a brass buckle and keeper from a turned brass peg on a pale sage painted wall with the shadow of a window on it. The front has initials in gold foil inside two pressed rings and one word below. The back has a stitched window with a cream card under celluloid.\n\nLight: one warm low sun from the upper left (direction -0.55, 0.55, 0.63), cool sky fill. Path trace the wall, the peg and the strap once in Blender (straight-on orthographic camera, transparent background for the fittings) and bake a tileable hide map with pebble tone in red and slope in green and blue.\n\nLive layer (one WebGL2 shader, no library): trace the tag as a thin slab so that it has real edges when edge on. Shade the face with the hide map, raised stitches, a brass eyelet ring, pressed foil from a canvas of your own text with a short shadow march, and a glare on the celluloid. Cast its shadow and the strap's on the wall along the sun.\n\nPhysics: swing as a pendulum (restoring 11.5, damping 0.62), twist as a torsion spring (stiffness 19, damping 1.55) toward the nearest face, a small nod on press. A sweep of the pointer pushes it; a drag turns it and a throw spins it.\n\nControl: a real toggle button over the tag with aria-pressed, the back text as its description, a status announcement, a focus outline that follows the tag, events for flip and settled. Reduced motion turns without swinging. Without WebGL show the still and the words. One animation loop, device pixel ratio at most 2, pause off screen."
+}
