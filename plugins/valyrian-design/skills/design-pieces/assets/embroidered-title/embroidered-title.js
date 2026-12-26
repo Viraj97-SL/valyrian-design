@@ -2,21 +2,45 @@
  * Embroidered title: any words sewn in satin stitch on heavy twill. The needle sews them in when they
  * appear, and the sheen of each thread changes with the light and with the way the stitch runs.
  *
- *   const title = mount(element, { text: 'Made\nby hand', thread: '#f1e6cc', edge: '#d06a3c', cloth: '#35557a' });
+ *   const title = mount(element, { text: 'Made by hand', thread: '#cf9130', hem: '#dccfae', cloth: '#33547c' });
  *   element.addEventListener('embroidered-title:sewn', () => {});
  *   title.sew(); title.setText('New words'); title.destroy();
  *
  * How it works, the parts that matter:
- *  1. The words are drawn on a hidden canvas and measured. At every point the threads should run across the
- *     stroke, from edge to edge, so the direction is read from the slope of the distance to the edge.
- *  2. Straight stitches are laid along that direction until the letter is covered, long ones split, and a
- *     line of stem stitch is run round the outline. Then they are put in the order a needle would take.
- *  3. A thread is shaded as a bundle of fibres: it shines where the light meets it across its length, so
- *     turning stitches catch the light one after another.
+ *  1. The lettering is drawn for this piece as paths, the way an embroidery pattern is: each stroke of each
+ *     letter is one satin column. Latin letters with common accents, digits and simple punctuation; any other
+ *     character shows the words flat instead of leaving it out.
+ *  2. A column is a ribbon along its path, and the threads are drawn across it: parallel, packed, turning
+ *     smoothly round curves. Wide columns are split into two rows.
+ *  3. A thread is shaded as a bundle of fibres, so one broad band of sheen crosses the letters and moves
+ *     with the light.
  *  4. The twill is woven thread by thread in Blender.
  */
 const url = f => new URL(f, import.meta.url).href, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 
+/* satin: the threads are drawn across the ribbon, so they can neither gap nor cross */
+const SATIN_VS = `#version 300 es
+in vec2 p; in vec2 tan_; in vec4 b; uniform vec2 uRes,uOff; out vec2 vT; out vec4 vB; out vec2 vP;
+void main(){ vT=tan_; vB=b; vec2 q=p+uOff; vP=p; gl_Position=vec4(q.x/uRes.x*2.-1.,1.-q.y/uRes.y*2.,0.,1.); }`;
+const SATIN_FS = `#version 300 es
+precision highp float; in vec2 vT; in vec4 vB; in vec2 vP; out vec4 o; uniform vec3 uL,uC; uniform float uProg,uShadow;
+float h1(float x){ return fract(sin(x*91.7)*43758.5); }
+void main(){ float u=vB.y, k=floor(u); if(k>=uProg) discard;
+  if(uShadow>.5){ o=vec4(1.); return; }
+  float v=vB.x, half_=vB.z, f=fract(u)*2.-1.; float rnd=h1(k+vB.w*311.);
+  float reach=1.-rnd*1.1/max(half_,3.); float edge=(reach-abs(v))*half_; float al=smoothstep(-.5,.7,edge); if(al<=0.) discard;   // ends a hair uneven
+  vec2 t=normalize(vT), n=vec2(-t.y,t.x);
+  float round_=sqrt(max(0.,1.-f*f*.86)); float dome=v*v*v;                                   // each thread is round, and the column is padded
+  vec3 N=normalize(vec3(t*f*.52+n*(dome*.85+v*.16),.55+.45*round_));
+  vec3 T=normalize(vec3(n,-dome*.55));                                                       // the way the thread runs, diving at its ends
+  vec3 L=uL, H=normalize(L+vec3(0.,0.,1.)); float th=dot(T,H); float s2=max(0.,1.-th*th);
+  float sheen=pow(s2,11.), core=pow(s2,40.);
+  vec3 base=uC*(.95+.09*rnd)*(.97+.05*h1(floor(vP.x*.7+vP.y*.31)+k));
+  float dif=max(0.,dot(N,L));
+  vec3 c=base*(dif*vec3(.82,.76,.66)+vec3(.19,.22,.29));
+  c+=mix(base,vec3(1.,.95,.84),.42)*(sheen*.44+core*.34)*smoothstep(0.,.5,dot(N,L))*(.86+.14*rnd);
+  c*=(.70+.30*round_)*(.80+.20*smoothstep(0.,2.6,edge));                                        // the valley between threads, and the fall at the edge
+  c=c/(1.+max(c-.78,0.)*.8); o=vec4(pow(clamp(c,0.,1.),vec3(1./2.2))*al,al); }`;
 const THREAD_VS = `#version 300 es
 in vec2 corner; in vec4 a; in vec4 b; uniform vec2 uRes,uOff; uniform float uProg,uGrow; out vec2 q; flat out vec4 info; flat out vec2 dir; flat out float len,hw;
 void main(){ float order=b.y; float f=clamp(uProg-order,0.,1.); if(order<0.) f=1.;
@@ -60,7 +84,7 @@ void main(){
   vec3 alb=mix(pale,dyed,smoothstep(.2,.8,c.g))*(.62+.62*c.r);
   float sh=texture(tShade,u).r, ao=0.; for(int i=0;i<8;i++){ float a=float(i)*.785; ao+=texture(tShade,u+vec2(cos(a),sin(a))*uThick*2.4/uRes).r; } ao/=8.;
   float nl=max(0.,dot(N,uL)); vec2 dl=(p-uLamp)/max(uRes.x,uRes.y); float fall=1.14-.62*dot(dl,dl);
-  vec3 col=alb*(vec3(1.18,1.08,.95)*nl*(1.-.66*sh)*fall+vec3(.30,.36,.48)*(1.-.45*ao));
+  vec3 col=alb*(vec3(1.18,1.08,.95)*nl*(1.-.56*sh)*fall+vec3(.30,.36,.48)*(1.-.45*ao));
   vec2 v=u-.5; col*=1.-.38*dot(v,v); col=col/(1.+max(col-.8,0.)*.8); col=pow(clamp(col,0.,1.),vec3(1./2.2)); col+=(h2(gl_FragCoord.xy)-.5)*.008; o=vec4(col,1.);
 }`;
 /* a steel needle: tip at uTip, eye behind it */
@@ -85,88 +109,83 @@ const CSS = `@font-face{font-family:"Stitch Serif";src:url("${url('gabarito.woff
 .em-sr{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .em.flat .em-hit{left:8%!important;top:18%!important;width:84%!important;height:64%!important;display:grid;place-items:center;text-align:center;border:3px dashed var(--em-edge);color:var(--em-thread);font:900 clamp(32px,11vw,150px)/1.02 "Stitch Serif",Georgia,serif;text-shadow:0 3px 2px #0009;white-space:pre-line;cursor:auto;overflow-wrap:anywhere}`;
 
-/** Squared distances to the nearest zero, along one line (Felzenszwalb and Huttenlocher). */
-function line(f, n, v, z, d) {
-  let k = 0; v[0] = 0; z[0] = -1e20; z[1] = 1e20;
-  for (let q = 1; q < n; q++) { let s; do { const r = v[k]; s = (f[q] + q * q - f[r] - r * r) / (2 * q - 2 * r); } while (s <= z[k] && --k >= 0); k++; v[k] = q; z[k] = s; z[k + 1] = 1e20; }
-  for (let q = 0, j = 0; q < n; q++) { while (z[j + 1] < q) j++; const r = v[j]; d[q] = (q - r) * (q - r) + f[r]; }
+/*
+ * The lettering, drawn for this piece: every letter is the path the satin column follows. Baseline 0, capitals
+ * 100 high, small letters 70. "|" parts the strokes, "x,y" is a point, A(cx,cy,rx,ry,from,to) an arc in degrees.
+ */
+const GLYPHS = {
+  A: '0,0 30,100|30,100 60,0|11,32 49,32', B: '0,0 0,100|0,100 27,100 A(27,76,23,24,90,-90) 0,52|0,52 30,52 A(30,26,26,26,90,-90) 0,0', C: 'A(40,50,40,50,48,312)', D: '0,0 0,100|0,100 14,100 A(14,50,44,50,90,-90) 0,0', E: '0,0 0,100|0,100 46,100|0,52 40,52|0,0 46,0', F: '0,0 0,100|0,100 46,100|0,52 40,52',
+  G: 'A(40,50,40,50,48,360)|48,50 80,50', H: '0,0 0,100|56,0 56,100|0,52 56,52', I: '0,0 0,100', J: '40,100 40,27 A(20,27,20,27,0,-175)', K: '0,0 0,100|52,100 0,42|18,59 54,0', L: '0,100 0,0|0,0 44,0', M: '0,0 3,100|3,100 40,34|40,34 77,100|77,100 80,0', N: '0,0 0,100|0,100 60,0|60,0 60,100', O: 'A(43,50,43,50,90,450)', P: '0,0 0,100|0,100 27,100 A(27,74,27,26,90,-90) 0,48',
+  Q: 'A(43,50,43,50,90,450)|54,24 86,-4', R: '0,0 0,100|0,100 27,100 A(27,74,27,26,90,-90) 0,48|24,48 54,0', S: 'A(29,75,27,25,35,270) A(29,25,29,25,90,-145)', T: '0,100 62,100|31,100 31,0', U: '0,100 0,31 A(30,31,30,31,180,360) 60,100', V: '0,100 31,0|31,0 62,100', W: '0,100 23,0|23,0 47,74|47,74 71,0|71,0 94,100', X: '0,100 58,0|0,0 58,100', Y: '0,100 29,50|58,100 29,50|29,50 29,0', Z: '2,100 56,100|56,100 0,0|0,0 58,0',
+  a: 'A(28,35,28,35,0,360)|56,70 56,0', b: '0,100 0,0|A(29,35,29,35,180,-180)', c: 'A(31,35,31,35,44,316)', d: 'A(29,35,29,35,0,360)|58,100 58,0', e: '1,36 61,36|A(31,35,31,35,2,318)', f: '18,0 18,80 A(38,80,20,20,180,62)|0,66 40,66', g: 'A(29,35,29,35,0,360)|58,70 58,-6 A(31,-6,27,28,0,-148)',
+  h: '0,100 0,0|0,42 A(27,42,27,28,180,0) 54,0', i: '0,70 0,0|0,95 0,96', j: '22,70 22,-12 A(3,-12,19,20,0,-125)|22,95 22,96', k: '0,100 0,0|44,70 0,28|15,42 48,0', l: '0,100 0,0', m: '0,70 0,0|0,44 A(22,44,22,26,180,0) 44,0|44,44 A(66,44,22,26,180,0) 88,0', n: '0,70 0,0|0,42 A(27,42,27,28,180,0) 54,0', o: 'A(32,35,32,35,90,450)',
+  p: '0,70 0,-30|A(29,35,29,35,180,-180)', q: 'A(29,35,29,35,0,360)|58,70 58,-30', r: '0,70 0,0|0,40 A(30,40,30,30,180,62)', s: 'A(23,52,21,18,35,270) A(23,17,23,17,90,-145)', t: '16,90 16,20 A(35,20,19,20,180,292)|0,68 38,68', u: '0,70 0,28 A(27,28,27,28,180,360) 54,70|54,70 54,0', v: '0,70 27,0|27,0 54,70', w: '0,70 19,0|19,0 39,52|39,52 59,0|59,0 78,70', x: '0,70 50,0|0,0 50,70', y: '0,70 28,3|56,70 17,-30', z: '2,70 48,70|48,70 0,0|0,0 50,0',
+  0: 'A(30,50,30,50,90,450)', 1: '3,79 26,100|26,100 26,0', 2: 'A(29,72,28,28,162,-38) 0,0|0,0 58,0', 3: 'A(27,75,26,25,152,-90)|A(27,26,29,26,90,-152)', 4: '42,0 42,100|42,100 0,30|0,30 60,30', 5: '52,100 9,100|9,100 5,55|5,55 A(28,32,30,32,128,-142)', 6: 'A(30,31,30,31,0,360)|A(47,36,47,64,94,176)', 7: '0,100 58,100|58,100 18,0', 8: 'A(30,76,23,24,-90,270)|A(30,27,29,27,90,450)', 9: 'A(29,69,30,31,0,360)|A(12,64,47,64,0,-86)',
+  '.': '0,3 0,4', ',': '4,5 -4,-15', '!': '0,100 0,34|0,3 0,4', '?': 'A(25,76,24,24,165,-90) 25,32|25,3 25,4', "'": '0,100 0,76', '’': '0,100 0,76', '-': '0,40 30,40', ':': '0,52 0,53|0,4 0,5', '&': '60,0 17,62 A(31,80,17,20,222,-42) 12,38 A(29,26,27,26,135,320) 62,46', '+': '0,44 46,44|23,21 23,67', '/': '0,-6 40,106',
+};
+const ACCENTS = { '́': '-7,0 8,15', '̀': '-8,15 7,0', '̂': '-14,0 0,13|0,13 14,0', '̈': '-13,6 -12,6|12,6 13,6', '̃': '-15,1 -7,10 6,2 15,11', '̊': 'A(0,9,8,8,0,360)' };
+const STROKE = 20, SPACE = 30, GAP = 13;
+
+/** Strokes of one glyph as lists of points. */
+function strokes(spec) {
+  return spec.split('|').map(part => { const pts = []; for (const [, arc, x, y] of part.matchAll(/A\(([^)]*)\)|(-?[\d.]+),(-?[\d.]+)/g)) {
+    if (arc == null) { pts.push([+x, +y]); continue; }
+    const [cx, cy, rx, ry, a, b] = arc.split(',').map(Number), n = Math.max(2, Math.ceil(Math.abs(b - a) / 4)); for (let i = 0; i <= n; i++) { const t = (a + (b - a) * i / n) * Math.PI / 180; pts.push([cx + rx * Math.cos(t), cy + ry * Math.sin(t)]); } }
+    return pts; });
 }
-function distances(g, w, h) {
-  const n = Math.max(w, h), f = new Float64Array(n), d = new Float64Array(n), z = new Float64Array(n + 1), v = new Int32Array(n);
-  for (let x = 0; x < w; x++) { for (let y = 0; y < h; y++) f[y] = g[y * w + x]; line(f, h, v, z, d); for (let y = 0; y < h; y++) g[y * w + x] = d[y]; }
-  for (let y = 0; y < h; y++) { for (let x = 0; x < w; x++) f[x] = g[y * w + x]; line(f, w, v, z, d); for (let x = 0; x < w; x++) g[y * w + x] = d[x]; }
+/** One character as { strokes, left, width } in font units, or null if the lettering has no such character. */
+function glyph(ch) {
+  const [base, ...marks] = [...ch.normalize('NFD')], spec = GLYPHS[base]; if (!spec || marks.some(m => !ACCENTS[m])) return null;
+  const list = strokes(spec), xs = list.flat().map(p => p[0]), left = Math.min(...xs), width = Math.max(...xs) - left, top = Math.max(...list.flat().map(p => p[1]));
+  if (marks.length) { if (base === 'i' && list.length > 1) list.pop(); const mx = left + width / 2; let y = (base === 'i' ? 70 : top) + 20; for (const m of marks) { list.push(...strokes(ACCENTS[m]).map(s => s.map(([a, b]) => [a + mx, b + y]))); y += 20; } }
+  return { list, left, width };
 }
-function blur(a, w, h, r) {
-  const t = new Float32Array(w * h);
-  for (let y = 0; y < h; y++) { let s = 0; for (let x = -r; x < w; x++) { if (x + r < w) s += a[y * w + x + r]; if (x - r - 1 >= 0) s -= a[y * w + x - r - 1]; if (x >= 0) t[y * w + x] = s / (2 * r + 1); } }
-  for (let x = 0; x < w; x++) { let s = 0; for (let y = -r; y < h; y++) { if (y + r < h) s += t[(y + r) * w + x]; if (y - r - 1 >= 0) s -= t[(y - r - 1) * w + x]; if (y >= 0) a[y * w + x] = s / (2 * r + 1); } }
-  return a;
-}
-/** Draw the words as large as they will go in the middle of a W by H sheet. */
-function typeset(g, text, W, H) {
-  g.clearRect(0, 0, W, H); g.fillStyle = '#000'; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
-  const face = px => `900 ${px}px "Stitch Serif", Georgia, serif`, words = String(text).split(/\s+/).filter(Boolean), forced = String(text).includes('\n') ? String(text).split('\n') : null, room = { w: W * (W < 600 ? .84 : .78), h: H * .62 };
-  let best = { size: 0, lines: [''] };
-  for (let n = 1; n <= Math.min(4, words.length || 1); n++) {
+export const canSew = text => [...String(text)].every(c => /\s/.test(c) || glyph(c));
+
+/** Lay the words in the middle of a W by H box, as large as they go. Returns strokes in css pixels and the scale. */
+function typeset(text, W, H) {
+  const words = String(text).split(/\s+/).filter(Boolean), forced = String(text).includes('\n') && !(H > W * 1.3) ? String(text).split('\n').map(l => l.trim()) : null;
+  const measure = line => [...line].reduce((w, c, i) => w + (c === ' ' ? SPACE + GAP : glyph(c).width + STROKE + GAP), 0) - GAP;
+  const room = { w: W * (W < 600 ? .84 : .78), h: H * .62 }; let best = { k: 0, lines: [''] };
+  for (let n = 1; n <= Math.min(5, words.length || 1); n++) {
     let lines = forced;
     if (!lines) { const want = words.join(' ').length / n; lines = ['']; for (const w of words) { const at = lines.length - 1; if (lines[at] && lines.length < n && lines[at].length + w.length / 2 >= want) lines.push(w); else lines[at] += (lines[at] ? ' ' : '') + w; } }
-    g.font = face(100); const size = Math.min(100 * room.w / Math.max(1, ...lines.map(l => g.measureText(l).width)), room.h / (lines.length * 1.05), 420);
-    if (size > best.size * 1.08) best = { size, lines };
+    const k = Math.min(room.w / Math.max(1, ...lines.map(measure)), room.h / (lines.length * 152 - 26), 2.6);
+    if (k > best.k * 1.08) best = { k, lines };
     if (forced) break;
   }
-  const { size, lines } = best; g.font = face(size); const cap = g.measureText('H').actualBoundingBoxAscent || size * .7, lead = size * 1.02, top = H / 2 - (cap + (lines.length - 1) * lead) / 2;
-  lines.forEach((l, i) => g.fillText(l, W / 2, top + cap + i * lead));
-  return size;
+  const { k, lines } = best, block = (lines.length * 152 - 52) * k, out = [];
+  lines.forEach((line, n) => { let x = (W - measure(line) * k) / 2; const y = (H - block) / 2 + (100 + n * 152) * k;
+    for (const c of line) { if (c === ' ') { x += (SPACE + GAP) * k; continue; } const g = glyph(c); for (const s of g.list) out.push(s.map(([a, b]) => [x + (a - g.left + STROKE / 2) * k, y - b * k])); x += (g.width + STROKE + GAP) * k; } });
+  return { list: out, k };
 }
 
-/** Turn a picture of the words into stitches: [x0, y0, x1, y1, width, order, colour, seed] each, in CSS pixels. */
-function digitise(g, W, H, size) {
-  const data = g.getImageData(0, 0, W, H).data, n = W * H, inside = new Uint8Array(n), dist = new Float64Array(n);
-  for (let i = 0; i < n; i++) { inside[i] = data[i * 4 + 3] > 127 ? 1 : 0; dist[i] = inside[i] ? 1e20 : 0; }
-  distances(dist, W, H); const d = new Float32Array(n); for (let i = 0; i < n; i++) d[i] = Math.sqrt(dist[i]);
-  // which way each thread should run: the steady direction of the slope of d, across the stroke
-  const sm = blur(Float32Array.from(d), W, H, 2), jxx = new Float32Array(n), jyy = new Float32Array(n), jxy = new Float32Array(n);
-  for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const i = y * W + x, gx = sm[i + 1] - sm[i - 1], gy = sm[i + W] - sm[i - W]; jxx[i] = gx * gx; jyy[i] = gy * gy; jxy[i] = gx * gy; }
-  const R = Math.max(3, Math.round(size * .045)); for (const j of [jxx, jyy, jxy]) { blur(j, W, H, R); blur(j, W, H, R); }
-  const angle = i => .5 * Math.atan2(2 * jxy[i], jxx[i] - jyy[i]);
-  const gap = clamp(size * .0155, 1.7, 5.4), wide = gap * 1.42, longest = clamp(size * .17, 14, 56);
-  // one letter (or dot) at a time, so the needle finishes what it starts
-  const label = new Int32Array(n), parts = [], stack = [];
-  for (let i = 0; i < n; i++) if (inside[i] && !label[i]) { const k = parts.length + 1, part = { x: W, y: 0, px: [] }; label[i] = k; stack.push(i); while (stack.length) { const c = stack.pop(); part.px.push(c); const x = c % W; if (x < part.x) part.x = x; part.y = Math.max(part.y, c / W | 0); for (const nb of [c - 1, c + 1, c - W, c + W]) if (nb >= 0 && nb < n && inside[nb] && !label[nb]) { label[nb] = k; stack.push(nb); } } if (part.px.length > 12) parts.push(part); else part.px.forEach(c => inside[c] = 0); }
-  parts.sort((a, b) => Math.abs(a.y - b.y) > size * .5 ? a.y - b.y : a.x - b.x);
-  const cover = new Uint8Array(n), at = (x, y) => (y | 0) * W + (x | 0), within = (x, y) => x >= 0 && y >= 0 && x < W && y < H && inside[at(x, y)];
-  const paint = (x0, y0, x1, y1, r) => { const dx = x1 - x0, dy = y1 - y0, L = dx * dx + dy * dy || 1; for (let y = Math.max(0, Math.floor(Math.min(y0, y1) - r)); y <= Math.min(H - 1, Math.ceil(Math.max(y0, y1) + r)); y++) for (let x = Math.max(0, Math.floor(Math.min(x0, x1) - r)); x <= Math.min(W - 1, Math.ceil(Math.max(x0, x1) + r)); x++) { const t = clamp(((x - x0) * dx + (y - y0) * dy) / L), ex = x - x0 - dx * t, ey = y - y0 - dy * t; if (ex * ex + ey * ey <= r * r) cover[y * W + x] = 1; } };
-  /** Walk from (x,y) both ways across the stroke until the edge, a stitch already there, or the longest stitch. */
-  function cross(x, y, patience) {
-    const ends = [];
-    for (const sign of [1, -1]) { let a = angle(at(x, y)), ux = Math.cos(a) * sign, uy = Math.sin(a) * sign, px = x, py = y, hit = 0, len = 0;
-      while (len < longest / 2) { const qx = px + ux, qy = py + uy; if (!within(qx, qy)) break; if (cover[at(qx, qy)]) { if (++hit > patience) break; } else hit = 0; px = qx; py = qy; len++; a = angle(at(px, py)); let vx = Math.cos(a), vy = Math.sin(a); if (vx * ux + vy * uy < 0) { vx = -vx; vy = -vy; } ux = vx; uy = vy; }
-      ends.push([px + ux * .7, py + uy * .7]); }
-    return [ends[1][0], ends[1][1], ends[0][0], ends[0][1]];
+/**
+ * Turn strokes into satin columns. Each is a ribbon whose threads lie square to its path, edge to edge, packed
+ * with no gap, fanning round curves. Wide columns are split into two rows, as a machine does. Returns triangles
+ * [x, y, along the thread tangent x, y, across -1..1, distance along in threads, half width, seed] and the path.
+ */
+function columns(list, k) {
+  const pitch = clamp(k * 2.1, 2.7, 4.2), full = STROKE * k, rows = full > 46 ? 2 : 1, half = full / rows / 2, data = [], path = []; let threads = 0, seed = .17;
+  for (const pts of list) for (let row = 0; row < rows; row++) {
+    const off = rows > 1 ? (row ? 1 : -1) * half * .96 : 0, closed = Math.hypot(pts[0][0] - pts.at(-1)[0], pts[0][1] - pts.at(-1)[1]) < .5;
+    const run = [0]; for (let i = 1; i < pts.length; i++) run.push(run[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1])); const L = run.at(-1) || 1e-3, cap = closed ? 0 : full * .5;
+    let j = 1; const at = s => { while (j < pts.length - 1 && run[j] < s) j++; while (j > 1 && run[j - 1] > s) j--; const a = pts[j - 1], b = pts[j], l = run[j] - run[j - 1] || 1e-3, t = (s - run[j - 1]) / l; return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; };
+    const tangent = s => { const e = Math.min(full * .3, L / 2), wrap = v => closed ? (v + L) % L : clamp(v, 0, L), a = at(wrap(s - e)), b = at(wrap(s + e)), l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; };
+    const steps = Math.max(2, Math.ceil((L + cap * 2) / 1.6)), rowSeed = seed = (seed + .618) % 1; let prev = null, mark = -1;
+    for (let i = 0; i <= steps; i++) {
+      const s = -cap + (L + cap * 2) * i / steps, t = tangent(clamp(s, 0, L)), c = at(clamp(s, 0, L)), beyond = s < 0 ? s : s > L ? s - L : 0, x = c[0] + t[0] * beyond, y = c[1] + t[1] * beyond, n = [-t[1], t[0]];
+      // a blunt round end: the threads shorten as the column finishes
+      const e = cap ? Math.abs(beyond) / cap : 0, round = e > 0 ? Math.pow(Math.max(0, 1 - e * e * e), 1 / 2.2) : 1, centre = off * round, r = half * round, u = (s + cap) / pitch + threads;
+      const a = [x + n[0] * (centre - r), y + n[1] * (centre - r)], b = [x + n[0] * (centre + r), y + n[1] * (centre + r)], va = [a[0], a[1], t[0], t[1], -1, u, r, rowSeed], vb = [b[0], b[1], t[0], t[1], 1, u, r, rowSeed];
+      if (prev) data.push(...prev[0], ...prev[1], ...va, ...va, ...prev[1], ...vb);
+      prev = [va, vb]; while (mark < Math.floor(u - threads)) { mark++; path.push(a[0], a[1], b[0], b[1]); }
+    }
+    threads += mark + 1;
   }
-  const out = [], path = []; let order = 0;
-  for (const part of parts) {
-    const fill = [], under = [], seeds = part.px.filter(i => (i % W) % 2 === 0 && (i / W | 0) % 2 === 0).sort((a, b) => d[b] - d[a]);
-    for (const [list, patience] of [[seeds, 1], [part.px, 3]]) for (const i of list) { if (cover[i]) continue; const x = i % W + .5, y = (i / W | 0) + .5; let s = cross(x, y, patience), len = Math.hypot(s[2] - s[0], s[3] - s[1]);
-      if (patience === 1) { if (len < wide * 2.2) continue; }                       // too short to lie flat: leave the hole to the underlay
-      else { const t = angle(i), ux = Math.cos(t), uy = Math.sin(t); if (len < wide * 2.4) { let half = wide * 1.2; while (half > 1 && !(within(x - ux * half, y - uy * half) && within(x + ux * half, y + uy * half))) half *= .7; if (half > len / 2) s = [x - ux * half, y - uy * half, x + ux * half, y + uy * half]; } }
-      paint(...s, gap * .56); cover[i] = 1; (patience > 1 ? under : fill).push([...s, wide, 0]); }
-    // the outline, in stem stitch: short overlapping stitches that keep just inside the edge
-    const done = new Uint8Array(n), stem = [], rim = part.px.filter(i => d[i] < 1.5), step = gap * 3.4;
-    for (const i of rim) { if (done[i]) continue; let x = i % W + .5, y = (i / W | 0) + .5, ux = 0, uy = 0; const x0 = x, y0 = y; let len = 0;
-      while (len < step) { const c = at(x, y), gx = sm[c + 1] - sm[c - 1], gy = sm[c + W] - sm[c - W], gl = Math.hypot(gx, gy); if (gl < .05) break; let vx = -gy / gl, vy = gx / gl; if (len && vx * ux + vy * uy < 0) { vx = -vx; vy = -vy; } ux = vx; uy = vy;
-        let nx = x + ux * 1.2, ny = y + uy * 1.2; if (nx < 1 || ny < 1 || nx >= W - 1 || ny >= H - 1) break; const off = .9 - d[at(nx, ny)]; nx += gx / gl * off * .7; ny += gy / gl * off * .7; x = nx; y = ny; len += 1.2; }
-      const r = Math.ceil(gap * 1.25); for (let k = 0; k <= 8; k++) { const cx = x0 + (x - x0) * k / 8 | 0, cy = y0 + (y - y0) * k / 8 | 0; for (let a = -r; a <= r; a++) for (let b = -r; b <= r; b++) { const q = (cy + a) * W + cx + b; if (a * a + b * b <= r * r && q >= 0 && q < n) done[q] = 1; } }
-      done[i] = 1; const L = Math.hypot(x - x0, y - y0); if (L > gap) stem.push([x0 - (x - x0) / L * gap * .4, y0 - (y - y0) / L * gap * .4, x + (x - x0) / L * gap * .4, y + (y - y0) / L * gap * .4, gap * 1.25, 1]); }
-    // sewing order: always the nearest next hole
-    const sewn = [];
-    for (const group of [fill, stem]) { let px = part.x, py = part.y; const to = []; while (group.length) { let bi = 0, bd = 1e20, flip = false; for (let k = 0; k < group.length; k++) { const s = group[k], a = (s[0] - px) ** 2 + (s[1] - py) ** 2, b = (s[2] - px) ** 2 + (s[3] - py) ** 2; if (a < bd) { bd = a; bi = k; flip = false; } if (b < bd) { bd = b; bi = k; flip = true; } } let s = group[bi]; group[bi] = group[group.length - 1]; group.pop(); if (flip) s = [s[2], s[3], s[0], s[1], s[4], s[5]]; px = s[2]; py = s[3]; path.push(s[0], s[1], s[2], s[3]); to.push([s[0], s[1], s[2], s[3], s[4], order++, s[5], (order * .6180339) % 1]); } sewn.push(to); }
-    // the underlay is painted first, so it lies beneath, and each piece of it goes in with the long stitch beside it
-    for (const s of under) { let best = order - 1, bd = 1e20; for (const f of sewn[0]) { const q = (f[0] + f[2] - s[0] - s[2]) ** 2 + (f[1] + f[3] - s[1] - s[3]) ** 2; if (q < bd) { bd = q; best = f[5]; } } out.push(s[0], s[1], s[2], s[3], s[4], best, s[5], (best * .37) % 1); }
-    for (const g of sewn) for (const s of g) out.push(...s);
-  }
-  return { data: out, path, count: order };
+  return { data, path, count: threads, pitch };
 }
+
 /**
  * Smooth in motion, sharp at rest. Slow frames lower the resolution, but only while something moves and never in the first
  * second, when shaders compile; 0.3 s after it comes to rest every pixel is back, and pictures at rest are rationed.
@@ -194,36 +213,37 @@ function pacer(fps = 30, heavy = true) {
 }
 
 /**
- * options: { text, thread='#f1e6cc', edge='#d9713f', cloth='#33547c', level=2, sew=true, label='Sew the words again' }
+ * options: { text, thread='#cf9130', hem='#dccfae', cloth='#33547c', level=2, sew=true, label='Sew the words again' }
  * events:  embroidered-title:sewn   when the last stitch is in
  */
 export function mount(element, options = {}) {
-  const o = { text: 'Made\nby hand', thread: '#f1e6cc', edge: '#d9713f', cloth: '#33547c', level: 2, sew: true, label: 'Sew the words again. Arrow keys move the light', ...options };
+  const o = { text: 'Made\nby hand', thread: '#cf9130', hem: '#dccfae', cloth: '#33547c', level: 2, sew: true, label: 'Sew the words again. Arrow keys move the light', ...options };
   const calm = matchMedia('(prefers-reduced-motion: reduce)'), ac = new AbortController(), on = (t, n, f, x) => t.addEventListener(n, f, { signal: ac.signal, ...x }), make = (tag, cls) => { const n = document.createElement(tag); if (cls) n.className = cls; return n; };
-  element.classList.add('em'); element.style.setProperty('--em-thread', o.thread); element.style.setProperty('--em-edge', o.edge);
+  element.classList.add('em'); element.style.setProperty('--em-thread', o.thread); element.style.setProperty('--em-edge', o.hem);
   const css = make('style'); css.textContent = CSS; const title = make(`h${clamp(o.level | 0, 1, 6)}`, 'em-sr'), hit = make('button', 'em-hit'); hit.type = 'button'; hit.setAttribute('aria-label', o.label); title.textContent = o.text; element.append(css, title, hit);
   let dead = false, stage = null;
   const flat = () => { element.classList.add('flat'); hit.textContent = o.text; hit.tabIndex = -1; hit.setAttribute('aria-hidden', 'true'); title.className = 'em-sr'; element.dataset.ready = ''; };
   const api = {
     sew: () => stage?.sew(),
-    setText(t) { o.text = String(t); title.textContent = o.text; if (element.classList.contains('flat')) hit.textContent = o.text; stage?.retype(); },
+    setText(t) { o.text = String(t); title.textContent = o.text; if (stage && !canSew(o.text)) { const s = stage; stage = null; s.destroy(); flat(); } if (element.classList.contains('flat')) hit.textContent = o.text; stage?.retype(); },
     destroy() { dead = true; ac.abort(); stage?.destroy(); ro.disconnect(); [css, title, hit].forEach(n => n.remove()); element.classList.remove('em', 'flat'); ['--em-thread', '--em-edge'].forEach(k => element.style.removeProperty(k)); delete element.dataset.ready; },
   };
   const ro = new ResizeObserver(() => { if (!dead) stage?.resize(); });
-  try { stage = build(); } catch (e) { console.warn('embroidered-title: no WebGL, drawing it flat', e); flat(); }
+  try { if (!canSew(o.text)) throw Error('the lettering has no such character'); stage = build(); } catch (e) { console.warn('embroidered-title: no WebGL, drawing it flat', e); flat(); }
   ro.observe(element); return api;
 
   function build() {
     const canvas = make('canvas'); canvas.setAttribute('aria-hidden', 'true'); const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, powerPreference: 'low-power' }); if (!gl) throw Error('no WebGL2');
     const program = (vs, fs) => { const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(x)); gl.attachShader(p, x); gl.deleteShader(x); }
-      ['corner', 'a', 'b'].forEach((a, i) => gl.bindAttribLocation(p, i, a)); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p)); const U = {}; return { p, u: n => n in U ? U[n] : U[n] = gl.getUniformLocation(p, n) }; };
-    const thread = program(THREAD_VS, THREAD_FS), cloth = program(FULL_VS, CLOTH_FS), needle = program(NEEDLE_VS, NEEDLE_FS);
+      (vs === SATIN_VS ? ['p', 'tan_', 'b'] : ['corner', 'a', 'b']).forEach((a, i) => gl.bindAttribLocation(p, i, a)); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p)); const U = {}; return { p, u: n => n in U ? U[n] : U[n] = gl.getUniformLocation(p, n) }; };
+    const thread = program(THREAD_VS, THREAD_FS), satin = program(SATIN_VS, SATIN_FS), cloth = program(FULL_VS, CLOTH_FS), needle = program(NEEDLE_VS, NEEDLE_FS);
     const buffer = data => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW); return b; };
     const full = buffer(new Float32Array([-1, -1, 3, -1, -1, 3])), quad = buffer(new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]));
     const plain = b => { const v = gl.createVertexArray(); gl.bindVertexArray(v); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); return v; };
     const fullVao = plain(full), quadVao = plain(quad);
     const instanced = () => { const vao = plain(quad), buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); for (let i = 1; i < 3; i++) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 4, gl.FLOAT, false, 32, (i - 1) * 16); gl.vertexAttribDivisor(i, 1); } return { vao, buf, n: 0 }; };
-    const words = instanced(), hem = instanced(), tail = instanced();
+    const hem = instanced(), tail = instanced(), words = { vao: gl.createVertexArray(), buf: gl.createBuffer(), n: 0 };
+    gl.bindVertexArray(words.vao); gl.bindBuffer(gl.ARRAY_BUFFER, words.buf); [[0, 2, 0], [1, 2, 8], [2, 4, 16]].forEach(([i, n, at]) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, 32, at); });
     const texture = (wrap) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, wrap], [gl.TEXTURE_WRAP_T, wrap]]) gl.texParameteri(gl.TEXTURE_2D, k, v); return t; };
     const tCloth = texture(gl.REPEAT), tShade = texture(gl.CLAMP_TO_EDGE), fShade = gl.createFramebuffer();
     const linear = c => { const n = parseInt(c.slice(1), 16); return [n >> 16, n >> 8 & 255, n & 255].map(v => (v / 255) ** 2.2); };
@@ -233,30 +253,31 @@ export function mount(element, options = {}) {
 
     function upload(m, data) { gl.bindBuffer(gl.ARRAY_BUFFER, m.buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.DYNAMIC_DRAW); m.n = data.length / 8; }
     function retype() {
-      made = `${vw}x${vh}|${o.text}`; const c = make('canvas'); const s = Math.min(1, 1400 / vw); c.width = Math.max(8, Math.round(vw * s)); c.height = Math.max(8, Math.round(vh * s)); const g = c.getContext('2d', { willReadFrequently: true }); const fs = typeset(g, c.height > c.width * 1.3 ? o.text.replace(/\n/g, ' ') : o.text, c.width, c.height), got = digitise(g, c.width, c.height, fs);
-      const data = got.data; for (let i = 0; i < data.length; i += 8) for (let k = 0; k < 5; k++) data[i + k] /= s; for (let i = 0; i < got.path.length; i++) got.path[i] /= s; size = fs / s; gap = clamp(fs * .0155, 1.7, 5.4) / s; list = got; T = clamp(got.count * .006, 2.4, 4.2); upload(words, data);
+      made = `${vw}x${vh}|${o.text}`; const set = typeset(o.text, vw, vh), got = columns(set.list, set.k); size = set.k * 132; gap = got.pitch; list = got; T = clamp(got.count * .004, 2.4, 4.4);
+      gl.bindBuffer(gl.ARRAY_BUFFER, words.buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(got.data), gl.STATIC_DRAW); words.n = got.data.length / 8;
       // a double row of running stitch round the edge, already sewn
       const edge = [], inset = clamp(Math.min(vw, vh) * .045, 14, 40); let seed = .1;
       for (const [m, col] of [[inset, 2], [inset + 9, 2]]) for (const [x0, y0, x1, y1] of [[m, m, vw - m, m], [vw - m, m, vw - m, vh - m], [vw - m, vh - m, m, vh - m], [m, vh - m, m, m]]) { const L = Math.hypot(x1 - x0, y1 - y0), k = Math.max(1, Math.round(L / 17)); for (let i = 0; i < k; i++) { const a = (i + .14) / k, b = (i + .80) / k; seed = (seed + .618) % 1; edge.push(x0 + (x1 - x0) * a, y0 + (y1 - y0) * a, x0 + (x1 - x0) * b, y0 + (y1 - y0) * b, 3.2, -1, col, seed); } }
       upload(hem, edge);
-      let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (let i = 0; i < data.length; i += 8) { x0 = Math.min(x0, data[i], data[i + 2]); x1 = Math.max(x1, data[i], data[i + 2]); y0 = Math.min(y0, data[i + 1], data[i + 3]); y1 = Math.max(y1, data[i + 1], data[i + 3]); }
-      if (x1 < x0) { x0 = vw * .3; x1 = vw * .7; y0 = vh * .4; y1 = vh * .6; } Object.assign(hit.style, { left: `${x0 - 10}px`, top: `${y0 - 10}px`, width: `${x1 - x0 + 20}px`, height: `${y1 - y0 + 20}px` });
+      let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const [x, y] of set.list.flat()) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+      const pad = set.k * STROKE / 2 + 8; if (x1 < x0) { x0 = vw * .3; x1 = vw * .7; y0 = vh * .4; y1 = vh * .6; } Object.assign(hit.style, { left: `${x0 - pad}px`, top: `${y0 - pad}px`, width: `${x1 - x0 + pad * 2}px`, height: `${y1 - y0 + pad * 2}px` });
     }
     function sizes() {
       const r = pace.ratio(vw, vh); canvas.width = Math.max(1, Math.round(vw * r)); canvas.height = Math.max(1, Math.round(vh * r));
       const w = Math.max(8, Math.round(vw / 2)), h = Math.max(8, Math.round(vh / 2)); if (w !== sw || h !== sh) { sw = w; sh = h; gl.bindTexture(gl.TEXTURE_2D, tShade); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); gl.bindFramebuffer(gl.FRAMEBUFFER, fShade); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tShade, 0); }
     }
     const prog = () => { if (!list) return 0; const k = clamp(t / T); return k >= 1 ? list.count + 1 : list.count * (k * k * (3 - 2 * k) * .35 + k * .65); };
+    function columns_(shadow, p, off) { gl.useProgram(satin.p); gl.uniform2f(satin.u('uRes'), vw, vh); gl.uniform2f(satin.u('uOff'), off[0], off[1]); gl.uniform1f(satin.u('uProg'), p); gl.uniform1f(satin.u('uShadow'), shadow); gl.bindVertexArray(words.vao); gl.drawArrays(gl.TRIANGLES, 0, words.n); }
     function threads(shadow, m, p, grow, off) { gl.uniform1f(thread.u('uProg'), p); gl.uniform1f(thread.u('uShadow'), shadow); gl.uniform1f(thread.u('uGrow'), grow); gl.uniform2f(thread.u('uOff'), off[0], off[1]); gl.bindVertexArray(m.vao); if (m.n) gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, m.n); }
     function render() {
-      const L = (() => { const v = [lx, ly, .78], l = Math.hypot(...v); return v.map(x => x / l); })(), p = prog(), cast = [-L[0] / L[2] * .9, -L[1] / L[2] * .9], k = vw / canvas.width;
+      const L = (() => { const v = [lx, ly, .78], l = Math.hypot(...v); return v.map(x => x / l); })(), p = prog(), cast = [-L[0] / L[2] * 3.2, -L[1] / L[2] * 3.2], k = vw / canvas.width;
       const sewing = list && p <= list.count && p > 0; let tip = null;
       if (sewing) { const i = Math.min(list.count - 1, Math.floor(p)) * 4, f = p - Math.floor(p), D = list.path, x = D[i] + (D[i + 2] - D[i]) * f, y = D[i + 1] + (D[i + 3] - D[i + 1]) * f; if (!nd.x) { nd.x = x; nd.y = y; } tip = [x, y]; }
-      gl.useProgram(thread.p); gl.uniform2f(thread.u('uRes'), vw, vh); gl.uniform3fv(thread.u('uL'), L); gl.uniform3fv(thread.u('uC0'), linear(o.thread)); gl.uniform3fv(thread.u('uC1'), linear(o.edge)); gl.uniform3fv(thread.u('uC2'), linear(o.edge));
-      gl.bindFramebuffer(gl.FRAMEBUFFER, fShade); gl.viewport(0, 0, sw, sh); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendEquation(gl.MAX); threads(1, words, p, 1.35, cast); threads(1, hem, p, 1.2, cast); gl.blendEquation(gl.FUNC_ADD);
+      gl.useProgram(thread.p); gl.uniform2f(thread.u('uRes'), vw, vh); gl.uniform3fv(thread.u('uL'), L); gl.uniform3fv(thread.u('uC0'), linear(o.thread)); gl.uniform3fv(thread.u('uC1'), linear(o.hem)); gl.uniform3fv(thread.u('uC2'), linear(o.hem));
+      gl.bindFramebuffer(gl.FRAMEBUFFER, fShade); gl.viewport(0, 0, sw, sh); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendEquation(gl.MAX); threads(1, hem, p, 1.2, [cast[0] * .3, cast[1] * .3]); columns_(1, p, cast); gl.blendEquation(gl.FUNC_ADD);
       gl.disable(gl.BLEND); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, canvas.width, canvas.height); gl.useProgram(cloth.p);
       gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tShade); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tCloth); gl.uniform1i(cloth.u('tCloth'), 0); gl.uniform1i(cloth.u('tShade'), 1); gl.uniform2f(cloth.u('uRes'), vw, vh); gl.uniform2f(cloth.u('uLamp'), vw * (.5 + lx * .55), vh * (.5 + ly * .55)); gl.uniform3fv(cloth.u('uL'), L); gl.uniform3fv(cloth.u('uCloth'), linear(o.cloth)); gl.uniform1f(cloth.u('uTile'), clamp(Math.max(vw, vh) * .13, 120, 170)); gl.uniform1f(cloth.u('uThick'), gap * 2); gl.bindVertexArray(fullVao); gl.drawArrays(gl.TRIANGLES, 0, 3);
-      gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.useProgram(thread.p); gl.uniform1f(thread.u('uPx'), k); threads(0, hem, p, 1, [0, 0]); threads(0, words, p, 1, [0, 0]);
+      gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.useProgram(thread.p); gl.uniform1f(thread.u('uPx'), k); gl.uniform3fv(thread.u('uC2'), linear(o.hem)); threads(0, hem, p, 1, [0, 0]); gl.useProgram(satin.p); gl.uniform3fv(satin.u('uL'), L); gl.uniform3fv(satin.u('uC'), linear(o.thread)); columns_(0, p, [0, 0]);
       if (tip) {
         // the needle keeps just ahead of the thread, dipping as it goes; the loose thread hangs from its eye
         const dip = Math.sin(t * 34) * .5 + .5, len = clamp(size * .5, 60, 170), ax = .62 + .06 * Math.sin(t * 9), ay = -.78, al = Math.hypot(ax, ay), axis = [ax / al, ay / al], at = [nd.x + axis[0] * dip * 9, nd.y + axis[1] * dip * 9], eye = [at[0] + axis[0] * len * .875, at[1] + axis[1] * len * .875];
@@ -264,7 +285,7 @@ export function mount(element, options = {}) {
         for (let i = 1; i <= 24; i++) { const u = i / 24, a = (1 - u) ** 2, b = 2 * u * (1 - u), qx = a * tip[0] + b * c[0] + u * u * eye[0], qy = a * tip[1] + b * c[1] + u * u * eye[1]; loop.push(px, py, qx, qy, gap * 1.2, -1, 0, (i * .11) % 1); px = qx; py = qy; }
         upload(tail, loop); gl.useProgram(needle.p); gl.bindVertexArray(quadVao); gl.uniform2f(needle.u('uRes'), vw, vh); gl.uniform2f(needle.u('uAxis'), ...axis); gl.uniform1f(needle.u('uLen'), len); gl.uniform1f(needle.u('uPx'), k); gl.uniform3fv(needle.u('uL'), L);
         gl.uniform1f(needle.u('uShadow'), 1); gl.uniform2f(needle.u('uTip'), at[0] + 14 + dip * 3, at[1] + 20 + dip * 4); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-        gl.useProgram(thread.p); threads(0, tail, p, 1, [0, 0]);
+        gl.useProgram(thread.p); gl.uniform1f(thread.u('uPx'), k); threads(0, tail, p, 1, [0, 0]);
         gl.useProgram(needle.p); gl.bindVertexArray(quadVao); gl.uniform1f(needle.u('uShadow'), 0); gl.uniform2f(needle.u('uTip'), ...at); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       }
       gl.disable(gl.BLEND);
@@ -308,7 +329,7 @@ export function mount(element, options = {}) {
       sew,
       retype() { if (!ready) return; retype(); t = T; done = true; render(); poke(); },
       resize() { measure(); if (!ready) return; if (made !== `${vw}x${vh}|${o.text}`) { clearTimeout(soon); soon = setTimeout(() => { if (!dead && made !== `${vw}x${vh}|${o.text}`) { retype(); render(); poke(); } }, 140); } render(); poke(); },
-      destroy() { cancelAnimationFrame(raf); raf = 0; clearTimeout(soon); io.disconnect(); img.onload = img.onerror = null; document.fonts.delete(font); [thread, cloth, needle].forEach(x => gl.deleteProgram(x.p)); [words, hem, tail].forEach(m => { gl.deleteBuffer(m.buf); gl.deleteVertexArray(m.vao); }); gl.deleteVertexArray(fullVao); gl.deleteVertexArray(quadVao); gl.deleteBuffer(full); gl.deleteBuffer(quad); gl.deleteTexture(tCloth); gl.deleteTexture(tShade); gl.deleteFramebuffer(fShade); gl.getExtension('WEBGL_lose_context')?.loseContext(); canvas.remove(); },
+      destroy() { cancelAnimationFrame(raf); raf = 0; clearTimeout(soon); io.disconnect(); img.onload = img.onerror = null; document.fonts.delete(font); [thread, satin, cloth, needle].forEach(x => gl.deleteProgram(x.p)); [words, hem, tail].forEach(m => { gl.deleteBuffer(m.buf); gl.deleteVertexArray(m.vao); }); gl.deleteVertexArray(fullVao); gl.deleteVertexArray(quadVao); gl.deleteBuffer(full); gl.deleteBuffer(quad); gl.deleteTexture(tCloth); gl.deleteTexture(tShade); gl.deleteFramebuffer(fShade); gl.getExtension('WEBGL_lose_context')?.loseContext(); canvas.remove(); },
     };
   }
 }
