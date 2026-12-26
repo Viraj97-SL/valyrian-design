@@ -55,3 +55,14 @@ export function soft(element, on, shape) {
   return { picture(node) { undo(); element.style.backgroundColor = 'transparent'; if (node) undo = fade(node, shape); },
     off() { undo(); element.style.backgroundColor = before; } };
 }
+/**
+ * The same, for a picture graded with the ACES "Hill fit" (three.js's ACESFilmicToneMapping, and the shaders that copy
+ * it): the linear light that comes out as `rgb`. three.js also scales by exposure / 0.6 first, so pass that as `gain`.
+ */
+export function unfilmAces(rgb, gain = 1) {
+  const lin = rgb.map(v => (v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4)), mul = (m, v) => m.map(row => row[0] * v[0] + row[1] * v[1] + row[2] * v[2]);
+  const back = mul([[.64304, .31119, .04578], [.05927, .93144, .00929], [.00596, .06393, .93012]], lin);
+  const fit = x => (x * (x + .0245786) - .000090537) / (x * (.983729 * x + .432951) + .238081);
+  const curve = back.map(v => { let lo = 0, hi = 40; for (let i = 0; i < 48; i++) { const m = (lo + hi) / 2; if (fit(m) < v) lo = m; else hi = m; } return lo; });
+  return mul([[1.76474, -.67578, -.08896], [-.14703, 1.16025, -.01322], [-.03634, -.16244, 1.19877]], curve).map(v => Math.max(0, v) / gain);
+}
