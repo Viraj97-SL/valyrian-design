@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Font pairings: products, code and long reading</title>
+<!-- valyrian: {"title":"Font pairings for products and reading","category":"Library","use":"Choose type for an interface, a technical page or a long read, then copy its CSS","tags":["type","fonts","interfaces","reading"],"tech":"Variable fonts, CSS, SVG"} -->
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+/* RESTYLE HERE. This is the frame only; each piece below carries its own colours and type. */
+:root { --frame: #ffffff; --ink: #17191c; --quiet: #54595f; --rule: #17191c; --face: "Instrument Sans", "Helvetica Neue", Arial, sans-serif; }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--frame); color: var(--ink); font: 450 1.0625rem/1.5 var(--face); }
+h1, h2, h3, p, dl, dd { margin: 0; }
+h1, h2, h3 { text-wrap: balance; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+.intro { padding: clamp(1.25rem, 4vw, 4rem); display: grid; gap: 1.5rem 4rem; }
+.intro h1 { font-size: 1.0625rem; font-weight: 650; }
+.intro p { max-width: 60ch; }
+.intro ul { list-style: none; margin: 0; padding: 0; columns: 18rem; column-gap: 3rem; }
+.intro li { break-inside: avoid; }
+.intro li a { display: block; padding: .375rem 0; color: inherit; font-size: 1.375rem; line-height: 1.2; text-decoration-thickness: 1px; text-underline-offset: .2em; }
+.intro li a:hover { text-decoration-thickness: 3px; }
+/* The note under each piece: what it is for, who does what, and the code. */
+.cap { display: grid; gap: 1.5rem 4rem; padding: 1.5rem clamp(1.25rem, 4vw, 4rem) clamp(4rem, 9vw, 8rem); }
+.cap h2 { font-size: 1.375rem; line-height: 1.2; font-weight: 650; margin-bottom: .5rem; }
+.cap p { color: var(--quiet); }
+.cap dt { font-weight: 650; } .cap dd { margin-bottom: .75rem; max-width: 52ch; }
+.css { min-width: 0; }
+.css pre { margin: 0 0 .75rem; overflow: auto; font: .8125rem/1.55 ui-monospace, Menlo, Consolas, monospace; border-left: 3px solid var(--rule); padding-left: 1rem; }
+.css button { font: 600 1rem/1 var(--face); min-height: 2.75rem; padding: 0 1.25rem; background: var(--ink); color: var(--frame); border: 0; cursor: pointer; }
+.css button:hover { text-decoration: underline; }
+[hidden] { display: none !important; }
+@media (min-width: 60rem) { .cap { grid-template-columns: 1fr 1.4fr 1.6fr; } .intro { grid-template-columns: 1fr 3fr; } }
+.pages { display: flex; flex-wrap: wrap; gap: 0 3rem; padding: 1rem clamp(1.25rem, 4vw, 4rem); border-bottom: 1px solid var(--rule); } .pages p { padding: .375rem 0; } .pages a { color: inherit; text-underline-offset: .2em; } .pages a, .pages b { font-weight: 650; }
+.mean { margin-top: 1rem; } .mean :lang(si) { font-family: "Noto Sans Sinhala", "Iskoola Pota", "Sinhala MN", sans-serif; } .mean :lang(ta) { font-family: "Noto Sans Tamil", "Nirmala UI", "Tamil MN", sans-serif; } .mean span { color: var(--ink); }
+
+/* The pieces. Each one sets --d (display), --t (text) and sometimes --m (third job). */
+.piece { overflow-wrap: break-word; } .piece p { text-wrap: pretty; } .piece .d { text-wrap: balance; }
+/* Manrope alone */
+.heat{--d:"Manrope", "Helvetica Neue", Arial, sans-serif;--t:"Manrope", "Helvetica Neue", Arial, sans-serif}
+.heat{font-family:"Manrope", "Helvetica Neue", Arial, sans-serif;font-weight:500;font-size:1.0625rem;line-height:1.5}
+.heat .d{font-family:"Manrope", "Helvetica Neue", Arial, sans-serif;font-weight:750;font-size:clamp(2.25rem, 1.4rem + 3.4vw, 4.5rem);line-height:1;letter-spacing:-0.035em}
+.heat{background:#f7d5bd;color:#3a1d12;padding:clamp(1.25rem,4vw,4rem);display:grid;gap:2rem 4rem;align-items:center}
+.heat svg{width:100%;overflow:visible;padding-right:3%}
+.heat .rm{font-size:23px;font-weight:600;fill:#2a130b}
+.heat .rd{font-size:54px;font-weight:650;letter-spacing:-.04em;font-variant-numeric:tabular-nums;fill:#2a130b}
+.heat .rd .big{font-size:92px;font-weight:750}
+.heat .sub{margin:1.5rem 0;max-width:32em;font-size:1.1875rem}
+.heat .acts{display:flex;flex-wrap:wrap;gap:.75rem}
+.heat .acts span{background:#3a1d12;color:#fff;font-weight:700;padding:.8rem 1.25rem;border-radius:.75rem}
+.heat .acts span+span{background:none;color:inherit;box-shadow:inset 0 0 0 2px}
+@media(min-width:60rem){.heat{grid-template-columns:6fr 5fr}}
+
+/* Plus Jakarta Sans alone */
+.park{--d:"Plus Jakarta Sans", "Segoe UI", Arial, sans-serif;--t:"Plus Jakarta Sans", "Segoe UI", Arial, sans-serif}
+.park{font-family:"Plus Jakarta Sans", "Segoe UI", Arial, sans-serif;font-weight:500;font-size:1.0625rem;line-height:1.5}
+.park .d{font-family:"Plus Jakarta Sans", "Segoe UI", Arial, sans-serif;font-weight:800;font-size:clamp(2.5rem, 1.4rem + 4.6vw, 5.75rem);line-height:0.96;letter-spacing:-0.04em}
+.park{background:#ff7a62;color:#2b0d14;display:grid;gap:clamp(2rem,4vw,4rem)}
+.park .top{padding:clamp(1.5rem,5vw,5rem) clamp(1.25rem,5vw,5rem) 0;display:grid;gap:1.5rem 5rem;align-items:end}
+.park svg{width:100%;height:clamp(17rem,36vw,58rem)}
+.park .lv{font-size:29px;font-weight:750;letter-spacing:-.02em;fill:#2b0d14;stroke:#e9e4dc;stroke-width:9px;paint-order:stroke}
+.park .acts{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:1.25rem}
+.park .acts span{background:#2b0d14;color:#fff;font-weight:750;padding:.85rem 1.35rem;border-radius:99px}
+.park .acts span+span{background:#fff;color:#2b0d14}
+@media(min-width:60rem){.park .top{grid-template-columns:3fr 2fr}}
+
+/* Wix Madefor Display with Karla */
+.seats{--d:"Wix Madefor Display", "Segoe UI", Arial, sans-serif;--t:"Karla", "Helvetica Neue", Arial, sans-serif}
+.seats{font-family:"Karla", "Helvetica Neue", Arial, sans-serif;font-weight:450;font-size:1.125rem;line-height:1.45}
+.seats .d{font-family:"Wix Madefor Display", "Segoe UI", Arial, sans-serif;font-weight:700;font-size:clamp(2.4rem, 1.5rem + 3.6vw, 4.75rem);line-height:1;letter-spacing:-0.04em}
+.seats{background:#0b3a3f;color:#ffe9ee;padding:clamp(1.5rem,5vw,5rem);display:grid;gap:2.5rem 4rem;align-items:center}
+.seats svg{width:100%}
+.seats svg text{font:600 32px var(--d);fill:#0b3a3f}
+.seats .k text{fill:#ffe9ee;font-size:32px;font-weight:500}
+.seats .sub{margin:1.5rem 0;max-width:27em;font-size:1.25rem}
+.seats .pr b{font:700 2.5rem/1 var(--d);margin-right:.35rem;color:#ffd23f}
+.seats .acts span{display:inline-block;margin-top:1.5rem;background:#ffd23f;color:#0b3a3f;font:700 1.125rem/1 var(--d);padding:1.1rem 1.5rem;border-radius:.6rem}
+@media(min-width:60rem){.seats{grid-template-columns:2fr 3fr}}
+
+/* Rethink Sans alone */
+.rota{--d:"Rethink Sans", "Helvetica Neue", Arial, sans-serif;--t:"Rethink Sans", "Helvetica Neue", Arial, sans-serif}
+.rota{font-family:"Rethink Sans", "Helvetica Neue", Arial, sans-serif;font-weight:450;font-size:1.0625rem;line-height:1.45}
+.rota .d{font-family:"Rethink Sans", "Helvetica Neue", Arial, sans-serif;font-weight:750;font-size:clamp(2.5rem, 1.4rem + 4.8vw, 6rem);line-height:0.94;letter-spacing:-0.035em}
+.rota{background:#fff;color:#141c4f;padding:clamp(1.25rem,5vw,5rem);display:grid;gap:clamp(2rem,4vw,3.5rem)}
+.rota .d{max-width:13em}
+.rota .day{display:grid;grid-template-columns:repeat(10,1fr);grid-template-rows:repeat(4,clamp(2.75rem,5vw,4.5rem)) auto;gap:.4rem 0;position:relative;background:repeating-linear-gradient(90deg,#d5daf0 0 1px,transparent 1px 10%)}
+.rota .day b{background:#2c43d8;color:#fff;font-weight:700;font-size:clamp(1rem,1.8vw,1.625rem);padding:0 .8em;display:flex;align-items:center;border-radius:.35rem;position:relative}
+.rota .day b:nth-of-type(even){background:#7a2466}
+.rota .gap{grid-area:1/6/5/7;background:repeating-linear-gradient(-45deg,#ff5a1f 0 .5rem,#ffc7ae .5rem 1rem);margin:-1rem 0}
+.rota .day span{grid-row:5;font-size:1.0625rem;padding-top:.75rem}
+.rota .low{display:grid;gap:1.25rem 4rem;align-items:center}
+.rota .low p{max-width:34rem}
+.rota .acts{display:flex;flex-wrap:wrap;gap:.75rem}
+.rota .acts span{background:#141c4f;color:#fff;font-weight:700;padding:.85rem 1.25rem;border-radius:.35rem}
+.rota .acts span+span{background:#e6e9f8;color:inherit}
+@media(min-width:60rem){.rota .low{grid-template-columns:1fr 1fr}}
+
+/* DM Sans alone, using its optical sizes */
+.pack{--d:"DM Sans", "Segoe UI", Arial, sans-serif;--t:"DM Sans", "Segoe UI", Arial, sans-serif}
+.pack{font-family:"DM Sans", "Segoe UI", Arial, sans-serif;font-weight:450;font-size:1.0625rem;line-height:1.5}
+.pack .d{font-family:"DM Sans", "Segoe UI", Arial, sans-serif;font-weight:850;font-size:clamp(2.6rem, 1.4rem + 5vw, 6.25rem);line-height:0.92;letter-spacing:-0.04em;font-optical-sizing:auto}
+.pack{background:#cdbdf5;color:#33104a;padding:clamp(1.5rem,5vw,5rem);display:grid;gap:2.5rem 4rem;align-items:center}
+.pack svg{width:100%}
+.pack .n{font-size:23px;font-weight:600;fill:#2a0c14}
+.pack .k{font-size:44px;font-weight:800;letter-spacing:-.05em;fill:#2a0c14}
+.pack .k .xl{font-size:150px}
+.pack .sub{font-size:1.25rem;max-width:26em;margin:1.5rem 0}
+.pack .acts span{display:inline-block;background:#33104a;color:#fff;font-weight:700;font-size:1.125rem;padding:.9rem 1.5rem;border-radius:1rem}
+@media(min-width:60rem){.pack{grid-template-columns:1fr 1fr}}
+
+/* Geist with Geist Mono */
+.leap{--d:"Geist", "Helvetica Neue", Arial, sans-serif;--t:"Geist", "Helvetica Neue", Arial, sans-serif;--m:"Geist Mono", ui-monospace, Consolas, monospace}
+.leap{font-family:"Geist", "Helvetica Neue", Arial, sans-serif;font-weight:420;font-size:1rem;line-height:1.5}
+.leap .d{font-family:"Geist", "Helvetica Neue", Arial, sans-serif;font-weight:700;font-size:clamp(2.4rem, 1.4rem + 4vw, 5.25rem);line-height:0.96;letter-spacing:-0.045em}
+.leap{background:#d5dae3;color:#10151f;padding:clamp(1.25rem,4vw,4rem);display:grid;gap:2rem 3rem}
+.leap .say p+p{font-size:1.1875rem;max-width:32em;margin-top:1.25rem}
+.leap .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:.3rem;align-content:start}
+.leap .cal span{aspect-ratio:1;background:#f3f5f8;padding:.35em .45em;font-weight:600;font-size:clamp(1rem,1.7vw,1.5rem);line-height:1}
+.leap .cal .x{background:#c4162c;color:#fff;position:relative;transform:rotate(7deg) scale(1.55);transform-origin:10% 10%;box-shadow:0 .5rem 1rem -.4rem #10151f}
+.leap pre{margin:0;background:#fff;padding:clamp(1.25rem,2.5vw,2.25rem);overflow:auto;font:450 .9375rem/1.7 var(--m);min-width:0}
+.leap code{font:inherit;display:block;width:max-content;min-width:100%}
+.leap .m{color:#5a6372}
+.leap .del,.leap .ins{display:inline-block;min-width:100%;background:#ffe0e0;color:#8a0f1f}
+.leap .ins{background:#d6f3df;color:#0b5128}
+@media(min-width:60rem){.leap{grid-template-columns:3fr 2fr}.leap pre{grid-column:1/-1}}
+
+/* Host Grotesk with DM Mono */
+.lift{--d:"Host Grotesk", "Helvetica Neue", Arial, sans-serif;--t:"Host Grotesk", "Helvetica Neue", Arial, sans-serif;--m:"DM Mono", ui-monospace, Consolas, monospace}
+.lift{font-family:"Host Grotesk", "Helvetica Neue", Arial, sans-serif;font-weight:420;font-size:1.0625rem;line-height:1.5}
+.lift .d{font-family:"Host Grotesk", "Helvetica Neue", Arial, sans-serif;font-weight:700;font-size:clamp(2.5rem, 1.5rem + 4.4vw, 5.75rem);line-height:0.95;letter-spacing:-0.04em}
+.lift{background:#5f1526;color:#ffe9df;padding:clamp(1.5rem,5vw,5rem);display:grid;gap:2rem clamp(2rem,7vw,8rem);align-items:center}
+.lift svg{width:min(100%,24rem);margin:auto}
+.lift svg text{font:600 34px var(--t);fill:#f3c9b8}
+.lift svg .mm{fill:#fff;font-size:27px}
+.lift .sub{font-size:1.25rem;max-width:28em;margin:1.5rem 0 2rem}
+.lift pre{margin:0;overflow:auto;font:400 .9375rem/1.8 var(--m);background:#430c19;padding:1.25rem}
+.lift code{font:inherit}
+.lift mark{background:#ffe08a;color:#430c19;padding:.2em 0}
+@media(min-width:48rem){.lift{grid-template-columns:2fr 5fr}}
+
+/* Space Grotesk with Space Mono */
+.ply{--d:"Space Grotesk", "Segoe UI", Arial, sans-serif;--t:"Space Grotesk", "Segoe UI", Arial, sans-serif;--m:"Space Mono", ui-monospace, Consolas, monospace}
+.ply{font-family:"Space Grotesk", "Segoe UI", Arial, sans-serif;font-weight:450;font-size:1.0625rem;line-height:1.5}
+.ply .d{font-family:"Space Grotesk", "Segoe UI", Arial, sans-serif;font-weight:700;font-size:clamp(2.4rem, 1.4rem + 4.2vw, 5.5rem);line-height:0.95;letter-spacing:-0.05em}
+.ply{background:#eec98d;color:#12357f;padding:clamp(1.25rem,4vw,4rem);display:grid;gap:clamp(2rem,4vw,3.5rem)}
+.ply svg{width:100%;transform:rotate(-.6deg)}
+.ply svg text{font:700 96px var(--d);letter-spacing:-.03em;fill:#12357f}
+.ply .two{display:grid;gap:1.5rem 5rem}
+.ply .two p{max-width:34rem}
+.ply .two .d{max-width:9.5em}
+.ply pre{font:400 .9375rem/1.6 var(--m);margin:1.5rem 0 0;overflow:auto}
+.ply code{font:inherit}
+@media(min-width:60rem){.ply .two{grid-template-columns:3fr 2fr}}
+
+/* EB Garamond alone, with its italic and small capitals */
+.novel{--d:"EB Garamond", Garamond, "Times New Roman", serif;--t:"EB Garamond", Garamond, "Times New Roman", serif}
+.novel{font-family:"EB Garamond", Garamond, "Times New Roman", serif;font-weight:430;font-size:1.3125rem;line-height:1.45;font-variant-numeric:oldstyle-nums}
+.novel .d{font-family:"EB Garamond", Garamond, "Times New Roman", serif;font-weight:400;font-style:italic;font-size:clamp(3rem, 1.8rem + 4.6vw, 6.5rem);line-height:0.9;letter-spacing:-0.035em}
+.novel{background:#64806f;color:#1b211d;padding:clamp(1rem,5vw,5rem)}
+.novel .book{background:linear-gradient(90deg,transparent 46%,#1b211d26 49.9%,#1b211d40 50%,#1b211d1a 50.1%,transparent 54%),#f7f9f5;display:grid;box-shadow:0 2rem 3rem -2rem #1b211d;max-width:84rem;margin:auto}
+.novel .pg{padding:clamp(1.75rem,5vw,5rem)}
+.novel .no{margin-top:1.5rem;font-variant-caps:all-small-caps;font-size:1.5rem;letter-spacing:.03em}
+.novel .tx p+p{text-indent:1.4em}
+.novel .tx p{hyphens:auto}
+.novel .sc{font-variant-caps:all-small-caps;letter-spacing:.03em}
+@media(max-width:59.99rem){.novel .book{background:#f7f9f5}.novel .tx{padding-top:0}}
+@media(min-width:60rem){.novel .book{grid-template-columns:1fr 1fr}.novel .pg:first-child{display:grid;align-content:space-between}}
+
+/* Crimson Pro with Work Sans */
+.marsh{--d:"Crimson Pro", Georgia, serif;--t:"Crimson Pro", Georgia, serif;--m:"Work Sans", "Helvetica Neue", Arial, sans-serif}
+.marsh{font-family:"Crimson Pro", Georgia, serif;font-weight:400;font-size:1.3125rem;line-height:1.5}
+.marsh .d{font-family:"Crimson Pro", Georgia, serif;font-weight:600;font-size:clamp(3.25rem, 1.7rem + 6vw, 8rem);line-height:0.84;letter-spacing:-0.03em}
+.marsh{background:#fff;color:#142422}
+.marsh .hd{background:#0d5e5a;color:#fff;padding:clamp(1.5rem,5vw,5rem);display:grid;position:relative;overflow:hidden}
+.marsh .hd svg{width:100%;margin-top:2rem}
+.marsh .hd .d{position:relative;max-width:8em}
+.marsh .bd{padding:clamp(1.5rem,5vw,5rem);display:grid;gap:1rem 4rem;justify-content:start}
+.marsh .bd p{max-width:34em}
+.marsh .bd .nt{font:450 .9375rem/1.45 var(--m);color:#2f5350;max-width:22rem;border-left:4px solid #ffb45c;padding-left:1rem;align-self:start}
+.marsh sup{font:600 .6em/0 var(--m);color:#0d5e5a}
+@media(min-width:60rem){.marsh .hd{grid-template-columns:1fr 1fr;align-items:center;gap:3rem}.marsh .hd svg{margin:0}.marsh .bd{grid-template-columns:minmax(0,34em) 20rem;grid-auto-flow:dense}.marsh .bd p:not(.nt){grid-column:1}.marsh .bd .nt{grid-column:2}}
+
+/* Fraunces alone, using softness */
+.silence{--d:"Fraunces", Georgia, serif;--t:"Fraunces", Georgia, serif}
+.silence{font-family:"Fraunces", Georgia, serif;font-weight:380;font-size:1.1875rem;line-height:1.6}
+.silence .d{font-family:"Fraunces", Georgia, serif;font-weight:420;font-size:clamp(3rem, 1.5rem + 6vw, 7.5rem);line-height:0.92;letter-spacing:-0.03em;font-variation-settings:"SOFT" 100, "WONK" 0}
+.silence{background:#1b2a52;color:#e8ecf8;padding:clamp(1.5rem,6vw,6rem) clamp(1.25rem,6vw,6rem) 3rem;display:grid;gap:clamp(2rem,5vw,4.5rem)}
+.silence .d{color:#ffb8a8;max-width:10em}
+.silence .qa{display:grid;gap:1.25rem 3rem}
+.silence .q{font-style:italic;font-weight:500;font-size:1.625rem;line-height:1.2;color:#ffb8a8;max-width:15em}
+.silence .a{max-width:33em}
+.silence svg{width:100%;height:5rem}
+@media(min-width:60rem){.silence .qa{grid-template-columns:1fr 2fr;gap:2.25rem 4rem}.silence .a{grid-column:2}.silence .q{grid-column:1}.silence .q+.a{grid-column:2}}
+
+/* Commissioner alone, using its flare */
+.bench{--d:"Commissioner", "Segoe UI", Arial, sans-serif;--t:"Commissioner", "Segoe UI", Arial, sans-serif}
+.bench{font-family:"Commissioner", "Segoe UI", Arial, sans-serif;font-weight:420;font-size:1.125rem;line-height:1.6}
+.bench .d{font-family:"Commissioner", "Segoe UI", Arial, sans-serif;font-weight:800;font-size:clamp(2.9rem, 1.6rem + 5.4vw, 7rem);line-height:0.9;letter-spacing:-0.025em;font-variation-settings:"FLAR" 100, "VOLM" 100}
+.bench{background:#dcc84f;color:#2a2406;padding:clamp(1.5rem,5vw,5rem);display:grid;gap:clamp(2rem,4vw,4rem)}
+.bench .d{max-width:9.5em}
+.bench .tx{columns:24rem 3;column-gap:3.5rem}
+.bench .tx p{margin-bottom:1.1em;break-inside:avoid}
+.bench b{font-weight:750;font-variation-settings:"FLAR" 60,"VOLM" 60}
+.bench svg{width:100%}
+
+/* Caveat with Chivo */
+.proof{--d:"Chivo", "Helvetica Neue", Arial, sans-serif;--t:"Chivo", "Helvetica Neue", Arial, sans-serif;--m:"Caveat", "Comic Sans MS", cursive}
+.proof{font-family:"Chivo", "Helvetica Neue", Arial, sans-serif;font-weight:420;font-size:1.0625rem;line-height:1.5}
+.proof .d{font-family:"Chivo", "Helvetica Neue", Arial, sans-serif;font-weight:800;font-size:clamp(2.4rem, 1.5rem + 3.6vw, 5rem);line-height:1.02;letter-spacing:-0.035em}
+.proof{background:#1f55c7;color:#16181d;padding:clamp(1.25rem,7vw,7rem) clamp(1rem,7vw,7rem)}
+.proof .pp{background:#fff;padding:clamp(1.5rem,5vw,5rem);transform:rotate(-1.1deg);box-shadow:.4rem .6rem 0 #16398a;max-width:76rem;margin:auto}
+.proof del{text-decoration:line-through #cf1f2e .11em}
+.proof ins{text-decoration:none;font:700 1.35em/.8 var(--m);color:#cf1f2e;letter-spacing:0}
+.proof .d ins{font-size:1.25em;display:inline-block;transform:rotate(-3deg)}
+.proof .r{display:grid;gap:2rem 4rem;margin-top:clamp(2rem,4vw,3.5rem)}
+.proof .r div p{font-size:1.25rem;max-width:32em;margin-bottom:1em}
+.proof .r ins{font-size:1.5em;margin-right:.12em}
+.proof .pen{font:700 1.875rem/1.05 var(--m);color:#cf1f2e;transform:rotate(1.5deg);align-self:start}
+@media(min-width:60rem){.proof .r{grid-template-columns:3fr 2fr}}
+
+</style>
+</head>
+<body>
+<nav class="pages" aria-label="Font pairing pages"><p><a href="font-pairings.html">Systems 1 to 14</a>: a mixed set</p><p><b aria-current="page">Systems 15 to 27</b>: products, code and long reading</p><p><a href="font-pairings-3.html">Systems 28 to 40</a>: luxury, play, posters and three scripts</p></nav>
+<header class="intro"><div><h1>Thirteen systems for products, code and long reading</h1><p>Five interfaces, three technical pages, four long reads and one marked-up draft. Every subject is invented, and every line is a real sentence, because a font is chosen by what it has to say.</p></div>
+<nav aria-label="Systems"><ul><li><a href="#heat" style="font-family:'Manrope', 'Helvetica Neue', Arial, sans-serif;font-weight:750">Manrope alone</a></li><li><a href="#park" style="font-family:'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif;font-weight:800">Plus Jakarta Sans alone</a></li><li><a href="#seats" style="font-family:'Wix Madefor Display', 'Segoe UI', Arial, sans-serif;font-weight:700">Wix Madefor Display with Karla</a></li><li><a href="#rota" style="font-family:'Rethink Sans', 'Helvetica Neue', Arial, sans-serif;font-weight:750">Rethink Sans alone</a></li><li><a href="#pack" style="font-family:'DM Sans', 'Segoe UI', Arial, sans-serif;font-weight:850">DM Sans alone, using its optical sizes</a></li><li><a href="#leap" style="font-family:'Geist', 'Helvetica Neue', Arial, sans-serif;font-weight:700">Geist with Geist Mono</a></li><li><a href="#lift" style="font-family:'Host Grotesk', 'Helvetica Neue', Arial, sans-serif;font-weight:700">Host Grotesk with DM Mono</a></li><li><a href="#ply" style="font-family:'Space Grotesk', 'Segoe UI', Arial, sans-serif;font-weight:700">Space Grotesk with Space Mono</a></li><li><a href="#novel" style="font-family:'EB Garamond', Garamond, 'Times New Roman', serif;font-weight:400;font-style:italic">EB Garamond alone, with its italic and small capitals</a></li><li><a href="#marsh" style="font-family:'Crimson Pro', Georgia, serif;font-weight:600">Crimson Pro with Work Sans</a></li><li><a href="#silence" style="font-family:'Fraunces', Georgia, serif;font-weight:420">Fraunces alone, using softness</a></li><li><a href="#bench" style="font-family:'Commissioner', 'Segoe UI', Arial, sans-serif;font-weight:800">Commissioner alone, using its flare</a></li><li><a href="#proof" style="font-family:'Chivo', 'Helvetica Neue', Arial, sans-serif;font-weight:800">Caveat with Chivo</a></li></ul></nav></header>
+<main>
+<section class="sys" id="heat" aria-labelledby="t-heat">
+<div class="piece heat"><svg viewBox="0 0 640 460" role="img" aria-label="Floor plan. Kitchen 21.0, living room 20.5, bathroom 22.5, hall 18.5, study off, nursery 17.0 degrees">
+<g stroke="#3a1d12" stroke-width="7"><path fill="#f08a4b" d="M8 8h242v196H8z"/><path fill="#f4a063" d="M8 204h242v248H8z"/><path fill="#e56a35" d="M394 8h238v130H394z"/><path fill="#cfd3c6" d="M250 8h144v444H250z"/><path fill="#fffaf2" d="M394 138h238v122H394z"/><path fill="#5d9fd0" d="M394 260h238v192H394z"/></g>
+<path stroke="#f7d5bd" stroke-width="9" d="M250 90v52M250 300v52M394 60v46M394 180v46M394 320v52M632 322v82M300 452h50"/><path fill="none" stroke="#3a1d12" stroke-width="3" d="M632 322l36-40M632 404l36 40M250 90a52 52 0 0 1-52 52M250 352a52 52 0 0 1-52-52M394 320a52 52 0 0 0-52 52"/>
+<g class="rm"><text x="28" y="44">Kitchen</text><text x="28" y="240">Living room</text><text x="414" y="44">Bathroom</text><text x="268" y="44">Hall</text><text x="414" y="174">Study</text><text x="414" y="296">Nursery</text></g>
+<g class="rd"><text x="26" y="104">21.0</text><text x="26" y="300">20.5</text><text x="412" y="104">22.5</text><text x="266" y="104">18.5</text><text x="412" y="232">Off</text><text x="412" y="384" class="big">17.0</text></g><text class="rm" x="414" y="428">You asked for 19</text></svg>
+<div><p class="d">The nursery is two degrees colder than you asked</p><p class="sub">Its radiator has been fully open since five o’clock. The window by the cot may not be shut.</p><p class="acts"><span>I shut the window</span><span>Warm it from the hall</span></p></div></div>
+<div class="cap"><div><h2 id="t-heat">Manrope alone</h2><p>Home controls, energy, health and other calm apps with one reading per screen.</p></div><dl><dt>Manrope 750</dt><dd>The finding, as a sentence. Its round, slightly square letters close up well at large sizes.</dd><dt>Manrope 500</dt><dd>Reasons and room names.</dd><dt>Manrope 650, tabular figures</dt><dd>Temperatures. Equal widths stop a reading from jumping when it changes.</dd></dl><div class="css"><pre tabindex="0" aria-label="CSS for Manrope alone"><code>.display {
+  font-family: "Manrope", "Helvetica Neue", Arial, sans-serif;
+  font-weight: 750;
+  font-size: clamp(2.25rem, 1.4rem + 3.4vw, 4.5rem);
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+.text {
+  font-family: "Manrope", "Helvetica Neue", Arial, sans-serif;
+  font-weight: 500;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  /* readings: 650, tabular-nums */
+}</code></pre><button type="button" data-copy hidden>Copy CSS</button></div></div>
+</section>
+
+<section class="sys" id="park" aria-labelledby="t-park">
+<div class="piece park"><div class="top"><p class="d">Your car is two floors up, by the green door</p><div><p>Take the stairs on your left. You have been parked for 2 hours 10 minutes, and £6.40 is due before the barrier.</p><p class="acts"><span>Pay £6.40</span><span>Walk me there</span></p></div></div>
+<svg viewBox="0 0 1400 500" preserveAspectRatio="xMidYMid slice" role="img" aria-label="The car park cut open, showing four floors. Your car is on level 3 beside a green door."><path fill="#e9e4dc" d="M0 16h1400v92H0z"/><path fill="#8d8a84" d="M0 108h1400v18H0z"/><g transform="translate(700 108) scale(1)" fill="#b3aea6"><path d="M0-14q0-16 14-18l16-3 17-17q4-4 10-4h34q7 0 12 5l16 17 12 3q9 2 9 12v9H0z"/><path fill="#ffffff" fill-opacity=".55" d="M39-36l12-12h16v12zM72-48h18l12 12H72z"/><circle cx="29" cy="-9" r="11" fill="#2b0d14"/><circle cx="110" cy="-9" r="11" fill="#2b0d14"/></g><g transform="translate(1210 108) scale(1)" fill="#b3aea6"><path d="M0-14q0-16 14-18l16-3 17-17q4-4 10-4h34q7 0 12 5l16 17 12 3q9 2 9 12v9H0z"/><path fill="#ffffff" fill-opacity=".55" d="M39-36l12-12h16v12zM72-48h18l12 12H72z"/><circle cx="29" cy="-9" r="11" fill="#2b0d14"/><circle cx="110" cy="-9" r="11" fill="#2b0d14"/></g><g transform="translate(1380 108) scale(1)" fill="#b3aea6"><path d="M0-14q0-16 14-18l16-3 17-17q4-4 10-4h34q7 0 12 5l16 17 12 3q9 2 9 12v9H0z"/><path fill="#ffffff" fill-opacity=".55" d="M39-36l12-12h16v12zM72-48h18l12 12H72z"/><circle cx="29" cy="-9" r="11" fill="#2b0d14"/><circle cx="110" cy="-9" r="11" fill="#2b0d14"/></g><path fill="#cfc9bf" d="M-6 16h14v92h-14z"/><path fill="#cfc9bf" d="M334 16h14v92h-14z"/><path fill="#cfc9bf" d="M674 16h14v92h-14z"/><path fill="#cfc9bf" d="M1014 16h14v92h-14z"/><path fill="#cfc9bf" d="M1354 16h14v92h-14z"/><path fill="#e9e4dc" d="M0 136h1400v92H0z"/><path fill="#8d8a84" d="M0 228h1400v18H0z"/><g transform="translate(20 228) scale(1)" fill="#b3aea6"><path d="M0-14q0-16 14-18l16-3 17-17q4-4 10-4h34q7 0 12 5l16 17 12 3q9 2 9 12v9H0z"/><path fill="#ffffff" fill-opacity=".55" d="M39-36l12-12h16v12zM72-48h18l12 12H72z"/><circle cx="29" cy="-9" r="11" fill="#2b0d14"/><circle cx="110" cy="-9" r="11" fill="#2b0d14"/></g><g transform="translate(190 228) scale(1)" fill="#b3aea6"><path d="M0-14q0-16 14-18l16-3 17-17q4-4 10-4h34q7 0 12 5l16 17 12 3q9 2 9 12v9H0z"/><path fill="#ffffff" fill-opacity=".55" d="M39-36l12-12h16v12zM72-48h18l12 12H72z"/><circle cx="29" cy="-9" r="11" fill="#2b0d14"/><circle cx="110" cy="-9" r="11" fill="#2b0d14"/></g><g transform="translate(1040 228) scale(1)" fill="#b3aea6"><path d="M0-14q0-16 14-18l16-3 17-17q4-4 10-4h34q7 0 12 5l16 17 12 3q9 2 9 12v9H0z"/><path fill="#ffffff" fill-opacity=".55" d="M39-36l12-12h16v12zM72-48h18l12 12H72z"/><circle cx="29" cy="-9" r="11" fill="#2b0d14"/><circle cx="110" cy="-9" r="11" fill="#2b0d14"/></g><path fill="#cfc9bf" d="M-6 136h14v92h-14z"/><path fill="#cfc9bf" d="M334 136h14v92h-14z"/><path fill="#cfc9bf" d="M674 136h14v92h-14z"/><path fill="#cfc9bf" d="M1014 136h14v92h-14z"/><path fill="#cfc9bf" d="M1354 136h14v92h-14z"/><path fill="#e9e4dc" d="M0 256h1400v92H0z"/><path fill="#8d8a84" d="M0 348h1400v18H0z"/><g transform="translate(700 348) scale(1)" fill="#b3aea6"><path d="M0-14q0-16 14-18l16-3 17-17q4-4 10-4h34q7 0 12 5l16 17 12 3q9 2 9 12v9H0z"/><path fill="#ffffff" fill-opacity=".55" d="M39-36l12-12h16v12zM72-48h18l12 12H72z"/><circle cx="29" cy="-9" r="11" fill="#2b0d14"/><circle cx="110" cy="-9" r="11" fill="#2b0d14"/></g><g transform="translate(870 348) scale(1)" fill="#b3aea6"><path d="M0-14q0-16 14-18l16-3 17-17q4-4 10-4h34q7 0 12 5l16 17 12 3q9 2 9 12v9H0z"/><path fill="#ffffff" fill-opacity=".55" d="M39-36l12-12h16v12zM72-48h18l12 12H72z"/><circle cx="29" cy="-9" r="11" fill="#2b0d14"/><circle cx="110" cy="-9" r="11" fill="#2b0d14"/></g><g transform="translate(1040 348) scale(1)" fill="#b3aea6"><path d="M0-14q0-16 14-18l16-3 17-17q4-4 10-4h34q7 0 12 5l16 17 12 3q9 2 9 12v9H0z"/><path fill="#ffffff" fill-opacity=".55" d="M39-36l12-12h16v12zM72-48h18l12 12H72z"/><circle cx="29" cy="-9" r="11" fill="#2b0d14"/><circle cx="110" cy="-9" r="11" fill="#2b0d14"/></g><g transform="translate(1210 348) scale(1)" fill="#b3aea6"><path d="M0-14q0-16 14-18l16-3 17-17q4-4 10-4h34q7 0 12 5l16 17 12 3q9 2 9 12v9H0z"/><path fill="#ffffff" fill-opacity=".55" d="M39-36l12-12h16v12zM72-48h18l12 12H72z"/><circle cx="29" cy="-9" r="11" fill="#2b0d14"/><circle cx="110" cy="-9" r="11" fill="#2b0d14"/></g><path fill="#cfc9bf" d="M-6 256h14v92h-14z"/><path fill="#cfc9bf" d="M334 256h14v92h-14z"/><path fill="#cfc9bf" d="M674 256h14v92h-14z"/><path fill="#cfc9bf" d="M1014 256h14v92h-14z"/><path fill="#cfc9bf" d="M1354 256h14v92h-14z"/><path fill="#e9e4dc" d="M0 376h1400v92H0z"/><path fill="#8d8a84" d="M0 468h1400v18H0z"/><g transform="translate(20 468) scale(1)" fill="#b3aea6"><path d="M0-14q0-16 14-18l16-3 17-17q4-4 10-4h34q7 0 12 5l16 17 12 3q9 2 9 12v9H0z"/><path fill="#ffffff" fill-opacity=".55" d="M39-36l12-12h16v12zM72-48h18l12 12H72z"/><circle cx="29" cy="-9" r="11" fill="#2b0d14"/><circle cx="110" cy="-9" r="11" fill="#2b0d14"/></g><g transform="translate(190 468) scale(1)" fill="#b3aea6"><path d="M0-14q0-16 14-18l16-3 17-17q4-4 10-4h34q7 0 12 5l16 17 12 3q9 2 9 12v9H0z"/><path fill="#ffffff" fill-opacity=".55" d="M39-36l12-12h16v12zM72-48h18l12 12H72z"/><circle cx="29" cy="-9" r="11" fill="#2b0d14"/><circle cx="110" cy="-9" r="11" fill="#2b0d14"/></g><g transform="translate(700 468) scale(1)" fill="#b3aea6"><path d="M0-14q0-16 14-18l16-3 17-17q4-4 10-4h34q7 0 12 5l16 17 12 3q9 2 9 12v9H0z"/><path fill="#ffffff" fill-opacity=".55" d="M39-36l12-12h16v12zM72-48h18l12 12H72z"/><circle cx="29" cy="-9" r="11" fill="#2b0d14"/><circle cx="110" cy="-9" r="11" fill="#2b0d14"/></g><g transform="translate(870 468) scale(1)" fill="#b3aea6"><path d="M0-14q0-16 14-18l16-3 17-17q4-4 10-4h34q7 0 12 5l16 17 12 3q9 2 9 12v9H0z"/><path fill="#ffffff" fill-opacity=".55" d="M39-36l12-12h16v12zM72-48h18l12 12H72z"/><circle cx="29" cy="-9" r="11" fill="#2b0d14"/><circle cx="110" cy="-9" r="11" fill="#2b0d14"/></g><g transform="translate(1040 468) scale(1)" fill="#b3aea6"><path d="M0-14q0-16 14-18l16-3 17-17q4-4 10-4h34q7 0 12 5l16 17 12 3q9 2 9 12v9H0z"/><path fill="#ffffff" fill-opacity=".55" d="M39-36l12-12h16v12zM72-48h18l12 12H72z"/><circle cx="29" cy="-9" r="11" fill="#2b0d14"/><circle cx="110" cy="-9" r="11" fill="#2b0d14"/></g><g transform="translate(1380 468) scale(1)" fill="#b3aea6"><path d="M0-14q0-16 14-18l16-3 17-17q4-4 10-4h34q7 0 12 5l16 17 12 3q9 2 9 12v9H0z"/><path fill="#ffffff" fill-opacity=".55" d="M39-36l12-12h16v12zM72-48h18l12 12H72z"/><circle cx="29" cy="-9" r="11" fill="#2b0d14"/><circle cx="110" cy="-9" r="11" fill="#2b0d14"/></g><path fill="#cfc9bf" d="M-6 376h14v92h-14z"/><path fill="#cfc9bf" d="M334 376h14v92h-14z"/><path fill="#cfc9bf" d="M674 376h14v92h-14z"/><path fill="#cfc9bf" d="M1014 376h14v92h-14z"/><path fill="#cfc9bf" d="M1354 376h14v92h-14z"/>
+<path fill="#0c7a4d" d="M836 144h62v84h-62z"/><circle cx="888" cy="188" r="4" fill="#fff"/><g transform="translate(640 228) scale(1.2)" fill="#1f3fd6"><path d="M0-14q0-16 14-18l16-3 17-17q4-4 10-4h34q7 0 12 5l16 17 12 3q9 2 9 12v9H0z"/><path fill="#ffffff" fill-opacity=".55" d="M39-36l12-12h16v12zM72-48h18l12 12H72z"/><circle cx="29" cy="-9" r="11" fill="#2b0d14"/><circle cx="110" cy="-9" r="11" fill="#2b0d14"/></g>
+<path fill="none" stroke="#1f3fd6" stroke-width="7" stroke-linecap="round" stroke-dasharray="1 17" d="M560 462L560 348 520 340 520 214 622 214"/><circle cx="560" cy="440" r="13" fill="#1f3fd6"/><path stroke="#1f3fd6" stroke-width="14" stroke-linecap="round" d="M560 462v-4"/>
+<g class="lv"><text x="400" y="50">Level 4</text><text x="400" y="170">Level 3</text><text x="400" y="290">Level 2</text><text x="400" y="410">Level 1</text></g></svg></div>
+<div class="cap"><div><h2 id="t-park">Plus Jakarta Sans alone</h2><p>Travel, parking, delivery and booking apps used while walking.</p></div><dl><dt>Plus Jakarta Sans 800</dt><dd>The answer. The letters are wide and open, so the sentence can be read at arm’s length while moving.</dd><dt>Plus Jakarta Sans 750</dt><dd>Buttons and floor names.</dd><dt>Plus Jakarta Sans 500</dt><dd>Everything that can wait until the reader stops walking.</dd></dl><div class="css"><pre tabindex="0" aria-label="CSS for Plus Jakarta Sans alone"><code>.display {
+  font-family: "Plus Jakarta Sans", "Segoe UI", Arial, sans-serif;
+  font-weight: 800;
+  font-size: clamp(2.5rem, 1.4rem + 4.6vw, 5.75rem);
+  line-height: 0.96;
+  letter-spacing: -0.04em;
+}
+.text {
+  font-family: "Plus Jakarta Sans", "Segoe UI", Arial, sans-serif;
+  font-weight: 500;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  /* buttons and floor labels: 750 */
+}</code></pre><button type="button" data-copy hidden>Copy CSS</button></div></div>
+</section>
+
+<section class="sys" id="seats" aria-labelledby="t-seats">
+<div class="piece seats"><div><p class="d">Four seats together in row F, just right of the middle</p><p class="sub">Row E sits lower, so a child will see over it. The aisle is seven seats to your right.</p><p class="pr"><b>£56</b> for four, no booking fee</p><p class="acts"><span>Hold them for ten minutes</span></p></div>
+<svg viewBox="0 0 1000 650" role="img" aria-label="Seat map. Four yellow seats in the sixth row are chosen for you. Pink seats are free and dark seats are sold."><path fill="#ffe3ea" d="M250 0h500l-40 58q-210 34-420 0z"/><text x="500" y="42" text-anchor="middle">Stage</text><rect x="281" y="48" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="307" y="76" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="337" y="99" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="371" y="119" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="407" y="133" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="446" y="141" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="486" y="144" width="28" height="28" rx="9" fill="#ff9dbb"/><rect x="526" y="141" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="565" y="133" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="601" y="119" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="635" y="99" width="28" height="28" rx="9" fill="#ff9dbb"/><rect x="665" y="76" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="691" y="48" width="28" height="28" rx="9" fill="#ff9dbb"/><rect x="246" y="79" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="271" y="107" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="301" y="131" width="28" height="28" rx="9" fill="#ff9dbb"/><rect x="334" y="152" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="369" y="168" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="407" y="180" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="446" y="188" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="486" y="190" width="28" height="28" rx="9" fill="#ff9dbb"/><rect x="526" y="188" width="28" height="28" rx="9" fill="#ff9dbb"/><rect x="565" y="180" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="603" y="168" width="28" height="28" rx="9" fill="#ff9dbb"/><rect x="638" y="152" width="28" height="28" rx="9" fill="#ff9dbb"/><rect x="671" y="131" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="701" y="107" width="28" height="28" rx="9" fill="#ff9dbb"/><rect x="726" y="79" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="211" y="111" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="236" y="138" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="265" y="163" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="297" y="185" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="332" y="203" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="368" y="217" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="407" y="228" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="446" y="234" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="486" y="236" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="526" y="234" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="565" y="228" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="604" y="217" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="640" y="203" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="675" y="185" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="707" y="163" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="736" y="138" width="28" height="28" rx="9" fill="#ff9dbb"/><rect x="761" y="111" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="175" y="142" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="201" y="170" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="230" y="195" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="261" y="217" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="295" y="237" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="330" y="253" width="28" height="28" rx="9" fill="#ff9dbb"/><rect x="368" y="265" width="28" height="28" rx="9" fill="#ff9dbb"/><rect x="407" y="275" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="446" y="280" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="486" y="282" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="526" y="280" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="565" y="275" width="28" height="28" rx="9" fill="#ff9dbb"/><rect x="604" y="265" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="642" y="253" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="677" y="237" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="711" y="217" width="28" height="28" rx="9" fill="#ff9dbb"/><rect x="742" y="195" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="771" y="170" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="797" y="142" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="140" y="174" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="166" y="201" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="194" y="227" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="225" y="249" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="258" y="270" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="293" y="287" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="330" y="302" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="368" y="313" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="406" y="321" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="446" y="326" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="486" y="328" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="526" y="326" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="566" y="321" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="604" y="313" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="642" y="302" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="679" y="287" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="714" y="270" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="747" y="249" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="778" y="227" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="806" y="201" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="832" y="174" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="105" y="205" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="131" y="232" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="159" y="258" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="189" y="282" width="28" height="28" rx="9" fill="#ff9dbb"/><rect x="222" y="303" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="256" y="321" width="28" height="28" rx="9" fill="#ff9dbb"/><rect x="292" y="337" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="329" y="350" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="367" y="361" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="406" y="368" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="446" y="373" width="28" height="28" rx="9" fill="#ff9dbb"/><rect x="486" y="374" width="28" height="28" rx="9" fill="#ff9dbb"/><rect x="523" y="370" width="34" height="34" rx="9" fill="#ffd23f"/><rect x="563" y="365" width="34" height="34" rx="9" fill="#ffd23f"/><rect x="602" y="358" width="34" height="34" rx="9" fill="#ffd23f"/><rect x="640" y="347" width="34" height="34" rx="9" fill="#ffd23f"/><rect x="680" y="337" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="716" y="321" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="750" y="303" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="783" y="282" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="813" y="258" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="841" y="232" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="867" y="205" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="70" y="236" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="96" y="264" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="123" y="290" width="28" height="28" rx="9" fill="#ff9dbb"/><rect x="153" y="313" width="28" height="28" rx="9" fill="#ff9dbb"/><rect x="185" y="335" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="219" y="354" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="254" y="372" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="291" y="386" width="28" height="28" rx="9" fill="#ff9dbb"/><rect x="328" y="398" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="367" y="408" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="406" y="415" width="28" height="28" rx="9" fill="#ff9dbb"/><rect x="446" y="419" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="486" y="420" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="526" y="419" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="566" y="415" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="605" y="408" width="28" height="28" rx="9" fill="#ff9dbb"/><rect x="644" y="398" width="28" height="28" rx="9" fill="#ff9dbb"/><rect x="681" y="386" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="718" y="372" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="753" y="354" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="787" y="335" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="819" y="313" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="849" y="290" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="876" y="264" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="902" y="236" width="28" height="28" rx="9" fill="#ff9dbb"/><rect x="35" y="268" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="60" y="295" width="28" height="28" rx="9" fill="#ff9dbb"/><rect x="88" y="321" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="118" y="345" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="149" y="367" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="182" y="388" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="217" y="406" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="253" y="421" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="290" y="435" width="28" height="28" rx="9" fill="#ff9dbb"/><rect x="328" y="446" width="28" height="28" rx="9" fill="#ff9dbb"/><rect x="367" y="455" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="406" y="461" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="446" y="465" width="28" height="28" rx="9" fill="#ff9dbb"/><rect x="486" y="466" width="28" height="28" rx="9" fill="#ff9dbb"/><rect x="526" y="465" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="566" y="461" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="605" y="455" width="28" height="28" rx="9" fill="#ff9dbb"/><rect x="644" y="446" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="682" y="435" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="719" y="421" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="755" y="406" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="790" y="388" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="823" y="367" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="854" y="345" width="28" height="28" rx="9" fill="#ff9dbb"/><rect x="884" y="321" width="28" height="28" rx="9" fill="#ff9dbb"/><rect x="912" y="295" width="28" height="28" rx="9" fill="#ff9dbb"/><rect x="937" y="268" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="-0" y="299" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="25" y="326" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="53" y="352" width="28" height="28" rx="9" fill="#ff9dbb"/><rect x="82" y="377" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="113" y="400" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="146" y="420" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="180" y="439" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="215" y="456" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="252" y="471" width="28" height="28" rx="9" fill="#ff9dbb"/><rect x="289" y="483" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="328" y="493" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="367" y="502" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="406" y="507" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="446" y="511" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="486" y="512" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="526" y="511" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="566" y="507" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="605" y="502" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="644" y="493" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="683" y="483" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="720" y="471" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="757" y="456" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="792" y="439" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="826" y="420" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="859" y="400" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="890" y="377" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="919" y="352" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="947" y="326" width="28" height="28" rx="9" fill="#1f5a5e"/><rect x="972" y="299" width="28" height="28" rx="9" fill="#ff9dbb"/><g class="k"><rect x="250" y="612" width="28" height="28" rx="9" fill="#ffd23f"/><text x="290" y="637">Yours</text><rect x="420" y="612" width="28" height="28" rx="9" fill="#ff9dbb"/><text x="460" y="637">Free</text><rect x="580" y="612" width="28" height="28" rx="9" fill="#1f5a5e"/><text x="620" y="637">Sold</text></g></svg></div>
+<div class="cap"><div><h2 id="t-seats">Wix Madefor Display with Karla</h2><p>Booking, tickets, memberships and local services.</p></div><dl><dt>Wix Madefor Display</dt><dd>The offer and the button. Soft curves and a low contrast that stays friendly at 700.</dd><dt>Karla</dt><dd>Conditions, prices and hints. It is narrower and a little irregular, so long explanations do not feel like a form.</dd></dl><div class="css"><pre tabindex="0" aria-label="CSS for Wix Madefor Display with Karla"><code>.display {
+  font-family: "Wix Madefor Display", "Segoe UI", Arial, sans-serif;
+  font-weight: 700;
+  font-size: clamp(2.4rem, 1.5rem + 3.6vw, 4.75rem);
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+.text {
+  font-family: "Karla", "Helvetica Neue", Arial, sans-serif;
+  font-weight: 450;
+  font-size: 1.125rem;
+  line-height: 1.45;
+  /* prices: Karla 700, tabular-nums */
+}</code></pre><button type="button" data-copy hidden>Copy CSS</button></div></div>
+</section>
+
+<section class="sys" id="rota" aria-labelledby="t-rota">
+<div class="piece rota"><p class="d">Nobody is at the desk on Thursday from one to two</p><div class="day" role="img" aria-label="Thursday from 8 to 18. Priya works 8 to 13, Tom 9 to 13, Anja 14 to 18 and Luis 14 to 17. From 13 to 14 nobody works."><i class="gap"></i><b style="grid-area:1/1/2/6">Priya</b><b style="grid-area:2/2/3/6">Tom</b><b style="grid-area:3/7/4/11">Anja</b><b style="grid-area:4/7/5/10">Luis</b><span style="grid-column:1">8</span><span style="grid-column:3">10</span><span style="grid-column:6">13</span><span style="grid-column:7">14</span><span style="grid-column:9">16</span></div><div class="low"><p>Tom has taken an early lunch on three Thursdays. Anja lives nearby and has come in at one before.</p><p class="acts"><span>Ask Anja to start at one</span><span>Close the desk for lunch</span></p></div></div>
+<div class="cap"><div><h2 id="t-rota">Rethink Sans alone</h2><p>Rotas, calendars, project tools and other screens made of names and times.</p></div><dl><dt>Rethink Sans 750</dt><dd>What is wrong this week, in one sentence.</dd><dt>Rethink Sans 700</dt><dd>Names on the bars, reversed out of colour.</dd><dt>Rethink Sans 450</dt><dd>Hours and advice. Its figures share one width by default, so times line up without any setting.</dd></dl><div class="css"><pre tabindex="0" aria-label="CSS for Rethink Sans alone"><code>.display {
+  font-family: "Rethink Sans", "Helvetica Neue", Arial, sans-serif;
+  font-weight: 750;
+  font-size: clamp(2.5rem, 1.4rem + 4.8vw, 6rem);
+  line-height: 0.94;
+  letter-spacing: -0.035em;
+}
+.text {
+  font-family: "Rethink Sans", "Helvetica Neue", Arial, sans-serif;
+  font-weight: 450;
+  font-size: 1.0625rem;
+  line-height: 1.45;
+  /* names on bars: 700. Figures are equal width by default */
+}</code></pre><button type="button" data-copy hidden>Copy CSS</button></div></div>
+</section>
+
+<section class="sys" id="pack" aria-labelledby="t-pack">
+<div class="piece pack"><div class="case"><svg viewBox="0 0 640 470" role="img" aria-label="An open suitcase. Clothes 8.2 kilograms, books 4.4, coat 3.2, camera 2.6, shoes 2.4, wash bag 2.0, second towel 1.3."><rect x="235" y="2" width="170" height="60" rx="22" fill="none" stroke="#5c1420" stroke-width="16"/><rect x="6" y="40" width="628" height="424" rx="44" fill="#d8344a"/><rect x="34" y="66" width="572" height="372" rx="22" fill="#5c1420"/>
+<g><rect x="50" y="80" width="276" height="224" rx="16" fill="#fff"/><rect x="50" y="312" width="276" height="112" rx="16" fill="#ffb02e"/><rect x="334" y="80" width="136" height="172" rx="16" fill="#1c7c54"/><rect x="478" y="80" width="112" height="172" rx="16" fill="#262a5e"/><rect x="334" y="260" width="110" height="164" rx="16" fill="#ff8fa3"/><rect x="452" y="260" width="138" height="96" rx="16" fill="#bfe6ff"/><rect x="452" y="364" width="138" height="60" rx="16" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="9 9"/></g>
+<g class="n"><text x="70" y="118">Clothes</text><text x="70" y="350">Books</text><text x="348" y="118" fill="#fff">Coat</text><text x="490" y="118" fill="#fff">Camera</text><text x="348" y="298">Shoes</text><text x="466" y="298">Wash bag</text><text x="466" y="402" fill="#fff">Towel</text></g><g class="k"><text x="66" y="284" class="xl">8.2</text><text x="68" y="410">4.4</text><text x="346" y="238" fill="#fff">3.2</text><text x="490" y="238" fill="#fff">2.6</text><text x="346" y="410">2.4</text><text x="466" y="342">2.0</text></g></svg></div>
+<div><p class="d">Leave the second towel and the case can fly</p><p class="sub">You have packed 24.1 kg and the limit is 23. The towel is 1.3 kg, and your hotel lends them for nothing.</p><p class="acts"><span>Take it out</span></p></div></div>
+<div class="cap"><div><h2 id="t-pack">DM Sans alone, using its optical sizes</h2><p>Consumer apps, shopping, travel and onboarding.</p></div><dl><dt>DM Sans at 40 optical size</dt><dd>The advice. Large letters get tighter joins and smaller gaps by themselves.</dd><dt>DM Sans at 9 to 14</dt><dd>Labels and explanation. The same letters open up, so small words inside a drawing still read.</dd></dl><div class="css"><pre tabindex="0" aria-label="CSS for DM Sans alone, using its optical sizes"><code>.display {
+  font-family: "DM Sans", "Segoe UI", Arial, sans-serif;
+  font-weight: 850;
+  font-size: clamp(2.6rem, 1.4rem + 5vw, 6.25rem);
+  line-height: 0.92;
+  letter-spacing: -0.04em;
+  font-optical-sizing: auto;
+}
+.text {
+  font-family: "DM Sans", "Segoe UI", Arial, sans-serif;
+  font-weight: 450;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}</code></pre><button type="button" data-copy hidden>Copy CSS</button></div></div>
+</section>
+
+<section class="sys" id="leap" aria-labelledby="t-leap">
+<div class="piece leap"><div class="say"><p class="d">Two tests fail, both on 29 February</p><p>A yearly plan bought on a leap day renews on 1 March. The customer loses a day. Move the renewal to the last day of the month instead.</p></div><div class="cal" aria-hidden="true"><span style=grid-column:4>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span><span>13</span><span>14</span><span>15</span><span>16</span><span>17</span><span>18</span><span>19</span><span>20</span><span>21</span><span>22</span><span>23</span><span>24</span><span>25</span><span>26</span><span>27</span><span>28</span><span class=x>29</span></div><pre tabindex="0" aria-label="Suggested change"><code><span class="m">renewal.js, line 14</span>
+<span class="del">- return new Date(y + 1, m, d);</span>
+<span class="ins">+ const last = new Date(y + 1, m + 1, 0).getDate();</span>
+<span class="ins">+ return new Date(y + 1, m, Math.min(d, last));</span>
+
+<span class="m">bought     expected   got</span>
+2024-02-29 2025-02-28 2025-03-01
+2028-02-29 2029-02-28 2029-03-01</code></pre></div>
+<div class="cap"><div><h2 id="t-leap">Geist with Geist Mono</h2><p>Test reports, pull requests, API pages and developer dashboards.</p></div><dl><dt>Geist</dt><dd>The diagnosis and the advice. Plain and compact, so an exact sentence looks exact.</dd><dt>Geist Mono</dt><dd>Code, dates and test names, because their characters must line up. It is drawn with Geist, so the two share height and weight.</dd></dl><div class="css"><pre tabindex="0" aria-label="CSS for Geist with Geist Mono"><code>.display {
+  font-family: "Geist", "Helvetica Neue", Arial, sans-serif;
+  font-weight: 700;
+  font-size: clamp(2.4rem, 1.4rem + 4vw, 5.25rem);
+  line-height: 0.96;
+  letter-spacing: -0.045em;
+}
+.text {
+  font-family: "Geist", "Helvetica Neue", Arial, sans-serif;
+  font-weight: 420;
+  font-size: 1rem;
+  line-height: 1.5;
+  /* code: "Geist Mono" 450, 0.9375rem / 1.7 */
+}</code></pre><button type="button" data-copy hidden>Copy CSS</button></div></div>
+</section>
+
+<section class="sys" id="lift" aria-labelledby="t-lift">
+<div class="piece lift"><svg viewBox="0 0 360 600" role="img" aria-label="Lift shaft with floors 0 to 6. The car hangs slightly below floor 5."><path fill="#4a0f1d" d="M96 20h168v560H96z"/><path stroke="#f3c9b8" stroke-width="3" d="M160 20v106M200 20v106"/><path stroke="#f3c9b8" stroke-width="6" d="M0 106h96M264 106h96"/><text x="8" y="88">6</text><path stroke="#f3c9b8" stroke-width="6" d="M0 184h96M264 184h96"/><text x="8" y="166">5</text><path stroke="#f3c9b8" stroke-width="6" d="M0 262h96M264 262h96"/><text x="8" y="244">4</text><path stroke="#f3c9b8" stroke-width="6" d="M0 340h96M264 340h96"/><text x="8" y="322">3</text><path stroke="#f3c9b8" stroke-width="6" d="M0 418h96M264 418h96"/><text x="8" y="400">2</text><path stroke="#f3c9b8" stroke-width="6" d="M0 496h96M264 496h96"/><text x="8" y="478">1</text><path stroke="#f3c9b8" stroke-width="6" d="M0 574h96M264 574h96"/><text x="8" y="556">0</text><rect x="108" y="126" width="144" height="74" fill="#ffe08a"/><path stroke="#5f1526" stroke-width="4" d="M180 126v74"/><path stroke="#fff" stroke-width="4" d="M264 184h70M264 200h70M322 166v18M322 218v-18"/><text x="270" y="248" class="mm">14 mm</text></svg>
+<div><p class="d">Lift 2 stops 14 mm below floor five</p><p class="sub">It is only on the way down, and only with more than six people. Check the brake lining before the levelling switch.</p><pre tabindex="0" aria-label="Last four stops"><code>time   floor load   level
+08:02  5     180 kg   0 mm
+08:41  5     520 kg -12 mm
+<mark>08:44  5     610 kg -14 mm</mark>
+09:10  3     560 kg   0 mm</code></pre></div></div>
+<div class="cap"><div><h2 id="t-lift">Host Grotesk with DM Mono</h2><p>Maintenance, sensors, field service and technical reports.</p></div><dl><dt>Host Grotesk</dt><dd>The fault and what to do. Straight-sided, a little stiff, and clear on a phone in a dark plant room.</dd><dt>DM Mono</dt><dd>Log lines and codes only. One weight and soft forms, calmer than most code faces.</dd></dl><div class="css"><pre tabindex="0" aria-label="CSS for Host Grotesk with DM Mono"><code>.display {
+  font-family: "Host Grotesk", "Helvetica Neue", Arial, sans-serif;
+  font-weight: 700;
+  font-size: clamp(2.5rem, 1.5rem + 4.4vw, 5.75rem);
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+}
+.text {
+  font-family: "Host Grotesk", "Helvetica Neue", Arial, sans-serif;
+  font-weight: 420;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  /* logs: "DM Mono" 400, 0.9375rem / 1.7 */
+}</code></pre><button type="button" data-copy hidden>Copy CSS</button></div></div>
+</section>
+
+<section class="sys" id="ply" aria-labelledby="t-ply">
+<div class="piece ply"><svg viewBox="0 0 2480 1260" role="img" aria-label="A plywood sheet divided into two sides, a top, a base, five shelves and one spare shelf"><path fill="#d9a65e" stroke="#12357f" stroke-width="9" d="M10 10h2460v1240H10z"/><path fill="none" stroke="#c18c43" stroke-width="7" d="M1260 960q300-60 560 0t640-20M1260 1040q400 70 700 10t500 20M1260 1110q300-30 600 20t600-10M30 1200q600-40 1200 0t1200 10"/><rect x="20" y="20" width="1800" height="280" fill="#f6dca9" stroke="#12357f" stroke-width="5"/><text x="920.0" y="178.0" text-anchor="middle">Side A</text><rect x="20" y="303" width="1800" height="280" fill="#f6dca9" stroke="#12357f" stroke-width="5"/><text x="920.0" y="461.0" text-anchor="middle">Side B</text><rect x="1823" y="20" width="600" height="280" fill="#f6dca9" stroke="#12357f" stroke-width="5"/><text x="2123.0" y="178.0" text-anchor="middle">Top</text><rect x="1823" y="303" width="600" height="280" fill="#f6dca9" stroke="#12357f" stroke-width="5"/><text x="2123.0" y="461.0" text-anchor="middle">Base</text><rect x="20" y="586" width="600" height="280" fill="#f6dca9" stroke="#12357f" stroke-width="5"/><text x="320.0" y="744.0" text-anchor="middle">Shelf 1</text><rect x="623" y="586" width="600" height="280" fill="#f6dca9" stroke="#12357f" stroke-width="5"/><text x="923.0" y="744.0" text-anchor="middle">Shelf 2</text><rect x="1226" y="586" width="600" height="280" fill="#f6dca9" stroke="#12357f" stroke-width="5"/><text x="1526.0" y="744.0" text-anchor="middle">Shelf 3</text><rect x="1829" y="586" width="600" height="280" fill="#f6dca9" stroke="#12357f" stroke-width="5"/><text x="2129.0" y="744.0" text-anchor="middle">Shelf 4</text><rect x="20" y="869" width="600" height="280" fill="#f6dca9" stroke="#12357f" stroke-width="5"/><text x="320.0" y="1027.0" text-anchor="middle">Shelf 5</text><rect x="623" y="869" width="600" height="280" fill="none" stroke="#12357f" stroke-width="5" stroke-dasharray="20 14"/><text x="923.0" y="1027.0" text-anchor="middle">Spare</text></svg>
+<div class="two"><div><p class="d">One sheet makes the bookcase, with a shelf to spare</p></div><div><p>Cut the two long sides first, while the sheet is stiff. Leave 3 mm for the saw between parts, and sand the edges before you glue.</p><pre tabindex="0" aria-label="Cut list in millimetres"><code>Sides    2 x 1800 x 280
+Top      1 x  600 x 280
+Base     1 x  600 x 280
+Shelves  6 x  600 x 280</code></pre></div></div></div>
+<div class="cap"><div><h2 id="t-ply">Space Grotesk with Space Mono</h2><p>Workshop drawings, kits, hardware projects and engineering notes.</p></div><dl><dt>Space Grotesk</dt><dd>Title and steps. Its odd a, G and y come from its fixed-width parent, which gives the page a made-by-hand precision.</dd><dt>Space Mono</dt><dd>Dimensions, because millimetres in a cut list should line up by place value.</dd></dl><div class="css"><pre tabindex="0" aria-label="CSS for Space Grotesk with Space Mono"><code>.display {
+  font-family: "Space Grotesk", "Segoe UI", Arial, sans-serif;
+  font-weight: 700;
+  font-size: clamp(2.4rem, 1.4rem + 4.2vw, 5.5rem);
+  line-height: 0.95;
+  letter-spacing: -0.05em;
+}
+.text {
+  font-family: "Space Grotesk", "Segoe UI", Arial, sans-serif;
+  font-weight: 450;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  /* dimensions: "Space Mono" 400, 0.9375rem / 1.6 */
+}</code></pre><button type="button" data-copy hidden>Copy CSS</button></div></div>
+</section>
+
+<section class="sys" id="novel" aria-labelledby="t-novel">
+<div class="piece novel"><div class="book"><div class="pg"><p class="d">In which the cat is blamed, and says nothing</p><p class="no">Chapter nine</p></div><div class="pg tx"><p><span class="sc">By the time the kettle</span> had finished its complaint, there were four of us in the kitchen and only three stories. Aunt Bettine had heard a window. My brother had heard nothing, which he told us twice. The cat sat on the bread bin in the attitude of a small judge.</p><p>“Somebody,” said my father, “has eaten 11 plums.”</p><p>It was the number that frightened us. A person may eat two plums, or six in a bad year. Eleven suggested a plan. I looked at my hands, which were clean, and then saw everyone else looking at them for the same reason.</p><p>The twelfth plum was in my pocket. It had been warm there since supper, and it was beginning, very quietly, to leak.</p></div></div></div>
+<div class="cap"><div><h2 id="t-novel">EB Garamond alone, with its italic and small capitals</h2><p>Novels, stories, memoir and any text read for an hour.</p></div><dl><dt>EB Garamond italic</dt><dd>The chapter title. The slant is narrow and lively, so a long title still feels like speech.</dd><dt>EB Garamond</dt><dd>The story. Letters are small for their size, so set it at about 21px, not 17.</dd><dt>EB Garamond small capitals</dt><dd>The first few words only. They are real drawn letters, not shrunken capitals.</dd></dl><div class="css"><pre tabindex="0" aria-label="CSS for EB Garamond alone, with its italic and small capitals"><code>.display {
+  font-family: "EB Garamond", Garamond, "Times New Roman", serif;
+  font-weight: 400;
+  font-style: italic;
+  font-size: clamp(3rem, 1.8rem + 4.6vw, 6.5rem);
+  line-height: 0.9;
+  letter-spacing: -0.035em;
+}
+.text {
+  font-family: "EB Garamond", Garamond, "Times New Roman", serif;
+  font-weight: 430;
+  font-size: 1.3125rem;
+  line-height: 1.45;
+  font-variant-numeric: oldstyle-nums;
+  /* first words: font-variant-caps: all-small-caps */
+}</code></pre><button type="button" data-copy hidden>Copy CSS</button></div></div>
+</section>
+
+<section class="sys" id="marsh" aria-labelledby="t-marsh">
+<div class="piece marsh"><div class="hd"><p class="d">How a marsh learned to be a field</p><svg viewBox="0 0 700 420" aria-hidden="true"><g fill="none" stroke="#bfe8dc" stroke-width="5"><path d="M-10 90q90-70 210-20t230-30 290 10"/><path d="M-10 160q120-60 220 0t210-20 300 20"/><path d="M-10 230q140-40 230 20t190-30 310 20"/><path d="M-10 300q120-20 250 20t170-30 310 20"/><path d="M-10 370q140-10 260 10t160-20 310 10"/></g><path stroke="#ffb45c" stroke-width="15" d="M330-10v440M330 120h380M330 280H-10M520 120v310"/></svg></div>
+<div class="bd"><p>The first ditch was not dug to drain anything. It was dug because two brothers could not agree where one’s reeds ended and the other’s began.<sup>1</sup></p><p class="nt"><b>1</b> A story told in many wet places. Here it stands for all of them, since this village is invented.</p><p>Water, however, does not read boundaries. It found the ditch, liked it, and brought its friends. By spring there was a strip of ground on either side dry enough to hold a goat. By the next spring there were six goats and a fence.</p><p>What followed took three hundred years and no plan. Each family cut a little further, always at right angles to the last cut, until the map looked as if somebody had meant it.<sup>2</sup></p><p class="nt"><b>2</b> Compare the straight orange lines above with the older, wandering ones beneath.</p></div></div>
+<div class="cap"><div><h2 id="t-marsh">Crimson Pro with Work Sans</h2><p>History, research explained, reports and essays with notes.</p></div><dl><dt>Crimson Pro 600</dt><dd>The title. Sharp corners at large sizes and no fuss.</dd><dt>Crimson Pro 400</dt><dd>The argument. Economical, so a line of 65 characters stays narrow enough for a margin beside it.</dd><dt>Work Sans</dt><dd>Notes, sources and map labels. A different kind of voice, so nobody reads a note as part of the sentence.</dd></dl><div class="css"><pre tabindex="0" aria-label="CSS for Crimson Pro with Work Sans"><code>.display {
+  font-family: "Crimson Pro", Georgia, serif;
+  font-weight: 600;
+  font-size: clamp(3.25rem, 1.7rem + 6vw, 8rem);
+  line-height: 0.84;
+  letter-spacing: -0.03em;
+}
+.text {
+  font-family: "Crimson Pro", Georgia, serif;
+  font-weight: 400;
+  font-size: 1.3125rem;
+  line-height: 1.5;
+  /* notes: "Work Sans" 450, 0.9375rem / 1.45 */
+}</code></pre><button type="button" data-copy hidden>Copy CSS</button></div></div>
+</section>
+
+<section class="sys" id="silence" aria-labelledby="t-silence">
+<div class="piece silence"><p class="d">What does an empty church sound like?</p><div class="qa"><p class="a">Bigger than it looks. You hear the size of a room before you see it. Then you hear yourself, which is worse. I have a whole tape that is mostly my own knees.</p><p class="q">You collect rooms with nobody in them. Why not music?</p><p class="a">Music tells you what to feel. A room only waits. I put the microphone on the floor, go outside, and stand in the rain for forty minutes like a person who has been locked out.</p><p class="q">And the best one?</p><p class="a">A school kitchen in August. The fridge had been switched off and all the metal was cooling. It ticked for an hour, slower and slower, and then it stopped.</p></div><svg viewBox="0 0 1200 90" preserveAspectRatio="none" aria-hidden="true"><path fill="none" stroke="#ffa28f" stroke-width="3" vector-effect="non-scaling-stroke" d="M0 45L6 6L12 81L18 12L24 76L30 16L36 72L42 20L48 68L54 24L60 65L66 27L72 62L78 29L84 59L90 32L96 57L102 34L108 56L114 35L120 54L126 37L132 53L138 38L144 52L150 39L156 51L162 40L168 50L174 40L180 49L186 41L192 49L198 42L204 48L210 42L216 48L222 43L228 47L234 43L240 47L246 43L252 47L258 43L264 46L270 44L276 46L282 44L288 46L294 44L300 77L306 15L312 73L318 19L324 69L330 23L336 65L342 26L348 62L354 29L360 60L366 31L372 58L378 33L384 56L390 35L396 54L402 36L408 53L414 38L420 52L426 39L432 51L438 40L444 50L450 40L456 49L462 41L468 49L474 42L480 48L486 42L492 48L498 43L504 47L510 43L516 47L522 43L528 47L534 43L540 46L546 44L552 46L558 44L564 46L570 44L576 46L582 44L588 46L594 44L600 67L606 24L612 64L618 27L624 61L630 30L636 59L642 32L648 57L654 34L660 55L666 36L672 54L678 37L684 52L690 38L696 51L702 39L708 50L714 40L720 49L726 41L732 49L738 42L744 48L750 42L756 48L762 43L768 47L774 43L780 47L786 43L792 47L798 43L804 46L810 44L816 46L822 44L828 46L834 44L840 46L846 44L852 46L858 44L864 46L870 44L876 46L882 45L888 45L894 45L900 58L906 33L912 56L918 35L924 54L930 37L936 53L942 38L948 51L954 39L960 50L966 40L972 49L978 41L984 49L990 42L996 48L1002 42L1008 48L1014 43L1020 47L1026 43L1032 47L1038 43L1044 46L1050 44L1056 46L1062 44L1068 46L1074 44L1080 46L1086 44L1092 46L1098 44L1104 46L1110 45L1116 45L1122 45L1128 45L1134 45L1140 45L1146 45L1152 45L1158 45L1164 45L1170 45L1176 45L1182 45L1188 45L1194 45L1200 48"/></svg></div>
+<div class="cap"><div><h2 id="t-silence">Fraunces alone, using softness</h2><p>Interviews, profiles, podcasts with transcripts and personal essays.</p></div><dl><dt>Fraunces, soft</dt><dd>The opening question. The SOFT axis rounds the corners, and WONK 0 removes the leaning n and h.</dd><dt>Fraunces italic</dt><dd>The interviewer. Slant and size say who is speaking, so no names are needed.</dd><dt>Fraunces at text size</dt><dd>The answers. The optical size axis makes strokes sturdier by itself.</dd></dl><div class="css"><pre tabindex="0" aria-label="CSS for Fraunces alone, using softness"><code>.display {
+  font-family: "Fraunces", Georgia, serif;
+  font-weight: 420;
+  font-size: clamp(3rem, 1.5rem + 6vw, 7.5rem);
+  line-height: 0.92;
+  letter-spacing: -0.03em;
+  font-variation-settings: "SOFT" 100, "WONK" 0;
+}
+.text {
+  font-family: "Fraunces", Georgia, serif;
+  font-weight: 380;
+  font-size: 1.1875rem;
+  line-height: 1.6;
+  /* questions: italic 500, 1.5rem / 1.2 */
+}</code></pre><button type="button" data-copy hidden>Copy CSS</button></div></div>
+</section>
+
+<section class="sys" id="bench" aria-labelledby="t-bench">
+<div class="piece bench"><p class="d">Leave the bench better than you found it</p><div class="tx"><p><b>Sweep before you talk.</b> Sawdust travels. Ten minutes of conversation will carry it to the varnish on the far table, and somebody has waited two days for that varnish.</p><p><b>Hang tools by their shape.</b> Every tool has its outline painted on the wall. An empty outline at closing time means we all look for it, including you, including on a Friday.</p><p><b>Say what you broke.</b> Nobody is charged for a blade that snapped in honest use. We do mind finding it with a thumb the next morning.</p><p><b>Label glue with a time, not a name.</b> “Safe after four” helps a stranger. “Marcus” only helps people who know where Marcus is.</p><p><b>Last one out counts the irons.</b> There are three. Touch each plug, say the number aloud, then turn off the light. It feels silly for a week, and then you sleep well.</p></div><svg viewBox="0 0 1200 230" role="img" aria-label="Tool wall with painted outlines. The place for the mallet is empty."><g fill="#2a2406"><path d="M40 30h190v44H160v150h-34V74H40z"/><path d="M330 30h34v60l14 14v106q0 14-31 14t-31-14V104l14-14z"/><path d="M470 60l330-24v60l-40 46-18-22-18 26-18-24-18 26-18-24-18 26-18-24-18 26-18-24-18 26-18-24-18 26-18-20-18 20z"/><path d="M1050 30h26l10 110h26v60q0 24-49 24t-49-24v-60h26z"/></g><path fill="none" stroke="#2a2406" stroke-width="4" stroke-dasharray="10 9" d="M860 34h130v62h-48v128h-34V96h-48z"/></svg></div>
+<div class="cap"><div><h2 id="t-bench">Commissioner alone, using its flare</h2><p>Handbooks, policies, guides and long pages that must not look literary.</p></div><dl><dt>Commissioner with full flare</dt><dd>Title and warnings. The FLAR axis widens the stroke ends, so a sans gains some of the grip of carved letters.</dd><dt>Commissioner without flare</dt><dd>The long text. Open and even, comfortable for pages of instruction.</dd><dt>Commissioner, part flare</dt><dd>The first words of each paragraph, so the eye can find a rule without a heading above it.</dd></dl><div class="css"><pre tabindex="0" aria-label="CSS for Commissioner alone, using its flare"><code>.display {
+  font-family: "Commissioner", "Segoe UI", Arial, sans-serif;
+  font-weight: 800;
+  font-size: clamp(2.9rem, 1.6rem + 5.4vw, 7rem);
+  line-height: 0.9;
+  letter-spacing: -0.025em;
+  font-variation-settings: "FLAR" 100, "VOLM" 100;
+}
+.text {
+  font-family: "Commissioner", "Segoe UI", Arial, sans-serif;
+  font-weight: 420;
+  font-size: 1.125rem;
+  line-height: 1.6;
+  /* run-in headings: 750, "FLAR" 60 */
+}</code></pre><button type="button" data-copy hidden>Copy CSS</button></div></div>
+</section>
+
+<section class="sys" id="proof" aria-labelledby="t-proof">
+<div class="piece proof"><div class="pp"><p class="d">The hall is shut on <del>Tuseday</del> <ins>Tuesday</ins></p><div class="r"><div><p>We are <del>undertaking works relating to</del> <ins>mending</ins> the roof. Choir practice moves to the school, and the lunch club will meet at <ins>half past</ins> twelve in the <del>aforementioned</del> <ins>same</ins> place.</p><p>If you have left anything in the cloakroom, please collect it by Monday evening. There are nine umbrellas.</p></div><p class="pen">Good news first! Tell them it will stop dripping on the piano.<br><br>Whose number do they ring?</p></div></div></div>
+<div class="cap"><div><h2 id="t-proof">Caveat with Chivo</h2><p>Feedback on drafts, teaching, comments and notes added to a finished page.</p></div><dl><dt>Chivo</dt><dd>The printed notice. A sturdy grotesque that looks as if it came from an office printer.</dd><dt>Caveat</dt><dd>Only what somebody wrote by hand, after printing. It earns its place because the page has a second person in it.</dd></dl><div class="css"><pre tabindex="0" aria-label="CSS for Caveat with Chivo"><code>.display {
+  font-family: "Chivo", "Helvetica Neue", Arial, sans-serif;
+  font-weight: 800;
+  font-size: clamp(2.4rem, 1.5rem + 3.6vw, 5rem);
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+}
+.text {
+  font-family: "Chivo", "Helvetica Neue", Arial, sans-serif;
+  font-weight: 420;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  /* pen notes: "Caveat" 700, 1.75rem / 1.05 */
+}</code></pre><button type="button" data-copy hidden>Copy CSS</button></div></div>
+</section>
+
+</main>
+<script>
+// Copying is an extra: the code is on the page either way, so the buttons appear only when they can work.
+for (const button of document.querySelectorAll('[data-copy]')) {
+  button.hidden = false;
+  const code = button.previousElementSibling;
+  button.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(code.textContent); button.textContent = 'Copied'; }
+    catch { getSelection().selectAllChildren(code); button.textContent = 'Selected, press Ctrl or Cmd C'; }
+    setTimeout(() => { button.textContent = 'Copy CSS'; }, 2000);
+  });
+}
+</script>
+</body>
+</html>

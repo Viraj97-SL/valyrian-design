@@ -2,7 +2,7 @@
 
 ## In short
 
-- 24 palettes, each taken from a subject. They hold colour only: no fonts, radius or motion. For complete systems see [themes.md](themes.md).
+- 60 palettes, each taken from a subject. They hold colour only: no fonts, radius or motion. For complete systems see [themes.md](themes.md).
 - Eight roles: ground, raised, ink, muted, primary, on-primary, accent, on-accent.
 - Every text pair was calculated and is at least 4.5:1, the WCAG 2.2 AA level for normal text. The ratios are printed and rounded down.
 - Text on a filled colour must use its "on" partner. Nothing else was checked, so nothing else is promised. Ink on accent, or primary used as text, needs its own check.
@@ -55,6 +55,17 @@ Start near 60% ground, 30% raised and ink, 10% primary and accent together. This
 - **White text on yellow or orange.** It nearly always fails. Use the dark partner.
 - **Using primary for text without checking.** Several primaries here pass on their ground and several do not.
 - **Borrowing the palette and nothing else.** The subject also has shapes, textures and words. A palette alone gives a recoloured template.
+
+## Find one by temperament
+
+| Looking for | Try |
+|---|---|
+| Quiet and pale | Beekeeper’s shed, Graph paper, Alpine hut, Sand yacht, Persimmon orchard, Railway enamel |
+| Strong ground | Clay tennis court, Violin rosin, Quarry lake, Weather balloon, School satchel, Cork board |
+| Dark | Wet slate roof, Moss garden, Night market awning, Harvest moon, Paper lantern river, Aurora hut, Fig and thyme, Newspaper kiosk |
+| Work and tools | Rail ballast, Tailor’s chalk, Rope walk, Tram depot, Herring fleet, Boxing gym |
+| Food | Fishmonger’s slab, Cheese cave, Marzipan fruit, Oyster bar, Chilli drying yard, Ice cream van |
+| Playful | Carnival float, Kite field, Terrazzo stair, Lido café, Ice cream van |
 
 ## The palettes
 
@@ -467,6 +478,618 @@ Cement leads. Scatter the chips in one place, then polish the rest flat.
 | on-accent | `#ffffff` | `oklch(100.0% 0.000 0)` | 8.54 on accent |
 
 Silver wood is the ground. Shutter red opens things. Mug blue is for information.
+
+### Fire hydrant
+
+**Civic, loud.** Cast iron on a grey pavement, painted red so often that the bolts have gone soft at the edges.
+
+| Role | Hex | OKLCH | Contrast |
+|---|---|---|---|
+| ground | `#c9cdd0` | `oklch(84.6% 0.006 240)` |  |
+| raised | `#f3f5f6` | `oklch(96.9% 0.003 229)` |  |
+| ink | `#1b2024` | `oklch(24.0% 0.011 242)` | 10.26 on ground, 15.01 on raised |
+| muted | `#505559` | `oklch(44.6% 0.009 242)` | 4.71 on ground, 6.89 on raised |
+| primary | `#b3201b` | `oklch(49.7% 0.183 28)` |  |
+| on-primary | `#ffffff` | `oklch(100.0% 0.000 0)` | 6.68 on primary |
+| accent | `#2a6f8f` | `oklch(51.3% 0.085 232)` |  |
+| on-accent | `#ffffff` | `oklch(100.0% 0.000 0)` | 5.57 on accent |
+
+Pavement grey does the waiting. Red is for the one action that matters, and water blue for information.
+
+### Rope walk
+
+**Coastal, plain.** A long shed where hemp is twisted into rope. Pale fibre, tarred ends, a green door at the far side.
+
+| Role | Hex | OKLCH | Contrast |
+|---|---|---|---|
+| ground | `#d8c9a3` | `oklch(83.9% 0.053 89)` |  |
+| raised | `#f5eedb` | `oklch(95.0% 0.026 90)` |  |
+| ink | `#2a2113` | `oklch(25.4% 0.028 78)` | 9.66 on ground, 13.68 on raised |
+| muted | `#5c513c` | `oklch(44.0% 0.036 83)` | 4.74 on ground, 6.72 on raised |
+| primary | `#2f5a48` | `oklch(43.1% 0.057 165)` |  |
+| on-primary | `#ffffff` | `oklch(100.0% 0.000 0)` | 7.84 on primary |
+| accent | `#6e3b1c` | `oklch(41.0% 0.084 50)` |  |
+| on-accent | `#ffffff` | `oklch(100.0% 0.000 0)` | 9.10 on accent |
+
+Hemp is the ground because there is so much of it. Tar brown is for labels, never for panels.
+
+### Wet slate roof
+
+**Cool, serious.** A roof in steady rain, blue where it reflects the sky, with a strip of new lead along the ridge.
+
+| Role | Hex | OKLCH | Contrast |
+|---|---|---|---|
+| ground | `#4a5866` | `oklch(45.4% 0.029 248)` |  |
+| raised | `#394552` | `oklch(38.5% 0.027 251)` |  |
+| ink | `#f0f4f7` | `oklch(96.5% 0.006 240)` | 6.59 on ground, 8.84 on raised |
+| muted | `#cbd1d7` | `oklch(85.8% 0.011 248)` | 4.73 on ground, 6.35 on raised |
+| primary | `#d5e3ee` | `oklch(90.9% 0.021 241)` |  |
+| on-primary | `#1a2530` | `oklch(25.9% 0.026 249)` | 11.87 on primary |
+| accent | `#f0c987` | `oklch(85.5% 0.095 80)` |  |
+| on-accent | `#2a1c05` | `oklch(23.9% 0.042 77)` | 10.58 on accent |
+
+The yellow is a lit attic window. One on a page is enough.
+
+### Chilli drying yard
+
+**Hot, rural.** Red fruit spread on a clay courtyard in strong light, with blue shutters behind.
+
+| Role | Hex | OKLCH | Contrast |
+|---|---|---|---|
+| ground | `#e6a57e` | `oklch(77.5% 0.093 52)` |  |
+| raised | `#fbeadd` | `oklch(94.7% 0.025 60)` |  |
+| ink | `#2e0f08` | `oklch(21.7% 0.053 34)` | 8.45 on ground, 15.07 on raised |
+| muted | `#623928` | `oklch(39.0% 0.065 43)` | 4.70 on ground, 8.39 on raised |
+| primary | `#9e1414` | `oklch(44.8% 0.171 28)` |  |
+| on-primary | `#ffffff` | `oklch(100.0% 0.000 0)` | 8.19 on primary |
+| accent | `#1f4f86` | `oklch(42.4% 0.105 254)` |  |
+| on-accent | `#ffffff` | `oklch(100.0% 0.000 0)` | 8.33 on accent |
+
+Clay carries the heat so that the red can stay small. Shutter blue cools the second action.
+
+### Billiard chalk
+
+**Precise, dry.** A cube of blue chalk worn into a hollow, and the dust it leaves on the thumb.
+
+| Role | Hex | OKLCH | Contrast |
+|---|---|---|---|
+| ground | `#b9cfe0` | `oklch(84.3% 0.034 241)` |  |
+| raised | `#eef4f9` | `oklch(96.4% 0.009 243)` |  |
+| ink | `#0f2233` | `oklch(24.5% 0.041 247)` | 10.07 on ground, 14.60 on raised |
+| muted | `#425668` | `oklch(44.4% 0.039 246)` | 4.72 on ground, 6.85 on raised |
+| primary | `#155a8a` | `oklch(45.1% 0.102 245)` |  |
+| on-primary | `#ffffff` | `oklch(100.0% 0.000 0)` | 7.33 on primary |
+| accent | `#8a4a1f` | `oklch(47.9% 0.103 51)` |  |
+| on-accent | `#ffffff` | `oklch(100.0% 0.000 0)` | 6.81 on accent |
+
+One blue at three strengths. Cue brown marks the thing that moves.
+
+### Apiary in clover
+
+**Fresh, busy.** Hives standing in a flowering field: white boxes, green leaf, purple-pink heads.
+
+| Role | Hex | OKLCH | Contrast |
+|---|---|---|---|
+| ground | `#cfe0b8` | `oklch(88.4% 0.056 126)` |  |
+| raised | `#f7fbf0` | `oklch(98.2% 0.015 123)` |  |
+| ink | `#1b2c14` | `oklch(27.1% 0.048 137)` | 10.59 on ground, 14.12 on raised |
+| muted | `#506245` | `oklch(47.3% 0.050 134)` | 4.72 on ground, 6.30 on raised |
+| primary | `#7d2a63` | `oklch(42.8% 0.133 342)` |  |
+| on-primary | `#ffffff` | `oklch(100.0% 0.000 0)` | 8.81 on primary |
+| accent | `#f0c23a` | `oklch(83.3% 0.153 89)` |  |
+| on-accent | `#2b2000` | `oklch(25.0% 0.051 90)` | 9.53 on accent |
+
+Clover purple acts. Honey yellow only counts things.
+
+### Tram depot
+
+**Urban, sturdy.** Cream and green vehicles under a glass roof, oil on the floor and numbers in white enamel.
+
+| Role | Hex | OKLCH | Contrast |
+|---|---|---|---|
+| ground | `#aebfb4` | `oklch(78.8% 0.024 157)` |  |
+| raised | `#eff4f0` | `oklch(96.2% 0.007 152)` |  |
+| ink | `#14241c` | `oklch(24.3% 0.027 162)` | 8.40 on ground, 14.52 on raised |
+| muted | `#3b4b42` | `oklch(39.6% 0.025 160)` | 4.80 on ground, 8.30 on raised |
+| primary | `#0f5136` | `oklch(38.7% 0.079 161)` |  |
+| on-primary | `#ffffff` | `oklch(100.0% 0.000 0)` | 9.33 on primary |
+| accent | `#c8431f` | `oklch(56.7% 0.176 35)` |  |
+| on-accent | `#ffffff` | `oklch(100.0% 0.000 0)` | 4.90 on accent |
+
+Depot grey-green holds long lists well. Signal orange is for faults.
+
+### Marzipan fruit
+
+**Sweet, small.** Tiny painted pears and plums in paper cups. The colours are a little too strong, which is the charm.
+
+| Role | Hex | OKLCH | Contrast |
+|---|---|---|---|
+| ground | `#f3dfa8` | `oklch(90.7% 0.074 90)` |  |
+| raised | `#fffaea` | `oklch(98.5% 0.022 93)` |  |
+| ink | `#33240a` | `oklch(27.2% 0.045 78)` | 11.39 on ground, 14.39 on raised |
+| muted | `#6f5d3b` | `oklch(48.8% 0.055 83)` | 4.82 on ground, 6.08 on raised |
+| primary | `#8c2f52` | `oklch(45.2% 0.130 1)` |  |
+| on-primary | `#ffffff` | `oklch(100.0% 0.000 0)` | 7.94 on primary |
+| accent | `#6f9a3c` | `oklch(63.4% 0.133 130)` |  |
+| on-accent | `#12200a` | `oklch(22.4% 0.044 135)` | 5.14 on accent |
+
+Almond paste is the ground. Plum presses, pear green rewards.
+
+### Night market awning
+
+**Lively, dark.** Striped cloth lit from below by bare bulbs, with steam in front of it.
+
+| Role | Hex | OKLCH | Contrast |
+|---|---|---|---|
+| ground | `#3a1d3f` | `oklch(28.6% 0.070 322)` |  |
+| raised | `#532b59` | `oklch(36.1% 0.090 322)` |  |
+| ink | `#fbeef8` | `oklch(96.2% 0.019 333)` | 13.09 on ground, 10.05 on raised |
+| muted | `#b7a3b7` | `oklch(73.9% 0.036 326)` | 6.26 on ground, 4.81 on raised |
+| primary | `#ffc65c` | `oklch(85.8% 0.138 81)` |  |
+| on-primary | `#331d00` | `oklch(25.4% 0.055 70)` | 10.24 on primary |
+| accent | `#ff8ba0` | `oklch(76.8% 0.141 9)` |  |
+| on-accent | `#3b0010` | `oklch(22.5% 0.090 12)` | 7.92 on accent |
+
+Bulb yellow shows where to go. Pink is the cloth and stays decorative.
+
+### Graph paper
+
+**Technical, light.** Pale green lines on white, a hard pencil and one red correction.
+
+| Role | Hex | OKLCH | Contrast |
+|---|---|---|---|
+| ground | `#e3f0e8` | `oklch(94.3% 0.017 159)` |  |
+| raised | `#ffffff` | `oklch(100.0% 0.000 0)` |  |
+| ink | `#17261e` | `oklch(25.2% 0.026 161)` | 13.43 on ground, 15.76 on raised |
+| muted | `#5d6c63` | `oklch(51.6% 0.023 159)` | 4.72 on ground, 5.53 on raised |
+| primary | `#1c6b4a` | `oklch(47.2% 0.093 161)` |  |
+| on-primary | `#ffffff` | `oklch(100.0% 0.000 0)` | 6.45 on primary |
+| accent | `#c2273a` | `oklch(53.3% 0.189 21)` |  |
+| on-accent | `#ffffff` | `oklch(100.0% 0.000 0)` | 5.76 on accent |
+
+Keep the grid faint. The red belongs to the person who checks.
+
+### Oyster bar
+
+**Dry, elegant.** Crushed ice, grey shells with a violet edge, a cut lemon, zinc.
+
+| Role | Hex | OKLCH | Contrast |
+|---|---|---|---|
+| ground | `#c5c9cf` | `oklch(83.5% 0.009 258)` |  |
+| raised | `#f2f3f6` | `oklch(96.4% 0.004 271)` |  |
+| ink | `#1c1e27` | `oklch(23.7% 0.018 275)` | 9.98 on ground, 14.96 on raised |
+| muted | `#4e5159` | `oklch(43.5% 0.014 269)` | 4.77 on ground, 7.15 on raised |
+| primary | `#4b3a63` | `oklch(38.5% 0.071 302)` |  |
+| on-primary | `#ffffff` | `oklch(100.0% 0.000 0)` | 10.07 on primary |
+| accent | `#f2d94e` | `oklch(88.2% 0.156 99)` |  |
+| on-accent | `#2a2300` | `oklch(25.6% 0.053 98)` | 11.06 on accent |
+
+Shell violet is quiet enough for a menu. Lemon points at the price or the hour.
+
+### Woodcut poster
+
+**Bold, handmade.** Two blocks, one black and one orange, printed on brown wrapping paper with the grain showing.
+
+| Role | Hex | OKLCH | Contrast |
+|---|---|---|---|
+| ground | `#d8b48a` | `oklch(79.1% 0.070 71)` |  |
+| raised | `#f4e4cf` | `oklch(92.6% 0.033 75)` |  |
+| ink | `#1e130a` | `oklch(19.8% 0.025 60)` | 9.38 on ground, 14.61 on raised |
+| muted | `#574431` | `oklch(40.2% 0.040 66)` | 4.75 on ground, 7.39 on raised |
+| primary | `#1e130a` | `oklch(19.8% 0.025 60)` |  |
+| on-primary | `#fff6ea` | `oklch(97.7% 0.019 75)` | 17.02 on primary |
+| accent | `#c23c0a` | `oklch(54.8% 0.178 37)` |  |
+| on-accent | `#ffffff` | `oklch(100.0% 0.000 0)` | 5.32 on accent |
+
+Two inks only. If you need a third colour, use the paper.
+
+### Swift nest tower
+
+**Airy, local.** White lime wash, a dark row of openings and a great deal of evening sky.
+
+| Role | Hex | OKLCH | Contrast |
+|---|---|---|---|
+| ground | `#bcd3ee` | `oklch(85.8% 0.045 253)` |  |
+| raised | `#f5f9ff` | `oklch(98.1% 0.009 258)` |  |
+| ink | `#14223a` | `oklch(25.3% 0.050 261)` | 10.37 on ground, 15.06 on raised |
+| muted | `#455771` | `oklch(45.3% 0.048 258)` | 4.79 on ground, 6.96 on raised |
+| primary | `#243a66` | `oklch(35.4% 0.082 263)` |  |
+| on-primary | `#ffffff` | `oklch(100.0% 0.000 0)` | 11.21 on primary |
+| accent | `#f3a78c` | `oklch(79.6% 0.098 40)` |  |
+| on-accent | `#35100a` | `oklch(23.3% 0.061 31)` | 8.71 on accent |
+
+Sky fills the page. The pink is the last light, so place it at the end.
+
+### Moss garden
+
+**Damp, slow.** Many greens under old trees and a path of grey stones, swept every morning.
+
+| Role | Hex | OKLCH | Contrast |
+|---|---|---|---|
+| ground | `#5a6b3a` | `oklch(50.1% 0.075 125)` |  |
+| raised | `#46552b` | `oklch(42.6% 0.067 125)` |  |
+| ink | `#f6f9ea` | `oklch(97.6% 0.020 116)` | 5.46 on ground, 7.57 on raised |
+| muted | `#e4e9d5` | `oklch(92.5% 0.027 118)` | 4.70 on ground, 6.51 on raised |
+| primary | `#dfe9a8` | `oklch(91.1% 0.085 115)` |  |
+| on-primary | `#232d0c` | `oklch(27.9% 0.054 124)` | 11.26 on primary |
+| accent | `#f2c4b0` | `oklch(85.5% 0.060 45)` |  |
+| on-accent | `#361507` | `oklch(24.3% 0.058 43)` | 10.49 on accent |
+
+All greens are close, so size and space must make the order. Petal pink is one fallen flower.
+
+### Railway enamel
+
+**Clear, old.** Station boards with a deep brown edge, thick white letters and chips where stones hit.
+
+| Role | Hex | OKLCH | Contrast |
+|---|---|---|---|
+| ground | `#f0ece2` | `oklch(94.3% 0.014 89)` |  |
+| raised | `#ffffff` | `oklch(100.0% 0.000 0)` |  |
+| ink | `#24140c` | `oklch(21.1% 0.030 47)` | 15.08 on ground, 17.79 on raised |
+| muted | `#73665c` | `oklch(52.0% 0.023 60)` | 4.70 on ground, 5.54 on raised |
+| primary | `#5b2a14` | `oklch(34.8% 0.079 43)` |  |
+| on-primary | `#ffffff` | `oklch(100.0% 0.000 0)` | 11.75 on primary |
+| accent | `#1d6a72` | `oklch(48.3% 0.073 205)` |  |
+| on-accent | `#ffffff` | `oklch(100.0% 0.000 0)` | 6.25 on accent |
+
+Brown and white carry names and times. Teal is for connections.
+
+### Harvest moon
+
+**Soft, dark.** A field at nine in the evening: straw gone blue-grey and a low orange moon.
+
+| Role | Hex | OKLCH | Contrast |
+|---|---|---|---|
+| ground | `#2b3350` | `oklch(32.8% 0.053 271)` |  |
+| raised | `#3b4567` | `oklch(39.7% 0.059 271)` |  |
+| ink | `#eff2fb` | `oklch(96.1% 0.012 271)` | 11.08 on ground, 8.40 on raised |
+| muted | `#b3b8c8` | `oklch(78.4% 0.023 272)` | 6.26 on ground, 4.74 on raised |
+| primary | `#ffb877` | `oklch(83.5% 0.116 63)` |  |
+| on-primary | `#331500` | `oklch(23.6% 0.059 54)` | 9.91 on primary |
+| accent | `#c7d3f5` | `oklch(86.9% 0.049 270)` |  |
+| on-accent | `#17203c` | `oklch(25.1% 0.055 269)` | 10.75 on accent |
+
+The moon is the only warm thing. Do not add a second.
+
+### Cork board
+
+**Domestic, busy.** Notes, tickets and a spare key, held by round pins in five colours.
+
+| Role | Hex | OKLCH | Contrast |
+|---|---|---|---|
+| ground | `#d3a877` | `oklch(75.9% 0.082 70)` |  |
+| raised | `#fdf6ea` | `oklch(97.5% 0.018 81)` |  |
+| ink | `#2b1a0a` | `oklch(23.6% 0.038 62)` | 7.67 on ground, 15.57 on raised |
+| muted | `#543c24` | `oklch(37.7% 0.050 65)` | 4.70 on ground, 9.54 on raised |
+| primary | `#1c4f8c` | `oklch(42.8% 0.115 255)` |  |
+| on-primary | `#ffffff` | `oklch(100.0% 0.000 0)` | 8.24 on primary |
+| accent | `#d1311f` | `oklch(56.5% 0.199 30)` |  |
+| on-accent | `#ffffff` | `oklch(100.0% 0.000 0)` | 5.03 on accent |
+
+Put content on white slips. Cork shows only between them.
+
+### Lido café
+
+**Bright, informal.** Formica tables, wet footprints, a menu in plastic letters and chips in a paper cone.
+
+| Role | Hex | OKLCH | Contrast |
+|---|---|---|---|
+| ground | `#ffd9cf` | `oklch(91.5% 0.045 35)` |  |
+| raised | `#ffffff` | `oklch(100.0% 0.000 0)` |  |
+| ink | `#3a1410` | `oklch(25.0% 0.061 28)` | 12.48 on ground, 16.31 on raised |
+| muted | `#7f564f` | `oklch(49.6% 0.056 30)` | 4.80 on ground, 6.27 on raised |
+| primary | `#0b6a74` | `oklch(48.0% 0.080 207)` |  |
+| on-primary | `#ffffff` | `oklch(100.0% 0.000 0)` | 6.31 on primary |
+| accent | `#ffcf33` | `oklch(87.2% 0.166 90)` |  |
+| on-accent | `#2e2200` | `oklch(25.9% 0.053 89)` | 10.57 on accent |
+
+Tabletop pink relaxes the page. Teal takes the orders.
+
+### Copper still
+
+**Warm, exact.** A swan-necked pot, hot at the base, with green edges where the joints weep.
+
+| Role | Hex | OKLCH | Contrast |
+|---|---|---|---|
+| ground | `#e2a98c` | `oklch(78.1% 0.078 48)` |  |
+| raised | `#fbede5` | `oklch(95.5% 0.019 52)` |  |
+| ink | `#33140a` | `oklch(23.6% 0.053 38)` | 8.26 on ground, 14.73 on raised |
+| muted | `#623b2c` | `oklch(39.5% 0.061 42)` | 4.71 on ground, 8.41 on raised |
+| primary | `#71301a` | `oklch(39.5% 0.098 39)` |  |
+| on-primary | `#ffffff` | `oklch(100.0% 0.000 0)` | 9.81 on primary |
+| accent | `#14584f` | `oklch(41.7% 0.067 182)` |  |
+| on-accent | `#ffffff` | `oklch(100.0% 0.000 0)` | 8.27 on accent |
+
+Metal is the ground, so give it a large plain area. Verdigris is a small mark.
+
+### Herring fleet
+
+**Working, cold.** Black hulls with a white line, silver fish, and floats of faded pink.
+
+| Role | Hex | OKLCH | Contrast |
+|---|---|---|---|
+| ground | `#9fb0b5` | `oklch(74.6% 0.020 217)` |  |
+| raised | `#ecf1f2` | `oklch(95.5% 0.006 211)` |  |
+| ink | `#0f1a1e` | `oklch(20.9% 0.018 223)` | 7.87 on ground, 15.52 on raised |
+| muted | `#344145` | `oklch(36.5% 0.018 218)` | 4.70 on ground, 9.27 on raised |
+| primary | `#0f1a1e` | `oklch(20.9% 0.018 223)` |  |
+| on-primary | `#ffffff` | `oklch(100.0% 0.000 0)` | 17.69 on primary |
+| accent | `#f0929a` | `oklch(75.9% 0.114 15)` |  |
+| on-accent | `#33070c` | `oklch(21.5% 0.070 19)` | 7.89 on accent |
+
+Black acts. Float pink shows what is still out there.
+
+### Rice terrace flood
+
+**Reflective, calm.** Steps of still water in spring, each one holding a different piece of sky.
+
+| Role | Hex | OKLCH | Contrast |
+|---|---|---|---|
+| ground | `#a9d3d0` | `oklch(83.6% 0.044 191)` |  |
+| raised | `#f0f9f8` | `oklch(97.5% 0.010 189)` |  |
+| ink | `#0d2b2d` | `oklch(26.8% 0.035 201)` | 9.22 on ground, 14.00 on raised |
+| muted | `#385959` | `oklch(43.9% 0.039 196)` | 4.71 on ground, 7.15 on raised |
+| primary | `#14545c` | `oklch(41.1% 0.063 207)` |  |
+| on-primary | `#ffffff` | `oklch(100.0% 0.000 0)` | 8.56 on primary |
+| accent | `#d9e36a` | `oklch(88.4% 0.145 113)` |  |
+| on-accent | `#242a00` | `oklch(27.0% 0.063 118)` | 10.77 on accent |
+
+Panels are pools: flat, close together and never quite the same width.
+
+### Boxing gym
+
+**Physical, honest.** Cracked red leather, grey rope, a clock and a smell nobody mentions.
+
+| Role | Hex | OKLCH | Contrast |
+|---|---|---|---|
+| ground | `#bdb7b2` | `oklch(78.3% 0.010 63)` |  |
+| raised | `#f1eeec` | `oklch(95.1% 0.004 56)` |  |
+| ink | `#211a18` | `oklch(22.5% 0.012 36)` | 8.63 on ground, 14.83 on raised |
+| muted | `#4d4543` | `oklch(39.8% 0.011 34)` | 4.70 on ground, 8.08 on raised |
+| primary | `#8a1a1f` | `oklch(41.5% 0.147 25)` |  |
+| on-primary | `#ffffff` | `oklch(100.0% 0.000 0)` | 9.34 on primary |
+| accent | `#1f4e8c` | `oklch(42.6% 0.115 257)` |  |
+| on-accent | `#ffffff` | `oklch(100.0% 0.000 0)` | 8.31 on accent |
+
+Red and blue are the two corners. Use them for two sides, two teams, two options.
+
+### Paper lantern river
+
+**Festive, dark.** Hundreds of small lights drifting, orange near you and pink further off.
+
+| Role | Hex | OKLCH | Contrast |
+|---|---|---|---|
+| ground | `#1e2a3d` | `oklch(28.3% 0.039 259)` |  |
+| raised | `#2d3c54` | `oklch(35.4% 0.046 260)` |  |
+| ink | `#f2f5fa` | `oklch(96.9% 0.007 261)` | 13.21 on ground, 10.18 on raised |
+| muted | `#a3aab5` | `oklch(73.6% 0.018 259)` | 6.17 on ground, 4.75 on raised |
+| primary | `#ffa94d` | `oklch(80.3% 0.146 65)` |  |
+| on-primary | `#331500` | `oklch(23.6% 0.059 54)` | 8.84 on primary |
+| accent | `#f7a8c4` | `oklch(81.6% 0.099 357)` |  |
+| on-accent | `#3a0a20` | `oklch(24.1% 0.078 357)` | 9.12 on accent |
+
+Many small points of colour look right here. One big block looks wrong.
+
+### Wool dye garden
+
+**Natural, gentle.** Skeins hung on a fence: weld yellow, madder red and woad blue, all slightly uneven.
+
+| Role | Hex | OKLCH | Contrast |
+|---|---|---|---|
+| ground | `#e9dfb4` | `oklch(90.1% 0.057 96)` |  |
+| raised | `#fbf8e9` | `oklch(97.7% 0.020 98)` |  |
+| ink | `#2c2712` | `oklch(27.2% 0.035 96)` | 11.15 on ground, 14.01 on raised |
+| muted | `#666044` | `oklch(48.7% 0.043 97)` | 4.72 on ground, 5.93 on raised |
+| primary | `#2f5577` | `oklch(43.7% 0.071 247)` |  |
+| on-primary | `#ffffff` | `oklch(100.0% 0.000 0)` | 7.81 on primary |
+| accent | `#a8412f` | `oklch(51.3% 0.140 32)` |  |
+| on-accent | `#ffffff` | `oklch(100.0% 0.000 0)` | 6.06 on accent |
+
+Three plants, three jobs: yellow ground, blue action, red alert.
+
+### Greasepaint
+
+**Theatrical, warm.** A mirror with bulbs, sticks of colour in a tin and a towel that will never be white again.
+
+| Role | Hex | OKLCH | Contrast |
+|---|---|---|---|
+| ground | `#e8b7a7` | `oklch(81.9% 0.061 39)` |  |
+| raised | `#fdf1ec` | `oklch(96.6% 0.015 44)` |  |
+| ink | `#34130f` | `oklch(23.7% 0.054 29)` | 9.43 on ground, 15.22 on raised |
+| muted | `#69423a` | `oklch(42.2% 0.056 32)` | 4.81 on ground, 7.77 on raised |
+| primary | `#a01233` | `oklch(45.5% 0.172 17)` |  |
+| on-primary | `#ffffff` | `oklch(100.0% 0.000 0)` | 7.98 on primary |
+| accent | `#1b2a55` | `oklch(29.8% 0.080 267)` |  |
+| on-accent | `#ffffff` | `oklch(100.0% 0.000 0)` | 13.91 on accent |
+
+Skin tone is the ground, so check photographs of faces against it before you decide.
+
+### Ice cream van
+
+**Loud, summery.** Hand-painted cones on a pale blue van, with a pink edge and a tune.
+
+| Role | Hex | OKLCH | Contrast |
+|---|---|---|---|
+| ground | `#b9e6f5` | `oklch(89.8% 0.051 220)` |  |
+| raised | `#ffffff` | `oklch(100.0% 0.000 0)` |  |
+| ink | `#10303d` | `oklch(29.2% 0.044 228)` | 10.38 on ground, 13.88 on raised |
+| muted | `#406371` | `oklch(47.9% 0.046 225)` | 4.84 on ground, 6.47 on raised |
+| primary | `#c2185b` | `oklch(53.1% 0.202 6)` |  |
+| on-primary | `#ffffff` | `oklch(100.0% 0.000 0)` | 5.87 on primary |
+| accent | `#ffd54a` | `oklch(88.6% 0.157 92)` |  |
+| on-accent | `#2c2200` | `oklch(25.6% 0.052 93)` | 11.12 on accent |
+
+Painted signs are the idea. Give prices a shape as well as a colour.
+
+### Quarry lake
+
+**Mineral, deep.** Turquoise water in a white limestone pit, with rust running down from the old machine.
+
+| Role | Hex | OKLCH | Contrast |
+|---|---|---|---|
+| ground | `#57b9b4` | `oklch(72.6% 0.092 191)` |  |
+| raised | `#effaf9` | `oklch(97.7% 0.012 190)` |  |
+| ink | `#052927` | `oklch(25.6% 0.040 190)` | 6.65 on ground, 14.57 on raised |
+| muted | `#134340` | `oklch(35.0% 0.051 189)` | 4.72 on ground, 10.34 on raised |
+| primary | `#0a3f46` | `oklch(33.8% 0.053 208)` |  |
+| on-primary | `#ffffff` | `oklch(100.0% 0.000 0)` | 11.58 on primary |
+| accent | `#a8400f` | `oklch(50.9% 0.148 41)` |  |
+| on-accent | `#ffffff` | `oklch(100.0% 0.000 0)` | 6.16 on accent |
+
+The water is strong, so long text goes on limestone.
+
+### School satchel
+
+**Warm, sturdy.** Tan leather, brass buckles, a blue exercise book and a forgotten apple.
+
+| Role | Hex | OKLCH | Contrast |
+|---|---|---|---|
+| ground | `#c98f56` | `oklch(69.5% 0.102 64)` |  |
+| raised | `#f8eadb` | `oklch(94.4% 0.025 69)` |  |
+| ink | `#26140a` | `oklch(21.4% 0.035 49)` | 6.35 on ground, 14.98 on raised |
+| muted | `#442b18` | `oklch(31.5% 0.048 57)` | 4.70 on ground, 11.08 on raised |
+| primary | `#1f3d73` | `oklch(36.8% 0.100 261)` |  |
+| on-primary | `#ffffff` | `oklch(100.0% 0.000 0)` | 10.64 on primary |
+| accent | `#a51c1c` | `oklch(46.7% 0.172 27)` |  |
+| on-accent | `#ffffff` | `oklch(100.0% 0.000 0)` | 7.54 on accent |
+
+Leather is the frame. The page inside is pale and plain.
+
+### Aurora hut
+
+**Remote, dark.** Green light over snow, seen through a small window with a candle in it.
+
+| Role | Hex | OKLCH | Contrast |
+|---|---|---|---|
+| ground | `#14323a` | `oklch(29.8% 0.038 218)` |  |
+| raised | `#20464f` | `oklch(37.0% 0.046 215)` |  |
+| ink | `#eaf7f5` | `oklch(96.6% 0.014 186)` | 12.35 on ground, 9.32 on raised |
+| muted | `#a2b5b7` | `oklch(75.9% 0.021 204)` | 6.35 on ground, 4.79 on raised |
+| primary | `#9af0c0` | `oklch(88.7% 0.107 159)` |  |
+| on-primary | `#03271a` | `oklch(24.3% 0.048 165)` | 11.91 on primary |
+| accent | `#ffcf8a` | `oklch(88.1% 0.102 76)` |  |
+| on-accent | `#2e1a00` | `oklch(23.9% 0.051 71)` | 11.50 on accent |
+
+Green moves and candle yellow stays still. Let only one of them animate.
+
+### Clay tennis court
+
+**Sporting, crisp.** Orange-red dust, white tape and a green canvas fence.
+
+| Role | Hex | OKLCH | Contrast |
+|---|---|---|---|
+| ground | `#c4623a` | `oklch(60.6% 0.137 42)` |  |
+| raised | `#fbe9e0` | `oklch(94.6% 0.023 48)` |  |
+| ink | `#210a03` | `oklch(18.1% 0.043 42)` | 4.64 on ground, 16.07 on raised |
+| muted | `#210a03` | `oklch(18.1% 0.043 42)` | 4.64 on ground, 16.07 on raised |
+| primary | `#0f3d2b` | `oklch(32.3% 0.059 163)` |  |
+| on-primary | `#ffffff` | `oklch(100.0% 0.000 0)` | 12.19 on primary |
+| accent | `#f4f06a` | `oklch(93.3% 0.155 107)` |  |
+| on-accent | `#2a2900` | `oklch(27.3% 0.059 108)` | 12.37 on accent |
+
+White lines divide the page. Fence green acts, and the ball is the accent.
+
+### Fig and thyme
+
+**Culinary, dark.** A split fig on a dark plate, grey-green leaves, a line of honey.
+
+| Role | Hex | OKLCH | Contrast |
+|---|---|---|---|
+| ground | `#44233a` | `oklch(30.9% 0.061 339)` |  |
+| raised | `#5b3350` | `oklch(38.2% 0.071 338)` |  |
+| ink | `#faeef6` | `oklch(96.1% 0.017 338)` | 12.03 on ground, 9.15 on raised |
+| muted | `#beaab7` | `oklch(75.9% 0.029 339)` | 6.21 on ground, 4.73 on raised |
+| primary | `#d3e0b5` | `oklch(88.6% 0.059 121)` |  |
+| on-primary | `#222d10` | `oklch(27.9% 0.050 127)` | 10.40 on primary |
+| accent | `#f2b84b` | `oklch(81.7% 0.140 80)` |  |
+| on-accent | `#2c1a00` | `oklch(23.6% 0.050 74)` | 9.35 on accent |
+
+Herb green on purple is unusual and easy to read. Honey is a line and not a panel.
+
+### Newspaper kiosk
+
+**Urban, compact.** A green metal box full of overlapping covers, open before anyone else is awake.
+
+| Role | Hex | OKLCH | Contrast |
+|---|---|---|---|
+| ground | `#2c4a3c` | `oklch(38.1% 0.043 163)` |  |
+| raised | `#1f382d` | `oklch(31.6% 0.037 164)` |  |
+| ink | `#eef6f1` | `oklch(96.6% 0.011 159)` | 8.87 on ground, 11.48 on raised |
+| muted | `#a8b8af` | `oklch(76.8% 0.022 161)` | 4.71 on ground, 6.10 on raised |
+| primary | `#ffffff` | `oklch(100.0% 0.000 0)` |  |
+| on-primary | `#1f382d` | `oklch(31.6% 0.037 164)` | 12.63 on primary |
+| accent | `#ff9b8a` | `oklch(78.8% 0.123 30)` |  |
+| on-accent | `#3a0a02` | `oklch(23.3% 0.077 34)` | 8.41 on accent |
+
+The kiosk is calm so that the covers can shout. Use it round colourful pictures.
+
+### Sand yacht
+
+**Fast, bare.** A flat beach at low water, one tight sail and two thin wheel marks.
+
+| Role | Hex | OKLCH | Contrast |
+|---|---|---|---|
+| ground | `#ddd0bd` | `oklch(86.3% 0.029 78)` |  |
+| raised | `#faf6f0` | `oklch(97.5% 0.009 78)` |  |
+| ink | `#27201a` | `oklch(25.0% 0.015 63)` | 10.57 on ground, 14.91 on raised |
+| muted | `#5f564c` | `oklch(45.9% 0.020 70)` | 4.73 on ground, 6.67 on raised |
+| primary | `#a3341b` | `oklch(48.6% 0.151 34)` |  |
+| on-primary | `#ffffff` | `oklch(100.0% 0.000 0)` | 6.85 on primary |
+| accent | `#235a78` | `oklch(44.5% 0.075 236)` |  |
+| on-accent | `#ffffff` | `oklch(100.0% 0.000 0)` | 7.48 on accent |
+
+Leave most of the beach empty. The sail is one large shape, never a pattern.
+
+### Violin rosin
+
+**Amber, close.** A block of translucent resin, scratched white on one side, in a square of green cloth.
+
+| Role | Hex | OKLCH | Contrast |
+|---|---|---|---|
+| ground | `#b96f1e` | `oklch(61.0% 0.129 62)` |  |
+| raised | `#fbeeda` | `oklch(95.4% 0.030 79)` |  |
+| ink | `#1a0c00` | `oklch(17.1% 0.037 69)` | 4.88 on ground, 16.72 on raised |
+| muted | `#211000` | `oklch(19.3% 0.043 67)` | 4.70 on ground, 16.10 on raised |
+| primary | `#123b2a` | `oklch(31.8% 0.055 163)` |  |
+| on-primary | `#ffffff` | `oklch(100.0% 0.000 0)` | 12.46 on primary |
+| accent | `#ffe7b0` | `oklch(93.4% 0.075 87)` |  |
+| on-accent | `#2b1700` | `oklch(22.7% 0.050 68)` | 14.12 on accent |
+
+Amber is heavy. Give it one edge of the page and let pale panels hold the words.
+
+### Weather balloon
+
+**Light, scientific.** A white skin, a red parachute, a small box and forty kilometres of blue.
+
+| Role | Hex | OKLCH | Contrast |
+|---|---|---|---|
+| ground | `#7fb2e5` | `oklch(74.7% 0.092 249)` |  |
+| raised | `#f6faff` | `oklch(98.4% 0.008 254)` |  |
+| ink | `#071f38` | `oklch(23.6% 0.057 252)` | 7.44 on ground, 15.87 on raised |
+| muted | `#234161` | `oklch(36.8% 0.066 251)` | 4.70 on ground, 10.01 on raised |
+| primary | `#0b3158` | `oklch(31.0% 0.082 253)` |  |
+| on-primary | `#ffffff` | `oklch(100.0% 0.000 0)` | 13.17 on primary |
+| accent | `#d2322d` | `oklch(56.8% 0.197 27)` |  |
+| on-accent | `#ffffff` | `oklch(100.0% 0.000 0)` | 4.95 on accent |
+
+Blue deepens towards the top in real life, so put the densest part of the page there.
+
+### Persimmon orchard
+
+**Autumnal, clear.** Orange fruit on bare grey branches after the leaves have gone, against a cold sky.
+
+| Role | Hex | OKLCH | Contrast |
+|---|---|---|---|
+| ground | `#d5dde0` | `oklch(89.2% 0.010 222)` |  |
+| raised | `#f8fafb` | `oklch(98.4% 0.003 229)` |  |
+| ink | `#1d2427` | `oklch(25.5% 0.012 226)` | 11.43 on ground, 15.03 on raised |
+| muted | `#575e62` | `oklch(47.7% 0.011 233)` | 4.79 on ground, 6.30 on raised |
+| primary | `#b03e06` | `oklch(51.9% 0.159 40)` |  |
+| on-primary | `#ffffff` | `oklch(100.0% 0.000 0)` | 5.93 on primary |
+| accent | `#46606b` | `oklch(47.3% 0.036 226)` |  |
+| on-accent | `#ffffff` | `oklch(100.0% 0.000 0)` | 6.67 on accent |
+
+Bare branches mean few lines and lots of sky. The fruit is the action.
 
 ## Practice
 

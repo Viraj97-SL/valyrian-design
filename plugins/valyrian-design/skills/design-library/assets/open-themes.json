@@ -1,0 +1,1718 @@
+{
+  "about": "Other people’s open colour systems under our token names. The colour values are the originals. Run scripts/build-themes.mjs after an edit: it writes the contrast results into this file and builds open-themes.css.",
+  "sources": [
+    {
+      "id": "daisy",
+      "name": "daisyUI themes",
+      "by": "Pouya Saadeghi",
+      "licence": "MIT",
+      "licenceFile": "../licenses/daisyui.txt",
+      "url": "https://github.com/saadeghi/daisyui",
+      "version": "npm daisyui 5.8.3",
+      "note": "Component library themes. OKLCH values converted to sRGB hex by clipping, as browsers do."
+    },
+    {
+      "id": "catppuccin",
+      "name": "Catppuccin",
+      "by": "Catppuccin",
+      "licence": "MIT",
+      "licenceFile": "../licenses/catppuccin.txt",
+      "url": "https://github.com/catppuccin/palette",
+      "version": "commit 07d02aa110ef (palette 1.8.0)",
+      "note": "Pastel editor palette in four flavours."
+    },
+    {
+      "id": "rose-pine",
+      "name": "Rosé Pine",
+      "by": "mvllow",
+      "licence": "MIT",
+      "licenceFile": "../licenses/rose-pine.txt",
+      "url": "https://github.com/rose-pine/palette",
+      "version": "commit 92af52b465ab",
+      "note": "Soft editor palette in three variants."
+    },
+    {
+      "id": "nord",
+      "name": "Nord",
+      "by": "Sven Greb",
+      "licence": "MIT",
+      "licenceFile": "../licenses/nord.txt",
+      "url": "https://github.com/nordtheme/nord",
+      "version": "commit 1cef71605416",
+      "note": "Sixteen cool colours. The light arrangement is ours, built from the same sixteen."
+    },
+    {
+      "id": "dracula",
+      "name": "Dracula and Alucard",
+      "by": "Dracula Theme",
+      "licence": "MIT",
+      "licenceFile": "../licenses/dracula.txt",
+      "url": "https://github.com/dracula/dracula-theme",
+      "version": "commit f7dd2bb6a8a3",
+      "note": "High-colour editor palette and its light partner."
+    },
+    {
+      "id": "solarized",
+      "name": "Solarized",
+      "by": "Ethan Schoonover",
+      "licence": "MIT",
+      "licenceFile": "../licenses/solarized.txt",
+      "url": "https://github.com/altercation/solarized",
+      "version": "commit 62f656a02f93",
+      "note": "Sixteen colours that swap roles between light and dark."
+    },
+    {
+      "id": "everforest",
+      "name": "Everforest",
+      "by": "sainnhe",
+      "licence": "MIT",
+      "licenceFile": "../licenses/everforest.txt",
+      "url": "https://github.com/sainnhe/everforest",
+      "version": "commit 755cfac99d73",
+      "note": "Green-grey editor palette in two modes and three background strengths."
+    },
+    {
+      "id": "kanagawa",
+      "name": "Kanagawa",
+      "by": "Tommaso Laurenzi",
+      "licence": "MIT",
+      "licenceFile": "../licenses/kanagawa.txt",
+      "url": "https://github.com/rebelot/kanagawa.nvim",
+      "version": "commit bb85e4bfc8d8",
+      "note": "Ink, paper and wave colours in three variants."
+    },
+    {
+      "id": "tokyo-night",
+      "name": "Tokyo Night",
+      "by": "Folke Lemaitre and contributors; original theme by Enkia",
+      "licence": "Apache-2.0 (original theme MIT)",
+      "licenceFile": "../licenses/tokyo-night.txt",
+      "url": "https://github.com/folke/tokyonight.nvim",
+      "version": "commit 590951094a8f",
+      "note": "City night palette in four variants. Based on Enkia’s MIT-licensed editor theme."
+    },
+    {
+      "id": "radix",
+      "name": "Radix Colors",
+      "by": "Modulz and WorkOS",
+      "licence": "MIT",
+      "licenceFile": "../licenses/radix-colors.txt",
+      "url": "https://github.com/radix-ui/colors",
+      "version": "commit dbdb85470547",
+      "note": "Twelve-step scales. Each step has a stated job, from page ground (1) to strong text (12)."
+    },
+    {
+      "id": "d3",
+      "name": "d3-scale-chromatic",
+      "by": "Mike Bostock",
+      "licence": "ISC",
+      "licenceFile": "../licenses/d3-scale-chromatic.txt",
+      "url": "https://github.com/d3/d3-scale-chromatic",
+      "version": "npm d3-scale-chromatic 3.1.1",
+      "note": "Two categorical sets for charts."
+    },
+    {
+      "id": "colorbrewer",
+      "name": "ColorBrewer schemes, by way of d3",
+      "by": "Cynthia Brewer, Mark Harrower and The Pennsylvania State University",
+      "licence": "Apache-2.0 style",
+      "licenceFile": "../licenses/colorbrewer.txt",
+      "url": "https://github.com/axismaps/colorbrewer",
+      "version": "npm d3-scale-chromatic 3.1.1; licence text from commit 7d135fc4e19e",
+      "note": "Map and chart schemes tested for reading on maps. This product includes color specifications and designs developed by Cynthia Brewer (http://colorbrewer.org/)."
+    }
+  ],
+  "themes": [
+    {
+      "name": "daisy-light",
+      "title": "Light",
+      "source": "daisy",
+      "scheme": "light",
+      "colors": {"surface": "#ffffff", "on-surface": "#18181b", "surface-raised": "#f8f8f8", "on-surface-raised": "#18181b", "muted": "#6a6a6d", "muted-raised": "#68686a", "line": "#eeeeee", "line-raised": "#eeeeee", "control": "#cbcbcc", "control-raised": "#c6c6c6", "primary": "#422ad5", "on-primary": "#e0e7ff", "accent": "#00d3bb", "on-accent": "#084d49", "danger": "#ff627d", "on-danger": "#4d0218", "success": "#00d390", "on-success": "#004c39", "link": "#422ad5", "link-raised": "#422ad5", "chart-1": "#422ad5", "chart-2": "#f43098", "chart-3": "#00d3bb", "chart-4": "#00bafe", "chart-5": "#fcb700", "chart-6": "#ff627d"},
+      "names": {"surface": "base-100", "on-surface": "base-content", "surface-raised": "base-200", "on-surface-raised": "base-content", "muted": "base-content at 60%", "muted-raised": "base-content at 60%", "line": "base-300", "line-raised": "base-300", "control": "base-content at 20%", "control-raised": "base-content at 20%", "primary": "primary", "on-primary": "primary-content", "accent": "accent", "on-accent": "accent-content", "danger": "error", "on-danger": "error-content", "success": "success", "on-success": "success-content", "link": "primary", "link-raised": "primary", "chart-1": "primary", "chart-2": "secondary", "chart-3": "accent", "chart-4": "info", "chart-5": "warning", "chart-6": "error"},
+      "shape": {"radius-s": "0.25rem", "radius-m": "0.5rem", "radius-l": "0.5rem", "border-width": "1px"},
+      "contrast": {"passed": 12, "of": 18, "failing": [
+        {"token": "control", "on": "surface", "ratio": "1.62", "needs": 3, "adjusted": "#949495", "adjustedRatio": "3.03"},
+        {"token": "control-raised", "on": "surface-raised", "ratio": "1.60", "needs": 3, "adjusted": "#8f8f8f", "adjustedRatio": "3.04"},
+        {"token": "chart-3", "on": "surface-raised", "ratio": "1.79", "needs": 3, "adjusted": "#00a28f", "adjustedRatio": "3.01"},
+        {"token": "chart-4", "on": "surface-raised", "ratio": "2.09", "needs": 3, "adjusted": "#0b9ad3", "adjustedRatio": "3.00"},
+        {"token": "chart-5", "on": "surface-raised", "ratio": "1.65", "needs": 3, "adjusted": "#bb8700", "adjustedRatio": "3.00"},
+        {"token": "chart-6", "on": "surface-raised", "ratio": "2.71", "needs": 3, "adjusted": "#f45874", "adjustedRatio": "3.04"}
+      ]}
+    },
+    {
+      "name": "daisy-dark",
+      "title": "Dark",
+      "source": "daisy",
+      "scheme": "dark",
+      "colors": {"surface": "#1d232a", "on-surface": "#ecf9ff", "surface-raised": "#191e24", "on-surface-raised": "#ecf9ff", "muted": "#919ca3", "muted-raised": "#8f99a0", "line": "#15191e", "line-raised": "#15191e", "control": "#40484f", "control-raised": "#3d434a", "primary": "#605dff", "on-primary": "#edf1fe", "accent": "#00d3bb", "on-accent": "#084d49", "danger": "#ff627d", "on-danger": "#4d0218", "success": "#00d390", "on-success": "#004c39", "link": "#605dff", "link-raised": "#605dff", "chart-1": "#605dff", "chart-2": "#f43098", "chart-3": "#00d3bb", "chart-4": "#00bafe", "chart-5": "#fcb700", "chart-6": "#ff627d"},
+      "names": {"surface": "base-100", "on-surface": "base-content", "surface-raised": "base-200", "on-surface-raised": "base-content", "muted": "base-content at 60%", "muted-raised": "base-content at 60%", "line": "base-300", "line-raised": "base-300", "control": "base-content at 20%", "control-raised": "base-content at 20%", "primary": "primary", "on-primary": "primary-content", "accent": "accent", "on-accent": "accent-content", "danger": "error", "on-danger": "error-content", "success": "success", "on-success": "success-content", "link": "primary", "link-raised": "primary", "chart-1": "primary", "chart-2": "secondary", "chart-3": "accent", "chart-4": "info", "chart-5": "warning", "chart-6": "error"},
+      "shape": {"radius-s": "0.25rem", "radius-m": "0.5rem", "radius-l": "0.5rem", "border-width": "1px"},
+      "contrast": {"passed": 13, "of": 18, "failing": [
+        {"token": "link", "on": "surface", "ratio": "3.39", "needs": 4.5, "adjusted": "#747cfe", "adjustedRatio": "4.56"},
+        {"token": "link-raised", "on": "surface-raised", "ratio": "3.59", "needs": 4.5, "adjusted": "#6f75fe", "adjustedRatio": "4.51"},
+        {"token": "on-primary", "on": "primary", "ratio": "4.12", "needs": 4.5, "adjusted": "#fafbff", "adjustedRatio": "4.50"},
+        {"token": "control", "on": "surface", "ratio": "1.70", "needs": 3, "adjusted": "#656e75", "adjustedRatio": "3.04"},
+        {"token": "control-raised", "on": "surface-raised", "ratio": "1.67", "needs": 3, "adjusted": "#636a71", "adjustedRatio": "3.05"}
+      ]}
+    },
+    {
+      "name": "daisy-cupcake",
+      "title": "Cupcake",
+      "source": "daisy",
+      "scheme": "light",
+      "colors": {"surface": "#faf7f5", "on-surface": "#291334", "surface-raised": "#efeae6", "on-surface-raised": "#291334", "muted": "#76667c", "muted-raised": "#726177", "line": "#e7e2df", "line-raised": "#e7e2df", "control": "#ccc4cb", "control-raised": "#c3bac0", "primary": "#44ebd3", "on-primary": "#005d58", "accent": "#ffd6a7", "on-accent": "#9f2d00", "danger": "#fe1c55", "on-danger": "#4d0218", "success": "#00ba7b", "on-success": "#002c21", "link": "#44ebd3", "link-raised": "#44ebd3", "chart-1": "#44ebd3", "chart-2": "#f9cbe5", "chart-3": "#ffd6a7", "chart-4": "#00a4f2", "chart-5": "#eeaf00", "chart-6": "#fe1c55"},
+      "names": {"surface": "base-100", "on-surface": "base-content", "surface-raised": "base-200", "on-surface-raised": "base-content", "muted": "base-content at 60%", "muted-raised": "base-content at 60%", "line": "base-300", "line-raised": "base-300", "control": "base-content at 20%", "control-raised": "base-content at 20%", "primary": "primary", "on-primary": "primary-content", "accent": "accent", "on-accent": "accent-content", "danger": "error", "on-danger": "error-content", "success": "success", "on-success": "success-content", "link": "primary", "link-raised": "primary", "chart-1": "primary", "chart-2": "secondary", "chart-3": "accent", "chart-4": "info", "chart-5": "warning", "chart-6": "error"},
+      "shape": {"radius-s": "2rem", "radius-m": "1rem", "radius-l": "1rem", "border-width": "2px"},
+      "contrast": {"passed": 8, "of": 18, "failing": [
+        {"token": "link", "on": "surface", "ratio": "1.39", "needs": 4.5, "adjusted": "#007f71", "adjustedRatio": "4.60"},
+        {"token": "link-raised", "on": "surface-raised", "ratio": "1.24", "needs": 4.5, "adjusted": "#047769", "adjustedRatio": "4.56"},
+        {"token": "on-danger", "on": "danger", "ratio": "4.12", "needs": 4.5, "adjusted": "#3e0010", "adjustedRatio": "4.54"},
+        {"token": "control", "on": "surface", "ratio": "1.59", "needs": 3, "adjusted": "#948c93", "adjustedRatio": "3.06"},
+        {"token": "control-raised", "on": "surface-raised", "ratio": "1.58", "needs": 3, "adjusted": "#8d848a", "adjustedRatio": "3.03"},
+        {"token": "chart-1", "on": "surface-raised", "ratio": "1.24", "needs": 3, "adjusted": "#0e9887", "adjustedRatio": "3.00"},
+        {"token": "chart-2", "on": "surface-raised", "ratio": "1.19", "needs": 3, "adjusted": "#a47a93", "adjustedRatio": "3.03"},
+        {"token": "chart-3", "on": "surface-raised", "ratio": "1.13", "needs": 3, "adjusted": "#a58053", "adjustedRatio": "3.02"},
+        {"token": "chart-4", "on": "surface-raised", "ratio": "2.31", "needs": 3, "adjusted": "#008ed2", "adjustedRatio": "3.03"},
+        {"token": "chart-5", "on": "surface-raised", "ratio": "1.63", "needs": 3, "adjusted": "#ae7f08", "adjustedRatio": "3.01"}
+      ]}
+    },
+    {
+      "name": "daisy-bumblebee",
+      "title": "Bumblebee",
+      "source": "daisy",
+      "scheme": "light",
+      "colors": {"surface": "#ffffff", "on-surface": "#161616", "surface-raised": "#f5f5f5", "on-surface-raised": "#161616", "muted": "#696969", "muted-raised": "#656565", "line": "#e4e4e4", "line-raised": "#e4e4e4", "control": "#cacaca", "control-raised": "#c3c3c3", "primary": "#fdc700", "on-primary": "#733e0a", "accent": "#000000", "on-accent": "#ffffff", "danger": "#ff6266", "on-danger": "#801518", "success": "#00d390", "on-success": "#004c39", "link": "#fdc700", "link-raised": "#fdc700", "chart-1": "#fdc700", "chart-2": "#ff8904", "chart-3": "#000000", "chart-4": "#00bafe", "chart-5": "#fcb700", "chart-6": "#ff6266"},
+      "names": {"surface": "base-100", "on-surface": "base-content", "surface-raised": "base-200", "on-surface-raised": "base-content", "muted": "base-content at 60%", "muted-raised": "base-content at 60%", "line": "base-300", "line-raised": "base-300", "control": "base-content at 20%", "control-raised": "base-content at 20%", "primary": "primary", "on-primary": "primary-content", "accent": "accent", "on-accent": "accent-content", "danger": "error", "on-danger": "error-content", "success": "success", "on-success": "success-content", "link": "primary", "link-raised": "primary", "chart-1": "primary", "chart-2": "secondary", "chart-3": "accent", "chart-4": "info", "chart-5": "warning", "chart-6": "error"},
+      "shape": {"radius-s": "0.5rem", "radius-m": "1rem", "radius-l": "1rem", "border-width": "1px"},
+      "contrast": {"passed": 8, "of": 18, "failing": [
+        {"token": "link", "on": "surface", "ratio": "1.57", "needs": 4.5, "adjusted": "#927204", "adjustedRatio": "4.53"},
+        {"token": "link-raised", "on": "surface-raised", "ratio": "1.44", "needs": 4.5, "adjusted": "#896b0a", "adjustedRatio": "4.61"},
+        {"token": "on-danger", "on": "danger", "ratio": "3.52", "needs": 4.5, "adjusted": "#680009", "adjustedRatio": "4.51"},
+        {"token": "control", "on": "surface", "ratio": "1.63", "needs": 3, "adjusted": "#939393", "adjustedRatio": "3.07"},
+        {"token": "control-raised", "on": "surface-raised", "ratio": "1.61", "needs": 3, "adjusted": "#8e8e8e", "adjustedRatio": "3.00"},
+        {"token": "chart-1", "on": "surface-raised", "ratio": "1.44", "needs": 3, "adjusted": "#af8900", "adjustedRatio": "3.00"},
+        {"token": "chart-2", "on": "surface-raised", "ratio": "2.18", "needs": 3, "adjusted": "#d77302", "adjustedRatio": "3.03"},
+        {"token": "chart-4", "on": "surface-raised", "ratio": "2.03", "needs": 3, "adjusted": "#0097d0", "adjustedRatio": "3.03"},
+        {"token": "chart-5", "on": "surface-raised", "ratio": "1.61", "needs": 3, "adjusted": "#b78406", "adjustedRatio": "3.04"},
+        {"token": "chart-6", "on": "surface-raised", "ratio": "2.67", "needs": 3, "adjusted": "#f4585d", "adjustedRatio": "3.00"}
+      ]}
+    },
+    {
+      "name": "daisy-emerald",
+      "title": "Emerald",
+      "source": "daisy",
+      "scheme": "light",
+      "colors": {"surface": "#ffffff", "on-surface": "#333c4d", "surface-raised": "#e8e8e8", "on-surface-raised": "#333c4d", "muted": "#7e8490", "muted-raised": "#767c88", "line": "#d1d1d1", "line-raised": "#d1d1d1", "control": "#d2d5d9", "control-raised": "#c0c3c7", "primary": "#66cc8a", "on-primary": "#223d30", "accent": "#f68067", "on-accent": "#000000", "danger": "#ff5861", "on-danger": "#000000", "success": "#00a96e", "on-success": "#000000", "link": "#66cc8a", "link-raised": "#66cc8a", "chart-1": "#66cc8a", "chart-2": "#377cfb", "chart-3": "#f68067", "chart-4": "#00b5ff", "chart-5": "#ffbe00", "chart-6": "#ff5861"},
+      "names": {"surface": "base-100", "on-surface": "base-content", "surface-raised": "base-200", "on-surface-raised": "base-content", "muted": "base-content at 60%", "muted-raised": "base-content at 60%", "line": "base-300", "line-raised": "base-300", "control": "base-content at 20%", "control-raised": "base-content at 20%", "primary": "primary", "on-primary": "primary-content", "accent": "accent", "on-accent": "accent-content", "danger": "error", "on-danger": "error-content", "success": "success", "on-success": "success-content", "link": "primary", "link-raised": "primary", "chart-1": "primary", "chart-2": "secondary", "chart-3": "accent", "chart-4": "info", "chart-5": "warning", "chart-6": "error"},
+      "shape": {"radius-s": "0.5rem", "radius-m": "1rem", "radius-l": "1rem", "border-width": "1px"},
+      "contrast": {"passed": 7, "of": 18, "failing": [
+        {"token": "muted", "on": "surface", "ratio": "3.75", "needs": 4.5, "adjusted": "#717782", "adjustedRatio": "4.50"},
+        {"token": "link", "on": "surface", "ratio": "1.98", "needs": 4.5, "adjusted": "#12884b", "adjustedRatio": "4.51"},
+        {"token": "muted-raised", "on": "surface-raised", "ratio": "3.42", "needs": 4.5, "adjusted": "#636975", "adjustedRatio": "4.50"},
+        {"token": "link-raised", "on": "surface-raised", "ratio": "1.62", "needs": 4.5, "adjusted": "#02783f", "adjustedRatio": "4.55"},
+        {"token": "control", "on": "surface", "ratio": "1.47", "needs": 3, "adjusted": "#929498", "adjustedRatio": "3.03"},
+        {"token": "control-raised", "on": "surface-raised", "ratio": "1.44", "needs": 3, "adjusted": "#828589", "adjustedRatio": "3.02"},
+        {"token": "chart-1", "on": "surface-raised", "ratio": "1.62", "needs": 3, "adjusted": "#2b9759", "adjustedRatio": "3.02"},
+        {"token": "chart-3", "on": "surface-raised", "ratio": "2.08", "needs": 3, "adjusted": "#d5624b", "adjustedRatio": "3.01"},
+        {"token": "chart-4", "on": "surface-raised", "ratio": "1.89", "needs": 3, "adjusted": "#078cc6", "adjustedRatio": "3.07"},
+        {"token": "chart-5", "on": "surface-raised", "ratio": "1.35", "needs": 3, "adjusted": "#a97e0d", "adjustedRatio": "3.01"},
+        {"token": "chart-6", "on": "surface-raised", "ratio": "2.51", "needs": 3, "adjusted": "#ed4652", "adjustedRatio": "3.06"}
+      ]}
+    },
+    {
+      "name": "daisy-corporate",
+      "title": "Corporate",
+      "source": "daisy",
+      "scheme": "light",
+      "colors": {"surface": "#ffffff", "on-surface": "#181a2a", "surface-raised": "#e8e8e8", "on-surface-raised": "#181a2a", "muted": "#6a6c78", "muted-raised": "#626470", "line": "#d1d1d1", "line-raised": "#d1d1d1", "control": "#cbccd0", "control-raised": "#b9babe", "primary": "#0082ce", "on-primary": "#ffffff", "accent": "#009689", "on-accent": "#ffffff", "danger": "#ff6266", "on-danger": "#000000", "success": "#00a43b", "on-success": "#ffffff", "link": "#0082ce", "link-raised": "#0082ce", "chart-1": "#0082ce", "chart-2": "#61738d", "chart-3": "#009689", "chart-4": "#0090b5", "chart-5": "#fdc700", "chart-6": "#ff6266"},
+      "names": {"surface": "base-100", "on-surface": "base-content", "surface-raised": "base-200", "on-surface-raised": "base-content", "muted": "base-content at 60%", "muted-raised": "base-content at 60%", "line": "base-300", "line-raised": "base-300", "control": "base-content at 20%", "control-raised": "base-content at 20%", "primary": "primary", "on-primary": "primary-content", "accent": "accent", "on-accent": "accent-content", "danger": "error", "on-danger": "error-content", "success": "success", "on-success": "success-content", "link": "primary", "link-raised": "primary", "chart-1": "primary", "chart-2": "secondary", "chart-3": "accent", "chart-4": "info", "chart-5": "warning", "chart-6": "error"},
+      "shape": {"radius-s": "0.25rem", "radius-m": "0.25rem", "radius-l": "0.25rem", "border-width": "1px"},
+      "contrast": {"passed": 8, "of": 18, "failing": [
+        {"token": "link", "on": "surface", "ratio": "4.13", "needs": 4.5, "adjusted": "#007ac3", "adjustedRatio": "4.59"},
+        {"token": "link-raised", "on": "surface-raised", "ratio": "3.37", "needs": 4.5, "adjusted": "#006dae", "adjustedRatio": "4.51"},
+        {"token": "on-primary", "on": "primary", "ratio": "4.13", "needs": 4.5, "adjusted": "#121212", "adjustedRatio": "4.53"},
+        {"token": "on-accent", "on": "accent", "ratio": "3.66", "needs": 4.5, "adjusted": "#1e1e1e", "adjustedRatio": "4.54"},
+        {"token": "on-success", "on": "success", "ratio": "3.29", "needs": 4.5, "adjusted": "#262626", "adjustedRatio": "4.59"},
+        {"token": "control", "on": "surface", "ratio": "1.60", "needs": 3, "adjusted": "#939497", "adjustedRatio": "3.03"},
+        {"token": "control-raised", "on": "surface-raised", "ratio": "1.58", "needs": 3, "adjusted": "#838488", "adjustedRatio": "3.04"},
+        {"token": "chart-3", "on": "surface-raised", "ratio": "2.99", "needs": 3, "adjusted": "#089487", "adjustedRatio": "3.06"},
+        {"token": "chart-5", "on": "surface-raised", "ratio": "1.28", "needs": 3, "adjusted": "#a48004", "adjustedRatio": "3.02"},
+        {"token": "chart-6", "on": "surface-raised", "ratio": "2.38", "needs": 3, "adjusted": "#e94e54", "adjustedRatio": "3.01"}
+      ]}
+    },
+    {
+      "name": "daisy-synthwave",
+      "title": "Synthwave",
+      "source": "daisy",
+      "scheme": "dark",
+      "colors": {"surface": "#09002f", "on-surface": "#a1b1ff", "surface-raised": "#120b3d", "on-surface-raised": "#a1b1ff", "muted": "#5c64a6", "muted-raised": "#616aad", "line": "#1c184b", "line-raised": "#1c184b", "control": "#201f54", "control-raised": "#292a60", "primary": "#f861b4", "on-primary": "#500323", "accent": "#ff8904", "on-accent": "#421104", "danger": "#ec8c78", "on-danger": "#201047", "success": "#00d3bb", "on-success": "#002d2c", "link": "#f861b4", "link-raised": "#f861b4", "chart-1": "#f861b4", "chart-2": "#71d1fe", "chart-3": "#ff8904", "chart-4": "#00bafe", "chart-5": "#fede1c", "chart-6": "#ec8c78"},
+      "names": {"surface": "base-100", "on-surface": "base-content", "surface-raised": "base-200", "on-surface-raised": "base-content", "muted": "base-content at 60%", "muted-raised": "base-content at 60%", "line": "base-300", "line-raised": "base-300", "control": "base-content at 20%", "control-raised": "base-content at 20%", "primary": "primary", "on-primary": "primary-content", "accent": "accent", "on-accent": "accent-content", "danger": "error", "on-danger": "error-content", "success": "success", "on-success": "success-content", "link": "primary", "link-raised": "primary", "chart-1": "primary", "chart-2": "secondary", "chart-3": "accent", "chart-4": "info", "chart-5": "warning", "chart-6": "error"},
+      "shape": {"radius-s": "0.5rem", "radius-m": "1rem", "radius-l": "1rem", "border-width": "1px"},
+      "contrast": {"passed": 14, "of": 18, "failing": [
+        {"token": "muted", "on": "surface", "ratio": "3.63", "needs": 4.5, "adjusted": "#6a73b6", "adjustedRatio": "4.50"},
+        {"token": "muted-raised", "on": "surface-raised", "ratio": "3.65", "needs": 4.5, "adjusted": "#6f79bd", "adjustedRatio": "4.50"},
+        {"token": "control", "on": "surface", "ratio": "1.31", "needs": 3, "adjusted": "#545993", "adjustedRatio": "3.06"},
+        {"token": "control-raised", "on": "surface-raised", "ratio": "1.39", "needs": 3, "adjusted": "#585d98", "adjustedRatio": "3.00"}
+      ]}
+    },
+    {
+      "name": "daisy-retro",
+      "title": "Retro",
+      "source": "daisy",
+      "scheme": "light",
+      "colors": {"surface": "#ece3ca", "on-surface": "#793205", "surface-raised": "#e4d8b4", "on-surface-raised": "#793205", "muted": "#a97757", "muted-raised": "#a6734f", "line": "#dbca9b", "line-raised": "#dbca9b", "control": "#d6bea3", "control-raised": "#d0b591", "primary": "#ff9fa0", "on-primary": "#801518", "accent": "#d08700", "on-accent": "#793205", "danger": "#ff6266", "on-danger": "#7c2808", "success": "#00776f", "on-success": "#fef2c6", "link": "#ff9fa0", "link-raised": "#ff9fa0", "chart-1": "#ff9fa0", "chart-2": "#b7f6cd", "chart-3": "#d08700", "chart-4": "#0082ce", "chart-5": "#f34700", "chart-6": "#ff6266"},
+      "names": {"surface": "base-100", "on-surface": "base-content", "surface-raised": "base-200", "on-surface-raised": "base-content", "muted": "base-content at 60%", "muted-raised": "base-content at 60%", "line": "base-300", "line-raised": "base-300", "control": "base-content at 20%", "control-raised": "base-content at 20%", "primary": "primary", "on-primary": "primary-content", "accent": "accent", "on-accent": "accent-content", "danger": "error", "on-danger": "error-content", "success": "success", "on-success": "success-content", "link": "primary", "link-raised": "primary", "chart-1": "primary", "chart-2": "secondary", "chart-3": "accent", "chart-4": "info", "chart-5": "warning", "chart-6": "error"},
+      "shape": {"radius-s": "0.25rem", "radius-m": "0.5rem", "radius-l": "0.5rem", "border-width": "1px"},
+      "contrast": {"passed": 4, "of": 18, "failing": [
+        {"token": "muted", "on": "surface", "ratio": "3.00", "needs": 4.5, "adjusted": "#8a5a3b", "adjustedRatio": "4.54"},
+        {"token": "link", "on": "surface", "ratio": "1.53", "needs": 4.5, "adjusted": "#a04a4e", "adjustedRatio": "4.57"},
+        {"token": "muted-raised", "on": "surface-raised", "ratio": "2.84", "needs": 4.5, "adjusted": "#845330", "adjustedRatio": "4.53"},
+        {"token": "link-raised", "on": "surface-raised", "ratio": "1.37", "needs": 4.5, "adjusted": "#984347", "adjustedRatio": "4.57"},
+        {"token": "on-accent", "on": "accent", "ratio": "3.14", "needs": 4.5, "adjusted": "#541f00", "adjustedRatio": "4.54"},
+        {"token": "on-danger", "on": "danger", "ratio": "3.32", "needs": 4.5, "adjusted": "#5d1800", "adjustedRatio": "4.50"},
+        {"token": "control", "on": "surface", "ratio": "1.39", "needs": 3, "adjusted": "#947d64", "adjustedRatio": "3.05"},
+        {"token": "control-raised", "on": "surface-raised", "ratio": "1.38", "needs": 3, "adjusted": "#8f7654", "adjustedRatio": "3.02"},
+        {"token": "chart-1", "on": "surface-raised", "ratio": "1.37", "needs": 3, "adjusted": "#b96063", "adjustedRatio": "3.00"},
+        {"token": "chart-2", "on": "surface-raised", "ratio": "1.15", "needs": 3, "adjusted": "#4b8662", "adjustedRatio": "3.02"},
+        {"token": "chart-3", "on": "surface-raised", "ratio": "2.06", "needs": 3, "adjusted": "#a76d07", "adjustedRatio": "3.05"},
+        {"token": "chart-4", "on": "surface-raised", "ratio": "2.90", "needs": 3, "adjusted": "#027fc9", "adjustedRatio": "3.02"},
+        {"token": "chart-5", "on": "surface-raised", "ratio": "2.58", "needs": 3, "adjusted": "#df4000", "adjustedRatio": "3.03"},
+        {"token": "chart-6", "on": "surface-raised", "ratio": "2.05", "needs": 3, "adjusted": "#db4049", "adjustedRatio": "3.05"}
+      ]}
+    },
+    {
+      "name": "daisy-cyberpunk",
+      "title": "Cyberpunk",
+      "source": "daisy",
+      "scheme": "light",
+      "colors": {"surface": "#fff248", "on-surface": "#000000", "surface-raised": "#f7e83a", "on-surface-raised": "#000000", "muted": "#48430d", "muted-raised": "#454009", "line": "#e3d40e", "line-raised": "#e3d40e", "control": "#beb433", "control-raised": "#b7ac28", "primary": "#ff6596", "on-primary": "#180408", "accent": "#ce74ff", "on-accent": "#0f0517", "danger": "#ff5861", "on-danger": "#000000", "success": "#00a96e", "on-success": "#000000", "link": "#ff6596", "link-raised": "#ff6596", "chart-1": "#ff6596", "chart-2": "#00e8ff", "chart-3": "#ce74ff", "chart-4": "#00b5ff", "chart-5": "#ffbe00", "chart-6": "#ff5861"},
+      "names": {"surface": "base-100", "on-surface": "base-content", "surface-raised": "base-200", "on-surface-raised": "base-content", "muted": "base-content at 60%", "muted-raised": "base-content at 60%", "line": "base-300", "line-raised": "base-300", "control": "base-content at 20%", "control-raised": "base-content at 20%", "primary": "primary", "on-primary": "primary-content", "accent": "accent", "on-accent": "accent-content", "danger": "error", "on-danger": "error-content", "success": "success", "on-success": "success-content", "link": "primary", "link-raised": "primary", "chart-1": "primary", "chart-2": "secondary", "chart-3": "accent", "chart-4": "info", "chart-5": "warning", "chart-6": "error"},
+      "shape": {"radius-s": "0rem", "radius-m": "0rem", "radius-l": "0rem", "border-width": "1px"},
+      "contrast": {"passed": 8, "of": 18, "failing": [
+        {"token": "link", "on": "surface", "ratio": "2.38", "needs": 4.5, "adjusted": "#c62d67", "adjustedRatio": "4.54"},
+        {"token": "link-raised", "on": "surface-raised", "ratio": "2.19", "needs": 4.5, "adjusted": "#bf2561", "adjustedRatio": "4.53"},
+        {"token": "control", "on": "surface", "ratio": "1.84", "needs": 3, "adjusted": "#958b02", "adjustedRatio": "3.02"},
+        {"token": "control-raised", "on": "surface-raised", "ratio": "1.85", "needs": 3, "adjusted": "#8d8405", "adjustedRatio": "3.04"},
+        {"token": "chart-1", "on": "surface-raised", "ratio": "2.19", "needs": 3, "adjusted": "#e24a7e", "adjustedRatio": "3.00"},
+        {"token": "chart-2", "on": "surface-raised", "ratio": "1.18", "needs": 3, "adjusted": "#00909e", "adjustedRatio": "3.01"},
+        {"token": "chart-3", "on": "surface-raised", "ratio": "2.18", "needs": 3, "adjusted": "#b45ae3", "adjustedRatio": "3.00"},
+        {"token": "chart-4", "on": "surface-raised", "ratio": "1.82", "needs": 3, "adjusted": "#028bc4", "adjustedRatio": "3.01"},
+        {"token": "chart-5", "on": "surface-raised", "ratio": "1.31", "needs": 3, "adjusted": "#a67b04", "adjustedRatio": "3.03"},
+        {"token": "chart-6", "on": "surface-raised", "ratio": "2.42", "needs": 3, "adjusted": "#eb4451", "adjustedRatio": "3.02"}
+      ]}
+    },
+    {
+      "name": "daisy-valentine",
+      "title": "Valentine",
+      "source": "daisy",
+      "scheme": "light",
+      "colors": {"surface": "#fcf2f8", "on-surface": "#c5005a", "surface-raised": "#f9e4f0", "on-surface-raised": "#c5005a", "muted": "#e47b96", "muted-raised": "#e17593", "line": "#f9cbe5", "line-raised": "#f9cbe5", "control": "#f7cbd6", "control-raised": "#f4bfd0", "primary": "#f43098", "on-primary": "#ffffff", "accent": "#71d1fe", "on-accent": "#014a70", "danger": "#f82834", "on-danger": "#fef2f2", "success": "#5ce8b3", "on-success": "#006044", "link": "#f43098", "link-raised": "#f43098", "chart-1": "#f43098", "chart-2": "#ab44ff", "chart-3": "#71d1fe", "chart-4": "#51e8fb", "chart-5": "#ff8904", "chart-6": "#f82834"},
+      "names": {"surface": "base-100", "on-surface": "base-content", "surface-raised": "base-200", "on-surface-raised": "base-content", "muted": "base-content at 60%", "muted-raised": "base-content at 60%", "line": "base-300", "line-raised": "base-300", "control": "base-content at 20%", "control-raised": "base-content at 20%", "primary": "primary", "on-primary": "primary-content", "accent": "accent", "on-accent": "accent-content", "danger": "error", "on-danger": "error-content", "success": "success", "on-success": "success-content", "link": "primary", "link-raised": "primary", "chart-1": "primary", "chart-2": "secondary", "chart-3": "accent", "chart-4": "info", "chart-5": "warning", "chart-6": "error"},
+      "shape": {"radius-s": "2rem", "radius-m": "1rem", "radius-l": "1rem", "border-width": "1px"},
+      "contrast": {"passed": 7, "of": 18, "failing": [
+        {"token": "muted", "on": "surface", "ratio": "2.53", "needs": 4.5, "adjusted": "#b34f6b", "adjustedRatio": "4.51"},
+        {"token": "link", "on": "surface", "ratio": "3.35", "needs": 4.5, "adjusted": "#d70281", "adjustedRatio": "4.55"},
+        {"token": "muted-raised", "on": "surface-raised", "ratio": "2.42", "needs": 4.5, "adjusted": "#ac4665", "adjustedRatio": "4.55"},
+        {"token": "link-raised", "on": "surface-raised", "ratio": "3.03", "needs": 4.5, "adjusted": "#cb0079", "adjustedRatio": "4.55"},
+        {"token": "on-primary", "on": "primary", "ratio": "3.66", "needs": 4.5, "adjusted": "#1e1e1e", "adjustedRatio": "4.54"},
+        {"token": "on-danger", "on": "danger", "ratio": "3.59", "needs": 4.5, "adjusted": "#1e1616", "adjustedRatio": "4.52"},
+        {"token": "control", "on": "surface", "ratio": "1.32", "needs": 3, "adjusted": "#ac838e", "adjustedRatio": "3.00"},
+        {"token": "control-raised", "on": "surface-raised", "ratio": "1.31", "needs": 3, "adjusted": "#a97888", "adjustedRatio": "3.03"},
+        {"token": "chart-3", "on": "surface-raised", "ratio": "1.41", "needs": 3, "adjusted": "#2890ba", "adjustedRatio": "3.00"},
+        {"token": "chart-4", "on": "surface-raised", "ratio": "1.21", "needs": 3, "adjusted": "#0394a3", "adjustedRatio": "3.01"},
+        {"token": "chart-5", "on": "surface-raised", "ratio": "1.96", "needs": 3, "adjusted": "#cc6d06", "adjustedRatio": "3.01"}
+      ]}
+    },
+    {
+      "name": "daisy-halloween",
+      "title": "Halloween",
+      "source": "daisy",
+      "scheme": "dark",
+      "colors": {"surface": "#1b1816", "on-surface": "#cdcdcd", "surface-raised": "#0b0908", "on-surface-raised": "#cdcdcd", "muted": "#7f7e7d", "muted-raised": "#777675", "line": "#000000", "line-raised": "#000000", "control": "#3a3735", "control-raised": "#2b2928", "primary": "#ff8f00", "on-primary": "#131616", "accent": "#42aa00", "on-accent": "#000000", "danger": "#f35248", "on-danger": "#140202", "success": "#18a34a", "on-success": "#000a02", "link": "#ff8f00", "link-raised": "#ff8f00", "chart-1": "#ff8f00", "chart-2": "#7a00c2", "chart-3": "#42aa00", "chart-4": "#2563eb", "chart-5": "#d97708", "chart-6": "#f35248"},
+      "names": {"surface": "base-100", "on-surface": "base-content", "surface-raised": "base-200", "on-surface-raised": "base-content", "muted": "base-content at 60%", "muted-raised": "base-content at 60%", "line": "base-300", "line-raised": "base-300", "control": "base-content at 20%", "control-raised": "base-content at 20%", "primary": "primary", "on-primary": "primary-content", "accent": "accent", "on-accent": "accent-content", "danger": "error", "on-danger": "error-content", "success": "success", "on-success": "success-content", "link": "primary", "link-raised": "primary", "chart-1": "primary", "chart-2": "secondary", "chart-3": "accent", "chart-4": "info", "chart-5": "warning", "chart-6": "error"},
+      "shape": {"radius-s": "0.5rem", "radius-m": "1rem", "radius-l": "1rem", "border-width": "1px"},
+      "contrast": {"passed": 13, "of": 18, "failing": [
+        {"token": "muted", "on": "surface", "ratio": "4.35", "needs": 4.5, "adjusted": "#828180", "adjustedRatio": "4.54"},
+        {"token": "muted-raised", "on": "surface-raised", "ratio": "4.38", "needs": 4.5, "adjusted": "#7a7978", "adjustedRatio": "4.57"},
+        {"token": "control", "on": "surface", "ratio": "1.49", "needs": 3, "adjusted": "#676461", "adjustedRatio": "3.00"},
+        {"token": "control-raised", "on": "surface-raised", "ratio": "1.37", "needs": 3, "adjusted": "#605e5d", "adjustedRatio": "3.08"},
+        {"token": "chart-2", "on": "surface-raised", "ratio": "2.46", "needs": 3, "adjusted": "#8722d1", "adjustedRatio": "3.00"}
+      ]}
+    },
+    {
+      "name": "daisy-garden",
+      "title": "Garden",
+      "source": "daisy",
+      "scheme": "light",
+      "colors": {"surface": "#e9e7e7", "on-surface": "#100f0f", "surface-raised": "#d4d2d2", "on-surface-raised": "#100f0f", "muted": "#5d5b5b", "muted-raised": "#565454", "line": "#bebdbd", "line-raised": "#bebdbd", "control": "#b8b6b6", "control-raised": "#a8a6a6", "primary": "#fe0075", "on-primary": "#ffffff", "accent": "#5c7f67", "on-accent": "#ffffff", "danger": "#ff5861", "on-danger": "#000000", "success": "#00a96e", "on-success": "#000000", "link": "#fe0075", "link-raised": "#fe0075", "chart-1": "#fe0075", "chart-2": "#8e4162", "chart-3": "#5c7f67", "chart-4": "#00b5ff", "chart-5": "#ffbe00", "chart-6": "#ff5861"},
+      "names": {"surface": "base-100", "on-surface": "base-content", "surface-raised": "base-200", "on-surface-raised": "base-content", "muted": "base-content at 60%", "muted-raised": "base-content at 60%", "line": "base-300", "line-raised": "base-300", "control": "base-content at 20%", "control-raised": "base-content at 20%", "primary": "primary", "on-primary": "primary-content", "accent": "accent", "on-accent": "accent-content", "danger": "error", "on-danger": "error-content", "success": "success", "on-success": "success-content", "link": "primary", "link-raised": "primary", "chart-1": "primary", "chart-2": "secondary", "chart-3": "accent", "chart-4": "info", "chart-5": "warning", "chart-6": "error"},
+      "shape": {"radius-s": "0.5rem", "radius-m": "1rem", "radius-l": "1rem", "border-width": "1px"},
+      "contrast": {"passed": 7, "of": 18, "failing": [
+        {"token": "link", "on": "surface", "ratio": "3.11", "needs": 4.5, "adjusted": "#cc085d", "adjustedRatio": "4.53"},
+        {"token": "link-raised", "on": "surface-raised", "ratio": "2.54", "needs": 4.5, "adjusted": "#b30851", "adjustedRatio": "4.54"},
+        {"token": "on-primary", "on": "primary", "ratio": "3.83", "needs": 4.5, "adjusted": "#191919", "adjustedRatio": "4.58"},
+        {"token": "on-accent", "on": "accent", "ratio": "4.48", "needs": 4.5, "adjusted": "#060606", "adjustedRatio": "4.52"},
+        {"token": "control", "on": "surface", "ratio": "1.63", "needs": 3, "adjusted": "#858383", "adjustedRatio": "3.06"},
+        {"token": "control-raised", "on": "surface-raised", "ratio": "1.60", "needs": 3, "adjusted": "#767474", "adjustedRatio": "3.08"},
+        {"token": "chart-1", "on": "surface-raised", "ratio": "2.54", "needs": 3, "adjusted": "#e6086a", "adjustedRatio": "3.02"},
+        {"token": "chart-3", "on": "surface-raised", "ratio": "2.97", "needs": 3, "adjusted": "#5b7e66", "adjustedRatio": "3.01"},
+        {"token": "chart-4", "on": "surface-raised", "ratio": "1.54", "needs": 3, "adjusted": "#057eb3", "adjustedRatio": "3.00"},
+        {"token": "chart-5", "on": "surface-raised", "ratio": "1.10", "needs": 3, "adjusted": "#986f00", "adjustedRatio": "3.02"},
+        {"token": "chart-6", "on": "surface-raised", "ratio": "2.04", "needs": 3, "adjusted": "#dc3545", "adjustedRatio": "3.00"}
+      ]}
+    },
+    {
+      "name": "daisy-forest",
+      "title": "Forest",
+      "source": "daisy",
+      "scheme": "dark",
+      "colors": {"surface": "#1b1717", "on-surface": "#cac9c9", "surface-raised": "#161212", "on-surface-raised": "#cac9c9", "muted": "#7e7b7b", "muted-raised": "#7b7979", "line": "#110d0d", "line-raised": "#110d0d", "control": "#393635", "control-raised": "#353131", "primary": "#1fb854", "on-primary": "#000000", "accent": "#1fb8ab", "on-accent": "#010c0b", "danger": "#ff5861", "on-danger": "#000000", "success": "#00a96e", "on-success": "#000000", "link": "#1fb854", "link-raised": "#1fb854", "chart-1": "#1fb854", "chart-2": "#1eb88e", "chart-3": "#1fb8ab", "chart-4": "#00b5ff", "chart-5": "#ffbe00", "chart-6": "#ff5861"},
+      "names": {"surface": "base-100", "on-surface": "base-content", "surface-raised": "base-200", "on-surface-raised": "base-content", "muted": "base-content at 60%", "muted-raised": "base-content at 60%", "line": "base-300", "line-raised": "base-300", "control": "base-content at 20%", "control-raised": "base-content at 20%", "primary": "primary", "on-primary": "primary-content", "accent": "accent", "on-accent": "accent-content", "danger": "error", "on-danger": "error-content", "success": "success", "on-success": "success-content", "link": "primary", "link-raised": "primary", "chart-1": "primary", "chart-2": "secondary", "chart-3": "accent", "chart-4": "info", "chart-5": "warning", "chart-6": "error"},
+      "shape": {"radius-s": "2rem", "radius-m": "1rem", "radius-l": "1rem", "border-width": "1px"},
+      "contrast": {"passed": 14, "of": 18, "failing": [
+        {"token": "muted", "on": "surface", "ratio": "4.23", "needs": 4.5, "adjusted": "#848181", "adjustedRatio": "4.60"},
+        {"token": "muted-raised", "on": "surface-raised", "ratio": "4.29", "needs": 4.5, "adjusted": "#7f7d7d", "adjustedRatio": "4.54"},
+        {"token": "control", "on": "surface", "ratio": "1.48", "needs": 3, "adjusted": "#676463", "adjustedRatio": "3.02"},
+        {"token": "control-raised", "on": "surface-raised", "ratio": "1.44", "needs": 3, "adjusted": "#666161", "adjustedRatio": "3.05"}
+      ]}
+    },
+    {
+      "name": "daisy-aqua",
+      "title": "Aqua",
+      "source": "daisy",
+      "scheme": "dark",
+      "colors": {"surface": "#1a368b", "on-surface": "#b8e6fe", "surface-raised": "#162455", "on-surface-raised": "#b8e6fe", "muted": "#739ed1", "muted-raised": "#7093b8", "line": "#091444", "line-raised": "#091444", "control": "#3459a3", "control-raised": "#314875", "primary": "#13ecf3", "on-primary": "#015355", "accent": "#ffe999", "on-accent": "#161309", "danger": "#ff7265", "on-danger": "#180403", "success": "#18a34a", "on-success": "#000a02", "link": "#13ecf3", "link-raised": "#13ecf3", "chart-1": "#13ecf3", "chart-2": "#966fb3", "chart-3": "#ffe999", "chart-4": "#2563eb", "chart-5": "#d97708", "chart-6": "#ff7265"},
+      "names": {"surface": "base-100", "on-surface": "base-content", "surface-raised": "base-200", "on-surface-raised": "base-content", "muted": "base-content at 60%", "muted-raised": "base-content at 60%", "line": "base-300", "line-raised": "base-300", "control": "base-content at 20%", "control-raised": "base-content at 20%", "primary": "primary", "on-primary": "primary-content", "accent": "accent", "on-accent": "accent-content", "danger": "error", "on-danger": "error-content", "success": "success", "on-success": "success-content", "link": "primary", "link-raised": "primary", "chart-1": "primary", "chart-2": "secondary", "chart-3": "accent", "chart-4": "info", "chart-5": "warning", "chart-6": "error"},
+      "shape": {"radius-s": "0.5rem", "radius-m": "1rem", "radius-l": "1rem", "border-width": "1px"},
+      "contrast": {"passed": 14, "of": 18, "failing": [
+        {"token": "muted", "on": "surface", "ratio": "3.87", "needs": 4.5, "adjusted": "#7fabde", "adjustedRatio": "4.51"},
+        {"token": "control", "on": "surface", "ratio": "1.59", "needs": 3, "adjusted": "#5e86d4", "adjustedRatio": "3.00"},
+        {"token": "control-raised", "on": "surface-raised", "ratio": "1.63", "needs": 3, "adjusted": "#5871a2", "adjustedRatio": "3.03"},
+        {"token": "chart-4", "on": "surface-raised", "ratio": "2.86", "needs": 3, "adjusted": "#2968f0", "adjustedRatio": "3.05"}
+      ]}
+    },
+    {
+      "name": "daisy-lofi",
+      "title": "Lofi",
+      "source": "daisy",
+      "scheme": "light",
+      "colors": {"surface": "#ffffff", "on-surface": "#000000", "surface-raised": "#f5f5f5", "on-surface-raised": "#000000", "muted": "#484848", "muted-raised": "#444444", "line": "#ebebeb", "line-raised": "#ebebeb", "control": "#bebebe", "control-raised": "#b6b6b6", "primary": "#0d0d0d", "on-primary": "#ffffff", "accent": "#262626", "on-accent": "#ffffff", "danger": "#ff9181", "on-danger": "#180706", "success": "#69fec3", "on-success": "#04160e", "link": "#0d0d0d", "link-raised": "#0d0d0d", "chart-1": "#0d0d0d", "chart-2": "#1a1919", "chart-3": "#262626", "chart-4": "#5fcfdd", "chart-5": "#ffce69", "chart-6": "#ff9181"},
+      "names": {"surface": "base-100", "on-surface": "base-content", "surface-raised": "base-200", "on-surface-raised": "base-content", "muted": "base-content at 60%", "muted-raised": "base-content at 60%", "line": "base-300", "line-raised": "base-300", "control": "base-content at 20%", "control-raised": "base-content at 20%", "primary": "primary", "on-primary": "primary-content", "accent": "accent", "on-accent": "accent-content", "danger": "error", "on-danger": "error-content", "success": "success", "on-success": "success-content", "link": "primary", "link-raised": "primary", "chart-1": "primary", "chart-2": "secondary", "chart-3": "accent", "chart-4": "info", "chart-5": "warning", "chart-6": "error"},
+      "shape": {"radius-s": "0.25rem", "radius-m": "0.5rem", "radius-l": "0.5rem", "border-width": "1px"},
+      "contrast": {"passed": 13, "of": 18, "failing": [
+        {"token": "control", "on": "surface", "ratio": "1.85", "needs": 3, "adjusted": "#949494", "adjustedRatio": "3.03"},
+        {"token": "control-raised", "on": "surface-raised", "ratio": "1.86", "needs": 3, "adjusted": "#8e8e8e", "adjustedRatio": "3.00"},
+        {"token": "chart-4", "on": "surface-raised", "ratio": "1.68", "needs": 3, "adjusted": "#1d9caa", "adjustedRatio": "3.01"},
+        {"token": "chart-5", "on": "surface-raised", "ratio": "1.34", "needs": 3, "adjusted": "#b38507", "adjustedRatio": "3.06"},
+        {"token": "chart-6", "on": "surface-raised", "ratio": "2.00", "needs": 3, "adjusted": "#d96f60", "adjustedRatio": "3.01"}
+      ]}
+    },
+    {
+      "name": "daisy-pastel",
+      "title": "Pastel",
+      "source": "daisy",
+      "scheme": "light",
+      "colors": {"surface": "#ffffff", "on-surface": "#161616", "surface-raised": "#f9fafb", "on-surface-raised": "#161616", "muted": "#696969", "muted-raised": "#676767", "line": "#e5e6e7", "line-raised": "#e5e6e7", "control": "#cacaca", "control-raised": "#c6c7c7", "primary": "#e9d4ff", "on-primary": "#8000d9", "accent": "#a3f2ce", "on-accent": "#007853", "danger": "#ff9fa0", "on-danger": "#bf0004", "success": "#7af1a7", "on-success": "#008033", "link": "#e9d4ff", "link-raised": "#e9d4ff", "chart-1": "#e9d4ff", "chart-2": "#feccd2", "chart-3": "#a3f2ce", "chart-4": "#51e8fb", "chart-5": "#ffb667", "chart-6": "#ff9fa0"},
+      "names": {"surface": "base-100", "on-surface": "base-content", "surface-raised": "base-200", "on-surface-raised": "base-content", "muted": "base-content at 60%", "muted-raised": "base-content at 60%", "line": "base-300", "line-raised": "base-300", "control": "base-content at 20%", "control-raised": "base-content at 20%", "primary": "primary", "on-primary": "primary-content", "accent": "accent", "on-accent": "accent-content", "danger": "error", "on-danger": "error-content", "success": "success", "on-success": "success-content", "link": "primary", "link-raised": "primary", "chart-1": "primary", "chart-2": "secondary", "chart-3": "accent", "chart-4": "info", "chart-5": "warning", "chart-6": "error"},
+      "shape": {"radius-s": "2rem", "radius-m": "1rem", "radius-l": "1rem", "border-width": "2px"},
+      "contrast": {"passed": 5, "of": 18, "failing": [
+        {"token": "link", "on": "surface", "ratio": "1.37", "needs": 4.5, "adjusted": "#816e94", "adjustedRatio": "4.57"},
+        {"token": "link-raised", "on": "surface-raised", "ratio": "1.31", "needs": 4.5, "adjusted": "#7e6b91", "adjustedRatio": "4.56"},
+        {"token": "on-accent", "on": "accent", "ratio": "4.23", "needs": 4.5, "adjusted": "#047350", "adjustedRatio": "4.51"},
+        {"token": "on-danger", "on": "danger", "ratio": "3.33", "needs": 4.5, "adjusted": "#990405", "adjustedRatio": "4.51"},
+        {"token": "on-success", "on": "success", "ratio": "3.61", "needs": 4.5, "adjusted": "#026f2c", "adjustedRatio": "4.51"},
+        {"token": "control", "on": "surface", "ratio": "1.63", "needs": 3, "adjusted": "#939393", "adjustedRatio": "3.07"},
+        {"token": "control-raised", "on": "surface-raised", "ratio": "1.62", "needs": 3, "adjusted": "#8f9090", "adjustedRatio": "3.06"},
+        {"token": "chart-1", "on": "surface-raised", "ratio": "1.31", "needs": 3, "adjusted": "#9c89b0", "adjustedRatio": "3.03"},
+        {"token": "chart-2", "on": "surface-raised", "ratio": "1.35", "needs": 3, "adjusted": "#b2848a", "adjustedRatio": "3.06"},
+        {"token": "chart-3", "on": "surface-raised", "ratio": "1.24", "needs": 3, "adjusted": "#52a07f", "adjustedRatio": "3.00"},
+        {"token": "chart-4", "on": "surface-raised", "ratio": "1.40", "needs": 3, "adjusted": "#0aa0af", "adjustedRatio": "3.01"},
+        {"token": "chart-5", "on": "surface-raised", "ratio": "1.65", "needs": 3, "adjusted": "#c7822f", "adjustedRatio": "3.01"},
+        {"token": "chart-6", "on": "surface-raised", "ratio": "1.87", "needs": 3, "adjusted": "#d27779", "adjustedRatio": "3.01"}
+      ]}
+    },
+    {
+      "name": "daisy-fantasy",
+      "title": "Fantasy",
+      "source": "daisy",
+      "scheme": "light",
+      "colors": {"surface": "#ffffff", "on-surface": "#1f2937", "surface-raised": "#e8e8e8", "on-surface-raised": "#1f2937", "muted": "#707781", "muted-raised": "#686f79", "line": "#d1d1d1", "line-raised": "#d1d1d1", "control": "#cdd0d3", "control-raised": "#bbbec2", "primary": "#6d0076", "on-primary": "#e3cee4", "accent": "#ff8600", "on-accent": "#180600", "danger": "#ff5861", "on-danger": "#000000", "success": "#00a96e", "on-success": "#000000", "link": "#6d0076", "link-raised": "#6d0076", "chart-1": "#6d0076", "chart-2": "#0075c2", "chart-3": "#ff8600", "chart-4": "#00b5ff", "chart-5": "#ffbe00", "chart-6": "#ff5861"},
+      "names": {"surface": "base-100", "on-surface": "base-content", "surface-raised": "base-200", "on-surface-raised": "base-content", "muted": "base-content at 60%", "muted-raised": "base-content at 60%", "line": "base-300", "line-raised": "base-300", "control": "base-content at 20%", "control-raised": "base-content at 20%", "primary": "primary", "on-primary": "primary-content", "accent": "accent", "on-accent": "accent-content", "danger": "error", "on-danger": "error-content", "success": "success", "on-success": "success-content", "link": "primary", "link-raised": "primary", "chart-1": "primary", "chart-2": "secondary", "chart-3": "accent", "chart-4": "info", "chart-5": "warning", "chart-6": "error"},
+      "shape": {"radius-s": "0.5rem", "radius-m": "1rem", "radius-l": "1rem", "border-width": "1px"},
+      "contrast": {"passed": 11, "of": 18, "failing": [
+        {"token": "muted-raised", "on": "surface-raised", "ratio": "4.14", "needs": 4.5, "adjusted": "#626973", "adjustedRatio": "4.52"},
+        {"token": "control", "on": "surface", "ratio": "1.54", "needs": 3, "adjusted": "#929497", "adjustedRatio": "3.04"},
+        {"token": "control-raised", "on": "surface-raised", "ratio": "1.52", "needs": 3, "adjusted": "#828589", "adjustedRatio": "3.02"},
+        {"token": "chart-3", "on": "surface-raised", "ratio": "1.97", "needs": 3, "adjusted": "#cc6a03", "adjustedRatio": "3.04"},
+        {"token": "chart-4", "on": "surface-raised", "ratio": "1.89", "needs": 3, "adjusted": "#078cc6", "adjustedRatio": "3.07"},
+        {"token": "chart-5", "on": "surface-raised", "ratio": "1.35", "needs": 3, "adjusted": "#a97e0d", "adjustedRatio": "3.01"},
+        {"token": "chart-6", "on": "surface-raised", "ratio": "2.51", "needs": 3, "adjusted": "#ed4652", "adjustedRatio": "3.06"}
+      ]}
+    },
+    {
+      "name": "daisy-wireframe",
+      "title": "Wireframe",
+      "source": "daisy",
+      "scheme": "light",
+      "colors": {"surface": "#ffffff", "on-surface": "#161616", "surface-raised": "#f5f5f5", "on-surface-raised": "#161616", "muted": "#696969", "muted-raised": "#656565", "line": "#ebebeb", "line-raised": "#ebebeb", "control": "#cacaca", "control-raised": "#c3c3c3", "primary": "#d4d4d4", "on-primary": "#242424", "accent": "#d4d4d4", "on-accent": "#242424", "danger": "#9d0410", "on-danger": "#fec8c8", "success": "#006044", "on-success": "#a3f2ce", "link": "#d4d4d4", "link-raised": "#d4d4d4", "chart-1": "#d4d4d4", "chart-2": "#d4d4d4", "chart-3": "#d4d4d4", "chart-4": "#005889", "chart-5": "#963b00", "chart-6": "#9d0410"},
+      "names": {"surface": "base-100", "on-surface": "base-content", "surface-raised": "base-200", "on-surface-raised": "base-content", "muted": "base-content at 60%", "muted-raised": "base-content at 60%", "line": "base-300", "line-raised": "base-300", "control": "base-content at 20%", "control-raised": "base-content at 20%", "primary": "primary", "on-primary": "primary-content", "accent": "accent", "on-accent": "accent-content", "danger": "error", "on-danger": "error-content", "success": "success", "on-success": "success-content", "link": "primary", "link-raised": "primary", "chart-1": "primary", "chart-2": "secondary", "chart-3": "accent", "chart-4": "info", "chart-5": "warning", "chart-6": "error"},
+      "shape": {"radius-s": "0.25rem", "radius-m": "0.25rem", "radius-l": "0.25rem", "border-width": "1px"},
+      "contrast": {"passed": 11, "of": 18, "failing": [
+        {"token": "link", "on": "surface", "ratio": "1.48", "needs": 4.5, "adjusted": "#767676", "adjustedRatio": "4.54"},
+        {"token": "link-raised", "on": "surface-raised", "ratio": "1.35", "needs": 4.5, "adjusted": "#707070", "adjustedRatio": "4.54"},
+        {"token": "control", "on": "surface", "ratio": "1.63", "needs": 3, "adjusted": "#939393", "adjustedRatio": "3.07"},
+        {"token": "control-raised", "on": "surface-raised", "ratio": "1.61", "needs": 3, "adjusted": "#8e8e8e", "adjustedRatio": "3.00"},
+        {"token": "chart-1", "on": "surface-raised", "ratio": "1.35", "needs": 3, "adjusted": "#8d8d8d", "adjustedRatio": "3.04"},
+        {"token": "chart-2", "on": "surface-raised", "ratio": "1.35", "needs": 3, "adjusted": "#8d8d8d", "adjustedRatio": "3.04"},
+        {"token": "chart-3", "on": "surface-raised", "ratio": "1.35", "needs": 3, "adjusted": "#8d8d8d", "adjustedRatio": "3.04"}
+      ]}
+    },
+    {
+      "name": "daisy-black",
+      "title": "Black",
+      "source": "daisy",
+      "scheme": "dark",
+      "colors": {"surface": "#000000", "on-surface": "#d6d6d6", "surface-raised": "#141414", "on-surface-raised": "#d6d6d6", "muted": "#6a6a6a", "muted-raised": "#818181", "line": "#1b1b1b", "line-raised": "#1b1b1b", "control": "#101010", "control-raised": "#353535", "primary": "#3a3a3a", "on-primary": "#ffffff", "accent": "#3a3a3a", "on-accent": "#ffffff", "danger": "#ff0301", "on-danger": "#160000", "success": "#028002", "on-success": "#d3e6d0", "link": "#3a3a3a", "link-raised": "#3a3a3a", "chart-1": "#3a3a3a", "chart-2": "#3a3a3a", "chart-3": "#3a3a3a", "chart-4": "#0000ff", "chart-5": "#ffff00", "chart-6": "#ff0301"},
+      "names": {"surface": "base-100", "on-surface": "base-content", "surface-raised": "base-200", "on-surface-raised": "base-content", "muted": "base-content at 60%", "muted-raised": "base-content at 60%", "line": "base-300", "line-raised": "base-300", "control": "base-content at 20%", "control-raised": "base-content at 20%", "primary": "primary", "on-primary": "primary-content", "accent": "accent", "on-accent": "accent-content", "danger": "error", "on-danger": "error-content", "success": "success", "on-success": "success-content", "link": "primary", "link-raised": "primary", "chart-1": "primary", "chart-2": "secondary", "chart-3": "accent", "chart-4": "info", "chart-5": "warning", "chart-6": "error"},
+      "shape": {"radius-s": "0rem", "radius-m": "0rem", "radius-l": "0rem", "border-width": "1px"},
+      "contrast": {"passed": 8, "of": 18, "failing": [
+        {"token": "muted", "on": "surface", "ratio": "3.88", "needs": 4.5, "adjusted": "#767676", "adjustedRatio": "4.62"},
+        {"token": "link", "on": "surface", "ratio": "1.84", "needs": 4.5, "adjusted": "#757575", "adjustedRatio": "4.55"},
+        {"token": "link-raised", "on": "surface-raised", "ratio": "1.61", "needs": 4.5, "adjusted": "#7e7e7e", "adjustedRatio": "4.53"},
+        {"token": "on-success", "on": "success", "ratio": "3.91", "needs": 4.5, "adjusted": "#e3f7e0", "adjustedRatio": "4.55"},
+        {"token": "control", "on": "surface", "ratio": "1.10", "needs": 3, "adjusted": "#5a5a5a", "adjustedRatio": "3.04"},
+        {"token": "control-raised", "on": "surface-raised", "ratio": "1.50", "needs": 3, "adjusted": "#636363", "adjustedRatio": "3.06"},
+        {"token": "chart-1", "on": "surface-raised", "ratio": "1.61", "needs": 3, "adjusted": "#636363", "adjustedRatio": "3.06"},
+        {"token": "chart-2", "on": "surface-raised", "ratio": "1.61", "needs": 3, "adjusted": "#636363", "adjustedRatio": "3.06"},
+        {"token": "chart-3", "on": "surface-raised", "ratio": "1.61", "needs": 3, "adjusted": "#636363", "adjustedRatio": "3.06"},
+        {"token": "chart-4", "on": "surface-raised", "ratio": "2.14", "needs": 3, "adjusted": "#0e4aff", "adjustedRatio": "3.01"}
+      ]}
+    },
+    {
+      "name": "daisy-luxury",
+      "title": "Luxury",
+      "source": "daisy",
+      "scheme": "dark",
+      "colors": {"surface": "#09090b", "on-surface": "#dca54d", "surface-raised": "#171618", "on-surface-raised": "#dca54d", "muted": "#7e6034", "muted-raised": "#86673b", "line": "#1e1d1f", "line-raised": "#1e1d1f", "control": "#2c2319", "control-raised": "#392f25", "primary": "#ffffff", "on-primary": "#161616", "accent": "#513448", "on-accent": "#dad3d7", "danger": "#ff6f6f", "on-danger": "#160404", "success": "#87d03a", "on-success": "#061001", "link": "#ffffff", "link-raised": "#ffffff", "chart-1": "#ffffff", "chart-2": "#152747", "chart-3": "#513448", "chart-4": "#67c6ff", "chart-5": "#e2d563", "chart-6": "#ff6f6f"},
+      "names": {"surface": "base-100", "on-surface": "base-content", "surface-raised": "base-200", "on-surface-raised": "base-content", "muted": "base-content at 60%", "muted-raised": "base-content at 60%", "line": "base-300", "line-raised": "base-300", "control": "base-content at 20%", "control-raised": "base-content at 20%", "primary": "primary", "on-primary": "primary-content", "accent": "accent", "on-accent": "accent-content", "danger": "error", "on-danger": "error-content", "success": "success", "on-success": "success-content", "link": "primary", "link-raised": "primary", "chart-1": "primary", "chart-2": "secondary", "chart-3": "accent", "chart-4": "info", "chart-5": "warning", "chart-6": "error"},
+      "shape": {"radius-s": "0.5rem", "radius-m": "1rem", "radius-l": "1rem", "border-width": "1px"},
+      "contrast": {"passed": 12, "of": 18, "failing": [
+        {"token": "muted", "on": "surface", "ratio": "3.41", "needs": 4.5, "adjusted": "#927347", "adjustedRatio": "4.51"},
+        {"token": "muted-raised", "on": "surface-raised", "ratio": "3.44", "needs": 4.5, "adjusted": "#9a7a4e", "adjustedRatio": "4.52"},
+        {"token": "control", "on": "surface", "ratio": "1.28", "needs": 3, "adjusted": "#665b50", "adjustedRatio": "3.01"},
+        {"token": "control-raised", "on": "surface-raised", "ratio": "1.38", "needs": 3, "adjusted": "#6d6257", "adjustedRatio": "3.03"},
+        {"token": "chart-2", "on": "surface-raised", "ratio": "1.21", "needs": 3, "adjusted": "#4f6488", "adjustedRatio": "3.01"},
+        {"token": "chart-3", "on": "surface-raised", "ratio": "1.66", "needs": 3, "adjusted": "#795a6f", "adjustedRatio": "3.01"}
+      ]}
+    },
+    {
+      "name": "daisy-dracula",
+      "title": "Dracula",
+      "source": "daisy",
+      "scheme": "dark",
+      "colors": {"surface": "#282a36", "on-surface": "#f8f8f3", "surface-raised": "#232530", "on-surface-raised": "#f8f8f3", "muted": "#9e9fa2", "muted-raised": "#9b9c9f", "line": "#1f202a", "line-raised": "#1f202a", "control": "#4c4e58", "control-raised": "#484a53", "primary": "#ff79c6", "on-primary": "#16050e", "accent": "#ffb86c", "on-accent": "#160d04", "danger": "#ff5555", "on-danger": "#160202", "success": "#51fa7b", "on-success": "#021505", "link": "#ff79c6", "link-raised": "#ff79c6", "chart-1": "#ff79c6", "chart-2": "#bd93f9", "chart-3": "#ffb86c", "chart-4": "#8be9fd", "chart-5": "#f1fa8c", "chart-6": "#ff5555"},
+      "names": {"surface": "base-100", "on-surface": "base-content", "surface-raised": "base-200", "on-surface-raised": "base-content", "muted": "base-content at 60%", "muted-raised": "base-content at 60%", "line": "base-300", "line-raised": "base-300", "control": "base-content at 20%", "control-raised": "base-content at 20%", "primary": "primary", "on-primary": "primary-content", "accent": "accent", "on-accent": "accent-content", "danger": "error", "on-danger": "error-content", "success": "success", "on-success": "success-content", "link": "primary", "link-raised": "primary", "chart-1": "primary", "chart-2": "secondary", "chart-3": "accent", "chart-4": "info", "chart-5": "warning", "chart-6": "error"},
+      "shape": {"radius-s": "0.5rem", "radius-m": "1rem", "radius-l": "1rem", "border-width": "1px"},
+      "contrast": {"passed": 16, "of": 18, "failing": [
+        {"token": "control", "on": "surface", "ratio": "1.72", "needs": 3, "adjusted": "#70737d", "adjustedRatio": "3.00"},
+        {"token": "control-raised", "on": "surface-raised", "ratio": "1.72", "needs": 3, "adjusted": "#6c6e78", "adjustedRatio": "3.00"}
+      ]}
+    },
+    {
+      "name": "daisy-cmyk",
+      "title": "CMYK",
+      "source": "daisy",
+      "scheme": "light",
+      "colors": {"surface": "#ffffff", "on-surface": "#161616", "surface-raised": "#eeeeee", "on-surface-raised": "#161616", "muted": "#696969", "muted-raised": "#636363", "line": "#dedede", "line-raised": "#dedede", "control": "#cacaca", "control-raised": "#bdbdbd", "primary": "#45aeee", "on-primary": "#020b13", "accent": "#fff234", "on-accent": "#161401", "danger": "#e93f33", "on-danger": "#130101", "success": "#823290", "on-success": "#e6d5e9", "link": "#45aeee", "link-raised": "#45aeee", "chart-1": "#45aeee", "chart-2": "#e8488a", "chart-3": "#fff234", "chart-4": "#4ba8c0", "chart-5": "#ee8134", "chart-6": "#e93f33"},
+      "names": {"surface": "base-100", "on-surface": "base-content", "surface-raised": "base-200", "on-surface-raised": "base-content", "muted": "base-content at 60%", "muted-raised": "base-content at 60%", "line": "base-300", "line-raised": "base-300", "control": "base-content at 20%", "control-raised": "base-content at 20%", "primary": "primary", "on-primary": "primary-content", "accent": "accent", "on-accent": "accent-content", "danger": "error", "on-danger": "error-content", "success": "success", "on-success": "success-content", "link": "primary", "link-raised": "primary", "chart-1": "primary", "chart-2": "secondary", "chart-3": "accent", "chart-4": "info", "chart-5": "warning", "chart-6": "error"},
+      "shape": {"radius-s": "0.5rem", "radius-m": "1rem", "radius-l": "1rem", "border-width": "1px"},
+      "contrast": {"passed": 10, "of": 18, "failing": [
+        {"token": "link", "on": "surface", "ratio": "2.45", "needs": 4.5, "adjusted": "#007db8", "adjustedRatio": "4.53"},
+        {"token": "link-raised", "on": "surface-raised", "ratio": "2.11", "needs": 4.5, "adjusted": "#0073a8", "adjustedRatio": "4.50"},
+        {"token": "control", "on": "surface", "ratio": "1.63", "needs": 3, "adjusted": "#939393", "adjustedRatio": "3.07"},
+        {"token": "control-raised", "on": "surface-raised", "ratio": "1.61", "needs": 3, "adjusted": "#888888", "adjustedRatio": "3.05"},
+        {"token": "chart-1", "on": "surface-raised", "ratio": "2.11", "needs": 3, "adjusted": "#1c90ce", "adjustedRatio": "3.05"},
+        {"token": "chart-3", "on": "surface-raised", "ratio": "1.00", "needs": 3, "adjusted": "#948c05", "adjustedRatio": "3.01"},
+        {"token": "chart-4", "on": "surface-raised", "ratio": "2.36", "needs": 3, "adjusted": "#3494ab", "adjustedRatio": "3.03"},
+        {"token": "chart-5", "on": "surface-raised", "ratio": "2.31", "needs": 3, "adjusted": "#d66b14", "adjustedRatio": "3.03"}
+      ]}
+    },
+    {
+      "name": "daisy-autumn",
+      "title": "Autumn",
+      "source": "daisy",
+      "scheme": "light",
+      "colors": {"surface": "#f1f1f1", "on-surface": "#141414", "surface-raised": "#dbdbdb", "on-surface-raised": "#141414", "muted": "#636363", "muted-raised": "#5b5b5b", "line": "#c5c5c5", "line-raised": "#c5c5c5", "control": "#bfbfbf", "control-raised": "#aeaeae", "primary": "#8c0327", "on-primary": "#edd0d0", "accent": "#d59b6b", "on-accent": "#100904", "danger": "#d40014", "on-danger": "#ffd4d1", "success": "#499380", "on-success": "#020806", "link": "#8c0327", "link-raised": "#8c0327", "chart-1": "#8c0327", "chart-2": "#d85251", "chart-3": "#d59b6b", "chart-4": "#44adbb", "chart-5": "#e97f16", "chart-6": "#d40014"},
+      "names": {"surface": "base-100", "on-surface": "base-content", "surface-raised": "base-200", "on-surface-raised": "base-content", "muted": "base-content at 60%", "muted-raised": "base-content at 60%", "line": "base-300", "line-raised": "base-300", "control": "base-content at 20%", "control-raised": "base-content at 20%", "primary": "primary", "on-primary": "primary-content", "accent": "accent", "on-accent": "accent-content", "danger": "error", "on-danger": "error-content", "success": "success", "on-success": "success-content", "link": "primary", "link-raised": "primary", "chart-1": "primary", "chart-2": "secondary", "chart-3": "accent", "chart-4": "info", "chart-5": "warning", "chart-6": "error"},
+      "shape": {"radius-s": "0.5rem", "radius-m": "1rem", "radius-l": "1rem", "border-width": "1px"},
+      "contrast": {"passed": 11, "of": 18, "failing": [
+        {"token": "on-danger", "on": "danger", "ratio": "4.09", "needs": 4.5, "adjusted": "#ffe2e0", "adjustedRatio": "4.51"},
+        {"token": "control", "on": "surface", "ratio": "1.62", "needs": 3, "adjusted": "#8a8a8a", "adjustedRatio": "3.05"},
+        {"token": "control-raised", "on": "surface-raised", "ratio": "1.60", "needs": 3, "adjusted": "#7c7c7c", "adjustedRatio": "3.01"},
+        {"token": "chart-2", "on": "surface-raised", "ratio": "2.89", "needs": 3, "adjusted": "#d44f4e", "adjustedRatio": "3.01"},
+        {"token": "chart-3", "on": "surface-raised", "ratio": "1.73", "needs": 3, "adjusted": "#a66f40", "adjustedRatio": "3.05"},
+        {"token": "chart-4", "on": "surface-raised", "ratio": "1.91", "needs": 3, "adjusted": "#0d8997", "adjustedRatio": "3.00"},
+        {"token": "chart-5", "on": "surface-raised", "ratio": "2.01", "needs": 3, "adjusted": "#be6400", "adjustedRatio": "3.02"}
+      ]}
+    },
+    {
+      "name": "daisy-business",
+      "title": "Business",
+      "source": "daisy",
+      "scheme": "dark",
+      "colors": {"surface": "#202020", "on-surface": "#cdcdcd", "surface-raised": "#1c1c1c", "on-surface-raised": "#cdcdcd", "muted": "#828282", "muted-raised": "#808080", "line": "#181818", "line-raised": "#181818", "control": "#3e3e3e", "control-raised": "#3b3b3b", "primary": "#1c4e80", "on-primary": "#d0dae5", "accent": "#ea6947", "on-accent": "#130402", "danger": "#ac3e31", "on-danger": "#f2d8d4", "success": "#6bb187", "on-success": "#040b07", "link": "#1c4e80", "link-raised": "#1c4e80", "chart-1": "#1c4e80", "chart-2": "#7c909a", "chart-3": "#ea6947", "chart-4": "#0291d5", "chart-5": "#dbae5a", "chart-6": "#ac3e31"},
+      "names": {"surface": "base-100", "on-surface": "base-content", "surface-raised": "base-200", "on-surface-raised": "base-content", "muted": "base-content at 60%", "muted-raised": "base-content at 60%", "line": "base-300", "line-raised": "base-300", "control": "base-content at 20%", "control-raised": "base-content at 20%", "primary": "primary", "on-primary": "primary-content", "accent": "accent", "on-accent": "accent-content", "danger": "error", "on-danger": "error-content", "success": "success", "on-success": "success-content", "link": "primary", "link-raised": "primary", "chart-1": "primary", "chart-2": "secondary", "chart-3": "accent", "chart-4": "info", "chart-5": "warning", "chart-6": "error"},
+      "shape": {"radius-s": "0.25rem", "radius-m": "0.25rem", "radius-l": "0.25rem", "border-width": "1px"},
+      "contrast": {"passed": 9, "of": 18, "failing": [
+        {"token": "muted", "on": "surface", "ratio": "4.23", "needs": 4.5, "adjusted": "#888888", "adjustedRatio": "4.59"},
+        {"token": "link", "on": "surface", "ratio": "1.90", "needs": 4.5, "adjusted": "#588ac1", "adjustedRatio": "4.51"},
+        {"token": "muted-raised", "on": "surface-raised", "ratio": "4.31", "needs": 4.5, "adjusted": "#848484", "adjustedRatio": "4.55"},
+        {"token": "link-raised", "on": "surface-raised", "ratio": "1.98", "needs": 4.5, "adjusted": "#5587bd", "adjustedRatio": "4.53"},
+        {"token": "on-danger", "on": "danger", "ratio": "4.45", "needs": 4.5, "adjusted": "#f4dad6", "adjustedRatio": "4.54"},
+        {"token": "control", "on": "surface", "ratio": "1.52", "needs": 3, "adjusted": "#6a6a6a", "adjustedRatio": "3.01"},
+        {"token": "control-raised", "on": "surface-raised", "ratio": "1.52", "needs": 3, "adjusted": "#676767", "adjustedRatio": "3.01"},
+        {"token": "chart-1", "on": "surface-raised", "ratio": "1.98", "needs": 3, "adjusted": "#396b9f", "adjustedRatio": "3.06"},
+        {"token": "chart-6", "on": "surface-raised", "ratio": "2.83", "needs": 3, "adjusted": "#b14335", "adjustedRatio": "3.02"}
+      ]}
+    },
+    {
+      "name": "daisy-acid",
+      "title": "Acid",
+      "source": "daisy",
+      "scheme": "light",
+      "colors": {"surface": "#f8f8f8", "on-surface": "#000000", "surface-raised": "#eeeeee", "on-surface-raised": "#000000", "muted": "#454545", "muted-raised": "#424242", "line": "#e1e1e1", "line-raised": "#e1e1e1", "control": "#b8b8b8", "control-raised": "#b1b1b1", "primary": "#ff00ff", "on-primary": "#180017", "accent": "#c8ff00", "on-accent": "#0f1600", "danger": "#ff0000", "on-danger": "#190000", "success": "#00ff8a", "on-success": "#001607", "link": "#ff00ff", "link-raised": "#ff00ff", "chart-1": "#ff00ff", "chart-2": "#ff6e00", "chart-3": "#c8ff00", "chart-4": "#007fff", "chart-5": "#ffe200", "chart-6": "#ff0000"},
+      "names": {"surface": "base-100", "on-surface": "base-content", "surface-raised": "base-200", "on-surface-raised": "base-content", "muted": "base-content at 60%", "muted-raised": "base-content at 60%", "line": "base-300", "line-raised": "base-300", "control": "base-content at 20%", "control-raised": "base-content at 20%", "primary": "primary", "on-primary": "primary-content", "accent": "accent", "on-accent": "accent-content", "danger": "error", "on-danger": "error-content", "success": "success", "on-success": "success-content", "link": "primary", "link-raised": "primary", "chart-1": "primary", "chart-2": "secondary", "chart-3": "accent", "chart-4": "info", "chart-5": "warning", "chart-6": "error"},
+      "shape": {"radius-s": "1rem", "radius-m": "1rem", "radius-l": "1rem", "border-width": "1px"},
+      "contrast": {"passed": 10, "of": 18, "failing": [
+        {"token": "link", "on": "surface", "ratio": "2.95", "needs": 4.5, "adjusted": "#c80ec8", "adjustedRatio": "4.54"},
+        {"token": "link-raised", "on": "surface-raised", "ratio": "2.70", "needs": 4.5, "adjusted": "#bf06bf", "adjustedRatio": "4.53"},
+        {"token": "control", "on": "surface", "ratio": "1.86", "needs": 3, "adjusted": "#909090", "adjustedRatio": "3.00"},
+        {"token": "control-raised", "on": "surface-raised", "ratio": "1.84", "needs": 3, "adjusted": "#898989", "adjustedRatio": "3.01"},
+        {"token": "chart-1", "on": "surface-raised", "ratio": "2.70", "needs": 3, "adjusted": "#ef12ef", "adjustedRatio": "3.01"},
+        {"token": "chart-2", "on": "surface-raised", "ratio": "2.41", "needs": 3, "adjusted": "#e2620a", "adjustedRatio": "3.02"},
+        {"token": "chart-3", "on": "surface-raised", "ratio": "1.01", "needs": 3, "adjusted": "#739405", "adjustedRatio": "3.03"},
+        {"token": "chart-5", "on": "surface-raised", "ratio": "1.12", "needs": 3, "adjusted": "#9b890a", "adjustedRatio": "3.02"}
+      ]}
+    },
+    {
+      "name": "daisy-lemonade",
+      "title": "Lemonade",
+      "source": "daisy",
+      "scheme": "light",
+      "colors": {"surface": "#f8fdef", "on-surface": "#151614", "surface-raised": "#e1e6d9", "on-surface-raised": "#151614", "muted": "#666862", "muted-raised": "#5e605a", "line": "#cbcfc3", "line-raised": "#cbcfc3", "control": "#c5c9be", "control-raised": "#b3b7ad", "primary": "#419400", "on-primary": "#010800", "accent": "#edd000", "on-accent": "#141000", "danger": "#efc6c2", "on-danger": "#140e0e", "success": "#b9dbc6", "on-success": "#0d110e", "link": "#419400", "link-raised": "#419400", "chart-1": "#419400", "chart-2": "#bdc000", "chart-3": "#edd000", "chart-4": "#b1d9e9", "chart-5": "#d7d3b0", "chart-6": "#efc6c2"},
+      "names": {"surface": "base-100", "on-surface": "base-content", "surface-raised": "base-200", "on-surface-raised": "base-content", "muted": "base-content at 60%", "muted-raised": "base-content at 60%", "line": "base-300", "line-raised": "base-300", "control": "base-content at 20%", "control-raised": "base-content at 20%", "primary": "primary", "on-primary": "primary-content", "accent": "accent", "on-accent": "accent-content", "danger": "error", "on-danger": "error-content", "success": "success", "on-success": "success-content", "link": "primary", "link-raised": "primary", "chart-1": "primary", "chart-2": "secondary", "chart-3": "accent", "chart-4": "info", "chart-5": "warning", "chart-6": "error"},
+      "shape": {"radius-s": "0.5rem", "radius-m": "1rem", "radius-l": "1rem", "border-width": "1px"},
+      "contrast": {"passed": 9, "of": 18, "failing": [
+        {"token": "link", "on": "surface", "ratio": "3.71", "needs": 4.5, "adjusted": "#3a8307", "adjustedRatio": "4.58"},
+        {"token": "link-raised", "on": "surface-raised", "ratio": "3.02", "needs": 4.5, "adjusted": "#317400", "adjustedRatio": "4.55"},
+        {"token": "control", "on": "surface", "ratio": "1.62", "needs": 3, "adjusted": "#8f9288", "adjustedRatio": "3.05"},
+        {"token": "control-raised", "on": "surface-raised", "ratio": "1.60", "needs": 3, "adjusted": "#7f8379", "adjustedRatio": "3.04"},
+        {"token": "chart-2", "on": "surface-raised", "ratio": "1.54", "needs": 3, "adjusted": "#848606", "adjustedRatio": "3.06"},
+        {"token": "chart-3", "on": "surface-raised", "ratio": "1.21", "needs": 3, "adjusted": "#958206", "adjustedRatio": "3.01"},
+        {"token": "chart-4", "on": "surface-raised", "ratio": "1.18", "needs": 3, "adjusted": "#628796", "adjustedRatio": "3.04"},
+        {"token": "chart-5", "on": "surface-raised", "ratio": "1.19", "needs": 3, "adjusted": "#878363", "adjustedRatio": "3.02"},
+        {"token": "chart-6", "on": "surface-raised", "ratio": "1.22", "needs": 3, "adjusted": "#9e7975", "adjustedRatio": "3.03"}
+      ]}
+    },
+    {
+      "name": "daisy-night",
+      "title": "Night",
+      "source": "daisy",
+      "scheme": "dark",
+      "colors": {"surface": "#0f172a", "on-surface": "#c9cbd0", "surface-raised": "#0c1425", "on-surface-raised": "#c9cbd0", "muted": "#777d89", "muted-raised": "#767b87", "line": "#0a1120", "line-raised": "#0a1120", "control": "#2e3648", "control-raised": "#2c3444", "primary": "#3abdf7", "on-primary": "#010d15", "accent": "#f471b5", "on-accent": "#14040c", "danger": "#fb7085", "on-danger": "#150406", "success": "#2fd4bf", "on-success": "#01100d", "link": "#3abdf7", "link-raised": "#3abdf7", "chart-1": "#3abdf7", "chart-2": "#818cf8", "chart-3": "#f471b5", "chart-4": "#0ca5e9", "chart-5": "#f4bf51", "chart-6": "#fb7085"},
+      "names": {"surface": "base-100", "on-surface": "base-content", "surface-raised": "base-200", "on-surface-raised": "base-content", "muted": "base-content at 60%", "muted-raised": "base-content at 60%", "line": "base-300", "line-raised": "base-300", "control": "base-content at 20%", "control-raised": "base-content at 20%", "primary": "primary", "on-primary": "primary-content", "accent": "accent", "on-accent": "accent-content", "danger": "error", "on-danger": "error-content", "success": "success", "on-success": "success-content", "link": "primary", "link-raised": "primary", "chart-1": "primary", "chart-2": "secondary", "chart-3": "accent", "chart-4": "info", "chart-5": "warning", "chart-6": "error"},
+      "shape": {"radius-s": "0.5rem", "radius-m": "1rem", "radius-l": "1rem", "border-width": "1px"},
+      "contrast": {"passed": 14, "of": 18, "failing": [
+        {"token": "muted", "on": "surface", "ratio": "4.31", "needs": 4.5, "adjusted": "#7a808c", "adjustedRatio": "4.50"},
+        {"token": "muted-raised", "on": "surface-raised", "ratio": "4.33", "needs": 4.5, "adjusted": "#797e8a", "adjustedRatio": "4.52"},
+        {"token": "control", "on": "surface", "ratio": "1.47", "needs": 3, "adjusted": "#5b6478", "adjustedRatio": "3.00"},
+        {"token": "control-raised", "on": "surface-raised", "ratio": "1.47", "needs": 3, "adjusted": "#5a6375", "adjustedRatio": "3.04"}
+      ]}
+    },
+    {
+      "name": "daisy-coffee",
+      "title": "Coffee",
+      "source": "daisy",
+      "scheme": "dark",
+      "colors": {"surface": "#261b25", "on-surface": "#c59f61", "surface-raised": "#1e151d", "on-surface-raised": "#c59f61", "muted": "#80664b", "muted-raised": "#7c6347", "line": "#120a11", "line-raised": "#120a11", "control": "#423332", "control-raised": "#3b2d2b", "primary": "#db924c", "on-primary": "#110802", "accent": "#11576d", "on-accent": "#d0dbe0", "danger": "#fc9581", "on-danger": "#150806", "success": "#9db787", "on-success": "#090c07", "link": "#db924c", "link-raised": "#db924c", "chart-1": "#db924c", "chart-2": "#273e3f", "chart-3": "#11576d", "chart-4": "#8ecac1", "chart-5": "#ffd260", "chart-6": "#fc9581"},
+      "names": {"surface": "base-100", "on-surface": "base-content", "surface-raised": "base-200", "on-surface-raised": "base-content", "muted": "base-content at 60%", "muted-raised": "base-content at 60%", "line": "base-300", "line-raised": "base-300", "control": "base-content at 20%", "control-raised": "base-content at 20%", "primary": "primary", "on-primary": "primary-content", "accent": "accent", "on-accent": "accent-content", "danger": "error", "on-danger": "error-content", "success": "success", "on-success": "success-content", "link": "primary", "link-raised": "primary", "chart-1": "primary", "chart-2": "secondary", "chart-3": "accent", "chart-4": "info", "chart-5": "warning", "chart-6": "error"},
+      "shape": {"radius-s": "0.5rem", "radius-m": "1rem", "radius-l": "1rem", "border-width": "1px"},
+      "contrast": {"passed": 12, "of": 18, "failing": [
+        {"token": "muted", "on": "surface", "ratio": "3.09", "needs": 4.5, "adjusted": "#9d8266", "adjustedRatio": "4.59"},
+        {"token": "muted-raised", "on": "surface-raised", "ratio": "3.16", "needs": 4.5, "adjusted": "#967c5f", "adjustedRatio": "4.52"},
+        {"token": "control", "on": "surface", "ratio": "1.38", "needs": 3, "adjusted": "#766564", "adjustedRatio": "3.01"},
+        {"token": "control-raised", "on": "surface-raised", "ratio": "1.35", "needs": 3, "adjusted": "#71615f", "adjustedRatio": "3.03"},
+        {"token": "chart-2", "on": "surface-raised", "ratio": "1.56", "needs": 3, "adjusted": "#50696a", "adjustedRatio": "3.02"},
+        {"token": "chart-3", "on": "surface-raised", "ratio": "2.20", "needs": 3, "adjusted": "#2c6c83", "adjustedRatio": "3.03"}
+      ]}
+    },
+    {
+      "name": "daisy-winter",
+      "title": "Winter",
+      "source": "daisy",
+      "scheme": "light",
+      "colors": {"surface": "#ffffff", "on-surface": "#394e6a", "surface-raised": "#f2f7fe", "on-surface-raised": "#394e6a", "muted": "#8391a4", "muted-raised": "#7e8ea3", "line": "#e3e9f4", "line-raised": "#e3e9f4", "control": "#d4d9e0", "control-raised": "#cad3df", "primary": "#0069ff", "on-primary": "#cee4ff", "accent": "#c148ac", "on-accent": "#0e020b", "danger": "#e58b8b", "on-danger": "#120707", "success": "#81cfd1", "on-success": "#060f10", "link": "#0069ff", "link-raised": "#0069ff", "chart-1": "#0069ff", "chart-2": "#463aa2", "chart-3": "#c148ac", "chart-4": "#94e7fb", "chart-5": "#efd7bc", "chart-6": "#e58b8b"},
+      "names": {"surface": "base-100", "on-surface": "base-content", "surface-raised": "base-200", "on-surface-raised": "base-content", "muted": "base-content at 60%", "muted-raised": "base-content at 60%", "line": "base-300", "line-raised": "base-300", "control": "base-content at 20%", "control-raised": "base-content at 20%", "primary": "primary", "on-primary": "primary-content", "accent": "accent", "on-accent": "accent-content", "danger": "error", "on-danger": "error-content", "success": "success", "on-success": "success-content", "link": "primary", "link-raised": "primary", "chart-1": "primary", "chart-2": "secondary", "chart-3": "accent", "chart-4": "info", "chart-5": "warning", "chart-6": "error"},
+      "shape": {"radius-s": "0.5rem", "radius-m": "1rem", "radius-l": "1rem", "border-width": "1px"},
+      "contrast": {"passed": 9, "of": 18, "failing": [
+        {"token": "muted", "on": "surface", "ratio": "3.20", "needs": 4.5, "adjusted": "#6a788a", "adjustedRatio": "4.50"},
+        {"token": "muted-raised", "on": "surface-raised", "ratio": "3.10", "needs": 4.5, "adjusted": "#627286", "adjustedRatio": "4.56"},
+        {"token": "link-raised", "on": "surface-raised", "ratio": "4.37", "needs": 4.5, "adjusted": "#0166f9", "adjustedRatio": "4.56"},
+        {"token": "on-primary", "on": "primary", "ratio": "3.62", "needs": 4.5, "adjusted": "#f8fbff", "adjustedRatio": "4.53"},
+        {"token": "control", "on": "surface", "ratio": "1.41", "needs": 3, "adjusted": "#90959c", "adjustedRatio": "3.01"},
+        {"token": "control-raised", "on": "surface-raised", "ratio": "1.40", "needs": 3, "adjusted": "#87909b", "adjustedRatio": "3.00"},
+        {"token": "chart-4", "on": "surface-raised", "ratio": "1.29", "needs": 3, "adjusted": "#469aad", "adjustedRatio": "3.00"},
+        {"token": "chart-5", "on": "surface-raised", "ratio": "1.29", "needs": 3, "adjusted": "#a08a71", "adjustedRatio": "3.06"},
+        {"token": "chart-6", "on": "surface-raised", "ratio": "2.32", "needs": 3, "adjusted": "#cd7676", "adjustedRatio": "3.02"}
+      ]}
+    },
+    {
+      "name": "daisy-dim",
+      "title": "Dim",
+      "source": "daisy",
+      "scheme": "dark",
+      "colors": {"surface": "#2a303c", "on-surface": "#b2ccd6", "surface-raised": "#242933", "on-surface-raised": "#b2ccd6", "muted": "#788995", "muted-raised": "#758690", "line": "#20252e", "line-raised": "#20252e", "control": "#424c58", "control-raised": "#3d4650", "primary": "#9fe88d", "on-primary": "#091307", "accent": "#c792e9", "on-accent": "#0e0813", "danger": "#ffae9b", "on-danger": "#160b09", "success": "#62efbd", "on-success": "#03140d", "link": "#9fe88d", "link-raised": "#9fe88d", "chart-1": "#9fe88d", "chart-2": "#ff7d5d", "chart-3": "#c792e9", "chart-4": "#28ebff", "chart-5": "#efd057", "chart-6": "#ffae9b"},
+      "names": {"surface": "base-100", "on-surface": "base-content", "surface-raised": "base-200", "on-surface-raised": "base-content", "muted": "base-content at 60%", "muted-raised": "base-content at 60%", "line": "base-300", "line-raised": "base-300", "control": "base-content at 20%", "control-raised": "base-content at 20%", "primary": "primary", "on-primary": "primary-content", "accent": "accent", "on-accent": "accent-content", "danger": "error", "on-danger": "error-content", "success": "success", "on-success": "success-content", "link": "primary", "link-raised": "primary", "chart-1": "primary", "chart-2": "secondary", "chart-3": "accent", "chart-4": "info", "chart-5": "warning", "chart-6": "error"},
+      "shape": {"radius-s": "0.5rem", "radius-m": "1rem", "radius-l": "1rem", "border-width": "1px"},
+      "contrast": {"passed": 14, "of": 18, "failing": [
+        {"token": "muted", "on": "surface", "ratio": "3.66", "needs": 4.5, "adjusted": "#889aa6", "adjustedRatio": "4.55"},
+        {"token": "muted-raised", "on": "surface-raised", "ratio": "3.86", "needs": 4.5, "adjusted": "#81929c", "adjustedRatio": "4.53"},
+        {"token": "control", "on": "surface", "ratio": "1.51", "needs": 3, "adjusted": "#707b88", "adjustedRatio": "3.07"},
+        {"token": "control-raised", "on": "surface-raised", "ratio": "1.52", "needs": 3, "adjusted": "#69737e", "adjustedRatio": "3.02"}
+      ]}
+    },
+    {
+      "name": "daisy-nord",
+      "title": "Nord",
+      "source": "daisy",
+      "scheme": "light",
+      "colors": {"surface": "#eceff4", "on-surface": "#2e3440", "surface-raised": "#e5e9f0", "on-surface-raised": "#2e3440", "muted": "#747983", "muted-raised": "#717782", "line": "#d8dee9", "line-raised": "#d8dee9", "control": "#c2c6cd", "control-raised": "#bdc1ca", "primary": "#5e81ac", "on-primary": "#03060b", "accent": "#88c0d0", "on-accent": "#070d10", "danger": "#bf616a", "on-danger": "#0d0304", "success": "#a3be8d", "on-success": "#0a0d07", "link": "#5e81ac", "link-raised": "#5e81ac", "chart-1": "#5e81ac", "chart-2": "#81a1c1", "chart-3": "#88c0d0", "chart-4": "#b48ead", "chart-5": "#ebcb8b", "chart-6": "#bf616a"},
+      "names": {"surface": "base-100", "on-surface": "base-content", "surface-raised": "base-200", "on-surface-raised": "base-content", "muted": "base-content at 60%", "muted-raised": "base-content at 60%", "line": "base-300", "line-raised": "base-300", "control": "base-content at 20%", "control-raised": "base-content at 20%", "primary": "primary", "on-primary": "primary-content", "accent": "accent", "on-accent": "accent-content", "danger": "error", "on-danger": "error-content", "success": "success", "on-success": "success-content", "link": "primary", "link-raised": "primary", "chart-1": "primary", "chart-2": "secondary", "chart-3": "accent", "chart-4": "info", "chart-5": "warning", "chart-6": "error"},
+      "shape": {"radius-s": "0.25rem", "radius-m": "0.5rem", "radius-l": "0.5rem", "border-width": "1px"},
+      "contrast": {"passed": 8, "of": 18, "failing": [
+        {"token": "muted", "on": "surface", "ratio": "3.79", "needs": 4.5, "adjusted": "#686d77", "adjustedRatio": "4.50"},
+        {"token": "link", "on": "surface", "ratio": "3.49", "needs": 4.5, "adjusted": "#4c6e98", "adjustedRatio": "4.56"},
+        {"token": "muted-raised", "on": "surface-raised", "ratio": "3.69", "needs": 4.5, "adjusted": "#636973", "adjustedRatio": "4.53"},
+        {"token": "link-raised", "on": "surface-raised", "ratio": "3.30", "needs": 4.5, "adjusted": "#496b95", "adjustedRatio": "4.51"},
+        {"token": "control", "on": "surface", "ratio": "1.48", "needs": 3, "adjusted": "#868990", "adjustedRatio": "3.03"},
+        {"token": "control-raised", "on": "surface-raised", "ratio": "1.48", "needs": 3, "adjusted": "#81858d", "adjustedRatio": "3.03"},
+        {"token": "chart-2", "on": "surface-raised", "ratio": "2.21", "needs": 3, "adjusted": "#6989a8", "adjustedRatio": "3.00"},
+        {"token": "chart-3", "on": "surface-raised", "ratio": "1.64", "needs": 3, "adjusted": "#568d9c", "adjustedRatio": "3.03"},
+        {"token": "chart-4", "on": "surface-raised", "ratio": "2.32", "needs": 3, "adjusted": "#9e7997", "adjustedRatio": "3.06"},
+        {"token": "chart-5", "on": "surface-raised", "ratio": "1.28", "needs": 3, "adjusted": "#9f8143", "adjustedRatio": "3.02"}
+      ]}
+    },
+    {
+      "name": "daisy-sunset",
+      "title": "Sunset",
+      "source": "daisy",
+      "scheme": "dark",
+      "colors": {"surface": "#121c22", "on-surface": "#9fb9d0", "surface-raised": "#0e171e", "on-surface-raised": "#9fb9d0", "muted": "#627585", "muted-raised": "#607283", "line": "#091319", "line-raised": "#091319", "control": "#2a3740", "control-raised": "#27333d", "primary": "#ff865b", "on-primary": "#160603", "accent": "#b387fa", "on-accent": "#0c0615", "danger": "#ffbbbd", "on-danger": "#160d0d", "success": "#addfad", "on-success": "#0b120b", "link": "#ff865b", "link-raised": "#ff865b", "chart-1": "#ff865b", "chart-2": "#fd6f9c", "chart-3": "#b387fa", "chart-4": "#89e0eb", "chart-5": "#f1c892", "chart-6": "#ffbbbd"},
+      "names": {"surface": "base-100", "on-surface": "base-content", "surface-raised": "base-200", "on-surface-raised": "base-content", "muted": "base-content at 60%", "muted-raised": "base-content at 60%", "line": "base-300", "line-raised": "base-300", "control": "base-content at 20%", "control-raised": "base-content at 20%", "primary": "primary", "on-primary": "primary-content", "accent": "accent", "on-accent": "accent-content", "danger": "error", "on-danger": "error-content", "success": "success", "on-success": "success-content", "link": "primary", "link-raised": "primary", "chart-1": "primary", "chart-2": "secondary", "chart-3": "accent", "chart-4": "info", "chart-5": "warning", "chart-6": "error"},
+      "shape": {"radius-s": "0.5rem", "radius-m": "1rem", "radius-l": "1rem", "border-width": "1px"},
+      "contrast": {"passed": 14, "of": 18, "failing": [
+        {"token": "muted", "on": "surface", "ratio": "3.62", "needs": 4.5, "adjusted": "#728596", "adjustedRatio": "4.53"},
+        {"token": "muted-raised", "on": "surface-raised", "ratio": "3.64", "needs": 4.5, "adjusted": "#708294", "adjustedRatio": "4.57"},
+        {"token": "control", "on": "surface", "ratio": "1.41", "needs": 3, "adjusted": "#5a6872", "adjustedRatio": "3.01"},
+        {"token": "control-raised", "on": "surface-raised", "ratio": "1.40", "needs": 3, "adjusted": "#586570", "adjustedRatio": "3.02"}
+      ]}
+    },
+    {
+      "name": "daisy-caramellatte",
+      "title": "Caramel latte",
+      "source": "daisy",
+      "scheme": "light",
+      "colors": {"surface": "#fff7ed", "on-surface": "#7c2808", "surface-raised": "#feecd3", "on-surface-raised": "#7c2808", "muted": "#b37a65", "muted-raised": "#b2755a", "line": "#ffd6a7", "line-raised": "#ffd6a7", "control": "#e7ccbe", "control-raised": "#e5c3a9", "primary": "#000000", "on-primary": "#ffffff", "accent": "#8c3f27", "on-accent": "#ffd6a7", "danger": "#ff6266", "on-danger": "#801518", "success": "#006044", "on-success": "#ffd6a7", "link": "#000000", "link-raised": "#000000", "chart-1": "#000000", "chart-2": "#370a00", "chart-3": "#8c3f27", "chart-4": "#193ab7", "chart-5": "#fcb700", "chart-6": "#ff6266"},
+      "names": {"surface": "base-100", "on-surface": "base-content", "surface-raised": "base-200", "on-surface-raised": "base-content", "muted": "base-content at 60%", "muted-raised": "base-content at 60%", "line": "base-300", "line-raised": "base-300", "control": "base-content at 20%", "control-raised": "base-content at 20%", "primary": "primary", "on-primary": "primary-content", "accent": "accent", "on-accent": "accent-content", "danger": "error", "on-danger": "error-content", "success": "success", "on-success": "success-content", "link": "primary", "link-raised": "primary", "chart-1": "primary", "chart-2": "secondary", "chart-3": "accent", "chart-4": "info", "chart-5": "warning", "chart-6": "error"},
+      "shape": {"radius-s": "0.5rem", "radius-m": "1rem", "radius-l": "1rem", "border-width": "2px"},
+      "contrast": {"passed": 11, "of": 18, "failing": [
+        {"token": "muted", "on": "surface", "ratio": "3.35", "needs": 4.5, "adjusted": "#9b6450", "adjustedRatio": "4.56"},
+        {"token": "muted-raised", "on": "surface-raised", "ratio": "3.25", "needs": 4.5, "adjusted": "#985e43", "adjustedRatio": "4.51"},
+        {"token": "on-danger", "on": "danger", "ratio": "3.52", "needs": 4.5, "adjusted": "#680009", "adjustedRatio": "4.51"},
+        {"token": "control", "on": "surface", "ratio": "1.43", "needs": 3, "adjusted": "#a38a7d", "adjustedRatio": "3.04"},
+        {"token": "control-raised", "on": "surface-raised", "ratio": "1.42", "needs": 3, "adjusted": "#a3836b", "adjustedRatio": "3.01"},
+        {"token": "chart-5", "on": "surface-raised", "ratio": "1.52", "needs": 3, "adjusted": "#b18007", "adjustedRatio": "3.04"},
+        {"token": "chart-6", "on": "surface-raised", "ratio": "2.52", "needs": 3, "adjusted": "#ed5157", "adjustedRatio": "3.06"}
+      ]}
+    },
+    {
+      "name": "daisy-abyss",
+      "title": "Abyss",
+      "source": "daisy",
+      "scheme": "dark",
+      "colors": {"surface": "#001e29", "on-surface": "#ffd6a7", "surface-raised": "#00111d", "on-surface-raised": "#ffd6a7", "muted": "#928773", "muted-raised": "#8d806e", "line": "#000611", "line-raised": "#000611", "control": "#2f3f41", "control-raised": "#293337", "primary": "#bdff00", "on-primary": "#427600", "accent": "#505050", "on-accent": "#f8f8f8", "danger": "#f04e4f", "on-danger": "#690000", "success": "#01df72", "on-success": "#022d14", "link": "#bdff00", "link-raised": "#bdff00", "chart-1": "#bdff00", "chart-2": "#cebef4", "chart-3": "#505050", "chart-4": "#00bafe", "chart-5": "#ffbf00", "chart-6": "#f04e4f"},
+      "names": {"surface": "base-100", "on-surface": "base-content", "surface-raised": "base-200", "on-surface-raised": "base-content", "muted": "base-content at 60%", "muted-raised": "base-content at 60%", "line": "base-300", "line-raised": "base-300", "control": "base-content at 20%", "control-raised": "base-content at 20%", "primary": "primary", "on-primary": "primary-content", "accent": "accent", "on-accent": "accent-content", "danger": "error", "on-danger": "error-content", "success": "success", "on-success": "success-content", "link": "primary", "link-raised": "primary", "chart-1": "primary", "chart-2": "secondary", "chart-3": "accent", "chart-4": "info", "chart-5": "warning", "chart-6": "error"},
+      "shape": {"radius-s": "0.25rem", "radius-m": "0.5rem", "radius-l": "0.5rem", "border-width": "1px"},
+      "contrast": {"passed": 14, "of": 18, "failing": [
+        {"token": "on-danger", "on": "danger", "ratio": "3.69", "needs": 4.5, "adjusted": "#4c0000", "adjustedRatio": "4.51"},
+        {"token": "control", "on": "surface", "ratio": "1.56", "needs": 3, "adjusted": "#586a6c", "adjustedRatio": "3.03"},
+        {"token": "control-raised", "on": "surface-raised", "ratio": "1.47", "needs": 3, "adjusted": "#576266", "adjustedRatio": "3.04"},
+        {"token": "chart-3", "on": "surface-raised", "ratio": "2.37", "needs": 3, "adjusted": "#616161", "adjustedRatio": "3.08"}
+      ]}
+    },
+    {
+      "name": "daisy-silk",
+      "title": "Silk",
+      "source": "daisy",
+      "scheme": "light",
+      "colors": {"surface": "#f7f5f3", "on-surface": "#4b4743", "surface-raised": "#f3ede9", "on-surface-raised": "#4b4743", "muted": "#8b8885", "muted-raised": "#8a8581", "line": "#e2ddd9", "line-raised": "#e2ddd9", "control": "#d2cfcd", "control-raised": "#cfc9c5", "primary": "#1c1c29", "on-primary": "#e1ff00", "accent": "#1c1c29", "on-accent": "#00fff8", "danger": "#ff7878", "on-danger": "#800001", "success": "#afd89e", "on-success": "#052800", "link": "#1c1c29", "link-raised": "#1c1c29", "chart-1": "#1c1c29", "chart-2": "#1c1c29", "chart-3": "#1c1c29", "chart-4": "#78c8ff", "chart-5": "#efc375", "chart-6": "#ff7878"},
+      "names": {"surface": "base-100", "on-surface": "base-content", "surface-raised": "base-200", "on-surface-raised": "base-content", "muted": "base-content at 60%", "muted-raised": "base-content at 60%", "line": "base-300", "line-raised": "base-300", "control": "base-content at 20%", "control-raised": "base-content at 20%", "primary": "primary", "on-primary": "primary-content", "accent": "accent", "on-accent": "accent-content", "danger": "error", "on-danger": "error-content", "success": "success", "on-success": "success-content", "link": "primary", "link-raised": "primary", "chart-1": "primary", "chart-2": "secondary", "chart-3": "accent", "chart-4": "info", "chart-5": "warning", "chart-6": "error"},
+      "shape": {"radius-s": "0.5rem", "radius-m": "1rem", "radius-l": "1rem", "border-width": "2px"},
+      "contrast": {"passed": 10, "of": 18, "failing": [
+        {"token": "muted", "on": "surface", "ratio": "3.24", "needs": 4.5, "adjusted": "#73706e", "adjustedRatio": "4.52"},
+        {"token": "muted-raised", "on": "surface-raised", "ratio": "3.14", "needs": 4.5, "adjusted": "#6f6b67", "adjustedRatio": "4.55"},
+        {"token": "on-danger", "on": "danger", "ratio": "4.27", "needs": 4.5, "adjusted": "#790001", "adjustedRatio": "4.52"},
+        {"token": "control", "on": "surface", "ratio": "1.42", "needs": 3, "adjusted": "#908d8b", "adjustedRatio": "3.03"},
+        {"token": "control-raised", "on": "surface-raised", "ratio": "1.41", "needs": 3, "adjusted": "#8d8884", "adjustedRatio": "3.02"},
+        {"token": "chart-4", "on": "surface-raised", "ratio": "1.57", "needs": 3, "adjusted": "#3f90c5", "adjustedRatio": "3.01"},
+        {"token": "chart-5", "on": "surface-raised", "ratio": "1.42", "needs": 3, "adjusted": "#ab8131", "adjustedRatio": "3.05"},
+        {"token": "chart-6", "on": "surface-raised", "ratio": "2.20", "needs": 3, "adjusted": "#e15d5f", "adjustedRatio": "3.05"}
+      ]}
+    },
+    {
+      "name": "catppuccin-latte",
+      "title": "Latte",
+      "source": "catppuccin",
+      "scheme": "light",
+      "colors": {"surface": "#eff1f5", "on-surface": "#4c4f69", "surface-raised": "#e6e9ef", "on-surface-raised": "#4c4f69", "muted": "#6c6f85", "muted-raised": "#6c6f85", "line": "#ccd0da", "line-raised": "#ccd0da", "control": "#9ca0b0", "control-raised": "#9ca0b0", "primary": "#8839ef", "on-primary": "#eff1f5", "accent": "#fe640b", "on-accent": "#eff1f5", "danger": "#d20f39", "on-danger": "#eff1f5", "success": "#40a02b", "on-success": "#eff1f5", "link": "#1e66f5", "link-raised": "#1e66f5", "chart-1": "#1e66f5", "chart-2": "#fe640b", "chart-3": "#40a02b", "chart-4": "#8839ef", "chart-5": "#df8e1d", "chart-6": "#179299"},
+      "names": {"surface": "base", "on-surface": "text", "surface-raised": "mantle", "on-surface-raised": "text", "muted": "subtext0", "muted-raised": "subtext0", "line": "surface0", "line-raised": "surface0", "control": "overlay0", "control-raised": "overlay0", "primary": "mauve", "on-primary": "base", "accent": "peach", "on-accent": "base", "danger": "red", "on-danger": "base", "success": "green", "on-success": "base", "link": "blue", "link-raised": "blue", "chart-1": "blue", "chart-2": "peach", "chart-3": "green", "chart-4": "mauve", "chart-5": "yellow", "chart-6": "teal"},
+      "contrast": {"passed": 7, "of": 18, "failing": [
+        {"token": "muted", "on": "surface", "ratio": "4.36", "needs": 4.5, "adjusted": "#696c82", "adjustedRatio": "4.56"},
+        {"token": "link", "on": "surface", "ratio": "4.34", "needs": 4.5, "adjusted": "#1b63f1", "adjustedRatio": "4.52"},
+        {"token": "muted-raised", "on": "surface-raised", "ratio": "4.06", "needs": 4.5, "adjusted": "#65687e", "adjustedRatio": "4.50"},
+        {"token": "link-raised", "on": "surface-raised", "ratio": "4.03", "needs": 4.5, "adjusted": "#135cea", "adjustedRatio": "4.60"},
+        {"token": "on-accent", "on": "accent", "ratio": "2.63", "needs": 4.5, "adjusted": "#2d2e31", "adjustedRatio": "4.55"},
+        {"token": "on-success", "on": "success", "ratio": "2.95", "needs": 4.5, "adjusted": "#242629", "adjustedRatio": "4.53"},
+        {"token": "control", "on": "surface", "ratio": "2.30", "needs": 3, "adjusted": "#878b9a", "adjustedRatio": "3.00"},
+        {"token": "control-raised", "on": "surface-raised", "ratio": "2.13", "needs": 3, "adjusted": "#818594", "adjustedRatio": "3.02"},
+        {"token": "chart-2", "on": "surface-raised", "ratio": "2.45", "needs": 3, "adjusted": "#e45909", "adjustedRatio": "3.01"},
+        {"token": "chart-3", "on": "surface-raised", "ratio": "2.74", "needs": 3, "adjusted": "#379821", "adjustedRatio": "3.04"},
+        {"token": "chart-5", "on": "surface-raised", "ratio": "2.15", "needs": 3, "adjusted": "#bd7500", "adjustedRatio": "3.02"}
+      ]}
+    },
+    {
+      "name": "catppuccin-frappe",
+      "title": "Frappé",
+      "source": "catppuccin",
+      "scheme": "dark",
+      "colors": {"surface": "#303446", "on-surface": "#c6d0f5", "surface-raised": "#292c3c", "on-surface-raised": "#c6d0f5", "muted": "#a5adce", "muted-raised": "#a5adce", "line": "#414559", "line-raised": "#414559", "control": "#737994", "control-raised": "#737994", "primary": "#ca9ee6", "on-primary": "#303446", "accent": "#ef9f76", "on-accent": "#303446", "danger": "#e78284", "on-danger": "#303446", "success": "#a6d189", "on-success": "#303446", "link": "#8caaee", "link-raised": "#8caaee", "chart-1": "#8caaee", "chart-2": "#ef9f76", "chart-3": "#a6d189", "chart-4": "#ca9ee6", "chart-5": "#e5c890", "chart-6": "#81c8be"},
+      "names": {"surface": "base", "on-surface": "text", "surface-raised": "mantle", "on-surface-raised": "text", "muted": "subtext0", "muted-raised": "subtext0", "line": "surface0", "line-raised": "surface0", "control": "overlay0", "control-raised": "overlay0", "primary": "mauve", "on-primary": "base", "accent": "peach", "on-accent": "base", "danger": "red", "on-danger": "base", "success": "green", "on-success": "base", "link": "blue", "link-raised": "blue", "chart-1": "blue", "chart-2": "peach", "chart-3": "green", "chart-4": "mauve", "chart-5": "yellow", "chart-6": "teal"},
+      "contrast": {"passed": 17, "of": 18, "failing": [
+        {"token": "control", "on": "surface", "ratio": "2.86", "needs": 3, "adjusted": "#777d99", "adjustedRatio": "3.03"}
+      ]}
+    },
+    {
+      "name": "catppuccin-macchiato",
+      "title": "Macchiato",
+      "source": "catppuccin",
+      "scheme": "dark",
+      "colors": {"surface": "#24273a", "on-surface": "#cad3f5", "surface-raised": "#1e2030", "on-surface-raised": "#cad3f5", "muted": "#a5adcb", "muted-raised": "#a5adcb", "line": "#363a4f", "line-raised": "#363a4f", "control": "#6e738d", "control-raised": "#6e738d", "primary": "#c6a0f6", "on-primary": "#24273a", "accent": "#f5a97f", "on-accent": "#24273a", "danger": "#ed8796", "on-danger": "#24273a", "success": "#a6da95", "on-success": "#24273a", "link": "#8aadf4", "link-raised": "#8aadf4", "chart-1": "#8aadf4", "chart-2": "#f5a97f", "chart-3": "#a6da95", "chart-4": "#c6a0f6", "chart-5": "#eed49f", "chart-6": "#8bd5ca"},
+      "names": {"surface": "base", "on-surface": "text", "surface-raised": "mantle", "on-surface-raised": "text", "muted": "subtext0", "muted-raised": "subtext0", "line": "surface0", "line-raised": "surface0", "control": "overlay0", "control-raised": "overlay0", "primary": "mauve", "on-primary": "base", "accent": "peach", "on-accent": "base", "danger": "red", "on-danger": "base", "success": "green", "on-success": "base", "link": "blue", "link-raised": "blue", "chart-1": "blue", "chart-2": "peach", "chart-3": "green", "chart-4": "mauve", "chart-5": "yellow", "chart-6": "teal"},
+      "contrast": {"passed": 18, "of": 18, "failing": []}
+    },
+    {
+      "name": "catppuccin-mocha",
+      "title": "Mocha",
+      "source": "catppuccin",
+      "scheme": "dark",
+      "colors": {"surface": "#1e1e2e", "on-surface": "#cdd6f4", "surface-raised": "#181825", "on-surface-raised": "#cdd6f4", "muted": "#a6adc8", "muted-raised": "#a6adc8", "line": "#313244", "line-raised": "#313244", "control": "#6c7086", "control-raised": "#6c7086", "primary": "#cba6f7", "on-primary": "#1e1e2e", "accent": "#fab387", "on-accent": "#1e1e2e", "danger": "#f38ba8", "on-danger": "#1e1e2e", "success": "#a6e3a1", "on-success": "#1e1e2e", "link": "#89b4fa", "link-raised": "#89b4fa", "chart-1": "#89b4fa", "chart-2": "#fab387", "chart-3": "#a6e3a1", "chart-4": "#cba6f7", "chart-5": "#f9e2af", "chart-6": "#94e2d5"},
+      "names": {"surface": "base", "on-surface": "text", "surface-raised": "mantle", "on-surface-raised": "text", "muted": "subtext0", "muted-raised": "subtext0", "line": "surface0", "line-raised": "surface0", "control": "overlay0", "control-raised": "overlay0", "primary": "mauve", "on-primary": "base", "accent": "peach", "on-accent": "base", "danger": "red", "on-danger": "base", "success": "green", "on-success": "base", "link": "blue", "link-raised": "blue", "chart-1": "blue", "chart-2": "peach", "chart-3": "green", "chart-4": "mauve", "chart-5": "yellow", "chart-6": "teal"},
+      "contrast": {"passed": 18, "of": 18, "failing": []}
+    },
+    {
+      "name": "rose-pine-main",
+      "title": "Rosé Pine",
+      "source": "rose-pine",
+      "scheme": "dark",
+      "colors": {"surface": "#191724", "on-surface": "#e0def4", "surface-raised": "#1f1d2e", "on-surface-raised": "#e0def4", "muted": "#908caa", "muted-raised": "#908caa", "line": "#26233a", "line-raised": "#26233a", "control": "#6e6a86", "control-raised": "#6e6a86", "primary": "#c4a7e7", "on-primary": "#191724", "accent": "#f6c177", "on-accent": "#191724", "danger": "#eb6f92", "on-danger": "#191724", "success": "#31748f", "on-success": "#191724", "link": "#9ccfd8", "link-raised": "#9ccfd8", "chart-1": "#31748f", "chart-2": "#f6c177", "chart-3": "#9ccfd8", "chart-4": "#eb6f92", "chart-5": "#c4a7e7", "chart-6": "#ebbcba"},
+      "names": {"surface": "base", "on-surface": "text", "surface-raised": "surface", "on-surface-raised": "text", "muted": "subtle", "muted-raised": "subtle", "line": "overlay", "line-raised": "overlay", "control": "muted", "control-raised": "muted", "primary": "iris", "on-primary": "base", "accent": "gold", "on-accent": "base", "danger": "love", "on-danger": "base", "success": "pine", "on-success": "base", "link": "foam", "link-raised": "foam", "chart-1": "pine", "chart-2": "gold", "chart-3": "foam", "chart-4": "love", "chart-5": "iris", "chart-6": "rose"},
+      "contrast": {"passed": 17, "of": 18, "failing": [
+        {"token": "on-success", "on": "success", "ratio": "3.38", "needs": 4.5, "adjusted": "#efedff", "adjustedRatio": "4.52"}
+      ]}
+    },
+    {
+      "name": "rose-pine-moon",
+      "title": "Rosé Pine Moon",
+      "source": "rose-pine",
+      "scheme": "dark",
+      "colors": {"surface": "#232136", "on-surface": "#e0def4", "surface-raised": "#2a273f", "on-surface-raised": "#e0def4", "muted": "#908caa", "muted-raised": "#908caa", "line": "#393552", "line-raised": "#393552", "control": "#6e6a86", "control-raised": "#6e6a86", "primary": "#c4a7e7", "on-primary": "#232136", "accent": "#f6c177", "on-accent": "#232136", "danger": "#eb6f92", "on-danger": "#232136", "success": "#3e8fb0", "on-success": "#232136", "link": "#9ccfd8", "link-raised": "#9ccfd8", "chart-1": "#3e8fb0", "chart-2": "#f6c177", "chart-3": "#9ccfd8", "chart-4": "#eb6f92", "chart-5": "#c4a7e7", "chart-6": "#ea9a97"},
+      "names": {"surface": "base", "on-surface": "text", "surface-raised": "surface", "on-surface-raised": "text", "muted": "subtle", "muted-raised": "subtle", "line": "overlay", "line-raised": "overlay", "control": "muted", "control-raised": "muted", "primary": "iris", "on-primary": "base", "accent": "gold", "on-accent": "base", "danger": "love", "on-danger": "base", "success": "pine", "on-success": "base", "link": "foam", "link-raised": "foam", "chart-1": "pine", "chart-2": "gold", "chart-3": "foam", "chart-4": "love", "chart-5": "iris", "chart-6": "rose"},
+      "contrast": {"passed": 15, "of": 18, "failing": [
+        {"token": "muted-raised", "on": "surface-raised", "ratio": "4.46", "needs": 4.5, "adjusted": "#928eac", "adjustedRatio": "4.57"},
+        {"token": "on-success", "on": "success", "ratio": "4.29", "needs": 4.5, "adjusted": "#1f1d32", "adjustedRatio": "4.50"},
+        {"token": "control-raised", "on": "surface-raised", "ratio": "2.78", "needs": 3, "adjusted": "#74708c", "adjustedRatio": "3.03"}
+      ]}
+    },
+    {
+      "name": "rose-pine-dawn",
+      "title": "Rosé Pine Dawn",
+      "source": "rose-pine",
+      "scheme": "light",
+      "colors": {"surface": "#faf4ed", "on-surface": "#464261", "surface-raised": "#fffaf3", "on-surface-raised": "#464261", "muted": "#797593", "muted-raised": "#797593", "line": "#f2e9e1", "line-raised": "#f2e9e1", "control": "#9893a5", "control-raised": "#9893a5", "primary": "#907aa9", "on-primary": "#faf4ed", "accent": "#ea9d34", "on-accent": "#faf4ed", "danger": "#b4637a", "on-danger": "#faf4ed", "success": "#286983", "on-success": "#faf4ed", "link": "#56949f", "link-raised": "#56949f", "chart-1": "#286983", "chart-2": "#ea9d34", "chart-3": "#56949f", "chart-4": "#b4637a", "chart-5": "#907aa9", "chart-6": "#d7827e"},
+      "names": {"surface": "base", "on-surface": "text", "surface-raised": "surface", "on-surface-raised": "text", "muted": "subtle", "muted-raised": "subtle", "line": "overlay", "line-raised": "overlay", "control": "muted", "control-raised": "muted", "primary": "iris", "on-primary": "base", "accent": "gold", "on-accent": "base", "danger": "love", "on-danger": "base", "success": "pine", "on-success": "base", "link": "foam", "link-raised": "foam", "chart-1": "pine", "chart-2": "gold", "chart-3": "foam", "chart-4": "love", "chart-5": "iris", "chart-6": "rose"},
+      "contrast": {"passed": 7, "of": 18, "failing": [
+        {"token": "muted", "on": "surface", "ratio": "4.02", "needs": 4.5, "adjusted": "#706c8a", "adjustedRatio": "4.57"},
+        {"token": "link", "on": "surface", "ratio": "3.13", "needs": 4.5, "adjusted": "#3b7984", "adjustedRatio": "4.51"},
+        {"token": "muted-raised", "on": "surface-raised", "ratio": "4.23", "needs": 4.5, "adjusted": "#736f8d", "adjustedRatio": "4.60"},
+        {"token": "link-raised", "on": "surface-raised", "ratio": "3.29", "needs": 4.5, "adjusted": "#3e7c87", "adjustedRatio": "4.55"},
+        {"token": "on-primary", "on": "primary", "ratio": "3.46", "needs": 4.5, "adjusted": "#1f1b16", "adjustedRatio": "4.51"},
+        {"token": "on-accent", "on": "accent", "ratio": "2.05", "needs": 4.5, "adjusted": "#46413c", "adjustedRatio": "4.50"},
+        {"token": "on-danger", "on": "danger", "ratio": "3.84", "needs": 4.5, "adjusted": "#14100b", "adjustedRatio": "4.51"},
+        {"token": "control", "on": "surface", "ratio": "2.72", "needs": 3, "adjusted": "#908b9d", "adjustedRatio": "3.02"},
+        {"token": "control-raised", "on": "surface-raised", "ratio": "2.86", "needs": 3, "adjusted": "#938ea0", "adjustedRatio": "3.05"},
+        {"token": "chart-2", "on": "surface-raised", "ratio": "2.15", "needs": 3, "adjusted": "#cb8106", "adjustedRatio": "3.02"},
+        {"token": "chart-6", "on": "surface-raised", "ratio": "2.73", "needs": 3, "adjusted": "#cf7a77", "adjustedRatio": "3.01"}
+      ]}
+    },
+    {
+      "name": "nord-polar",
+      "title": "Nord",
+      "source": "nord",
+      "scheme": "dark",
+      "colors": {"surface": "#2e3440", "on-surface": "#eceff4", "surface-raised": "#3b4252", "on-surface-raised": "#eceff4", "muted": "#d8dee9", "muted-raised": "#d8dee9", "line": "#434c5e", "line-raised": "#434c5e", "control": "#4c566a", "control-raised": "#4c566a", "primary": "#88c0d0", "on-primary": "#2e3440", "accent": "#ebcb8b", "on-accent": "#2e3440", "danger": "#bf616a", "on-danger": "#2e3440", "success": "#a3be8c", "on-success": "#2e3440", "link": "#88c0d0", "link-raised": "#88c0d0", "chart-1": "#5e81ac", "chart-2": "#ebcb8b", "chart-3": "#8fbcbb", "chart-4": "#d08770", "chart-5": "#b48ead", "chart-6": "#a3be8c"},
+      "names": {"surface": "nord0", "on-surface": "nord6", "surface-raised": "nord1", "on-surface-raised": "nord6", "muted": "nord4", "muted-raised": "nord4", "line": "nord2", "line-raised": "nord2", "control": "nord3", "control-raised": "nord3", "primary": "nord8", "on-primary": "nord0", "accent": "nord13", "on-accent": "nord0", "danger": "nord11", "on-danger": "nord0", "success": "nord14", "on-success": "nord0", "link": "nord8", "link-raised": "nord8", "chart-1": "nord10", "chart-2": "nord13", "chart-3": "nord7", "chart-4": "nord12", "chart-5": "nord15", "chart-6": "nord14"},
+      "contrast": {"passed": 14, "of": 18, "failing": [
+        {"token": "on-danger", "on": "danger", "ratio": "3.05", "needs": 4.5, "adjusted": "#0e141e", "adjustedRatio": "4.51"},
+        {"token": "control", "on": "surface", "ratio": "1.69", "needs": 3, "adjusted": "#727d92", "adjustedRatio": "3.01"},
+        {"token": "control-raised", "on": "surface-raised", "ratio": "1.36", "needs": 3, "adjusted": "#828da3", "adjustedRatio": "3.01"},
+        {"token": "chart-1", "on": "surface-raised", "ratio": "2.49", "needs": 3, "adjusted": "#6b8fba", "adjustedRatio": "3.00"}
+      ]}
+    },
+    {
+      "name": "nord-snow",
+      "title": "Nord on Snow Storm",
+      "source": "nord",
+      "scheme": "light",
+      "colors": {"surface": "#eceff4", "on-surface": "#2e3440", "surface-raised": "#e5e9f0", "on-surface-raised": "#2e3440", "muted": "#4c566a", "muted-raised": "#4c566a", "line": "#d8dee9", "line-raised": "#d8dee9", "control": "#81a1c1", "control-raised": "#81a1c1", "primary": "#5e81ac", "on-primary": "#eceff4", "accent": "#ebcb8b", "on-accent": "#2e3440", "danger": "#bf616a", "on-danger": "#eceff4", "success": "#a3be8c", "on-success": "#2e3440", "link": "#5e81ac", "link-raised": "#5e81ac", "chart-1": "#5e81ac", "chart-2": "#ebcb8b", "chart-3": "#8fbcbb", "chart-4": "#d08770", "chart-5": "#b48ead", "chart-6": "#a3be8c"},
+      "names": {"surface": "nord6", "on-surface": "nord0", "surface-raised": "nord5", "on-surface-raised": "nord0", "muted": "nord3", "muted-raised": "nord3", "line": "nord4", "line-raised": "nord4", "control": "nord9", "control-raised": "nord9", "primary": "nord10", "on-primary": "nord6", "accent": "nord13", "on-accent": "nord0", "danger": "nord11", "on-danger": "nord6", "success": "nord14", "on-success": "nord0", "link": "nord10", "link-raised": "nord10", "chart-1": "nord10", "chart-2": "nord13", "chart-3": "nord7", "chart-4": "nord12", "chart-5": "nord15", "chart-6": "nord14"},
+      "contrast": {"passed": 7, "of": 18, "failing": [
+        {"token": "link", "on": "surface", "ratio": "3.49", "needs": 4.5, "adjusted": "#4c6e98", "adjustedRatio": "4.56"},
+        {"token": "link-raised", "on": "surface-raised", "ratio": "3.30", "needs": 4.5, "adjusted": "#496b95", "adjustedRatio": "4.51"},
+        {"token": "on-primary", "on": "primary", "ratio": "3.49", "needs": 4.5, "adjusted": "#131519", "adjustedRatio": "4.53"},
+        {"token": "on-danger", "on": "danger", "ratio": "3.54", "needs": 4.5, "adjusted": "#121417", "adjustedRatio": "4.51"},
+        {"token": "control", "on": "surface", "ratio": "2.33", "needs": 3, "adjusted": "#6e8dac", "adjustedRatio": "3.00"},
+        {"token": "control-raised", "on": "surface-raised", "ratio": "2.21", "needs": 3, "adjusted": "#6989a8", "adjustedRatio": "3.00"},
+        {"token": "chart-2", "on": "surface-raised", "ratio": "1.28", "needs": 3, "adjusted": "#9f8143", "adjustedRatio": "3.02"},
+        {"token": "chart-3", "on": "surface-raised", "ratio": "1.71", "needs": 3, "adjusted": "#628d8d", "adjustedRatio": "3.01"},
+        {"token": "chart-4", "on": "surface-raised", "ratio": "2.33", "needs": 3, "adjusted": "#ba735d", "adjustedRatio": "3.02"},
+        {"token": "chart-5", "on": "surface-raised", "ratio": "2.32", "needs": 3, "adjusted": "#9e7997", "adjustedRatio": "3.06"},
+        {"token": "chart-6", "on": "surface-raised", "ratio": "1.67", "needs": 3, "adjusted": "#738c5c", "adjustedRatio": "3.06"}
+      ]}
+    },
+    {
+      "name": "dracula-classic",
+      "title": "Dracula",
+      "source": "dracula",
+      "scheme": "dark",
+      "colors": {"surface": "#282a36", "on-surface": "#f8f8f2", "surface-raised": "#44475a", "on-surface-raised": "#f8f8f2", "muted": "#6272a4", "muted-raised": "#6272a4", "line": "#44475a", "line-raised": "#44475a", "control": "#6272a4", "control-raised": "#6272a4", "primary": "#bd93f9", "on-primary": "#282a36", "accent": "#ff79c6", "on-accent": "#282a36", "danger": "#ff5555", "on-danger": "#282a36", "success": "#50fa7b", "on-success": "#282a36", "link": "#8be9fd", "link-raised": "#8be9fd", "chart-1": "#bd93f9", "chart-2": "#ffb86c", "chart-3": "#8be9fd", "chart-4": "#ff79c6", "chart-5": "#50fa7b", "chart-6": "#f1fa8c"},
+      "names": {"surface": "Background", "on-surface": "Foreground", "surface-raised": "Current Line", "on-surface-raised": "Foreground", "muted": "Comment", "muted-raised": "Comment", "line": "Selection", "line-raised": "Selection", "control": "Comment", "control-raised": "Comment", "primary": "Purple", "on-primary": "Background", "accent": "Pink", "on-accent": "Background", "danger": "Red", "on-danger": "Background", "success": "Green", "on-success": "Background", "link": "Cyan", "link-raised": "Cyan", "chart-1": "Purple", "chart-2": "Orange", "chart-3": "Cyan", "chart-4": "Pink", "chart-5": "Green", "chart-6": "Yellow"},
+      "contrast": {"passed": 15, "of": 18, "failing": [
+        {"token": "muted", "on": "surface", "ratio": "3.02", "needs": 4.5, "adjusted": "#7f90c4", "adjustedRatio": "4.53"},
+        {"token": "muted-raised", "on": "surface-raised", "ratio": "1.94", "needs": 4.5, "adjusted": "#a3b5ec", "adjustedRatio": "4.52"},
+        {"token": "control-raised", "on": "surface-raised", "ratio": "1.94", "needs": 3, "adjusted": "#8293c7", "adjustedRatio": "3.02"}
+      ]}
+    },
+    {
+      "name": "dracula-alucard",
+      "title": "Alucard",
+      "source": "dracula",
+      "scheme": "light",
+      "colors": {"surface": "#fffbeb", "on-surface": "#1f1f1f", "surface-raised": "#cfcfde", "on-surface-raised": "#1f1f1f", "muted": "#6c664b", "muted-raised": "#6c664b", "line": "#cfcfde", "line-raised": "#cfcfde", "control": "#6c664b", "control-raised": "#6c664b", "primary": "#644ac9", "on-primary": "#fffbeb", "accent": "#a3144d", "on-accent": "#fffbeb", "danger": "#cb3a2a", "on-danger": "#fffbeb", "success": "#14710a", "on-success": "#fffbeb", "link": "#036a96", "link-raised": "#036a96", "chart-1": "#644ac9", "chart-2": "#a34d14", "chart-3": "#036a96", "chart-4": "#a3144d", "chart-5": "#14710a", "chart-6": "#846e15"},
+      "names": {"surface": "Background", "on-surface": "Foreground", "surface-raised": "Selection", "on-surface-raised": "Foreground", "muted": "Comment", "muted-raised": "Comment", "line": "Selection", "line-raised": "Selection", "control": "Comment", "control-raised": "Comment", "primary": "Purple", "on-primary": "Background", "accent": "Pink", "on-accent": "Background", "danger": "Red", "on-danger": "Background", "success": "Green", "on-success": "Background", "link": "Cyan", "link-raised": "Cyan", "chart-1": "Purple", "chart-2": "Orange", "chart-3": "Cyan", "chart-4": "Pink", "chart-5": "Green", "chart-6": "Yellow"},
+      "contrast": {"passed": 16, "of": 18, "failing": [
+        {"token": "muted-raised", "on": "surface-raised", "ratio": "3.74", "needs": 4.5, "adjusted": "#5f593f", "adjustedRatio": "4.56"},
+        {"token": "link-raised", "on": "surface-raised", "ratio": "3.88", "needs": 4.5, "adjusted": "#006088", "adjustedRatio": "4.50"}
+      ]}
+    },
+    {
+      "name": "solarized-light",
+      "title": "Solarized Light",
+      "source": "solarized",
+      "scheme": "light",
+      "colors": {"surface": "#fdf6e3", "on-surface": "#657b83", "surface-raised": "#eee8d5", "on-surface-raised": "#657b83", "muted": "#93a1a1", "muted-raised": "#93a1a1", "line": "#eee8d5", "line-raised": "#eee8d5", "control": "#93a1a1", "control-raised": "#93a1a1", "primary": "#268bd2", "on-primary": "#fdf6e3", "accent": "#b58900", "on-accent": "#fdf6e3", "danger": "#dc322f", "on-danger": "#fdf6e3", "success": "#859900", "on-success": "#fdf6e3", "link": "#268bd2", "link-raised": "#268bd2", "chart-1": "#268bd2", "chart-2": "#cb4b16", "chart-3": "#2aa198", "chart-4": "#d33682", "chart-5": "#b58900", "chart-6": "#6c71c4"},
+      "names": {"surface": "base3", "on-surface": "base00", "surface-raised": "base2", "on-surface-raised": "base00", "muted": "base1", "muted-raised": "base1", "line": "base2", "line-raised": "base2", "control": "base1", "control-raised": "base1", "primary": "blue", "on-primary": "base3", "accent": "yellow", "on-accent": "base3", "danger": "red", "on-danger": "base3", "success": "green", "on-success": "base3", "link": "blue", "link-raised": "blue", "chart-1": "blue", "chart-2": "orange", "chart-3": "cyan", "chart-4": "magenta", "chart-5": "yellow", "chart-6": "violet"},
+      "contrast": {"passed": 4, "of": 18, "failing": [
+        {"token": "on-surface", "on": "surface", "ratio": "4.12", "needs": 4.5, "adjusted": "#5e747c", "adjustedRatio": "4.56"},
+        {"token": "muted", "on": "surface", "ratio": "2.47", "needs": 4.5, "adjusted": "#657373", "adjustedRatio": "4.57"},
+        {"token": "link", "on": "surface", "ratio": "3.41", "needs": 4.5, "adjusted": "#0175b9", "adjustedRatio": "4.58"},
+        {"token": "on-surface-raised", "on": "surface-raised", "ratio": "3.63", "needs": 4.5, "adjusted": "#576c74", "adjustedRatio": "4.50"},
+        {"token": "muted-raised", "on": "surface-raised", "ratio": "2.18", "needs": 4.5, "adjusted": "#5e6b6b", "adjustedRatio": "4.52"},
+        {"token": "link-raised", "on": "surface-raised", "ratio": "3.00", "needs": 4.5, "adjusted": "#036cab", "adjustedRatio": "4.58"},
+        {"token": "on-primary", "on": "primary", "ratio": "3.41", "needs": 4.5, "adjusted": "#221d0f", "adjustedRatio": "4.56"},
+        {"token": "on-accent", "on": "accent", "ratio": "2.97", "needs": 4.5, "adjusted": "#2f291b", "adjustedRatio": "4.50"},
+        {"token": "on-danger", "on": "danger", "ratio": "4.28", "needs": 4.5, "adjusted": "#fffdf7", "adjustedRatio": "4.54"},
+        {"token": "on-success", "on": "success", "ratio": "2.97", "needs": 4.5, "adjusted": "#2f291b", "adjustedRatio": "4.50"},
+        {"token": "control", "on": "surface", "ratio": "2.47", "needs": 3, "adjusted": "#829090", "adjustedRatio": "3.07"},
+        {"token": "control-raised", "on": "surface-raised", "ratio": "2.18", "needs": 3, "adjusted": "#7a8787", "adjustedRatio": "3.03"},
+        {"token": "chart-3", "on": "surface-raised", "ratio": "2.57", "needs": 3, "adjusted": "#13958c", "adjustedRatio": "3.00"},
+        {"token": "chart-5", "on": "surface-raised", "ratio": "2.61", "needs": 3, "adjusted": "#a87f04", "adjustedRatio": "3.00"}
+      ]}
+    },
+    {
+      "name": "solarized-dark",
+      "title": "Solarized Dark",
+      "source": "solarized",
+      "scheme": "dark",
+      "colors": {"surface": "#002b36", "on-surface": "#839496", "surface-raised": "#073642", "on-surface-raised": "#839496", "muted": "#586e75", "muted-raised": "#586e75", "line": "#073642", "line-raised": "#073642", "control": "#586e75", "control-raised": "#586e75", "primary": "#268bd2", "on-primary": "#002b36", "accent": "#b58900", "on-accent": "#002b36", "danger": "#dc322f", "on-danger": "#002b36", "success": "#859900", "on-success": "#002b36", "link": "#268bd2", "link-raised": "#268bd2", "chart-1": "#268bd2", "chart-2": "#cb4b16", "chart-3": "#2aa198", "chart-4": "#d33682", "chart-5": "#b58900", "chart-6": "#6c71c4"},
+      "names": {"surface": "base03", "on-surface": "base0", "surface-raised": "base02", "on-surface-raised": "base0", "muted": "base01", "muted-raised": "base01", "line": "base02", "line-raised": "base02", "control": "base01", "control-raised": "base01", "primary": "blue", "on-primary": "base03", "accent": "yellow", "on-accent": "base03", "danger": "red", "on-danger": "base03", "success": "green", "on-success": "base03", "link": "blue", "link-raised": "blue", "chart-1": "blue", "chart-2": "orange", "chart-3": "cyan", "chart-4": "magenta", "chart-5": "yellow", "chart-6": "violet"},
+      "contrast": {"passed": 6, "of": 18, "failing": [
+        {"token": "muted", "on": "surface", "ratio": "2.78", "needs": 4.5, "adjusted": "#7b9299", "adjustedRatio": "4.58"},
+        {"token": "link", "on": "surface", "ratio": "4.07", "needs": 4.5, "adjusted": "#3093da", "adjustedRatio": "4.51"},
+        {"token": "on-surface-raised", "on": "surface-raised", "ratio": "4.11", "needs": 4.5, "adjusted": "#8a9c9e", "adjustedRatio": "4.53"},
+        {"token": "muted-raised", "on": "surface-raised", "ratio": "2.41", "needs": 4.5, "adjusted": "#859ca4", "adjustedRatio": "4.51"},
+        {"token": "link-raised", "on": "surface-raised", "ratio": "3.53", "needs": 4.5, "adjusted": "#3f9fe8", "adjustedRatio": "4.54"},
+        {"token": "on-primary", "on": "primary", "ratio": "4.07", "needs": 4.5, "adjusted": "#00222c", "adjustedRatio": "4.51"},
+        {"token": "on-danger", "on": "danger", "ratio": "3.24", "needs": 4.5, "adjusted": "#000105", "adjustedRatio": "4.51"},
+        {"token": "control", "on": "surface", "ratio": "2.78", "needs": 3, "adjusted": "#5e747b", "adjustedRatio": "3.04"},
+        {"token": "control-raised", "on": "surface-raised", "ratio": "2.41", "needs": 3, "adjusted": "#687e85", "adjustedRatio": "3.04"},
+        {"token": "chart-2", "on": "surface-raised", "ratio": "2.82", "needs": 3, "adjusted": "#d0501d", "adjustedRatio": "3.00"},
+        {"token": "chart-4", "on": "surface-raised", "ratio": "2.85", "needs": 3, "adjusted": "#d83c86", "adjustedRatio": "3.03"},
+        {"token": "chart-6", "on": "surface-raised", "ratio": "2.96", "needs": 3, "adjusted": "#6d73c6", "adjustedRatio": "3.04"}
+      ]}
+    },
+    {
+      "name": "everforest-dark-hard",
+      "title": "Everforest dark hard",
+      "source": "everforest",
+      "scheme": "dark",
+      "colors": {"surface": "#272e33", "on-surface": "#d3c6aa", "surface-raised": "#2e383c", "on-surface-raised": "#d3c6aa", "muted": "#859289", "muted-raised": "#859289", "line": "#414b50", "line-raised": "#414b50", "control": "#7a8478", "control-raised": "#7a8478", "primary": "#a7c080", "on-primary": "#272e33", "accent": "#e69875", "on-accent": "#272e33", "danger": "#e67e80", "on-danger": "#272e33", "success": "#83c092", "on-success": "#272e33", "link": "#7fbbb3", "link-raised": "#7fbbb3", "chart-1": "#7fbbb3", "chart-2": "#e69875", "chart-3": "#a7c080", "chart-4": "#d699b6", "chart-5": "#dbbc7f", "chart-6": "#83c092"},
+      "names": {"surface": "bg0", "on-surface": "fg", "surface-raised": "bg1", "on-surface-raised": "fg", "muted": "grey1", "muted-raised": "grey1", "line": "bg3", "line-raised": "bg3", "control": "grey0", "control-raised": "grey0", "primary": "green", "on-primary": "bg0", "accent": "orange", "on-accent": "bg0", "danger": "red", "on-danger": "bg0", "success": "aqua", "on-success": "bg0", "link": "blue", "link-raised": "blue", "chart-1": "blue", "chart-2": "orange", "chart-3": "green", "chart-4": "purple", "chart-5": "yellow", "chart-6": "aqua"},
+      "contrast": {"passed": 16, "of": 18, "failing": [
+        {"token": "muted", "on": "surface", "ratio": "4.24", "needs": 4.5, "adjusted": "#89978e", "adjustedRatio": "4.51"},
+        {"token": "muted-raised", "on": "surface-raised", "ratio": "3.70", "needs": 4.5, "adjusted": "#96a39a", "adjustedRatio": "4.58"}
+      ]}
+    },
+    {
+      "name": "everforest-dark-medium",
+      "title": "Everforest dark medium",
+      "source": "everforest",
+      "scheme": "dark",
+      "colors": {"surface": "#2d353b", "on-surface": "#d3c6aa", "surface-raised": "#343f44", "on-surface-raised": "#d3c6aa", "muted": "#859289", "muted-raised": "#859289", "line": "#475258", "line-raised": "#475258", "control": "#7a8478", "control-raised": "#7a8478", "primary": "#a7c080", "on-primary": "#2d353b", "accent": "#e69875", "on-accent": "#2d353b", "danger": "#e67e80", "on-danger": "#2d353b", "success": "#83c092", "on-success": "#2d353b", "link": "#7fbbb3", "link-raised": "#7fbbb3", "chart-1": "#7fbbb3", "chart-2": "#e69875", "chart-3": "#a7c080", "chart-4": "#d699b6", "chart-5": "#dbbc7f", "chart-6": "#83c092"},
+      "names": {"surface": "bg0", "on-surface": "fg", "surface-raised": "bg1", "on-surface-raised": "fg", "muted": "grey1", "muted-raised": "grey1", "line": "bg3", "line-raised": "bg3", "control": "grey0", "control-raised": "grey0", "primary": "green", "on-primary": "bg0", "accent": "orange", "on-accent": "bg0", "danger": "red", "on-danger": "bg0", "success": "aqua", "on-success": "bg0", "link": "blue", "link-raised": "blue", "chart-1": "blue", "chart-2": "orange", "chart-3": "green", "chart-4": "purple", "chart-5": "yellow", "chart-6": "aqua"},
+      "contrast": {"passed": 15, "of": 18, "failing": [
+        {"token": "muted", "on": "surface", "ratio": "3.84", "needs": 4.5, "adjusted": "#93a097", "adjustedRatio": "4.58"},
+        {"token": "muted-raised", "on": "surface-raised", "ratio": "3.33", "needs": 4.5, "adjusted": "#9daba1", "adjustedRatio": "4.52"},
+        {"token": "control-raised", "on": "surface-raised", "ratio": "2.78", "needs": 3, "adjusted": "#808a7e", "adjustedRatio": "3.01"}
+      ]}
+    },
+    {
+      "name": "everforest-dark-soft",
+      "title": "Everforest dark soft",
+      "source": "everforest",
+      "scheme": "dark",
+      "colors": {"surface": "#333c43", "on-surface": "#d3c6aa", "surface-raised": "#3a464c", "on-surface-raised": "#d3c6aa", "muted": "#859289", "muted-raised": "#859289", "line": "#4d5960", "line-raised": "#4d5960", "control": "#7a8478", "control-raised": "#7a8478", "primary": "#a7c080", "on-primary": "#333c43", "accent": "#e69875", "on-accent": "#333c43", "danger": "#e67e80", "on-danger": "#333c43", "success": "#83c092", "on-success": "#333c43", "link": "#7fbbb3", "link-raised": "#7fbbb3", "chart-1": "#7fbbb3", "chart-2": "#e69875", "chart-3": "#a7c080", "chart-4": "#d699b6", "chart-5": "#dbbc7f", "chart-6": "#83c092"},
+      "names": {"surface": "bg0", "on-surface": "fg", "surface-raised": "bg1", "on-surface-raised": "fg", "muted": "grey1", "muted-raised": "grey1", "line": "bg3", "line-raised": "bg3", "control": "grey0", "control-raised": "grey0", "primary": "green", "on-primary": "bg0", "accent": "orange", "on-accent": "bg0", "danger": "red", "on-danger": "bg0", "success": "aqua", "on-success": "bg0", "link": "blue", "link-raised": "blue", "chart-1": "blue", "chart-2": "orange", "chart-3": "green", "chart-4": "purple", "chart-5": "yellow", "chart-6": "aqua"},
+      "contrast": {"passed": 12, "of": 18, "failing": [
+        {"token": "muted", "on": "surface", "ratio": "3.46", "needs": 4.5, "adjusted": "#9aa89e", "adjustedRatio": "4.53"},
+        {"token": "muted-raised", "on": "surface-raised", "ratio": "2.99", "needs": 4.5, "adjusted": "#a7b4ab", "adjustedRatio": "4.51"},
+        {"token": "link-raised", "on": "surface-raised", "ratio": "4.47", "needs": 4.5, "adjusted": "#81bdb5", "adjustedRatio": "4.57"},
+        {"token": "on-danger", "on": "danger", "ratio": "4.10", "needs": 4.5, "adjusted": "#2b343b", "adjustedRatio": "4.62"},
+        {"token": "control", "on": "surface", "ratio": "2.89", "needs": 3, "adjusted": "#7d877b", "adjustedRatio": "3.01"},
+        {"token": "control-raised", "on": "surface-raised", "ratio": "2.49", "needs": 3, "adjusted": "#899387", "adjustedRatio": "3.04"}
+      ]}
+    },
+    {
+      "name": "everforest-light-hard",
+      "title": "Everforest light hard",
+      "source": "everforest",
+      "scheme": "light",
+      "colors": {"surface": "#fffbef", "on-surface": "#5c6a72", "surface-raised": "#f8f5e4", "on-surface-raised": "#5c6a72", "muted": "#939f91", "muted-raised": "#939f91", "line": "#edeada", "line-raised": "#edeada", "control": "#a6b0a0", "control-raised": "#a6b0a0", "primary": "#8da101", "on-primary": "#fffbef", "accent": "#f57d26", "on-accent": "#fffbef", "danger": "#f85552", "on-danger": "#fffbef", "success": "#35a77c", "on-success": "#fffbef", "link": "#3a94c5", "link-raised": "#3a94c5", "chart-1": "#3a94c5", "chart-2": "#f57d26", "chart-3": "#8da101", "chart-4": "#df69ba", "chart-5": "#dfa000", "chart-6": "#35a77c"},
+      "names": {"surface": "bg0", "on-surface": "fg", "surface-raised": "bg1", "on-surface-raised": "fg", "muted": "grey1", "muted-raised": "grey1", "line": "bg3", "line-raised": "bg3", "control": "grey0", "control-raised": "grey0", "primary": "green", "on-primary": "bg0", "accent": "orange", "on-accent": "bg0", "danger": "red", "on-danger": "bg0", "success": "aqua", "on-success": "bg0", "link": "blue", "link-raised": "blue", "chart-1": "blue", "chart-2": "orange", "chart-3": "green", "chart-4": "purple", "chart-5": "yellow", "chart-6": "aqua"},
+      "contrast": {"passed": 3, "of": 18, "failing": [
+        {"token": "muted", "on": "surface", "ratio": "2.66", "needs": 4.5, "adjusted": "#6b7669", "adjustedRatio": "4.59"},
+        {"token": "link", "on": "surface", "ratio": "3.26", "needs": 4.5, "adjusted": "#177aaa", "adjustedRatio": "4.61"},
+        {"token": "muted-raised", "on": "surface-raised", "ratio": "2.51", "needs": 4.5, "adjusted": "#677265", "adjustedRatio": "4.59"},
+        {"token": "link-raised", "on": "surface-raised", "ratio": "3.08", "needs": 4.5, "adjusted": "#1177a6", "adjustedRatio": "4.55"},
+        {"token": "on-primary", "on": "primary", "ratio": "2.80", "needs": 4.5, "adjusted": "#333027", "adjustedRatio": "4.53"},
+        {"token": "on-accent", "on": "accent", "ratio": "2.58", "needs": 4.5, "adjusted": "#39362d", "adjustedRatio": "4.50"},
+        {"token": "on-danger", "on": "danger", "ratio": "3.16", "needs": 4.5, "adjusted": "#2a271e", "adjustedRatio": "4.55"},
+        {"token": "on-success", "on": "success", "ratio": "2.91", "needs": 4.5, "adjusted": "#312e25", "adjustedRatio": "4.50"},
+        {"token": "control", "on": "surface", "ratio": "2.17", "needs": 3, "adjusted": "#8b9485", "adjustedRatio": "3.04"},
+        {"token": "control-raised", "on": "surface-raised", "ratio": "2.05", "needs": 3, "adjusted": "#869080", "adjustedRatio": "3.03"},
+        {"token": "chart-2", "on": "surface-raised", "ratio": "2.44", "needs": 3, "adjusted": "#e26b00", "adjustedRatio": "3.02"},
+        {"token": "chart-3", "on": "surface-raised", "ratio": "2.65", "needs": 3, "adjusted": "#839606", "adjustedRatio": "3.02"},
+        {"token": "chart-4", "on": "surface-raised", "ratio": "2.79", "needs": 3, "adjusted": "#d863b4", "adjustedRatio": "3.01"},
+        {"token": "chart-5", "on": "surface-raised", "ratio": "2.09", "needs": 3, "adjusted": "#b88304", "adjustedRatio": "3.04"},
+        {"token": "chart-6", "on": "surface-raised", "ratio": "2.75", "needs": 3, "adjusted": "#2a9f75", "adjustedRatio": "3.03"}
+      ]}
+    },
+    {
+      "name": "everforest-light-medium",
+      "title": "Everforest light medium",
+      "source": "everforest",
+      "scheme": "light",
+      "colors": {"surface": "#fdf6e3", "on-surface": "#5c6a72", "surface-raised": "#f4f0d9", "on-surface-raised": "#5c6a72", "muted": "#939f91", "muted-raised": "#939f91", "line": "#e6e2cc", "line-raised": "#e6e2cc", "control": "#a6b0a0", "control-raised": "#a6b0a0", "primary": "#8da101", "on-primary": "#fdf6e3", "accent": "#f57d26", "on-accent": "#fdf6e3", "danger": "#f85552", "on-danger": "#fdf6e3", "success": "#35a77c", "on-success": "#fdf6e3", "link": "#3a94c5", "link-raised": "#3a94c5", "chart-1": "#3a94c5", "chart-2": "#f57d26", "chart-3": "#8da101", "chart-4": "#df69ba", "chart-5": "#dfa000", "chart-6": "#35a77c"},
+      "names": {"surface": "bg0", "on-surface": "fg", "surface-raised": "bg1", "on-surface-raised": "fg", "muted": "grey1", "muted-raised": "grey1", "line": "bg3", "line-raised": "bg3", "control": "grey0", "control-raised": "grey0", "primary": "green", "on-primary": "bg0", "accent": "orange", "on-accent": "bg0", "danger": "red", "on-danger": "bg0", "success": "aqua", "on-success": "bg0", "link": "blue", "link-raised": "blue", "chart-1": "blue", "chart-2": "orange", "chart-3": "green", "chart-4": "purple", "chart-5": "yellow", "chart-6": "aqua"},
+      "contrast": {"passed": 2, "of": 18, "failing": [
+        {"token": "muted", "on": "surface", "ratio": "2.55", "needs": 4.5, "adjusted": "#687466", "adjustedRatio": "4.55"},
+        {"token": "link", "on": "surface", "ratio": "3.12", "needs": 4.5, "adjusted": "#1177a6", "adjustedRatio": "4.62"},
+        {"token": "muted-raised", "on": "surface-raised", "ratio": "2.40", "needs": 4.5, "adjusted": "#646f62", "adjustedRatio": "4.58"},
+        {"token": "link-raised", "on": "surface-raised", "ratio": "2.94", "needs": 4.5, "adjusted": "#0a74a3", "adjustedRatio": "4.53"},
+        {"token": "on-primary", "on": "primary", "ratio": "2.69", "needs": 4.5, "adjusted": "#353021", "adjustedRatio": "4.53"},
+        {"token": "on-accent", "on": "accent", "ratio": "2.48", "needs": 4.5, "adjusted": "#3b3627", "adjustedRatio": "4.50"},
+        {"token": "on-danger", "on": "danger", "ratio": "3.03", "needs": 4.5, "adjusted": "#2c2718", "adjustedRatio": "4.54"},
+        {"token": "on-success", "on": "success", "ratio": "2.79", "needs": 4.5, "adjusted": "#322d1e", "adjustedRatio": "4.55"},
+        {"token": "control", "on": "surface", "ratio": "2.08", "needs": 3, "adjusted": "#889182", "adjustedRatio": "3.03"},
+        {"token": "control-raised", "on": "surface-raised", "ratio": "1.96", "needs": 3, "adjusted": "#838d7d", "adjustedRatio": "3.01"},
+        {"token": "chart-1", "on": "surface-raised", "ratio": "2.94", "needs": 3, "adjusted": "#3892c3", "adjustedRatio": "3.01"},
+        {"token": "chart-2", "on": "surface-raised", "ratio": "2.33", "needs": 3, "adjusted": "#dd6902", "adjustedRatio": "3.00"},
+        {"token": "chart-3", "on": "surface-raised", "ratio": "2.53", "needs": 3, "adjusted": "#809209", "adjustedRatio": "3.03"},
+        {"token": "chart-4", "on": "surface-raised", "ratio": "2.66", "needs": 3, "adjusted": "#d35eaf", "adjustedRatio": "3.05"},
+        {"token": "chart-5", "on": "surface-raised", "ratio": "1.99", "needs": 3, "adjusted": "#b48109", "adjustedRatio": "3.00"},
+        {"token": "chart-6", "on": "surface-raised", "ratio": "2.62", "needs": 3, "adjusted": "#269c72", "adjustedRatio": "3.01"}
+      ]}
+    },
+    {
+      "name": "everforest-light-soft",
+      "title": "Everforest light soft",
+      "source": "everforest",
+      "scheme": "light",
+      "colors": {"surface": "#f3ead3", "on-surface": "#5c6a72", "surface-raised": "#eae4ca", "on-surface-raised": "#5c6a72", "muted": "#939f91", "muted-raised": "#939f91", "line": "#ddd8be", "line-raised": "#ddd8be", "control": "#a6b0a0", "control-raised": "#a6b0a0", "primary": "#8da101", "on-primary": "#f3ead3", "accent": "#f57d26", "on-accent": "#f3ead3", "danger": "#f85552", "on-danger": "#f3ead3", "success": "#35a77c", "on-success": "#f3ead3", "link": "#3a94c5", "link-raised": "#3a94c5", "chart-1": "#3a94c5", "chart-2": "#f57d26", "chart-3": "#8da101", "chart-4": "#df69ba", "chart-5": "#dfa000", "chart-6": "#35a77c"},
+      "names": {"surface": "bg0", "on-surface": "fg", "surface-raised": "bg1", "on-surface-raised": "fg", "muted": "grey1", "muted-raised": "grey1", "line": "bg3", "line-raised": "bg3", "control": "grey0", "control-raised": "grey0", "primary": "green", "on-primary": "bg0", "accent": "orange", "on-accent": "bg0", "danger": "red", "on-danger": "bg0", "success": "aqua", "on-success": "bg0", "link": "blue", "link-raised": "blue", "chart-1": "blue", "chart-2": "orange", "chart-3": "green", "chart-4": "purple", "chart-5": "yellow", "chart-6": "aqua"},
+      "contrast": {"passed": 1, "of": 18, "failing": [
+        {"token": "muted", "on": "surface", "ratio": "2.30", "needs": 4.5, "adjusted": "#616c5f", "adjustedRatio": "4.58"},
+        {"token": "link", "on": "surface", "ratio": "2.81", "needs": 4.5, "adjusted": "#0271a0", "adjustedRatio": "4.52"},
+        {"token": "on-surface-raised", "on": "surface-raised", "ratio": "4.37", "needs": 4.5, "adjusted": "#59676f", "adjustedRatio": "4.57"},
+        {"token": "muted-raised", "on": "surface-raised", "ratio": "2.16", "needs": 4.5, "adjusted": "#5e695c", "adjustedRatio": "4.50"},
+        {"token": "link-raised", "on": "surface-raised", "ratio": "2.64", "needs": 4.5, "adjusted": "#066c99", "adjustedRatio": "4.55"},
+        {"token": "on-primary", "on": "primary", "ratio": "2.42", "needs": 4.5, "adjusted": "#362f1d", "adjustedRatio": "4.57"},
+        {"token": "on-accent", "on": "accent", "ratio": "2.23", "needs": 4.5, "adjusted": "#3d3523", "adjustedRatio": "4.52"},
+        {"token": "on-danger", "on": "danger", "ratio": "2.73", "needs": 4.5, "adjusted": "#2d2614", "adjustedRatio": "4.58"},
+        {"token": "on-success", "on": "success", "ratio": "2.51", "needs": 4.5, "adjusted": "#342d1a", "adjustedRatio": "4.53"},
+        {"token": "control", "on": "surface", "ratio": "1.87", "needs": 3, "adjusted": "#808a7a", "adjustedRatio": "3.00"},
+        {"token": "control-raised", "on": "surface-raised", "ratio": "1.76", "needs": 3, "adjusted": "#7c8576", "adjustedRatio": "3.00"},
+        {"token": "chart-1", "on": "surface-raised", "ratio": "2.64", "needs": 3, "adjusted": "#2d89ba", "adjustedRatio": "3.04"},
+        {"token": "chart-2", "on": "surface-raised", "ratio": "2.09", "needs": 3, "adjusted": "#d06200", "adjustedRatio": "3.02"},
+        {"token": "chart-3", "on": "surface-raised", "ratio": "2.27", "needs": 3, "adjusted": "#798a0a", "adjustedRatio": "3.01"},
+        {"token": "chart-4", "on": "surface-raised", "ratio": "2.39", "needs": 3, "adjusted": "#ca56a7", "adjustedRatio": "3.04"},
+        {"token": "chart-5", "on": "surface-raised", "ratio": "1.79", "needs": 3, "adjusted": "#a87808", "adjustedRatio": "3.07"},
+        {"token": "chart-6", "on": "surface-raised", "ratio": "2.35", "needs": 3, "adjusted": "#159369", "adjustedRatio": "3.04"}
+      ]}
+    },
+    {
+      "name": "kanagawa-wave",
+      "title": "Kanagawa Wave",
+      "source": "kanagawa",
+      "scheme": "dark",
+      "colors": {"surface": "#1f1f28", "on-surface": "#dcd7ba", "surface-raised": "#2a2a37", "on-surface-raised": "#dcd7ba", "muted": "#727169", "muted-raised": "#727169", "line": "#363646", "line-raised": "#363646", "control": "#54546d", "control-raised": "#54546d", "primary": "#7e9cd8", "on-primary": "#1f1f28", "accent": "#e6c384", "on-accent": "#1f1f28", "danger": "#ff5d62", "on-danger": "#1f1f28", "success": "#98bb6c", "on-success": "#1f1f28", "link": "#7fb4ca", "link-raised": "#7fb4ca", "chart-1": "#7e9cd8", "chart-2": "#ffa066", "chart-3": "#98bb6c", "chart-4": "#957fb8", "chart-5": "#e6c384", "chart-6": "#7aa89f"},
+      "names": {"surface": "sumiInk3", "on-surface": "fujiWhite", "surface-raised": "sumiInk4", "on-surface-raised": "fujiWhite", "muted": "fujiGray", "muted-raised": "fujiGray", "line": "sumiInk5", "line-raised": "sumiInk5", "control": "sumiInk6", "control-raised": "sumiInk6", "primary": "crystalBlue", "on-primary": "sumiInk3", "accent": "carpYellow", "on-accent": "sumiInk3", "danger": "peachRed", "on-danger": "sumiInk3", "success": "springGreen", "on-success": "sumiInk3", "link": "springBlue", "link-raised": "springBlue", "chart-1": "crystalBlue", "chart-2": "surimiOrange", "chart-3": "springGreen", "chart-4": "oniViolet", "chart-5": "carpYellow", "chart-6": "waveAqua2"},
+      "contrast": {"passed": 14, "of": 18, "failing": [
+        {"token": "muted", "on": "surface", "ratio": "3.33", "needs": 4.5, "adjusted": "#88877f", "adjustedRatio": "4.52"},
+        {"token": "muted-raised", "on": "surface-raised", "ratio": "2.88", "needs": 4.5, "adjusted": "#939289", "adjustedRatio": "4.52"},
+        {"token": "control", "on": "surface", "ratio": "2.23", "needs": 3, "adjusted": "#686882", "adjustedRatio": "3.02"},
+        {"token": "control-raised", "on": "surface-raised", "ratio": "1.93", "needs": 3, "adjusted": "#72728c", "adjustedRatio": "3.03"}
+      ]}
+    },
+    {
+      "name": "kanagawa-dragon",
+      "title": "Kanagawa Dragon",
+      "source": "kanagawa",
+      "scheme": "dark",
+      "colors": {"surface": "#181616", "on-surface": "#c5c9c5", "surface-raised": "#282727", "on-surface-raised": "#c5c9c5", "muted": "#737c73", "muted-raised": "#737c73", "line": "#393836", "line-raised": "#393836", "control": "#625e5a", "control-raised": "#625e5a", "primary": "#8ba4b0", "on-primary": "#181616", "accent": "#c4b28a", "on-accent": "#181616", "danger": "#c4746e", "on-danger": "#181616", "success": "#8a9a7b", "on-success": "#181616", "link": "#8ba4b0", "link-raised": "#8ba4b0", "chart-1": "#8ba4b0", "chart-2": "#b6927b", "chart-3": "#87a987", "chart-4": "#c4746e", "chart-5": "#c4b28a", "chart-6": "#8992a7"},
+      "names": {"surface": "dragonBlack3", "on-surface": "dragonWhite", "surface-raised": "dragonBlack4", "on-surface-raised": "dragonWhite", "muted": "dragonAsh", "muted-raised": "dragonAsh", "line": "dragonBlack5", "line-raised": "dragonBlack5", "control": "dragonBlack6", "control-raised": "dragonBlack6", "primary": "dragonBlue2", "on-primary": "dragonBlack3", "accent": "dragonYellow", "on-accent": "dragonBlack3", "danger": "dragonRed", "on-danger": "dragonBlack3", "success": "dragonGreen2", "on-success": "dragonBlack3", "link": "dragonBlue2", "link-raised": "dragonBlue2", "chart-1": "dragonBlue2", "chart-2": "dragonOrange", "chart-3": "dragonGreen", "chart-4": "dragonRed", "chart-5": "dragonYellow", "chart-6": "dragonViolet"},
+      "contrast": {"passed": 14, "of": 18, "failing": [
+        {"token": "muted", "on": "surface", "ratio": "4.17", "needs": 4.5, "adjusted": "#798279", "adjustedRatio": "4.53"},
+        {"token": "muted-raised", "on": "surface-raised", "ratio": "3.44", "needs": 4.5, "adjusted": "#889188", "adjustedRatio": "4.57"},
+        {"token": "control", "on": "surface", "ratio": "2.80", "needs": 3, "adjusted": "#686460", "adjustedRatio": "3.07"},
+        {"token": "control-raised", "on": "surface-raised", "ratio": "2.31", "needs": 3, "adjusted": "#75716c", "adjustedRatio": "3.07"}
+      ]}
+    },
+    {
+      "name": "kanagawa-lotus",
+      "title": "Kanagawa Lotus",
+      "source": "kanagawa",
+      "scheme": "light",
+      "colors": {"surface": "#f2ecbc", "on-surface": "#545464", "surface-raised": "#e7dba0", "on-surface-raised": "#545464", "muted": "#8a8980", "muted-raised": "#8a8980", "line": "#dcd5ac", "line-raised": "#dcd5ac", "control": "#a09cac", "control-raised": "#a09cac", "primary": "#4d699b", "on-primary": "#f2ecbc", "accent": "#de9800", "on-accent": "#f2ecbc", "danger": "#c84053", "on-danger": "#f2ecbc", "success": "#6f894e", "on-success": "#f2ecbc", "link": "#6693bf", "link-raised": "#6693bf", "chart-1": "#4d699b", "chart-2": "#cc6d00", "chart-3": "#6f894e", "chart-4": "#b35b79", "chart-5": "#de9800", "chart-6": "#597b75"},
+      "names": {"surface": "lotusWhite3", "on-surface": "lotusInk1", "surface-raised": "lotusWhite4", "on-surface-raised": "lotusInk1", "muted": "lotusGray3", "muted-raised": "lotusGray3", "line": "lotusWhite1", "line-raised": "lotusWhite1", "control": "lotusViolet1", "control-raised": "lotusViolet1", "primary": "lotusBlue4", "on-primary": "lotusWhite3", "accent": "lotusYellow3", "on-accent": "lotusWhite3", "danger": "lotusRed", "on-danger": "lotusWhite3", "success": "lotusGreen", "on-success": "lotusWhite3", "link": "lotusTeal2", "link-raised": "lotusTeal2", "chart-1": "lotusBlue4", "chart-2": "lotusOrange", "chart-3": "lotusGreen", "chart-4": "lotusPink", "chart-5": "lotusYellow3", "chart-6": "lotusAqua"},
+      "contrast": {"passed": 6, "of": 18, "failing": [
+        {"token": "muted", "on": "surface", "ratio": "2.93", "needs": 4.5, "adjusted": "#6b6a62", "adjustedRatio": "4.52"},
+        {"token": "link", "on": "surface", "ratio": "2.69", "needs": 4.5, "adjusted": "#406c96", "adjustedRatio": "4.60"},
+        {"token": "muted-raised", "on": "surface-raised", "ratio": "2.51", "needs": 4.5, "adjusted": "#616058", "adjustedRatio": "4.52"},
+        {"token": "link-raised", "on": "surface-raised", "ratio": "2.31", "needs": 4.5, "adjusted": "#38638d", "adjustedRatio": "4.50"},
+        {"token": "on-accent", "on": "accent", "ratio": "2.03", "needs": 4.5, "adjusted": "#423c0f", "adjustedRatio": "4.56"},
+        {"token": "on-danger", "on": "danger", "ratio": "4.05", "needs": 4.5, "adjusted": "#fef8c7", "adjustedRatio": "4.51"},
+        {"token": "on-success", "on": "success", "ratio": "3.26", "needs": 4.5, "adjusted": "#1d1900", "adjustedRatio": "4.50"},
+        {"token": "control", "on": "surface", "ratio": "2.23", "needs": 3, "adjusted": "#888493", "adjustedRatio": "3.03"},
+        {"token": "control-raised", "on": "surface-raised", "ratio": "1.91", "needs": 3, "adjusted": "#7d7989", "adjustedRatio": "3.02"},
+        {"token": "chart-2", "on": "surface-raised", "ratio": "2.61", "needs": 3, "adjusted": "#ba6408", "adjustedRatio": "3.06"},
+        {"token": "chart-3", "on": "surface-raised", "ratio": "2.80", "needs": 3, "adjusted": "#698348", "adjustedRatio": "3.04"},
+        {"token": "chart-5", "on": "surface-raised", "ratio": "1.74", "needs": 3, "adjusted": "#a67105", "adjustedRatio": "3.01"}
+      ]}
+    },
+    {
+      "name": "tokyo-night-night",
+      "title": "Tokyo Night",
+      "source": "tokyo-night",
+      "scheme": "dark",
+      "colors": {"surface": "#1a1b26", "on-surface": "#c0caf5", "surface-raised": "#16161e", "on-surface-raised": "#c0caf5", "muted": "#737aa2", "muted-raised": "#737aa2", "line": "#292e42", "line-raised": "#292e42", "control": "#565f89", "control-raised": "#565f89", "primary": "#7aa2f7", "on-primary": "#0c0e14", "accent": "#ff9e64", "on-accent": "#0c0e14", "danger": "#f7768e", "on-danger": "#0c0e14", "success": "#9ece6a", "on-success": "#0c0e14", "link": "#7dcfff", "link-raised": "#7dcfff", "chart-1": "#7aa2f7", "chart-2": "#ff9e64", "chart-3": "#1abc9c", "chart-4": "#bb9af7", "chart-5": "#e0af68", "chart-6": "#f7768e"},
+      "names": {"surface": "bg", "on-surface": "fg", "surface-raised": "bg_dark", "on-surface-raised": "fg", "muted": "dark5", "muted-raised": "dark5", "line": "bg_highlight", "line-raised": "bg_highlight", "control": "comment", "control-raised": "comment", "primary": "blue", "on-primary": "bg_dark1", "accent": "orange", "on-accent": "bg_dark1", "danger": "red", "on-danger": "bg_dark1", "success": "green", "on-success": "bg_dark1", "link": "cyan", "link-raised": "cyan", "chart-1": "blue", "chart-2": "orange", "chart-3": "teal", "chart-4": "magenta", "chart-5": "yellow", "chart-6": "red"},
+      "contrast": {"passed": 14, "of": 18, "failing": [
+        {"token": "muted", "on": "surface", "ratio": "4.09", "needs": 4.5, "adjusted": "#7a81aa", "adjustedRatio": "4.51"},
+        {"token": "muted-raised", "on": "surface-raised", "ratio": "4.31", "needs": 4.5, "adjusted": "#777ea7", "adjustedRatio": "4.56"},
+        {"token": "control", "on": "surface", "ratio": "2.76", "needs": 3, "adjusted": "#5c658f", "adjustedRatio": "3.02"},
+        {"token": "control-raised", "on": "surface-raised", "ratio": "2.90", "needs": 3, "adjusted": "#59628c", "adjustedRatio": "3.04"}
+      ]}
+    },
+    {
+      "name": "tokyo-night-storm",
+      "title": "Tokyo Night Storm",
+      "source": "tokyo-night",
+      "scheme": "dark",
+      "colors": {"surface": "#24283b", "on-surface": "#c0caf5", "surface-raised": "#1f2335", "on-surface-raised": "#c0caf5", "muted": "#737aa2", "muted-raised": "#737aa2", "line": "#292e42", "line-raised": "#292e42", "control": "#565f89", "control-raised": "#565f89", "primary": "#7aa2f7", "on-primary": "#1b1e2d", "accent": "#ff9e64", "on-accent": "#1b1e2d", "danger": "#f7768e", "on-danger": "#1b1e2d", "success": "#9ece6a", "on-success": "#1b1e2d", "link": "#7dcfff", "link-raised": "#7dcfff", "chart-1": "#7aa2f7", "chart-2": "#ff9e64", "chart-3": "#1abc9c", "chart-4": "#bb9af7", "chart-5": "#e0af68", "chart-6": "#f7768e"},
+      "names": {"surface": "bg", "on-surface": "fg", "surface-raised": "bg_dark", "on-surface-raised": "fg", "muted": "dark5", "muted-raised": "dark5", "line": "bg_highlight", "line-raised": "bg_highlight", "control": "comment", "control-raised": "comment", "primary": "blue", "on-primary": "bg_dark1", "accent": "orange", "on-accent": "bg_dark1", "danger": "red", "on-danger": "bg_dark1", "success": "green", "on-success": "bg_dark1", "link": "cyan", "link-raised": "cyan", "chart-1": "blue", "chart-2": "orange", "chart-3": "teal", "chart-4": "magenta", "chart-5": "yellow", "chart-6": "red"},
+      "contrast": {"passed": 14, "of": 18, "failing": [
+        {"token": "muted", "on": "surface", "ratio": "3.49", "needs": 4.5, "adjusted": "#868db7", "adjustedRatio": "4.51"},
+        {"token": "muted-raised", "on": "surface-raised", "ratio": "3.72", "needs": 4.5, "adjusted": "#8289b2", "adjustedRatio": "4.57"},
+        {"token": "control", "on": "surface", "ratio": "2.35", "needs": 3, "adjusted": "#67709b", "adjustedRatio": "3.02"},
+        {"token": "control-raised", "on": "surface-raised", "ratio": "2.51", "needs": 3, "adjusted": "#636c97", "adjustedRatio": "3.05"}
+      ]}
+    },
+    {
+      "name": "tokyo-night-moon",
+      "title": "Tokyo Night Moon",
+      "source": "tokyo-night",
+      "scheme": "dark",
+      "colors": {"surface": "#222436", "on-surface": "#c8d3f5", "surface-raised": "#1e2030", "on-surface-raised": "#c8d3f5", "muted": "#737aa2", "muted-raised": "#737aa2", "line": "#2f334d", "line-raised": "#2f334d", "control": "#636da6", "control-raised": "#636da6", "primary": "#82aaff", "on-primary": "#191b29", "accent": "#ff966c", "on-accent": "#191b29", "danger": "#ff757f", "on-danger": "#191b29", "success": "#c3e88d", "on-success": "#191b29", "link": "#86e1fc", "link-raised": "#86e1fc", "chart-1": "#82aaff", "chart-2": "#ff966c", "chart-3": "#4fd6be", "chart-4": "#c099ff", "chart-5": "#ffc777", "chart-6": "#ff757f"},
+      "names": {"surface": "bg", "on-surface": "fg", "surface-raised": "bg_dark", "on-surface-raised": "fg", "muted": "dark5", "muted-raised": "dark5", "line": "bg_highlight", "line-raised": "bg_highlight", "control": "comment", "control-raised": "comment", "primary": "blue", "on-primary": "bg_dark1", "accent": "orange", "on-accent": "bg_dark1", "danger": "red", "on-danger": "bg_dark1", "success": "green", "on-success": "bg_dark1", "link": "cyan", "link-raised": "cyan", "chart-1": "blue", "chart-2": "orange", "chart-3": "teal", "chart-4": "magenta", "chart-5": "yellow", "chart-6": "red"},
+      "contrast": {"passed": 16, "of": 18, "failing": [
+        {"token": "muted", "on": "surface", "ratio": "3.66", "needs": 4.5, "adjusted": "#838ab3", "adjustedRatio": "4.55"},
+        {"token": "muted-raised", "on": "surface-raised", "ratio": "3.85", "needs": 4.5, "adjusted": "#7f86af", "adjustedRatio": "4.54"}
+      ]}
+    },
+    {
+      "name": "tokyo-night-day",
+      "title": "Tokyo Night Day",
+      "source": "tokyo-night",
+      "scheme": "light",
+      "colors": {"surface": "#e1e2e7", "on-surface": "#3760bf", "surface-raised": "#d0d5e3", "on-surface-raised": "#3760bf", "muted": "#68709a", "muted-raised": "#68709a", "line": "#c4c8da", "line-raised": "#c4c8da", "control": "#848cb5", "control-raised": "#848cb5", "primary": "#2e7de9", "on-primary": "#c1c9df", "accent": "#b15c00", "on-accent": "#c1c9df", "danger": "#f52a65", "on-danger": "#c1c9df", "success": "#587539", "on-success": "#c1c9df", "link": "#007197", "link-raised": "#007197", "chart-1": "#2e7de9", "chart-2": "#b15c00", "chart-3": "#118c74", "chart-4": "#9854f1", "chart-5": "#8c6c3e", "chart-6": "#f52a65"},
+      "names": {"surface": "bg", "on-surface": "fg", "surface-raised": "bg_dark", "on-surface-raised": "fg", "muted": "dark5", "muted-raised": "dark5", "line": "bg_highlight", "line-raised": "bg_highlight", "control": "comment", "control-raised": "comment", "primary": "blue", "on-primary": "bg_dark1", "accent": "orange", "on-accent": "bg_dark1", "danger": "red", "on-danger": "bg_dark1", "success": "green", "on-success": "bg_dark1", "link": "cyan", "link-raised": "cyan", "chart-1": "blue", "chart-2": "orange", "chart-3": "teal", "chart-4": "magenta", "chart-5": "yellow", "chart-6": "red"},
+      "contrast": {"passed": 3, "of": 18, "failing": [
+        {"token": "muted", "on": "surface", "ratio": "3.71", "needs": 4.5, "adjusted": "#5a628b", "adjustedRatio": "4.56"},
+        {"token": "link", "on": "surface", "ratio": "4.26", "needs": 4.5, "adjusted": "#046c91", "adjustedRatio": "4.56"},
+        {"token": "on-surface-raised", "on": "surface-raised", "ratio": "3.98", "needs": 4.5, "adjusted": "#2f57b5", "adjustedRatio": "4.54"},
+        {"token": "muted-raised", "on": "surface-raised", "ratio": "3.27", "needs": 4.5, "adjusted": "#535a83", "adjustedRatio": "4.53"},
+        {"token": "link-raised", "on": "surface-raised", "ratio": "3.75", "needs": 4.5, "adjusted": "#046385", "adjustedRatio": "4.57"},
+        {"token": "on-primary", "on": "primary", "ratio": "2.42", "needs": 4.5, "adjusted": "#101424", "adjustedRatio": "4.55"},
+        {"token": "on-accent", "on": "accent", "ratio": "2.88", "needs": 4.5, "adjusted": "#f7f9ff", "adjustedRatio": "4.53"},
+        {"token": "on-danger", "on": "danger", "ratio": "2.34", "needs": 4.5, "adjusted": "#131827", "adjustedRatio": "4.54"},
+        {"token": "on-success", "on": "success", "ratio": "3.15", "needs": 4.5, "adjusted": "#e9efff", "adjustedRatio": "4.54"},
+        {"token": "control", "on": "surface", "ratio": "2.53", "needs": 3, "adjusted": "#777ea7", "adjustedRatio": "3.04"},
+        {"token": "control-raised", "on": "surface-raised", "ratio": "2.23", "needs": 3, "adjusted": "#6e769d", "adjustedRatio": "3.01"},
+        {"token": "chart-1", "on": "surface-raised", "ratio": "2.73", "needs": 3, "adjusted": "#2575e0", "adjustedRatio": "3.04"},
+        {"token": "chart-3", "on": "surface-raised", "ratio": "2.84", "needs": 3, "adjusted": "#038770", "adjustedRatio": "3.04"},
+        {"token": "chart-4", "on": "surface-raised", "ratio": "2.93", "needs": 3, "adjusted": "#9752ef", "adjustedRatio": "3.00"},
+        {"token": "chart-6", "on": "surface-raised", "ratio": "2.64", "needs": 3, "adjusted": "#e8135b", "adjustedRatio": "3.06"}
+      ]}
+    }
+  ],
+  "ramps": [
+    {
+      "name": "radix-gray",
+      "title": "Gray",
+      "source": "radix",
+      "kind": "interface",
+      "light": ["#fcfcfc", "#f9f9f9", "#f0f0f0", "#e8e8e8", "#e0e0e0", "#d9d9d9", "#cecece", "#bbbbbb", "#8d8d8d", "#838383", "#646464", "#202020"],
+      "dark": ["#111111", "#191919", "#222222", "#2a2a2a", "#313131", "#3a3a3a", "#484848", "#606060", "#6e6e6e", "#7b7b7b", "#b4b4b4", "#eeeeee"]
+    },
+    {
+      "name": "radix-mauve",
+      "title": "Mauve",
+      "source": "radix",
+      "kind": "interface",
+      "light": ["#fdfcfd", "#faf9fb", "#f2eff3", "#eae7ec", "#e3dfe6", "#dbd8e0", "#d0cdd7", "#bcbac7", "#8e8c99", "#84828e", "#65636d", "#211f26"],
+      "dark": ["#121113", "#1a191b", "#232225", "#2b292d", "#323035", "#3c393f", "#49474e", "#625f69", "#6f6d78", "#7c7a85", "#b5b2bc", "#eeeef0"]
+    },
+    {
+      "name": "radix-slate",
+      "title": "Slate",
+      "source": "radix",
+      "kind": "interface",
+      "light": ["#fcfcfd", "#f9f9fb", "#f0f0f3", "#e8e8ec", "#e0e1e6", "#d9d9e0", "#cdced6", "#b9bbc6", "#8b8d98", "#80838d", "#60646c", "#1c2024"],
+      "dark": ["#111113", "#18191b", "#212225", "#272a2d", "#2e3135", "#363a3f", "#43484e", "#5a6169", "#696e77", "#777b84", "#b0b4ba", "#edeef0"]
+    },
+    {
+      "name": "radix-sage",
+      "title": "Sage",
+      "source": "radix",
+      "kind": "interface",
+      "light": ["#fbfdfc", "#f7f9f8", "#eef1f0", "#e6e9e8", "#dfe2e0", "#d7dad9", "#cbcfcd", "#b8bcba", "#868e8b", "#7c8481", "#5f6563", "#1a211e"],
+      "dark": ["#101211", "#171918", "#202221", "#272a29", "#2e3130", "#373b39", "#444947", "#5b625f", "#63706b", "#717d79", "#adb5b2", "#eceeed"]
+    },
+    {
+      "name": "radix-olive",
+      "title": "Olive",
+      "source": "radix",
+      "kind": "interface",
+      "light": ["#fcfdfc", "#f8faf8", "#eff1ef", "#e7e9e7", "#dfe2df", "#d7dad7", "#cccfcc", "#b9bcb8", "#898e87", "#7f847d", "#60655f", "#1d211c"],
+      "dark": ["#111210", "#181917", "#212220", "#282a27", "#2f312e", "#383a36", "#454843", "#5c625b", "#687066", "#767d74", "#afb5ad", "#eceeec"]
+    },
+    {
+      "name": "radix-sand",
+      "title": "Sand",
+      "source": "radix",
+      "kind": "interface",
+      "light": ["#fdfdfc", "#f9f9f8", "#f1f0ef", "#e9e8e6", "#e2e1de", "#dad9d6", "#cfceca", "#bcbbb5", "#8d8d86", "#82827c", "#63635e", "#21201c"],
+      "dark": ["#111110", "#191918", "#222221", "#2a2a28", "#31312e", "#3b3a37", "#494844", "#62605b", "#6f6d66", "#7c7b74", "#b5b3ad", "#eeeeec"]
+    },
+    {
+      "name": "radix-tomato",
+      "title": "Tomato",
+      "source": "radix",
+      "kind": "interface",
+      "light": ["#fffcfc", "#fff8f7", "#feebe7", "#ffdcd3", "#ffcdc2", "#fdbdaf", "#f5a898", "#ec8e7b", "#e54d2e", "#dd4425", "#d13415", "#5c271f"],
+      "dark": ["#181111", "#1f1513", "#391714", "#4e1511", "#5e1c16", "#6e2920", "#853a2d", "#ac4d39", "#e54d2e", "#ec6142", "#ff977d", "#fbd3cb"]
+    },
+    {
+      "name": "radix-red",
+      "title": "Red",
+      "source": "radix",
+      "kind": "interface",
+      "light": ["#fffcfc", "#fff7f7", "#feebec", "#ffdbdc", "#ffcdce", "#fdbdbe", "#f4a9aa", "#eb8e90", "#e5484d", "#dc3e42", "#ce2c31", "#641723"],
+      "dark": ["#191111", "#201314", "#3b1219", "#500f1c", "#611623", "#72232d", "#8c333a", "#b54548", "#e5484d", "#ec5d5e", "#ff9592", "#ffd1d9"]
+    },
+    {
+      "name": "radix-ruby",
+      "title": "Ruby",
+      "source": "radix",
+      "kind": "interface",
+      "light": ["#fffcfd", "#fff7f8", "#feeaed", "#ffdce1", "#ffced6", "#f8bfc8", "#efacb8", "#e592a3", "#e54666", "#dc3b5d", "#ca244d", "#64172b"],
+      "dark": ["#191113", "#1e1517", "#3a141e", "#4e1325", "#5e1a2e", "#6f2539", "#883447", "#b3445a", "#e54666", "#ec5a72", "#ff949d", "#fed2e1"]
+    },
+    {
+      "name": "radix-crimson",
+      "title": "Crimson",
+      "source": "radix",
+      "kind": "interface",
+      "light": ["#fffcfd", "#fef7f9", "#ffe9f0", "#fedce7", "#facedd", "#f3bed1", "#eaacc3", "#e093b2", "#e93d82", "#df3478", "#cb1d63", "#621639"],
+      "dark": ["#191114", "#201318", "#381525", "#4d122f", "#5c1839", "#6d2545", "#873356", "#b0436e", "#e93d82", "#ee518a", "#ff92ad", "#fdd3e8"]
+    },
+    {
+      "name": "radix-pink",
+      "title": "Pink",
+      "source": "radix",
+      "kind": "interface",
+      "light": ["#fffcfe", "#fef7fb", "#fee9f5", "#fbdcef", "#f6cee7", "#efbfdd", "#e7acd0", "#dd93c2", "#d6409f", "#cf3897", "#c2298a", "#651249"],
+      "dark": ["#191117", "#21121d", "#37172f", "#4b143d", "#591c47", "#692955", "#833869", "#a84885", "#d6409f", "#de51a8", "#ff8dcc", "#fdd1ea"]
+    },
+    {
+      "name": "radix-plum",
+      "title": "Plum",
+      "source": "radix",
+      "kind": "interface",
+      "light": ["#fefcff", "#fdf7fd", "#fbebfb", "#f7def8", "#f2d1f3", "#e9c2ec", "#deade3", "#cf91d8", "#ab4aba", "#a144af", "#953ea3", "#53195d"],
+      "dark": ["#181118", "#201320", "#351a35", "#451d47", "#512454", "#5e3061", "#734079", "#92549c", "#ab4aba", "#b658c4", "#e796f3", "#f4d4f4"]
+    },
+    {
+      "name": "radix-purple",
+      "title": "Purple",
+      "source": "radix",
+      "kind": "interface",
+      "light": ["#fefcfe", "#fbf7fe", "#f7edfe", "#f2e2fc", "#ead5f9", "#e0c4f4", "#d1afec", "#be93e4", "#8e4ec6", "#8347b9", "#8145b5", "#402060"],
+      "dark": ["#18111b", "#1e1523", "#301c3b", "#3d224e", "#48295c", "#54346b", "#664282", "#8457aa", "#8e4ec6", "#9a5cd0", "#d19dff", "#ecd9fa"]
+    },
+    {
+      "name": "radix-violet",
+      "title": "Violet",
+      "source": "radix",
+      "kind": "interface",
+      "light": ["#fdfcfe", "#faf8ff", "#f4f0fe", "#ebe4ff", "#e1d9ff", "#d4cafe", "#c2b5f5", "#aa99ec", "#6e56cf", "#654dc4", "#6550b9", "#2f265f"],
+      "dark": ["#14121f", "#1b1525", "#291f43", "#33255b", "#3c2e69", "#473876", "#56468b", "#6958ad", "#6e56cf", "#7d66d9", "#baa7ff", "#e2ddfe"]
+    },
+    {
+      "name": "radix-iris",
+      "title": "Iris",
+      "source": "radix",
+      "kind": "interface",
+      "light": ["#fdfdff", "#f8f8ff", "#f0f1fe", "#e6e7ff", "#dadcff", "#cbcdff", "#b8baf8", "#9b9ef0", "#5b5bd6", "#5151cd", "#5753c6", "#272962"],
+      "dark": ["#13131e", "#171625", "#202248", "#262a65", "#303374", "#3d3e82", "#4a4a95", "#5958b1", "#5b5bd6", "#6e6ade", "#b1a9ff", "#e0dffe"]
+    },
+    {
+      "name": "radix-indigo",
+      "title": "Indigo",
+      "source": "radix",
+      "kind": "interface",
+      "light": ["#fdfdfe", "#f7f9ff", "#edf2fe", "#e1e9ff", "#d2deff", "#c1d0ff", "#abbdf9", "#8da4ef", "#3e63dd", "#3358d4", "#3a5bc7", "#1f2d5c"],
+      "dark": ["#11131f", "#141726", "#182449", "#1d2e62", "#253974", "#304384", "#3a4f97", "#435db1", "#3e63dd", "#5472e4", "#9eb1ff", "#d6e1ff"]
+    },
+    {
+      "name": "radix-blue",
+      "title": "Blue",
+      "source": "radix",
+      "kind": "interface",
+      "light": ["#fbfdff", "#f4faff", "#e6f4fe", "#d5efff", "#c2e5ff", "#acd8fc", "#8ec8f6", "#5eb1ef", "#0090ff", "#0588f0", "#0d74ce", "#113264"],
+      "dark": ["#0d1520", "#111927", "#0d2847", "#003362", "#004074", "#104d87", "#205d9e", "#2870bd", "#0090ff", "#3b9eff", "#70b8ff", "#c2e6ff"]
+    },
+    {
+      "name": "radix-cyan",
+      "title": "Cyan",
+      "source": "radix",
+      "kind": "interface",
+      "light": ["#fafdfe", "#f2fafb", "#def7f9", "#caf1f6", "#b5e9f0", "#9ddde7", "#7dcedc", "#3db9cf", "#00a2c7", "#0797b9", "#107d98", "#0d3c48"],
+      "dark": ["#0b161a", "#101b20", "#082c36", "#003848", "#004558", "#045468", "#12677e", "#11809c", "#00a2c7", "#23afd0", "#4ccce6", "#b6ecf7"]
+    },
+    {
+      "name": "radix-teal",
+      "title": "Teal",
+      "source": "radix",
+      "kind": "interface",
+      "light": ["#fafefd", "#f3fbf9", "#e0f8f3", "#ccf3ea", "#b8eae0", "#a1ded2", "#83cdc1", "#53b9ab", "#12a594", "#0d9b8a", "#008573", "#0d3d38"],
+      "dark": ["#0d1514", "#111c1b", "#0d2d2a", "#023b37", "#084843", "#145750", "#1c6961", "#207e73", "#12a594", "#0eb39e", "#0bd8b6", "#adf0dd"]
+    },
+    {
+      "name": "radix-jade",
+      "title": "Jade",
+      "source": "radix",
+      "kind": "interface",
+      "light": ["#fbfefd", "#f4fbf7", "#e6f7ed", "#d6f1e3", "#c3e9d7", "#acdec8", "#8bceb6", "#56ba9f", "#29a383", "#26997b", "#208368", "#1d3b31"],
+      "dark": ["#0d1512", "#121c18", "#0f2e22", "#0b3b2c", "#114837", "#1b5745", "#246854", "#2a7e68", "#29a383", "#27b08b", "#1fd8a4", "#adf0d4"]
+    },
+    {
+      "name": "radix-green",
+      "title": "Green",
+      "source": "radix",
+      "kind": "interface",
+      "light": ["#fbfefc", "#f4fbf6", "#e6f6eb", "#d6f1df", "#c4e8d1", "#adddc0", "#8eceaa", "#5bb98b", "#30a46c", "#2b9a66", "#218358", "#193b2d"],
+      "dark": ["#0e1512", "#121b17", "#132d21", "#113b29", "#174933", "#20573e", "#28684a", "#2f7c57", "#30a46c", "#33b074", "#3dd68c", "#b1f1cb"]
+    },
+    {
+      "name": "radix-grass",
+      "title": "Grass",
+      "source": "radix",
+      "kind": "interface",
+      "light": ["#fbfefb", "#f5fbf5", "#e9f6e9", "#daf1db", "#c9e8ca", "#b2ddb5", "#94ce9a", "#65ba74", "#46a758", "#3e9b4f", "#2a7e3b", "#203c25"],
+      "dark": ["#0e1511", "#141a15", "#1b2a1e", "#1d3a24", "#25482d", "#2d5736", "#366740", "#3e7949", "#46a758", "#53b365", "#71d083", "#c2f0c2"]
+    },
+    {
+      "name": "radix-brown",
+      "title": "Brown",
+      "source": "radix",
+      "kind": "interface",
+      "light": ["#fefdfc", "#fcf9f6", "#f6eee7", "#f0e4d9", "#ebdaca", "#e4cdb7", "#dcbc9f", "#cea37e", "#ad7f58", "#a07553", "#815e46", "#3e332e"],
+      "dark": ["#12110f", "#1c1816", "#28211d", "#322922", "#3e3128", "#4d3c2f", "#614a39", "#7c5f46", "#ad7f58", "#b88c67", "#dbb594", "#f2e1ca"]
+    },
+    {
+      "name": "radix-bronze",
+      "title": "Bronze",
+      "source": "radix",
+      "kind": "interface",
+      "light": ["#fdfcfc", "#fdf7f5", "#f6edea", "#efe4df", "#e7d9d3", "#dfcdc5", "#d3bcb3", "#c2a499", "#a18072", "#957468", "#7d5e54", "#43302b"],
+      "dark": ["#141110", "#1c1917", "#262220", "#302a27", "#3b3330", "#493e3a", "#5a4c47", "#6f5f58", "#a18072", "#ae8c7e", "#d4b3a5", "#ede0d9"]
+    },
+    {
+      "name": "radix-gold",
+      "title": "Gold",
+      "source": "radix",
+      "kind": "interface",
+      "light": ["#fdfdfc", "#faf9f2", "#f2f0e7", "#eae6db", "#e1dccf", "#d8d0bf", "#cbc0aa", "#b9a88d", "#978365", "#8c7a5e", "#71624b", "#3b352b"],
+      "dark": ["#121211", "#1b1a17", "#24231f", "#2d2b26", "#38352e", "#444039", "#544f46", "#696256", "#978365", "#a39073", "#cbb99f", "#e8e2d9"]
+    },
+    {
+      "name": "radix-sky",
+      "title": "Sky",
+      "source": "radix",
+      "kind": "interface",
+      "light": ["#f9feff", "#f1fafd", "#e1f6fd", "#d1f0fa", "#bee7f5", "#a9daed", "#8dcae3", "#60b3d7", "#7ce2fe", "#74daf8", "#00749e", "#1d3e56"],
+      "dark": ["#0d141f", "#111a27", "#112840", "#113555", "#154467", "#1b537b", "#1f6692", "#197cae", "#7ce2fe", "#a8eeff", "#75c7f0", "#c2f3ff"]
+    },
+    {
+      "name": "radix-mint",
+      "title": "Mint",
+      "source": "radix",
+      "kind": "interface",
+      "light": ["#f9fefd", "#f2fbf9", "#ddf9f2", "#c8f4e9", "#b3ecde", "#9ce0d0", "#7ecfbd", "#4cbba5", "#86ead4", "#7de0cb", "#027864", "#16433c"],
+      "dark": ["#0e1515", "#0f1b1b", "#092c2b", "#003a38", "#004744", "#105650", "#1e685f", "#277f70", "#86ead4", "#a8f5e5", "#58d5ba", "#c4f5e1"]
+    },
+    {
+      "name": "radix-lime",
+      "title": "Lime",
+      "source": "radix",
+      "kind": "interface",
+      "light": ["#fcfdfa", "#f8faf3", "#eef6d6", "#e2f0bd", "#d3e7a6", "#c2da91", "#abc978", "#8db654", "#bdee63", "#b0e64c", "#5c7c2f", "#37401c"],
+      "dark": ["#11130c", "#151a10", "#1f2917", "#29371d", "#334423", "#3d522a", "#496231", "#577538", "#bdee63", "#d4ff70", "#bde56c", "#e3f7ba"]
+    },
+    {
+      "name": "radix-yellow",
+      "title": "Yellow",
+      "source": "radix",
+      "kind": "interface",
+      "light": ["#fdfdf9", "#fefce9", "#fffab8", "#fff394", "#ffe770", "#f3d768", "#e4c767", "#d5ae39", "#ffe629", "#ffdc00", "#9e6c00", "#473b1f"],
+      "dark": ["#14120b", "#1b180f", "#2d2305", "#362b00", "#433500", "#524202", "#665417", "#836a21", "#ffe629", "#ffff57", "#f5e147", "#f6eeb4"]
+    },
+    {
+      "name": "radix-amber",
+      "title": "Amber",
+      "source": "radix",
+      "kind": "interface",
+      "light": ["#fefdfb", "#fefbe9", "#fff7c2", "#ffee9c", "#fbe577", "#f3d673", "#e9c162", "#e2a336", "#ffc53d", "#ffba18", "#ab6400", "#4f3422"],
+      "dark": ["#16120c", "#1d180f", "#302008", "#3f2700", "#4d3000", "#5c3d05", "#714f19", "#8f6424", "#ffc53d", "#ffd60a", "#ffca16", "#ffe7b3"]
+    },
+    {
+      "name": "radix-orange",
+      "title": "Orange",
+      "source": "radix",
+      "kind": "interface",
+      "light": ["#fefcfb", "#fff7ed", "#ffefd6", "#ffdfb5", "#ffd19a", "#ffc182", "#f5ae73", "#ec9455", "#f76b15", "#ef5f00", "#cc4e00", "#582d1d"],
+      "dark": ["#17120e", "#1e160f", "#331e0b", "#462100", "#562800", "#66350c", "#7e451d", "#a35829", "#f76b15", "#ff801f", "#ffa057", "#ffe0c2"]
+    },
+    {
+      "name": "d3-category10",
+      "title": "Category 10",
+      "source": "d3",
+      "kind": "categorical",
+      "light": ["#1f77b4", "#ff7f0e", "#2ca02c", "#d62728", "#9467bd", "#8c564b", "#e377c2", "#7f7f7f", "#bcbd22", "#17becf"]
+    },
+    {
+      "name": "d3-observable10",
+      "title": "Observable 10",
+      "source": "d3",
+      "kind": "categorical",
+      "light": ["#4269d0", "#efb118", "#ff725c", "#6cc5b0", "#3ca951", "#ff8ab7", "#a463f2", "#97bbf5", "#9c6b4e", "#9498a0"]
+    },
+    {
+      "name": "d3-accent",
+      "title": "Accent",
+      "source": "colorbrewer",
+      "kind": "categorical",
+      "light": ["#7fc97f", "#beaed4", "#fdc086", "#ffff99", "#386cb0", "#f0027f", "#bf5b17", "#666666"]
+    },
+    {
+      "name": "d3-dark2",
+      "title": "Dark2",
+      "source": "colorbrewer",
+      "kind": "categorical",
+      "light": ["#1b9e77", "#d95f02", "#7570b3", "#e7298a", "#66a61e", "#e6ab02", "#a6761d", "#666666"]
+    },
+    {
+      "name": "d3-paired",
+      "title": "Paired",
+      "source": "colorbrewer",
+      "kind": "categorical",
+      "light": ["#a6cee3", "#1f78b4", "#b2df8a", "#33a02c", "#fb9a99", "#e31a1c", "#fdbf6f", "#ff7f00", "#cab2d6", "#6a3d9a", "#ffff99", "#b15928"]
+    },
+    {
+      "name": "d3-pastel1",
+      "title": "Pastel1",
+      "source": "colorbrewer",
+      "kind": "categorical",
+      "light": ["#fbb4ae", "#b3cde3", "#ccebc5", "#decbe4", "#fed9a6", "#ffffcc", "#e5d8bd", "#fddaec", "#f2f2f2"]
+    },
+    {
+      "name": "d3-pastel2",
+      "title": "Pastel2",
+      "source": "colorbrewer",
+      "kind": "categorical",
+      "light": ["#b3e2cd", "#fdcdac", "#cbd5e8", "#f4cae4", "#e6f5c9", "#fff2ae", "#f1e2cc", "#cccccc"]
+    },
+    {
+      "name": "d3-set1",
+      "title": "Set1",
+      "source": "colorbrewer",
+      "kind": "categorical",
+      "light": ["#e41a1c", "#377eb8", "#4daf4a", "#984ea3", "#ff7f00", "#ffff33", "#a65628", "#f781bf", "#999999"]
+    },
+    {
+      "name": "d3-set2",
+      "title": "Set2",
+      "source": "colorbrewer",
+      "kind": "categorical",
+      "light": ["#66c2a5", "#fc8d62", "#8da0cb", "#e78ac3", "#a6d854", "#ffd92f", "#e5c494", "#b3b3b3"]
+    },
+    {
+      "name": "d3-set3",
+      "title": "Set3",
+      "source": "colorbrewer",
+      "kind": "categorical",
+      "light": ["#8dd3c7", "#ffffb3", "#bebada", "#fb8072", "#80b1d3", "#fdb462", "#b3de69", "#fccde5", "#d9d9d9", "#bc80bd", "#ccebc5", "#ffed6f"]
+    },
+    {
+      "name": "d3-brbg",
+      "title": "BrBG",
+      "source": "colorbrewer",
+      "kind": "diverging",
+      "light": ["#543005", "#8c510a", "#bf812d", "#dfc27d", "#f6e8c3", "#f5f5f5", "#c7eae5", "#80cdc1", "#35978f", "#01665e", "#003c30"]
+    },
+    {
+      "name": "d3-prgn",
+      "title": "PRGn",
+      "source": "colorbrewer",
+      "kind": "diverging",
+      "light": ["#40004b", "#762a83", "#9970ab", "#c2a5cf", "#e7d4e8", "#f7f7f7", "#d9f0d3", "#a6dba0", "#5aae61", "#1b7837", "#00441b"]
+    },
+    {
+      "name": "d3-piyg",
+      "title": "PiYG",
+      "source": "colorbrewer",
+      "kind": "diverging",
+      "light": ["#8e0152", "#c51b7d", "#de77ae", "#f1b6da", "#fde0ef", "#f7f7f7", "#e6f5d0", "#b8e186", "#7fbc41", "#4d9221", "#276419"]
+    },
+    {
+      "name": "d3-puor",
+      "title": "PuOr",
+      "source": "colorbrewer",
+      "kind": "diverging",
+      "light": ["#2d004b", "#542788", "#8073ac", "#b2abd2", "#d8daeb", "#f7f7f7", "#fee0b6", "#fdb863", "#e08214", "#b35806", "#7f3b08"]
+    },
+    {
+      "name": "d3-rdbu",
+      "title": "RdBu",
+      "source": "colorbrewer",
+      "kind": "diverging",
+      "light": ["#67001f", "#b2182b", "#d6604d", "#f4a582", "#fddbc7", "#f7f7f7", "#d1e5f0", "#92c5de", "#4393c3", "#2166ac", "#053061"]
+    },
+    {
+      "name": "d3-rdgy",
+      "title": "RdGy",
+      "source": "colorbrewer",
+      "kind": "diverging",
+      "light": ["#67001f", "#b2182b", "#d6604d", "#f4a582", "#fddbc7", "#ffffff", "#e0e0e0", "#bababa", "#878787", "#4d4d4d", "#1a1a1a"]
+    },
+    {
+      "name": "d3-rdylbu",
+      "title": "RdYlBu",
+      "source": "colorbrewer",
+      "kind": "diverging",
+      "light": ["#a50026", "#d73027", "#f46d43", "#fdae61", "#fee090", "#ffffbf", "#e0f3f8", "#abd9e9", "#74add1", "#4575b4", "#313695"]
+    },
+    {
+      "name": "d3-rdylgn",
+      "title": "RdYlGn",
+      "source": "colorbrewer",
+      "kind": "diverging",
+      "light": ["#a50026", "#d73027", "#f46d43", "#fdae61", "#fee08b", "#ffffbf", "#d9ef8b", "#a6d96a", "#66bd63", "#1a9850", "#006837"]
+    },
+    {
+      "name": "d3-spectral",
+      "title": "Spectral",
+      "source": "colorbrewer",
+      "kind": "diverging",
+      "light": ["#9e0142", "#d53e4f", "#f46d43", "#fdae61", "#fee08b", "#ffffbf", "#e6f598", "#abdda4", "#66c2a5", "#3288bd", "#5e4fa2"]
+    },
+    {
+      "name": "d3-bugn",
+      "title": "BuGn",
+      "source": "colorbrewer",
+      "kind": "sequential",
+      "light": ["#f7fcfd", "#e5f5f9", "#ccece6", "#99d8c9", "#66c2a4", "#41ae76", "#238b45", "#006d2c", "#00441b"]
+    },
+    {
+      "name": "d3-bupu",
+      "title": "BuPu",
+      "source": "colorbrewer",
+      "kind": "sequential",
+      "light": ["#f7fcfd", "#e0ecf4", "#bfd3e6", "#9ebcda", "#8c96c6", "#8c6bb1", "#88419d", "#810f7c", "#4d004b"]
+    },
+    {
+      "name": "d3-gnbu",
+      "title": "GnBu",
+      "source": "colorbrewer",
+      "kind": "sequential",
+      "light": ["#f7fcf0", "#e0f3db", "#ccebc5", "#a8ddb5", "#7bccc4", "#4eb3d3", "#2b8cbe", "#0868ac", "#084081"]
+    },
+    {
+      "name": "d3-orrd",
+      "title": "OrRd",
+      "source": "colorbrewer",
+      "kind": "sequential",
+      "light": ["#fff7ec", "#fee8c8", "#fdd49e", "#fdbb84", "#fc8d59", "#ef6548", "#d7301f", "#b30000", "#7f0000"]
+    },
+    {
+      "name": "d3-pubugn",
+      "title": "PuBuGn",
+      "source": "colorbrewer",
+      "kind": "sequential",
+      "light": ["#fff7fb", "#ece2f0", "#d0d1e6", "#a6bddb", "#67a9cf", "#3690c0", "#02818a", "#016c59", "#014636"]
+    },
+    {
+      "name": "d3-pubu",
+      "title": "PuBu",
+      "source": "colorbrewer",
+      "kind": "sequential",
+      "light": ["#fff7fb", "#ece7f2", "#d0d1e6", "#a6bddb", "#74a9cf", "#3690c0", "#0570b0", "#045a8d", "#023858"]
+    },
+    {
+      "name": "d3-purd",
+      "title": "PuRd",
+      "source": "colorbrewer",
+      "kind": "sequential",
+      "light": ["#f7f4f9", "#e7e1ef", "#d4b9da", "#c994c7", "#df65b0", "#e7298a", "#ce1256", "#980043", "#67001f"]
+    },
+    {
+      "name": "d3-rdpu",
+      "title": "RdPu",
+      "source": "colorbrewer",
+      "kind": "sequential",
+      "light": ["#fff7f3", "#fde0dd", "#fcc5c0", "#fa9fb5", "#f768a1", "#dd3497", "#ae017e", "#7a0177", "#49006a"]
+    },
+    {
+      "name": "d3-ylgnbu",
+      "title": "YlGnBu",
+      "source": "colorbrewer",
+      "kind": "sequential",
+      "light": ["#ffffd9", "#edf8b1", "#c7e9b4", "#7fcdbb", "#41b6c4", "#1d91c0", "#225ea8", "#253494", "#081d58"]
+    },
+    {
+      "name": "d3-ylgn",
+      "title": "YlGn",
+      "source": "colorbrewer",
+      "kind": "sequential",
+      "light": ["#ffffe5", "#f7fcb9", "#d9f0a3", "#addd8e", "#78c679", "#41ab5d", "#238443", "#006837", "#004529"]
+    },
+    {
+      "name": "d3-ylorbr",
+      "title": "YlOrBr",
+      "source": "colorbrewer",
+      "kind": "sequential",
+      "light": ["#ffffe5", "#fff7bc", "#fee391", "#fec44f", "#fe9929", "#ec7014", "#cc4c02", "#993404", "#662506"]
+    },
+    {
+      "name": "d3-ylorrd",
+      "title": "YlOrRd",
+      "source": "colorbrewer",
+      "kind": "sequential",
+      "light": ["#ffffcc", "#ffeda0", "#fed976", "#feb24c", "#fd8d3c", "#fc4e2a", "#e31a1c", "#bd0026", "#800026"]
+    },
+    {
+      "name": "d3-blues",
+      "title": "Blues",
+      "source": "colorbrewer",
+      "kind": "sequential",
+      "light": ["#f7fbff", "#deebf7", "#c6dbef", "#9ecae1", "#6baed6", "#4292c6", "#2171b5", "#08519c", "#08306b"]
+    },
+    {
+      "name": "d3-greens",
+      "title": "Greens",
+      "source": "colorbrewer",
+      "kind": "sequential",
+      "light": ["#f7fcf5", "#e5f5e0", "#c7e9c0", "#a1d99b", "#74c476", "#41ab5d", "#238b45", "#006d2c", "#00441b"]
+    },
+    {
+      "name": "d3-greys",
+      "title": "Greys",
+      "source": "colorbrewer",
+      "kind": "sequential",
+      "light": ["#ffffff", "#f0f0f0", "#d9d9d9", "#bdbdbd", "#969696", "#737373", "#525252", "#252525", "#000000"]
+    },
+    {
+      "name": "d3-purples",
+      "title": "Purples",
+      "source": "colorbrewer",
+      "kind": "sequential",
+      "light": ["#fcfbfd", "#efedf5", "#dadaeb", "#bcbddc", "#9e9ac8", "#807dba", "#6a51a3", "#54278f", "#3f007d"]
+    },
+    {
+      "name": "d3-reds",
+      "title": "Reds",
+      "source": "colorbrewer",
+      "kind": "sequential",
+      "light": ["#fff5f0", "#fee0d2", "#fcbba1", "#fc9272", "#fb6a4a", "#ef3b2c", "#cb181d", "#a50f15", "#67000d"]
+    },
+    {
+      "name": "d3-oranges",
+      "title": "Oranges",
+      "source": "colorbrewer",
+      "kind": "sequential",
+      "light": ["#fff5eb", "#fee6ce", "#fdd0a2", "#fdae6b", "#fd8d3c", "#f16913", "#d94801", "#a63603", "#7f2704"]
+    }
+  ]
+}

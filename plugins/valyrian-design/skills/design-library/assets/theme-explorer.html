@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Theme explorer: eighteen themes on a working page</title>
-<!-- valyrian: {"title":"Theme explorer","category":"Library","use":"Compare the 18 library themes on a real page, read their contrast and copy the CSS","tags":["themes","tokens","contrast"],"tech":"CSS custom properties, inline SVG, vanilla JS"} -->
+<title>Theme explorer: forty themes on a working page</title>
+<!-- valyrian: {"title":"Theme explorer","category":"Library","use":"Compare the 40 library themes on a real page, filter them by mood, read their contrast and copy the CSS","tags":["themes","tokens","contrast"],"tech":"CSS custom properties, inline SVG, vanilla JS"} -->
 <link rel="stylesheet" href="../fonts/fonts.css">
 <link rel="stylesheet" href="themes.css">
 <style>
@@ -32,18 +32,39 @@ fieldset { min-width: 0; } /* fieldsets refuse to shrink below their content oth
 .wrap { max-width: var(--page-max); margin-inline: auto; padding-inline: var(--gutter); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-/* ---------- The shelf: every theme is a spine in its own colours, face and proportions ---------- */
+/* ---------- The shelf: every theme is a spine in its own colours, face and proportions.
+   On wide screens it is a bookcase of two or three boards (--cols is set by the script); on a phone it is one row that scrolls. ---------- */
 .top { padding-block: 1.25rem 0; }
 .top h1 { font: 600 1.0625rem/1.4 var(--font-text); }
 .top p { color: var(--muted); }
 .top a { color: var(--link); }
-.shelf { display: flex; gap: 3px; margin-top: 1rem; padding: .75rem var(--gutter) 0; overflow-x: auto; scrollbar-width: thin; border-bottom: 6px solid var(--on-surface); max-width: none; align-items: flex-end; scroll-padding-inline: 4rem; }
+.shelf { --board: var(--on-surface); display: flex; gap: 3px; margin-top: 1rem; padding: .75rem var(--gutter) 0; overflow-x: auto; scrollbar-width: thin; border-bottom: 6px solid var(--on-surface); max-width: none; align-items: flex-end; scroll-padding-inline: 4rem; }
 .spine { position: relative; flex: 1 0 3rem; height: var(--spine); background: var(--surface); color: var(--on-surface); display: flex; cursor: pointer; box-shadow: inset 0 0 0 1px var(--line); transition: height 240ms cubic-bezier(.3, 0, .1, 1); }
 .spine::before { content: ""; position: absolute; inset: auto 0 0; height: 24%; background: linear-gradient(to top, var(--accent) 33%, var(--primary) 33% 66%, var(--surface-raised) 66%); }
 .spine input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .spine span { writing-mode: vertical-rl; margin: .625rem auto auto; font: var(--display-weight) .9375rem/1 var(--font-display); font-stretch: var(--display-stretch); white-space: nowrap; z-index: 1; pointer-events: none; }
 .spine:hover { height: calc(var(--spine) + .75rem); }
 .spine:has(:checked) { height: calc(var(--spine) + 2rem); }
+@media (min-width: 52rem) {
+  :root { --spine: 11rem; }
+  .shelf { display: grid; grid-template-columns: repeat(var(--cols, 20), minmax(0, 5.5rem)); gap: 0 3px; border-bottom: 0; overflow: visible; padding-top: 0; max-width: var(--page-max); margin: 0 auto; }
+  .spine::before { height: 20%; }
+  .find input { order: 1; margin-left: auto; }
+  /* Each spine carries its own piece of board, so the last row is only as long as its books. */
+  .spine { margin-top: 2.25rem; }
+  .spine::after { content: ""; position: absolute; inset: 100% -3px auto 0; height: 6px; background: var(--board); }
+}
+.find { display: flex; flex-wrap: wrap; gap: .75rem 1.25rem; align-items: center; margin-top: 1rem; }
+.find input { min-height: 2.5rem; width: min(100%, 13rem); padding: .25rem .75rem; background: transparent; border: 1px solid var(--control); border-radius: min(var(--radius-s), 1.25rem); }
+.find input::placeholder { color: var(--muted); opacity: 1; }
+.moods { display: flex; flex-wrap: wrap; gap: .125rem .25rem; }
+.moods label { position: relative; padding: .4375rem .5rem; font-size: .9375rem; border-radius: min(var(--radius-s), 1.25rem); cursor: pointer; }
+.moods input { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; margin: 0; padding: 0; opacity: 0; cursor: pointer; }
+.moods label:hover { text-decoration: underline; text-underline-offset: .2em; }
+.moods label:has(:checked) { background: var(--on-surface); color: var(--surface); }
+.moods label:has(:focus-visible) { outline: 3px solid var(--link); outline-offset: 1px; }
+.moods small { font-size: .8125rem; font-variant-numeric: tabular-nums; margin-left: .25rem; }
+.none { padding: 2rem var(--gutter); }
 .spine:has(:focus-visible) { outline: 3px solid var(--on-surface); outline-offset: -5px; }
 .spine[data-w="wide"] span { font-size: .75rem; }
 
@@ -175,10 +196,15 @@ summary { cursor: pointer; padding-block: .5rem; font-weight: 600; }
 <header class="top">
   <div class="wrap">
     <h1>Theme explorer</h1>
-    <p id="intro">Eighteen themes, each taken from a real material, place or tool. Pick a spine and the whole page is set in it.</p>
-    <noscript><p>Changing theme needs JavaScript. This page is set in Tide table. The other seventeen are described in <a href="../references/themes.md">themes.md</a>, and you can see any of them by editing data-theme on the html element.</p></noscript>
+    <p id="intro">Forty themes, each taken from a real material, place or tool. Pick a spine and the whole page is set in it.</p>
+    <noscript><p>Changing theme needs JavaScript. This page is set in Tide table. The other thirty-nine are described in <a href="../references/themes.md">themes.md</a>, and you can see any of them by editing data-theme on the html element.</p></noscript>
   </div>
-  <fieldset id="picker" hidden><legend class="sr">Theme</legend><div class="shelf" id="shelf"></div></fieldset>
+  <div class="wrap find" id="find" hidden>
+    <fieldset class="moods" id="moods"><legend class="sr">Show themes that are</legend></fieldset>
+    <input type="search" id="q" aria-label="Search by name, use or origin" placeholder="Museum, food, night" autocomplete="off">
+    <p class="sr" id="found" role="status"></p>
+  </div>
+  <fieldset id="picker" hidden><legend class="sr">Theme</legend><div class="shelf" id="shelf"></div><p class="none" id="none" hidden>Nothing here matches. Try a material, a place or a trade, or press Escape to see all forty.</p></fieldset>
 </header>
 
 <main>
@@ -260,6 +286,7 @@ summary { cursor: pointer; padding-block: .5rem; font-weight: 600; }
   </div>
 </section>
 </main>
+<script src="theme-samples.js"></script>
 <script>
 /* themes:start (written by scripts/build-themes.mjs) */
 const THEMES = [
@@ -280,7 +307,29 @@ const THEMES = [
 {"name":"wash-house","title":"Wash-house","mood":["light","quiet"],"scheme":"light","use":"Care services, home goods, wellbeing, scheduling, calm admin tools","origin":"Before optical brighteners, a small bag of blue pigment went into the last rinse to make white linen look whiter. This is that rinse: pale blue that reads as clean, with the full pigment kept for one thing.","companion":"Drying room"},
 {"name":"luthier","title":"Luthier","mood":["light","craft","bold"],"scheme":"light","use":"Instruments, furniture, coffee, music teaching, repair workshops","origin":"A violin maker’s bench. Fresh spruce is honey-coloured, the varnish turns it amber coat by coat, and the ebony fingerboard is the only true black in the room.","companion":"Ebony"},
 {"name":"slate-board","title":"Slate board","mood":["dark","civic","quiet"],"scheme":"dark","use":"Schools, workshops, museums, cafés, public learning","origin":"A roofing-slate writing board from a village school. The stone is grey-green, never black; chalk is soft and slightly dusty; the coloured sticks were rationed, so each one meant something."},
-{"name":"flag-locker","title":"Flag locker","mood":["dark","bold","playful"],"scheme":"dark","use":"Clubs, sailing, education, launch pages, brands with nerve","origin":"The rack of pigeonholes on a ship’s bridge where signal flags are kept rolled. Five colours only, chosen because they can be told apart at a distance, on cloth, in bad light."}
+{"name":"flag-locker","title":"Flag locker","mood":["dark","bold","playful"],"scheme":"dark","use":"Clubs, sailing, education, launch pages, brands with nerve","origin":"The rack of pigeonholes on a ship’s bridge where signal flags are kept rolled. Five colours only, chosen because they can be told apart at a distance, on cloth, in bad light."},
+{"name":"sun-print","title":"Sun print","mood":["dark","craft","quiet"],"scheme":"dark","use":"Gardens, printmaking, archives, workshops, slow travel","origin":"A cyanotype left on a windowsill. Paper brushed with iron salts turns Prussian blue wherever sun reaches it, and stays white under the leaf that was lying there. The picture is made by what got in the way."},
+{"name":"brick-kiln","title":"Brick kiln","mood":["light","bold","craft"],"scheme":"light","use":"Building firms, potteries, bakeries, neighbourhood projects","origin":"The outside wall of a kiln while it cools. Every brick came from the same clay, yet the ones nearest the fire are dark and glassy and the ones by the door are pale, so the wall records its own heat.","companion":"Fired down"},
+{"name":"saffron-sorting","title":"Saffron sorting","mood":["light","craft","editorial"],"scheme":"light","use":"Spice and food makers, cookery writing, harvest events, markets","origin":"A long table on an October morning, heaped with crocuses picked before sunrise. Hands pull three red threads from each flower and let the violet petals fall. Most of the heap is waste, and the small red pile is the crop.","companion":"Before sunrise"},
+{"name":"salt-pan","title":"Salt pan","mood":["light","quiet"],"scheme":"light","use":"Coastal places, food producers, spas, landscape and nature sites","origin":"Shallow ponds beside the sea, seen from above. As water leaves, each pond turns a different pink because of the algae that like that much salt, until the last one is scraped into white heaps.","companion":"Pan at dusk"},
+{"name":"tea-terrace","title":"Tea terrace","mood":["light","bold","craft"],"scheme":"light","use":"Tea and plant growers, outdoor brands, walking routes, cooperatives","origin":"A hillside cut into steps and planted so closely that the bushes read as ribs. Only the top two leaves and a bud are picked, so the pickers leave a pale line behind them as they go.","companion":"Withering loft"},
+{"name":"beetroot-cellar","title":"Beetroot cellar","mood":["dark","bold","craft"],"scheme":"dark","use":"Kitchens, fermentation, supper clubs, small music venues","origin":"Winter roots packed in sand under the house. Cut one open and it has rings, light and dark, one for each spurt of growth, and the juice colours the board, the knife and both hands."},
+{"name":"forecourt","title":"Forecourt","mood":["dark","bold","civic"],"scheme":"dark","use":"Road travel, repairs, energy, delivery, roadside food","origin":"A filling station seen from an empty road at one in the morning. The canopy is a slab of white light held up by nothing you notice, the walls are petrol green, and one red hose hangs in its cradle."},
+{"name":"flat-pack","title":"Flat pack","mood":["light","industrial"],"scheme":"light","use":"Delivery, storage, furniture, moving house, warehouse tools","origin":"A brown carton leaning in a hallway. Everything you need to know is printed on the side in one ink: which way is up, how heavy it is, how many people should lift it.","companion":"Container at night"},
+{"name":"instrument-tray","title":"Instrument tray","mood":["light","technical","quiet"],"scheme":"light","use":"Clinics, veterinary care, laboratories, booking and safety checks","origin":"Steel tools laid on a folded green cloth in the order they will be needed. The cloth is that green because it rests eyes that have been looking at red, and an empty place in the row is noticed at once.","companion":"Night theatre"},
+{"name":"lemon-grove","title":"Lemon grove","mood":["light","playful"],"scheme":"light","use":"Drinks, summer menus, holiday lets, children’s cooking, small shops","origin":"Rows of trees under straw mats on a warm terrace. The fruit is ripe for months, so the same branch carries blossom, green lemons and yellow ones, and the crates below are lined with blue paper.","companion":"Grove after dark"},
+{"name":"snooker-hall","title":"Snooker hall","mood":["dark","playful","civic"],"scheme":"dark","use":"Clubs, leagues, quizzes, game nights, community halls","origin":"Twelve tables in a room with no windows. Each one is an island of lit green cloth under a long shade, and the balls are worth points by colour, so the score is on the table for anyone who can read it."},
+{"name":"plaster-wall","title":"Plaster wall","mood":["light","quiet","craft"],"scheme":"light","use":"Interiors, builders, renovation, galleries, architects","origin":"A room on the day the plasterer leaves. The wall is pink while it is wet and pales from the edges, and somebody has snapped a line of blue chalk across it to show where the shelf will go.","companion":"Second coat"},
+{"name":"mussel-shed","title":"Mussel shed","mood":["light","technical"],"scheme":"light","use":"Fishing, seafood, harbour logistics, marine science, coastal councils","origin":"Ropes come up from the bay thick with shells and are stripped over a steel table. Outside, blue going to black. Inside, a pale lining and flesh of a loud orange, which is how you know it is good.","companion":"Lamps on"},
+{"name":"moth-trap","title":"Moth trap","mood":["dark","quiet","editorial"],"scheme":"dark","use":"Nature recording, essays, night walks, citizen science, archives","origin":"A white sheet, a lamp and a stack of egg boxes in a dark garden. By two in the morning the sheet is covered with wings the colours of bark, ash and lichen, and every one is counted and let go."},
+{"name":"lacquer-room","title":"Lacquer room","mood":["dark","luxury","bold"],"scheme":"dark","use":"Tableware, restaurants, theatre, tea, ceremony, gift shops","origin":"Bowls drying in a damp cupboard, because lacquer sets in moist air and not in dry. Thirty thin coats of red over black, sanded between each, until the rim wears through and shows the black again."},
+{"name":"dahlia-show","title":"Dahlia show","mood":["dark","bold","playful"],"scheme":"dark","use":"Flower growers, festivals, weddings with colour, fashion, contests","origin":"A village hall in September with dahlias in green metal cones. The judges measure across the bloom with a ring and look down into it, where the petals are packed in spirals too regular to be believed."},
+{"name":"tin-toy","title":"Tin toy","mood":["light","playful","bold"],"scheme":"light","use":"Toys, museums, children’s learning, repair cafés, collectors","origin":"A wind-up car printed in four flat inks before the metal was folded. The driver is painted on the window, the bolts are drawn and not real, and the key in the side is the only part that moves.","companion":"Under the bed"},
+{"name":"olive-press","title":"Olive press","mood":["dark","craft","quiet"],"scheme":"dark","use":"Oil and wine, delicatessens, village tourism, food education","origin":"A mill in November, open all night while the picking lasts. Paste is spread on round mats, the mats are stacked and squeezed, and the first oil is cloudy, green and so sharp it makes you cough."},
+{"name":"mixing-desk","title":"Mixing desk","mood":["light","technical","bold"],"scheme":"light","use":"Recording, radio, venues, control panels, audio and lighting tools","origin":"The desk at the back of a hall during a sound check. Grey metal, black strips, rows of sliders with coloured caps, and along the bottom a length of white tape with each singer’s name in marker pen."},
+{"name":"marigold-market","title":"Marigold market","mood":["light","bold","playful"],"scheme":"light","use":"Weddings, street food, festivals, flower shops, travel","origin":"Four in the morning beside a bridge. Marigolds arrive in sacks and leave as garlands sold by the arm’s length, orange and yellow against banana leaves, with the thread always the same dark red.","companion":"Lamps lit"},
+{"name":"tempering-slab","title":"Tempering slab","mood":["dark","luxury","craft"],"scheme":"dark","use":"Chocolate, desserts, dinner menus, gifts, cookery courses","origin":"Melted chocolate poured on cold marble and worked with a scraper until it thickens. Two degrees decide everything: right, it snaps and shines; wrong, it goes grey by morning."},
+{"name":"light-box","title":"Light box","mood":["light","technical","quiet"],"scheme":"light","use":"Medical imaging, research, natural history, inspection reports","origin":"A panel of cold white light on the wall of a reading room. Films are clipped to it, and what was hidden shows as pale lines on near-black. Nobody looks at the wall, only at the film.","companion":"Lights off"}
 ];
 /* themes:end */
 // Sample words. Every place, person and number is made up. k: headline scale. l: hero arrangement. f: swap the columns below.
@@ -350,6 +399,9 @@ const MOTIFS = {
   // Real signal flags: K L E, H N D, U C T. The five cloth colours are fixed, so they are written here.
   'flag-locker': () => { const b = '#0a44c2', y = '#ffd500', r = '#e3122a', w = '#ffffff', q = (a, c, e, g) => [[0, 0, 1, 1, a], [1, 0, 1, 1, c], [0, 1, 1, 1, e], [1, 1, 1, 1, g]], v = (...c) => c.map((k, i) => [i * 2 / c.length, 0, 2 / c.length, 2, k]), h = (...c) => c.map((k, i) => [0, i * 2 / c.length, 2, 2 / c.length, k]); const flags = [v(y, b), q(y, '#12182c', '#12182c', y), h(b, r), v(w, r), Array.from({ length: 16 }, (_, i) => [(i % 4) / 2, Math.floor(i / 4) / 2, .5, .5, (i + Math.floor(i / 4)) % 2 ? w : b]), h(y, b, b, y), q(r, w, w, r), h(b, w, r, w, b), v(r, w, b)]; return R(0, 0, 600, 400, 'l') + flags.map((f, i) => { const x = 113 + (i % 3) * 126, z = 12 + Math.floor(i / 3) * 128; return R(x, z, 122, 120, 'nr') + f.map(([a, c, d, e, k]) => `<rect x="${(x + 7 + a * 54).toFixed(1)}" y="${(z + 6 + c * 54).toFixed(1)}" width="${(d * 54 + .4).toFixed(1)}" height="${(e * 54 + .4).toFixed(1)}" fill="${k}"/>`).join(''); }).join(''); }
 };
+// The newer themes keep their words and drawings in theme-samples.js. If that file was not copied, they borrow Tide table's.
+Object.assign(SAMPLES, window.MORE_SAMPLES);
+Object.assign(MOTIFS, window.MORE_MOTIFS?.({ loop, R, C, P, dots }));
 const $ = (s) => document.querySelector(s);
 const root = document.documentElement;
 const GROUPS = {
@@ -385,7 +437,7 @@ function paint() {
 
 function show(name, scheme = 'base') {
   current = THEMES.find((t) => t.name === name) ?? THEMES[1];
-  const s = SAMPLES[current.name];
+  const s = SAMPLES[current.name] ?? SAMPLES['tide-table'];
   const dark = scheme === 'dark' && current.companion;
   root.dataset.theme = current.name;
   root.dataset.scheme = dark ? 'dark' : 'base';
@@ -407,7 +459,7 @@ function show(name, scheme = 'base') {
   const y = s.y.split(' ').map(Number);
   const top = Math.max(...y);
   $('#year').innerHTML = y.map((v, i) => `<li${v === top ? ' class="peak"' : ''} style="--v:${v}"><b>${v}</b><i></i><span><span aria-hidden="true">${'JFMAMJJASOND'[i]}</span><span class="sr">${['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][i]}</span></span></li>`).join('');
-  $('#art').innerHTML = `<svg viewBox="0 0 600 400" preserveAspectRatio="xMidYMid slice">${MOTIFS[current.name]()}</svg>`;
+  $('#art').innerHTML = `<svg viewBox="0 0 600 400" preserveAspectRatio="xMidYMid slice">${(MOTIFS[current.name] ?? MOTIFS['tide-table'])()}</svg>`;
   $('#about').innerHTML = `<strong>${esc(dark ? current.companion : current.title)}</strong> is ${current.mood.map((m) => (dark && m === 'light' ? 'dark' : m)).join(', ')}. ${dark ? `Dark companion of ${esc(current.title)}.` : esc(current.use) + '.'}`;
   $('#schemes').hidden = !current.companion;
   document.querySelectorAll('[name="scheme"]').forEach((r) => { r.checked = r.value === (dark ? 'dark' : 'base'); });
@@ -424,8 +476,31 @@ function show(name, scheme = 'base') {
   try { history.replaceState(null, '', `#${current.name}${dark ? '/dark' : ''}`); } catch { /* some viewers forbid it */ }
 }
 
-$('#shelf').innerHTML = THEMES.map((t) => `<label class="spine" data-theme="${t.name}"${/lido|sweet|pattern|flag/.test(t.name) ? ' data-w="wide"' : ''}><input type="radio" name="theme" value="${t.name}"><span>${t.title}</span></label>`).join('');
-for (const id of ['#picker', '#bar', '#readout', '#code']) $(id).hidden = false;
+$('#shelf').innerHTML = THEMES.map((t) => `<label class="spine" data-theme="${t.name}"${/lido|sweet|pattern|flag|light-box|dahlia|forecourt|ledger|instrument|saffron/.test(t.name) ? ' data-w="wide"' : ''}><input type="radio" name="theme" value="${t.name}"><span>${t.title}</span></label>`).join('');
+// Moods and search narrow the shelf. They never change the theme on the page.
+const MOODS = ['light', 'dark', 'quiet', 'bold', 'playful', 'craft', 'technical', 'civic', 'luxury', 'editorial', 'industrial'];
+$('#moods').insertAdjacentHTML('beforeend', ['all', ...MOODS].map((m, i) => `<label><input type="radio" name="mood" value="${m}"${i ? '' : ' checked'}>${m[0].toUpperCase() + m.slice(1)}<small>${i ? THEMES.filter((t) => t.mood.includes(m)).length : THEMES.length}</small></label>`).join(''));
+function narrow() {
+  const mood = $('[name="mood"]:checked').value;
+  const words = $('#q').value.toLowerCase().split(/\s+/).filter(Boolean);
+  let n = 0;
+  for (const spine of $('#shelf').children) {
+    const t = THEMES.find((x) => x.name === spine.dataset.theme);
+    const text = [t.title, t.companion, t.use, t.origin, ...t.mood].join(' ').toLowerCase();
+    spine.hidden = !((mood === 'all' || t.mood.includes(mood)) && words.every((w) => text.includes(w)));
+    if (!spine.hidden) n++;
+  }
+  // Even boards: 40 books become 2 rows of 20, or 3 of 14 when the window is narrow.
+  $('#shelf').style.setProperty('--cols', Math.max(12, Math.ceil(n / Math.ceil(n / Math.max(12, Math.floor(innerWidth / 58))))));
+  $('#none').hidden = n > 0;
+  $('#found').textContent = `${n} ${n === 1 ? 'theme' : 'themes'} shown`;
+}
+$('#moods').addEventListener('change', narrow);
+$('#q').addEventListener('input', narrow);
+$('#q').addEventListener('keydown', (e) => { if (e.key === 'Escape') { $('#q').value = ''; $('[name="mood"][value="all"]').checked = true; narrow(); } });
+addEventListener('resize', narrow);
+narrow();
+for (const id of ['#picker', '#find', '#bar', '#readout', '#code']) $(id).hidden = false;
 $('#shelf').addEventListener('change', (e) => show(e.target.value));
 $('#schemes').addEventListener('change', (e) => show(current.name, e.target.value));
 $('#form').addEventListener('submit', (e) => { e.preventDefault(); $('#sent').textContent = 'This is a sample, so nothing was sent.'; });

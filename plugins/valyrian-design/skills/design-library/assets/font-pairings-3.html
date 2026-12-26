@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Font pairings: luxury, play, posters and three scripts</title>
+<!-- valyrian: {"title":"Font pairings for posters and scripts","category":"Library","use":"Choose type for a luxury page, a playful one, a poster or a page in Sinhala, Tamil and English, then copy its CSS","tags":["type","fonts","posters","multilingual"],"tech":"Variable fonts, CSS, SVG"} -->
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+/* RESTYLE HERE. This is the frame only; each piece below carries its own colours and type. */
+:root { --frame: #ffffff; --ink: #17191c; --quiet: #54595f; --rule: #17191c; --face: "Instrument Sans", "Helvetica Neue", Arial, sans-serif; }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--frame); color: var(--ink); font: 450 1.0625rem/1.5 var(--face); }
+h1, h2, h3, p, dl, dd { margin: 0; }
+h1, h2, h3 { text-wrap: balance; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+.intro { padding: clamp(1.25rem, 4vw, 4rem); display: grid; gap: 1.5rem 4rem; }
+.intro h1 { font-size: 1.0625rem; font-weight: 650; }
+.intro p { max-width: 60ch; }
+.intro ul { list-style: none; margin: 0; padding: 0; columns: 18rem; column-gap: 3rem; }
+.intro li { break-inside: avoid; }
+.intro li a { display: block; padding: .375rem 0; color: inherit; font-size: 1.375rem; line-height: 1.2; text-decoration-thickness: 1px; text-underline-offset: .2em; }
+.intro li a:hover { text-decoration-thickness: 3px; }
+/* The note under each piece: what it is for, who does what, and the code. */
+.cap { display: grid; gap: 1.5rem 4rem; padding: 1.5rem clamp(1.25rem, 4vw, 4rem) clamp(4rem, 9vw, 8rem); }
+.cap h2 { font-size: 1.375rem; line-height: 1.2; font-weight: 650; margin-bottom: .5rem; }
+.cap p { color: var(--quiet); }
+.cap dt { font-weight: 650; } .cap dd { margin-bottom: .75rem; max-width: 52ch; }
+.css { min-width: 0; }
+.css pre { margin: 0 0 .75rem; overflow: auto; font: .8125rem/1.55 ui-monospace, Menlo, Consolas, monospace; border-left: 3px solid var(--rule); padding-left: 1rem; }
+.css button { font: 600 1rem/1 var(--face); min-height: 2.75rem; padding: 0 1.25rem; background: var(--ink); color: var(--frame); border: 0; cursor: pointer; }
+.css button:hover { text-decoration: underline; }
+[hidden] { display: none !important; }
+@media (min-width: 60rem) { .cap { grid-template-columns: 1fr 1.4fr 1.6fr; } .intro { grid-template-columns: 1fr 3fr; } }
+.pages { display: flex; flex-wrap: wrap; gap: 0 3rem; padding: 1rem clamp(1.25rem, 4vw, 4rem); border-bottom: 1px solid var(--rule); } .pages p { padding: .375rem 0; } .pages a { color: inherit; text-underline-offset: .2em; } .pages a, .pages b { font-weight: 650; }
+.mean { margin-top: 1rem; } .mean :lang(si) { font-family: "Noto Sans Sinhala", "Iskoola Pota", "Sinhala MN", sans-serif; } .mean :lang(ta) { font-family: "Noto Sans Tamil", "Nirmala UI", "Tamil MN", sans-serif; } .mean span { color: var(--ink); }
+
+/* The pieces. Each one sets --d (display), --t (text) and sometimes --m (third job). */
+.piece { overflow-wrap: break-word; } .piece p { text-wrap: pretty; } .piece .d { text-wrap: balance; }
+/* Bodoni Moda with Epilogue */
+.scent{--d:"Bodoni Moda", "Bodoni 72", Didot, serif;--t:"Epilogue", "Helvetica Neue", Arial, sans-serif}
+.scent{font-family:"Epilogue", "Helvetica Neue", Arial, sans-serif;font-weight:420;font-size:1rem;line-height:1.55}
+.scent .d{font-family:"Bodoni Moda", "Bodoni 72", Didot, serif;font-weight:450;font-size:clamp(3.75rem, 1.8rem + 8vw, 9.25rem);line-height:0.86;letter-spacing:-0.045em}
+.scent{background:#a9bda9;color:#101a14;padding:clamp(1.5rem,6vw,6rem);display:grid;gap:2.5rem 6rem;align-items:center}
+.scent svg{height:clamp(20rem,48vw,42rem);max-width:100%;margin:auto}
+.scent .nt{font-size:1.1875rem;max-width:27em;margin:2.25rem 0}
+.scent dl{display:flex;flex-wrap:wrap;gap:1rem 3rem;margin:0}
+.scent dt{color:#31443a}
+.scent dd{margin:0;font-weight:600;font-size:1.125rem}
+@media(min-width:60rem){.scent{grid-template-columns:2fr 3fr}}
+
+/* Instrument Serif with Urbanist */
+.scarf{--d:"Instrument Serif", "Times New Roman", serif;--t:"Urbanist", "Century Gothic", Futura, sans-serif}
+.scarf{font-family:"Urbanist", "Century Gothic", Futura, sans-serif;font-weight:500;font-size:1.125rem;line-height:1.45}
+.scarf .d{font-family:"Instrument Serif", "Times New Roman", serif;font-weight:400;font-size:clamp(4rem, 2rem + 7.6vw, 9.5rem);line-height:0.82;letter-spacing:-0.035em}
+.scarf{background:#14308a;color:#ffe9dc;padding:clamp(1.25rem,5vw,5rem);display:grid;gap:2.5rem 5rem;align-items:center;overflow:hidden}
+.scarf svg{width:min(100%,46rem);transform:rotate(-4deg);margin:auto}
+.scarf .r{display:grid;gap:1.25rem 3rem;margin-top:2.5rem;align-items:end}
+.scarf .r p{max-width:28em}
+.scarf .pr{font:400 3.5rem/1 var(--d);color:#ffb58d}
+@media(min-width:60rem){.scarf{grid-template-columns:1fr 1fr}.scarf .r{grid-template-columns:1fr auto}}
+
+/* Outfit alone, very light */
+.lamp{--d:"Outfit", "Century Gothic", Futura, sans-serif;--t:"Outfit", "Century Gothic", Futura, sans-serif}
+.lamp{font-family:"Outfit", "Century Gothic", Futura, sans-serif;font-weight:400;font-size:1.0625rem;line-height:1.55}
+.lamp .d{font-family:"Outfit", "Century Gothic", Futura, sans-serif;font-weight:200;font-size:clamp(3rem, 1.6rem + 5vw, 6.5rem);line-height:0.98;letter-spacing:-0.05em}
+.lamp{background:#2a1710;color:#ffe7c9;display:grid;gap:0 3rem;align-items:center;padding:0 clamp(1.5rem,5vw,5rem) clamp(2.5rem,5vw,5rem);overflow:hidden}
+.lamp svg{width:100%;max-height:46rem;overflow:visible}
+.lamp .r{display:grid;gap:1rem 3rem;margin-top:2.5rem}
+.lamp .r p{max-width:26em}
+@media(min-width:60rem){.lamp{grid-template-columns:2fr 3fr;padding-bottom:0}.lamp >div{padding:5rem 0}.lamp .r{grid-template-columns:1fr 1fr}}
+
+/* Ysabeau alone, thin to heavy */
+.paper{--d:"Ysabeau", Optima, Candara, sans-serif;--t:"Ysabeau", Optima, Candara, sans-serif}
+.paper{font-family:"Ysabeau", Optima, Candara, sans-serif;font-weight:500;font-size:1.1875rem;line-height:1.45;font-variant-numeric:oldstyle-nums}
+.paper .d{font-family:"Ysabeau", Optima, Candara, sans-serif;font-weight:250;font-size:clamp(3.25rem, 1.7rem + 6.2vw, 7.75rem);line-height:0.92;letter-spacing:-0.03em}
+.paper{background:#15392c;color:#eff6f1;padding:clamp(1.5rem,6vw,6rem) clamp(1.5rem,6vw,6rem) 0;display:grid;gap:3rem;overflow:hidden}
+.paper .tx{display:grid;gap:1.5rem 5rem;align-items:end}
+.paper .s{max-width:25em;font-size:1.3125rem}
+.paper b{font-weight:750}
+.paper svg{width:min(100%,64rem);margin:0 auto -4%;overflow:visible}
+.paper svg text{font:300 46px var(--d);fill:#15392c;letter-spacing:-.01em}
+.paper svg .sm{font-size:27px;font-weight:500}
+@media(min-width:60rem){.paper .tx{grid-template-columns:3fr 2fr}}
+
+/* Gabarito alone */
+.snail{--d:"Gabarito", "Trebuchet MS", sans-serif;--t:"Gabarito", "Trebuchet MS", sans-serif}
+.snail{font-family:"Gabarito", "Trebuchet MS", sans-serif;font-weight:500;font-size:1.1875rem;line-height:1.4}
+.snail .d{font-family:"Gabarito", "Trebuchet MS", sans-serif;font-weight:900;font-size:clamp(3.5rem, 1.6rem + 8vw, 8.75rem);line-height:0.84;letter-spacing:-0.04em}
+.snail{background:#86c94f;color:#16380f;padding:clamp(1.25rem,4vw,4rem);display:grid;gap:2rem 4rem;align-items:center}
+.snail svg{width:100%}
+.snail svg text{font:700 27px var(--d);fill:#16380f}
+.snail svg .h{fill:#fff;font-size:26px}
+.snail ol{padding-left:1.4em;margin:2rem 0;display:grid;gap:.7rem;max-width:28em;font-size:1.3125rem}
+.snail li::marker{font-weight:900}
+.snail .w{font-weight:700}
+@media(min-width:60rem){.snail{grid-template-columns:1fr 1fr}}
+
+/* Rubik alone */
+.sock{--d:"Rubik", "Segoe UI", Arial, sans-serif;--t:"Rubik", "Segoe UI", Arial, sans-serif}
+.sock{font-family:"Rubik", "Segoe UI", Arial, sans-serif;font-weight:450;font-size:1.125rem;line-height:1.45}
+.sock .d{font-family:"Rubik", "Segoe UI", Arial, sans-serif;font-weight:900;font-size:clamp(3.25rem, 1.5rem + 7.4vw, 8rem);line-height:0.88;letter-spacing:-0.035em}
+.sock{background:#ffcb3d;color:#3a1a5e;padding-bottom:clamp(1.5rem,5vw,5rem)}
+.sock svg{width:100%;height:clamp(17rem,30vw,30rem)}
+.sock .r{padding:clamp(1rem,3vw,3rem) clamp(1.25rem,5vw,5rem) 0;display:grid;gap:2rem 4rem;align-items:end}
+.sock .r div p{max-width:28em;margin-bottom:1em}
+.sock .r .b{display:inline-block;background:#3a1a5e;color:#fff;font-weight:700;font-size:1.25rem;padding:.8rem 1.4rem;border-radius:.6rem;margin:0}
+@media(min-width:60rem){.sock .r{grid-template-columns:3fr 2fr}}
+
+/* Funnel Display with Onest */
+.tooth{--d:"Funnel Display", "Trebuchet MS", sans-serif;--t:"Onest", "Segoe UI", Arial, sans-serif}
+.tooth{font-family:"Onest", "Segoe UI", Arial, sans-serif;font-weight:450;font-size:1.25rem;line-height:1.5}
+.tooth .d{font-family:"Funnel Display", "Trebuchet MS", sans-serif;font-weight:800;font-size:clamp(3rem, 1.4rem + 7vw, 7.5rem);line-height:0.9;letter-spacing:-0.035em}
+.tooth{background:#c5341f;color:#fff;padding:clamp(1.25rem,4vw,4rem);display:grid;gap:clamp(1.5rem,3vw,3rem)}
+.tooth .m{background:#4a0b1c;border-radius:clamp(2rem,9vw,9rem);overflow:hidden;display:grid;gap:clamp(1.5rem,4vw,3.5rem)}
+.tooth .m svg{width:100%;height:clamp(4rem,12vw,11rem);display:block}
+.tooth .m .d{padding:0 clamp(1.5rem,8vw,8rem);text-align:center}
+.tooth .r{display:grid;gap:1rem 4rem;padding:0 clamp(0rem,4vw,4rem)}
+.tooth .r p{max-width:30em;font-weight:500}
+@media(min-width:60rem){.tooth .r{grid-template-columns:1fr 1fr}}
+
+/* League Gothic with Epilogue */
+.film{--d:"League Gothic", Impact, "Arial Narrow", sans-serif;--t:"Epilogue", "Helvetica Neue", Arial, sans-serif}
+.film{font-family:"Epilogue", "Helvetica Neue", Arial, sans-serif;font-weight:500;font-size:1rem;line-height:1.5}
+.film .d{font-family:"League Gothic", Impact, "Arial Narrow", sans-serif;font-weight:400;font-stretch:100%;font-size:39cqw;line-height:0.78;letter-spacing:-0.015em}
+.film{background:#f26a2e;color:#3a0d12;padding:clamp(1.25rem,3vw,3rem);container-type:inline-size;position:relative;overflow:hidden}
+.film>svg{position:absolute;left:0;top:0;width:100%;height:calc(100% - 11rem)}
+@media(max-width:47.99rem){.film{background:linear-gradient(#f26a2e 60%,#b3300f 60%)}}
+@media(min-width:48rem){.film>svg{height:100%}}
+.film .d{position:relative;display:grid}
+.film .d span:first-child{font-stretch:89%}
+.film .d span{white-space:nowrap}
+.film .r{position:relative;display:grid;gap:1rem 3rem;margin-top:clamp(15rem,25cqw,34rem);background:#3a0d12;color:#ffe3c2;padding:1.25rem 1.5rem}
+@media(min-width:48rem){.film .r{grid-template-columns:2fr 1fr 1fr}}
+
+/* Bebas Neue with DM Sans */
+.hill{--d:"Bebas Neue", Impact, "Arial Narrow", sans-serif;--t:"DM Sans", "Segoe UI", Arial, sans-serif}
+.hill{font-family:"DM Sans", "Segoe UI", Arial, sans-serif;font-weight:500;font-size:1.125rem;line-height:1.45}
+.hill .d{font-family:"Bebas Neue", Impact, "Arial Narrow", sans-serif;font-weight:400;font-size:clamp(4.75rem, 2.6rem + 9vw, 11.25rem);line-height:0.82;letter-spacing:-0.01em}
+.hill{background:#c3dcf6;color:#16224d;position:relative;overflow:hidden;padding:clamp(1.25rem,4vw,4rem);display:grid;align-content:space-between;min-height:clamp(40rem,72vw,115rem);gap:22rem}
+.hill>svg{position:absolute;left:0;bottom:0;width:100%;height:calc(100% - 8.5rem)}
+@media(min-width:60rem){.hill>svg{height:100%}}
+.hill .d,.hill .r{position:relative}
+.hill .r{background:#fff;padding:1.25rem 1.5rem;max-width:27rem}
+
+/* Antonio alone, thin against heavy */
+.octo{--d:"Antonio", Impact, "Arial Narrow", sans-serif;--t:"Antonio", Impact, "Arial Narrow", sans-serif}
+.octo{font-family:"Antonio", Impact, "Arial Narrow", sans-serif;font-weight:400;font-size:1.375rem;line-height:1.4;letter-spacing:0.005em}
+.octo .d{font-family:"Antonio", Impact, "Arial Narrow", sans-serif;font-weight:700;font-size:clamp(4.25rem, 2rem + 10vw, 10.5rem);line-height:1.02;letter-spacing:-0.045em}
+.octo{background:#ffb0cd;color:#23115c;padding:clamp(1.25rem,4vw,4rem);display:grid;gap:1.5rem 3rem}
+.octo .d i{font-style:normal;font-weight:100}
+.octo svg{width:100%;overflow:hidden}
+.octo .r{max-width:25em}
+@media(min-width:60rem){.octo{grid-template-columns:3fr 2fr;align-items:end}.octo .d{grid-column:1/-1}.octo .r{padding-bottom:3rem}}
+
+/* Noto Sans Sinhala and Noto Sans Tamil with Sora */
+.library{--d:"Sora", "Segoe UI", Arial, sans-serif;--t:"Sora", "Segoe UI", Arial, sans-serif}
+.library{font-family:"Sora", "Segoe UI", Arial, sans-serif;font-weight:400;font-size:1.0625rem;line-height:1.55}
+.library .d{font-family:"Sora", "Segoe UI", Arial, sans-serif;font-weight:650;font-size:clamp(2rem, 1.2rem + 2.6vw, 4rem);line-height:1.15;letter-spacing:-0.045em}
+.library{background:#0a4f5c;color:#fff;display:grid;gap:clamp(2rem,4vw,4rem);padding-top:clamp(1.5rem,5vw,5rem)}
+.library :lang(si){font-family:"Noto Sans Sinhala", "Iskoola Pota", "Sinhala MN", sans-serif}
+.library :lang(ta){font-family:"Noto Sans Tamil", "Nirmala UI", "Tamil MN", sans-serif}
+.library :lang(si) .d,.library :lang(ta) .d{font-family:inherit;letter-spacing:0;line-height:1.35}
+.library .d:lang(ta){font-size:clamp(1.65rem,1rem + 2.7vw,3.75rem);font-stretch:88%}
+.library .c{display:grid;gap:2rem 3rem;padding:0 clamp(1.25rem,5vw,5rem)}
+.library .c .d+p{font-size:1.25rem;margin-top:1rem;line-height:1.6}
+.library .h{font-size:clamp(3rem,8vw,7rem);font-weight:300;letter-spacing:-.06em;line-height:1;padding:0 clamp(1.25rem,5vw,5rem);color:#ffcf66}
+.library svg{width:100%;height:clamp(9rem,20vw,19rem);display:block}
+@media(min-width:60rem){.library .c{grid-template-columns:repeat(3,1fr)}}
+
+/* Noto Sans Sinhala and Noto Sans Tamil, condensed, with Oswald */
+.water{--d:"Oswald", Impact, "Arial Narrow", sans-serif;--t:"Oswald", Impact, "Arial Narrow", sans-serif}
+.water{font-family:"Oswald", Impact, "Arial Narrow", sans-serif;font-weight:400;font-size:1.5rem;line-height:1.4}
+.water .d{font-family:"Oswald", Impact, "Arial Narrow", sans-serif;font-weight:600;font-size:clamp(3.25rem, 1.8rem + 6vw, 8rem);line-height:1.1;letter-spacing:-0.02em}
+.water{background:#c9301a;color:#fff;padding:clamp(1.25rem,5vw,5rem);display:grid;gap:2rem 4rem;align-items:center}
+.water :lang(si){font-family:"Noto Sans Sinhala", "Iskoola Pota", "Sinhala MN", sans-serif}
+.water :lang(ta){font-family:"Noto Sans Tamil", "Nirmala UI", "Tamil MN", sans-serif}
+.water .d:lang(si),.water .d:lang(ta){font-weight:750;font-stretch:70%;line-height:1.3;letter-spacing:0;font-size:clamp(2.6rem,1.5rem + 4.9vw,6.5rem)}
+.water .s{display:grid;gap:.25rem 2.5rem;margin-top:2rem;border-top:.3rem solid;padding-top:1.25rem}
+.water .s :lang(si),.water .s :lang(ta){font-size:1.375rem;font-weight:500;font-stretch:85%;line-height:1.6}
+.water svg{width:min(100%,14rem);margin:auto}
+@media(min-width:48rem){.water{grid-template-columns:3fr 1fr}.water svg{width:100%}}
+@media(min-width:60rem){.water{grid-template-columns:5fr 2fr}.water .s{grid-template-columns:repeat(3,auto);justify-content:start}}
+
+/* Noto Sans Sinhala and Noto Sans Tamil with Work Sans */
+.words{--d:"Work Sans", "Helvetica Neue", Arial, sans-serif;--t:"Work Sans", "Helvetica Neue", Arial, sans-serif}
+.words{font-family:"Work Sans", "Helvetica Neue", Arial, sans-serif;font-weight:500;font-size:1.25rem;line-height:1.45}
+.words .d{font-family:"Work Sans", "Helvetica Neue", Arial, sans-serif;font-weight:700;font-size:clamp(2.5rem, 1.5rem + 4vw, 5.5rem);line-height:0.96;letter-spacing:-0.05em}
+.words{background:#fff;color:#17233f;padding:clamp(1.25rem,4vw,4rem);display:grid;gap:2.5rem}
+.words :lang(si){font-family:"Noto Sans Sinhala", "Iskoola Pota", "Sinhala MN", sans-serif}
+.words :lang(ta){font-family:"Noto Sans Tamil", "Nirmala UI", "Tamil MN", sans-serif}
+.words .cd :lang(si),.words .cd :lang(ta){font-weight:600;font-size:clamp(1.5rem,2vw,1.875rem);line-height:1.6}
+.words .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:1rem}
+.words .cd{padding:1.5rem;display:grid;align-content:start}
+.words .cd svg{width:100%;max-height:19rem;margin-bottom:1rem}
+.words .d{max-width:11em}
+
+</style>
+</head>
+<body>
+<nav class="pages" aria-label="Font pairing pages"><p><a href="font-pairings.html">Systems 1 to 14</a>: a mixed set</p><p><a href="font-pairings-2.html">Systems 15 to 27</a>: products, code and long reading</p><p><b aria-current="page">Systems 28 to 40</b>: luxury, play, posters and three scripts</p></nav>
+<header class="intro"><div><h1>Thirteen systems for luxury, play, posters and three scripts</h1><p>Four quiet luxuries, three jokes, three posters, and three pieces in Sinhala, Tamil and English. Copy the sizes and spacing too, since they matter as much as the names.</p></div>
+<nav aria-label="Systems"><ul><li><a href="#scent" style="font-family:'Bodoni Moda', 'Bodoni 72', Didot, serif;font-weight:450">Bodoni Moda with Epilogue</a></li><li><a href="#scarf" style="font-family:'Instrument Serif', 'Times New Roman', serif;font-weight:400">Instrument Serif with Urbanist</a></li><li><a href="#lamp" style="font-family:'Outfit', 'Century Gothic', Futura, sans-serif;font-weight:200">Outfit alone, very light</a></li><li><a href="#paper" style="font-family:'Ysabeau', Optima, Candara, sans-serif;font-weight:250">Ysabeau alone, thin to heavy</a></li><li><a href="#snail" style="font-family:'Gabarito', 'Trebuchet MS', sans-serif;font-weight:900">Gabarito alone</a></li><li><a href="#sock" style="font-family:'Rubik', 'Segoe UI', Arial, sans-serif;font-weight:900">Rubik alone</a></li><li><a href="#tooth" style="font-family:'Funnel Display', 'Trebuchet MS', sans-serif;font-weight:800">Funnel Display with Onest</a></li><li><a href="#film" style="font-family:'League Gothic', Impact, 'Arial Narrow', sans-serif;font-weight:400">League Gothic with Epilogue</a></li><li><a href="#hill" style="font-family:'Bebas Neue', Impact, 'Arial Narrow', sans-serif;font-weight:400">Bebas Neue with DM Sans</a></li><li><a href="#octo" style="font-family:'Antonio', Impact, 'Arial Narrow', sans-serif;font-weight:700">Antonio alone, thin against heavy</a></li><li><a href="#library" style="font-family:'Sora', 'Segoe UI', Arial, sans-serif;font-weight:650">Noto Sans Sinhala and Noto Sans Tamil with Sora</a></li><li><a href="#water" style="font-family:'Oswald', Impact, 'Arial Narrow', sans-serif;font-weight:600">Noto Sans Sinhala and Noto Sans Tamil, condensed, with Oswald</a></li><li><a href="#words" style="font-family:'Work Sans', 'Helvetica Neue', Arial, sans-serif;font-weight:700">Noto Sans Sinhala and Noto Sans Tamil with Work Sans</a></li></ul></nav></header>
+<main>
+<section class="sys" id="scent" aria-labelledby="t-scent">
+<div class="piece scent"><svg viewBox="0 0 420 620" aria-hidden="true"><defs><linearGradient id="jg" x1="0" x2="1"><stop offset="0" stop-color="#6d2f06"/><stop offset=".18" stop-color="#d98a2b"/><stop offset=".55" stop-color="#f3b95c"/><stop offset=".86" stop-color="#b96313"/><stop offset="1" stop-color="#5a2404"/></linearGradient><linearGradient id="jk" x1="0" x2="1"><stop offset="0" stop-color="#0f1712"/><stop offset=".3" stop-color="#4a5a50"/><stop offset=".45" stop-color="#1b2620"/><stop offset="1" stop-color="#0b110d"/></linearGradient></defs><ellipse cx="210" cy="598" rx="190" ry="16" fill="#5d7061"/><path fill="#dfe9de" d="M30 210q0-34 34-34h292q34 0 34 34v346q0 40-40 40H70q-40 0-40-40z"/><path fill="url(#jg)" d="M54 262h312v286q0 24-24 24H78q-24 0-24-24z"/><path fill="#ffd993" d="M54 262h312v7H54z"/><path fill="#ffffff" fill-opacity=".35" d="M74 200h16v356H74z"/><path fill="#c5d2c5" d="M168 140h84v38h-84z"/><path fill="url(#jk)" d="M138 14q0-10 10-10h124q10 0 10 10v130H138z"/></svg>
+<div><p class="d">Rain on<br>a hot roof</p><p class="nt">Slate, vetiver, a struck match, and the pine tar used to mend boats. It fades to clean skin in about five hours.</p><dl><div><dt>Extrait</dt><dd>50 ml</dd></div><div><dt>Poured</dt><dd>June, by hand</dd></div><div><dt>Refill</dt><dd>Half the price</dd></div></dl></div></div>
+<div class="cap"><div><h2 id="t-scent">Bodoni Moda with Epilogue</h2><p>Perfume, fashion, jewellery and launches with very few words.</p></div><dl><dt>Bodoni Moda</dt><dd>The name. Thick and thin strokes are far apart, and the optical size axis makes the thin ones finer as it grows.</dd><dt>Epilogue</dt><dd>Materials, volume and price. Quiet, square-shouldered and slightly wide, so it stands beside the name without decorating it.</dd></dl><div class="css"><pre tabindex="0" aria-label="CSS for Bodoni Moda with Epilogue"><code>.display {
+  font-family: "Bodoni Moda", "Bodoni 72", Didot, serif;
+  font-weight: 450;
+  font-size: clamp(3.75rem, 1.8rem + 8vw, 9.25rem);
+  line-height: 0.86;
+  letter-spacing: -0.045em;
+}
+.text {
+  font-family: "Epilogue", "Helvetica Neue", Arial, sans-serif;
+  font-weight: 420;
+  font-size: 1rem;
+  line-height: 1.55;
+}</code></pre><button type="button" data-copy hidden>Copy CSS</button></div></div>
+</section>
+
+<section class="sys" id="scarf" aria-labelledby="t-scarf">
+<div class="piece scarf"><svg viewBox="0 0 600 600" role="img" aria-label="A square silk scarf with a twelve-petal flower and quarter flowers in the corners"><path fill="#ff7a3c" d="M0 0h600v600H0z"/><path fill="#fff1e6" d="M16 16h568v568H16z"/><path fill="#14308a" d="M40 40h520v520H40z"/><g transform="translate(40 40) rotate(0)"><path fill="#ffd0b0" d="M0 0h118Q104 104 0 118z"/><path fill="#ff7a3c" d="M0 0h78Q70 70 0 78z"/><circle cx="26" cy="26" r="13" fill="#14308a"/></g><g transform="translate(560 40) rotate(90)"><path fill="#ffd0b0" d="M0 0h118Q104 104 0 118z"/><path fill="#ff7a3c" d="M0 0h78Q70 70 0 78z"/><circle cx="26" cy="26" r="13" fill="#14308a"/></g><g transform="translate(560 560) rotate(180)"><path fill="#ffd0b0" d="M0 0h118Q104 104 0 118z"/><path fill="#ff7a3c" d="M0 0h78Q70 70 0 78z"/><circle cx="26" cy="26" r="13" fill="#14308a"/></g><g transform="translate(40 560) rotate(270)"><path fill="#ffd0b0" d="M0 0h118Q104 104 0 118z"/><path fill="#ff7a3c" d="M0 0h78Q70 70 0 78z"/><circle cx="26" cy="26" r="13" fill="#14308a"/></g><circle cx="300" cy="300" r="254" fill="#1f49c9"/><g transform="translate(300 300) rotate(0)"><path d="M0-56C46-110 44-196 0-246C-44-196-46-110 0-56z" fill="#ff7a3c"/><path d="M0-90V-206" stroke="#14308a" stroke-width="5"/></g><g transform="translate(300 300) rotate(30)"><path d="M0-56C46-110 44-196 0-246C-44-196-46-110 0-56z" fill="#ffd0b0"/><path d="M0-90V-206" stroke="#14308a" stroke-width="5"/></g><g transform="translate(300 300) rotate(60)"><path d="M0-56C46-110 44-196 0-246C-44-196-46-110 0-56z" fill="#ff7a3c"/><path d="M0-90V-206" stroke="#14308a" stroke-width="5"/></g><g transform="translate(300 300) rotate(90)"><path d="M0-56C46-110 44-196 0-246C-44-196-46-110 0-56z" fill="#ffd0b0"/><path d="M0-90V-206" stroke="#14308a" stroke-width="5"/></g><g transform="translate(300 300) rotate(120)"><path d="M0-56C46-110 44-196 0-246C-44-196-46-110 0-56z" fill="#ff7a3c"/><path d="M0-90V-206" stroke="#14308a" stroke-width="5"/></g><g transform="translate(300 300) rotate(150)"><path d="M0-56C46-110 44-196 0-246C-44-196-46-110 0-56z" fill="#ffd0b0"/><path d="M0-90V-206" stroke="#14308a" stroke-width="5"/></g><g transform="translate(300 300) rotate(180)"><path d="M0-56C46-110 44-196 0-246C-44-196-46-110 0-56z" fill="#ff7a3c"/><path d="M0-90V-206" stroke="#14308a" stroke-width="5"/></g><g transform="translate(300 300) rotate(210)"><path d="M0-56C46-110 44-196 0-246C-44-196-46-110 0-56z" fill="#ffd0b0"/><path d="M0-90V-206" stroke="#14308a" stroke-width="5"/></g><g transform="translate(300 300) rotate(240)"><path d="M0-56C46-110 44-196 0-246C-44-196-46-110 0-56z" fill="#ff7a3c"/><path d="M0-90V-206" stroke="#14308a" stroke-width="5"/></g><g transform="translate(300 300) rotate(270)"><path d="M0-56C46-110 44-196 0-246C-44-196-46-110 0-56z" fill="#ffd0b0"/><path d="M0-90V-206" stroke="#14308a" stroke-width="5"/></g><g transform="translate(300 300) rotate(300)"><path d="M0-56C46-110 44-196 0-246C-44-196-46-110 0-56z" fill="#ff7a3c"/><path d="M0-90V-206" stroke="#14308a" stroke-width="5"/></g><g transform="translate(300 300) rotate(330)"><path d="M0-56C46-110 44-196 0-246C-44-196-46-110 0-56z" fill="#ffd0b0"/><path d="M0-90V-206" stroke="#14308a" stroke-width="5"/></g><circle cx="300" cy="300" r="50" fill="#fff1e6"/><circle cx="300" cy="300" r="26" fill="#ff7a3c"/></svg>
+<div><p class="d">Noon in<br>the walled<br>garden</p><div class="r"><p>Silk twill, 90 by 90 cm. Four colours, printed one at a time, and a hem rolled by one person in an afternoon.</p><p class="pr">£240</p></div></div></div>
+<div class="cap"><div><h2 id="t-scarf">Instrument Serif with Urbanist</h2><p>Accessories, textiles, boutiques and seasonal collections.</p></div><dl><dt>Instrument Serif</dt><dd>The name of the piece. Narrow and tall, so it can be set very large and still leave room for the object.</dd><dt>Urbanist</dt><dd>Size, cloth and price. Geometric and light on its feet. Keep it at 500 or more on colour.</dd></dl><div class="css"><pre tabindex="0" aria-label="CSS for Instrument Serif with Urbanist"><code>.display {
+  font-family: "Instrument Serif", "Times New Roman", serif;
+  font-weight: 400;
+  font-size: clamp(4rem, 2rem + 7.6vw, 9.5rem);
+  line-height: 0.82;
+  letter-spacing: -0.035em;
+}
+.text {
+  font-family: "Urbanist", "Century Gothic", Futura, sans-serif;
+  font-weight: 500;
+  font-size: 1.125rem;
+  line-height: 1.45;
+}</code></pre><button type="button" data-copy hidden>Copy CSS</button></div></div>
+</section>
+
+<section class="sys" id="lamp" aria-labelledby="t-lamp">
+<div class="piece lamp"><svg viewBox="0 0 600 640" preserveAspectRatio="xMidYMin meet" aria-hidden="true"><defs><radialGradient id="lg" cx=".5" cy=".62" r=".6"><stop offset="0" stop-color="#fff4d2"/><stop offset=".45" stop-color="#ffc766"/><stop offset="1" stop-color="#d06a17"/></radialGradient><radialGradient id="lh"><stop offset="0" stop-color="#f2933c" stop-opacity=".55"/><stop offset="1" stop-color="#f2933c" stop-opacity="0"/></radialGradient></defs><circle cx="300" cy="380" r="300" fill="url(#lh)"/><path stroke="#f7d9b4" stroke-width="3" d="M300-200v400"/><path fill="#b87a42" d="M278 190h44v34h-44z"/><path fill="url(#lg)" d="M280 222h40c10 60 120 90 120 190 0 78-62 124-140 124s-140-46-140-124c0-100 110-130 120-190z"/><path fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="7" stroke-linecap="round" d="M196 420c0-50 34-84 58-112"/></svg>
+<div><p class="d">Blown in one breath, switched on for years</p><div class="r"><p>Each shade begins as a lump of amber glass the size of a pear. It is turned, blown once and left in the kiln for a night.</p><p>No two are the same height. We write yours on the base.</p></div></div></div>
+<div class="cap"><div><h2 id="t-lamp">Outfit alone, very light</h2><p>Lighting, architecture, hotels and objects shown one at a time.</p></div><dl><dt>Outfit 200</dt><dd>One large line. Circles and straight strokes, thin enough to look drawn with light.</dd><dt>Outfit 400</dt><dd>The facts. Never use the light weight here, because thin small text on dark brown disappears.</dd></dl><div class="css"><pre tabindex="0" aria-label="CSS for Outfit alone, very light"><code>.display {
+  font-family: "Outfit", "Century Gothic", Futura, sans-serif;
+  font-weight: 200;
+  font-size: clamp(3rem, 1.6rem + 5vw, 6.5rem);
+  line-height: 0.98;
+  letter-spacing: -0.05em;
+}
+.text {
+  font-family: "Outfit", "Century Gothic", Futura, sans-serif;
+  font-weight: 400;
+  font-size: 1.0625rem;
+  line-height: 1.55;
+}</code></pre><button type="button" data-copy hidden>Copy CSS</button></div></div>
+</section>
+
+<section class="sys" id="paper" aria-labelledby="t-paper">
+<div class="piece paper"><div class="tx"><p class="d">Some things should arrive by hand</p><p class="s">A hundred sheets and envelopes, pressed on cotton paper with your address on the flap. Ready for the post on <b>the 12th of March</b>.</p></div><svg viewBox="0 0 800 520" aria-hidden="true"><path fill="#0b241b" fill-opacity=".45" d="M50 110h720v400H50z"/><path fill="#c8203f" d="M30 100L390-10 750 100z"/><path fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="3" d="M100 92L390 4 680 92M160 92L390 24 620 92M220 92L390 44 560 92"/><path fill="#fbfcfa" d="M70 20h640v300H70z"/><path fill="none" stroke="#c8203f" stroke-width="3" d="M90 40h600v260H90z"/><path fill="#eef2ee" d="M30 100v390h720V100L390 330z"/><path fill="#fff" d="M30 490L390 243 750 490z"/><path fill="none" stroke="#b9c7bf" stroke-width="2" d="M30 490L390 243 750 490"/><text x="390" y="118" text-anchor="middle">The Lindqvist House</text><text x="390" y="164" text-anchor="middle" class="sm">9 Orchard Steps</text></svg></div>
+<div class="cap"><div><h2 id="t-paper">Ysabeau alone, thin to heavy</h2><p>Stationers, private clubs, ceremonies and houses with an old name.</p></div><dl><dt>Ysabeau 250</dt><dd>The line people remember. Old Roman proportions without feet, so it feels engraved, not modern.</dd><dt>Ysabeau 500</dt><dd>Instructions and address.</dd><dt>Ysabeau 750</dt><dd>The one fact that matters, such as a date. The weight axis runs from 1 to 1000, so contrast can come from one family.</dd></dl><div class="css"><pre tabindex="0" aria-label="CSS for Ysabeau alone, thin to heavy"><code>.display {
+  font-family: "Ysabeau", Optima, Candara, sans-serif;
+  font-weight: 250;
+  font-size: clamp(3.25rem, 1.7rem + 6.2vw, 7.75rem);
+  line-height: 0.92;
+  letter-spacing: -0.03em;
+}
+.text {
+  font-family: "Ysabeau", Optima, Candara, sans-serif;
+  font-weight: 500;
+  font-size: 1.1875rem;
+  line-height: 1.45;
+  font-variant-numeric: oldstyle-nums;
+}</code></pre><button type="button" data-copy hidden>Copy CSS</button></div></div>
+</section>
+
+<section class="sys" id="snail" aria-labelledby="t-snail">
+<div class="piece snail"><svg viewBox="0 -10 780 640" role="img" aria-label="A game board shaped like a snail, with 41 steps winding around its shell"><path fill="#f4b183" d="M60 610q-30-70 60-84l380-10q90 0 110-90l16-130q8-70 66-70 60 0 62 66 0 40-20 60-10 220-150 258z"/><path stroke="#f4b183" stroke-width="13" stroke-linecap="round" d="M676 240l-30-96M716 240l26-92"/><circle cx="644" cy="136" r="17" fill="#16380f"/><circle cx="744" cy="140" r="17" fill="#16380f"/><path fill="none" stroke="#16380f" stroke-width="7" stroke-linecap="round" d="M690 338q24 20 44-4"/><circle cx="330" cy="300" r="292" fill="#d3462c"/><path fill="none" stroke="#8f2513" stroke-width="66" stroke-linecap="round" stroke-linejoin="round" d="M280 385L266 378L253 367L241 355L232 340L225 324L220 307L219 289L221 270L225 252L233 235L243 219L257 204L272 192L290 182L309 176L330 172L351 172L372 175L393 182L412 192L430 206L445 222L458 241L468 263L474 285L476 309L474 333L469 356L459 379L446 400L429 419L410 435L387 448L363 457L337 462L310 463L283 459L257 451L233 439L210 423L190 403L174 379L161 353L153 326L149 296L151 267L157 237L167 209L183 183L203 159L226 139L253 122L283 111L314 104L346 102L379 105L410 114L440 128L468 147L493 170L513 197L529 228L540 261L545 295L545 331L539 366L527 400L510 431L487 460L460 485L429 505L395 520L358 530L321 533L282 530L245 521L209 506L176 485L147 459L122 428L102 393L88 355L81 315L80 274L85 234L98 194L117 157L141 123L172 93L206 68"/><circle cx="271" cy="381" r="27" fill="#ffe14a"/><text x="271" y="391" text-anchor="middle">41</text><circle cx="227" cy="331" r="27" fill="#ff7bac"/><text x="227" y="341" text-anchor="middle">40</text><circle cx="222" cy="265" r="27" fill="#ffffff"/><text x="222" y="275" text-anchor="middle">39</text><circle cx="254" cy="207" r="27" fill="#64d0ff"/><text x="254" y="217" text-anchor="middle">38</text><circle cx="312" cy="175" r="27" fill="#ffe14a"/><text x="312" y="185" text-anchor="middle">37</text><circle cx="378" cy="177" r="27" fill="#ff7bac"/><text x="378" y="187" text-anchor="middle">36</text><circle cx="434" cy="210" r="27" fill="#ffffff"/><text x="434" y="220" text-anchor="middle">35</text><circle cx="469" cy="266" r="27" fill="#64d0ff"/><text x="469" y="276" text-anchor="middle">34</text><circle cx="474" cy="332" r="27" fill="#ffe14a"/><text x="474" y="342" text-anchor="middle">33</text><circle cx="451" cy="393" r="27" fill="#ff7bac"/><text x="451" y="403" text-anchor="middle">32</text><circle cx="404" cy="439" r="27" fill="#ffffff"/><text x="404" y="449" text-anchor="middle">31</text><circle cx="342" cy="462" r="27" fill="#64d0ff"/><text x="342" y="472" text-anchor="middle">30</text><circle cx="277" cy="458" r="27" fill="#ffe14a"/><text x="277" y="468" text-anchor="middle">29</text><circle cx="218" cy="429" r="27" fill="#ff7bac"/><text x="218" y="439" text-anchor="middle">28</text><circle cx="174" cy="380" r="27" fill="#ffffff"/><text x="174" y="390" text-anchor="middle">27</text><circle cx="152" cy="319" r="27" fill="#64d0ff"/><text x="152" y="329" text-anchor="middle">26</text><circle cx="153" cy="253" r="27" fill="#ffe14a"/><text x="153" y="263" text-anchor="middle">25</text><circle cx="177" cy="192" r="27" fill="#ff7bac"/><text x="177" y="202" text-anchor="middle">24</text><circle cx="220" cy="143" r="27" fill="#ffffff"/><text x="220" y="153" text-anchor="middle">23</text><circle cx="278" cy="112" r="27" fill="#64d0ff"/><text x="278" y="122" text-anchor="middle">22</text><circle cx="342" cy="102" r="27" fill="#ffe14a"/><text x="342" y="112" text-anchor="middle">21</text><circle cx="407" cy="113" r="27" fill="#ff7bac"/><text x="407" y="123" text-anchor="middle">20</text><circle cx="464" cy="144" r="27" fill="#ffffff"/><text x="464" y="154" text-anchor="middle">19</text><circle cx="509" cy="191" r="27" fill="#64d0ff"/><text x="509" y="201" text-anchor="middle">18</text><circle cx="537" cy="251" r="27" fill="#ffe14a"/><text x="537" y="261" text-anchor="middle">17</text><circle cx="546" cy="315" r="27" fill="#ff7bac"/><text x="546" y="325" text-anchor="middle">16</text><circle cx="535" cy="380" r="27" fill="#ffffff"/><text x="535" y="390" text-anchor="middle">15</text><circle cx="505" cy="438" r="27" fill="#64d0ff"/><text x="505" y="448" text-anchor="middle">14</text><circle cx="460" cy="485" r="27" fill="#ffe14a"/><text x="460" y="495" text-anchor="middle">13</text><circle cx="403" cy="517" r="27" fill="#ff7bac"/><text x="403" y="527" text-anchor="middle">12</text><circle cx="340" cy="532" r="27" fill="#ffffff"/><text x="340" y="542" text-anchor="middle">11</text><circle cx="274" cy="529" r="27" fill="#64d0ff"/><text x="274" y="539" text-anchor="middle">10</text><circle cx="213" cy="508" r="27" fill="#ffe14a"/><text x="213" y="518" text-anchor="middle">9</text><circle cx="159" cy="471" r="27" fill="#ff7bac"/><text x="159" y="481" text-anchor="middle">8</text><circle cx="117" cy="421" r="27" fill="#ffffff"/><text x="117" y="431" text-anchor="middle">7</text><circle cx="90" cy="361" r="27" fill="#64d0ff"/><text x="90" y="371" text-anchor="middle">6</text><circle cx="79" cy="297" r="27" fill="#ffe14a"/><text x="79" y="307" text-anchor="middle">5</text><circle cx="86" cy="232" r="27" fill="#ff7bac"/><text x="86" y="242" text-anchor="middle">4</text><circle cx="109" cy="171" r="27" fill="#ffffff"/><text x="109" y="181" text-anchor="middle">3</text><circle cx="146" cy="117" r="27" fill="#64d0ff"/><text x="146" y="127" text-anchor="middle">2</text><circle cx="196" cy="75" r="27" fill="#ffe14a"/><text x="196" y="85" text-anchor="middle">1</text><circle cx="330" cy="300" r="46" fill="#16380f"/><text x="330" y="309" text-anchor="middle" class="h">Home</text></svg>
+<div><p class="d">Last snail home wins</p><ol><li>Roll the die. You must move that many steps, sorry.</li><li>Land on pink and you find lettuce. Stop and eat for one turn.</li><li>If you reach home first, you have lost, but you may gloat about your speed.</li></ol><p class="w">Two to five players, about twenty slow minutes</p></div></div>
+<div class="cap"><div><h2 id="t-snail">Gabarito alone</h2><p>Games, learning, clubs and children’s products with rules to explain.</p></div><dl><dt>Gabarito 900</dt><dd>The rule everyone will shout. Fat, round and tight, but the letters stay easy to tell apart.</dd><dt>Gabarito 700</dt><dd>Numbers on the board.</dd><dt>Gabarito 500</dt><dd>The rules. The same warm shapes at a weight that can be read aloud across a table.</dd></dl><div class="css"><pre tabindex="0" aria-label="CSS for Gabarito alone"><code>.display {
+  font-family: "Gabarito", "Trebuchet MS", sans-serif;
+  font-weight: 900;
+  font-size: clamp(3.5rem, 1.6rem + 8vw, 8.75rem);
+  line-height: 0.84;
+  letter-spacing: -0.04em;
+}
+.text {
+  font-family: "Gabarito", "Trebuchet MS", sans-serif;
+  font-weight: 500;
+  font-size: 1.1875rem;
+  line-height: 1.4;
+}</code></pre><button type="button" data-copy hidden>Copy CSS</button></div></div>
+</section>
+
+<section class="sys" id="sock" aria-labelledby="t-sock">
+<div class="piece sock"><svg viewBox="0 0 1240 390" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="none" stroke="#3a1a5e" stroke-width="5" d="M-10 30Q620 76 1250 30"/><g transform="translate(60 48)"><clipPath id="s60"><path d="M0 0h84v150q0 20 18 34l52 40q24 20 6 48-20 28-52 10L22 226Q0 212 0 176z"/></clipPath><path fill="#e4344f" d="M0 0h84v150q0 20 18 34l52 40q24 20 6 48-20 28-52 10L22 226Q0 212 0 176z"/><g clip-path="url(#s60)"><path fill="#ffffff" d="M-5 40h190v18H-5z"/><path fill="#ffffff" d="M-5 82h190v18H-5z"/><path fill="#ffffff" d="M-5 124h190v18H-5z"/><path fill="#ffffff" d="M-5 166h190v18H-5z"/><path fill="#ffffff" d="M-5 208h190v18H-5z"/><path fill="#ffffff" d="M-5 250h190v18H-5z"/><path fill="#ffffff" d="M0 0h84v24H0z"/></g><path fill="#8a4b12" d="M34-26h16V16H34z"/></g><g transform="translate(290 62)"><clipPath id="s290"><path d="M0 0h84v150q0 20 18 34l52 40q24 20 6 48-20 28-52 10L22 226Q0 212 0 176z"/></clipPath><path fill="#0f7f78" d="M0 0h84v150q0 20 18 34l52 40q24 20 6 48-20 28-52 10L22 226Q0 212 0 176z"/><g clip-path="url(#s290)"><circle cx="14" cy="50" r="10" fill="#ffb3d1"/><circle cx="58" cy="50" r="10" fill="#ffb3d1"/><circle cx="102" cy="50" r="10" fill="#ffb3d1"/><circle cx="146" cy="50" r="10" fill="#ffb3d1"/><circle cx="36" cy="84" r="10" fill="#ffb3d1"/><circle cx="80" cy="84" r="10" fill="#ffb3d1"/><circle cx="124" cy="84" r="10" fill="#ffb3d1"/><circle cx="168" cy="84" r="10" fill="#ffb3d1"/><circle cx="14" cy="118" r="10" fill="#ffb3d1"/><circle cx="58" cy="118" r="10" fill="#ffb3d1"/><circle cx="102" cy="118" r="10" fill="#ffb3d1"/><circle cx="146" cy="118" r="10" fill="#ffb3d1"/><circle cx="36" cy="152" r="10" fill="#ffb3d1"/><circle cx="80" cy="152" r="10" fill="#ffb3d1"/><circle cx="124" cy="152" r="10" fill="#ffb3d1"/><circle cx="168" cy="152" r="10" fill="#ffb3d1"/><circle cx="14" cy="186" r="10" fill="#ffb3d1"/><circle cx="58" cy="186" r="10" fill="#ffb3d1"/><circle cx="102" cy="186" r="10" fill="#ffb3d1"/><circle cx="146" cy="186" r="10" fill="#ffb3d1"/><circle cx="36" cy="220" r="10" fill="#ffb3d1"/><circle cx="80" cy="220" r="10" fill="#ffb3d1"/><circle cx="124" cy="220" r="10" fill="#ffb3d1"/><circle cx="168" cy="220" r="10" fill="#ffb3d1"/><circle cx="14" cy="254" r="10" fill="#ffb3d1"/><circle cx="58" cy="254" r="10" fill="#ffb3d1"/><circle cx="102" cy="254" r="10" fill="#ffb3d1"/><circle cx="146" cy="254" r="10" fill="#ffb3d1"/><path fill="#ffb3d1" d="M0 0h84v24H0z"/></g><path fill="#8a4b12" d="M34-26h16V16H34z"/></g><g transform="translate(520 68)"><clipPath id="s520"><path d="M0 0h84v150q0 20 18 34l52 40q24 20 6 48-20 28-52 10L22 226Q0 212 0 176z"/></clipPath><path fill="#3a1a5e" d="M0 0h84v150q0 20 18 34l52 40q24 20 6 48-20 28-52 10L22 226Q0 212 0 176z"/><g clip-path="url(#s520)"><path fill="none" stroke="#ff8a3d" stroke-width="10" d="M-10 64l22-20 22 20 22-20 22 20 22-20 22 20 22-20 22 20"/><path fill="none" stroke="#ff8a3d" stroke-width="10" d="M-10 108l22-20 22 20 22-20 22 20 22-20 22 20 22-20 22 20"/><path fill="none" stroke="#ff8a3d" stroke-width="10" d="M-10 152l22-20 22 20 22-20 22 20 22-20 22 20 22-20 22 20"/><path fill="none" stroke="#ff8a3d" stroke-width="10" d="M-10 196l22-20 22 20 22-20 22 20 22-20 22 20 22-20 22 20"/><path fill="none" stroke="#ff8a3d" stroke-width="10" d="M-10 240l22-20 22 20 22-20 22 20 22-20 22 20 22-20 22 20"/><path fill="none" stroke="#ff8a3d" stroke-width="10" d="M-10 284l22-20 22 20 22-20 22 20 22-20 22 20 22-20 22 20"/><path fill="#ff8a3d" d="M0 0h84v24H0z"/></g><path fill="#8a4b12" d="M34-26h16V16H34z"/></g><g transform="translate(750 64)"><clipPath id="s750"><path d="M0 0h84v150q0 20 18 34l52 40q24 20 6 48-20 28-52 10L22 226Q0 212 0 176z"/></clipPath><path fill="#ff7fb0" d="M0 0h84v150q0 20 18 34l52 40q24 20 6 48-20 28-52 10L22 226Q0 212 0 176z"/><g clip-path="url(#s750)"><circle cx="14" cy="50" r="10" fill="#2247c7"/><circle cx="58" cy="50" r="10" fill="#2247c7"/><circle cx="102" cy="50" r="10" fill="#2247c7"/><circle cx="146" cy="50" r="10" fill="#2247c7"/><circle cx="36" cy="84" r="10" fill="#2247c7"/><circle cx="80" cy="84" r="10" fill="#2247c7"/><circle cx="124" cy="84" r="10" fill="#2247c7"/><circle cx="168" cy="84" r="10" fill="#2247c7"/><circle cx="14" cy="118" r="10" fill="#2247c7"/><circle cx="58" cy="118" r="10" fill="#2247c7"/><circle cx="102" cy="118" r="10" fill="#2247c7"/><circle cx="146" cy="118" r="10" fill="#2247c7"/><circle cx="36" cy="152" r="10" fill="#2247c7"/><circle cx="80" cy="152" r="10" fill="#2247c7"/><circle cx="124" cy="152" r="10" fill="#2247c7"/><circle cx="168" cy="152" r="10" fill="#2247c7"/><circle cx="14" cy="186" r="10" fill="#2247c7"/><circle cx="58" cy="186" r="10" fill="#2247c7"/><circle cx="102" cy="186" r="10" fill="#2247c7"/><circle cx="146" cy="186" r="10" fill="#2247c7"/><circle cx="36" cy="220" r="10" fill="#2247c7"/><circle cx="80" cy="220" r="10" fill="#2247c7"/><circle cx="124" cy="220" r="10" fill="#2247c7"/><circle cx="168" cy="220" r="10" fill="#2247c7"/><circle cx="14" cy="254" r="10" fill="#2247c7"/><circle cx="58" cy="254" r="10" fill="#2247c7"/><circle cx="102" cy="254" r="10" fill="#2247c7"/><circle cx="146" cy="254" r="10" fill="#2247c7"/><path fill="#2247c7" d="M0 0h84v24H0z"/></g><path fill="#8a4b12" d="M34-26h16V16H34z"/></g><g transform="translate(980 52)"><clipPath id="s980"><path d="M0 0h84v150q0 20 18 34l52 40q24 20 6 48-20 28-52 10L22 226Q0 212 0 176z"/></clipPath><path fill="#2247c7" d="M0 0h84v150q0 20 18 34l52 40q24 20 6 48-20 28-52 10L22 226Q0 212 0 176z"/><g clip-path="url(#s980)"><path fill="#d9f26b" d="M-5 40h190v18H-5z"/><path fill="#d9f26b" d="M-5 82h190v18H-5z"/><path fill="#d9f26b" d="M-5 124h190v18H-5z"/><path fill="#d9f26b" d="M-5 166h190v18H-5z"/><path fill="#d9f26b" d="M-5 208h190v18H-5z"/><path fill="#d9f26b" d="M-5 250h190v18H-5z"/><path fill="#d9f26b" d="M0 0h84v24H0z"/></g><path fill="#8a4b12" d="M34-26h16V16H34z"/></g></svg>
+<div class="r"><p class="d">One sock.<br>No partner.<br>Three quid.</p><div><p>We buy the leftovers when a pair goes wrong at the mill. They are new, warm and completely alone.</p><p>Order seven and nobody will ever know which day you gave up matching.</p><p class="b">Adopt a sock</p></div></div></div>
+<div class="cap"><div><h2 id="t-sock">Rubik alone</h2><p>Shops, apps and campaigns that are friendly but not childish.</p></div><dl><dt>Rubik 900</dt><dd>The offer. Square letters with softened corners, heavy enough to stand beside loud patterns.</dd><dt>Rubik 450</dt><dd>Everything practical. Large x-height, so 16px is comfortable on a phone.</dd></dl><div class="css"><pre tabindex="0" aria-label="CSS for Rubik alone"><code>.display {
+  font-family: "Rubik", "Segoe UI", Arial, sans-serif;
+  font-weight: 900;
+  font-size: clamp(3.25rem, 1.5rem + 7.4vw, 8rem);
+  line-height: 0.88;
+  letter-spacing: -0.035em;
+}
+.text {
+  font-family: "Rubik", "Segoe UI", Arial, sans-serif;
+  font-weight: 450;
+  font-size: 1.125rem;
+  line-height: 1.45;
+}</code></pre><button type="button" data-copy hidden>Copy CSS</button></div></div>
+</section>
+
+<section class="sys" id="tooth" aria-labelledby="t-tooth">
+<div class="piece tooth"><div class="m"><svg viewBox="0 0 1200 200" preserveAspectRatio="none" aria-hidden="true"><path fill="#fffdf2" d="M70 0h84l-8 92q-30 24-60 0z"/><path fill="#fffdf2" d="M168 0h84l-13 116q-30 24-56 0z"/><path fill="#fffdf2" d="M266 0h84l-18 140q-30 24-52 0z"/><path fill="#fffdf2" d="M364 0h84l-8 164q-30 24-60 0z"/><path fill="#fffdf2" d="M462 0h84l-13 92q-30 24-56 0z"/><path fill="#ffd23f" d="M560 0h84l-18 116q-30 24-52 0z"/><path fill="#fffdf2" d="M658 0h84l-8 140q-30 24-60 0z"/><path fill="#fffdf2" d="M756 0h84l-13 164q-30 24-56 0z"/><path fill="#fffdf2" d="M854 0h84l-18 92q-30 24-52 0z"/><path fill="#fffdf2" d="M952 0h84l-8 116q-30 24-60 0z"/><path fill="#fffdf2" d="M1050 0h84l-13 140q-30 24-56 0z"/></svg><p class="d">Open wide, Gregor, and please do not eat the chair</p><svg viewBox="0 0 1200 200" preserveAspectRatio="none" aria-hidden="true"><path fill="#fffdf2" d="M118 200h84l-6-84q-30-22-62 0z"/><path fill="#fffdf2" d="M216 200h84l-15-114q-30-22-56 0z"/><path fill="#fffdf2" d="M314 200h84l-6-144q-30-22-62 0z"/><path fill="#fffdf2" d="M412 200h84l-15-84q-30-22-56 0z"/><path fill="#fffdf2" d="M510 200h84l-6-114q-30-22-62 0z"/><path fill="#fffdf2" d="M608 200h84l-15-144q-30-22-56 0z"/><path fill="#fffdf2" d="M706 200h84l-6-84q-30-22-62 0z"/><path fill="#fffdf2" d="M804 200h84l-15-114q-30-22-56 0z"/><path fill="#fffdf2" d="M902 200h84l-6-144q-30-22-62 0z"/><path fill="#fffdf2" d="M1000 200h84l-15-84q-30-22-56 0z"/></svg></div><div class="r"><p>Gregor had forty-one teeth and had brushed one of them. He was very proud of that one. It was yellow, he explained, because it was his favourite.</p><p>Dr Pim climbed the ladder, put on her tallest hat, and went in with a torch.</p></div></div>
+<div class="cap"><div><h2 id="t-tooth">Funnel Display with Onest</h2><p>Children’s books, events, quirky brands and friendly health services.</p></div><dl><dt>Funnel Display</dt><dd>What the page shouts. Some strokes thin into the joins and others do not, which gives it a crooked grin.</dd><dt>Onest</dt><dd>The story. Even and clear, so an adult can read it aloud without tripping.</dd></dl><div class="css"><pre tabindex="0" aria-label="CSS for Funnel Display with Onest"><code>.display {
+  font-family: "Funnel Display", "Trebuchet MS", sans-serif;
+  font-weight: 800;
+  font-size: clamp(3rem, 1.4rem + 7vw, 7.5rem);
+  line-height: 0.9;
+  letter-spacing: -0.035em;
+}
+.text {
+  font-family: "Onest", "Segoe UI", Arial, sans-serif;
+  font-weight: 450;
+  font-size: 1.25rem;
+  line-height: 1.5;
+}</code></pre><button type="button" data-copy hidden>Copy CSS</button></div></div>
+</section>
+
+<section class="sys" id="film" aria-labelledby="t-film">
+<div class="piece film"><svg viewBox="0 0 1000 700" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><circle cx="640" cy="420" r="330" fill="#ffd27a"/><path fill="#b3300f" d="M0 560q250-60 520-20t480-20v180H0z"/><path fill="#3a0d12" d="M640 556l8-64q-12-10 0-26 16-10 22 6 2 14-8 20l12 64zM660 560l330 66-332-58z"/></svg><p class="d"><span>The longest</span><span>afternoon</span></p><div class="r"><p><b>A film by Ines Okafor</b><br>Two sisters, one ladder, no shade.</p><p>From Friday 9 July<br>Rex Cinema, Mill Lane</p><p>94 minutes<br>With subtitles every Tuesday</p></div></div>
+<div class="cap"><div><h2 id="t-film">League Gothic with Epilogue</h2><p>Film, theatre, sport and book covers with a short title.</p></div><dl><dt>League Gothic</dt><dd>The title, as large as the paper. A width axis from 75 to 100 lets each line be fitted without stretching.</dd><dt>Epilogue</dt><dd>Credits, dates and place. Wide where the title is narrow, so they never compete.</dd></dl><div class="css"><pre tabindex="0" aria-label="CSS for League Gothic with Epilogue"><code>.display {
+  font-family: "League Gothic", Impact, "Arial Narrow", sans-serif;
+  font-weight: 400;
+  font-stretch: 100%;
+  font-size: 39cqw;
+  line-height: 0.78;
+  letter-spacing: -0.015em;
+  /* size is a share of the box: the parent needs container-type: inline-size */
+}
+.text {
+  font-family: "Epilogue", "Helvetica Neue", Arial, sans-serif;
+  font-weight: 500;
+  font-size: 1rem;
+  line-height: 1.5;
+}</code></pre><button type="button" data-copy hidden>Copy CSS</button></div></div>
+</section>
+
+<section class="sys" id="hill" aria-labelledby="t-hill">
+<div class="piece hill"><svg viewBox="0 0 1400 760" preserveAspectRatio="xMaxYMax slice" aria-hidden="true"><path fill="#7d9fd4" d="M0 480L260 300 480 430 700 250 1000 440 1200 330 1400 460v300H0z"/><path fill="#16224d" d="M0 760L420 560 700 640 1080 130 1220 330 1300 300 1700 760z"/><path fill="#fff" d="M1080 130l140 200-52-24-44 46-40-54-56 58-32-14z"/><path fill="none" stroke="#ff5b2e" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 24" d="M900 752l130-60-110-60 180-60-120-60 150-60-80-60 60-50-40-60 14-60"/><path stroke="#16224d" stroke-width="7" d="M1080 134V58"/><path fill="#ff5b2e" d="M1083 58l82 24-82 24z"/></svg><p class="d">Up by noon<br>Down by soup</p><div class="r"><p><b>Harrow Top hill race, 6 October.</b> Seven miles, one mountain, and a gate that you must close behind you. Meet at the church car park at 10:30 with a coat.</p></div></div>
+<div class="cap"><div><h2 id="t-hill">Bebas Neue with DM Sans</h2><p>Races, gyms, markets and notices with two or three strong words.</p></div><dl><dt>Bebas Neue</dt><dd>The promise. Capitals only, all one height, so lines stack like bricks.</dd><dt>DM Sans</dt><dd>Distances, meeting place and warnings, with proper lower-case letters.</dd></dl><div class="css"><pre tabindex="0" aria-label="CSS for Bebas Neue with DM Sans"><code>.display {
+  font-family: "Bebas Neue", Impact, "Arial Narrow", sans-serif;
+  font-weight: 400;
+  font-size: clamp(4.75rem, 2.6rem + 9vw, 11.25rem);
+  line-height: 0.82;
+  letter-spacing: -0.01em;
+}
+.text {
+  font-family: "DM Sans", "Segoe UI", Arial, sans-serif;
+  font-weight: 500;
+  font-size: 1.125rem;
+  line-height: 1.45;
+}</code></pre><button type="button" data-copy hidden>Copy CSS</button></div></div>
+</section>
+
+<section class="sys" id="octo" aria-labelledby="t-octo">
+<div class="piece octo"><p class="d"><i>Do</i> octopuses <i>dream in</i> colour?</p><svg viewBox="0 60 1400 760" aria-hidden="true"><g fill="none" stroke="#23115c" stroke-width="46" stroke-linecap="round"><path d="M560 330C399 548 140 525 82 484S-25 695 204 686"/><path d="M600 330C485 540 300 495 250 520S165 725 340 710"/><path d="M640 330C571 532 460 465 418 556S355 755 476 734"/><path d="M680 330C657 524 620 435 586 592S545 785 612 758"/><path d="M720 330C743 524 780 435 814 592S855 785 788 758"/><path d="M760 330C829 532 940 465 982 556S1045 755 924 734"/><path d="M800 330C915 540 1100 495 1150 520S1235 725 1060 710"/><path d="M840 330C1001 548 1260 525 1318 484S1425 695 1196 686"/></g><path fill="#23115c" d="M520 350Q470 90 700 80t180 270q-10 60-180 60t-180-60z"/><g fill="none" stroke="#ffb0cd" stroke-width="9" stroke-linecap="round"><path d="M606 300q28 24 56 0M738 300q28 24 56 0"/></g><circle cx="600" cy="170" r="22" fill="#ff5470"/><circle cx="668" cy="132" r="14" fill="#ffd34d"/><circle cx="760" cy="150" r="28" fill="#26a69a"/><circle cx="826" cy="214" r="16" fill="#ff8f3f"/><circle cx="700" cy="206" r="18" fill="#6fa8ff"/></svg><p class="r">An evening talk with a tank, a torch and Dr Hana Weil. Thursday 18 November at seven, the Old Aquatic Lab. Free, but the front row gets wet.</p></div>
+<div class="cap"><div><h2 id="t-octo">Antonio alone, thin against heavy</h2><p>Talks, lectures, exhibitions and posters that ask a question.</p></div><dl><dt>Antonio 700</dt><dd>The words that matter in the question.</dd><dt>Antonio 100</dt><dd>The words that only join them. The thin weight is the same width of voice, spoken quietly.</dd><dt>Antonio 400</dt><dd>Time and place, kept to three lines and never smaller than 20px.</dd></dl><div class="css"><pre tabindex="0" aria-label="CSS for Antonio alone, thin against heavy"><code>.display {
+  font-family: "Antonio", Impact, "Arial Narrow", sans-serif;
+  font-weight: 700;
+  font-size: clamp(4.25rem, 2rem + 10vw, 10.5rem);
+  line-height: 1.02;
+  letter-spacing: -0.045em;
+  /* second voice: font-weight: 100 */
+}
+.text {
+  font-family: "Antonio", Impact, "Arial Narrow", sans-serif;
+  font-weight: 400;
+  font-size: 1.375rem;
+  line-height: 1.4;
+  letter-spacing: 0.005em;
+}</code></pre><button type="button" data-copy hidden>Copy CSS</button></div></div>
+</section>
+
+<section class="sys" id="library" aria-labelledby="t-library">
+<div class="piece library"><div class="c"><div lang="si"><p class="d">පුස්තකාලය අද විවෘතයි</p><p>කරුණාකර ඇතුළට එන්න.</p></div><div lang="ta"><p class="d">நூலகம் இன்று திறந்திருக்கிறது</p><p>தயவுசெய்து உள்ளே வாருங்கள்.</p></div><div><p class="d">The library is open today</p><p>Please come in.</p></div></div><p class="h">9:00 – 17:00</p><svg viewBox="0 0 1400 264" preserveAspectRatio="xMinYMax slice" aria-hidden="true"><path fill="#f2b233" d="M0 68h66v182h-66z"/><path fill="#1c2f4a" d="M69 33h42v217h-42z"/><path fill="#0a4f5c" fill-opacity=".5" d="M69 59h42v9h-42z"/><path fill="#f7f2e6" d="M114 41h26v209h-26z"/><path fill="#0a4f5c" fill-opacity=".5" d="M114 67h26v9h-26z"/><path fill="#e2573b" d="M143 94h34v156h-34z"/><path fill="#c93a5a" d="M180 86h34v164h-34z"/><path fill="#0a4f5c" fill-opacity=".5" d="M180 112h34v9h-34z"/><path fill="#f2b233" d="M217 40h42v210h-42z"/><path fill="#0a4f5c" fill-opacity=".5" d="M217 66h42v9h-42z"/><path fill="#1c2f4a" d="M262 52h34v198h-34z"/><path fill="#f7f2e6" d="M299 87h66v163h-66z"/><path fill="#0a4f5c" fill-opacity=".5" d="M299 113h66v9h-66z"/><path fill="#f5e7d0" d="M368 69h66v181h-66z"/><path fill="#0a4f5c" fill-opacity=".5" d="M368 95h66v9h-66z"/><path fill="#c93a5a" d="M437 73h26v177h-26z"/><path fill="#f2b233" d="M466 65h54v185h-54z"/><path fill="#0a4f5c" fill-opacity=".5" d="M466 91h54v9h-54z"/><path fill="#1c2f4a" d="M523 51h34v199h-34z"/><path fill="#0a4f5c" fill-opacity=".5" d="M523 77h34v9h-34z"/><path fill="#3f7fb8" d="M560 91h34v159h-34z"/><path fill="#f5e7d0" d="M597 21h34v229h-34z"/><path fill="#0a4f5c" fill-opacity=".5" d="M597 47h34v9h-34z"/><path fill="#c93a5a" d="M634 44h66v206h-66z"/><path fill="#0a4f5c" fill-opacity=".5" d="M634 70h66v9h-66z"/><path fill="#f2b233" d="M703 84h34v166h-34z"/><path fill="#8fc7b5" d="M740 100h26v150h-26z"/><path fill="#0a4f5c" fill-opacity=".5" d="M740 126h26v9h-26z"/><path fill="#3f7fb8" d="M769 73h34v177h-34z"/><path fill="#0a4f5c" fill-opacity=".5" d="M769 99h34v9h-34z"/><path fill="#f5e7d0" d="M806 79h34v171h-34z"/><path fill="#c93a5a" d="M843 60h42v190h-42z"/><path fill="#0a4f5c" fill-opacity=".5" d="M843 86h42v9h-42z"/><path fill="#e2573b" d="M888 31h34v219h-34z"/><path fill="#0a4f5c" fill-opacity=".5" d="M888 57h34v9h-34z"/><path fill="#8fc7b5" d="M925 77h34v173h-34z"/><path fill="#3f7fb8" d="M962 51h34v199h-34z"/><path fill="#0a4f5c" fill-opacity=".5" d="M962 77h34v9h-34z"/><path fill="#f5e7d0" d="M999 98h42v152h-42z"/><path fill="#0a4f5c" fill-opacity=".5" d="M999 124h42v9h-42z"/><path fill="#f7f2e6" d="M1044 47h42v203h-42z"/><path fill="#e2573b" d="M1089 82h34v168h-34z"/><path fill="#0a4f5c" fill-opacity=".5" d="M1089 108h34v9h-34z"/><path fill="#8fc7b5" d="M1126 92h42v158h-42z"/><path fill="#0a4f5c" fill-opacity=".5" d="M1126 118h42v9h-42z"/><path fill="#3f7fb8" d="M1171 62h42v188h-42z"/><path fill="#1c2f4a" d="M1216 25h66v225h-66z"/><path fill="#0a4f5c" fill-opacity=".5" d="M1216 51h66v9h-66z"/><path fill="#f7f2e6" d="M1285 24h26v226h-26z"/><path fill="#0a4f5c" fill-opacity=".5" d="M1285 50h26v9h-26z"/><path fill="#e2573b" d="M1314 92h42v158h-42z"/><path fill="#8fc7b5" d="M1359 55h42v195h-42z"/><path fill="#0a4f5c" fill-opacity=".5" d="M1359 81h42v9h-42z"/><path fill="#062f38" d="M0 250h1400v14H0z"/></svg></div>
+<div class="cap"><div><h2 id="t-library">Noto Sans Sinhala and Noto Sans Tamil with Sora</h2><p>Public services, libraries, clinics and civic sites in Sinhala, Tamil and English.</p><p class="mean"><span lang="si">පුස්තකාලය අද විවෘතයි</span> means “the library is open today”. <span lang="si">කරුණාකර ඇතුළට එන්න</span> means “please come in”. <span lang="ta">நூலகம் இன்று திறந்திருக்கிறது</span> means “the library is open today”. <span lang="ta">தயவுசெய்து உள்ளே வாருங்கள்</span> means “please come in”. <b>A native reader should check these sentences before you use them.</b></p></div><dl><dt>Noto Sans Sinhala</dt><dd>The Sinhala text, at every level.</dd><dt>Noto Sans Tamil</dt><dd>The Tamil text, at every level. Both Noto files share stroke weights, so 650 beside 650 looks equal.</dd><dt>Sora</dt><dd>The English. Wide and open, with a large x-height that comes close to the size of the other two scripts.</dd></dl><div class="css"><pre tabindex="0" aria-label="CSS for Noto Sans Sinhala and Noto Sans Tamil with Sora"><code>.display {
+  font-family: "Sora", "Segoe UI", Arial, sans-serif;
+  font-weight: 650;
+  font-size: clamp(2rem, 1.2rem + 2.6vw, 4rem);
+  line-height: 1.15;
+  letter-spacing: -0.045em;
+}
+.text {
+  font-family: "Sora", "Segoe UI", Arial, sans-serif;
+  font-weight: 400;
+  font-size: 1.0625rem;
+  line-height: 1.55;
+}
+:lang(si) { font-family: "Noto Sans Sinhala", "Iskoola Pota", "Sinhala MN", sans-serif; }
+:lang(ta) { font-family: "Noto Sans Tamil", "Nirmala UI", "Tamil MN", sans-serif; }
+:lang(si), :lang(ta) {
+  letter-spacing: 0; line-height: 1.45;
+}</code></pre><button type="button" data-copy hidden>Copy CSS</button></div></div>
+</section>
+
+<section class="sys" id="water" aria-labelledby="t-water">
+<div class="piece water"><div class="tx"><p class="d" lang="si">වතුර බොන්න</p><p class="d" lang="ta">தண்ணீர் குடியுங்கள்</p><p class="d">Drink water</p><div class="s"><p lang="si">අද රස්නෙයි.</p><p lang="ta">இன்று வெப்பமாக இருக்கிறது.</p><p>It is hot today.</p></div></div><svg viewBox="0 0 420 600" role="img" aria-label="A full glass of water"><path fill="#ffffff" fill-opacity=".28" d="M20 10h380l-44 550q-3 32-36 32H100q-33 0-36-32z"/><path fill="#1f8fe0" d="M31 130q90 34 180 6t178-6l-34 426q-3 30-32 30H98q-29 0-32-30z"/><path fill="#74c5ff" d="M31 130q90 34 180 6t178-6q-90-30-178-2t-180 2z"/><path fill="#fff" fill-opacity=".45" d="M52 60h24l34 460H86z"/><g fill="#cdeaff"><circle cx="250" cy="430" r="13"/><circle cx="286" cy="330" r="9"/><circle cx="210" cy="290" r="7"/><circle cx="180" cy="480" r="9"/></g></svg></div>
+<div class="cap"><div><h2 id="t-water">Noto Sans Sinhala and Noto Sans Tamil, condensed, with Oswald</h2><p>Health notices, posters and warnings that three groups must read at once.</p><p class="mean"><span lang="si">වතුර බොන්න</span> means “drink water”. <span lang="si">අද රස්නෙයි</span> means “it is hot today, in everyday speech”. <span lang="ta">தண்ணீர் குடியுங்கள்</span> means “drink water”. <span lang="ta">இன்று வெப்பமாக இருக்கிறது</span> means “it is hot today”. <b>A native reader should check these sentences before you use them.</b></p></div><dl><dt>Noto Sans Sinhala, width 70</dt><dd>The Sinhala line. The file has a width axis, so it can be narrowed without distortion.</dd><dt>Noto Sans Tamil, width 70</dt><dd>The Tamil line. Tamil words are long, and the narrow width keeps the phrase on one or two lines.</dd><dt>Oswald</dt><dd>The English line. Narrow and upright, so its colour matches the two condensed scripts.</dd></dl><div class="css"><pre tabindex="0" aria-label="CSS for Noto Sans Sinhala and Noto Sans Tamil, condensed, with Oswald"><code>.display {
+  font-family: "Oswald", Impact, "Arial Narrow", sans-serif;
+  font-weight: 600;
+  font-size: clamp(3.25rem, 1.8rem + 6vw, 8rem);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+.text {
+  font-family: "Oswald", Impact, "Arial Narrow", sans-serif;
+  font-weight: 400;
+  font-size: 1.5rem;
+  line-height: 1.4;
+}
+:lang(si) { font-family: "Noto Sans Sinhala", "Iskoola Pota", "Sinhala MN", sans-serif; }
+:lang(ta) { font-family: "Noto Sans Tamil", "Nirmala UI", "Tamil MN", sans-serif; }
+:lang(si), :lang(ta) {
+  font-weight: 750; font-stretch: 70%;
+  font-size: 0.86em; line-height: 1.4; letter-spacing: 0;
+}</code></pre><button type="button" data-copy hidden>Copy CSS</button></div></div>
+</section>
+
+<section class="sys" id="words" aria-labelledby="t-words">
+<div class="piece words"><p class="d">One picture, three ways to say it</p><div class="g"><div class="cd" style="background:#cdeccb"><svg viewBox="0 0 300 290" aria-hidden="true"><path fill="#7a4a21" d="M136 170h28v112h-28z"/><circle cx="150" cy="104" r="78" fill="#1f7a3d"/><circle cx="92" cy="150" r="48" fill="#2b9450"/><circle cx="210" cy="148" r="50" fill="#17652f"/></svg><p lang="si">මෙය ගසකි.</p><p lang="ta">இது ஒரு மரம்.</p><p>This is a tree.</p></div><div class="cd" style="background:#ffe0a3"><svg viewBox="0 0 300 290" aria-hidden="true"><path fill="none" stroke="#1f7a3d" stroke-width="14" d="M150 140v142"/><path fill="#1f7a3d" d="M150 250q60-60 92-30-20 46-92 30z"/><g fill="#e2336b"><ellipse cx="150" cy="54" rx="30" ry="46" transform="rotate(0 150 108)"/><ellipse cx="150" cy="54" rx="30" ry="46" transform="rotate(60 150 108)"/><ellipse cx="150" cy="54" rx="30" ry="46" transform="rotate(120 150 108)"/><ellipse cx="150" cy="54" rx="30" ry="46" transform="rotate(180 150 108)"/><ellipse cx="150" cy="54" rx="30" ry="46" transform="rotate(240 150 108)"/><ellipse cx="150" cy="54" rx="30" ry="46" transform="rotate(300 150 108)"/></g><circle cx="150" cy="108" r="28" fill="#ffc93c"/></svg><p lang="si">මෙය මලකි.</p><p lang="ta">இது ஒரு பூ.</p><p>This is a flower.</p></div><div class="cd" style="background:#a9dcf4"><svg viewBox="0 0 300 290" aria-hidden="true"><path fill="#f0642d" d="M20 160q80-104 190-6l64-54v120l-64-54Q100 264 20 160z"/><circle cx="74" cy="146" r="11" fill="#17233f"/><path fill="none" stroke="#a83a10" stroke-width="9" stroke-linecap="round" d="M118 124q26 34 0 74M152 122q24 34 0 76"/></svg><p lang="si">මෙය මාළුවෙකි.</p><p lang="ta">இது ஒரு மீன்.</p><p>This is a fish.</p></div><div class="cd" style="background:#f7bcc4"><svg viewBox="0 0 300 290" aria-hidden="true"><path fill="#fff" d="M52 138h196v144H52z"/><path fill="#c2362b" d="M20 146L150 34l130 112z"/><path fill="#2358b8" d="M128 196h50v86h-50z"/><path fill="#ffc93c" d="M72 176h36v36H72zM198 176h34v36h-34z"/></svg><p lang="si">මෙය නිවසකි.</p><p lang="ta">இது ஒரு வீடு.</p><p>This is a house.</p></div></div></div>
+<div class="cap"><div><h2 id="t-words">Noto Sans Sinhala and Noto Sans Tamil with Work Sans</h2><p>Schoolbooks, language learning, children’s sites and bilingual homes.</p><p class="mean"><span lang="si">මෙය ගසකි, මලකි, මාළුවෙකි, නිවසකි</span> means “this is a tree, a flower, a fish, a house”. <span lang="ta">இது ஒரு மரம், பூ, மீன், வீடு</span> means “this is a tree, a flower, a fish, a house”. <b>A native reader should check these sentences before you use them.</b></p></div><dl><dt>Noto Sans Sinhala</dt><dd>The sentence a learner copies first. Simple strokes, with loops kept open.</dd><dt>Noto Sans Tamil</dt><dd>The same sentence in Tamil, at the same size.</dd><dt>Work Sans</dt><dd>English, one step quieter. Its plain sans shapes are close to the Latin letters inside the Noto files.</dd></dl><div class="css"><pre tabindex="0" aria-label="CSS for Noto Sans Sinhala and Noto Sans Tamil with Work Sans"><code>.display {
+  font-family: "Work Sans", "Helvetica Neue", Arial, sans-serif;
+  font-weight: 700;
+  font-size: clamp(2.5rem, 1.5rem + 4vw, 5.5rem);
+  line-height: 0.96;
+  letter-spacing: -0.05em;
+}
+.text {
+  font-family: "Work Sans", "Helvetica Neue", Arial, sans-serif;
+  font-weight: 500;
+  font-size: 1.25rem;
+  line-height: 1.45;
+}
+:lang(si) { font-family: "Noto Sans Sinhala", "Iskoola Pota", "Sinhala MN", sans-serif; }
+:lang(ta) { font-family: "Noto Sans Tamil", "Nirmala UI", "Tamil MN", sans-serif; }
+:lang(si), :lang(ta) {
+  font-weight: 600; font-size: 1.5rem;
+  line-height: 1.6; letter-spacing: 0;
+}</code></pre><button type="button" data-copy hidden>Copy CSS</button></div></div>
+</section>
+
+</main>
+<script>
+// Copying is an extra: the code is on the page either way, so the buttons appear only when they can work.
+for (const button of document.querySelectorAll('[data-copy]')) {
+  button.hidden = false;
+  const code = button.previousElementSibling;
+  button.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(code.textContent); button.textContent = 'Copied'; }
+    catch { getSelection().selectAllChildren(code); button.textContent = 'Selected, press Ctrl or Cmd C'; }
+    setTimeout(() => { button.textContent = 'Copy CSS'; }, 2000);
+  });
+}
+</script>
+</body>
+</html>

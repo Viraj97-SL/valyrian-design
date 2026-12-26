@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Open themes: other people’s colour systems, measured</title>
+<!-- valyrian: {"title":"Open themes","category":"Library","use":"Browse 61 open-licence colour themes and 68 colour scales on a small working screen, see which text pairs fail and copy either version","tags":["themes","palettes","contrast","chart colours"],"tech":"CSS custom properties, SVG symbols that inherit variables, vanilla JS"} -->
+<link rel="stylesheet" href="open-themes.css">
+<style>
+@font-face { font-family: "Wix Madefor Display"; src: url("../fonts/wixmadefordisplay.woff2") format("woff2"); font-weight: 400 800; font-display: swap; }
+@font-face { font-family: "DM Mono"; src: url("../fonts/dmmono.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+/* RESTYLE HERE. The page itself is a plain neutral grey on purpose: a tinted page would change how every swatch looks. */
+:root {
+  --page: #e9e9ea;
+  --sheet: #ffffff;
+  --ink: #17181b;
+  --soft: #55575d;
+  --rule: #c4c5c9;
+  --pick: #17181b;
+  --gutter: clamp(1rem, 3vw, 3rem);
+  --tile: 11.5rem;          /* smallest width of a theme in the wall */
+  --band: 2.25rem;          /* height of one colour scale */
+  color-scheme: light;
+}
+@media (max-width: 40rem) { :root { --tile: 8.25rem; } }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 400 1rem/1.5 "Wix Madefor Display", "Helvetica Neue", Arial, sans-serif; }
+h1, h2, h3, p, ul, ol, dl, dd, figure, fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+ul, ol { list-style: none; }
+h1, h2, h3 { font-weight: 800; line-height: 1.02; letter-spacing: -.035em; text-wrap: balance; }
+a { color: inherit; text-underline-offset: .2em; }
+code, .hex { font-family: "DM Mono", ui-monospace, Menlo, monospace; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+[hidden] { display: none !important; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ---------- Two halves: a wall of small screens, and the chosen one at full size ---------- */
+.split { display: grid; }
+.left { padding: clamp(1.5rem, 4vw, 3.5rem) var(--gutter) 4rem; }
+.left h1 { font-size: clamp(2.5rem, 1.5rem + 4vw, 5rem); }
+.left > header p { margin-top: 1.25rem; font-size: 1.125rem; max-width: 34em; }
+.tools { display: flex; flex-wrap: wrap; gap: .25rem .375rem; margin-top: 1.75rem; }
+.tools label { position: relative; padding: .4375rem .75rem; border-radius: 99px; }
+.tools input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.tools label:hover { background: #dadadc; }
+.tools label:has(:checked) { background: var(--ink); color: var(--sheet); }
+.tools label:has(:focus-visible) { outline: 3px solid var(--ink); outline-offset: 2px; }
+.maker { margin-top: 3rem; }
+.maker h2 { font-size: 1.625rem; }
+.maker > p { color: var(--soft); margin-top: .375rem; max-width: 38em; font-size: .9375rem; }
+.wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--tile)), 1fr)); gap: 1.25rem .875rem; margin-top: 1rem; }
+.tile { position: relative; display: block; }
+.tile input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; z-index: 1; }
+.tile svg { display: block; width: 100%; height: auto; border-radius: 6px; }
+.tile:hover svg { box-shadow: 0 0 0 3px var(--page), 0 0 0 5px #9a9ba0; }
+.tile:has(:checked) svg { box-shadow: 0 0 0 3px var(--page), 0 0 0 7px var(--pick); }
+.tile:has(:focus-visible) svg { outline: 3px dashed var(--ink); outline-offset: 9px; }
+.tile b { display: block; margin-top: .625rem; line-height: 1.25; }
+.tile small { color: var(--soft); font-size: .875rem; }
+
+/* ---------- The chosen theme. Everything in here is painted with its tokens ---------- */
+.stage { background: var(--surface); color: var(--on-surface); padding: clamp(1.25rem, 3vw, 2.25rem) var(--gutter); --r-s: min(var(--radius-s, 6px), 1.25rem); --r-m: min(var(--radius-m, 10px), 1.5rem); scroll-margin-top: 0; }
+.stage :focus-visible { outline-color: var(--on-surface); }
+.stage-top { display: flex; flex-wrap: wrap; gap: .75rem 1rem; align-items: center; justify-content: space-between; }
+.stage-top strong { font-weight: 700; }
+.swap { display: flex; border: 1px solid currentColor; border-radius: 99px; overflow: clip; }
+.swap label { position: relative; padding: .375rem .875rem; font-size: .9375rem; }
+.swap input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.swap label:has(:checked) { background: var(--on-surface); color: var(--surface); }
+.swap label:has(:focus-visible) { outline: 3px solid var(--on-surface); outline-offset: -5px; box-shadow: inset 0 0 0 3px var(--surface); }
+.stage h2 { font-size: clamp(2rem, 1.4rem + 2.4vw, 3.5rem); margin-top: 1.5rem; }
+.stage .lede { color: var(--muted); margin-top: .625rem; max-width: 34em; }
+.stage .lede a { color: var(--link); }
+.shelf { background: var(--surface-raised); color: var(--on-surface-raised); border-radius: var(--r-m); margin-top: 1.25rem; padding: 1rem 1rem .875rem; border: 1px solid var(--line-raised); }
+.shelf:empty { display: none; }
+.shelf svg { display: block; width: 100%; height: auto; }
+.shelf text { font: 600 15px "Wix Madefor Display", Arial, sans-serif; fill: var(--on-surface-raised); text-anchor: middle; }
+.shelf text.m { fill: var(--muted-raised); font-weight: 500; }
+.acts { display: flex; flex-wrap: wrap; gap: .625rem; margin-top: 1rem; align-items: center; }
+.b { min-height: 2.75rem; padding: .5rem 1.125rem; border-radius: var(--r-s); border: 1px solid transparent; font-weight: 700; }
+.b:hover { text-decoration: underline; text-underline-offset: .2em; }
+.b.p { background: var(--primary); color: var(--on-primary); } .b.a { background: var(--accent); color: var(--on-accent); }
+.b.o { background: transparent; border-color: var(--control); }
+.says { display: grid; gap: .5rem; margin-top: 1rem; }
+.says p { padding: .5rem .875rem; border-radius: var(--r-s); font-weight: 600; font-size: .9375rem; }
+.says .no { background: var(--danger); color: var(--on-danger); } .says .yes { background: var(--success); color: var(--on-success); }
+/* The readout sits on plain white, because a failing pair cannot be judged from inside the theme that fails. */
+.read { background: var(--sheet); color: var(--ink); margin-top: 1.5rem; padding: 1.125rem; border-radius: 10px; }
+.read :focus-visible { outline-color: var(--ink); }
+.read h3 { font-size: 1.25rem; letter-spacing: -.02em; }
+.read > p { color: var(--soft); font-size: .9375rem; margin-top: .25rem; }
+.pairs { margin-top: .75rem; display: grid; }
+.pairs li { display: grid; grid-template-columns: 5.75rem minmax(0, 1fr) auto; gap: .75rem; align-items: center; padding: .4375rem 0; border-top: 1px solid #dfe0e2; font-size: .9375rem; line-height: 1.3; }
+.pairs b span { display: block; }
+.pairs span span { display: block; color: var(--soft); font-size: .8125rem; }
+.chips { display: flex; gap: 3px; }
+.chips i { flex: 1; display: grid; place-items: center; height: 2.25rem; border-radius: 4px; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .12); }
+.chips svg { width: 1.25rem; height: 1.25rem; }
+.pairs b { font-variant-numeric: tabular-nums; text-align: right; font-weight: 600; }
+.pairs .bad b { font-weight: 800; }
+.pairs .bad b span { font-weight: 500; }
+#all summary { cursor: pointer; padding: .5rem 0; margin-top: .5rem; font-weight: 700; }
+.copy { background: var(--ink); color: var(--sheet); margin-top: 1rem; }
+@media (min-width: 64rem) {
+  .split { grid-template-columns: minmax(0, 11fr) minmax(0, 10fr); }
+  .stage { position: sticky; top: 0; height: 100vh; overflow-y: auto; scrollbar-width: thin; }
+}
+/* On a phone the big screen is above the wall, so a small bar says what was picked and leads back up. */
+.back { position: sticky; bottom: 0; z-index: 2; display: flex; justify-content: space-between; gap: 1rem; align-items: center; background: var(--ink); color: var(--sheet); padding: .625rem var(--gutter); }
+.back a { padding: .375rem 0; font-weight: 700; }
+.back :focus-visible { outline-color: var(--sheet); }
+@media (min-width: 64rem) { .back { display: none; } }
+@media (max-width: 63.99rem) { .stage { order: 1; } .left { display: contents; } .left > * { margin-inline: var(--gutter); } .left > header { order: 0; padding: 2rem 0 1.5rem; } .left > :not(header) { order: 2; } .back { order: 3; margin: 2rem 0 0; } }
+
+/* ---------- Scales ---------- */
+.scales { background: var(--sheet); padding: clamp(2.5rem, 6vw, 5rem) var(--gutter); }
+.scales h2, .who h2 { font-size: clamp(2rem, 1.4rem + 2.6vw, 3.75rem); }
+.scales > p, .who > p { max-width: 38em; margin-top: 1rem; font-size: 1.0625rem; }
+.flip { display: inline-flex; gap: .5rem; align-items: center; margin-top: 1.25rem; font-weight: 600; min-height: 2rem; }
+.flip input { width: 1.25rem; height: 1.25rem; accent-color: var(--ink); }
+.bands { margin-top: 1.25rem; }
+.bands summary { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); align-items: center; cursor: pointer; list-style: none; font-size: .9375rem; }
+.bands summary::-webkit-details-marker { display: none; }
+.bands summary:hover > span:first-child { text-decoration: underline; text-underline-offset: .2em; }
+.strip { display: flex; height: var(--band); }
+.strip i { flex: 1; }
+.bands details[open] .strip { height: calc(var(--band) * 1.8); }
+.steps { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: .25rem 1rem; padding: .75rem 0 1.25rem; font-size: .875rem; }
+.steps li { display: flex; gap: .5rem; align-items: center; }
+.steps i { width: 1.25rem; height: 1.25rem; border-radius: 3px; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .15); }
+.maps { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: 1.75rem 1.25rem; margin-top: 1.5rem; }
+.maps svg { display: block; width: 100%; height: auto; }
+.maps .strip { height: .75rem; margin-top: 3px; }
+.maps figcaption { margin-top: .5rem; font-size: .9375rem; display: flex; justify-content: space-between; gap: .75rem; }
+.maps figcaption span { color: var(--soft); }
+.scales h3 { font-size: 1.625rem; margin-top: 3.5rem; }
+.scales h3 + p { color: var(--soft); max-width: 40em; margin-top: .5rem; }
+.who { padding: clamp(2.5rem, 6vw, 5rem) var(--gutter); }
+.who li { display: grid; gap: .125rem 2rem; padding: .875rem 0; border-top: 1px solid var(--rule); }
+.who ul { margin-top: 2rem; }
+.who li span { color: var(--soft); }
+@media (min-width: 52rem) { .who li { grid-template-columns: 16rem minmax(0, 1fr) 18rem; } .bands summary { grid-template-columns: 7rem minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<main>
+<div class="split">
+  <div class="left">
+    <header>
+      <h1>Sixty-one themes other people made</h1>
+      <p>Open colour systems from code editors and component libraries, with their own values and their own licences. We gave them one set of names, painted the same small screen with each and measured every pair.</p>
+      <noscript><p>The wall and the scales need JavaScript. The same list, with every result, is a plain table in <a href="../references/open-themes.md">open-themes.md</a>.</p></noscript>
+      <fieldset class="tools" id="tools" hidden><legend class="sr">Show</legend></fieldset>
+    </header>
+    <div id="wall"></div>
+    <p class="back" id="back" hidden><span id="now"></span><a href="#stage">See it large</a></p>
+  </div>
+  <section class="stage" id="stage" data-theme="catppuccin-mocha" aria-label="The chosen theme" tabindex="-1">
+    <div class="stage-top">
+      <p><strong id="s-title">Mocha</strong> <span id="s-by">by Catppuccin</span></p>
+      <fieldset class="swap" id="swap" hidden><legend class="sr">Which values</legend>
+        <label><input type="radio" name="v" value="" checked>As published</label>
+        <label><input type="radio" name="v" value="aa">Adjusted</label>
+      </fieldset>
+    </div>
+    <h2>Two pots are dry</h2>
+    <p class="lede">The fern and the mint need water before noon. The others can wait until <a href="#stage">Thursday</a>.</p>
+    <div class="shelf" id="shelf"></div>
+    <p class="acts"><button class="b p" type="button" data-say="Watered. Next check on Thursday.">Water both</button><button class="b a" type="button" data-say="The alarm is set for eleven.">Remind me</button><button class="b o" type="button" data-say="Skipped until tomorrow.">Skip today</button></p>
+    <div class="says">
+      <p class="no">Mint: soil is at 8%.</p>
+      <p class="yes" id="say" role="status">Basil watered at 07:10.</p>
+    </div>
+    <div class="read" id="read" hidden>
+      <h3 id="r-title"></h3>
+      <p id="r-note"></p>
+      <button class="b copy" id="copy" type="button">Copy these colours as CSS</button>
+      <details id="all"><summary>Every pair, with both values</summary><ul class="pairs" id="pairs"></ul></details>
+    </div>
+  </section>
+</div>
+
+<section class="scales" id="scales" hidden>
+  <h2>Thirty-one scales with a job for each step</h2>
+  <p>Radix Colors gives every hue twelve steps: 1 and 2 for the page, 3 to 5 for parts you can press, 6 to 8 for lines, 9 and 10 for solid fills, 11 and 12 for text. Open a scale for its values.</p>
+  <label class="flip"><input type="checkbox" id="dark">Show the dark scales</label>
+  <div class="bands" id="bands"></div>
+
+  <h3>Ordered data, light to dark</h3>
+  <p>One invented hillside, eighteen ways. Each scheme has nine classes. Use these when a number goes from little to much.</p>
+  <div class="maps" id="m-sequential"></div>
+  <h3>Data with a middle</h3>
+  <p>The same hillside against its average height. Use these when zero, or an average, is the interesting value.</p>
+  <div class="maps" id="m-diverging"></div>
+  <h3>Separate things</h3>
+  <p>For categories with no order. The count says how many of the colours reach 3:1 on white, the level that thin lines and small marks need. Put a label on the rest.</p>
+  <div class="maps" id="m-categorical"></div>
+</section>
+
+<section class="who">
+  <h2>Who made these</h2>
+  <p>Keep the licence text with any copy you ship. The full texts are in the licenses folder beside this page’s folder.</p>
+<!-- credits:start (written by scripts/build-themes.mjs) -->
+<ul>
+<li><b>daisyUI themes</b><span>Pouya Saadeghi. Component library themes. OKLCH values converted to sRGB hex by clipping, as browsers do.</span><span><a href="../licenses/daisyui.txt">MIT</a>, <a href="https://github.com/saadeghi/daisyui">source</a></span></li>
+<li><b>Catppuccin</b><span>Catppuccin. Pastel editor palette in four flavours.</span><span><a href="../licenses/catppuccin.txt">MIT</a>, <a href="https://github.com/catppuccin/palette">source</a></span></li>
+<li><b>Rosé Pine</b><span>mvllow. Soft editor palette in three variants.</span><span><a href="../licenses/rose-pine.txt">MIT</a>, <a href="https://github.com/rose-pine/palette">source</a></span></li>
+<li><b>Nord</b><span>Sven Greb. Sixteen cool colours. The light arrangement is ours, built from the same sixteen.</span><span><a href="../licenses/nord.txt">MIT</a>, <a href="https://github.com/nordtheme/nord">source</a></span></li>
+<li><b>Dracula and Alucard</b><span>Dracula Theme. High-colour editor palette and its light partner.</span><span><a href="../licenses/dracula.txt">MIT</a>, <a href="https://github.com/dracula/dracula-theme">source</a></span></li>
+<li><b>Solarized</b><span>Ethan Schoonover. Sixteen colours that swap roles between light and dark.</span><span><a href="../licenses/solarized.txt">MIT</a>, <a href="https://github.com/altercation/solarized">source</a></span></li>
+<li><b>Everforest</b><span>sainnhe. Green-grey editor palette in two modes and three background strengths.</span><span><a href="../licenses/everforest.txt">MIT</a>, <a href="https://github.com/sainnhe/everforest">source</a></span></li>
+<li><b>Kanagawa</b><span>Tommaso Laurenzi. Ink, paper and wave colours in three variants.</span><span><a href="../licenses/kanagawa.txt">MIT</a>, <a href="https://github.com/rebelot/kanagawa.nvim">source</a></span></li>
+<li><b>Tokyo Night</b><span>Folke Lemaitre and contributors; original theme by Enkia. City night palette in four variants. Based on Enkia’s MIT-licensed editor theme.</span><span><a href="../licenses/tokyo-night.txt">Apache-2.0 (original theme MIT)</a>, <a href="https://github.com/folke/tokyonight.nvim">source</a></span></li>
+<li><b>Radix Colors</b><span>Modulz and WorkOS. Twelve-step scales. Each step has a stated job, from page ground (1) to strong text (12).</span><span><a href="../licenses/radix-colors.txt">MIT</a>, <a href="https://github.com/radix-ui/colors">source</a></span></li>
+<li><b>d3-scale-chromatic</b><span>Mike Bostock. Two categorical sets for charts.</span><span><a href="../licenses/d3-scale-chromatic.txt">ISC</a>, <a href="https://github.com/d3/d3-scale-chromatic">source</a></span></li>
+<li><b>ColorBrewer schemes, by way of d3</b><span>Cynthia Brewer, Mark Harrower and The Pennsylvania State University. Map and chart schemes tested for reading on maps. This product includes color specifications and designs developed by Cynthia Brewer (http://colorbrewer.org/).</span><span><a href="../licenses/colorbrewer.txt">Apache-2.0 style</a>, <a href="https://github.com/axismaps/colorbrewer">source</a></span></li>
+</ul>
+<!-- credits:end -->
+</section>
+</main>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs"></defs></svg>
+<script>
+/* open:start (written by scripts/build-themes.mjs) */
+const SOURCES = [{"id":"daisy","name":"daisyUI themes","by":"Pouya Saadeghi","licence":"MIT","licenceFile":"../licenses/daisyui.txt","url":"https://github.com/saadeghi/daisyui","version":"npm daisyui 5.8.3","note":"Component library themes. OKLCH values converted to sRGB hex by clipping, as browsers do."},{"id":"catppuccin","name":"Catppuccin","by":"Catppuccin","licence":"MIT","licenceFile":"../licenses/catppuccin.txt","url":"https://github.com/catppuccin/palette","version":"commit 07d02aa110ef (palette 1.8.0)","note":"Pastel editor palette in four flavours."},{"id":"rose-pine","name":"Rosé Pine","by":"mvllow","licence":"MIT","licenceFile":"../licenses/rose-pine.txt","url":"https://github.com/rose-pine/palette","version":"commit 92af52b465ab","note":"Soft editor palette in three variants."},{"id":"nord","name":"Nord","by":"Sven Greb","licence":"MIT","licenceFile":"../licenses/nord.txt","url":"https://github.com/nordtheme/nord","version":"commit 1cef71605416","note":"Sixteen cool colours. The light arrangement is ours, built from the same sixteen."},{"id":"dracula","name":"Dracula and Alucard","by":"Dracula Theme","licence":"MIT","licenceFile":"../licenses/dracula.txt","url":"https://github.com/dracula/dracula-theme","version":"commit f7dd2bb6a8a3","note":"High-colour editor palette and its light partner."},{"id":"solarized","name":"Solarized","by":"Ethan Schoonover","licence":"MIT","licenceFile":"../licenses/solarized.txt","url":"https://github.com/altercation/solarized","version":"commit 62f656a02f93","note":"Sixteen colours that swap roles between light and dark."},{"id":"everforest","name":"Everforest","by":"sainnhe","licence":"MIT","licenceFile":"../licenses/everforest.txt","url":"https://github.com/sainnhe/everforest","version":"commit 755cfac99d73","note":"Green-grey editor palette in two modes and three background strengths."},{"id":"kanagawa","name":"Kanagawa","by":"Tommaso Laurenzi","licence":"MIT","licenceFile":"../licenses/kanagawa.txt","url":"https://github.com/rebelot/kanagawa.nvim","version":"commit bb85e4bfc8d8","note":"Ink, paper and wave colours in three variants."},{"id":"tokyo-night","name":"Tokyo Night","by":"Folke Lemaitre and contributors; original theme by Enkia","licence":"Apache-2.0 (original theme MIT)","licenceFile":"../licenses/tokyo-night.txt","url":"https://github.com/folke/tokyonight.nvim","version":"commit 590951094a8f","note":"City night palette in four variants. Based on Enkia’s MIT-licensed editor theme."},{"id":"radix","name":"Radix Colors","by":"Modulz and WorkOS","licence":"MIT","licenceFile":"../licenses/radix-colors.txt","url":"https://github.com/radix-ui/colors","version":"commit dbdb85470547","note":"Twelve-step scales. Each step has a stated job, from page ground (1) to strong text (12)."},{"id":"d3","name":"d3-scale-chromatic","by":"Mike Bostock","licence":"ISC","licenceFile":"../licenses/d3-scale-chromatic.txt","url":"https://github.com/d3/d3-scale-chromatic","version":"npm d3-scale-chromatic 3.1.1","note":"Two categorical sets for charts."},{"id":"colorbrewer","name":"ColorBrewer schemes, by way of d3","by":"Cynthia Brewer, Mark Harrower and The Pennsylvania State University","licence":"Apache-2.0 style","licenceFile":"../licenses/colorbrewer.txt","url":"https://github.com/axismaps/colorbrewer","version":"npm d3-scale-chromatic 3.1.1; licence text from commit 7d135fc4e19e","note":"Map and chart schemes tested for reading on maps. This product includes color specifications and designs developed by Cynthia Brewer (http://colorbrewer.org/)."}];
+const MAPS = ["base-100|base-content|base-200|base-content|base-content at 60%|base-content at 60%|base-300|base-300|base-content at 20%|base-content at 20%|primary|primary-content|accent|accent-content|error|error-content|success|success-content|primary|primary|primary|secondary|accent|info|warning|error","base|text|mantle|text|subtext0|subtext0|surface0|surface0|overlay0|overlay0|mauve|base|peach|base|red|base|green|base|blue|blue|blue|peach|green|mauve|yellow|teal","base|text|surface|text|subtle|subtle|overlay|overlay|muted|muted|iris|base|gold|base|love|base|pine|base|foam|foam|pine|gold|foam|love|iris|rose","nord0|nord6|nord1|nord6|nord4|nord4|nord2|nord2|nord3|nord3|nord8|nord0|nord13|nord0|nord11|nord0|nord14|nord0|nord8|nord8|nord10|nord13|nord7|nord12|nord15|nord14","nord6|nord0|nord5|nord0|nord3|nord3|nord4|nord4|nord9|nord9|nord10|nord6|nord13|nord0|nord11|nord6|nord14|nord0|nord10|nord10|nord10|nord13|nord7|nord12|nord15|nord14","Background|Foreground|Current Line|Foreground|Comment|Comment|Selection|Selection|Comment|Comment|Purple|Background|Pink|Background|Red|Background|Green|Background|Cyan|Cyan|Purple|Orange|Cyan|Pink|Green|Yellow","Background|Foreground|Selection|Foreground|Comment|Comment|Selection|Selection|Comment|Comment|Purple|Background|Pink|Background|Red|Background|Green|Background|Cyan|Cyan|Purple|Orange|Cyan|Pink|Green|Yellow","base3|base00|base2|base00|base1|base1|base2|base2|base1|base1|blue|base3|yellow|base3|red|base3|green|base3|blue|blue|blue|orange|cyan|magenta|yellow|violet","base03|base0|base02|base0|base01|base01|base02|base02|base01|base01|blue|base03|yellow|base03|red|base03|green|base03|blue|blue|blue|orange|cyan|magenta|yellow|violet","bg0|fg|bg1|fg|grey1|grey1|bg3|bg3|grey0|grey0|green|bg0|orange|bg0|red|bg0|aqua|bg0|blue|blue|blue|orange|green|purple|yellow|aqua","sumiInk3|fujiWhite|sumiInk4|fujiWhite|fujiGray|fujiGray|sumiInk5|sumiInk5|sumiInk6|sumiInk6|crystalBlue|sumiInk3|carpYellow|sumiInk3|peachRed|sumiInk3|springGreen|sumiInk3|springBlue|springBlue|crystalBlue|surimiOrange|springGreen|oniViolet|carpYellow|waveAqua2","dragonBlack3|dragonWhite|dragonBlack4|dragonWhite|dragonAsh|dragonAsh|dragonBlack5|dragonBlack5|dragonBlack6|dragonBlack6|dragonBlue2|dragonBlack3|dragonYellow|dragonBlack3|dragonRed|dragonBlack3|dragonGreen2|dragonBlack3|dragonBlue2|dragonBlue2|dragonBlue2|dragonOrange|dragonGreen|dragonRed|dragonYellow|dragonViolet","lotusWhite3|lotusInk1|lotusWhite4|lotusInk1|lotusGray3|lotusGray3|lotusWhite1|lotusWhite1|lotusViolet1|lotusViolet1|lotusBlue4|lotusWhite3|lotusYellow3|lotusWhite3|lotusRed|lotusWhite3|lotusGreen|lotusWhite3|lotusTeal2|lotusTeal2|lotusBlue4|lotusOrange|lotusGreen|lotusPink|lotusYellow3|lotusAqua","bg|fg|bg_dark|fg|dark5|dark5|bg_highlight|bg_highlight|comment|comment|blue|bg_dark1|orange|bg_dark1|red|bg_dark1|green|bg_dark1|cyan|cyan|blue|orange|teal|magenta|yellow|red"];
+const THEMES = [
+["daisy-light","Light","daisy","light",0,{"control":"#949495","control-raised":"#8f8f8f","chart-3":"#00a28f","chart-4":"#0b9ad3","chart-5":"#bb8700","chart-6":"#f45874"}],
+["daisy-dark","Dark","daisy","dark",0,{"link":"#747cfe","link-raised":"#6f75fe","on-primary":"#fafbff","control":"#656e75","control-raised":"#636a71"}],
+["daisy-cupcake","Cupcake","daisy","light",0,{"link":"#007f71","link-raised":"#047769","on-danger":"#3e0010","control":"#948c93","control-raised":"#8d848a","chart-1":"#0e9887","chart-2":"#a47a93","chart-3":"#a58053","chart-4":"#008ed2","chart-5":"#ae7f08"}],
+["daisy-bumblebee","Bumblebee","daisy","light",0,{"link":"#927204","link-raised":"#896b0a","on-danger":"#680009","control":"#939393","control-raised":"#8e8e8e","chart-1":"#af8900","chart-2":"#d77302","chart-4":"#0097d0","chart-5":"#b78406","chart-6":"#f4585d"}],
+["daisy-emerald","Emerald","daisy","light",0,{"muted":"#717782","link":"#12884b","muted-raised":"#636975","link-raised":"#02783f","control":"#929498","control-raised":"#828589","chart-1":"#2b9759","chart-3":"#d5624b","chart-4":"#078cc6","chart-5":"#a97e0d","chart-6":"#ed4652"}],
+["daisy-corporate","Corporate","daisy","light",0,{"link":"#007ac3","link-raised":"#006dae","on-primary":"#121212","on-accent":"#1e1e1e","on-success":"#262626","control":"#939497","control-raised":"#838488","chart-3":"#089487","chart-5":"#a48004","chart-6":"#e94e54"}],
+["daisy-synthwave","Synthwave","daisy","dark",0,{"muted":"#6a73b6","muted-raised":"#6f79bd","control":"#545993","control-raised":"#585d98"}],
+["daisy-retro","Retro","daisy","light",0,{"muted":"#8a5a3b","link":"#a04a4e","muted-raised":"#845330","link-raised":"#984347","on-accent":"#541f00","on-danger":"#5d1800","control":"#947d64","control-raised":"#8f7654","chart-1":"#b96063","chart-2":"#4b8662","chart-3":"#a76d07","chart-4":"#027fc9","chart-5":"#df4000","chart-6":"#db4049"}],
+["daisy-cyberpunk","Cyberpunk","daisy","light",0,{"link":"#c62d67","link-raised":"#bf2561","control":"#958b02","control-raised":"#8d8405","chart-1":"#e24a7e","chart-2":"#00909e","chart-3":"#b45ae3","chart-4":"#028bc4","chart-5":"#a67b04","chart-6":"#eb4451"}],
+["daisy-valentine","Valentine","daisy","light",0,{"muted":"#b34f6b","link":"#d70281","muted-raised":"#ac4665","link-raised":"#cb0079","on-primary":"#1e1e1e","on-danger":"#1e1616","control":"#ac838e","control-raised":"#a97888","chart-3":"#2890ba","chart-4":"#0394a3","chart-5":"#cc6d06"}],
+["daisy-halloween","Halloween","daisy","dark",0,{"muted":"#828180","muted-raised":"#7a7978","control":"#676461","control-raised":"#605e5d","chart-2":"#8722d1"}],
+["daisy-garden","Garden","daisy","light",0,{"link":"#cc085d","link-raised":"#b30851","on-primary":"#191919","on-accent":"#060606","control":"#858383","control-raised":"#767474","chart-1":"#e6086a","chart-3":"#5b7e66","chart-4":"#057eb3","chart-5":"#986f00","chart-6":"#dc3545"}],
+["daisy-forest","Forest","daisy","dark",0,{"muted":"#848181","muted-raised":"#7f7d7d","control":"#676463","control-raised":"#666161"}],
+["daisy-aqua","Aqua","daisy","dark",0,{"muted":"#7fabde","control":"#5e86d4","control-raised":"#5871a2","chart-4":"#2968f0"}],
+["daisy-lofi","Lofi","daisy","light",0,{"control":"#949494","control-raised":"#8e8e8e","chart-4":"#1d9caa","chart-5":"#b38507","chart-6":"#d96f60"}],
+["daisy-pastel","Pastel","daisy","light",0,{"link":"#816e94","link-raised":"#7e6b91","on-accent":"#047350","on-danger":"#990405","on-success":"#026f2c","control":"#939393","control-raised":"#8f9090","chart-1":"#9c89b0","chart-2":"#b2848a","chart-3":"#52a07f","chart-4":"#0aa0af","chart-5":"#c7822f","chart-6":"#d27779"}],
+["daisy-fantasy","Fantasy","daisy","light",0,{"muted-raised":"#626973","control":"#929497","control-raised":"#828589","chart-3":"#cc6a03","chart-4":"#078cc6","chart-5":"#a97e0d","chart-6":"#ed4652"}],
+["daisy-wireframe","Wireframe","daisy","light",0,{"link":"#767676","link-raised":"#707070","control":"#939393","control-raised":"#8e8e8e","chart-1":"#8d8d8d","chart-2":"#8d8d8d","chart-3":"#8d8d8d"}],
+["daisy-black","Black","daisy","dark",0,{"muted":"#767676","link":"#757575","link-raised":"#7e7e7e","on-success":"#e3f7e0","control":"#5a5a5a","control-raised":"#636363","chart-1":"#636363","chart-2":"#636363","chart-3":"#636363","chart-4":"#0e4aff"}],
+["daisy-luxury","Luxury","daisy","dark",0,{"muted":"#927347","muted-raised":"#9a7a4e","control":"#665b50","control-raised":"#6d6257","chart-2":"#4f6488","chart-3":"#795a6f"}],
+["daisy-dracula","Dracula","daisy","dark",0,{"control":"#70737d","control-raised":"#6c6e78"}],
+["daisy-cmyk","CMYK","daisy","light",0,{"link":"#007db8","link-raised":"#0073a8","control":"#939393","control-raised":"#888888","chart-1":"#1c90ce","chart-3":"#948c05","chart-4":"#3494ab","chart-5":"#d66b14"}],
+["daisy-autumn","Autumn","daisy","light",0,{"on-danger":"#ffe2e0","control":"#8a8a8a","control-raised":"#7c7c7c","chart-2":"#d44f4e","chart-3":"#a66f40","chart-4":"#0d8997","chart-5":"#be6400"}],
+["daisy-business","Business","daisy","dark",0,{"muted":"#888888","link":"#588ac1","muted-raised":"#848484","link-raised":"#5587bd","on-danger":"#f4dad6","control":"#6a6a6a","control-raised":"#676767","chart-1":"#396b9f","chart-6":"#b14335"}],
+["daisy-acid","Acid","daisy","light",0,{"link":"#c80ec8","link-raised":"#bf06bf","control":"#909090","control-raised":"#898989","chart-1":"#ef12ef","chart-2":"#e2620a","chart-3":"#739405","chart-5":"#9b890a"}],
+["daisy-lemonade","Lemonade","daisy","light",0,{"link":"#3a8307","link-raised":"#317400","control":"#8f9288","control-raised":"#7f8379","chart-2":"#848606","chart-3":"#958206","chart-4":"#628796","chart-5":"#878363","chart-6":"#9e7975"}],
+["daisy-night","Night","daisy","dark",0,{"muted":"#7a808c","muted-raised":"#797e8a","control":"#5b6478","control-raised":"#5a6375"}],
+["daisy-coffee","Coffee","daisy","dark",0,{"muted":"#9d8266","muted-raised":"#967c5f","control":"#766564","control-raised":"#71615f","chart-2":"#50696a","chart-3":"#2c6c83"}],
+["daisy-winter","Winter","daisy","light",0,{"muted":"#6a788a","muted-raised":"#627286","link-raised":"#0166f9","on-primary":"#f8fbff","control":"#90959c","control-raised":"#87909b","chart-4":"#469aad","chart-5":"#a08a71","chart-6":"#cd7676"}],
+["daisy-dim","Dim","daisy","dark",0,{"muted":"#889aa6","muted-raised":"#81929c","control":"#707b88","control-raised":"#69737e"}],
+["daisy-nord","Nord","daisy","light",0,{"muted":"#686d77","link":"#4c6e98","muted-raised":"#636973","link-raised":"#496b95","control":"#868990","control-raised":"#81858d","chart-2":"#6989a8","chart-3":"#568d9c","chart-4":"#9e7997","chart-5":"#9f8143"}],
+["daisy-sunset","Sunset","daisy","dark",0,{"muted":"#728596","muted-raised":"#708294","control":"#5a6872","control-raised":"#586570"}],
+["daisy-caramellatte","Caramel latte","daisy","light",0,{"muted":"#9b6450","muted-raised":"#985e43","on-danger":"#680009","control":"#a38a7d","control-raised":"#a3836b","chart-5":"#b18007","chart-6":"#ed5157"}],
+["daisy-abyss","Abyss","daisy","dark",0,{"on-danger":"#4c0000","control":"#586a6c","control-raised":"#576266","chart-3":"#616161"}],
+["daisy-silk","Silk","daisy","light",0,{"muted":"#73706e","muted-raised":"#6f6b67","on-danger":"#790001","control":"#908d8b","control-raised":"#8d8884","chart-4":"#3f90c5","chart-5":"#ab8131","chart-6":"#e15d5f"}],
+["catppuccin-latte","Latte","catppuccin","light",1,{"muted":"#696c82","link":"#1b63f1","muted-raised":"#65687e","link-raised":"#135cea","on-accent":"#2d2e31","on-success":"#242629","control":"#878b9a","control-raised":"#818594","chart-2":"#e45909","chart-3":"#379821","chart-5":"#bd7500"}],
+["catppuccin-frappe","Frappé","catppuccin","dark",1,{"control":"#777d99"}],
+["catppuccin-macchiato","Macchiato","catppuccin","dark",1,{}],
+["catppuccin-mocha","Mocha","catppuccin","dark",1,{}],
+["rose-pine-main","Rosé Pine","rose-pine","dark",2,{"on-success":"#efedff"}],
+["rose-pine-moon","Rosé Pine Moon","rose-pine","dark",2,{"muted-raised":"#928eac","on-success":"#1f1d32","control-raised":"#74708c"}],
+["rose-pine-dawn","Rosé Pine Dawn","rose-pine","light",2,{"muted":"#706c8a","link":"#3b7984","muted-raised":"#736f8d","link-raised":"#3e7c87","on-primary":"#1f1b16","on-accent":"#46413c","on-danger":"#14100b","control":"#908b9d","control-raised":"#938ea0","chart-2":"#cb8106","chart-6":"#cf7a77"}],
+["nord-polar","Nord","nord","dark",3,{"on-danger":"#0e141e","control":"#727d92","control-raised":"#828da3","chart-1":"#6b8fba"}],
+["nord-snow","Nord on Snow Storm","nord","light",4,{"link":"#4c6e98","link-raised":"#496b95","on-primary":"#131519","on-danger":"#121417","control":"#6e8dac","control-raised":"#6989a8","chart-2":"#9f8143","chart-3":"#628d8d","chart-4":"#ba735d","chart-5":"#9e7997","chart-6":"#738c5c"}],
+["dracula-classic","Dracula","dracula","dark",5,{"muted":"#7f90c4","muted-raised":"#a3b5ec","control-raised":"#8293c7"}],
+["dracula-alucard","Alucard","dracula","light",6,{"muted-raised":"#5f593f","link-raised":"#006088"}],
+["solarized-light","Solarized Light","solarized","light",7,{"on-surface":"#5e747c","muted":"#657373","link":"#0175b9","on-surface-raised":"#576c74","muted-raised":"#5e6b6b","link-raised":"#036cab","on-primary":"#221d0f","on-accent":"#2f291b","on-danger":"#fffdf7","on-success":"#2f291b","control":"#829090","control-raised":"#7a8787","chart-3":"#13958c","chart-5":"#a87f04"}],
+["solarized-dark","Solarized Dark","solarized","dark",8,{"muted":"#7b9299","link":"#3093da","on-surface-raised":"#8a9c9e","muted-raised":"#859ca4","link-raised":"#3f9fe8","on-primary":"#00222c","on-danger":"#000105","control":"#5e747b","control-raised":"#687e85","chart-2":"#d0501d","chart-4":"#d83c86","chart-6":"#6d73c6"}],
+["everforest-dark-hard","Everforest dark hard","everforest","dark",9,{"muted":"#89978e","muted-raised":"#96a39a"}],
+["everforest-dark-medium","Everforest dark medium","everforest","dark",9,{"muted":"#93a097","muted-raised":"#9daba1","control-raised":"#808a7e"}],
+["everforest-dark-soft","Everforest dark soft","everforest","dark",9,{"muted":"#9aa89e","muted-raised":"#a7b4ab","link-raised":"#81bdb5","on-danger":"#2b343b","control":"#7d877b","control-raised":"#899387"}],
+["everforest-light-hard","Everforest light hard","everforest","light",9,{"muted":"#6b7669","link":"#177aaa","muted-raised":"#677265","link-raised":"#1177a6","on-primary":"#333027","on-accent":"#39362d","on-danger":"#2a271e","on-success":"#312e25","control":"#8b9485","control-raised":"#869080","chart-2":"#e26b00","chart-3":"#839606","chart-4":"#d863b4","chart-5":"#b88304","chart-6":"#2a9f75"}],
+["everforest-light-medium","Everforest light medium","everforest","light",9,{"muted":"#687466","link":"#1177a6","muted-raised":"#646f62","link-raised":"#0a74a3","on-primary":"#353021","on-accent":"#3b3627","on-danger":"#2c2718","on-success":"#322d1e","control":"#889182","control-raised":"#838d7d","chart-1":"#3892c3","chart-2":"#dd6902","chart-3":"#809209","chart-4":"#d35eaf","chart-5":"#b48109","chart-6":"#269c72"}],
+["everforest-light-soft","Everforest light soft","everforest","light",9,{"muted":"#616c5f","link":"#0271a0","on-surface-raised":"#59676f","muted-raised":"#5e695c","link-raised":"#066c99","on-primary":"#362f1d","on-accent":"#3d3523","on-danger":"#2d2614","on-success":"#342d1a","control":"#808a7a","control-raised":"#7c8576","chart-1":"#2d89ba","chart-2":"#d06200","chart-3":"#798a0a","chart-4":"#ca56a7","chart-5":"#a87808","chart-6":"#159369"}],
+["kanagawa-wave","Kanagawa Wave","kanagawa","dark",10,{"muted":"#88877f","muted-raised":"#939289","control":"#686882","control-raised":"#72728c"}],
+["kanagawa-dragon","Kanagawa Dragon","kanagawa","dark",11,{"muted":"#798279","muted-raised":"#889188","control":"#686460","control-raised":"#75716c"}],
+["kanagawa-lotus","Kanagawa Lotus","kanagawa","light",12,{"muted":"#6b6a62","link":"#406c96","muted-raised":"#616058","link-raised":"#38638d","on-accent":"#423c0f","on-danger":"#fef8c7","on-success":"#1d1900","control":"#888493","control-raised":"#7d7989","chart-2":"#ba6408","chart-3":"#698348","chart-5":"#a67105"}],
+["tokyo-night-night","Tokyo Night","tokyo-night","dark",13,{"muted":"#7a81aa","muted-raised":"#777ea7","control":"#5c658f","control-raised":"#59628c"}],
+["tokyo-night-storm","Tokyo Night Storm","tokyo-night","dark",13,{"muted":"#868db7","muted-raised":"#8289b2","control":"#67709b","control-raised":"#636c97"}],
+["tokyo-night-moon","Tokyo Night Moon","tokyo-night","dark",13,{"muted":"#838ab3","muted-raised":"#7f86af"}],
+["tokyo-night-day","Tokyo Night Day","tokyo-night","light",13,{"muted":"#5a628b","link":"#046c91","on-surface-raised":"#2f57b5","muted-raised":"#535a83","link-raised":"#046385","on-primary":"#101424","on-accent":"#f7f9ff","on-danger":"#131827","on-success":"#e9efff","control":"#777ea7","control-raised":"#6e769d","chart-1":"#2575e0","chart-3":"#038770","chart-4":"#9752ef","chart-6":"#e8135b"}]
+];
+const RAMPS = [
+["radix-gray","Gray","radix","interface",12,1],
+["radix-mauve","Mauve","radix","interface",12,1],
+["radix-slate","Slate","radix","interface",12,1],
+["radix-sage","Sage","radix","interface",12,1],
+["radix-olive","Olive","radix","interface",12,1],
+["radix-sand","Sand","radix","interface",12,1],
+["radix-tomato","Tomato","radix","interface",12,1],
+["radix-red","Red","radix","interface",12,1],
+["radix-ruby","Ruby","radix","interface",12,1],
+["radix-crimson","Crimson","radix","interface",12,1],
+["radix-pink","Pink","radix","interface",12,1],
+["radix-plum","Plum","radix","interface",12,1],
+["radix-purple","Purple","radix","interface",12,1],
+["radix-violet","Violet","radix","interface",12,1],
+["radix-iris","Iris","radix","interface",12,1],
+["radix-indigo","Indigo","radix","interface",12,1],
+["radix-blue","Blue","radix","interface",12,1],
+["radix-cyan","Cyan","radix","interface",12,1],
+["radix-teal","Teal","radix","interface",12,1],
+["radix-jade","Jade","radix","interface",12,1],
+["radix-green","Green","radix","interface",12,1],
+["radix-grass","Grass","radix","interface",12,1],
+["radix-brown","Brown","radix","interface",12,1],
+["radix-bronze","Bronze","radix","interface",12,1],
+["radix-gold","Gold","radix","interface",12,1],
+["radix-sky","Sky","radix","interface",12,1],
+["radix-mint","Mint","radix","interface",12,1],
+["radix-lime","Lime","radix","interface",12,1],
+["radix-yellow","Yellow","radix","interface",12,1],
+["radix-amber","Amber","radix","interface",12,1],
+["radix-orange","Orange","radix","interface",12,1],
+["d3-category10","Category 10","d3","categorical",10,0],
+["d3-observable10","Observable 10","d3","categorical",10,0],
+["d3-accent","Accent","colorbrewer","categorical",8,0],
+["d3-dark2","Dark2","colorbrewer","categorical",8,0],
+["d3-paired","Paired","colorbrewer","categorical",12,0],
+["d3-pastel1","Pastel1","colorbrewer","categorical",9,0],
+["d3-pastel2","Pastel2","colorbrewer","categorical",8,0],
+["d3-set1","Set1","colorbrewer","categorical",9,0],
+["d3-set2","Set2","colorbrewer","categorical",8,0],
+["d3-set3","Set3","colorbrewer","categorical",12,0],
+["d3-brbg","BrBG","colorbrewer","diverging",11,0],
+["d3-prgn","PRGn","colorbrewer","diverging",11,0],
+["d3-piyg","PiYG","colorbrewer","diverging",11,0],
+["d3-puor","PuOr","colorbrewer","diverging",11,0],
+["d3-rdbu","RdBu","colorbrewer","diverging",11,0],
+["d3-rdgy","RdGy","colorbrewer","diverging",11,0],
+["d3-rdylbu","RdYlBu","colorbrewer","diverging",11,0],
+["d3-rdylgn","RdYlGn","colorbrewer","diverging",11,0],
+["d3-spectral","Spectral","colorbrewer","diverging",11,0],
+["d3-bugn","BuGn","colorbrewer","sequential",9,0],
+["d3-bupu","BuPu","colorbrewer","sequential",9,0],
+["d3-gnbu","GnBu","colorbrewer","sequential",9,0],
+["d3-orrd","OrRd","colorbrewer","sequential",9,0],
+["d3-pubugn","PuBuGn","colorbrewer","sequential",9,0],
+["d3-pubu","PuBu","colorbrewer","sequential",9,0],
+["d3-purd","PuRd","colorbrewer","sequential",9,0],
+["d3-rdpu","RdPu","colorbrewer","sequential",9,0],
+["d3-ylgnbu","YlGnBu","colorbrewer","sequential",9,0],
+["d3-ylgn","YlGn","colorbrewer","sequential",9,0],
+["d3-ylorbr","YlOrBr","colorbrewer","sequential",9,0],
+["d3-ylorrd","YlOrRd","colorbrewer","sequential",9,0],
+["d3-blues","Blues","colorbrewer","sequential",9,0],
+["d3-greens","Greens","colorbrewer","sequential",9,0],
+["d3-greys","Greys","colorbrewer","sequential",9,0],
+["d3-purples","Purples","colorbrewer","sequential",9,0],
+["d3-reds","Reds","colorbrewer","sequential",9,0],
+["d3-oranges","Oranges","colorbrewer","sequential",9,0]
+];
+/* open:end */
+const $ = (s) => document.querySelector(s);
+const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const TOKENS = 'surface on-surface surface-raised on-surface-raised muted muted-raised line line-raised control control-raised primary on-primary accent on-accent danger on-danger success on-success link link-raised chart-1 chart-2 chart-3 chart-4 chart-5 chart-6'.split(' ');
+const PAIRS = [['on-surface', 'surface'], ['muted', 'surface'], ['link', 'surface'], ['on-surface-raised', 'surface-raised'], ['muted-raised', 'surface-raised'], ['link-raised', 'surface-raised'], ['on-primary', 'primary'], ['on-accent', 'accent'], ['on-danger', 'danger'], ['on-success', 'success'], ['control', 'surface', 3], ['control-raised', 'surface-raised', 3], ...[1, 2, 3, 4, 5, 6].map((n) => [`chart-${n}`, 'surface-raised', 3])];
+const list = THEMES.map(([name, title, source, scheme, map, fixes]) => ({ name, title, source, scheme, from: MAPS[map].split('|'), fixes }));
+const maker = (id) => SOURCES.find((s) => s.id === id);
+const light = (hex) => { const [r, g, b] = [1, 3, 5].map((i) => { const s = parseInt(hex.slice(i, i + 2), 16) / 255; return s <= .04045 ? s / 12.92 : ((s + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * b; };
+const ratio = (a, b) => { const [x, y] = [light(a), light(b)].sort((p, q) => q - p); return (x + .05) / (y + .05); };
+const show2 = (n) => (Math.floor(n * 100) / 100).toFixed(2); // rounded down, so a near miss never reads as a pass
+const stage = $('#stage');
+const read = (el, name) => getComputedStyle(el).getPropertyValue(`--${name}`).trim();
+
+/* ---------- The small screen used for each theme. Shapes only: a failing theme would make real words unreadable here ---------- */
+const bar = (x, y, w, h, c, r = 1.5) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="var(--${c})"/>`;
+const mini = () => `<svg viewBox="0 0 160 112" aria-hidden="true">${bar(0, 0, 160, 112, 'surface', 0)}${bar(12, 13, 62, 9, 'on-surface')}${bar(12, 26, 40, 9, 'on-surface')}${bar(12, 43, 56, 3, 'muted')}${bar(12, 50, 46, 3, 'muted')}${bar(12, 57, 24, 3, 'link')}${bar(12, 70, 38, 14, 'primary', 3)}${bar(20, 76, 22, 2.5, 'on-primary')}${bar(54, 70, 14, 14, 'accent', 3)}${bar(58, 75.5, 6, 3, 'on-accent')}${bar(12, 92, 26, 7, 'danger', 2)}${bar(42, 92, 26, 7, 'success', 2)}${bar(82, 0, 78, 112, 'surface-raised', 0)}${bar(91, 13, 34, 4, 'on-surface-raised')}${bar(91, 21, 24, 3, 'muted-raised')}${[46, 62, 30, 52, 38, 20].map((h, i) => bar(91 + i * 10.4, 99 - h, 8, h, `chart-${i + 1}`)).join('')}${bar(91, 100.5, 60, 1, 'control-raised', 0)}</svg>`;
+$('#wall').innerHTML = SOURCES.filter((s) => list.some((t) => t.source === s.id)).map((s) => `<section class="maker"><h2>${esc(s.name)}</h2><p>By ${esc(s.by)}, ${esc(s.licence)}. ${esc(s.note)}</p><div class="wall">${list.filter((t) => t.source === s.id).map((t) => `<label class="tile" data-scheme="${t.scheme}" data-ok="${Object.keys(t.fixes).some((k) => !/^(control|chart)/.test(k)) ? '' : 1}"><span data-theme="${t.name}">${mini()}</span><input type="radio" name="theme" value="${t.name}"><b>${esc(t.title)}</b><small>${18 - Object.keys(t.fixes).length} of 18 pairs pass</small></label>`).join('')}</div></section>`).join('');
+
+const KINDS = [['all', 'All', () => true], ['light', 'Light', (t) => t.dataset.scheme === 'light'], ['dark', 'Dark', (t) => t.dataset.scheme === 'dark'], ['ok', 'All text passes', (t) => t.dataset.ok]];
+const tiles = [...document.querySelectorAll('.tile')];
+$('#tools').insertAdjacentHTML('beforeend', KINDS.map(([v, label, test], i) => `<label><input type="radio" name="kind" value="${v}"${i ? '' : ' checked'}>${label} (${tiles.filter(test).length})</label>`).join(''));
+$('#tools').addEventListener('change', (e) => {
+  const test = KINDS.find((k) => k[0] === e.target.value)[2];
+  for (const t of tiles) t.hidden = !test(t);
+  for (const m of document.querySelectorAll('.maker')) m.hidden = !m.querySelector('.tile:not([hidden])');
+});
+
+/* ---------- Six pots. The water level is the data ---------- */
+const POTS = [['Basil', 64], ['Fern', 14], ['Fig', 47], ['Mint', 8], ['Rose', 72], ['Aloe', 36]];
+const LEAF = [
+  (x) => [-34, 0, 34].map((r) => `<ellipse cx="${x}" cy="86" rx="12" ry="25" transform="rotate(${r} ${x} 110)"/>`).join(''),
+  (x) => [-62, -34, -8, 18, 44, 66].map((r) => `<path d="M${x} 108Q${x - 6} 72 ${x} 44Q${x + 7} 72 ${x} 108Z" transform="rotate(${r} ${x} 108)"/>`).join(''),
+  (x) => `<path d="M${x - 2} 108V34h4V108Z"/>` + [[-15, 86], [15, 72], [-15, 58], [13, 44]].map(([d, y]) => `<circle cx="${x + d}" cy="${y}" r="13"/>`).join(''),
+  (x) => [-26, 6, 30].map((r) => `<g transform="rotate(${r} ${x} 108)"><path d="M${x - 1.5} 108V58h3V108Z"/><circle cx="${x - 7}" cy="80" r="7"/><circle cx="${x + 7}" cy="68" r="7"/><circle cx="${x}" cy="56" r="7"/></g>`).join(''),
+  (x) => `<path d="M${x - 2} 108V52h4V108Z"/><ellipse cx="${x - 14}" cy="86" rx="13" ry="7" transform="rotate(24 ${x - 14} 86)"/><ellipse cx="${x + 14}" cy="78" rx="13" ry="7" transform="rotate(-24 ${x + 14} 78)"/><circle cx="${x}" cy="42" r="17"/>`,
+  (x) => [-48, -24, 0, 24, 48].map((r) => `<path d="M${x - 9} 108L${x} 48L${x + 9} 108Z" transform="rotate(${r} ${x} 112)"/>`).join('')
+];
+$('#shelf').innerHTML = `<svg viewBox="0 0 600 224" role="img" aria-label="Water in each pot: ${POTS.map(([n, v]) => `${n} ${v}%`).join(', ')}">${POTS.map(([n, v], i) => { const x = 52 + i * 99, h = v * .58; return `<g fill="var(--chart-${i + 1})">${LEAF[i](x)}</g><clipPath id="p${i}"><path d="M${x - 32} 108H${x + 32}L${x + 24} 168H${x - 24}Z"/></clipPath><path d="M${x - 32} 108H${x + 32}L${x + 24} 168H${x - 24}Z" fill="var(--surface)" stroke="var(--control-raised)" stroke-width="1.5"/><rect x="${x - 34}" y="${168 - h}" width="68" height="${h}" fill="var(--chart-${i + 1})" clip-path="url(#p${i})"/><text x="${x}" y="193">${n}</text><text class="m" x="${x}" y="213">${v}%</text>`; }).join('')}</svg>`;
+
+/* ---------- Choosing a theme ---------- */
+let current;
+const adjusted = () => stage.dataset.contrast === 'aa';
+function paint() {
+  const { fixes, from } = current;
+  const n = Object.keys(fixes).length;
+  $('#r-title').textContent = adjusted() ? 'All 18 pairs pass after adjusting' : n ? `${n} of 18 pairs fail as published` : 'All 18 pairs pass as published';
+  $('#r-note').textContent = n ? 'Text needs 4.5, control edges and chart marks need 3. The right half of a split swatch is the nearest lightness that passes, with the hue kept.' : 'Text needs 4.5, control edges and chart marks need 3.';
+  const paper = {}; // originals are read with the switch off, so both versions can be shown side by side
+  const was = stage.dataset.contrast;
+  delete stage.dataset.contrast;
+  for (const t of TOKENS) paper[t] = read(stage, t);
+  if (was) stage.dataset.contrast = was;
+  const mark = (c, text) => (text ? `<svg viewBox="0 0 20 20" aria-hidden="true"><path fill="${c}" d="M7.9 2h3.6l6 16h-3.6l-1.3-3.8H6.7L5.4 18H2Zm1.7 3.9L7.6 11.6h4.1Z"/></svg>` : `<svg viewBox="0 0 20 20" aria-hidden="true"><path fill="${c}" d="M2 7h16v6H2Z"/></svg>`);
+  $('#pairs').innerHTML = PAIRS.map(([f, b, min = 4.5]) => {
+    const r = ratio(paper[f], paper[b]);
+    const fix = fixes[f];
+    const chip = (c) => `<i style="background:${paper[b]}">${mark(c, min === 4.5)}</i>`;
+    return `<li${fix ? ' class="bad"' : ''}><span class="chips">${chip(paper[f])}${fix ? chip(fix) : ''}</span><span>${f} on ${b}<span>${esc(from[TOKENS.indexOf(f)])} <span class="hex" style="display:inline">${paper[f]}</span>${fix ? `, adjusted <span class="hex" style="display:inline">${fix}</span>` : ''}</span></span><b>${show2(r)} ${fix ? 'fails' : 'passes'}${fix ? `<span>${show2(ratio(fix, paper[b]))} adjusted</span>` : ''}</b></li>`;
+  }).join('');
+}
+function pick(name) {
+  current = list.find((t) => t.name === name) ?? list.find((t) => t.name === 'catppuccin-mocha');
+  stage.dataset.theme = current.name;
+  $(`[name="theme"][value="${current.name}"]`).checked = true;
+  $('#s-title').textContent = current.title;
+  $('#s-by').textContent = `from ${maker(current.source).name}`;
+  $('#now').textContent = `${current.title} is chosen`;
+  paint();
+  try { history.replaceState(null, '', `#${current.name}`); } catch { /* some viewers forbid it */ }
+}
+$('#wall').addEventListener('change', (e) => pick(e.target.value));
+$('#swap').addEventListener('change', (e) => { if (e.target.value) stage.dataset.contrast = 'aa'; else delete stage.dataset.contrast; paint(); });
+stage.addEventListener('click', (e) => { const b = e.target.closest('[data-say]'); if (b) $('#say').textContent = b.dataset.say; });
+$('#copy').addEventListener('click', async (e) => {
+  const s = maker(current.source);
+  const text = `/* ${current.title}, ${s.name}. ${s.by}. ${s.licence}. ${s.url} (${s.version})${adjusted() ? '\n   Values marked "adjusted" were changed for contrast and are not the original ones.' : ''} */\n:root {\n  color-scheme: ${current.scheme};\n${TOKENS.map((t) => `  --${t}: ${read(stage, t)};${adjusted() && current.fixes[t] ? ' /* adjusted */' : ''}`).join('\n')}\n}\n`;
+  const button = e.currentTarget;
+  try { await navigator.clipboard.writeText(text); button.textContent = 'Copied, with the credit'; } catch { button.textContent = 'Copying is blocked here. Use open-themes.css'; }
+  setTimeout(() => { button.textContent = 'Copy these colours as CSS'; }, 2500);
+});
+
+/* ---------- Scales. The drawings are symbols painted with --ramp-n, so one drawing serves every scheme ---------- */
+const range = (n) => Array.from({ length: n }, (_, i) => i);
+const strip = (n) => `<span class="strip" aria-hidden="true">${range(n).map((i) => `<i style="background:var(--ramp-${i + 1})"></i>`).join('')}</span>`;
+const hill = (x, y) => .1 + .92 * Math.exp(-((x - .68) ** 2 * 9 + (y - .36) ** 2 * 11)) + .6 * Math.exp(-((x - .2) ** 2 * 22 + (y - .7) ** 2 * 16)) + .09 * Math.sin(x * 11 + y * 4) * Math.cos(y * 9) - .22 * Math.exp(-((x - .42 - .2 * (y - .5)) ** 2 * 90));
+function terrain(id, classes) {
+  const cells = Array.from({ length: classes }, () => '');
+  const w = 6, h = w * Math.sqrt(3);
+  for (let c = -1; c < 28; c++) for (let r = -1; r < 14; r++) {
+    const x = c * w * 1.5 + 3, y = r * h + (c % 2 ? h / 2 : 0) + 3;
+    const k = Math.max(0, Math.min(classes - 1, Math.floor((hill(x / 240, y / 132) - .02) * classes)));
+    cells[k] += `M${(x - w).toFixed(1)} ${y.toFixed(1)}l3 -5.2h6l3 5.2l-3 5.2h-6Z`;
+  }
+  return `<symbol id="${id}" viewBox="0 0 240 132">${cells.map((d, i) => `<path d="${d}" style="fill:var(--ramp-${i + 1});stroke:var(--ramp-${i + 1});stroke-width:.4"/>`).join('')}</symbol>`;
+}
+const HEIGHTS = [92, 70, 118, 54, 100, 80, 38, 108, 62, 88, 46, 76];
+const jars = (n) => `<symbol id="c${n}" viewBox="0 0 240 132">${range(n).map((i) => { const s = 240 / n; return `<rect x="${(i * s + 1).toFixed(1)}" y="${132 - HEIGHTS[i]}" width="${(s - 2).toFixed(1)}" height="${HEIGHTS[i]}" style="fill:var(--ramp-${i + 1})"/>`; }).join('')}</symbol>`;
+$('#defs').innerHTML = terrain('t9', 9) + terrain('t11', 11) + [8, 9, 10, 12].map(jars).join('');
+const ramps = RAMPS.map(([name, title, source, kind, n, dark]) => ({ name, title, source, kind, n, dark }));
+$('#bands').innerHTML = ramps.filter((r) => r.dark).map((r) => `<details data-ramp="${r.name}"><summary><span>${r.title}</span>${strip(r.n)}</summary><ol class="steps"></ol></details>`).join('');
+const steps = (d) => { d.querySelector('ol').innerHTML = range(12).map((i) => `<li><i style="background:var(--ramp-${i + 1})"></i>${i + 1} <span class="hex">${read(d, `ramp-${i + 1}`)}</span></li>`).join(''); };
+$('#bands').addEventListener('toggle', (e) => { if (e.target.open) steps(e.target); }, true);
+$('#dark').addEventListener('change', (e) => { for (const d of $('#bands').children) { d.dataset.scheme = e.target.checked ? 'dark' : 'light'; if (d.open) steps(d); } });
+for (const kind of ['sequential', 'diverging', 'categorical']) $(`#m-${kind}`).innerHTML = ramps.filter((r) => r.kind === kind).map((r) => `<figure data-ramp="${r.name}"><svg viewBox="0 0 240 132" aria-hidden="true"><use href="#${kind === 'categorical' ? 'c' : 't'}${r.n}"/></svg>${kind === 'categorical' ? '' : strip(r.n)}<figcaption><b>${r.title}</b><span></span></figcaption></figure>`).join('');
+for (const f of document.querySelectorAll('.maps figure')) {
+  const r = ramps.find((x) => x.name === f.dataset.ramp);
+  const good = range(r.n).filter((i) => ratio(read(f, `ramp-${i + 1}`), '#ffffff') >= 3).length;
+  f.querySelector('figcaption span').textContent = r.kind === 'categorical' ? `${good} of ${r.n} reach 3:1` : `${r.n} classes`;
+}
+
+// Open beside the wall, folded on a phone, where it would push the wall far down.
+$('#all').open = matchMedia('(min-width: 64rem)').matches;
+for (const id of ['#tools', '#swap', '#read', '#scales', '#back']) $(id).hidden = false;
+pick(location.hash.slice(1));
+addEventListener('hashchange', () => { const n = location.hash.slice(1); if (list.some((t) => t.name === n)) pick(n); });
+</script>
+</body>
+</html>

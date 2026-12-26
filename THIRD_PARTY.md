@@ -1,6 +1,8 @@
 # Third-party material
 
-The `valyrian-design` plugin contains no third-party code or images.
+The `valyrian-design` plugin contains no third-party code or images. Its open themes and chart ramps use colour values from daisyUI, Catppuccin, Rosé Pine, Nord, Dracula, Solarized, Everforest, Kanagawa, Tokyo Night, Radix Colors, d3-scale-chromatic and ColorBrewer. Versions and changes are listed in `design-library/references/open-themes.md`, and full licence texts are in `design-library/licenses/`.
+
+This product includes color specifications and designs developed by Cynthia Brewer (http://colorbrewer.org/).
 
 The separate `valyrian-react-kit` plugin holds 298 components copied under the MIT licence from [shadcn/ui](https://github.com/shadcn-ui/ui), [Magic UI](https://github.com/magicuidesign/magicui), [Motion Primitives](https://github.com/ibelick/motion-primitives), [Cult UI](https://github.com/nolly-studio/cult-ui), [Kibo UI](https://github.com/haydenbleasel/kibo) and [HyperUI](https://github.com/markmead/hyperui). Every file names its source, commit and licence, and the full texts are in `plugins/valyrian-react-kit/licenses/`. Our thanks to their authors.
 

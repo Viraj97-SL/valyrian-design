@@ -1,6 +1,10 @@
 #!/usr/bin/env node
-// assets/themes.json is the only place theme values are written. This script checks every
-// contrast pair, then writes assets/themes.css and the theme list inside assets/theme-explorer.html.
+// Two sources of colour values, both edited by hand and nowhere else:
+//   assets/themes.json       our own themes. Every contrast pair must pass or the build fails.
+//   assets/open-themes.json  other people's open colour systems. Their values are never changed. Pairs that
+//                            fail are recorded in the file, with a nearby value that would pass beside each.
+// Writes themes.css, open-themes.css, the lists inside theme-explorer.html, open-themes.html and
+// references/open-themes.md, and checks the ratios printed in references/palettes.md.
 // Usage: node build-themes.mjs [--check]   (--check writes nothing and fails if a file is out of date)
 // No dependencies, no network. Exit code 1 if a pair fails or a file is out of date.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
@@ -26,6 +30,7 @@ const PAIRS = [
   ...[1, 2, 3, 4, 5, 6].map((n) => [`chart-${n}`, 'surface-raised', 3]),
 ];
 
+const floor2 = (n) => (Math.floor(n * 100) / 100).toFixed(2); // never rounds a failure up to a pass
 let failed = 0;
 let lowest = { ratio: 99 };
 let count = 0;
@@ -35,7 +40,7 @@ function verify(label, colors) {
     const ratio = contrast(colors[fg], colors[bg]);
     count++;
     if (min === 4.5 && ratio < lowest.ratio) lowest = { ratio, label, fg, bg };
-    if (ratio < min) { failed++; console.error(`${label}: ${fg} on ${bg} is ${(Math.floor(ratio * 100) / 100).toFixed(2)}:1, needs ${min}:1`); }
+    if (ratio < min) { failed++; console.error(`${label}: ${fg} on ${bg} is ${floor2(ratio)}:1, needs ${min}:1`); }
   }
 }
 
@@ -70,7 +75,134 @@ for (const t of themes) {
   css += `@media (prefers-color-scheme: ${c.scheme}) {\n${block(`[data-theme="${t.name}"][data-scheme="auto"]`, parts, '  ')}\n}\n`;
 }
 
-const outputs = [[join(assets, 'themes.css'), css]];
+// ---------- Open themes ----------
+const openFile = join(assets, 'open-themes.json');
+const open = JSON.parse(readFileSync(openFile, 'utf8'));
+
+const toLinear = (hex) => [1, 3, 5].map((i) => { const s = parseInt(hex.slice(i, i + 2), 16) / 255; return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4; });
+const toHex = (rgb) => `#${rgb.map((v) => Math.round(255 * (v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055)).toString(16).padStart(2, '0')).join('')}`;
+function toOklab(hex) {
+  const [r, g, b] = toLinear(hex);
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  return [0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s, 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s, 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s];
+}
+function fromOklab(L, a, b) {
+  // Outside sRGB: keep lightness and hue, give up colour strength until it fits.
+  for (let k = 1; k > 0; k -= 0.02) {
+    const l = (L + 0.3963377774 * a * k + 0.2158037573 * b * k) ** 3;
+    const m = (L - 0.1055613458 * a * k - 0.0638541728 * b * k) ** 3;
+    const s = (L - 0.0894841775 * a * k - 1.291485548 * b * k) ** 3;
+    const rgb = [4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s, -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s];
+    if (rgb.every((v) => v > -0.0005 && v < 1.0005)) return toHex(rgb.map((v) => Math.min(1, Math.max(0, v))));
+  }
+  return toHex([L ** 3, L ** 3, L ** 3].map((v) => Math.min(1, Math.max(0, v))));
+}
+// The nearest lightness, lighter or darker, at which the pair passes. Hue stays.
+function adjust(fg, bg, min) {
+  const [L, a, b] = toOklab(fg);
+  for (let step = 0.005; step <= 1; step += 0.005) {
+    for (const to of [L - step, L + step]) {
+      if (to < 0 || to > 1) continue;
+      const hex = fromOklab(to, a, b);
+      if (contrast(hex, bg) >= min) return hex;
+    }
+  }
+  return contrast('#000000', bg) > contrast('#ffffff', bg) ? '#000000' : '#ffffff';
+}
+
+const sources = new Map(open.sources.map((s) => [s.id, s]));
+let openPairs = 0;
+let openFailed = 0;
+for (const t of open.themes) {
+  if (!sources.has(t.source)) { failed++; console.error(`${t.name}: unknown source ${t.source}`); }
+  const failing = [];
+  for (const [fg, bg, min] of PAIRS) {
+    openPairs++;
+    const ratio = contrast(t.colors[fg], t.colors[bg]);
+    if (ratio >= min) continue;
+    const adjusted = adjust(t.colors[fg], t.colors[bg], min);
+    failing.push({ token: fg, on: bg, ratio: floor2(ratio), needs: min, adjusted, adjustedRatio: floor2(contrast(adjusted, t.colors[bg])) });
+  }
+  openFailed += failing.length;
+  t.contrast = { passed: PAIRS.length - failing.length, of: PAIRS.length, failing };
+}
+for (const s of open.sources) if (!existsSync(join(assets, s.licenceFile))) { failed++; console.error(`${s.name}: licence file ${s.licenceFile} is missing`); }
+
+// One line for each colour table keeps the file readable and its changes easy to review.
+const row = (v) => JSON.stringify(v).replaceAll('":', '": ').replaceAll(',"', ', "').replaceAll('},{', '}, {');
+const item = (o) => `    {\n${Object.entries(o).map(([k, v]) => `      "${k}": ${k === 'contrast' ? `{"passed": ${v.passed}, "of": ${v.of}, "failing": [${v.failing.length ? `\n${v.failing.map((f) => `        ${row(f)}`).join(',\n')}\n      ` : ''}]}` : row(v)}`).join(',\n')}\n    }`;
+const openJson = `{\n  "about": ${JSON.stringify(open.about)},\n${['sources', 'themes', 'ramps'].map((k) => `  "${k}": [\n${open[k].map(item).join(',\n')}\n  ]`).join(',\n')}\n}\n`;
+
+let openCss = `/* GENERATED by scripts/build-themes.mjs from open-themes.json. Edit open-themes.json, not this file.
+   Colours by other people, under their own licences. Keep the notice of each system you use: ../licenses/
+${open.sources.map((s) => `   ${s.name}: ${s.by}. ${s.licence}. ${s.url} (${s.version})`).join('\n')}
+   ${/This product includes.*$/.exec(sources.get('colorbrewer').note)[0]}
+
+   Use:   <html data-theme="catppuccin-mocha">                      the values as published
+          <html data-theme="catppuccin-mocha" data-contrast="aa">    failing pairs swapped for adjusted ones
+          <figure data-ramp="radix-blue">                             --ramp-1, --ramp-2 and so on
+          <figure data-ramp="radix-blue" data-scheme="dark">          the dark scale, where the system has one
+   Colour only. Type, spacing and motion are yours to choose, or take them from themes.css. */
+`;
+for (const s of open.sources) {
+  const list = open.themes.filter((t) => t.source === s.id);
+  const ramps = open.ramps.filter((t) => t.source === s.id);
+  openCss += `\n/* ---------- ${s.name}. ${s.by}, ${s.licence} ---------- */\n`;
+  for (const t of list) {
+    openCss += `${block(`[data-theme="${t.name}"]`, [`color-scheme: ${t.scheme};`, t.colors, ...(t.shape ? [t.shape] : [])])}\n`;
+    if (t.contrast.failing.length) openCss += `${block(`[data-theme="${t.name}"][data-contrast="aa"]`, [Object.fromEntries(t.contrast.failing.map((f) => [f.token, f.adjusted]))])}\n`;
+  }
+  const steps = (list) => list.map((c, i) => `--ramp-${i + 1}: ${c};`).join(' ');
+  for (const r of ramps) {
+    openCss += `[data-ramp="${r.name}"] { ${steps(r.light)} }\n`;
+    if (r.dark) openCss += `[data-ramp="${r.name}"][data-scheme="dark"] { ${steps(r.dark)} }\n`;
+  }
+}
+
+// ---------- The ratios printed in palettes.md must match its own hex values ----------
+const palettesFile = join(assets, '..', 'references', 'palettes.md');
+let palettes = 0;
+if (existsSync(palettesFile)) for (const part of readFileSync(palettesFile, 'utf8').split(/^### /m).slice(1)) {
+  const title = part.split('\n')[0];
+  const hex = Object.fromEntries([...part.matchAll(/^\| ([\w-]+) \| `(#[0-9a-f]{6})`/gm)].map((m) => [m[1], m[2]]));
+  if (!hex.ground) continue;
+  palettes++;
+  for (const [, fg, printed] of part.matchAll(/^\| ([\w-]+) \| `#[0-9a-f]{6}` \| `[^`]+` \| ([^|]+) \|$/gm)) for (const [, shown, bg] of printed.matchAll(/([\d.]+) on (\w+)/g)) {
+    const ratio = contrast(hex[fg], hex[bg]);
+    if (ratio < 4.5 || floor2(ratio) !== shown) { failed++; console.error(`palettes.md, ${title}: ${fg} on ${bg} is ${floor2(ratio)}, printed as ${shown}, needs 4.5`); }
+  }
+}
+
+const outputs = [[join(assets, 'themes.css'), css], [openFile, openJson], [join(assets, 'open-themes.css'), openCss]];
+const between = (file, start, end, text) => {
+  if (!existsSync(file)) return;
+  const queued = outputs.find((o) => o[0] === file); // a file can have two generated parts
+  const old = queued?.[1] ?? readFileSync(file, 'utf8');
+  const [a, b] = [old.indexOf(start), old.indexOf(end)];
+  if (a < 0 || b < a) { failed++; console.error(`${file}: the markers ${start} and ${end} are missing`); return; }
+  const next = `${old.slice(0, old.indexOf('\n', a) + 1)}${text}\n${old.slice(b)}`;
+  if (queued) queued[1] = next; else outputs.push([file, next]);
+};
+{
+  // Many themes share one map from our tokens to the original colour names, so each map is stored once.
+  const maps = [...new Set(open.themes.map((t) => Object.values(t.names).join('|')))];
+  const data = [
+    `const SOURCES = ${JSON.stringify(open.sources)};`,
+    `const MAPS = ${JSON.stringify(maps)};`,
+    `const THEMES = [\n${open.themes.map((t) => JSON.stringify([t.name, t.title, t.source, t.scheme, maps.indexOf(Object.values(t.names).join('|')), Object.fromEntries(t.contrast.failing.map((f) => [f.token, f.adjusted]))])).join(',\n')}\n];`,
+    `const RAMPS = [\n${open.ramps.map((r) => JSON.stringify([r.name, r.title, r.source, r.kind, r.light.length, r.dark ? 1 : 0])).join(',\n')}\n];`,
+  ].join('\n');
+  between(join(assets, 'open-themes.html'), '/* open:start', '/* open:end */', data);
+  const credits = `<ul>\n${open.sources.map((s) => `<li><b>${s.name}</b><span>${s.by}. ${s.note}</span><span><a href="${s.licenceFile}">${s.licence}</a>, <a href="${s.url}">source</a></span></li>`).join('\n')}\n</ul>`;
+  between(join(assets, 'open-themes.html'), '<!-- credits:start', '<!-- credits:end -->', credits);
+  const table = ['| Theme | `data-theme` | Kind | Pairs that pass | Text pairs that fail, as published |', '|---|---|---|---|---|', ...open.themes.map((t) => {
+    const text = t.contrast.failing.filter((f) => f.needs === 4.5);
+    return `| ${t.title} | \`${t.name}\` | ${t.scheme} | ${t.contrast.passed} of ${t.contrast.of} | ${text.map((f) => `${f.token} ${f.ratio}`).join(', ') || 'none'} |`;
+  })].join('\n');
+  between(join(assets, '..', 'references', 'open-themes.md'), '<!-- table:start', '<!-- table:end -->', table);
+}
 const explorer = join(assets, 'theme-explorer.html');
 if (existsSync(explorer)) {
   // Colours are not repeated here: the explorer reads them from themes.css at run time.
@@ -84,4 +216,5 @@ if (!failed) for (const [file, text] of outputs) {
   if (checking) { stale++; console.error(`Out of date: ${file}. Run node build-themes.mjs`); } else writeFileSync(file, text);
 }
 console.log(`${themes.length} themes, ${themes.filter((t) => t.companion).length} dark companions, ${count} pairs measured, ${failed} failed. Lowest text pair: ${lowest.ratio.toFixed(2)}:1 (${lowest.fg} on ${lowest.bg}, ${lowest.label}).`);
+console.log(`${open.themes.length} open themes and ${open.ramps.length} ramps from ${open.sources.length} sources, ${openPairs} pairs measured, ${openFailed} fail as published and are marked. ${palettes} palettes checked.`);
 process.exitCode = failed || stale ? 1 : 0;
