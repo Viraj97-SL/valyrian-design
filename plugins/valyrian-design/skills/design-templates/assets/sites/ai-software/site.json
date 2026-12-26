@@ -1,0 +1,27 @@
+{
+  "id": "ai-software",
+  "title": "Lineproof",
+  "industry": "AI software: contract reading",
+  "idea": "Every answer comes with its line: the software is shown as real paper, with a brass marker round the sentence each answer came from.",
+  "use": "The marketing site for a product that answers questions from documents and shows its source: legal, insurance, tenders, policies, research.",
+  "sections": [
+    "Hero: the stack, one sheet drawn out, the marked line",
+    "Try it: pick a question, see the answer, the marked sentence and its photograph, including one it cannot answer",
+    "Both sides of every page: daylight comes through the sheet as you scroll",
+    "How it works",
+    "212 pages, one line",
+    "What it will not do",
+    "Security questions and answers",
+    "Pricing by pages read",
+    "Contact form and footer"
+  ],
+  "adapt": [
+    "Replace the sample contract in the JSON block in index.html, then run scene.py again so the printed pages and the on-screen text stay the same.",
+    "Keep one question that cannot be answered, and write its reply honestly.",
+    "Replace every security answer with what is true for your product and be ready to show the evidence.",
+    "Replace the prices, hours and email address, which are all samples.",
+    "Connect the contact form to a real endpoint. It sends nothing as shipped.",
+    "Change the blue surface and brass for your own colour and object, but keep white paper and one marker colour."
+  ],
+  "prompt": "Design and build a one-page marketing site for a software product that reads long documents and answers questions about them, showing the exact sentence each answer came from. Invent the product name, the customer firms and the sample document, and label them as samples. Do not use the usual look for AI products: no dark page, purple glow, gradient, floating shapes or dashboard screenshot. The idea is evidence you can touch. Show the software through physical things in daylight: a thick stack of printed pages with visible edges, one sheet drawn out, a brass line marker framing a single highlighted sentence, a reading glass, light coming through a page. Render these in Blender with real, legible text that you wrote, lit by a low warm sun through a window with a cool fill, on one saturated surface colour, with shallow depth of field. The page takes that colour, paper white, near-black ink and a highlighter yellow. Use one bold grotesque for headings and a book serif for document text. The one interaction: the visitor picks a question about the sample document; the page shows a short answer, the clause and page, the sentence highlighted in a scrolling document pane, and a pre-rendered photograph of that line on paper. One question must be unanswerable from the document, and the product says so and shows the closest sentences instead. Say that the answers are pre-written. Then: how it works, what it will not do, plain security answers without invented certifications, pricing as a ruled table, a validated contact form and a footer. British English, short sentences, no testimonials or invented statistics. Meet 4.5:1 contrast, keyboard use, reduced motion, 320 to 1440 px, and no network requests."
+}
