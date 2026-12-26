@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Citrus slice</title>
+<style>
+  html, body { height: 100%; margin: 0; background: #23282b; }
+  #stage { height: 100vh; height: 100dvh; }
+</style>
+</head>
+<body>
+<main id="stage"></main>
+<script type="module">
+  import { mount } from './citrus-slice.js';
+  const slice = mount(document.getElementById('stage'), { label: 'Add to basket', count: 0 });
+  if (location.search === '?test') window.__piece = slice;
+</script>
+</body>
+</html>

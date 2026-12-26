@@ -1,0 +1,33 @@
+{
+  "id": "vinyl-player",
+  "title": "Vinyl player",
+  "category": "3D",
+  "what": "An audio player that is a turntable in late sunlight: walnut, brushed aluminium and a record whose grooves throw a turning bow-tie of light. Lift the arm, carry it to another groove and let go, and it sinks as if in oil, bounces once and plays from there.",
+  "touch": "Drag the arm to any groove to seek, or back to its post to stop. Click the record or the round button to play and pause.",
+  "tech": "three.js over a Cycles plate in scene light, custom groove shader that fans reflections along the radius, ray-tested arm reflection and soft shadow, panorama lighting, spring and oil-damped tonearm, playback rate bend",
+  "tags": [
+    "audio",
+    "player",
+    "play",
+    "pause",
+    "seek",
+    "slider",
+    "vinyl",
+    "record",
+    "turntable",
+    "webgl"
+  ],
+  "files": [
+    "vinyl-player.js",
+    "stage.js",
+    "deck.webp",
+    "room.webp",
+    "depth.webp",
+    "around.webp",
+    "rest.webp",
+    "familjengrotesk.woff2",
+    "familjengrotesk-OFL.txt"
+  ],
+  "size_kb": 240,
+  "prompt": "Build one audio player that is a turntable seen close, from a low angle. No panels. It must look like product photography.\n\nOBJECT. A walnut plinth with a brushed aluminium top plate, a platter with two rows of strobe dots milled in its rim, a black record with a warm red paper label, and an S-shaped chromed tonearm with a knurled counterweight, satin headshell, small red cartridge and a curled finger lift. A start button, a knob, a post for the arm. Every edge is bevelled.\n\nLIGHT. Pale sand table, plaster wall. One big softbox behind and to the left, a warm strip at the right, almost nothing in front. Render deck and room once in Blender with depth of field, keep it as a plate in scene light, and also save a panorama from the middle of the record. Draw record, label and arm live with the same camera, lit by that panorama. Put a black card in the panorama so the chrome gets dark edges.\n\nVINYL. Do not use a glossy black material. Grooves tilt the surface only towards or away from the spindle, so for each pixel average about fifteen reflections with the normal fanned along the radius, up to 45 degrees, weighted by a bell curve. This gives the bow-tie of light, coloured by the room. Loud passages fan wide, quiet ones narrow, with plain rings between tracks. Test each reflected ray against capsules around the arm so its reflection smears too. Add a rolled edge and the arm's soft shadow.\n\nMOVEMENT. The arm's angle and the time are one number, by the cosine rule: the outer groove is the start, the inner groove the end. A hand on the arm lifts it 4 degrees on a springy 260 stiffness and drags it with a 170 spring; released, it swings home at no more than 1.5 radians a second. It comes down as if in oil and the stylus bounces once at about a third of its speed. The platter needs 0.8 seconds to reach speed and 1.2 to stop. The strobe dots drift until it is right, then stand still. If the arm lands before full speed, bend the audio playback rate up to one with pitch not preserved.\n\nCONTROL. A real button over the record, named Play or Pause with the title, and a real range input for position with spoken time such as \"1 minute 20 seconds of 3 minutes 34 seconds\". Drag the arm to seek; put it on its post to stop and return to the start. Arrow keys move five seconds, Page keys thirty. Focus is a warm ring round the record, or round the stylus. Accept an audio element, a URL, or nothing, with a silent clock. Send play, pause, seek and ended events. With reduced motion the arm goes straight to its place. Without WebGL show a photograph with a visible button and range. Draw only while something moves, cap pixel ratio at 2, clean up in destroy()."
+}

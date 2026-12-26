@@ -1,0 +1,37 @@
+{
+  "id": "key-switch",
+  "title": "Key switch",
+  "category": "Button",
+  "what": "One very large keyboard key on a block of blasted aluminium: a butter-yellow cap, a smoked clear housing with a red stem inside, and a warm lamp under it all. It stops for an instant at the bump, gives way, hits the bottom and springs back.",
+  "touch": "Press and hold it, or use its keyboard shortcut. A finger near the edge tips the cap.",
+  "tech": "three.js over Cycles plates in scene light, separate room and lamp layers, camera-projected cap mesh, force-driven switch curve",
+  "tags": [
+    "button",
+    "keyboard",
+    "shortcut",
+    "key",
+    "press",
+    "tactile",
+    "webgl"
+  ],
+  "files": [
+    "key-switch.js",
+    "stage.js",
+    "room.webp",
+    "room-wide.webp",
+    "press-shade.webp",
+    "lamp-up.webp",
+    "lamp-down.webp",
+    "cap-up.webp",
+    "cap-down.webp",
+    "cap-up-lit.webp",
+    "cap-down-lit.webp",
+    "cap.bin",
+    "depth.webp",
+    "rest.webp",
+    "outfit.woff2",
+    "outfit-OFL.txt"
+  ],
+  "size_kb": 257,
+  "prompt": "Build one button that is a single, very large mechanical keyboard key. Nothing else on the page. It must look like a macro product photograph.\n\nOBJECT. A block of bead-blasted aluminium, 2.8 cm square, with a thin polished chamfer. In it sits a switch: a black flange, a smoked clear housing you can see into, a red stem. On the stem, a cap 2 cm wide at the skirt and 1.5 at the top, 0.9 high, with rounded edges and a shallow round dish. Leave 5 mm between cap and housing so stem and light can be seen. The legend is printed top left with a small word below, in ink on butter-yellow plastic.\n\nLIGHT. Cool pale card, sweeping up behind. One big window from the upper left behind, one slim strip at the right, very little in front. Under the cap, four tiny lamps in the housing and a warm glow on the metal. Seen from 29 degrees above, 31 degrees to the left, long lens, shallow focus.\n\nBAKING. In Blender, render the scene without the cap, and the cap alone on transparency, each with the key up and down, and each once with room light only and once with lamps only. Light adds, so mix lamp and room live and give the lamp any colour. Bake the cap in neutral light grey and multiply its colour in. Store pictures as (c / (1 + c)) to the power 1 / 2.2. Export the cap as a mesh and project its pictures from the original camera, so it can move and tip.\n\nMOVEMENT. Never animate a position. The finger is a force: it rises quickly to a third, waits 75 ms, then goes to full. The switch answers with a spring plus a bump at 33 percent of its 3.8 mm travel and a dip after it. So the key hesitates, snaps through, bottoms out with a small bounce, and rattles once at the top on return. Off-centre presses tip the cap by up to 1.7 degrees. The lamp flares at the bump and dies away in a third of a second.\n\nCONTROL. A real button. The press event fires at the bump, not on release; a very quick tap still goes all the way down. Enter and Space hold it as long as they are held. Accept a shortcut such as Mod+K, set aria-keyshortcuts, and press the key when the shortcut is pressed. Focus is a dark ring on the table around the block. Options: legend, note, label, cap, ink and lamp colour, disabled, sound. With reduced motion the cap simply sinks. Without WebGL show a photograph. Stop drawing off screen, cap pixel ratio at 2, free everything in destroy()."
+}

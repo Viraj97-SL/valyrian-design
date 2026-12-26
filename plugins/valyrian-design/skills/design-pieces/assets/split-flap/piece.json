@@ -1,0 +1,34 @@
+{
+  "id": "split-flap",
+  "title": "Split-flap board",
+  "category": "Text",
+  "what": "A departures board on a sunlit wall, in a brushed aluminium case. Black flaps fall one after another, flash as they pass the sun, throw shadows on their neighbours, clap down, bounce and leave your words standing.",
+  "touch": "Click for the next message. Run a hand over the board and the flaps lift and fall back.",
+  "tech": "three.js over two Cycles plates, black flaps and white flaps, mixed by the lettering; instanced hinged flaps relit by angle, ray-tested flap shadows, alphabet-drum sequencing",
+  "tags": [
+    "text",
+    "headline",
+    "split-flap",
+    "board",
+    "announcement",
+    "departures",
+    "ticker",
+    "webgl"
+  ],
+  "files": [
+    "split-flap.js",
+    "stage.js",
+    "wide-black.webp",
+    "wide-white.webp",
+    "wide-room.webp",
+    "wide-depth.webp",
+    "tall-black.webp",
+    "tall-white.webp",
+    "tall-room.webp",
+    "tall-depth.webp",
+    "hankengrotesk.woff2",
+    "hankengrotesk-OFL.txt"
+  ],
+  "size_kb": 447,
+  "prompt": "Build a text display as an old station split-flap board. Any words, several rows. It must look like a photograph of a real board on a wall, not like cards drawn in CSS.\n\nOBJECT. A brushed aluminium case, 11 cm deep, hung on limewashed plaster. Inside, a matte black front plate with 14 by 4 openings, or 8 by 6 for tall screens. In every opening two flaps, 9 by 7 cm, corners rounded at the outside, notched at the hinge, a steel pin each side, a few more flaps of the stack showing below. Edges are scuffed pale.\n\nLIGHT. Low warm sun from the upper right through a window, so a slanted patch with the shadow of the frame lies across board and wall. Cool sky fills the shade. Camera 24 degrees to the left, slightly below.\n\nBAKING. In Blender render the board twice from one camera: all flaps black, all flaps white. A letter is a mask between the two pictures, so the paint gets exactly the sun, shade and wear of its flap. Find each pixel's cell by intersecting its ray with the board, and read letters from one atlas drawn from a bold grotesque.\n\nFLAPS. Draw falling flaps as thin instanced plates with a front, a back and a pale edge. Front carries the old upper half, back the new lower half. Take their colour from the two pictures and relight it by angle: the front darkens as it turns down, the back flashes as it passes the sun, a soft sheen sweeps over. In the board shader test each point's ray to the sun against its own flap and the one to the right, soften by distance, and darken under a flap that is about to land.\n\nMOVEMENT. A hinged plate under gravity: slow start, acceleration by the sine of its angle, about a tenth of a second per flap. The last one bounces at a quarter of its speed. Cells run through the alphabet in order but only the last five to twelve letters. Start columns 34 ms apart and rows 130 ms apart. A pointer passing over lifts flaps a little, showing a sliver of the next letter.\n\nCONTROL. set(text) changes the words, with rows in a second colour if asked. Wrap long lines between words. Put the real text in a status region once per change, never letter by letter, and hide the canvas from assistive technology. With several messages the board is a button for the next one; timed change is optional and waits while pointed at or focused. Focus is a dark line around the case. With reduced motion letters change at once. Without WebGL show plain text on a dark panel. Draw only while flaps move, cap pixel ratio at 2, free everything in destroy()."
+}

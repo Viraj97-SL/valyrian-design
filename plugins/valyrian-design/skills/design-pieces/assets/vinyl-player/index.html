@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vinyl player</title>
+<style>
+  html, body { height: 100%; margin: 0; background: #b99a7c; }
+  #stage { height: 100vh; height: 100dvh; }
+</style>
+</head>
+<body>
+<main id="stage"></main>
+<script type="module">
+  import { mount } from './vinyl-player.js';
+  window.piece = mount(document.getElementById('stage'), { title: 'Low Tide', artist: 'The Quiet Hours' });
+</script>
+</body>
+</html>

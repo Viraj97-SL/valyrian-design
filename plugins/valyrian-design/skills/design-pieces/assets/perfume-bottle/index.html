@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Perfume bottle</title>
+<style>
+  html, body { height: 100%; margin: 0; background: #d9c8bf; }
+  #stage { height: 100vh; height: 100dvh; }
+</style>
+</head>
+<body>
+<main id="stage"></main>
+<script type="module">
+  import { mount } from './perfume-bottle.js';
+  const flask = mount(document.getElementById('stage'), { label: 'Turn the flask', stopperLabel: 'Lift the stopper' });
+  if (location.search === '?test') window.__piece = flask;
+</script>
+</body>
+</html>

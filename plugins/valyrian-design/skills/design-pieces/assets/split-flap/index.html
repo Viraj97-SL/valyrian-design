@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Split-flap board</title>
+<style>
+  html, body { height: 100%; margin: 0; background: #a9a6a0; }
+  #stage { height: 100vh; height: 100dvh; }
+</style>
+</head>
+<body>
+<main id="stage"></main>
+<script type="module">
+  import { mount } from './split-flap.js';
+  window.piece = mount(document.getElementById('stage'), {
+    messages: [
+      { text: 'Good things\ntake time\nand a little\nsunlight', accent: [3] },
+      { text: 'Doors open\nat half seven\nCome as\nyou are', accent: [1] },
+      { text: 'New work\nin room 4\nevery\nThursday', accent: [3] },
+    ],
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Key switch</title>
+<style>
+  html, body { height: 100%; margin: 0; background: #8f9dac; }
+  #stage { height: 100vh; height: 100dvh; }
+</style>
+</head>
+<body>
+<main id="stage"></main>
+<script type="module">
+  import { mount } from './key-switch.js';
+  window.piece = mount(document.getElementById('stage'), { legend: 'K', note: 'Search', label: 'Search', shortcut: 'Mod+K' });
+</script>
+</body>
+</html>

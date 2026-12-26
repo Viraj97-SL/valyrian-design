@@ -1,0 +1,28 @@
+{
+  "id": "perfume-bottle",
+  "title": "Perfume bottle",
+  "category": "3D",
+  "what": "A heavy cut glass flask of amber stands on pale silk in hard sunlight, bending the folds behind it and throwing gold and small rainbows across the cloth. Turn it and the facets flash, the liquid lags and settles, and the light on the silk moves with it.",
+  "touch": "Drag to turn it and let go to let it coast. Click it, or press Enter, to lift the stopper; click again to drop it back. Arrow keys turn it.",
+  "tech": "WebGL2 without a library, ray-traced convex glass with liquid inside, dispersion, live caustics from a refracted sheet of sunlight, simulated and path-traced silk, frame averaging at rest",
+  "tags": [
+    "3d",
+    "product viewer",
+    "glass",
+    "perfume",
+    "refraction",
+    "caustics",
+    "silk",
+    "luxury",
+    "webgl"
+  ],
+  "files": [
+    "perfume-bottle.js",
+    "sun.webp",
+    "sky.webp",
+    "rest.webp",
+    "lifted.webp"
+  ],
+  "size_kb": 183,
+  "prompt": "Build a product viewer for one perfume flask. No text. It must look like a luxury still life shot at a sunny window.\n\nOBJECT. A heavy flask, 1.7 wide, 1.1 deep, 1.95 high, cut like an emerald: four walls, a frame of shallow facets round each window, cut corners, shoulders at 50 degrees, a bevelled foot. Write it as a list of planes. A second, smaller list is the hollow inside, so walls are thick and the foot is a solid third of a unit. A polished pale gold collar, a big faceted glass stopper as a third list, and a thin glass wand under it.\n\nLIGHT TRANSPORT. In the fragment shader follow one ray: into glass (1.5), into the hollow, through amber liquid (1.36) or air, and out, with total reflection where it happens, up to eleven steps. At each exit add what lies in that direction. Liquid colour comes from distance: exp(-d * (.20, .84, 2.7)). Round every facet edge slightly so it catches a line of light. The room has one tall window with the sun in it at the left, a slim strip and darkness at the right.\n\nSTAGE. Drop a real cloth simulation, press it flat with a large ball and the flask's foot, then path trace it as blush satin twice: sunlight only and skylight only. The flask can then take sunlight away.\n\nCAUSTICS. Send a grid of about 150 by 230 points of sunlight through the same planes in the vertex shader, three times with IOR 1.496, 1.507 and 1.520 for red, green and blue. Draw the triangles where they land, brightness equal to how much each one shrank, and drop triangles that straddle two paths. Add that map to the sunlight on the silk, inside the flask's shadow.\n\nPHYSICS. Dragging turns it .0085 radians a pixel; letting go coasts with drag 2.3. The liquid surface is a plane on two damped swings (stiffness 150 and 215, damping about 3) pushed against each change in speed, with small ripples. The stopper rises .52 on a soft spring, leans, turns a little, and the wand leaves the liquid with a ring. Closing, it falls, knocks once, and the liquid jolts.\n\nDRAWING. Move each frame by part of a pixel and average: 42 percent new while it drifts, up to 30 frames once still, then stop drawing. Drop resolution if frames run slow.\n\nCONTROL. The body is a slider named \"Turn the flask\" with degrees as its value: arrows 12, page keys 45, Home resets, Enter lifts the stopper. The stopper is also a toggle button. Announce \"Stopper lifted\". Focus is a brown line drawn on the silk round the foot. With reduced motion it turns directly, with level liquid and no drift. Without WebGL2 show a photograph, closed or lifted. Pause off screen; free everything in destroy()."
+}

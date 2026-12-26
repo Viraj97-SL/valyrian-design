@@ -1,0 +1,32 @@
+{
+  "id": "citrus-slice",
+  "title": "Citrus slice",
+  "category": "Button",
+  "what": "Half a blood orange on wet black slate, sun coming in low behind it. Press it and it is squeezed: the pulp bulges, juice beads and sprays into the light, and one drop runs down over the stone into a small red pool where the count goes up.",
+  "touch": "Press it. Hold to keep squeezing, press again and again to add more.",
+  "tech": "WebGL2 without a library, two path-traced photographs joined along a motion map, instanced juice lenses, a running drop on a spline, painted text lying on the stone",
+  "tags": [
+    "button",
+    "add to basket",
+    "cart",
+    "counter",
+    "fruit",
+    "juice",
+    "liquid",
+    "food",
+    "shop",
+    "webgl"
+  ],
+  "files": [
+    "citrus-slice.js",
+    "rest.webp",
+    "squeezed.webp",
+    "move.webp",
+    "wide.webp",
+    "fallback.webp",
+    "hostgrotesk.woff2",
+    "hostgrotesk-OFL.txt"
+  ],
+  "size_kb": 266,
+  "prompt": "Build one add to basket button as half a blood orange that you squeeze. The only text is the label and the count, both lying on the stone.\n\nOBJECT. A halved blood orange, cut face up and leaning 16 degrees towards the viewer. Eleven uneven segments with thin pale membranes. Each segment is packed with long juice cells that point to the middle, every one a small raised bump, from orange red to nearly black crimson. Pale pith, glossy rind with pores. Give the pulp real subsurface scattering (red travels furthest) and a wet clear coat.\n\nSTAGE. Honed black slate, wet in patches, with scattered water beads. Low warm sun from behind left (-.58, .62, .60), a cool wide window behind for the sheen, a weak card in front. Camera 47 degrees above, long lens.\n\nMETHOD. Path trace it twice from the same camera: at rest, and squeezed (17 percent narrower, 7 percent longer, the face bulging .10). Bake a map that says how far each point moved on screen. Live, slide the first picture forwards along the map and the second backwards until they meet, and fade between them by the amount of squeeze. This never ghosts and can overshoot.\n\nPRESS. The squeeze follows a spring: stiffness 620, damping 27 going in, 300 and 13.5 coming back, so it wobbles. 74 juice beads grow at different moments; the big ones slide to the lower edge. On each click throw about 200 specks of juice up and out, with gravity 7.2 and air drag, stretched by speed. Where larger ones land they leave small stains that fade in six seconds.\n\nJUICE. Draw every bead as a lens: the picture behind it upside down, darkened by exp(-depth * (.12, 1.5, 1.7)), a sharp point of sun on the lit side, a glowing red crescent on the other, a soft shadow.\n\nTHE DROP. After .16 seconds one large drop starts at the lip, runs down the rind and over the stone in a crooked line, hurrying and hesitating, and leaves a thin wet trail. When it reaches the pool, about 1.2 seconds later, the pool wobbles and the number in it changes.\n\nTEXT. \"Add to basket\" is painted in warm white on the slate, in perspective, with a contrast above 4.5:1. The number lies in the dark red pool beside it. On narrow screens the pool sits under the fruit with the label below.\n\nCONTROL. A real button. Send \"add\" at once on every click and \"settle\" when the drop arrives; announce \"2 in your basket\". Enter and Space squeeze it. Focus is a chalk line drawn on the slate round the fruit. With reduced motion: a small slow squeeze, no spray, the number changes at once. Without WebGL2 show the photograph with a normal label and count. Draw only while something moves, drop resolution if slow, cap pixel ratio at 2, free everything in destroy()."
+}

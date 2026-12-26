@@ -1,0 +1,29 @@
+{
+  "id": "price-tag",
+  "title": "Price tag",
+  "category": "Card",
+  "what": "A thick cotton card on a twisted cotton string hangs against sunlit linen, its price pressed so deep that every numeral has a lit wall and a shaded one. Brush it and it swings and twists, showing a flash of painted edge; flick it and it spins round to the details.",
+  "touch": "Move the pointer across it to set it swinging. Click it, or drag and let go, to turn it over. Left and right arrow keys turn it too.",
+  "tech": "WebGL2 without a library, letterpress relief made from your own text with shadows traced through its depth, a ray-traced card slab, path-traced linen in sun and sky layers, torsion pendulum",
+  "tags": [
+    "card",
+    "product",
+    "price",
+    "tag",
+    "letterpress",
+    "paper",
+    "linen",
+    "shop",
+    "flip",
+    "webgl"
+  ],
+  "files": [
+    "price-tag.js",
+    "sun.webp",
+    "sky.webp",
+    "besley.woff2",
+    "besley-OFL.txt"
+  ],
+  "size_kb": 600,
+  "prompt": "Build one product card as a real swing tag hanging against linen. The words come in as options: name, note, price, size, a list of details, a footer, and colours for ink, edge and paper.\n\nCARD. Cotton board, 5.2 by 8.5 cm and 2.5 mm thick, shoulders cut at 45 degrees, a 5 mm hole. Warm white, with short hairs pressed flat in the surface. The edges are painted vermilion, so you only see the colour when it turns. Slab serif, blue-black ink: name, a small note, a thin rule, then the price more than 2 cm tall, then the size. The back holds label and value rows and one care line.\n\nLETTERPRESS. Draw the text on a hidden canvas. Keep the sharp drawing as ink. Blur a copy twice and use it as depth, 0.9 mm. Also press a frame and a ring round the hole with no ink. In the shader take the slope of that depth for the normal, then walk six short steps through it towards the sun: if the paper stands higher, the point is in shadow.\n\nSTAGE. Natural linen with uneven threads and two or three soft vertical folds. Path trace it twice at the same view, sunlight only and skylight only, as linear light. Low sun from the upper left (-.78, .42, .46), warm. A window bar and blurred leaves drift over cloth and card alike.\n\nSHADOW. For each point of the cloth send a ray to the sun through the card's plane and test the card's outline. Blur grows with distance. The shadow only removes the sunlight layer. Add a soft dark area under the card.\n\nSTRING. Two strands of plied cotton, off-white, through the hole to a small knot, then up out of the picture. Above the knot they wind round each other as often as the card has turned.\n\nPHYSICS. The string is a pendulum (stiffness 11.5, damping 0.6); the card leans on it by itself (62, 2.6). Twist is a spring towards the nearest face (19, damping 1.55), but while it spins faster than 7.5 radians a second it runs free and the string picks the face when it slows. A pointer crossing the card drags it along and pushes the side it touches. A drag turns it; letting go throws it. Edge on, it moves away from the cloth by half its width, so the shadow slides out and softens.\n\nCONTROL. The card is one button. Its name is the front text plus \"Turn over for details\", aria-pressed marks the back, and the details are always in the page as hidden text. Announce the side after a turn. The hit area follows the card. Focus is a dark red-brown line drawn round it on the cloth. With reduced motion it turns once without swinging. Without WebGL show the same words on a plain card over the linen picture. Text contrast stays above 4.5:1 in shade. Pause off screen, half the frame rate at rest, free everything in destroy()."
+}

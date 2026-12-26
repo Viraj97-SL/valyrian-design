@@ -1,0 +1,39 @@
+{
+  "id": "studio-fader",
+  "title": "Studio fader",
+  "category": "Input",
+  "what": "One channel of a mixing desk, milled from graphite aluminium and lying in soft daylight: a brushed fader cap with an orange line, a knurled knob, and a small lamplit meter whose needle lives. The cap pulls through grease, coasts when thrown and drops into a notch at zero.",
+  "touch": "Drag the cap or throw it, turn the knob, double-click either to go back to the middle. Arrow keys work on both.",
+  "tech": "three.js over Cycles plates in scene light, cap mesh carrying three cross-faded photographs, baked shadow carried with the cap, dry-friction and detent physics, ballistic needle",
+  "tags": [
+    "slider",
+    "range",
+    "fader",
+    "knob",
+    "dial",
+    "volume",
+    "meter",
+    "audio",
+    "webgl"
+  ],
+  "files": [
+    "studio-fader.js",
+    "stage.js",
+    "desk.webp",
+    "room.webp",
+    "depth.webp",
+    "lamp.webp",
+    "light.webp",
+    "cap-shade.webp",
+    "cap-lo.webp",
+    "cap-mid.webp",
+    "cap-hi.webp",
+    "cap.bin",
+    "around.webp",
+    "rest.webp",
+    "dmmono.woff2",
+    "dmmono-OFL.txt"
+  ],
+  "size_kb": 244,
+  "prompt": "Build two sliders as one channel strip lifted out of a mixing desk. No interface around it. It must look like a catalogue photograph of a real instrument.\n\nOBJECT. A panel 3.1 by 7.9 cm, 5 mm thick, milled from graphite-anodised aluminium, edges worn to bare metal, a steel screw in each corner. From the top: a small meter in a polished bezel with a cream card and black needle; a satin aluminium knob with 54 flutes, turned rings on its top and an orange index line; a slot with a fader cap, brushed aluminium, saddle-shaped, with an orange line across it. White engraved ticks and small monospaced numerals.\n\nLIGHT. Pale sage stone. One tall window at the left, a long cool strip behind, a cream card at the right. The meter has its own warm lamp, which grows a little with the signal. Camera 47 degrees up, 27 degrees to the left, long lens.\n\nBAKING. In Blender render panel and table without the cap; the lamp alone; the cap alone at the bottom, middle and top of its slot. The live cap is a mesh carrying all three pictures and fades between them as it travels, so reflections slide along the metal. Also render the panel with the cap's shadow, divide by the panel without, and move that picture with the cap. Keep a panorama from the knob's place and use it to light a live, turning knob. Draw engraving on a canvas and light it with a render of the panel painted white.\n\nMOVEMENT. The finger pulls through grease: spring 900, damping 52, so the cap trails a fast hand slightly. Let go at speed and it coasts, then stops by dry friction, never by easing. Within 4 percent of the middle a ball drops into a notch and holds until pulled out. At the ends it knocks and gives back 18 percent. The cap leans one degree against the pull. The needle is a damped spring, 190 over 23, settling in about a third of a second with a hair of overshoot.\n\nCONTROL. Two real range inputs with names, units and spoken values, so arrows, Page keys, Home and End work. Drag the cap from anywhere on it, or press on the slot to call it over; turn the knob in a circle; double-click returns to the middle. Focus is a warm line of light round the slot or the knob. Send input while moving and change at rest. Take a level function or a pushed level for the needle; otherwise it follows the fader. With reduced motion parts go straight to their place. Without WebGL show a photograph with two plain sliders. Draw only when something moves, cap pixel ratio at 2, free everything in destroy()."
+}

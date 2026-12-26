@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Price tag</title>
+<style>
+  html, body { height: 100%; margin: 0; background: #a59475; }
+  #stage { height: 100vh; height: 100dvh; }
+</style>
+</head>
+<body>
+<main id="stage"></main>
+<script type="module">
+  import { mount } from './price-tag.js';
+  const tag = mount(document.getElementById('stage'), {
+    name: 'Linen overshirt', note: 'Washed flax, undyed', price: '$180', size: 'Size M',
+    details: [['Fabric', '100% linen'], ['Weight', '210 g/m²'], ['Buttons', 'Corozo nut'], ['Sewn in', 'Porto'], ['Batch', '40 pieces']],
+    footer: 'Wash cool, dry in shade. Softer every year.',
+  });
+  if (location.search === '?test') window.__piece = tag;
+</script>
+</body>
+</html>

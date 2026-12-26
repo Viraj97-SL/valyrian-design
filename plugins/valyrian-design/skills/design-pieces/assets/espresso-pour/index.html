@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Espresso pour</title>
+<style>
+  html, body { height: 100%; margin: 0; background: #8f9da3; }
+  #stage { height: 100vh; height: 100dvh; }
+</style>
+</head>
+<body>
+<main id="stage"></main>
+<script type="module">
+  import { mount } from './espresso-pour.js';
+  const stage = document.getElementById('stage'), test = location.search === '?test';
+  const cup = mount(stage, { label: 'Loading your order', ready: 'Your order is ready', again: 'Pour another' });
+  // stand-in for a real download: it hurries, waits, and hurries again
+  let v = 0, timer = 0;
+  const tick = () => { v = Math.min(1, v + .012 + Math.random() * .06); cup.set(v); timer = v < 1 ? setTimeout(tick, 260 + Math.random() * 420) : 0; };
+  const start = () => { clearTimeout(timer); v = 0; timer = setTimeout(tick, 700); };
+  if (test) window.__piece = cup; else start();
+  stage.addEventListener('espresso-pour:again', () => { if (!test) start(); });
+</script>
+</body>
+</html>
