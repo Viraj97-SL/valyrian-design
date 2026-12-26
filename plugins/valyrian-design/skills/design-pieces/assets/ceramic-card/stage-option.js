@@ -33,12 +33,13 @@ export function unfilm(rgb, gain, punch) {
 }
 /**
  * Masks `node` so it dissolves at its edges. An oval for one object in the middle; `wide` keeps the corners' reach
- * for long objects, fading `x` and `y` (fractions of the box) in from each side. Returns a function that takes it off.
+ * for long objects, fading `x` and `y` (fractions of the box) in from each side, and `bottom` where the foot needs less than the head. Returns a function that takes it off.
  */
-export function fade(node, { wide = false, solid = .56, x = .12, y = .22 } = {}) {
-  const stops = (from, to) => [[0, 0], [.2, .1], [.4, .35], [.6, .65], [.8, .9], [1, 1]].map(([t, a]) => `rgb(0 0 0/${a}) ${((from + (to - from) * t) * 100).toFixed(1)}%`);
-  const side = (dir, k) => `linear-gradient(${dir},${stops(0, k)},${stops(0, k).map((s, i, all) => all[all.length - 1 - i].replace(/ [\d.]+%/, ` ${(100 - k * 100 * [1, .8, .6, .4, .2, 0][i]).toFixed(1)}%`))})`;
-  const image = wide ? `${side('90deg', x)},${side('180deg', y)}`
+export function fade(node, { wide = false, solid = .56, x = .12, y = .22, bottom = y } = {}) {
+  const ramp = [[0, 0], [.2, .1], [.4, .35], [.6, .65], [.8, .9], [1, 1]];
+  const side = (dir, a, b) => `linear-gradient(${dir},${[...ramp.map(([t, v]) => `rgb(0 0 0/${v}) ${(t * a * 100).toFixed(1)}%`),
+    ...ramp.map(([t, v]) => `rgb(0 0 0/${v}) ${(100 - t * b * 100).toFixed(1)}%`).reverse()]})`;
+  const image = wide ? `${side('90deg', x, x)},${side('180deg', y, bottom)}`
     : `radial-gradient(ellipse 50% 50% at 50% 50%,${[[0, 1], [.25, .9], [.5, .6], [.75, .22], [1, 0]].map(([t, a]) => `rgb(0 0 0/${a}) ${((solid + (1 - solid) * t) * 100).toFixed(1)}%`)})`;
   Object.assign(node.style, { maskImage: image, webkitMaskImage: image });
   if (wide) { node.style.maskComposite = 'intersect'; node.style.webkitMaskComposite = 'source-in'; }
