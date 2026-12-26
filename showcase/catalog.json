@@ -721,12 +721,57 @@
     "tech": "Variable fonts, CSS"
   },
   {
+    "id": "font-pairings-3",
+    "skill": "design-library",
+    "path": "plugins/valyrian-design/skills/design-library/assets/font-pairings-3.html",
+    "title": "Font pairings for posters and scripts",
+    "category": "Library",
+    "use": "Choose type for a luxury page, a playful one, a poster or a page in Sinhala, Tamil and English, then copy its CSS",
+    "tags": [
+      "type",
+      "fonts",
+      "posters",
+      "multilingual"
+    ],
+    "tech": "Variable fonts, CSS, SVG"
+  },
+  {
+    "id": "font-pairings-2",
+    "skill": "design-library",
+    "path": "plugins/valyrian-design/skills/design-library/assets/font-pairings-2.html",
+    "title": "Font pairings for products and reading",
+    "category": "Library",
+    "use": "Choose type for an interface, a technical page or a long read, then copy its CSS",
+    "tags": [
+      "type",
+      "fonts",
+      "interfaces",
+      "reading"
+    ],
+    "tech": "Variable fonts, CSS, SVG"
+  },
+  {
+    "id": "open-themes",
+    "skill": "design-library",
+    "path": "plugins/valyrian-design/skills/design-library/assets/open-themes.html",
+    "title": "Open themes",
+    "category": "Library",
+    "use": "Browse 61 open-licence colour themes and 68 colour scales on a small working screen, see which text pairs fail and copy either version",
+    "tags": [
+      "themes",
+      "palettes",
+      "contrast",
+      "chart colours"
+    ],
+    "tech": "CSS custom properties, SVG symbols that inherit variables, vanilla JS"
+  },
+  {
     "id": "theme-explorer",
     "skill": "design-library",
     "path": "plugins/valyrian-design/skills/design-library/assets/theme-explorer.html",
     "title": "Theme explorer",
     "category": "Library",
-    "use": "Compare the 18 library themes on a real page, read their contrast and copy the CSS",
+    "use": "Compare the 40 library themes on a real page, filter them by mood, read their contrast and copy the CSS",
     "tags": [
       "themes",
       "tokens",
