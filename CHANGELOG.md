@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- A glass teapot that steeps with progress, and sunlight moving off water on a wall
 - Whole site: an AI product that reads contracts and shows the sentence behind every answer
 - A self-inking desk stamp, and steps in stone lit by one bar of sun
 - Third film: First light, one shot from a green coffee bean to a steaming cup, with a brew calculator and timer

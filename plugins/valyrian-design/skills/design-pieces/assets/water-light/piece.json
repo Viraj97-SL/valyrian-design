@@ -1,0 +1,33 @@
+{
+  "id": "water-light",
+  "title": "Water light",
+  "category": "Background",
+  "job": "Calm, bright backdrop for a headline",
+  "what": "Sunlight bounced off moving water on to a limewashed wall above a stone sill: soft high up, crisp near the water.",
+  "touch": "Move or tap to drop rings into the water and set the light trembling. The small button stops it.",
+  "tech": "Raw WebGL2, no library: a water height field, a refracted light grid for the caustics, plaster relief and a baked limestone sill",
+  "tags": [
+    "background",
+    "hero",
+    "water",
+    "reflection",
+    "caustics",
+    "wall",
+    "stone",
+    "daylight",
+    "ambient",
+    "webgl2",
+    "pausable",
+    "behind text"
+  ],
+  "files": [
+    "water-light.js",
+    "plaster.webp",
+    "lime.webp",
+    "rest.webp",
+    "urbanist.woff2",
+    "urbanist-OFL.txt"
+  ],
+  "size_kb": 319,
+  "prompt": "Build a full-bleed background of sunlight thrown off moving water on to a pale limewashed wall above a stone sill, photographic and quiet, with a dark headline readable on it. Raw WebGL2, no library.\n\nWATER. Draw a height field into a small float texture: a few octaves of drifting gradient noise, plus up to six expanding rings with decay. Store its slopes.\n\nLIGHT. Push a fine grid of points by those slopes and draw it additively into a float texture. Each triangle carries its old area divided by its new area, so light gathers into bright threads where rays cross. Cap the ratio at 7 and build mipmaps.\n\nWALL. Map each point of the wall back into that texture: stretched and widening with height, so the net leans up and away from the water. Sharpen with a power curve, then blur by height through the mipmap level: crisp just above the sill, soft and faint high up. Keep it warm and low, never clipped to white, with only a trace of colour fringe. Multiply by a plaster relief map so the grain catches the light, and add cool sky light to the whole wall.\n\nSILL. A baked fossil limestone strip along the bottom: a lit top face with a fainter net on it, a thin bright nosing, a shaded front and a soft shadow line where the wall meets it.\n\nPOINTER. Moving or tapping drops rings into the water, so the light trembles and settles. A drop call does the same.\n\nTEXT. Children stay above. Keep the light off the left side and dim it softly behind their measured box. Use very dark blue-grey text and check 4.5 to 1.\n\nCONTROL. A 44 px pause button with aria-pressed and a clear focus ring; pause, play and drop calls and an event. With reduced motion start paused. Without WebGL2 show a still picture. About 24 pictures a second at rest, pixel ratio at most 1.5, lower only while stirred and slow, stop off screen and when hidden, and free everything in destroy()."
+}
