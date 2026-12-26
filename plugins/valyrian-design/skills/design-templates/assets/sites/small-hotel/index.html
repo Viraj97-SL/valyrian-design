@@ -1,0 +1,585 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ninesill: nine rooms by the sea (sample site)</title>
+<meta name="description" content="A nine-room hotel in a thick-walled house above the sea. One room seen at dawn, midday, late afternoon and by lamp-light. Sample site with sample data.">
+<style>
+@font-face{font-family:"Instrument Serif";src:url("fonts/instrumentserif.woff2") format("woff2");font-display:swap}
+@font-face{font-family:"Instrument Serif";src:url("fonts/instrumentserif-italic.woff2") format("woff2");font-style:italic;font-display:swap}
+@font-face{font-family:"Karla";src:url("fonts/karla.woff2") format("woff2");font-weight:300 800;font-display:swap}
+:root{--lime:#ece6da;--ink:#231e18;--soft:#564e43;--clay:#8c3b1c;--sea:#173a52;--edge:clamp(1.25rem,5vw,5.5rem);--nav:3.5rem;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:var(--nav)}
+body{margin:0;background:var(--lime);color:var(--ink);font:1.0625rem/1.6 "Karla",system-ui,sans-serif}
+h1,h2,h3,.big{font-family:"Instrument Serif",Georgia,serif;font-weight:400;line-height:1;margin:0;text-wrap:balance}
+h2{font-size:clamp(2.7rem,6.5vw,6rem);letter-spacing:-.015em}
+h3{font-size:clamp(1.7rem,2.6vw,2.3rem)}
+p{margin:0 0 1em;max-width:34rem;text-wrap:pretty}
+a{color:inherit;text-underline-offset:.22em}
+img{display:block;max-width:100%}
+:focus-visible{outline:3px solid #1a6fb0;outline-offset:3px}
+.skip{position:absolute;left:-999rem}.skip:focus{left:1rem;top:1rem;z-index:30;background:var(--lime);padding:.7rem 1rem}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;height:var(--nav);padding:0 var(--edge);position:sticky;top:0;background:var(--lime);z-index:10}
+nav .mark{font:2rem/1 "Instrument Serif",Georgia,serif;text-decoration:none;padding:.35rem 0}
+nav ul{display:flex;gap:clamp(.9rem,2.6vw,2.4rem);list-style:none;margin:0;padding:0}
+nav ul a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none}
+nav ul a:hover{text-decoration:underline}
+@media(max-width:600px){nav ul .wide{display:none}}
+
+/* The day. Without script or with reduced motion it is four pictures and their words, one after another. */
+.day{position:relative}
+.title{padding:clamp(1.5rem,6vh,4rem) var(--edge) 1.75rem}
+.title h1{font-size:clamp(3.1rem,10.5vw,8.5rem);letter-spacing:-.025em;max-width:11ch}
+.title p{margin:1.1rem 0 0;font-size:1.15rem}
+.hour{display:grid}
+.hour picture,.hour img{width:100%;height:100%}
+.hour img{object-fit:cover;aspect-ratio:760/869;max-height:85svh}
+.words{padding:clamp(1.25rem,4vw,3rem) var(--edge) clamp(2rem,5vw,4rem);background:var(--bg);color:var(--fg)}
+.words .time{font:clamp(3.4rem,7vw,6.5rem)/.9 "Instrument Serif",Georgia,serif;margin:0 0 .15em;font-variant-numeric:lining-nums}
+.words h2{font-size:clamp(1.9rem,3vw,2.7rem);margin-bottom:.6rem;font-style:italic}
+.words ul{list-style:none;padding:0;margin:0;max-width:34rem}
+.words li{border-top:1px solid currentColor;padding:.55rem 0}
+#dawn{--bg:#e6cfc3;--fg:#2c1a16}#midday{--bg:#ece6da;--fg:#231e18}#late{--bg:#dcae73;--fg:#261306}#lamp{--bg:#141b30;--fg:#f1e3cc}
+.dial{display:none}
+
+.sticky .day{height:440svh}
+.sticky .title{padding-block:1.25rem}
+.sticky .title h1{font-size:clamp(2.7rem,9vw,5rem);max-width:14ch}
+.sticky .title p{font-size:1.05rem;margin-top:.6rem}
+.sticky .stage{position:sticky;top:var(--nav);height:calc(100vh - var(--nav));height:calc(100svh - var(--nav));overflow:hidden;background:#1a120d}
+.sticky .hour{position:absolute;inset:0;grid-template-rows:1fr auto;pointer-events:none}
+.sticky .hour img{aspect-ratio:auto;max-height:none;object-position:52% 60%;position:absolute;inset:0}
+.sticky .hour picture{position:relative;display:block;min-height:0;opacity:var(--o,0)}
+.sticky .words{height:max(15.5rem,32svh);padding-top:.9rem;padding-bottom:4rem;opacity:0}
+.ready .words{transition:opacity .35s}
+.sticky .hour.on .words{opacity:1;pointer-events:auto}
+.sticky .words .time{font-size:clamp(2.3rem,6svh,3.5rem);float:right;margin-left:1rem}
+.sticky .words h2{font-size:1.75rem}
+.sticky .words p{font-size:1rem;line-height:1.45}
+.sticky .words ul{display:none}
+.sticky .dial{display:flex;position:absolute;z-index:4;bottom:0;left:0;right:0;margin:0;padding:0 var(--edge) .6rem;list-style:none;gap:.25rem;color:var(--fg,#2c1a16)}
+.dial li{flex:1}
+.dial a{display:block;min-height:44px;border-top:2px solid color-mix(in srgb,currentColor 35%,transparent);padding-top:.4rem;text-decoration:none;font-size:.95rem}
+.dial a[aria-current]{border-top:4px solid currentColor;padding-top:calc(.4rem - 2px);font-weight:700}
+@media(min-width:1000px){
+ .hour{grid-template-columns:minmax(0,1fr) minmax(22rem,30%)}
+ .words{align-self:stretch;display:flex;flex-direction:column;justify-content:center;padding:3rem clamp(2rem,3.5vw,4rem)}
+ .hour img{aspect-ratio:auto;max-height:none}
+ .sticky .hour{grid-template-rows:100%}
+ .sticky .words{height:auto;padding-bottom:6rem}
+ .sticky .words .time{float:none;margin:0 0 .2em;font-size:clamp(4rem,7vw,7rem)}
+ .sticky .words h2{font-size:clamp(1.9rem,2.6vw,2.6rem)}
+ .sticky .words ul{display:block}
+ .sticky .dial{left:auto;width:max(22rem,30%);padding:0 clamp(2rem,3.5vw,4rem) 1.5rem}
+}
+@media(min-width:1200px){
+ .sticky .title{position:absolute;z-index:3;top:0;left:0;width:min(58rem,66%);padding-block:clamp(1.5rem,5vh,3.5rem) 5rem;color:#fbf4ea;pointer-events:none;opacity:var(--t,1);
+  background:radial-gradient(120% 110% at 0 0,rgba(24,12,8,.86),rgba(24,12,8,.66) 48%,transparent 74%);text-shadow:0 1px 14px rgba(20,10,6,.8)}
+ .sticky .title h1{font-size:clamp(3rem,min(5vw,8.5svh),5.25rem);max-width:10ch}
+ .sticky .title p{max-width:min(20rem,calc(22vw - 1rem))}
+}
+@media(min-width:1000px) and (max-height:640px){.sticky .words ul{display:none}}
+
+/* Booking */
+.book{padding:clamp(4.5rem,10vw,9rem) var(--edge);display:grid;gap:2.5rem 4.5rem}
+.book header p{margin:1.2rem 0 0}
+.view{margin:0;align-self:start}
+.view img{width:100%;height:auto}
+.view figcaption{margin-top:.75rem;color:var(--soft);max-width:34rem}
+fieldset{border:0;padding:0;margin:0}
+legend,.cal h3{font:1.9rem/1.1 "Instrument Serif",Georgia,serif;padding:0;margin-bottom:.8rem}
+.rooms{list-style:none;margin:0;padding:0;border-top:1px solid #a89c89}
+.rooms li{border-bottom:1px solid #a89c89}
+.rooms label{display:grid;grid-template-columns:auto 2.2rem 1fr auto;align-items:center;gap:.7rem;min-height:56px;padding:.5rem .25rem;cursor:pointer}
+.rooms input{width:1.15rem;height:1.15rem;accent-color:var(--clay);margin:0}
+.rooms .no{font:1.9rem/1 "Instrument Serif",Georgia,serif}
+.rooms small{display:block;color:var(--soft);font-size:.92rem;line-height:1.35}
+.rooms .price{text-align:right;white-space:nowrap}
+.rooms .taken .no,.rooms .taken .name{text-decoration:line-through}
+.rooms .taken small{color:var(--clay);font-weight:700}
+.rooms li:has(input:checked){background:#f8f4eb}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:1rem}
+.bar h3{margin:0}
+button{font:inherit;color:inherit;background:none;border:1px solid #7d715f;border-radius:2px;min-height:44px;min-width:44px;cursor:pointer}
+button:hover{background:#f8f4eb}
+.months{display:grid;gap:2rem;margin-top:1rem}
+table{border-collapse:collapse;width:100%;table-layout:fixed}
+caption{text-align:left;font-weight:700;padding-bottom:.4rem}
+th{font-weight:400;color:var(--soft);font-size:.85rem;padding:.25rem 0}
+td{padding:1px}
+td button{width:100%;min-width:0;border-color:transparent;padding:0;font-variant-numeric:tabular-nums}
+td button[aria-disabled=true]{color:#6b6255;text-decoration:line-through;cursor:not-allowed;background:repeating-linear-gradient(135deg,transparent 0 5px,#d3c9b6 5px 6px)}
+td button.past{color:#6b6255;background:none;text-decoration:none}
+td button.in{background:#e5d0bd}
+td button.end{background:var(--sea);color:#fff;border-color:var(--sea);text-decoration:none}
+.key{font-size:.92rem;color:var(--soft);margin:.8rem 0}
+#clear{padding:0 1rem}
+.sum{border-top:3px solid var(--ink);padding-top:1.25rem}
+.sum dl{margin:0 0 1rem;display:grid;grid-template-columns:1fr auto;gap:.3rem 1rem}
+.sum dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.sum .total{font:clamp(2.6rem,5vw,3.8rem)/1.1 "Instrument Serif",Georgia,serif;border-top:1px solid #a89c89;padding-top:.5rem;margin-top:.4rem}
+.sum .total+dd{align-self:end}
+.go{background:var(--ink);color:var(--lime);border-color:var(--ink);padding:0 1.6rem}
+.go:hover{background:#3a3127}
+.go:disabled{background:none;color:#6b6255;border-color:#a89c89;cursor:not-allowed}
+#said{margin:.8rem 0 0;min-height:1.6em}
+.nojs{border-left:3px solid var(--clay);padding-left:1rem}
+.js .nojs{display:none}
+html:not(.js) .needs{display:none}
+@media(min-width:720px){.months{grid-template-columns:1fr 1fr}}
+@media(min-width:1100px){
+ .book{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+ .book header{grid-column:1/-1}
+ .view{position:sticky;top:calc(var(--nav) + 1.5rem);grid-row:span 3}
+}
+
+/* The house */
+.linen{position:relative;margin:0}
+.linen img{width:100%;height:auto;max-height:105svh;object-fit:cover}
+.linen figcaption{background:#3b2a1c;color:#f6ecdc;padding:2rem var(--edge)}
+.linen figcaption h2{margin-bottom:.8rem}
+.linen figcaption p{margin:0}
+@media(min-width:900px){.linen figcaption{position:absolute;left:0;bottom:0;max-width:34rem;padding:2.5rem 3rem 2.5rem var(--edge)}}
+.house{display:grid;gap:3rem;padding:clamp(4.5rem,10vw,9rem) var(--edge)}
+.house figure{margin:0}.house img{width:100%;height:auto}
+.house figcaption{margin-top:.8rem;color:var(--soft);max-width:28rem}
+@media(min-width:860px){
+ .house{grid-template-columns:5fr 4fr;column-gap:clamp(2rem,6vw,7rem);align-items:start}
+ .house .tall{grid-row:span 2}
+ .house .second{margin-left:0;max-width:30rem;justify-self:end;width:100%}
+}
+.walls{display:grid;background:#e2d7c2}
+.walls img{width:100%;height:100%;object-fit:cover}
+.walls div{padding:clamp(3rem,7vw,7rem) var(--edge);align-self:center}
+.walls h2{margin-bottom:1.2rem}
+@media(min-width:860px){.walls{grid-template-columns:1fr 1fr}.walls div{padding-inline:clamp(2rem,5vw,6rem)}}
+
+.breakfast{background:#211710;color:#f3e8d8}
+.breakfast img{width:100%;height:auto;max-height:100svh;object-fit:cover}
+.breakfast div{display:grid;gap:1.5rem 4rem;padding:clamp(2.5rem,6vw,5rem) var(--edge)}
+.breakfast p{margin:0}
+.breakfast .big{font-size:clamp(3rem,8vw,7rem);white-space:nowrap}
+@media(min-width:860px){.breakfast div{grid-template-columns:auto 1fr 1fr;align-items:end}.breakfast .big{font-size:clamp(3rem,5.5vw,6rem)}}
+
+.visit{padding:clamp(4.5rem,10vw,9rem) var(--edge)}
+.visit h2{margin-bottom:3rem}
+.facts{display:grid;gap:3rem 4.5rem}
+.facts h3{margin-bottom:.8rem;border-top:3px solid var(--ink);padding-top:1rem}
+.facts ul{margin:0;padding-left:1.1rem;max-width:34rem}.facts li{margin-bottom:.5rem}
+@media(min-width:800px){.facts{grid-template-columns:1fr 1fr}}
+footer{background:var(--sea);color:#eef3f5;padding:3.5rem var(--edge) 4rem;display:flex;flex-wrap:wrap;gap:2rem 5rem;justify-content:space-between}
+footer .big{font-size:clamp(4rem,14vw,11rem);width:100%}
+footer p{margin:0}
+footer a{display:inline-block;padding:.6rem 0}
+
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<a class="skip" href="#book">Skip to booking</a>
+<nav aria-label="Main">
+  <a class="mark" href="#top">Ninesill</a>
+  <ul>
+    <li class="wide"><a href="#house">The house</a></li>
+    <li class="wide"><a href="#breakfast">Breakfast</a></li>
+    <li><a href="#visit">Getting here</a></li>
+    <li><a href="#book">Book</a></li>
+  </ul>
+</nav>
+
+<main id="top">
+<section class="day" aria-label="One room through one day">
+  <div class="title">
+    <h1>Nine rooms, nine windows on the sea</h1>
+    <p>A small hotel in a house with walls as deep as your arm. This is one room, on one day.</p>
+  </div>
+
+<div class="stage">
+  <article class="hour" id="dawn">
+    <picture>
+      <source media="(max-width:999px)" srcset="images/dawn-s.webp" width="760" height="869">
+      <img src="images/dawn.webp" width="1680" height="1120" alt="The room at dawn. Pink sky over the sea, and the first sun across the pillows." fetchpriority="high">
+    </picture>
+    <div class="words">
+      <p class="time">06:40</p>
+      <h2>The sun finds the pillow</h2>
+      <p>The window is deep enough to sit in. Take the blanket to the sill and watch the water change colour.</p>
+      <ul><li>Swim from the slipway, four minutes down the steps</li><li>Coffee on the landing from seven</li></ul>
+    </div>
+  </article>
+
+  <article class="hour" id="midday">
+    <picture>
+      <source media="(max-width:999px)" srcset="images/midday-s.webp" width="760" height="869">
+      <img src="images/midday.webp" width="1680" height="1120" alt="The same room at midday. A hard patch of sun on the oak floor beside the bed and chair." loading="lazy">
+    </picture>
+    <div class="words">
+      <p class="time">13:00</p>
+      <h2>Shut half the casement</h2>
+      <p>The sun is high and stays on the floor. The walls hold the night’s cool, so the bed is the best place in town.</p>
+      <ul><li>Lunch at the harbour tables, ten minutes on foot</li><li>Towels and a sun umbrella at the door</li></ul>
+    </div>
+  </article>
+
+  <article class="hour" id="late">
+    <picture>
+      <source media="(max-width:999px)" srcset="images/late-s.webp" width="760" height="869">
+      <img src="images/late.webp" width="1680" height="1120" alt="The same room in late afternoon. Warm gold light lies across the white duvet." loading="lazy">
+    </picture>
+    <div class="words">
+      <p class="time">18:30</p>
+      <h2>The bed turns gold</h2>
+      <p>Rinse off the salt, fill the carafe, and let the light move across the sheets before you go out.</p>
+      <ul><li>Walk the cliff path to the old watch post</li><li>We book supper tables until five</li></ul>
+    </div>
+  </article>
+
+  <article class="hour" id="lamp">
+    <picture>
+      <source media="(max-width:999px)" srcset="images/lamp-s.webp" width="760" height="869">
+      <img src="images/lamp.webp" width="1680" height="1120" alt="The same room at night, lit by one clay lamp. The window is deep blue." loading="lazy">
+    </picture>
+    <div class="words">
+      <p class="time">21:45</p>
+      <h2>One lamp, and the sea outside</h2>
+      <p>No television. A clay lamp, a shelf of paperbacks, and the sound of water if you leave the window open.</p>
+      <ul><li>The door code works all night</li><li>Quiet in the house from eleven</li></ul>
+    </div>
+  </article>
+
+  <ol class="dial" aria-label="Hour of the day">
+    <li><a href="#dawn">Dawn</a></li><li><a href="#midday">Midday</a></li><li><a href="#late">Evening</a></li><li><a href="#lamp">Lamp</a></li>
+  </ol>
+</div>
+</section>
+
+<section class="book" id="book" aria-labelledby="bh">
+  <header>
+    <h2 id="bh">Choose your window</h2>
+    <p>Pick a room, then the night you arrive and the morning you leave. Rooms, prices and taken nights here are sample data.</p>
+    <p class="nojs">The calendar needs JavaScript. Write to <a href="mailto:rooms@example.com">rooms@example.com</a> with your dates. Sea rooms are €140, corner rooms €165 and the tall-window rooms €190 a night.</p>
+  </header>
+
+  <figure class="view">
+    <img id="roomimg" src="images/room-sea.webp" width="1000" height="750" alt="Sea room: a wide arched window, a bed with a clay-red throw and a wooden chair." loading="lazy">
+    <figcaption id="roomtext">Sea room. A wide arched window over the water, with a sill deep enough to sit on.</figcaption>
+  </figure>
+
+  <fieldset class="needs">
+    <legend>Room</legend>
+    <ul class="rooms" id="rooms"></ul>
+  </fieldset>
+
+  <div class="cal needs">
+    <div class="bar">
+      <button type="button" id="prev" aria-label="Earlier month">←</button>
+      <h3 id="calh">Nights</h3>
+      <button type="button" id="next" aria-label="Later month">→</button>
+    </div>
+    <div class="months" id="months"></div>
+    <p class="key">Struck through: taken. Arrow keys move by day and week.</p>
+    <button type="button" id="clear">Clear dates</button>
+  </div>
+
+  <div class="sum needs">
+    <dl id="sum"></dl>
+    <button type="button" class="go" id="copy" disabled>Copy these details</button>
+    <p id="said" role="status"></p>
+    <p>Send them to <a href="mailto:rooms@example.com">rooms@example.com</a> or ring <a href="tel:+000000000">+00 0000 0000</a> (sample). We hold the room for a day while you decide. Nothing is paid on this page.</p>
+  </div>
+</section>
+
+<figure class="linen" id="house">
+  <img src="images/linen.webp" srcset="images/linen-s.webp 800w, images/linen.webp 1600w" sizes="100vw" width="1600" height="1067" alt="Close view of washed linen hanging in low sun, showing the weave and soft folds." loading="lazy">
+  <figcaption>
+    <h2>Linen, dried on the roof</h2>
+    <p>Washed here, hung in the wind, never pressed. It comes to the bed creased and smelling of the afternoon.</p>
+  </figcaption>
+</figure>
+
+<section class="house" aria-label="Details of the rooms">
+  <figure class="tall">
+    <img src="images/bath.webp" srcset="images/bath-s.webp 600w, images/bath.webp 1100w" sizes="(min-width:860px) 52vw, 100vw" width="1100" height="1140" alt="Sea-green glazed tiles behind a stone basin, with a brass tap, a glass and a white jug in slanting sun." loading="lazy">
+    <figcaption>Every room has its own shower room: hand-glazed tile, a stone basin and hot water at any hour.</figcaption>
+  </figure>
+  <div>
+    <h2>Little in the room, all of it good</h2>
+    <p style="margin-top:1.5rem">A bed, a chair, a lamp, a shelf. A carafe filled each morning from the spring tap in the kitchen. No minibar and no screen.</p>
+  </div>
+  <figure class="second">
+    <img src="images/sill.webp" srcset="images/sill-s.webp 520w, images/sill.webp 900w" sizes="(min-width:860px) 30rem, 100vw" width="900" height="1125" alt="A glass carafe of water and a tumbler on the pale stone sill, the sea behind." loading="lazy">
+  </figure>
+</section>
+
+<section class="walls" aria-labelledby="wh">
+  <picture>
+    <source media="(max-width:859px)" srcset="images/wall-s.webp" width="700" height="875">
+    <img src="images/wall.webp" width="1100" height="1375" alt="The white lime wall outside, with blue shutters folded back, a stone bench and a pot of herbs casting hard shadows." loading="lazy">
+  </picture>
+  <div>
+    <h2 id="wh">Stone, then lime, then shade</h2>
+    <p>The walls are 55 centimetres thick. They were built to keep out August, and they still do, with the shutters to help.</p>
+    <p>We limewash the front each spring. By October the shutters need paint again.</p>
+  </div>
+</section>
+
+<section class="breakfast" id="breakfast" aria-labelledby="brh">
+  <picture>
+    <source media="(max-width:599px)" srcset="images/table-s.webp" width="700" height="700">
+    <img src="images/table.webp" width="1500" height="1125" alt="Breakfast seen from above on a wooden table: brown eggs on a plate, olives, figs, honey, coffee in a blue cup and a jug." loading="lazy">
+  </picture>
+  <div>
+    <h2 id="brh" class="big">8 to 10.30</h2>
+    <p>Breakfast on the terrace, included in every rate. Eggs, olives, figs when they are in, honey, bread from the lane behind us and coffee for as long as you sit.</p>
+    <p>Early boat? Tell us the night before and we leave a tray outside your door. Tell us about allergies when you book.</p>
+  </div>
+</section>
+
+<section class="visit" id="visit" aria-labelledby="vh">
+  <h2 id="vh">Before you come</h2>
+  <div class="facts">
+    <div>
+      <h3>Getting here</h3>
+      <p>Ninesill, 9 Sea Steps, Porto Verin (a sample address in an invented town).</p>
+      <ul>
+        <li>By bus: stop at Harbour Square, then five minutes on foot, including 40 steps.</li>
+        <li>By car: park at the upper car park. The lane is too narrow to drive.</li>
+        <li>With heavy bags: message us your arrival time and we meet you at the square.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Access</h3>
+      <ul>
+        <li>Room 1 is on the ground floor. It has its own step-free door on the harbour lane, a 90 cm doorway and a level shower.</li>
+        <li>Rooms 2 to 9 are up stone stairs with a rope rail. There is no lift.</li>
+        <li>The main front door, used by the other rooms, has a 4 cm step. Assistance dogs are welcome.</li>
+        <li>Ask for measurements or photographs of any doorway before you book.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Arriving and leaving</h3>
+      <ul>
+        <li>Arrive from 15:00. Leave by 11:00. We can keep bags.</li>
+        <li>After 20:00, use the door code we send that morning.</li>
+        <li>Open all year in this sample.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Cancelling</h3>
+      <ul>
+        <li>Free until 7 days before you arrive.</li>
+        <li>From 7 days to 48 hours before, we charge the first night.</li>
+        <li>Within 48 hours, or if you do not arrive, we charge the whole stay.</li>
+        <li>If we can let the room again, we charge nothing.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <p class="big">Ninesill</p>
+  <p>9 Sea Steps, Porto Verin<br><a href="mailto:rooms@example.com">rooms@example.com</a><br><a href="tel:+000000000">+00 0000 0000</a></p>
+  <p>Desk open 08:00 to 20:00<br>Breakfast 08:00 to 10:30<br><a href="#book">Choose your window</a></p>
+  <p>A sample website. The hotel, town, prices and availability are invented.<br>The pictures are renders made in Blender.</p>
+</footer>
+
+<script>
+(() => {
+  'use strict';
+  const $ = (s, el = document) => el.querySelector(s);
+
+  /* ---------- the day ---------- */
+  const root = document.documentElement, day = $('.day'), hours = [...document.querySelectorAll('.hour')];
+  const pics = hours.map(h => $('picture', h)), links = [...document.querySelectorAll('.dial a')], dial = $('.dial'), title = $('.title');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  let queued = 0;
+  const stage = $('.stage'), nav = $('nav');
+  // On narrow screens the title sits above the stage, so the day starts below it.
+  const lead = () => getComputedStyle(title).position === 'absolute' ? 0 : title.offsetHeight;
+  const span = () => (day.offsetHeight - lead() - stage.offsetHeight) / (hours.length - 1);
+  function paint() {
+    queued = 0;
+    if (!root.classList.contains('sticky')) return;
+    const t = Math.min(hours.length - 1, Math.max(0, (nav.offsetHeight - day.getBoundingClientRect().top - lead()) / span()));
+    const now = Math.round(t);
+    pics.forEach((p, i) => {
+      // Each later hour fades in over the one before, in the middle of the step between them.
+      const o = i === 0 ? 1 : Math.min(1, Math.max(0, (t - (i - 1) - .25) / .5));
+      p.style.setProperty('--o', o.toFixed(3));
+    });
+    hours.forEach((h, i) => h.classList.toggle('on', i === now));
+    links.forEach((a, i) => i === now ? a.setAttribute('aria-current', 'step') : a.removeAttribute('aria-current'));
+    dial.style.color = getComputedStyle(hours[now]).getPropertyValue('--fg');
+    title.style.setProperty('--t', Math.max(0, 1 - t * 5).toFixed(3));
+  }
+  const queue = () => { if (!queued) queued = requestAnimationFrame(paint); };
+  function mode() {
+    // Very short windows (a phone on its side) keep the plain stacked page.
+    root.classList.toggle('sticky', !calm.matches && innerHeight >= 520);
+    if (!root.classList.contains('sticky')) { title.style.removeProperty('--t'); hours.forEach(h => h.classList.remove('on')); }
+    paint();
+    requestAnimationFrame(() => root.classList.add('ready'));
+  }
+  links.forEach((a, i) => a.addEventListener('click', e => {
+    if (!root.classList.contains('sticky')) return;
+    e.preventDefault();
+    scrollTo({ top: day.getBoundingClientRect().top + scrollY - nav.offsetHeight + lead() + i * span(), behavior: 'smooth' });
+  }));
+  addEventListener('scroll', queue, { passive: true });
+  addEventListener('resize', mode);
+  calm.addEventListener('change', mode);
+  mode();
+
+  /* ---------- booking (sample data) ---------- */
+  const TYPES = {
+    sea:    { name: 'Sea room', rate: 140, img: 'room-sea', alt: 'Sea room: a wide arched window, a bed with a clay-red throw and a wooden chair.', text: 'Sea room. A wide arched window over the water, with a sill deep enough to sit on.' },
+    corner: { name: 'Corner room', rate: 165, img: 'room-corner', alt: 'Corner room: a blue throw, and a chair beside the curtain and open window.', text: 'Corner room. A chair turned to the window, a blue throw and light from the side.' },
+    tall:   { name: 'Tall window', rate: 190, img: 'room-tall', alt: 'Tall window room: a narrow arched window reaching almost to the floor, and a bed with an oat throw.', text: 'Tall window. An arch that runs nearly to the floor, so you see the sea from the bed.' }
+  };
+  const ROOMS = [[1, 'sea', 'ground floor, step-free'], [2, 'sea', 'first floor'], [3, 'corner', 'first floor'], [4, 'tall', 'first floor'],
+    [5, 'sea', 'second floor'], [6, 'corner', 'second floor'], [7, 'tall', 'second floor'], [8, 'sea', 'top floor'], [9, 'tall', 'top floor, roof door']];
+  const WEEKEND = 20, TAX = 3, DAY = 864e5;
+  const now = new Date();
+  // Dates are whole UTC days, so clock changes never add or lose a night.
+  const today = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / DAY);
+  const last = today + 365;
+  const date = n => new Date(n * DAY);
+  const fmt = (n, o) => date(n).toLocaleDateString('en-GB', { timeZone: 'UTC', ...o });
+  const short = n => fmt(n, { weekday: 'short', day: 'numeric', month: 'short' });
+  const euro = n => '€' + n.toLocaleString('en-GB');
+  // Invented but steady: each room is let in short blocks, so the calendar looks like a real one.
+  const taken = (room, n) => { const block = Math.floor((n + room * 2) / 3); return ((block * 7919 + room * 104729) % 23) < 6; };
+  const clash = (room, a, b) => { for (let n = a; n < b; n++) if (taken(room, n)) return true; return false; };
+  const rate = (type, n) => TYPES[type].rate + ([5, 6].includes(date(n).getUTCDay()) ? WEEKEND : 0);
+
+  let room = 1, from = null, to = null, month = 0, focus = today;
+  const roomsEl = $('#rooms'), monthsEl = $('#months'), sumEl = $('#sum'), copyBtn = $('#copy'), said = $('#said');
+  const typeOf = n => ROOMS[n - 1][1];
+
+  roomsEl.innerHTML = ROOMS.map(([n, t, where]) =>
+    `<li><label><input type="radio" name="room" value="${n}"${n === 1 ? ' checked' : ''}><span class="no">${n}</span><span><span class="name">${TYPES[t].name}</span><small data-where="${where}">${where}</small></span><span class="price">from ${euro(TYPES[t].rate)}</span></label></li>`).join('');
+
+  const monthStart = off => { const d = date(today); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + off, 1) / DAY; };
+  const twoUp = matchMedia('(min-width: 720px)');
+  const shown = () => twoUp.matches ? 2 : 1;
+  // While choosing the leaving day, any day up to the next taken night is allowed.
+  const canLeave = n => from !== null && to === null && n > from && !clash(room, from, n);
+  const canArrive = n => n >= today && n <= last && !taken(room, n);
+  // With only a few days of this month left, open on the next one.
+  if (monthStart(1) - today < 7) { month = 1; focus = monthStart(1); }
+
+  function calendar() {
+    monthsEl.innerHTML = Array.from({ length: shown() }, (_, k) => {
+      const start = monthStart(month + k), end = monthStart(month + k + 1);
+      const name = fmt(start, { month: 'long', year: 'numeric' });
+      let cells = '<td></td>'.repeat((date(start).getUTCDay() + 6) % 7);
+      for (let n = start; n < end; n++) {
+        const past = n < today || n > last, leave = canLeave(n), off = !(leave || canArrive(n));
+        const end_ = n === from || n === to, mid = from !== null && to !== null && n > from && n < to;
+        const state = past ? 'not open' : n === from ? 'arrival' : n === to ? 'departure' : mid ? 'in your stay' : off ? 'taken' : taken(room, n) ? 'taken at night, free to leave' : 'free';
+        cells += `<td><button type="button" data-n="${n}" tabindex="${n === focus ? 0 : -1}" class="${past ? 'past' : ''}${end_ ? ' end' : mid ? ' in' : ''}" aria-pressed="${end_}" ${off && !end_ ? 'aria-disabled="true"' : ''} aria-label="${fmt(n, { day: 'numeric', month: 'long', year: 'numeric' })}, ${state}">${date(n).getUTCDate()}</button></td>`;
+        if ((date(n).getUTCDay() === 0) && n < end - 1) cells += '</tr><tr>';
+      }
+      const head = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'].map(d => `<th scope="col" abbr="${d}">${d.slice(0, 2)}</th>`).join('');
+      return `<table><caption>${name}</caption><thead><tr>${head}</tr></thead><tbody><tr>${cells}</tr></tbody></table>`;
+    }).join('');
+    $('#prev').disabled = month === 0;
+    $('#next').disabled = monthStart(month + shown()) > last;
+  }
+
+  function summary() {
+    const t = TYPES[typeOf(room)], rows = [['Room', `${room}, ${t.name.toLowerCase()}`], ['Arrive', from === null ? 'choose a day' : short(from)], ['Leave', to === null ? (from === null ? '' : 'choose a day') : short(to)]];
+    let total = null;
+    if (from !== null && to !== null) {
+      const nights = to - from; let week = 0, end = 0;
+      for (let n = from; n < to; n++) rate(typeOf(room), n) > t.rate ? end++ : week++;
+      if (week) rows.push([`${week} night${week > 1 ? 's' : ''} at ${euro(t.rate)}`, euro(week * t.rate)]);
+      if (end) rows.push([`${end} Fri or Sat night${end > 1 ? 's' : ''} at ${euro(t.rate + WEEKEND)}`, euro(end * (t.rate + WEEKEND))]);
+      rows.push([`Town tax, ${euro(TAX)} a night`, euro(nights * TAX)], ['Breakfast', 'included']);
+      total = week * t.rate + end * (t.rate + WEEKEND) + nights * TAX;
+    }
+    sumEl.innerHTML = rows.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('') +
+      `<dt class="total">${total === null ? 'No total yet' : 'Total'}</dt><dd class="total">${total === null ? '' : euro(total)}</dd>`;
+    copyBtn.disabled = total === null;
+    return total;
+  }
+
+  function list() {
+    roomsEl.querySelectorAll('li').forEach((li, i) => {
+      const n = i + 1, busy = from !== null && (to === null ? taken(n, from) : clash(n, from, to)), small = $('small', li);
+      li.classList.toggle('taken', busy);
+      small.textContent = busy ? 'taken on your dates' : small.dataset.where;
+    });
+  }
+
+  function render(keep) {
+    const had = keep && monthsEl.contains(document.activeElement);
+    calendar(); list(); summary();
+    if (had) $(`[data-n="${focus}"]`, monthsEl)?.focus();
+  }
+
+  function view() {
+    const t = TYPES[typeOf(room)], img = $('#roomimg');
+    img.src = `images/${t.img}.webp`; img.alt = t.alt; $('#roomtext').textContent = t.text;
+  }
+
+  roomsEl.addEventListener('change', e => {
+    room = +e.target.value; said.textContent = '';
+    view();
+    if (from !== null && (to === null ? taken(room, from) : clash(room, from, to))) {
+      from = to = null;
+      said.textContent = `Room ${room} is taken then, so the dates are cleared. Choose again.`;
+    }
+    render();
+  });
+
+  monthsEl.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const n = +b.dataset.n; focus = n; said.textContent = '';
+    if (from !== null && to === null && canLeave(n)) to = n;
+    else if (canArrive(n)) { from = n; to = null; said.textContent = `Arriving ${short(n)}. Now choose the morning you leave.`; }
+    else {
+      said.textContent = from !== null && to === null && n > from ? 'A night in between is taken. Choose an earlier day or clear the dates.' : n < today || n > last ? 'That day is not open for booking.' : 'That night is taken in this room.';
+      return;
+    }
+    render(true);
+    if (to !== null) said.textContent = `${to - from} night${to - from > 1 ? 's' : ''}, ${$('dd.total', sumEl).textContent} in all.`;
+  });
+
+  monthsEl.addEventListener('keydown', e => {
+    const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key];
+    if (!step || !e.target.dataset.n) return;
+    e.preventDefault();
+    focus = Math.min(last, Math.max(today, +e.target.dataset.n + step));
+    while (focus < monthStart(month)) month--;
+    while (focus >= monthStart(month + shown())) month++;
+    render(); $(`[data-n="${focus}"]`, monthsEl).focus();
+  });
+
+  function turn(by) {
+    month = Math.max(0, month + by);
+    focus = Math.max(today, monthStart(month));
+    render();
+  }
+  $('#prev').addEventListener('click', () => turn(-1));
+  $('#next').addEventListener('click', () => turn(1));
+  $('#clear').addEventListener('click', () => { from = to = null; said.textContent = 'Dates cleared.'; render(); });
+  twoUp.addEventListener('change', () => render());
+
+  copyBtn.addEventListener('click', async () => {
+    const text = `Ninesill (sample): room ${room}, ${TYPES[typeOf(room)].name.toLowerCase()}, arrive ${short(from)}, leave ${short(to)}, total ${$('dd.total', sumEl).textContent}.`;
+    try { await navigator.clipboard.writeText(text); said.textContent = 'Copied. Paste it into your message to us.'; }
+    catch { said.textContent = 'Copying is blocked here. Your details: ' + text; }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
