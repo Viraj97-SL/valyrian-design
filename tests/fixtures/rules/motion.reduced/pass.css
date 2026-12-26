@@ -1,0 +1,4 @@
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes rise { from { opacity: 0; } }
+  .card { animation: rise .4s; }
+}

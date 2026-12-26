@@ -1,0 +1,14 @@
+{
+  "name": "valyrian-design-mcp",
+  "version": "0.1.0",
+  "description": "Read-only MCP server for the valyrian-design guides, patterns and rules",
+  "license": "MIT",
+  "type": "module",
+  "private": true,
+  "bin": { "valyrian-design-mcp": "server.mjs" },
+  "engines": { "node": ">=20" },
+  "repository": { "type": "git", "url": "git+https://github.com/Viraj97-SL/valyrian-design.git", "directory": "packages/mcp-server" },
+  "scripts": { "test": "node --test test/*.test.mjs" },
+  "dependencies": { "@modelcontextprotocol/server": "2.6.0", "zod": "^4.2.0" },
+  "devDependencies": { "@modelcontextprotocol/client": "2.6.0" }
+}

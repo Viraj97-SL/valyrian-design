@@ -1,0 +1,11 @@
+{
+  "name": "valyrian-design-repo",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build:rules": "node scripts/build-rules.mjs",
+    "check:rules": "node scripts/build-rules.mjs --check",
+    "test": "node --test tests/*.test.mjs"
+  }
+}

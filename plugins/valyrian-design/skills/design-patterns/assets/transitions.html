@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transition patterns: the Lending Kite Library (fictional)</title>
+<script>document.documentElement.classList.add('js');</script>
+<style>
+/* ------------------------------------------------------------------
+   PATTERN 1 and 2: list to detail, and filter with reordering.
+   Without the script every kite and every detail is on the page and the
+   links jump to them. With it, one view shows at a time.
+   ------------------------------------------------------------------ */
+:root {
+  --t-move: 380ms;                        /* shared element travelling */
+  --t-fade: 160ms;                        /* everything else */
+  --t-dialog-in: 240ms;
+  --t-dialog-out: 150ms;
+  --ease-move: cubic-bezier(.3, 0, .1, 1);
+  --ease-in: cubic-bezier(.2, 0, 0, 1);
+}
+.js [data-view][hidden] { display: none; }
+[data-detail] [data-art] { view-transition-name: kite-art; }     /* only one detail is ever displayed */
+
+/* Clicks reach the page while a transition plays, so nobody has to wait for it. */
+::view-transition { pointer-events: none; }
+::view-transition-group(*) { animation-duration: var(--t-move); animation-timing-function: var(--ease-move); }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: var(--t-fade); }
+/* The two pictures are the same drawing, so show only the new one. */
+::view-transition-old(kite-art) { display: none; }
+::view-transition-new(kite-art) { animation: none; }
+::view-transition-image-pair(kite-art) { isolation: auto; }
+
+/* Backstop. The script already skips the transition when motion is reduced. */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
+
+/* ------------------------------------------------------------------
+   PATTERN 3: dialog enter and exit. Closed is the base state; the
+   transition is an extra on top of native open and close.
+   ------------------------------------------------------------------ */
+dialog::backdrop { background: rgb(9 28 44 / .55); }
+@media (prefers-reduced-motion: no-preference) {
+  dialog, dialog::backdrop {
+    opacity: 0;
+    transition: opacity var(--t-dialog-out) ease-out, translate var(--t-dialog-out) ease-out,
+      overlay var(--t-dialog-out) allow-discrete, display var(--t-dialog-out) allow-discrete;
+  }
+  dialog { translate: 0 1rem; }
+  dialog[open], dialog[open]::backdrop { opacity: 1; translate: 0 0; transition-duration: var(--t-dialog-in); transition-timing-function: var(--ease-in); }
+  @starting-style { dialog[open], dialog[open]::backdrop { opacity: 0; } dialog[open] { translate: 0 2rem; } }
+}
+dialog { overscroll-behavior: contain; }
+
+/* ------------------------------------------------------------------
+   Demo look. A sky with kites in it. No boxes: the drawings are the layout.
+   ------------------------------------------------------------------ */
+:root {
+  --sky: #a9d3ea; --ink: #0b2438; --soft: #2b4a61; --paper: #fdfdfb; --accent: #c22a12; --line: #6fa2bf;
+  --display: "Gill Sans Nova", "Gill Sans", "Trebuchet MS", Carlito, Candara, sans-serif;
+  --gutter: clamp(1.25rem, 4.5vw, 5rem);
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100svh; background: var(--sky); color: var(--ink); font: 1.0625rem/1.5 var(--display); }
+h1, h2, h3, p, ul, dl, dd, fieldset { margin: 0; padding: 0; border: 0; }
+ul { list-style: none; }
+h1, h2, h3 { font-weight: 700; letter-spacing: -.02em; line-height: 1.02; text-wrap: balance; }
+a { color: inherit; text-underline-offset: .2em; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
+[tabindex="-1"]:focus { outline: none; }  /* headings that receive focus from the script */
+[tabindex="-1"]:focus-visible { outline: 3px solid var(--ink); outline-offset: 6px; }
+[hidden] { display: none !important; }
+
+.list { padding: clamp(1.5rem, 3.5vw, 3rem) var(--gutter) 5rem; }
+.list h1 { font-size: clamp(2.75rem, 1.4rem + 5.2vw, 6.25rem); max-width: 12ch; }
+.intro { margin-top: 1rem; max-width: 34rem; font-size: 1.1875rem; }
+.filters { display: flex; flex-wrap: wrap; gap: 1.25rem 3rem; margin-top: 2.25rem; }
+.filters fieldset { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem 1.1rem; min-width: 0; }
+.filters legend { float: left; margin-right: .25rem; padding: 0; font-weight: 700; }
+.filters label { position: relative; cursor: pointer; padding: .35rem 0; }
+.filters input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.filters span { border-bottom: 3px solid transparent; padding-bottom: .1rem; }
+.filters label:hover span { border-color: var(--line); }
+.filters input:checked + span { border-color: var(--accent); font-weight: 700; }
+.filters input:focus-visible + span { outline: 3px solid var(--ink); outline-offset: 4px; }
+.count { margin-top: 1rem; color: var(--soft); min-height: 1.5em; }
+
+.kites { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.25rem 1.25rem; margin-top: 1.5rem; }
+.kites a { display: block; text-decoration: none; }
+.kites svg { display: block; width: 100%; height: auto; }
+.kites h2 { font-size: 1.3rem; margin-top: .5rem; width: fit-content; }
+.kites p { color: var(--soft); line-height: 1.3; margin-top: .2rem; }
+.kites a:hover h2 { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .15em; }
+@media (min-width: 48rem) { .kites { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3rem 2.5rem; } }
+@media (min-width: 70rem) {
+  .kites { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem 3.5rem; }
+  .kites svg { height: 19rem; }
+  .kites li:nth-child(even) { padding-top: 3.5rem; }     /* kites do not fly in rows */
+}
+.empty { margin-top: 3rem; font-size: 1.5rem; max-width: 26rem; line-height: 1.3; }
+button { font: 700 1.0625rem/1.1 var(--display); cursor: pointer; border: 0; padding: 1rem 1.4rem; background: var(--accent); color: #fff; }
+button:hover { background: #9c1e0a; }
+button.plain { background: none; color: inherit; text-decoration: underline; text-underline-offset: .2em; padding: 1rem .25rem; }
+.empty button { margin-top: 1rem; }
+
+.detail { padding: clamp(1.25rem, 3vw, 2.5rem) var(--gutter) 4rem; }
+.detail .back { display: inline-block; padding: .4rem 0; font-weight: 700; }
+.detail h2 { font-size: clamp(3rem, 1.5rem + 6vw, 7rem); width: fit-content; }
+.detail svg { display: block; width: min(100%, 24rem); height: auto; margin: 1rem auto; }
+.detail .lead { font-size: 1.25rem; line-height: 1.45; max-width: 32rem; margin-top: 1rem; }
+.detail dl { display: grid; grid-template-columns: auto 1fr; gap: .5rem 1.5rem; margin: 1.75rem 0; }
+.detail dt { color: var(--soft); }
+.detail dd { font-weight: 700; }
+.js .noscript-only { display: none; }
+html:not(.js) .script-only { display: none; }
+@media (min-width: 60rem) {
+  .detail { display: grid; grid-template: auto 1fr / 1fr 1fr; column-gap: 5vw; }
+  .js .detail { min-height: 100svh; }
+  .detail .back { grid-column: 1 / -1; justify-self: start; }
+  .detail svg { grid-column: 1; width: auto; max-width: 100%; height: min(78svh, 46rem); margin: 0 auto; align-self: center; }
+  .detail .text { grid-column: 2; align-self: center; }
+}
+
+dialog { width: min(30rem, calc(100vw - 2rem)); max-height: calc(100svh - 2rem); overflow: auto; border: 0; padding: clamp(1.5rem, 5vw, 2.25rem); background: var(--paper); color: var(--ink); }
+dialog h3 { font-size: 2rem; }
+dialog form { display: grid; gap: 1.1rem; margin-top: 1.25rem; }
+dialog label { display: grid; gap: .3rem; font-weight: 700; }
+dialog :is(input, select) { font: 400 1.0625rem/1.3 var(--display); color: inherit; background: #fff; border: 1px solid #5b7486; border-radius: 0; padding: .7rem; width: 100%; }
+dialog .actions { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; margin-top: .4rem; }
+@media (max-width: 40rem) { dialog { margin: auto auto 0; width: 100vw; max-width: 100vw; } }
+.receipt { margin-top: 1rem; font-weight: 700; }
+.foot { padding: 0 var(--gutter) 2rem; color: var(--soft); }
+</style>
+</head>
+<body>
+<main>
+
+<section class="list" data-view="list" id="list" aria-labelledby="list-h">
+  <h1 id="list-h" tabindex="-1">The Lending Kite Library</h1>
+  <p class="intro">Eight kites, lent for a week at a time from the old lifeboat shed. Bring them back in one piece, or in all of the pieces.</p>
+
+  <!-- Unhidden by the script: a filter that cannot work should not be shown. -->
+  <form class="filters" hidden>
+    <fieldset><legend>Wind</legend>
+      <label><input type="radio" name="wind" value="" checked><span>Any</span></label>
+      <label><input type="radio" name="wind" value="light"><span>Light</span></label>
+      <label><input type="radio" name="wind" value="steady"><span>Steady</span></label>
+      <label><input type="radio" name="wind" value="strong"><span>Strong</span></label>
+    </fieldset>
+    <fieldset><legend>Lines</legend>
+      <label><input type="radio" name="lines" value="" checked><span>Either</span></label>
+      <label><input type="radio" name="lines" value="1"><span>One</span></label>
+      <label><input type="radio" name="lines" value="2"><span>Two</span></label>
+    </fieldset>
+    <fieldset><legend>Order</legend>
+      <label><input type="radio" name="sort" value="" checked><span>Name</span></label>
+      <label><input type="radio" name="sort" value="span"><span>Widest first</span></label>
+    </fieldset>
+  </form>
+  <p class="count" role="status" data-count></p>
+
+  <ul class="kites" data-items>
+    <li data-id="bellwether" data-wind="steady" data-lines="1" data-span="110"><a href="#bellwether" data-open="bellwether"><svg viewBox="0 0 200 300" data-art aria-hidden="true"><use href="#k-bellwether"/></svg><h2 data-name>Bellwether</h2><p>Steady wind, 110 cm wide</p></a></li>
+    <li data-id="coalface" data-wind="strong" data-lines="2" data-span="180"><a href="#coalface" data-open="coalface"><svg viewBox="0 0 200 300" data-art aria-hidden="true"><use href="#k-coalface"/></svg><h2 data-name>Coalface</h2><p>Strong wind, 180 cm wide</p></a></li>
+    <li data-id="fishwife" data-wind="light" data-lines="1" data-span="140"><a href="#fishwife" data-open="fishwife"><svg viewBox="0 0 200 300" data-art aria-hidden="true"><use href="#k-fishwife"/></svg><h2 data-name>Fishwife</h2><p>Light wind, 140 cm wide</p></a></li>
+    <li data-id="gable-end" data-wind="steady" data-lines="1" data-span="95"><a href="#gable-end" data-open="gable-end"><svg viewBox="0 0 200 300" data-art aria-hidden="true"><use href="#k-gable-end"/></svg><h2 data-name>Gable End</h2><p>Steady wind, 95 cm wide</p></a></li>
+    <li data-id="long-meg" data-wind="strong" data-lines="1" data-span="70"><a href="#long-meg" data-open="long-meg"><svg viewBox="0 0 200 300" data-art aria-hidden="true"><use href="#k-long-meg"/></svg><h2 data-name>Long Meg</h2><p>Strong wind, 70 cm wide</p></a></li>
+    <li data-id="night-heron" data-wind="light" data-lines="2" data-span="210"><a href="#night-heron" data-open="night-heron"><svg viewBox="0 0 200 300" data-art aria-hidden="true"><use href="#k-night-heron"/></svg><h2 data-name>Night Heron</h2><p>Light wind, 210 cm wide</p></a></li>
+    <li data-id="six-bells" data-wind="strong" data-lines="2" data-span="160"><a href="#six-bells" data-open="six-bells"><svg viewBox="0 0 200 300" data-art aria-hidden="true"><use href="#k-six-bells"/></svg><h2 data-name>Six Bells</h2><p>Strong wind, 160 cm wide</p></a></li>
+    <li data-id="washday" data-wind="light" data-lines="1" data-span="125"><a href="#washday" data-open="washday"><svg viewBox="0 0 200 300" data-art aria-hidden="true"><use href="#k-washday"/></svg><h2 data-name>Washday</h2><p>Light wind, 125 cm wide</p></a></li>
+  </ul>
+  <div class="empty" data-empty hidden><p>No kite in the shed fits both. Strong winds and a single line are how we lost the ninth.</p><button type="button" data-clear>Show all eight</button></div>
+</section>
+
+<article class="detail" data-view="detail" data-detail id="bellwether" aria-labelledby="bellwether-h">
+  <a class="back" href="#list" data-back>Back to all the kites</a>
+  <svg viewBox="0 0 200 300" data-art aria-hidden="true"><use href="#k-bellwether"/></svg>
+  <div class="text">
+    <h2 id="bellwether-h" data-name tabindex="-1">Bellwether</h2>
+    <p class="lead">A diamond that finds the wind before you do. Start here if you have never flown one, or if you have and it went badly.</p>
+    <dl><dt>Wind</dt><dd>Steady</dd><dt>Lines</dt><dd>One</dd><dt>Width</dt><dd>110 cm</dd><dt>Made of</dt><dd>Paper and spruce</dd></dl>
+    <button type="button" class="script-only" data-borrow="Bellwether">Borrow Bellwether</button>
+    <p class="noscript-only">Ask for it at the shed: Friday 4 to 7, weekends 9 to 1.</p>
+    <p class="receipt" role="status" data-receipt></p>
+  </div>
+</article>
+
+<article class="detail" data-view="detail" data-detail id="coalface" aria-labelledby="coalface-h">
+  <a class="back" href="#list" data-back>Back to all the kites</a>
+  <svg viewBox="0 0 200 300" data-art aria-hidden="true"><use href="#k-coalface"/></svg>
+  <div class="text">
+    <h2 id="coalface-h" data-name tabindex="-1">Coalface</h2>
+    <p class="lead">Fast, loud and not fond of beginners. Wear gloves, and tell people where you will be standing.</p>
+    <dl><dt>Wind</dt><dd>Strong</dd><dt>Lines</dt><dd>Two</dd><dt>Width</dt><dd>180 cm</dd><dt>Made of</dt><dd>Ripstop and carbon</dd></dl>
+    <button type="button" class="script-only" data-borrow="Coalface">Borrow Coalface</button>
+    <p class="noscript-only">Ask for it at the shed: Friday 4 to 7, weekends 9 to 1.</p>
+    <p class="receipt" role="status" data-receipt></p>
+  </div>
+</article>
+
+<article class="detail" data-view="detail" data-detail id="fishwife" aria-labelledby="fishwife-h">
+  <a class="back" href="#list" data-back>Back to all the kites</a>
+  <svg viewBox="0 0 200 300" data-art aria-hidden="true"><use href="#k-fishwife"/></svg>
+  <div class="text">
+    <h2 id="fishwife-h" data-name tabindex="-1">Fishwife</h2>
+    <p class="lead">Swims rather than flies. The mouth is a hoop, so the lightest air fills it and the whole body moves.</p>
+    <dl><dt>Wind</dt><dd>Light</dd><dt>Lines</dt><dd>One</dd><dt>Width</dt><dd>140 cm</dd><dt>Made of</dt><dd>Printed cotton</dd></dl>
+    <button type="button" class="script-only" data-borrow="Fishwife">Borrow Fishwife</button>
+    <p class="noscript-only">Ask for it at the shed: Friday 4 to 7, weekends 9 to 1.</p>
+    <p class="receipt" role="status" data-receipt></p>
+  </div>
+</article>
+
+<article class="detail" data-view="detail" data-detail id="gable-end" aria-labelledby="gable-end-h">
+  <a class="back" href="#list" data-back>Back to all the kites</a>
+  <svg viewBox="0 0 200 300" data-art aria-hidden="true"><use href="#k-gable-end"/></svg>
+  <div class="text">
+    <h2 id="gable-end-h" data-name tabindex="-1">Gable End</h2>
+    <p class="lead">A box kite from the days when they carried weather instruments. Ugly on the ground and immovable once it is up.</p>
+    <dl><dt>Wind</dt><dd>Steady</dd><dt>Lines</dt><dd>One</dd><dt>Width</dt><dd>95 cm</dd><dt>Made of</dt><dd>Calico and ash</dd></dl>
+    <button type="button" class="script-only" data-borrow="Gable End">Borrow Gable End</button>
+    <p class="noscript-only">Ask for it at the shed: Friday 4 to 7, weekends 9 to 1.</p>
+    <p class="receipt" role="status" data-receipt></p>
+  </div>
+</article>
+
+<article class="detail" data-view="detail" data-detail id="long-meg" aria-labelledby="long-meg-h">
+  <a class="back" href="#list" data-back>Back to all the kites</a>
+  <svg viewBox="0 0 200 300" data-art aria-hidden="true"><use href="#k-long-meg"/></svg>
+  <div class="text">
+    <h2 id="long-meg-h" data-name tabindex="-1">Long Meg</h2>
+    <p class="lead">Nine discs and one bad temper. She needs two people to launch and a third to say she is not tangled.</p>
+    <dl><dt>Wind</dt><dd>Strong</dd><dt>Lines</dt><dd>One</dd><dt>Width</dt><dd>70 cm</dd><dt>Made of</dt><dd>Silk, nine discs</dd></dl>
+    <button type="button" class="script-only" data-borrow="Long Meg">Borrow Long Meg</button>
+    <p class="noscript-only">Ask for it at the shed: Friday 4 to 7, weekends 9 to 1.</p>
+    <p class="receipt" role="status" data-receipt></p>
+  </div>
+</article>
+
+<article class="detail" data-view="detail" data-detail id="night-heron" aria-labelledby="night-heron-h">
+  <a class="back" href="#list" data-back>Back to all the kites</a>
+  <svg viewBox="0 0 200 300" data-art aria-hidden="true"><use href="#k-night-heron"/></svg>
+  <div class="text">
+    <h2 id="night-heron-h" data-name tabindex="-1">Night Heron</h2>
+    <p class="lead">Slow enough to fly indoors with the doors open. Most people talk quietly while it is up.</p>
+    <dl><dt>Wind</dt><dd>Light</dd><dt>Lines</dt><dd>Two</dd><dt>Width</dt><dd>210 cm</dd><dt>Made of</dt><dd>Icarex and carbon</dd></dl>
+    <button type="button" class="script-only" data-borrow="Night Heron">Borrow Night Heron</button>
+    <p class="noscript-only">Ask for it at the shed: Friday 4 to 7, weekends 9 to 1.</p>
+    <p class="receipt" role="status" data-receipt></p>
+  </div>
+</article>
+
+<article class="detail" data-view="detail" data-detail id="six-bells" aria-labelledby="six-bells-h">
+  <a class="back" href="#list" data-back>Back to all the kites</a>
+  <svg viewBox="0 0 200 300" data-art aria-hidden="true"><use href="#k-six-bells"/></svg>
+  <div class="text">
+    <h2 id="six-bells-h" data-name tabindex="-1">Six Bells</h2>
+    <p class="lead">A six-sided fighting kite from the painted end of the shed. It turns when you slacken the line, which takes a week to believe.</p>
+    <dl><dt>Wind</dt><dd>Strong</dd><dt>Lines</dt><dd>Two</dd><dt>Width</dt><dd>160 cm</dd><dt>Made of</dt><dd>Paper, bamboo, paint</dd></dl>
+    <button type="button" class="script-only" data-borrow="Six Bells">Borrow Six Bells</button>
+    <p class="noscript-only">Ask for it at the shed: Friday 4 to 7, weekends 9 to 1.</p>
+    <p class="receipt" role="status" data-receipt></p>
+  </div>
+</article>
+
+<article class="detail" data-view="detail" data-detail id="washday" aria-labelledby="washday-h">
+  <a class="back" href="#list" data-back>Back to all the kites</a>
+  <svg viewBox="0 0 200 300" data-art aria-hidden="true"><use href="#k-washday"/></svg>
+  <div class="text">
+    <h2 id="washday-h" data-name tabindex="-1">Washday</h2>
+    <p class="lead">Sewn from eleven shirts and a pillowcase. No sticks at all, so it folds into a pocket and survives children.</p>
+    <dl><dt>Wind</dt><dd>Light</dd><dt>Lines</dt><dd>One</dd><dt>Width</dt><dd>125 cm</dd><dt>Made of</dt><dd>Old shirts</dd></dl>
+    <button type="button" class="script-only" data-borrow="Washday">Borrow Washday</button>
+    <p class="noscript-only">Ask for it at the shed: Friday 4 to 7, weekends 9 to 1.</p>
+    <p class="receipt" role="status" data-receipt></p>
+  </div>
+</article>
+
+<!-- One dialog serves every kite. Native <dialog> gives the focus trap, Escape,
+     the inert page behind it and focus return. -->
+<dialog aria-labelledby="borrow-h" id="borrow">
+  <h3 id="borrow-h">Borrow <span data-borrow-name>a kite</span></h3>
+  <form method="dialog">
+    <label for="b-name">Your name<input id="b-name" name="name" autocomplete="name" required></label>
+    <label for="b-day">Collect it on<select id="b-day" name="day"><option>Friday, 4 to 7</option><option>Saturday, 9 to 1</option><option>Sunday, 9 to 1</option></select></label>
+    <div class="actions"><button value="hold">Hold it for me</button><button class="plain" value="cancel" formnovalidate>Not now</button></div>
+  </form>
+</dialog>
+</main>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="k-bellwether" viewBox="0 0 200 300"><path d="M100 14 178 92 100 190 22 92z" fill="#c22a12"/><path d="M100 14v78h78z" fill="#f6c62d"/><path d="M100 190V92H22z" fill="#13212e"/><path d="M100 14v176M22 92h156" stroke="#fdfdfb" stroke-width="2.5"/><path d="M100 190c-26 22 22 34 0 58s18 34-6 54" fill="none" stroke="#13212e" stroke-width="3"/><path d="M112 214l-13-7v14l26-14v14z" fill="#c22a12"/><path d="M92 240l-13-7v14l26-14v14z" fill="#f6c62d"/></symbol>
+  <symbol id="k-coalface" viewBox="0 0 200 300"><path d="M100 60 194 168 116 150 100 176 84 150 6 168z" fill="#13212e"/><path d="M100 60 116 150 100 176 84 150z" fill="#c22a12"/><path d="M100 60 6 168l32-7zM100 60l94 108-32-7z" fill="#ef7d1a"/><path d="M84 150l-8 90M116 150l8 90" stroke="#13212e" stroke-width="1.5"/></symbol>
+  <symbol id="k-fishwife" viewBox="0 0 200 300"><path d="M58 34c34-22 82-10 92 26 12 46-34 62-30 104l26 46-46-14-40 22 12-50C40 142 22 60 58 34z" fill="#ef7d1a"/><path d="M58 34c34-22 82-10 92 26l-100 12c-2-16 0-30 8-38z" fill="#fdfdfb"/><circle cx="116" cy="40" r="11" fill="#13212e"/><path d="M52 90c18 14 34-8 50 4s28-6 42-4M56 114c16 12 28-8 42 2s22-2 34-4M62 136c14 10 22-6 34 2s16 0 26-2" fill="none" stroke="#c22a12" stroke-width="6"/><path d="M60 218l12-50 48-4 26 46-46-14z" fill="#c22a12"/></symbol>
+  <symbol id="k-gable-end" viewBox="0 0 200 300"><path d="M40 48l46-24 74 18-46 26z" fill="#13212e"/><path d="M40 48v52l74 20v-52z" fill="#f6c62d"/><path d="M114 68v52l46-26v-52z" fill="#ef7d1a"/><path d="M40 150l46-24 74 18-46 26z" fill="#13212e"/><path d="M40 150v52l74 20v-52z" fill="#f6c62d"/><path d="M114 170v52l46-26v-52z" fill="#ef7d1a"/><path d="M40 48v154M114 68v154M160 42v154" stroke="#13212e" stroke-width="4"/></symbol>
+  <symbol id="k-long-meg" viewBox="0 0 200 300"><ellipse cx="58" cy="226" rx="12" ry="10" fill="#1c4e9b"/><path d="M30 226h56" stroke="#13212e" stroke-width="2"/><ellipse cx="80" cy="214" rx="14" ry="11" fill="#fdfdfb"/><path d="M50 214h60" stroke="#13212e" stroke-width="2"/><ellipse cx="104" cy="206" rx="16" ry="13" fill="#1d7a5c"/><path d="M72 206h64" stroke="#13212e" stroke-width="2"/><ellipse cx="126" cy="190" rx="18" ry="14" fill="#fdfdfb"/><path d="M92 190h68" stroke="#13212e" stroke-width="2"/><ellipse cx="138" cy="168" rx="20" ry="16" fill="#1c4e9b"/><path d="M102 168h72" stroke="#13212e" stroke-width="2"/><ellipse cx="132" cy="144" rx="22" ry="18" fill="#fdfdfb"/><path d="M94 144h76" stroke="#13212e" stroke-width="2"/><ellipse cx="114" cy="122" rx="24" ry="19" fill="#1d7a5c"/><path d="M74 122h80" stroke="#13212e" stroke-width="2"/><ellipse cx="94" cy="100" rx="27" ry="22" fill="#fdfdfb"/><path d="M51 100h86" stroke="#13212e" stroke-width="2"/><ellipse cx="84" cy="72" rx="31" ry="25" fill="#c22a12"/><path d="M37 72h94" stroke="#13212e" stroke-width="2"/><circle cx="73" cy="66" r="6" fill="#fdfdfb"/><circle cx="97" cy="66" r="6" fill="#fdfdfb"/><path d="M70 82q14 12 28 0" fill="none" stroke="#f6c62d" stroke-width="5"/></symbol>
+  <symbol id="k-night-heron" viewBox="0 0 200 300"><path d="M100 96C74 60 34 58 4 92c36-6 58 8 74 34l22 60 22-60c16-26 38-40 74-34-30-34-70-32-96 4z" fill="#6d3b8f"/><path d="M100 96l-22 30 22 60 22-60z" fill="#f6c62d"/><path d="M4 92c30-14 64-10 96 4 32-14 66-18 96-4" fill="none" stroke="#13212e" stroke-width="3"/><path d="M78 126 40 88M122 126l38-38" stroke="#fdfdfb" stroke-width="2.5"/></symbol>
+  <symbol id="k-six-bells" viewBox="0 0 200 300"><path d="M100 18 172 66v100l-72 54-72-54V66z" fill="#fdfdfb"/><path d="M100 18 172 66H28z" fill="#1c4e9b"/><path d="M28 166h144l-72 54z" fill="#1c4e9b"/><circle cx="100" cy="116" r="36" fill="#c22a12"/><path d="M28 66h144M28 166h144M100 18v202" stroke="#13212e" stroke-width="2.5"/></symbol>
+  <symbol id="k-washday" viewBox="0 0 200 300"><path d="M34 46h132l18 58-30 78H46L16 104z" fill="#1d7a5c"/><path d="M34 46h44v136H46L16 104z" fill="#fdfdfb"/><path d="M122 46h44l18 58-30 78h-32z" fill="#f6c62d"/><path d="M86 122l14-26 14 26v34H86z" fill="#13212e"/><path d="M24 78h46M22 92h48M26 120h46M34 146h40" stroke="#1c4e9b" stroke-width="3"/><path d="M58 182c-26 22 22 34 0 58s18 34-6 54" fill="none" stroke="#1d7a5c" stroke-width="3"/><path d="M142 182c-26 22 22 34 0 58s18 34-6 54" fill="none" stroke="#ef7d1a" stroke-width="3"/></symbol>
+</svg>
+<footer class="foot"><p>There is no such library. Names, kites and opening hours are invented for this demo.</p></footer>
+
+<script>
+(() => {
+  const $ = (s, root = document) => root.querySelector(s);
+  const $$ = (s, root = document) => [...root.querySelectorAll(s)];
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+
+  /* ---- The one function everything goes through ----------------------
+     update() must change the page completely and synchronously.
+     before() and after() only hand out temporary view-transition-names. */
+  let current = null;
+  const clearNames = () => $$('[data-vt]').forEach((el) => { el.style.viewTransitionName = ''; delete el.dataset.vt; });
+  const name = (el, value) => { if (el) { el.style.viewTransitionName = value; el.dataset.vt = ''; } };
+
+  function transition(update, { before, after, instant } = {}) {
+    if (instant || calm.matches || document.hidden || !document.startViewTransition) { clearNames(); update(); return; }
+    clearNames();
+    before?.();
+    // Starting a new transition finishes the old one at once, so fast clicks are safe.
+    const mine = current = document.startViewTransition(() => { clearNames(); update(); after?.(); });
+    mine.ready.catch(() => {});               // skipped transitions reject; the update still ran
+    mine.finished.catch(() => {}).finally(() => { if (current === mine) { clearNames(); current = null; } });
+  }
+
+  /* ---- 1. List to detail --------------------------------------------- */
+  const list = $('[data-view=list]');
+  const details = $$('[data-detail]');
+  const siteTitle = document.title;
+  const item = (id) => $(`[data-id="${CSS.escape(id)}"]`);
+  const fromHash = () => { const id = decodeURIComponent(location.hash.slice(1)); return details.some((d) => d.id === id) ? id : null; };
+  let open = null;
+  let listScroll = 0;
+
+  // Only the picture travels. A second moving element would cross the text and split attention.
+  const nameItem = (id) => { const li = id && item(id); if (li && !li.hidden) name($('[data-art]', li), 'kite-art'); };
+
+  function show(id, { focus = true, instant = false } = {}) {
+    if (id === open && focus) return;
+    const from = open;
+    if (from === null) listScroll = scrollY;
+    open = id;                       // now, not in the callback, which runs later: a fast second click must see it
+    transition(() => {
+      list.hidden = Boolean(id);
+      details.forEach((d) => { d.hidden = d.id !== id; });
+      document.title = id ? `${$('[data-name]', document.getElementById(id)).textContent}, the Lending Kite Library` : siteTitle;
+      scrollTo({ top: id ? 0 : listScroll, behavior: 'instant' });
+      // Focus moves with the change, not after the animation.
+      if (!focus) return;
+      const back = from && item(from);
+      const target = id ? $('[data-name]', document.getElementById(id)) : back && !back.hidden ? $('a', back) : $('h1', list);
+      target.focus({ preventScroll: true });
+    }, { instant, before: () => { if (!from) nameItem(id); }, after: () => { if (!id) nameItem(from); } });
+  }
+
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[data-open], a[data-back]');
+    if (!a || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;   // new tabs still work
+    e.preventDefault();
+    const id = a.dataset.open ?? null;
+    // Going back to a list we came from should be a real "back".
+    if (!id && history.state?.fromList) { history.back(); return; }
+    history.pushState({ fromList: Boolean(id) }, '', id ? `#${id}` : '#list');
+    show(id);
+  });
+  // hasUAVisualTransition: the browser already animated this (a back swipe), so do not animate twice.
+  addEventListener('popstate', (e) => show(fromHash(), { instant: Boolean(e.hasUAVisualTransition) }));
+  history.scrollRestoration = 'manual';
+
+  /* ---- 2. Filter and reorder ------------------------------------------ */
+  const form = $('.filters');
+  const items = $('[data-items]');
+  const all = [...items.children];
+  const count = $('[data-count]');
+
+  function applyFilter() {
+    const { wind, lines, sort } = Object.fromEntries(new FormData(form));
+    const fits = (li) => (!wind || li.dataset.wind === wind) && (!lines || li.dataset.lines === lines);
+    const order = [...all].sort((a, b) => (sort === 'span' ? b.dataset.span - a.dataset.span : 0) || a.dataset.id.localeCompare(b.dataset.id));
+    // Every item needs its own name so the browser can match old and new positions.
+    const nameAll = () => all.forEach((li) => { if (!li.hidden) name(li, `item-${li.dataset.id}`); });
+    transition(() => {
+      all.forEach((li) => { li.hidden = !fits(li); });
+      items.append(...order);                          // move the DOM, so reading order matches
+      const n = all.filter(fits).length;
+      $('[data-empty]').hidden = n > 0;
+      items.hidden = n === 0;
+      count.textContent = `${n === 1 ? '1 kite' : `${n || 'No'} kites`}${n > 1 ? `, ${sort === 'span' ? 'widest first' : 'in order of name'}` : ''}`;
+    }, { before: nameAll, after: nameAll });
+  }
+  form.addEventListener('change', applyFilter);
+  form.addEventListener('submit', (e) => e.preventDefault());
+  $('[data-clear]').addEventListener('click', () => {
+    form.reset(); applyFilter();
+    $('input:checked', form).focus();                  // the button is about to disappear
+  });
+  form.hidden = false;
+
+  /* ---- 3. Dialog ------------------------------------------------------- */
+  const dialog = $('#borrow');
+  document.addEventListener('click', (e) => {
+    const button = e.target.closest('[data-borrow]');
+    if (!button) return;
+    $('[data-borrow-name]').textContent = button.dataset.borrow;
+    dialog.returnValue = '';                           // Escape must not repeat the last answer
+    dialog.showModal();
+  });
+  dialog.addEventListener('close', () => {
+    // Runs when the dialog closes, not when its animation ends.
+    const f = $('form', dialog);
+    if (dialog.returnValue === 'hold' && open) {
+      $('[data-receipt]', document.getElementById(open)).textContent = `Held for ${f.elements.name.value.trim()}, ${f.elements.day.value}. (A demo: nothing was sent.)`;
+    }
+    f.reset();
+  });
+
+  /* ---- Start ----------------------------------------------------------- */
+  // First paint is never animated and never steals focus.
+  open = undefined;
+  show(fromHash(), { focus: false, instant: true });
+})();
+</script>
+</body>
+</html>

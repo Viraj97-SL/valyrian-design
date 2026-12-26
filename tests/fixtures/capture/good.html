@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- A strict policy must not stop the axe check. -->
+<meta http-equiv="Content-Security-Policy" content="script-src 'none'">
+<title>Tide table</title>
+<style>
+  body { margin: 0; padding: 1rem; color: #222; background: #fff; font: 1rem/1.5 sans-serif; }
+  p { max-width: 60ch; }
+  .button { display: inline-block; padding: .75rem 1rem; color: #fff; background: #14532d; }
+  .scroller { overflow-x: auto; }
+  .scroller table { width: 900px; }
+  .row .tools { opacity: 0; }
+  .row:hover .tools, .row:focus-within .tools { opacity: 1; }
+  .reveal { margin-top: 120vh; }
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes rise { from { opacity: 0; } to { opacity: 1; } }
+    .intro { animation: rise 60s both; }
+    @supports (animation-timeline: view()) { .reveal { animation: rise linear both; animation-timeline: view(); animation-range: entry; } }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>Tide table</h1>
+  <p class="intro">High water at the harbour, checked against the gauge each morning. Read the <a href="#notes">notes</a> first.</p>
+  <a class="button" href="#notes">Go to notes</a>
+  <div class="scroller" tabindex="0" role="region" aria-label="Tides"><table><tr><th scope="col">Day</th><th scope="col">High water</th></tr><tr><td>Monday</td><td>06:12</td></tr></table></div>
+  <div class="row">Monday <button class="button tools" type="button">Copy this row</button></div>
+  <p class="reveal" id="notes">Heights are in metres above chart datum.</p>
+</main>
+</body>
+</html>

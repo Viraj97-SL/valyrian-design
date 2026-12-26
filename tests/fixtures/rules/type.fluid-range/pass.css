@@ -1,0 +1,2 @@
+h1 { font-size: clamp(2rem, 1rem + 3vw, 5rem); }
+section { padding-block: clamp(1rem, 8vw, 8rem); }

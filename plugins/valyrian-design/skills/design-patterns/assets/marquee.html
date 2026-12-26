@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marquee pattern: Orle &amp; Tamsin, ribbon weavers (fictional)</title>
+<style>
+/* ------------------------------------------------------------------
+   PATTERN: marquee
+   Default state is a still, wrapped list. The script adds .is-moving only
+   when motion is allowed, so no script and reduced motion need no extra work.
+   Restyle here first, then in "Demo look" below.
+   ------------------------------------------------------------------ */
+.marquee {
+  --speed: 45;              /* pixels per second, read by the script */
+  --item-gap: 2.5rem;       /* space between items, set as padding on each item */
+  --still-gap: .75rem;      /* row gap of the wrapped version */
+}
+.marquee__list {
+  display: flex; flex-wrap: wrap; gap: var(--still-gap) 0;
+  margin: 0; padding: 0; list-style: none;
+}
+.marquee__list > * { flex: none; margin: 0; }
+
+/* Moving state. The gap is padding on the item, never flex gap: that way one
+   list is widthly one period long and the seam cannot jump. */
+.marquee.is-moving { overflow: clip; }
+.marquee.is-moving .marquee__run {
+  display: flex; width: max-content;
+  animation: marquee-run var(--period) linear infinite;
+}
+.marquee.is-moving .marquee__list { flex: none; flex-wrap: nowrap; }
+.marquee[data-reverse] .marquee__run { animation-direction: reverse; }
+.marquee.is-offscreen .marquee__run,
+[data-marquee-group][data-paused] .marquee__run { animation-play-state: paused; }
+/* A kindness for mouse users. It does not replace the button. */
+@media (hover: hover) { .marquee.is-moving:hover .marquee__run { animation-play-state: paused; } }
+@keyframes marquee-run { to { transform: translateX(var(--shift)); } }
+/* Backstop: even if the script misses a change, nothing moves. */
+@media (prefers-reduced-motion: reduce) { .marquee .marquee__run { animation: none; } }
+
+/* ------------------------------------------------------------------
+   Demo look. Two woven ribbons cross; names are cloth, not logos.
+   ------------------------------------------------------------------ */
+:root {
+  --ground: #f0c3cd; --ink: #35101c; --ink-soft: #6b3040; --line: #d598a7;
+  --madder: #a81c33; --madder-dark: #86132a; --madder-thread: #ffd9d6;
+  --woad: #1e3f86; --woad-thread: #f3b62f;
+  --display: Rockwell, "Rockwell Nova", "Roboto Slab", "Bitstream Charter", Charter, Georgia, serif;
+  --text: "Gill Sans Nova", "Gill Sans", Seravek, Carlito, Calibri, sans-serif;
+  --gutter: clamp(1.25rem, 5vw, 6rem);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--ground); color: var(--ink); font: 1.125rem/1.55 var(--text); }
+h1, h2 { font-family: var(--display); font-weight: 700; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.6rem, 1.2rem + 5.6vw, 6rem); line-height: .98; letter-spacing: -.03em; max-width: 11ch; }
+h2 { font-size: 1.75rem; line-height: 1.15; letter-spacing: -.01em; }
+p { margin: 0; max-width: 34rem; }
+:focus-visible { outline: 3px solid var(--woad); outline-offset: 3px; }
+
+.top { padding: clamp(1.5rem, 4vw, 3.5rem) var(--gutter) clamp(1.5rem, 3vw, 2.5rem); display: grid; gap: 1.75rem; }
+.top .name { font-family: var(--display); font-weight: 700; }
+@media (min-width: 110rem) { h1 { font-size: 9rem; } }
+@media (min-width: 60rem) {
+  .top { grid-template-columns: 1fr 20rem; align-items: end; column-gap: 4rem; }
+  .top .name { grid-column: 1 / -1; margin-bottom: 1.5rem; }
+}
+
+.ribbons { overflow: clip; padding-block: 1rem 0; }
+.names .marquee__list > * {
+  display: flex; align-items: center; gap: var(--item-gap); padding-inline: calc(var(--item-gap) / 2);
+  height: clamp(4.75rem, 3.5rem + 4vw, 8rem);
+  font: 700 clamp(2rem, 1.3rem + 2.4vw, 4rem)/1 var(--display); letter-spacing: -.02em; white-space: nowrap;
+  color: var(--madder-thread);
+  /* Horizontal bands only, so list copies meet without a visible join. */
+  background:
+    linear-gradient(var(--madder-dark) 0 5px, var(--madder-thread) 0 8px, transparent 0 calc(100% - 8px), var(--madder-thread) 0 calc(100% - 5px), var(--madder-dark) 0),
+    repeating-linear-gradient(var(--madder) 0 2px, #9f1a30 2px 4px);
+}
+.names svg { height: 52%; width: auto; fill: currentColor; }
+.pattern { --speed: 28; }
+.pattern .marquee__list > * {
+  height: 2.75rem; width: 5.5rem;
+  background: linear-gradient(var(--woad-thread) 0 3px, transparent 0 calc(100% - 3px), var(--woad-thread) 0), var(--woad);
+}
+.pattern svg { display: block; width: 100%; height: 100%; fill: var(--woad-thread); }
+
+/* Ribbons hang at an angle only while they move; the still version is laid flat.
+   The names always lie on top, so the pattern never covers a word. */
+.ribbons.is-live { padding-block: 1.5rem 0; }
+.ribbons.is-live .marquee { margin-inline: -4vw; }
+.ribbons.is-live .names { rotate: -2deg; position: relative; z-index: 1; }
+.ribbons.is-live .pattern { rotate: -2deg; margin-top: .6rem; }
+@media (min-width: 48rem) {
+  .ribbons.is-live { padding-block: 3vw 0; }
+  .ribbons.is-live .pattern { rotate: 4.5deg; margin-top: calc(-3.4rem - .8vw); margin-bottom: 3.5vw; }
+}
+.ribbons:not(.is-live) .marquee { padding-inline: var(--gutter); }
+.ribbons:not(.is-live) .pattern { display: none; }
+
+.control { padding: 1.75rem var(--gutter) 0; position: relative; z-index: 2; }
+[hidden] { display: none; }
+.control button {
+  font: 700 1.0625rem/1 var(--text); color: #fff; background: var(--woad);
+  border: 0; border-radius: 0; padding: .95rem 1.25rem; min-width: 11rem; cursor: pointer;
+}
+.control button:hover { background: #16316b; }
+
+.stock { padding: clamp(3rem, 8vw, 7rem) var(--gutter); }
+.stock > p { margin-top: .6rem; color: var(--ink-soft); }
+.reels { list-style: none; margin: 2.5rem 0 0; padding: 0; }
+.reels li {
+  display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .35rem 1rem;
+  padding: 1.1rem 0; border-top: 1px solid var(--line);
+}
+.reels b { font: 700 1.25rem/1.2 var(--display); }
+.reels .price { font-variant-numeric: tabular-nums; }
+.reels .band { grid-column: 1 / -1; height: calc(var(--mm) * 1.5px); background: linear-gradient(var(--b) 0 18%, var(--a) 0 42%, var(--c) 0 58%, var(--a) 0 82%, var(--b) 0); margin-inline-end: calc(var(--gutter) * -1); }
+.reels .fibre { grid-column: 1 / -1; color: var(--ink-soft); }
+@media (min-width: 60rem) {
+  .reels li { grid-template-columns: 11rem 16rem 5rem 1fr; gap: 1.5rem; padding: 1rem 0; }
+  .reels .fibre { grid-column: 2; grid-row: 1; }
+  .reels .band { grid-column: 4; }
+}
+.foot { padding: 0 var(--gutter) 3rem; color: var(--ink-soft); }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <p class="name">Orle &amp; Tamsin</p>
+  <h1>Ribbon in any length you like</h1>
+  <p>Eight designs from two looms, cut to order from ten centimetres up.</p>
+</header>
+
+<main>
+<!-- One group, one button for everything that moves inside it. -->
+<section class="ribbons" data-marquee-group aria-label="Ribbon names, woven">
+  <div class="marquee names" data-marquee>
+    <div class="marquee__run">
+      <ul class="marquee__list">
+        <li>Kittiwake <svg viewBox="0 0 9 9" aria-hidden="true"><use href="#stitch"/></svg></li>
+        <li>Saltmarsh <svg viewBox="0 0 9 9" aria-hidden="true"><use href="#stitch"/></svg></li>
+        <li>Lampblack <svg viewBox="0 0 9 9" aria-hidden="true"><use href="#stitch"/></svg></li>
+        <li>Fishwife <svg viewBox="0 0 9 9" aria-hidden="true"><use href="#stitch"/></svg></li>
+        <li>Quince <svg viewBox="0 0 9 9" aria-hidden="true"><use href="#stitch"/></svg></li>
+        <li>Low Sunday <svg viewBox="0 0 9 9" aria-hidden="true"><use href="#stitch"/></svg></li>
+        <li>Tinker <svg viewBox="0 0 9 9" aria-hidden="true"><use href="#stitch"/></svg></li>
+        <li>Verger <svg viewBox="0 0 9 9" aria-hidden="true"><use href="#stitch"/></svg></li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Pure texture: hidden from assistive technology as a whole. -->
+  <div class="marquee pattern" data-marquee data-reverse aria-hidden="true">
+    <div class="marquee__run">
+      <div class="marquee__list">
+        <span><svg viewBox="0 0 88 44"><use href="#zig"/></svg></span><span><svg viewBox="0 0 88 44"><use href="#zig"/></svg></span>
+        <span><svg viewBox="0 0 88 44"><use href="#zig"/></svg></span><span><svg viewBox="0 0 88 44"><use href="#zig"/></svg></span>
+        <span><svg viewBox="0 0 88 44"><use href="#zig"/></svg></span><span><svg viewBox="0 0 88 44"><use href="#zig"/></svg></span>
+        <span><svg viewBox="0 0 88 44"><use href="#zig"/></svg></span><span><svg viewBox="0 0 88 44"><use href="#zig"/></svg></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden until the script confirms that something is moving. -->
+  <div class="control"><button type="button" data-marquee-toggle hidden>Stop the ribbons</button></div>
+</section>
+
+<!-- The same names as a normal list. This is the version people read. -->
+<section class="stock" aria-labelledby="stock">
+  <h2 id="stock">On the shelf this week</h2>
+  <p>Each band is drawn in proportion to its woven width.</p>
+  <ul class="reels">
+    <li style="--mm:12;--a:#e7e9ee;--b:#8a93a6;--c:#2b2f3a"><b>Kittiwake</b><span class="price">£1.90</span><span class="band"></span><span class="fibre">12 mm, cotton and silk</span></li>
+    <li style="--mm:22;--a:#6f8f6b;--b:#3f5f4a;--c:#d9c27a"><b>Saltmarsh</b><span class="price">£2.60</span><span class="band"></span><span class="fibre">22 mm, linen</span></li>
+    <li style="--mm:9;--a:#241d22;--b:#4a3f46;--c:#4a3f46"><b>Lampblack</b><span class="price">£1.40</span><span class="band"></span><span class="fibre">9 mm, cotton</span></li>
+    <li style="--mm:38;--a:#a81c33;--b:#1e3f86;--c:#ffd9d6"><b>Fishwife</b><span class="price">£4.20</span><span class="band"></span><span class="fibre">38 mm, wool</span></li>
+    <li style="--mm:16;--a:#e6b52c;--b:#9a7414;--c:#fbe9a9"><b>Quince</b><span class="price">£2.10</span><span class="band"></span><span class="fibre">16 mm, silk</span></li>
+    <li style="--mm:28;--a:#ffffff;--b:#7d3c78;--c:#c99ac4"><b>Low Sunday</b><span class="price">£3.30</span><span class="band"></span><span class="fibre">28 mm, linen and silk</span></li>
+    <li style="--mm:18;--a:#c8642b;--b:#5b2a16;--c:#2f7d86"><b>Tinker</b><span class="price">£2.20</span><span class="band"></span><span class="fibre">18 mm, wool</span></li>
+    <li style="--mm:32;--a:#1e3f86;--b:#0f2454;--c:#f3b62f"><b>Verger</b><span class="price">£3.80</span><span class="band"></span><span class="fibre">32 mm, silk</span></li>
+  </ul>
+</section>
+</main>
+
+<footer class="foot"><p>Orle &amp; Tamsin do not exist. Prices, names and looms are placeholders for a pattern demo.</p></footer>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="stitch" viewBox="0 0 9 9"><path d="M4 0h1v1h1v1h1v1h1v1h1v1H8v1H7v1H6v1H5v1H4V8H3V7H2V6H1V5H0V4h1V3h1V2h1V1h1zM4 3v1H3v1h1v1h1V5h1V4H5V3z"/></symbol>
+  <symbol id="zig" viewBox="0 0 88 44"><path d="M0 18 22 7l22 11L66 7l22 11v7L66 14 44 25 22 14 0 25zM22 21l9 5-9 5-9-5zM66 21l9 5-9 5-9-5zM0 32l6 3-6 3zM44 32l6 3-6 3-6-3zM88 32v6l-6-3z"/></symbol>
+</svg>
+
+<script>
+/* Marquee behaviour. Works on any number of [data-marquee-group]. */
+(() => {
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+
+  for (const group of document.querySelectorAll('[data-marquee-group]')) {
+    const button = group.querySelector('[data-marquee-toggle]');
+    const strips = [...group.querySelectorAll('[data-marquee]')];
+
+    const measure = (strip) => {
+      const run = strip.querySelector('.marquee__run');
+      const list = run.querySelector('.marquee__list');
+      // Computed width keeps fractions and, unlike getBoundingClientRect, ignores rotation.
+      const width = parseFloat(getComputedStyle(list).width);
+      if (!width) return;
+      // Enough copies to cover the view while one whole period slides out.
+      const wanted = Math.ceil(strip.offsetWidth / width);
+      const copies = run.querySelectorAll('[data-copy]');
+      for (let i = copies.length; i < wanted; i++) {
+        const copy = list.cloneNode(true);
+        copy.dataset.copy = '';
+        copy.inert = true;                      // no focus, no screen reader, no find-in-page
+        copy.setAttribute('aria-hidden', 'true');
+        copy.querySelectorAll('[id]').forEach((el) => el.removeAttribute('id'));
+        run.append(copy);
+      }
+      for (let i = wanted; i < copies.length; i++) copies[i].remove();
+      const speed = parseFloat(getComputedStyle(strip).getPropertyValue('--speed')) || 45;
+      const sign = getComputedStyle(strip).direction === 'rtl' ? 1 : -1;
+      run.style.setProperty('--shift', `${sign * width}px`);
+      run.style.setProperty('--period', `${width / speed}s`);
+    };
+
+    const start = () => {
+      group.classList.add('is-live');
+      strips.forEach((s) => { s.classList.add('is-moving'); measure(s); resize.observe(s); resize.observe(s.querySelector('.marquee__list')); seen.observe(s); });
+      if (button) button.hidden = false;
+    };
+    const stop = () => {
+      resize.disconnect(); seen.disconnect();
+      group.classList.remove('is-live');
+      strips.forEach((s) => { s.classList.remove('is-moving'); s.querySelectorAll('[data-copy]').forEach((c) => c.remove()); });
+      if (button) button.hidden = true;
+    };
+
+    // Also fires when a web font arrives and changes the list width.
+    const resize = new ResizeObserver(() => strips.forEach(measure));
+    const seen = new IntersectionObserver((entries) => {
+      for (const e of entries) e.target.classList.toggle('is-offscreen', !e.isIntersecting);
+    });
+
+    button?.addEventListener('click', () => {
+      const paused = group.toggleAttribute('data-paused');
+      button.textContent = paused ? 'Run the ribbons' : 'Stop the ribbons';
+    });
+    // No button means no way to stop, so do not start.
+    const apply = () => (still.matches || !button ? stop() : start());
+    still.addEventListener('change', apply);
+    apply();
+  }
+})();
+</script>
+</body>
+</html>

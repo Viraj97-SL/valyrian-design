@@ -1,0 +1,447 @@
+[
+  {
+    "id": "color.text-contrast",
+    "rule": "Text has at least 4.5:1 contrast; large text (24px, or about 18.5px bold) at least 3:1.",
+    "evidence": "standard",
+    "access": "opened",
+    "source": {
+      "title": "WCAG 2.2 SC 1.4.3 (AA)",
+      "url": "https://github.com/w3c/wcag/blob/main/guidelines/sc/20/contrast-minimum.html"
+    },
+    "breakWhen": "Never for real text. Logos, disabled controls and decoration are exempt.",
+    "check": "automated",
+    "checked": "2026-12-26"
+  },
+  {
+    "id": "color.ui-contrast",
+    "rule": "Control boundaries, states and meaningful graphics have at least 3:1 against what is next to them.",
+    "evidence": "standard",
+    "access": "opened",
+    "source": {
+      "title": "WCAG 2.2 SC 1.4.11 (AA)",
+      "url": "https://github.com/w3c/wcag/blob/main/guidelines/sc/21/non-text-contrast.html"
+    },
+    "breakWhen": "Never for parts needed to identify or understand something.",
+    "check": "rendered",
+    "checked": "2026-12-26"
+  },
+  {
+    "id": "color.not-alone",
+    "rule": "Colour is never the only carrier of meaning.",
+    "evidence": "standard",
+    "access": "opened",
+    "source": {
+      "title": "WCAG 2.2 SC 1.4.1 (A)",
+      "url": "https://github.com/w3c/wcag/blob/main/guidelines/sc/20/use-of-color.html"
+    },
+    "breakWhen": "Never.",
+    "check": "human",
+    "checked": "2026-12-26"
+  },
+  {
+    "id": "color.proportion",
+    "rule": "Start from roughly 60% dominant, 30% secondary, 10% accent, then judge by eye.",
+    "evidence": "convention",
+    "access": "extract",
+    "source": {
+      "title": "LogRocket on 60-30-10 in UI",
+      "url": "https://blog.logrocket.com/ux-design/60-30-10-rule/"
+    },
+    "breakWhen": "Full-bleed colour campaigns, photography-led pages, monochrome identities. Data colours in dashboards do not count.",
+    "check": "human",
+    "checked": "2026-12-26",
+    "note": "No study testing this ratio was found."
+  },
+  {
+    "id": "color.semantic-tokens",
+    "rule": "Components use role tokens (surface, text, accent, on-accent), not raw colour values.",
+    "evidence": "guideline",
+    "access": "opened",
+    "source": {
+      "title": "Apple HIG: Color",
+      "url": "https://developer.apple.com/design/human-interface-guidelines/color"
+    },
+    "breakWhen": "One-off artwork and illustrations.",
+    "check": "automated",
+    "checked": "2026-12-26"
+  },
+  {
+    "id": "type.measure",
+    "rule": "Body text runs to about 75 characters per line at most.",
+    "evidence": "guideline",
+    "access": "opened",
+    "source": {
+      "title": "GOV.UK Design System: Layout",
+      "url": "https://github.com/alphagov/govuk-design-system/blob/main/src/styles/layout/index.md"
+    },
+    "breakWhen": "Tables, code, and short captions.",
+    "check": "rendered",
+    "checked": "2026-12-26"
+  },
+  {
+    "id": "type.resize",
+    "rule": "Text can be enlarged to 200% without losing content or function.",
+    "evidence": "standard",
+    "access": "opened",
+    "source": {
+      "title": "WCAG 2.2 SC 1.4.4 (AA)",
+      "url": "https://github.com/w3c/wcag/blob/main/guidelines/sc/20/resize-text.html"
+    },
+    "breakWhen": "Never.",
+    "check": "rendered",
+    "checked": "2026-12-26"
+  },
+  {
+    "id": "type.fluid-range",
+    "rule": "In clamp(), keep the maximum font size at or below 2.5 times the minimum.",
+    "evidence": "standard",
+    "access": "derived",
+    "source": {
+      "title": "WCAG 2.2 SC 1.4.4 (AA)",
+      "url": "https://github.com/w3c/wcag/blob/main/guidelines/sc/20/resize-text.html"
+    },
+    "breakWhen": "When 200% zoom has been tested and passes.",
+    "check": "automated",
+    "checked": "2026-12-26",
+    "note": "At 500% browser zoom, text is at least 5 x the minimum. That reaches 2 x the maximum only if max <= 2.5 x min."
+  },
+  {
+    "id": "type.spacing-tolerance",
+    "rule": "Layouts survive a user setting line height 1.5, letter spacing 0.12em, word spacing 0.16em and paragraph spacing 2em.",
+    "evidence": "standard",
+    "access": "opened",
+    "source": {
+      "title": "WCAG 2.2 SC 1.4.12 (AA)",
+      "url": "https://github.com/w3c/wcag/blob/main/guidelines/sc/21/text-spacing.html"
+    },
+    "breakWhen": "Never. Note: it requires tolerance, not authoring those values.",
+    "check": "rendered",
+    "checked": "2026-12-26"
+  },
+  {
+    "id": "type.job",
+    "rule": "Every typeface has a written job. If you cannot state it, remove the typeface.",
+    "evidence": "convention",
+    "access": "house",
+    "source": {
+      "title": "Project default",
+      "url": null
+    },
+    "breakWhen": "Never costly to follow.",
+    "check": "human",
+    "checked": "2026-12-26"
+  },
+  {
+    "id": "type.not-thin",
+    "rule": "Avoid Ultralight, Thin and Light weights at small sizes.",
+    "evidence": "guideline",
+    "access": "opened",
+    "source": {
+      "title": "Apple HIG: Typography",
+      "url": "https://developer.apple.com/design/human-interface-guidelines/typography"
+    },
+    "breakWhen": "Large display text that still passes contrast.",
+    "check": "human",
+    "checked": "2026-12-26"
+  },
+  {
+    "id": "type.tabular",
+    "rule": "Numbers being compared use tabular figures.",
+    "evidence": "guideline",
+    "access": "opened",
+    "source": {
+      "title": "Vercel Web Interface Guidelines",
+      "url": "https://github.com/vercel-labs/web-interface-guidelines"
+    },
+    "breakWhen": "Numbers inside running prose.",
+    "check": "human",
+    "checked": "2026-12-26"
+  },
+  {
+    "id": "layout.reflow",
+    "rule": "No sideways scrolling of the page at 320 CSS px wide.",
+    "evidence": "standard",
+    "access": "opened",
+    "source": {
+      "title": "WCAG 2.2 SC 1.4.10 (AA)",
+      "url": "https://github.com/w3c/wcag/blob/main/guidelines/sc/21/reflow.html"
+    },
+    "breakWhen": "Maps, data tables and similar two-dimensional content, inside their own scroller.",
+    "check": "automated",
+    "checked": "2026-12-26"
+  },
+  {
+    "id": "layout.proximity",
+    "rule": "Space inside a group is smaller than space between groups, which is smaller than space between sections.",
+    "evidence": "convention",
+    "access": "house",
+    "source": {
+      "title": "Project default",
+      "url": null
+    },
+    "breakWhen": "Deliberately continuous compositions.",
+    "check": "human",
+    "checked": "2026-12-26"
+  },
+  {
+    "id": "layout.structure-means-something",
+    "rule": "Numbers, eyebrows, dividers and borders encode real information.",
+    "evidence": "guideline",
+    "access": "opened",
+    "source": {
+      "title": "Anthropic frontend-design skill",
+      "url": "https://github.com/anthropics/skills/blob/main/skills/frontend-design/SKILL.md"
+    },
+    "breakWhen": "Numbering a real sequence is correct use, not an exception.",
+    "check": "human",
+    "checked": "2026-12-26"
+  },
+  {
+    "id": "layout.familiar-bones",
+    "rule": "Keep navigation, search, cart and primary action where people expect them; spend novelty on type, image, colour and one signature moment.",
+    "evidence": "research",
+    "access": "extract",
+    "source": {
+      "title": "Tuch et al. 2012, visual complexity and prototypicality",
+      "url": "https://research.google.com/pubs/archive/38315.pdf"
+    },
+    "breakWhen": "Showcase portfolios where navigation is the demonstration, with a plain route to the content.",
+    "check": "human",
+    "checked": "2026-12-26"
+  },
+  {
+    "id": "layout.states",
+    "rule": "Design empty, sparse, dense, loading and error states, not only the ideal one.",
+    "evidence": "guideline",
+    "access": "opened",
+    "source": {
+      "title": "Vercel Web Interface Guidelines",
+      "url": "https://github.com/vercel-labs/web-interface-guidelines"
+    },
+    "breakWhen": "Static pages without data.",
+    "check": "human",
+    "checked": "2026-12-26"
+  },
+  {
+    "id": "input.target-size",
+    "rule": "Pointer targets are at least 24 by 24 CSS px, or spaced to compensate. Aim for 44px on touch.",
+    "evidence": "standard",
+    "access": "opened",
+    "source": {
+      "title": "WCAG 2.2 SC 2.5.8 (AA)",
+      "url": "https://github.com/w3c/wcag/blob/main/guidelines/sc/22/target-size-minimum.html"
+    },
+    "breakWhen": "Links inside sentences. The 44px aim comes from Vercel and Apple guidance, not WCAG AA.",
+    "check": "rendered",
+    "checked": "2026-12-26"
+  },
+  {
+    "id": "input.focus-visible",
+    "rule": "Keyboard focus is always visible.",
+    "evidence": "standard",
+    "access": "opened",
+    "source": {
+      "title": "WCAG 2.2 SC 2.4.7 (AA)",
+      "url": "https://github.com/w3c/wcag/blob/main/guidelines/sc/20/focus-visible.html"
+    },
+    "breakWhen": "Never.",
+    "check": "automated",
+    "checked": "2026-12-26"
+  },
+  {
+    "id": "input.focus-not-hidden",
+    "rule": "Sticky headers and banners never fully cover the focused element.",
+    "evidence": "standard",
+    "access": "opened",
+    "source": {
+      "title": "WCAG 2.2 SC 2.4.11 (AA)",
+      "url": "https://github.com/w3c/wcag/blob/main/guidelines/sc/22/focus-not-obscured-minimum.html"
+    },
+    "breakWhen": "Never.",
+    "check": "human",
+    "checked": "2026-12-26"
+  },
+  {
+    "id": "input.labels",
+    "rule": "Every input has a visible label. A placeholder is not a label.",
+    "evidence": "guideline",
+    "access": "opened",
+    "source": {
+      "title": "GOV.UK Design System: Text input",
+      "url": "https://github.com/alphagov/govuk-design-system/blob/main/src/components/text-input/index.md"
+    },
+    "breakWhen": "A search field with a visible search button may use an accessible name only.",
+    "check": "automated",
+    "checked": "2026-12-26"
+  },
+  {
+    "id": "input.zoom",
+    "rule": "Never disable browser zoom.",
+    "evidence": "guideline",
+    "access": "opened",
+    "source": {
+      "title": "Vercel Web Interface Guidelines",
+      "url": "https://github.com/vercel-labs/web-interface-guidelines"
+    },
+    "breakWhen": "Never.",
+    "check": "automated",
+    "checked": "2026-12-26"
+  },
+  {
+    "id": "input.auth",
+    "rule": "Login never depends on a memory or puzzle test without an alternative; allow paste and password managers.",
+    "evidence": "standard",
+    "access": "opened",
+    "source": {
+      "title": "WCAG 2.2 SC 3.3.8 (AA)",
+      "url": "https://github.com/w3c/wcag/blob/main/guidelines/sc/22/accessible-authentication-minimum.html"
+    },
+    "breakWhen": "Never.",
+    "check": "human",
+    "checked": "2026-12-26"
+  },
+  {
+    "id": "motion.pause",
+    "rule": "Anything that starts by itself, moves for more than five seconds and sits beside other content has a pause, stop or hide control. Hover-to-pause is not enough.",
+    "evidence": "standard",
+    "access": "opened",
+    "source": {
+      "title": "WCAG 2.2 SC 2.2.2 (A)",
+      "url": "https://github.com/w3c/wcag/blob/main/guidelines/sc/20/pause-stop-hide.html"
+    },
+    "breakWhen": "Only when the movement is essential.",
+    "check": "automated",
+    "checked": "2026-12-26"
+  },
+  {
+    "id": "motion.reduced",
+    "rule": "Motion is written as opt-in under prefers-reduced-motion: no-preference, and the page is complete without it.",
+    "evidence": "standard",
+    "access": "opened",
+    "source": {
+      "title": "WCAG 2.2 SC 2.3.3 (AAA)",
+      "url": "https://github.com/w3c/wcag/blob/main/guidelines/sc/21/animation-from-interactions.html"
+    },
+    "breakWhen": "Never. The criterion is AAA; this project treats it as a default.",
+    "check": "automated",
+    "checked": "2026-12-26"
+  },
+  {
+    "id": "motion.no-transition-all",
+    "rule": "List the properties you animate. Never use transition: all.",
+    "evidence": "guideline",
+    "access": "opened",
+    "source": {
+      "title": "Vercel Web Interface Guidelines",
+      "url": "https://github.com/vercel-labs/web-interface-guidelines"
+    },
+    "breakWhen": "Never.",
+    "check": "automated",
+    "checked": "2026-12-26"
+  },
+  {
+    "id": "motion.interruptible",
+    "rule": "User input can interrupt any animation.",
+    "evidence": "guideline",
+    "access": "opened",
+    "source": {
+      "title": "Vercel Web Interface Guidelines",
+      "url": "https://github.com/vercel-labs/web-interface-guidelines"
+    },
+    "breakWhen": "Never.",
+    "check": "human",
+    "checked": "2026-12-26"
+  },
+  {
+    "id": "motion.one-moment",
+    "rule": "One orchestrated moment beats the same fade-up on every section.",
+    "evidence": "guideline",
+    "access": "opened",
+    "source": {
+      "title": "Anthropic frontend-design skill",
+      "url": "https://github.com/anthropics/skills/blob/main/skills/frontend-design/SKILL.md"
+    },
+    "breakWhen": "Scrollytelling where each step reveals information.",
+    "check": "human",
+    "checked": "2026-12-26"
+  },
+  {
+    "id": "motion.no-scrolljack",
+    "rule": "Do not change scroll speed or direction.",
+    "evidence": "research",
+    "access": "extract",
+    "source": {
+      "title": "NN/g, Scrolljacking 101",
+      "url": "https://www.nngroup.com/articles/scrolljacking-101/"
+    },
+    "breakWhen": "Short progressive reveals on showcase pages, tested on a phone.",
+    "check": "human",
+    "checked": "2026-12-26"
+  },
+  {
+    "id": "perf.vitals",
+    "rule": "LCP at most 2.5s, INP at most 200ms, CLS at most 0.1.",
+    "evidence": "guideline",
+    "access": "opened",
+    "source": {
+      "title": "GoogleChrome/web-vitals thresholds",
+      "url": "https://github.com/GoogleChrome/web-vitals/tree/main/src"
+    },
+    "breakWhen": "Record the reason and the measured value.",
+    "check": "rendered",
+    "checked": "2026-12-26",
+    "note": "INP needs real users; lab tools use blocking time as a stand-in."
+  },
+  {
+    "id": "media.dimensions",
+    "rule": "Images reserve their space with width and height or aspect-ratio.",
+    "evidence": "convention",
+    "access": "house",
+    "source": {
+      "title": "Project default, serves CLS",
+      "url": null
+    },
+    "breakWhen": "Images positioned to fill a sized container.",
+    "check": "automated",
+    "checked": "2026-12-26"
+  },
+  {
+    "id": "media.alt",
+    "rule": "Every image has an alt attribute; decorative ones have an empty one.",
+    "evidence": "standard",
+    "access": "opened",
+    "source": {
+      "title": "WCAG 2.2 SC 1.1.1 (A)",
+      "url": "https://github.com/w3c/wcag/blob/main/guidelines/sc/20/non-text-content.html"
+    },
+    "breakWhen": "Never.",
+    "check": "automated",
+    "checked": "2026-12-26"
+  },
+  {
+    "id": "content.lang",
+    "rule": "The page states its language with a lang attribute on <html>.",
+    "evidence": "standard",
+    "access": "opened",
+    "source": {
+      "title": "WCAG 2.2 SC 3.1.1 (A)",
+      "url": "https://github.com/w3c/wcag/blob/main/guidelines/sc/20/language-of-page.html"
+    },
+    "breakWhen": "Never.",
+    "check": "automated",
+    "checked": "2026-12-26"
+  },
+  {
+    "id": "content.real",
+    "rule": "Use real content. Never invent metrics, testimonials, clients or logos.",
+    "evidence": "convention",
+    "access": "house",
+    "source": {
+      "title": "Project default",
+      "url": null
+    },
+    "breakWhen": "Clearly marked placeholders during gates 1 to 6.",
+    "check": "human",
+    "checked": "2026-12-26"
+  }
+]

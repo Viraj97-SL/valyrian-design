@@ -1,0 +1,10 @@
+{
+  "name": "valyrian-design",
+  "version": "0.1.0",
+  "description": "The design stage that comes before AI writes your frontend: a brief, three rendered directions you choose from, a visual system, a storyboard and a review of the rendered page.",
+  "author": { "name": "Viraj97-SL", "url": "https://github.com/Viraj97-SL" },
+  "homepage": "https://github.com/Viraj97-SL/valyrian-design",
+  "repository": "https://github.com/Viraj97-SL/valyrian-design",
+  "license": "MIT",
+  "keywords": ["design", "frontend", "ui", "ux", "accessibility", "spec-driven", "design-system"]
+}

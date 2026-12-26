@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Opening patterns: four subjects, four first screens (all fictional)</title>
+<style>
+/* Each opening is self-contained: one <section>, one block of CSS with its own
+   custom properties at the top, and at most one script. Lift one, not four. */
+* { box-sizing: border-box; }
+body { margin: 0; font: 1.0625rem/1.5 system-ui, sans-serif; color: #1c2024; background: #fff; }
+h1, h2, h3, p, ul, ol, dl, dd, fieldset, figure { margin: 0; padding: 0; border: 0; }
+ul, ol { list-style: none; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Demo scaffolding: the plain strips between openings. Not part of any pattern. */
+.demo { padding: 1rem clamp(1.25rem, 4vw, 4rem); display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; font-size: .9375rem; }
+.demo :is(h1, strong) { font-size: inherit; font-weight: 600; }
+
+/* ==================================================================
+   1. WORKING PRODUCT. A framer's shop: the visitor frames a picture.
+   ================================================================== */
+.framer {
+  --wall: #8ea89d; --wall-low: #829c91; --ink: #14231d; --panel: #f7f8f5; --line: #7d8a83; --accent: #7b2618;
+  --font: Optima, Candara, "Gill Sans Nova", Carlito, sans-serif;
+  background: var(--wall); color: var(--ink); font: 1.0625rem/1.45 var(--font);
+}
+.framer header { padding: 1.5rem clamp(1.25rem, 4vw, 4rem) 0; display: flex; justify-content: space-between; gap: 1rem; }
+.framer header a { padding-block: .25rem; }
+.framer .shop { font-weight: 700; font-size: 1.25rem; }
+/* Small screens: the picture stays in view while the controls scroll under it. */
+.framer .wall { position: sticky; top: 0; z-index: 1; min-width: 0; overflow: clip; background: var(--wall); }
+.framer .wall > svg { display: block; width: 100%; height: 42svh; overflow: visible; }
+.framer .bench :is(input, button) { scroll-margin-top: 45svh; }
+@media (max-height: 34rem) { .framer .wall { position: static; } .framer .bench :is(input, button) { scroll-margin-top: 0; } }
+.framer .bench { background: var(--panel); padding: 1.75rem clamp(1.25rem, 4vw, 2.5rem) 2rem; display: grid; gap: 1.5rem; align-content: center; }
+.framer h2 { font-size: clamp(2rem, 1.5rem + 1.6vw, 2.9rem); line-height: 1.05; letter-spacing: -.015em; font-weight: 700; text-wrap: balance; }
+.framer form { display: grid; gap: 1.25rem; }
+.framer .size { display: grid; grid-template-columns: 1fr auto; gap: .15rem 1rem; align-items: center; }
+.framer .size input[type=range] { grid-column: 1 / -1; width: 100%; height: 1.75rem; margin: 0; accent-color: var(--accent); }
+.framer .mm { display: flex; align-items: baseline; gap: .35rem; }
+.framer input[type=number] { font: inherit; font-variant-numeric: tabular-nums; width: 5rem; padding: .3rem .4rem; border: 1px solid var(--line); background: #fff; color: inherit; text-align: right; }
+.framer legend { padding: 0; margin-bottom: .5rem; }
+.framer .woods { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; }
+.framer .woods label { position: relative; display: grid; gap: .3rem; font-size: .9375rem; cursor: pointer; }
+.framer .woods input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.framer .woods i { display: block; height: 2.75rem; background: linear-gradient(135deg, var(--l) 0 50%, var(--d) 50%); }
+.framer .woods input:checked + i { outline: 3px solid var(--ink); outline-offset: 2px; }
+.framer .woods input:focus-visible + i { outline: 3px dashed var(--accent); outline-offset: 3px; }
+.framer .woods input:checked ~ span { font-weight: 700; }
+.framer .total { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
+.framer .price { font-size: 2.25rem; line-height: 1; font-weight: 700; font-variant-numeric: tabular-nums; }
+.framer .outer { margin-top: .3rem; font-variant-numeric: tabular-nums; }
+.framer button { font: 700 1.0625rem/1 var(--font); background: var(--accent); color: #fff; border: 0; padding: 1rem 1.4rem; cursor: pointer; }
+.framer button:hover { background: #5e1a0f; }
+.framer .reply:empty { display: none; }
+@media (min-width: 60rem) {
+  .framer { display: grid; grid-template: auto 1fr / 1fr minmax(24rem, 30%); min-height: min(100svh, 62rem); }
+  .framer header { grid-area: 1 / 1; }
+  .framer .wall { grid-area: 1 / 1 / 3 / 2; position: static; z-index: auto; }
+  .framer .wall > svg { height: min(100svh, 62rem); }
+  .framer header { position: relative; z-index: 1; }
+  .framer .bench { grid-area: 1 / 2 / 3 / 3; padding-block: 2rem; }
+}
+
+/* ==================================================================
+   2. TYPOGRAPHIC STATEMENT. A choir: the setting is a crescendo.
+   ================================================================== */
+.choir {
+  --ground: #f2551f; --ink: #2a0a02;
+  --font: "Avenir Next", "Helvetica Neue", Inter, "Segoe UI Variable Display", Arial, sans-serif;
+  background: var(--ground); color: var(--ink); font: 1.125rem/1.45 var(--font);
+  padding: 1.5rem clamp(1.25rem, 4vw, 4rem) 2rem; display: grid; gap: 2.5rem; align-content: space-between;
+  min-height: min(100svh, 60rem);
+}
+.choir .name { font-weight: 700; }
+.choir h2 { font-weight: 800; letter-spacing: -.02em; line-height: 1; }
+.choir h2 span { display: block; }
+.choir .pp { font-size: 1.125rem; font-weight: 400; letter-spacing: 0; line-height: 1.4; }
+.choir .p  { font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.75rem); font-weight: 500; margin-top: .15em; }
+.choir .f  { font-size: clamp(2.75rem, 1.4rem + 5.6vw, 6.5rem); font-weight: 700; margin-top: .3em; }
+.choir .ff { font-size: clamp(4.7rem, .3rem + 18.6vw, 11.5rem); font-weight: 900; letter-spacing: -.055em; line-height: .84; margin: .04em 0 0 -.05em; }
+@media (min-width: 60rem) { .choir .ff { font-size: clamp(11.5rem, 1rem + 17.6vw, 23rem); } }
+.choir .when { display: grid; gap: 1rem 3rem; border-top: 3px solid; padding-top: 1.1rem; }
+.choir .when a { font-weight: 700; text-underline-offset: .2em; text-decoration-thickness: 2px; }
+@media (min-width: 60rem) { .choir .when { grid-template-columns: 1fr 1fr auto; } }
+
+/* ==================================================================
+   3. INDEX OF WORK. A maker of maps for novels: the list is the page.
+   The preview follows hover and focus with :has(), so no script.
+   ================================================================== */
+.atlas {
+  --ground: #ffffff; --ink: #0f2a33; --soft: #48636c; --line: #b9c9cd;
+  --font: "Iowan Old Style", "Palatino Linotype", Palatino, "Bitstream Charter", Charter, Georgia, serif;
+  background: var(--ground); color: var(--ink); font: 1.0625rem/1.45 var(--font);
+}
+.atlas header { padding: 1.5rem clamp(1.25rem, 4vw, 4rem); display: grid; gap: .5rem 2rem; }
+.atlas h2 { font-size: clamp(1.5rem, 1.2rem + 1vw, 2.1rem); line-height: 1.2; font-weight: 700; max-width: 24ch; text-wrap: balance; }
+.atlas .contact { align-self: end; }
+.atlas li a { display: grid; gap: .1rem 1rem; padding: 0 clamp(1.25rem, 4vw, 4rem) 1.75rem; text-decoration: none; }
+.atlas li a:focus-visible { outline-offset: -5px; }
+.atlas .thumb { width: calc(100% + 2 * clamp(1.25rem, 4vw, 4rem)); margin-inline: calc(-1 * clamp(1.25rem, 4vw, 4rem)); height: clamp(11rem, 30vw, 17rem); margin-bottom: .7rem; }
+.atlas .book { font-size: clamp(1.9rem, 1.1rem + 3vw, 4.4rem); line-height: 1.04; letter-spacing: -.02em; text-wrap: balance; }
+.atlas .by { color: var(--soft); }
+.atlas .plates { display: none; }
+symbol .sea { fill: var(--sea); } symbol .c0 { fill: var(--l0); } symbol .c1 { fill: var(--l1); } symbol .c2 { fill: var(--l2); } symbol .c3 { fill: var(--l3); }
+symbol path { stroke: #000; stroke-opacity: .22; stroke-width: .5; }
+.m1 { --sea: #2f8291; --l0: #7fb9b4; --l1: #ead9a4; --l2: #c9a765; --l3: #8d6a3f; }
+.m2 { --sea: #21324f; --l0: #3c5c80; --l1: #e4e6ea; --l2: #b9c2cf; --l3: #8391a8; }
+.m3 { --sea: #a9c9c4; --l0: #cfe0cf; --l1: #7f9c5e; --l2: #56773f; --l3: #324f2b; }
+.m4 { --sea: #d9c08c; --l0: #c59a5a; --l1: #a8703d; --l2: #7e4a2a; --l3: #4e2b1c; }
+.m5 { --sea: #c9574a; --l0: #e39a86; --l1: #f6e3d3; --l2: #6f8f94; --l3: #35565e; }
+@media (min-width: 60rem) {
+  .atlas { display: grid; grid-template: auto 1fr / 1fr 42%; min-height: min(100svh, 62rem); }
+  .atlas header { grid-template-columns: 1fr auto; padding-block: 1.75rem 2.5rem; }
+  .atlas ol { align-self: end; padding-bottom: 1rem; }
+  .atlas .thumb { display: none; }
+  .atlas li a { grid-template-columns: 1fr auto; align-items: baseline; padding-block: .85rem; border-top: 1px solid var(--line); }
+  .atlas .by { text-align: right; }
+  .atlas .plates { display: grid; grid-area: 1 / 2 / 3 / 3; position: relative; overflow: hidden; }
+  .atlas .plates svg { grid-area: 1 / 1; width: 100%; height: 100%; position: absolute; inset: 0; opacity: 0; }
+  /* The first plate shows until another row is hovered or focused. */
+  .atlas .plates .m1,
+  .atlas:has(li:nth-child(2) a:is(:hover, :focus-visible)) .plates .m2,
+  .atlas:has(li:nth-child(3) a:is(:hover, :focus-visible)) .plates .m3,
+  .atlas:has(li:nth-child(4) a:is(:hover, :focus-visible)) .plates .m4,
+  .atlas:has(li:nth-child(5) a:is(:hover, :focus-visible)) .plates .m5 { opacity: 1; }
+  .atlas li a:is(:hover, :focus-visible) .book { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .12em; }
+}
+@media (min-width: 60rem) and (prefers-reduced-motion: no-preference) { .atlas .plates svg { transition: opacity 180ms ease-out; } }
+
+/* ==================================================================
+   4. LIVE COMPUTED DATA. A lighthouse to stay in: the headline is worked
+   out from the sun's position, the picture is a year of darkness.
+   ================================================================== */
+.light {
+  --day: #c3cfe6; --civil: #8593c0; --nautical: #3f4d86; --night: #121a40; --ink: #10173a; --lamp: #ffd35c;
+  --font: Bahnschrift, "DIN Alternate", "Franklin Gothic Medium", "Liberation Sans", Arial, sans-serif;
+  background: var(--day); color: var(--ink); font: 1.0625rem/1.5 var(--font);
+  display: grid; align-content: space-between; min-height: min(100svh, 62rem);
+}
+.light .head { padding: 1.5rem clamp(1.25rem, 4vw, 4rem) 1.5rem; display: grid; gap: 1.25rem 4rem; }
+.light .name { font-size: 1.125rem; font-weight: 700; }
+.light h2 { font-size: clamp(2.5rem, 1.2rem + 5vw, 5.75rem); line-height: 1; letter-spacing: -.03em; font-weight: 700; max-width: 13ch; text-wrap: balance; font-variant-numeric: tabular-nums; }
+.light .stay { display: grid; gap: .9rem; align-content: end; justify-items: start; max-width: 24rem; }
+.light .stay a { font-weight: 700; background: var(--night); color: #fff; padding: .85rem 1.2rem; text-decoration: none; }
+.light .stay a:hover { background: #26326b; }
+@media (min-width: 60rem) { .light .head { grid-template-columns: 1fr auto; } .light .name { grid-column: 1 / -1; } }
+.light figure { position: relative; }
+.light .sky { position: relative; }
+.light .year { display: block; width: 100%; height: clamp(17rem, 46svh, 30rem); }
+.light .n0 { fill: var(--civil); } .light .n1 { fill: var(--nautical); } .light .n2 { fill: var(--night); }
+.light .midnight { position: absolute; top: 50%; translate: 0 -50%; left: clamp(1.25rem, 4vw, 4rem); color: #fff; font-size: .9375rem; }
+/* The bar runs from lamp on to lamp off, on today's place in the year. */
+.light .today { position: absolute; top: calc(var(--on) * 1%); bottom: calc(100% - var(--off) * 1%); left: var(--x); width: .5rem; translate: -50% 0; background: var(--lamp); }
+.light .today b { position: absolute; left: 50%; translate: -50% 0; white-space: nowrap; font-size: 1.125rem; line-height: 1.2; font-variant-numeric: tabular-nums; background: var(--day); padding-inline: .3rem; }
+.light .today .on { bottom: calc(100% + .35rem); } .light .today .off { top: calc(100% + .35rem); }
+.light .today.first b { left: 1rem; translate: 0 0; } .light .today.last b { left: auto; right: 1rem; translate: 0 0; }
+.light .months { display: grid; grid-template-columns: repeat(12, 1fr); text-align: center; padding: .5rem 0 .25rem; font-size: .9375rem; }
+@media (max-width: 48rem) { .light .months { grid-template-columns: repeat(4, 1fr); } .light .months span:not(:nth-child(3n + 2)) { display: none; } }
+.light figcaption { padding: .25rem clamp(1.25rem, 4vw, 4rem) 1.25rem; max-width: 60rem; font-size: .9375rem; }
+</style>
+</head>
+<body>
+
+<div class="demo"><h1>Four openings for four subjects</h1><span>Everyone and everything here is invented.</span></div>
+
+<main>
+<!-- 1 =============================================================== -->
+<section class="framer" id="working-product" aria-labelledby="framer-h">
+  <header><p class="shop">Kessel &amp; Moth, framers</p><a href="#working-product">Visit the shop</a></header>
+  <div class="wall">
+    <!-- 1 unit = 1 mm. Everything is to scale, including the table. -->
+    <svg viewBox="0 -110 1300 1410" preserveAspectRatio="xMidYMax meet" role="img" aria-labelledby="wall-t">
+      <title id="wall-t">Your picture, framed, hanging above a table 75 centimetres high</title>
+      <rect x="-3000" y="1000" width="7300" height="900" fill="#829c91"/><rect x="-3000" y="994" width="7300" height="12" fill="#a3b9af"/>
+      <g id="frame" transform="translate(650 520)">
+        <polygon id="f-shadow" points="-228,-178 258,-178 258,218 -228,218" fill="#14231d" opacity=".28"/>
+        <polygon id="f-top" points="-280,-230 280,-230 250,-200 -250,-200" fill="#a4512f"/>
+        <polygon id="f-right" points="280,-230 280,230 250,200 250,-200" fill="#74321b"/>
+        <polygon id="f-bottom" points="-280,230 280,230 250,200 -250,200" fill="#8a3f23"/>
+        <polygon id="f-left" points="-280,-230 -280,230 -250,200 -250,-200" fill="#93462a"/>
+        <rect id="f-mount" x="-250" y="-200" width="500" height="400" fill="#f3f1ea"/>
+        <rect id="f-bevel" x="-204" y="-154" width="408" height="308" fill="#cfcabd"/>
+        <svg id="f-art" x="-200" y="-150" width="400" height="300" viewBox="-100 -100 200 200" preserveAspectRatio="xMidYMid slice">
+          <rect x="-1000" y="-1000" width="2000" height="2000" fill="#1d3b4d"/>
+          <circle cx="0" cy="-8" r="62" fill="#e9b949"/>
+          <g fill="#efe6d2"><path d="M0-30C-14-52-62-66-84-44c4 26 26 46 52 48C-50 10-58 34-46 48c18 4 38-14 46-40C8 34 28 52 46 48 58 34 50 10 32 4 58 2 80-18 84-44 62-66 14-52 0-30z"/></g>
+          <g fill="none" stroke="#9b4a2c" stroke-width="3"><path d="M-74-40c20 0 44 12 62 30M74-40C54-40 30-28 12-10M-42 40c10-8 24-22 34-36M42 40C32 32 18 18 8 4"/></g>
+          <g fill="#9b4a2c"><circle cx="-46" cy="-26" r="8"/><circle cx="46" cy="-26" r="8"/><circle cx="-34" cy="26" r="5"/><circle cx="34" cy="26" r="5"/></g>
+          <ellipse cx="0" cy="2" rx="7" ry="36" fill="#3a1c12"/><path d="M-3-32c-4-16-14-24-24-26M3-32c4-16 14-24 24-26" fill="none" stroke="#efe6d2" stroke-width="2"/>
+        </svg>
+      </g>
+      <!-- table and jug for scale -->
+      <g><rect x="250" y="1150" width="800" height="34" fill="#4a2a1b"/><rect x="290" y="1184" width="44" height="700" fill="#3a2015"/><rect x="966" y="1184" width="44" height="700" fill="#3a2015"/><rect x="334" y="1184" width="632" height="70" fill="#5a3422"/>
+        <path d="M800 1150c-26-20-36-52-30-84 4-20 14-32 16-50l-8-16h74l-6 16c2 18 14 30 18 50 6 32-6 64-32 84z" fill="#e6ebe6"/><path d="M866 1040c40-6 48 46 2 70" fill="none" stroke="#e6ebe6" stroke-width="12"/><path d="M770 1080h98" stroke="#1d3b4d" stroke-width="8"/>
+        <ellipse cx="420" cy="1138" rx="56" ry="12" fill="#e9b949"/><rect x="372" y="1120" width="96" height="22" fill="#7b2618"/><rect x="362" y="1100" width="104" height="20" fill="#1d3b4d"/></g>
+    </svg>
+  </div>
+  <div class="bench">
+    <h2 id="framer-h">Measure your picture. We cut the rest.</h2>
+    <form id="framer-form">
+      <div class="size"><label for="fw">Picture width</label><span class="mm"><input type="number" id="fw" name="width" min="100" max="700" value="400" inputmode="numeric"> mm</span>
+        <input type="range" min="100" max="700" value="400" step="10" aria-label="Picture width, slider" data-for="fw"></div>
+      <div class="size"><label for="fh">Picture height</label><span class="mm"><input type="number" id="fh" name="height" min="100" max="700" value="300" inputmode="numeric"> mm</span>
+        <input type="range" min="100" max="700" value="300" step="10" aria-label="Picture height, slider" data-for="fh"></div>
+      <div class="size"><label for="fm">Mount around it</label><span class="mm"><input type="number" id="fm" name="mount" min="0" max="100" value="50" inputmode="numeric"> mm</span>
+        <input type="range" min="0" max="100" value="50" step="5" aria-label="Mount width, slider" data-for="fm"></div>
+      <fieldset><legend>Moulding</legend>
+        <div class="woods">
+          <label style="--l:#a4512f;--d:#74321b"><input type="radio" name="wood" value="cherry" checked><i></i><span>Cherry</span></label>
+          <label style="--l:#d9c39a;--d:#ad9468"><input type="radio" name="wood" value="lime"><i></i><span>Lime</span></label>
+          <label style="--l:#3a3b40;--d:#17181b"><input type="radio" name="wood" value="black"><i></i><span>Black</span></label>
+          <label style="--l:#dcb14c;--d:#94691d"><input type="radio" name="wood" value="gilt"><i></i><span>Gilt</span></label>
+        </div>
+      </fieldset>
+      <div class="total">
+        <div><p class="price" id="f-price">£77</p><p class="outer" id="f-outer">560 × 460 mm on the wall</p></div>
+        <button type="submit">Order this frame</button>
+      </div>
+      <p class="sr" id="f-status" role="status"></p>
+      <p class="reply" id="f-reply" role="status"></p>
+      <noscript><p>The price shown is for the frame drawn here. Send your sizes and we will reply with yours.</p></noscript>
+    </form>
+  </div>
+</section>
+
+<div class="demo"><strong>The working product.</strong><span>The visitor is using it before reading about it.</span></div>
+
+<!-- 2 =============================================================== -->
+<section class="choir" id="statement" aria-labelledby="choir-h">
+  <p class="name">Rookery Voices</p>
+  <!-- One sentence for screen readers; the spans only change its size. -->
+  <h2 id="choir-h"><span class="pp">At school they told you</span> <span class="p">to mouth the words.</span> <span class="f">Come and</span> <span class="ff">sing them.</span></h2>
+  <div class="when">
+    <p>Tuesdays, seven until nine<br>The Old Pump House, Marrow Lane</p>
+    <p>No audition and no reading music.<br>Your first evening costs nothing.</p>
+    <p><a href="#statement">Tell us you’re coming</a></p>
+  </div>
+</section>
+
+<div class="demo"><strong>The typographic statement.</strong><span>The size of the words does what the words say.</span></div>
+
+<!-- 3 =============================================================== -->
+<section class="atlas" id="index-of-work" aria-labelledby="atlas-h">
+  <header><h2 id="atlas-h">Edda Varnholt draws maps for places that are only in books</h2><p class="contact"><a href="#index-of-work">Commission a map</a></p></header>
+  <ol>
+    <li><a href="#index-of-work"><svg class="thumb m1" aria-hidden="true"><use href="#map-1"/></svg><span class="book">The Salt Ledger</span><span class="by">Oona Prewitt, 2026</span></a></li>
+    <li><a href="#index-of-work"><svg class="thumb m2" aria-hidden="true"><use href="#map-2"/></svg><span class="book">Nine Winters at Orrin</span><span class="by">J. T. Askeland, 2025</span></a></li>
+    <li><a href="#index-of-work"><svg class="thumb m3" aria-hidden="true"><use href="#map-3"/></svg><span class="book">A Drowned Parish</span><span class="by">Mab Collery, 2024</span></a></li>
+    <li><a href="#index-of-work"><svg class="thumb m4" aria-hidden="true"><use href="#map-4"/></svg><span class="book">The Goat Road</span><span class="by">Ilse Fenn, 2022</span></a></li>
+    <li><a href="#index-of-work"><svg class="thumb m5" aria-hidden="true"><use href="#map-5"/></svg><span class="book">Seven Small Kings</span><span class="by">Piers Udoka, 2021</span></a></li>
+  </ol>
+  <div class="plates" aria-hidden="true">
+    <svg class="m1"><use href="#map-1"/></svg><svg class="m2"><use href="#map-2"/></svg><svg class="m3"><use href="#map-3"/></svg><svg class="m4"><use href="#map-4"/></svg><svg class="m5"><use href="#map-5"/></svg>
+  </div>
+</section>
+
+<div class="demo"><strong>The index of work.</strong><span>Titles are the interface. On phones every map is shown, because nothing can hover.</span></div>
+
+<!-- 4 =============================================================== -->
+<section class="light" id="live-data" aria-labelledby="light-h">
+  <div class="head">
+    <p class="name">Skerrow Light</p>
+    <!-- The markup is true on any day. The script replaces it with today's times. -->
+    <h2 id="light-h">The lamp is lit from sunset to sunrise</h2>
+    <div class="stay">
+      <p id="light-p">In midwinter that is nearly 18 hours. In midsummer it is under six.</p>
+      <a href="#live-data">Sleep in the keeper’s cottage</a>
+    </div>
+  </div>
+  <figure>
+    <div class="sky"><svg class="year" viewBox="0 0 365 240" preserveAspectRatio="none" role="img" aria-labelledby="year-t"><title id="year-t">Hours of darkness through the year, from under six in late June to nearly eighteen in late December</title>
+<polygon class="n0" points="0,94.9 5,94.3 10,93.4 15,92.3 20,90.9 25,89.2 30,87.5 35,85.5 40,83.5 45,81.4 50,79.1 55,76.8 60,74.5 65,72.1 70,69.7 75,67.3 80,64.8 85,62.4 90,59.9 95,57.5 100,55.2 105,52.8 110,50.5 115,48.3 120,46.1 125,44.1 130,42.1 135,40.3 140,38.7 145,37.2 150,35.9 155,34.9 160,34.2 165,33.7 170,33.7 175,33.9 180,34.5 185,35.5 190,36.7 195,38.2 200,39.9 205,41.7 210,43.7 215,45.7 220,47.8 225,49.9 230,52.0 235,54.0 240,56.1 245,58.1 250,60.1 255,62.0 260,64.0 265,65.9 270,67.8 275,69.7 280,71.6 285,73.5 290,75.4 295,77.3 300,79.2 305,81.1 310,83.0 315,84.9 320,86.8 325,88.5 330,90.1 335,91.6 340,92.9 345,93.9 350,94.7 355,95.1 360,95.2 365,94.9 365,151.9 360,151.3 355,151.0 350,151.0 345,151.4 340,152.1 335,153.1 330,154.4 325,155.9 320,157.5 315,159.4 310,161.3 305,163.4 300,165.6 295,167.8 290,170.1 285,172.5 280,174.9 275,177.3 270,179.7 265,182.1 260,184.6 255,187.0 250,189.3 245,191.7 240,194.0 235,196.2 230,198.4 225,200.5 220,202.4 215,204.3 210,206.0 205,207.5 200,208.8 195,209.9 190,210.7 185,211.3 180,211.4 175,211.3 170,210.8 165,209.9 160,208.8 155,207.4 150,205.8 145,204.0 140,202.1 135,200.1 130,198.1 125,196.1 120,194.0 115,192.0 110,190.0 105,188.1 100,186.1 95,184.3 90,182.4 85,180.6 80,178.7 75,176.9 70,175.1 65,173.3 60,171.4 55,169.6 50,167.7 45,165.9 40,164.0 35,162.1 30,160.3 25,158.5 20,156.9 15,155.3 10,153.9 5,152.8 0,151.9"/>
+<polygon class="n1" points="0,108.3 5,107.1 10,105.5 15,103.7 20,101.6 25,99.3 30,97.0 35,94.5 40,92.0 45,89.5 50,86.9 55,84.4 60,81.8 65,79.2 70,76.6 75,74.1 80,71.5 85,69.0 90,66.6 95,64.2 100,61.8 105,59.5 110,57.3 115,55.2 120,53.2 125,51.3 130,49.6 135,47.9 140,46.5 145,45.3 150,44.2 155,43.4 160,42.9 165,42.6 170,42.6 175,42.9 180,43.5 185,44.3 190,45.4 195,46.6 200,48.1 205,49.7 210,51.4 215,53.3 220,55.1 225,57.0 230,59.0 235,60.9 240,62.9 245,64.8 250,66.7 255,68.7 260,70.6 265,72.6 270,74.5 275,76.5 280,78.6 285,80.6 290,82.8 295,84.9 300,87.2 305,89.5 310,91.8 315,94.2 320,96.6 325,98.9 330,101.3 335,103.4 340,105.4 345,107.1 350,108.3 355,108.9 360,108.9 365,108.3 365,138.5 360,137.5 355,137.1 350,137.4 345,138.2 340,139.6 335,141.3 330,143.3 325,145.4 320,147.7 315,150.1 310,152.6 305,155.1 300,157.6 295,160.2 290,162.7 285,165.3 280,167.9 275,170.4 270,173.0 265,175.5 260,177.9 255,180.3 250,182.7 245,185.0 240,187.2 235,189.3 230,191.4 225,193.3 220,195.1 215,196.7 210,198.2 205,199.5 200,200.6 195,201.5 190,202.1 185,202.4 180,202.5 175,202.3 170,201.8 165,201.1 160,200.1 155,198.9 150,197.5 145,195.9 140,194.3 135,192.5 130,190.7 125,188.8 120,187.0 115,185.1 110,183.2 105,181.3 100,179.5 95,177.6 90,175.8 85,173.9 80,172.0 75,170.1 70,168.2 65,166.2 60,164.2 55,162.1 50,159.9 45,157.7 40,155.5 35,153.2 30,150.8 25,148.5 20,146.2 15,143.9 10,141.8 5,140.0 0,138.5"/>
+<polygon class="n2" points="0,123.4 2,123.4 4,123.5 6,123.6 8,123.6 10,123.7 12,123.7 14,123.8 16,123.8 18,123.8 20,123.9 22,123.9 24,123.9 26,123.9 28,117.9 30,114.7 32,112.3 34,110.2 36,108.3 38,106.6 40,104.9 42,103.4 44,101.9 46,100.4 48,99.0 50,97.7 52,96.3 54,95.0 56,93.8 58,92.5 60,91.2 65,88.2 70,85.3 75,82.4 80,79.7 85,77.0 90,74.4 95,71.9 100,69.5 105,67.2 110,65.1 115,63.0 120,61.1 125,59.3 130,57.6 135,56.1 140,54.8 145,53.7 150,52.8 155,52.2 160,51.7 165,51.5 170,51.6 175,51.9 180,52.4 185,53.2 190,54.2 195,55.3 200,56.7 205,58.1 210,59.7 215,61.4 220,63.1 225,64.9 230,66.8 235,68.7 240,70.6 245,72.5 250,74.5 255,76.5 260,78.5 265,80.6 270,82.8 275,85.0 280,87.4 285,89.9 290,92.5 295,95.3 300,98.4 302,99.7 304,101.1 306,102.5 308,104.0 310,105.6 312,107.4 314,109.3 316,111.5 318,114.2 320,118.2 322,122.2 324,122.2 326,122.2 328,122.2 330,122.3 332,122.3 334,122.3 336,122.4 338,122.5 340,122.5 342,122.6 344,122.6 346,122.7 348,122.8 350,122.8 352,122.9 354,123.0 356,123.1 358,123.1 360,123.2 362,123.3 364,123.3 364,123.3 362,123.3 360,123.2 358,123.1 356,123.1 354,123.0 352,122.9 350,122.8 348,122.8 346,122.7 344,122.6 342,122.6 340,122.5 338,122.5 336,122.4 334,122.3 332,122.3 330,122.3 328,122.2 326,122.2 324,122.2 322,122.2 320,126.1 318,130.1 316,132.8 314,135.0 312,137.0 310,138.8 308,140.4 306,142.0 304,143.5 302,145.0 300,146.4 295,149.8 290,153.0 285,156.1 280,159.1 275,161.9 270,164.7 265,167.4 260,170.0 255,172.5 250,175.0 245,177.3 240,179.5 235,181.6 230,183.6 225,185.4 220,187.1 215,188.6 210,189.9 205,191.1 200,192.0 195,192.8 190,193.3 185,193.5 180,193.5 175,193.3 170,192.8 165,192.1 160,191.2 155,190.1 150,188.8 145,187.4 140,185.9 135,184.3 130,182.6 125,180.9 120,179.1 115,177.3 110,175.5 105,173.6 100,171.7 95,169.8 90,167.9 85,165.9 80,163.9 75,161.7 70,159.5 65,157.2 60,154.7 58,153.7 56,152.6 54,151.5 52,150.4 50,149.2 48,148.0 46,146.7 44,145.4 42,144.0 40,142.6 38,141.0 36,139.3 34,137.5 32,135.5 30,133.1 28,129.9 26,123.9 24,123.9 22,123.9 20,123.9 18,123.8 16,123.8 14,123.8 12,123.7 10,123.7 8,123.6 6,123.6 4,123.5 2,123.4 0,123.4"/>
+    </svg>
+    <div class="today" id="today" hidden><b class="on"></b><b class="off"></b></div>
+    <span class="midnight" aria-hidden="true">Midnight</span></div>
+    <div class="months" aria-hidden="true"><span>July</span><span>August</span><span>September</span><span>October</span><span>November</span><span>December</span><span>January</span><span>February</span><span>March</span><span>April</span><span>May</span><span>June</span></div>
+    <figcaption>One year of nights, noon at the top edge and noon again at the bottom. The paler bands are twilight. <span id="light-c">Skerrow Light stands at 58.7° north.</span></figcaption>
+  </figure>
+</section>
+
+<div class="demo"><strong>Live computed data.</strong><span>The figures come from your clock and a solar formula, worked out once when the page loads.</span></div>
+</main>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="map-1" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice"><rect width="400" height="300" class="sea"/><path class="c0" d="M275,11q5-1 5-1 0 0 1 0 1 0 5 1 4 1 5 5 2 4 4 9 3 5 4 10 1 5 6 3 5-1 10-3 5-3 10-3 5 0 10 1 5 1 10 3 5 3 6 3 1 1 5 4 4 4 7 5 3 2 5 4 2 1 7 4 5 3 6 4 2 0 5 3 4 4 5 5 1 2 3 7 1 5 4 8 2 3 2 5 0 2 0 7 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 9 0 5-1 0-2-4-2-9 0-5-1-10-2-5-4-6-2-1-7-3-5-1-9-4-5-2-5-2-1 0-6-3-5-3-10-4-5 0-10 2-5 1-8 3-2 2-5 4-2 2-7 5-5 3-5 3 0 0-2 5-1 5 0 10 1 5 0 10-1 5-1 10 1 5 2 10 1 5 1 6 0 1 3 5 2 4 5 7 2 3 5 5 4 2 5 3 2 2 6 0 4-1 5-1 1 0 6-1 5-1 7 0 3 1 5 3 3 3 4 5 2 3 3 8 1 5 0 10-1 5-2 7-2 2-7 4-5 2-10 1-5 0-10-1-5 0-10-1-5 0-10 0-5 0-10 0-5 0-10 0-5 0-8-2-4-3-5-5-2-1-7-1-5 0-7 1-2 2-5 7-2 5-2 7-1 1-2 5 0 3 0 4 1 1 6 4 5 4 6 4 2 1 5 3 4 2 9 5 4 3 5 4 0 0 5 2 5 1 6 4 1 3 0 5-1 2-2 5-1 3 0 6 1 3 2 5 0 2 1 7 2 5 0 5-2 0-7 0-5 0-8 0-3 0-5-2-2-2-7-3-5-2-10-2-5 1-10 2-5 1-7 3-2 2-5 2-3 0-8 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-8 0-4 0-5-1-2-1-7-3-5-3-10-4-5-1-10 0-5 2-10 3-5 2-10 0-5-2-10-3-5-1-10 0-5 2-10 2-5 1-10 0-5-2-7-3-2-1-5-5-3-4-3-5-1-1-5-6-5-5-5-5 0-1-1-5-1-5-1-10 1-5 2-7 0-3 1-5 1-3 0-8-1-5-1-10 0-5 0-6 0-1 0-5 0-4-5-7-5-3-9-5-4-2 0-5 4-3 5-5 1-2 3-7 1-5-1-8-3-2-5-5-2-2-5-5-3-2-4-5-1-2-2-7 0-5 0-10 0-5 0-10 1-5 0-10 0-5-1-10-1-5 2-10 2-4 2-5 0 0 5-3 5-3 10-4 5-1 10 0 5 1 10 2 5 1 10 1 5 1 10 0 5-1 10-2 5-2 8-3 4-1 5-2 2 0 7-2 5-1 10-1 5 0 8-3 3-3 4-8 1-5 2-10 1-5-1-10-1-5-5-8-3-3-8-5-5-1-7-1-2-1 0-5 2-3 5-5 3-1 5-1 2 0 7 0 5 0 10-1 5 0 9 0 4 1 5 1 1 1 6 4 5 4 7 5 3 1 5 3 3 1 6 0 4-2 5-2 2-1 7-3 5-2 10-4 5-1 8-2 2-1 5-3 2-2 5-5 2-3 5-5 2-3 7-5 5-1 10-2 5 0 10 0zM285,58q-5-2-9 0-5 2-5 4-1 1-1 5-1 3 0 4 0 1 5 3 5 2 10 0 5-1 7-2 2-2 0-7-1-5-2-5 0 0-5-2zM14,205q0-5 3-8 3-4 8-4 5-1 10 3 4 4 3 9 0 5-4 8-4 4-8 5-4 2-5 7 0 5-1 6 0 1 0 5-1 4 0 5 0 2 5 5 5 4 5 4 0 0 5 0 5 0 10 2 5 3 8 5 2 3 4 8 1 5-2 10-2 5-4 5-1 1-6 1-5 1-10 1-5 0-7-1-3-1-5-2-3-1-8 0-5 1-6 1 0 0 0 5 1 5 0 10 0 5-5 5-4 0-4 0 0 0 0-5 0-5 0-10 0-5 0-7 0-2 2-5 1-3 0-5-2-2-2-5 0-3 0-8 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-7 0-2 5-3 5-1 7-3 3-2 2-7zM205,227q-5 0-6 2-2 1-3 6 0 5 2 8 2 2 7 3 5 1 9-2 4-4 3-9-1-5-4-7-3-2-8-1z"/><path class="c1" d="M251,31q1-1 5-5 4-4 9-5 5-1 10 1 5 1 9 5 4 3 4 8 0 5-4 8-4 4-9 5-4 2-5 2 0 0-4 5-5 5-5 9-1 3-1 5 0 1 0 2 0 0 3 5 3 4 5 5 2 2 7 3 5 2 10 2 5 1 10 1 5 0 10-2 5-1 7-3 3-2 3-7 1-5 1-10 1-5 3-8 1-4 2-5 0-2 5-6 4-4 9-5 5 0 10 3 5 3 7 4 3 2 5 4 3 2 7 5 4 3 5 5 1 2 4 5 4 3 5 7 2 4 3 5 0 1 4 6 3 5 4 7 1 2 4 5 3 3 0 5-3 1-8 2-5 1-9-2-4-2-5-3-1 0-6-2-5-2-10-2-5 0-10 1-5 1-8 2-4 2-5 3-2 1-7 5-5 4-5 4 0 0-5 3-5 3-7 5-2 2-4 7-2 5-3 10 0 5 2 10 3 5 4 10 1 5 0 10-1 5-4 9-3 5-4 5-1 1-5 4-4 4-5 5-1 2-4 7-3 5-4 6-1 1-3 0-3-1-5-3-3-1-8-4-5-2-10 1-5 3-7 4-2 1-5 3-3 2-8 0-5-2-10 3-5 5-5 5 0 0-5 4-5 3-10 4-5 1-6 2-1 0-5 4-4 4-5 5 0 1-1 6 0 5 1 7 1 3 3 5 3 3 5 5 3 3 8 4 5 1 10-2 5-3 5-3 1-1 2-6 2-5 2-10 1-5 0-10-1-5 2-6 4 0 9-1 5-1 10-1 5 1 8 2 3 1 4 6 1 5 0 10 0 5 1 10 2 5 2 5 0 1 5 4 5 3 8 5 2 1 5 2 2 2 7 5 5 4 4 9 0 5-4 7-5 3-10 3-5 0-10 0-5 0-9 3-3 2-5 3-1 1-5 5-3 4-5 4-1 0-6 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-7 0-2 0-5-3-3-3-8-5-5-2-5-2 0 0-5-2-5-2-10-4-5-1-10 0-5 1-10 2-5 2-10 0-5-1-10-3-5-1-10-2-4-1-5-1 0 0-5-2-5-1-10-4-5-2-6-3-1-1-2-6-2-5 1-6 2-2 7-4 5-2 10-3 5-1 5-2 1 0 3-5 3-5 0-10-3-4-3-5 0 0-3-5-2-5-4-10-2-5-2-7-1-1-4-5-2-3-5-7-2-3-3-5-1-1-3-6-2-5-4-6-2-2-6-5-3-4-5-5-1 0-6-4-5-3-6-4 0-1-2-6-2-5-3-10 0-5 1-10 1-5 2-10 1-5 1-10 0-5 1-7 1-2 6-4 5-2 10-2 5 0 10 1 5 0 10 0 5 1 10 0 5 0 10-1 5-1 6-2 1 0 5-1 4-1 9-1 5-1 10-1 5 1 10 0 5 0 8-3 2-4 3-9 0-5 0-10-1-5 0-10 1-5 2-10 1-5 2-7 0-1 5-3 5-2 10 1 5 3 6 4 1 0 5 2 4 2 8 0 4-2 5-2 1-1 6-5 5-4 9-4 3-1 5-1 1 0 2 0 2 0 5 1 4 0 5 0 2-1 5-5 4-3 5-5zM0,235q0-5 0-8 0-2 5-1 5 2 6 3 1 1 1 6 0 5 0 10-1 5 4 10 4 5 9 5 5 0 10 0 5 0 5 0 0 0 1 5 1 5 0 6-1 0-6 0-5 0-6-1 0 0-5-5-4-5-4-5 0 0-5-4-5-4-10-4-5 0-5-1 0-1 0-6 0-5 0-10z"/><path class="c2" d="M215,65q5-5 5-5 0 0 5-3 5-3 10-2 5 1 8 3 2 2 4 7 1 5 1 10 0 5 1 8 1 4 4 5 3 2 5 2 2 1 7 3 5 3 8 5 4 2 5 5 2 3 4 5 2 2 0 6-2 5-2 5 0 1-5 4-5 3-6 5-1 2-2 7-1 5 0 10 0 5 0 10-1 5-3 10-3 5-3 6-1 0-6 3-5 4-10 5-5 1-6 1 0 0-5 2-4 3-9 5-4 3-5 3 0 1-5 5-4 5-5 6 0 0-5 4-5 3-8 4-2 1-5 2-2 1-6 5-3 4-5 7-1 3-2 5 0 2-1 7 0 5 1 10 1 5 1 6 0 1 1 5 1 4 0 9-1 5-1 5 0 0 0 0 0 0-5-1-5 0-10-1-5-1-10-1-5 1-10 1-5 0-7-4-2-4-4-9-2-5-3-7-1-3-1-5-1-3-4-8-4-5-5-6-1 0-4-5-3-4-4-9-1-5-1-10 0-5-1-9-1-5-1-5 0-1-1-6-1-5 0-7 1-3 2-5 1-3 1-8 1-5 0-7-2-2-7-5-5-3-6-3-1 0-5-1-4 0-6-5-2-4-5-8-3-4-4-5 0-1-2-6-2-5 0-7 3-2 8-2 5 0 10 1 5 0 10-1 5-1 10-2 5-2 10-3 5-1 6-1 0 0 5 0 4 0 7 0 2 0 5 1 2 0 7 0 5 1 7 0 1-1 5-3 3-2 6-5 2-3 5-8 2-5 2-5 0 0 3-5 4-5 5-7 2-1 7-2 5-1 10-3 5-3 5-3 0 0 5-5zM332,63q3-3 5-4 3-2 8-1 5 2 5 2 1 0 5 5 5 4 5 5 1 0 1 5 1 5 0 6-1 0-6 1-5 2-10 2-5 0-9-2-4-2-5-4-1-1-2-5 0-3 0-5 1-2 3-5zM233,245q1-5 4-9 3-4 6 0 3 4 3 9 0 5-1 10-1 5-3 8-2 4-5 0-3-3-4-8-1-5 0-10z"/><path class="c3" d="M203,101q2-1 5-3 2-3 7-5 5-2 7 3 3 4 5 7 3 3 5 5 2 2 5 4 3 2 8 3 5 1 9 3 4 2 3 7 0 5-1 10 0 5 0 10 1 5-1 10-1 5-3 7-2 2-7 4-5 3-6 3-2 1-5 3-4 1-9 4-5 4-5 4 0 0-5 3-5 4-9 5-3 2-5 3-1 1-6 2-5 1-10 3-5 2-6 3-2 1-4 6-3 5-4 9-1 3-1 5-1 1-5 6-5 5-10 5-5 0-10-2-5-2-10-3-5-1-7-3-2-2-5-7-2-5-2-10 1-5 0-8-1-4-1-5 0-2-1-7-1-5 0-8 1-2 2-5 1-2 3-7 2-5 3-10 1-5 2-7 1-2 6-4 5-2 7-3 1-1 4-6 3-5 4-5 0 0 5-3 5-3 8-5 3-2 5-3 2-1 7-5 5-4 5-4 0 0 5-2 5-3 10-4 5-1 8-3z"/></symbol>
+<symbol id="map-2" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice"><rect width="400" height="300" class="sea"/><path class="c0" d="M112,1q3-1 5-1 3 0 5 0 2 0 5 2 3 3 8 4 5 2 10 0 5-2 7-4 3-2 5-2 3 0 8 0 5 0 10 0 5 0 9 0 5 0 5 2 1 2 2 5 2 3 2 8 0 5-1 10-1 5-1 10 1 5 3 10 2 5 3 10 2 5 2 10 0 5-3 10-2 5-4 10-1 5-2 6 0 0-1 5-1 4-2 9-1 5-2 10-1 5-2 10-1 5-2 8-1 3-2 5 0 2-4 7-3 5-4 6-1 1-5 5-4 4-5 6-1 3-2 5 0 3-1 8 0 5-1 10-1 5-2 10-2 5-3 10-1 5-2 6 0 1-1 5-1 4-5 9-3 5-4 5 0 1-2 0-1 0-5 0-3 0-8-5-5-5-5-5 0 0-2-5-3-5-5-8-3-4-4-5-2-2-5-4-4-3-9-5-5-1-9-2-3-1-5-1-1 0-6-2-5-1-10-2-5-1-10 1-5 2-6 3-1 0-5 2-4 3-7 5-3 3-5 6-2 4-4 5-2 2-5 3-3 1-6 0-4-1-5-2-2 0-7-3-5-3-5-5 0-1 0-6 0-5 0-10 0-5 0-6 0 0 4-5 4-4 5-5 1-1 5-5 3-4 5-5 1 0 6-1 5 0 10-2 5-1 6-4 1-2 2-7 1-5 0-10 0-5-1-10-1-5-2-10 0-5 1-10 0-5 0-6-1 0-6-5-5-4-5-4 0 0-4-5-4-5-5-6-1-1-4 0-3 1-1 6 2 5 3 10 1 5 1 10 0 5-1 10-1 5-4 10-3 5-4 8-1 2-3 5-1 2-5 4-3 3-3 0 0-2 0-7 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-5 0 0 5-5 5-5 5-10 0-5-3-10-2-5-4-10-2-5 3-9 4-4 9-4 5 1 10 3 5 3 10-1 5-4 5-4 0 0 5-1 5-2 10-2 5 0 9-3 4-4 5-5 1 0 6-3 5-3 10-4 4-2 5-2 0 0 5-2 5-2 10-4 5-1 7-3zM292,45q0-5 4-8 4-4 9-2 5 3 7 4 1 1 5 4 3 4 8 3 5-1 10-1 5 1 10 2 5 2 6 2 1 1 5 6 4 4 4 5 1 0 1 5 1 5 2 10 0 5 1 10 0 5 1 10 1 5 3 8 2 3 3 5 2 2 5 7 3 5 3 6 1 1 3 5 2 4 3 9 2 5 1 10 0 5 0 10 0 5 0 10 1 5 3 6 1 2 6 5 5 3 5 4 0 0 0 5 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 7 0 3-3 0-3-2-5-4-2-2-4-5-3-3-5-6-3-3-8-5-5-1-10 0-5 1-10 3-5 2-10 3-5 2-6 2 0 0-5 3-4 4-5 5 0 2-2 7-1 5-3 10-2 5-3 8-1 2-2 5-1 2-2 7-1 5-3 10-1 5-2 5-2 0-7 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-6 0 0 0 0-5 1-5 1-10 0-5 0-10 0-5 0-10 0-5 0-8 0-2 0-5 1-2 5-6 5-3 10-3 5 1 9-1 4-2 5-3 1 0 6-4 5-4 6-4 2-1 5-3 4-1 9-3 5-2 10-3 4-2 0-5-5-3-6-5-1-2-1-7 0-5 1-7 1-1 5-5 4-3 5-3 1-1 6-5 5-3 6-4 1-1 3-6 3-5 5-8 1-2 2-5 2-2 5-6 4-4 5-5 1-1 3-6 3-5 4-10 0-5-2-10-2-5-4-8-2-4-3-5-2-2-3-7-1-5 2-8 2-4 4-5 1-2 5-5 3-3 5-5 2-2 5-4 3-3 8-3 5 0 10 0 5 0 7-3 2-2 5-6 3-4 4-5 1-1 1-6 1-5 0-10zM241,200q-1-1-2 0-1 0-5 2-4 3-5 5-2 3 0 8 1 4 6 3 5 0 10-4 5-4 5-4 1 0 0 0 0 0-4-5-4-5-5-5z"/><path class="c1" d="M162,11q2-1 5-3 3-3 8-1 5 3 5 3 0 0 1 5 0 5 1 10 0 5 1 10 1 5 3 10 3 5 3 7 1 3 2 5 1 3 1 8 0 5-1 7-1 2-2 5-1 3-3 8-1 5-2 10 0 5-2 10-1 5-1 7-1 2-2 5-1 3-3 8-1 5-3 10-2 5-2 6-1 1-4 5-4 4-5 6-2 2-4 5-2 3-3 8 0 5-1 10 0 5-2 10-1 5-1 6-1 2-3 5-2 4-4 9-2 5-3 8-1 3-6 2-5-1-6-3-1-2-5-6-4-4-4-5-1-1-5-5-5-4-6-5-1-1-5-3-4-2-9-3-5 0-10-1-5 0-9-2-5-2-5-2-1 0-6-2-5-2-10-2-5 0-7 2-2 2-5 3-3 2-7 0-3-1 0-5 4-4 5-5 0-1 4-6 4-5 4-7 1-2 2-5 1-3 1-8 1-5 0-10-1-5-1-8-1-2-1-5 0-2 0-6 0-3 0-5 1-1 2-6 1-5-1-7-1-3-2-5-2-3-5-7-4-3-5-5-1-1-4-6-3-5-2-10 1-5 4-8 3-4 8-4 5-1 10 0 5 0 8-1 3-2 5-3 2-2 7-5 5-3 7-3 2-1 5-3 3-3 8-5 5-3 3-8-2-5 0-5 2-1 3 0 1 0 1 5-1 5 4 5 4 1 9 2 5 1 7-1 3-1 5-4 3-2 6-5 3-2 5-3 2 0 7-1 5-1 10-3 5-3 7-4zM324,63q4-3 5-4 1 0 6-1 5-1 10 0 5 2 5 2 0 1 3 5 2 5 3 10 1 5 0 10 0 5-1 10 0 5 2 9 3 5 4 5 0 1 5 6 4 4 4 5 1 0 4 5 3 5 5 10 1 4 1 5 0 0 0 1 0 1-1 5-2 4-5 9-4 4-4 5-1 0-1 5 0 5 1 6 0 1 5 5 5 4 6 4 0 0 5 2 4 2 9 3 5 1 5 3 0 2 0 7 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 8 0 3-3 0-3-3-5-6-2-3-3-5-1-2-5-7-4-4-9-4-5 1-10 2-5 2-10 5-4 2-5 2 0 1-5 2-5 2-10 3-5 1-8 3-3 2-4 7-1 5-1 10 0 5-1 7-1 2-3 5-1 3-4 8-2 5-3 10-1 5-1 5 0 1-3 5-3 5-5 5-2 0-7 0-5 0-10 0-5 0-6 0-2 0-5-2-4-1-9-1-5 0-7 1-2 2-5 2-3 0-8 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-7 0-1 0-5-2-3-2-8-5-5-2-5-3 0 0-3-5-3-5-5-9-2-4-2-5 0-1 0-4 0-4 0-5 1-2 5-6 5-3 7-5 2-1 5-3 3-1 7-5 3-3 5-4 1-1 6-3 5-2 10-3 5-1 10-1 5 1 10 1 5 1 10 0 5-1 7-2 2-1 5-2 3 0 8-2 5-1 10-3 5-2 10-1 5 1 10 2 5 1 10-1 5-1 8-2 3-2 4-7 2-5-2-8-5-4-8-5-2-2-5-3-2-1-7-1-5 0-10-3-5-2-6-4-2-1-5-3-4-3-7-5-3-3-5-5-2-2-3-5-1-3 0-6 1-3 2-5 1-2 4-7 4-5 4-6 1-1 2-5 2-4 2-9 1-5-1-10-1-5-1-8-1-3-1-5-1-2 0-5 0-3 2-5 2-2 5-4 3-3 8-3 5 0 10 0 5 0 10-1 5 0 10 0 5 0 10-2 5-1 5-2 1 0 0-1 0-1-5-2-5-1-6-4 0-3 0-6 1-3 3-5 2-2 5-2 3-1 8-3 5-1 9-4z"/><path class="c2" d="M133,41q2-1 5-2 2-1 7 0 5 0 8 1 3 0 5 0 2 1 7 1 5 1 9 5 4 4 5 5 1 1 3 5 2 4 1 9 0 5-1 9-2 3-3 5 0 1-1 6-1 5-2 10-1 5-3 10-2 5-3 6 0 1-3 5-3 4-4 9-1 5-2 8-1 4-1 5-1 2-5 7-3 5-4 7-1 2-2 5-1 3-1 8 0 5-1 10-1 5-4 10-2 5-3 6 0 0-4 0-3-1-5-1-1 0-6-4-5-3-7-5-2-1-5-2-3-1-8-4-5-2-10-4-5-1-5-1 0 0-3-5-4-5-5-6-2-2-5-5-3-4-5-8-2-3-2-5-1-1-2-6-2-5-3-10 0-5 2-10 2-5 2-7 1-2 2-5 1-3 0-7-1-3-1-5 0-1 0-3 0-2 0-5 1-3 4-8 4-5 5-6 1-1 3-5 3-4 5-8 3-3 5-5 2-1 5-2 3-2 8-3 5 0 10-1 5 0 10-2 5-1 8-2zM265,125q1-5 3-6 2-1 7-1 5 0 10-1 5-1 10-2 5 0 10 1 5 1 10 2 5 1 5 2 1 0 3 5 2 5 4 10 2 5 2 6 1 1 5 5 4 4 5 5 1 0 6 4 5 5 5 5 1 0 3 5 2 5 5 10 2 4 2 5 1 0 4 5 4 5 5 8 1 3 3 5 3 2 0 5-2 2-3 5-1 2-5 4-4 3-7 5-3 3-5 4-2 1-7 3-5 2-10 1-5 0-9-3-4-2-5-4-1-1-2-5-1-3-4-8-3-5-4-7-1-1-6-4-5-2-8-3-2-1-5-2-2 0-7-3-5-2-8-4-2-2-5-4-2-2-5-5-2-3-5-8-2-5-2-5 0 0 0-5 0-5 0-7 0-3 1-5 0-3 1-8 1-5 3-10zM389,203q-2-3 0-4 1 0 6-2 5-1 5 1 0 2 0 7 0 5 0 10 0 5 0 7 0 2-1 0 0-2-4-7-4-5-4-7-1-1-2-5zM271,242q1-2 5-3 4 0 9 0 5 0 8 1 4 0 5 1 2 0 7 4 5 5 5 5 0 0 1 5 1 5 0 6-1 2-4 5-3 4-5 7-2 4-3 5-1 2-5 6-4 4-9 4-5 0-10-3-5-2-10-2-5-1-10 1-5 1-6 4-1 2-4 7-3 5-4 5-1 0-6 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-5 0 0 0-5-4-5-4-6-5-1-1-5-5-4-4-5-5 0-1-3-6-2-5 0-10 2-5 3-6 1-1 5-5 5-4 5-5 1 0 6-3 5-3 10-4 5-1 10-1 5 1 10 2 5 2 10 4 5 2 7 2 2 1 5 3 3 2 8 5 5 3 5 4 0 1 5 0 5 0 10 0 5 0 6 0 1-1 0-2-1-1-5-5-5-4 0-7 4-3 5-5z"/><path class="c3" d="M93,64q2-4 5-6 2-2 7-3 5 0 10-1 5 0 10-1 5-1 10-1 5-1 10 0 5 1 10 3 5 2 9 4 5 1 5 2 1 1 2 5 2 4 0 9-1 5-1 5 0 1-1 5-2 5-4 10-1 5-3 8-2 2-4 5-3 2-5 7-2 5-2 6-1 2-3 5-3 4-5 6-3 3-6 5-2 3-3 8-1 5-1 10 0 5-1 10 0 5-1 5-1 1-2 0 0 0-5-2-4-1-8-5-4-3-5-4-1-1-4-5-3-4-5-6-2-2-6-5-5-3-5-3-1 0-3-5-3-5-4-10-1-5-1-10 0-5 0-10 1-5 0-10 0-5 0-10 0-5 3-10 3-5 3-6 1-1 4-5zM280,150q0 0 0 0 0 0 5-4 5-4 10-4 5 0 9 4 5 4 0 6-4 3-9 4-5 2-10-2-5-3-5-4zM334,172q4-2 5-2 1 0 1 0 0 0 3 5 4 5 5 8 2 3 3 5 1 2 3 7 2 5 0 10-3 5-3 6-1 0-6 3-5 3-10 0-5-4-5-4 0 0-1-5-2-5-2-10 0-5 1-10 1-5 2-8 0-4 4-5zM194,251q3-1 5-1 1-1 3 0 3 0 5 1 3 1 8 4 5 3 7 4 2 1 5 5 3 3 4 5 1 1 1 6 0 5-1 7-1 1-5 5-3 3-5 4-1 0-6 1-5 1-10 2-5 0-9-2-4-2-5-2-1-1-6-5-5-3-5-4-1-1-3-6-1-5 1-10 2-5 2-5 0 0 5-4 5-3 9-5z"/></symbol>
+<symbol id="map-3" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice"><rect width="400" height="300" class="sea"/><path class="c0" d="M253,1q4-1 5-1 2 0 7 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 5 0 0 0 0 5 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 5 0 0-5 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-9 0-5 0-5-1-1 0-6 0-4 1-5 1 0 0 0 0 0 0-5-1-5-1-10 0-5 1-10 0-5 0-10-1-5 0-6 1-1 1-5 1-4 0-9 0-5 0-9 0-4 0-2-5 2-5 4-7 2-1 7-5 4-3 5-6 0-3 0-5 1-2 1-7 0-5 3-10 2-5 4-7 2-3 7-3 5-1 9 2 3 3 5 8 1 5 1 5 0 1 0 0 1 0 5-2 5-2 10-3 5-1 10-2 5-1 6-2 0-1 3-6 3-5 4-7 2-1 7-3 5-1 10-3 5-2 5-2 0 0 5-5 4-5 5-6 0-1 2-5 2-4 3-9 1-5 3-10 2-5 2-5 0 0 4-5 4-5 4-10 1-5-4-7-4-1-9-2-5-1-6-4 0-2-1-7-1-5-2-10 0-5-1-10-1-5-3-10-1-5-2-5 0 0-5-3-5-2-10-2-5 1-10 1-5 1-10 1-5 0-10 1-5 0-10 1-4 1-5 1 0 0-5 0-5 1-9 0-5 0-5 0-1 0-1 0 0 0-1 5-1 5-2 10 0 5-2 10-1 5-3 6-2 2-7 2-5 1-10 0-5-1-7-2-2-1-5-3-3-3-5-5-1-3-2-8-1-5 1-10 3-5 3-5 0 0 5-1 5-1 10-1 5-1 10-1 5 0 9-4 5-3 5-5 1-2 2-5 1-3 4-8 4-5 4-6 1-1 4-5 3-4 3-9 0-5 0-10 1-5 2-10 1-5 2-6 0-2 2-5 2-4 5-6 3-3 8-5 5-2 6-2 2-1 5-6 4-5 4-6 0 0 3-5 3-4 5-5 2 0 6 0 4 1 5 1 1 0 1 0 1 0 5-1 5-2 10-4 5-3 8-4z"/><path class="c1" d="M271,1q1-1 5-1 4 0 9 0 5 0 7 0 2 0 5 2 3 2 7 0 4-2 5-2 1 0 6 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 5 0 0 0 0 5 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 5 0 0-5 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-4 0-5-1 0 0-3-5-3-4-5-9-1-5 0-10 2-5 5-8 3-2 5-5 2-2 4-7 2-5 3-6 1-1 6-3 5-2 7-4 3-2 5-5 3-2 7-5 3-2 5-4 1-2 5-5 3-3 3-8 0-5 0-10 0-5 1-8 2-3 5-5 3-2 5-3 2-2 4-5 2-4 1-9-1-5-2-6-1-2-5-5-3-4-5-5-1-1-6-4-5-3-6-4 0-1-2-6-2-5-4-10-1-5-2-9-1-4-1-5 0-1-4-6-4-5-5-6-1-1-6-3-5-2-10-1-5 2-9 3-3 2-5 2-1 1-6 1-5 0-10 0-5 0-10 0-5 1-8 0-4-1-5-3-2-3-2-5 0-3 0-3 0-1 4-5 4-5 5-6 1-1 3-5 2-4 2-9 0-5 0-10 0-5 2-10 3-5 3-6 1-1 6-4 5-4 6-4 2-1 5-2 4-2 9-4 5-3 7-4 2-1 5-4 3-3 5-5 3-2 5-3 3-2 8-4 5-3 8-4 3-1 5-2 2-1 7-4 5-4 6-4zM127,135q-1-5 1-7 2-1 7-3 5-1 9 2 5 3 4 8-1 5-5 7-3 3-8 1-5-1-6-2-1-1-2-6zM295,195q-5 1-6 3 0 2-3 7-2 5-4 9-2 5-4 5-1 1 0 2 2 1 6 5 5 4 5 4 1 1 6 2 5 1 8-1 2-1 5-2 2-2 4-5 3-4 3-9 1-5 0-10-1-5-3-6-2-1-7-4-5-2-10 0z"/><path class="c2" d="M351,1q1-1 5-1 4 0 9 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 5 0 0 0 0 5 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 8 0 3-3 5-2 2-5 2-2 0-7 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-6 0 0 0-2-5-2-5-4-10-1-5 2-10 4-5 4-6 1-1 5-5 5-4 5-5 1 0 6-3 5-2 9-4 4-2 5-2 1-1 6-1 5 0 10-1 5-1 10 0 5 2 6 2 0 0 5 3 4 4 6 5 3 2 5 4 3 1 7 5 3 3 5 5 1 2 3 5 2 3 5 6 3 3 8 4 5 1 10 2 5 0 10-1 5 0 8-4 3-4 2-9 0-5-1-10-1-5-2-6-2-2-6-5-4-4-5-4-1-1-6-3-5-2-10-2-5-1-8-3-2-2-2-7 0-5 1-10 1-5 1-10 0-5 0-10 1-5-3-10-4-5-4-5 0 0-5-3-5-2-10-5-4-2-5-2 0 0-3-5-2-5-3-10-1-5-3-6-1-1-5-5-4-4-5-4-1-1-6-4-5-4-6-5 0-1-3-6-2-5-3-10-1-5-2-7-1-2-2-5-1-3-5-8-3-5-4-5 0 0-5-4-5-4-10-5-5-1-10 1-5 1-10 3-5 3-10 2-5-1-7-4-1-3-2-8 0-5-1-10-1-5 0-10 1-5 3-7 2-3 7-5 5-2 6-3 1 0 5-1 4-1 9-3 5-2 9-4 4-2 5-3 1 0 6-5 5-4 5-4 0 0 4-5 4-5 5-5 1-1 6-3 5-1 10-3 5-1 10 0 5 2 10 2 5 1 10-1 5-2 10-3 5-2 5-2 0 0 5-1 5-2 10-4 5-1 10-3 5-1 6-1zM335,126q-5 1-8 2-4 2-5 4-2 2-3 5-1 3-2 8 0 5 1 10 2 5 2 5 0 1 1 0 2 0 5-1 4-1 9-3 5-2 10-1 5 1 10 2 5 1 10 1 5 1 10-1 5-1 7-4 2-3 3-8 1-5-1-10-1-5-2-7-2-1-7-3-5-1-10-1-5 1-10 1-5 0-10 0-5 0-10 1z"/><path class="c3" d="M372,2q2-2 5-2 3 0 8 0 5 0 10 0 5 0 5 0 0 0 0 5 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 5 0 1 0 0 0 0-2-5-3-5-4-10 0-5-1-10 0-5-2-9-1-3-2-5 0-1-5-2-4-2-9-2-5-1-10-1-5 0-10 0-5-1-10-2-5 0-10-1-5-1-6-2-2-1-5-3-4-3-7-5-4-3-5-4-2-1-7-2-5 0-7 2-2 1-4 6-2 5 0 10 2 5-1 10-3 4-8 3-5 0-8-4-3-4-5-7-2-3-2-5-1-2-3-7-1-5-4-9-3-4-4-5 0-1-5-4-4-3-7-5-2-2-5-3-2-2-7-2-5 0-9 2-3 1-5 1-1 1-2 0 0 0-4-5-3-5 1-8 4-3 8-5 4-2 5-2 1 0 6-2 5-2 10-5 5-2 6-3 0 0 5-3 4-3 6-5 3-2 5-5 3-3 6-5 2-2 5-3 2-1 7-1 5-1 10-1 5 0 10-3 5-2 7-3 2-1 5-2 3-1 8-1 5 0 10-1 5 0 10-1 5 0 10-2 5-1 8-2 2-2 5-5 2-3 4-5zM363,191q2-1 5-2 2 0 7-1 5 0 9 1 3 1 5 2 1 1 6 5 4 4 5 9 0 4 0 5 0 0 0 5 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 8 0 3-3 0-2-3-3-8-1-5-2-10-2-5-2-5 0 0-2-5-2-5-5-9-3-5-8-3-5 2-10 3-5 1-10-2-5-3-6-3 0-1-5-5-4-3-4-5-1-1 0-6 0-5 0-5 0 0 4-5 4-5 5-6 1-1 6-4 5-2 8-4zM236,285q0-5 2-7 2-3 7-4 5-1 10 1 5 1 10 1 5 0 10-2 5-3 10-3 5 1 10 5 5 4 5 4 1 0 1 5 0 5 0 6-1 2-4 5-3 4-5 4-2 0-7 0-5 0-6 0 0 0-4-5-4-5-4-6-1-1-6-2-5-2-7 1-3 2-5 4-3 2-8 4-5 2-6-2-2-4-3-9z"/></symbol>
+<symbol id="map-4" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice"><rect width="400" height="300" class="sea"/><path class="c0" d="M0,5q0-5 0-5 0 0 5 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 6 0 2 0 0 1-1 2-2 5-2 4-4 9-2 5-3 10-2 5-2 5 0 1-1 5-2 5-1 10 2 5 2 6 0 1 1 5 1 4 0 7-1 4-1 5-1 2-1 7 1 5 1 6 0 0 4 5 4 4 5 5 1 1 6 4 5 2 10 4 5 1 5 1 0 1 5 2 5 1 10 1 5 1 10 4 5 2 6 3 0 0 4 5 3 5 4 6 1 1 6 3 5 2 10 3 5 2 7 2 2 1 5 5 3 4 4 5 0 1 1 6 1 5 2 10 1 5 2 10 2 5 3 7 1 3 3 5 1 3 4 8 2 5 3 7 1 3 2 5 2 3 4 8 2 5 4 7 1 3 3 5 2 3 3 8 2 5 3 10 2 5 2 5 0 0 3 5 3 5 5 10 2 5 2 5 0 0 2 5 3 5 5 10 3 5 3 5 0 0 1 5 1 5 0 10 0 5 0 5-1 0-6 0-5 0-10 0-5 0-6 0 0 0-5-1-4-1-9-2-5-1-10 0-5 1-8 2-3 1-5 1-2 0-7 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-5 0 0 0 0-5 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10zM257,5q-1-5 1-5 2 0 7 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 5 0 0 0 0 5 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 8 0 4-1 5-1 2-5 2-4 0-9 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-9 0-3 0 0-5 3-5 3-6 1-2 2-5 2-4 1-9 0-5-1-10 0-5 1-10 0-5 2-10 2-5 4-7 2-3 3-5 2-3 5-8 4-4 4-5 1 0 4-5 4-5 3-10 0-5-4-8-3-2-8-3-5 0-10 1-5 0-9-2-3-3-5-4-1-1-4-5-4-4-5-5-2-2-7-5-5-2-7-3-2-1-5-2-3 0-8-2-5-1-10-3-5-2-6-3-1-1-1-6 0-5 0-10 1-5 0-10-1-5-1-10 0-5-1-10 0-5-1-10 0-5 3-8 2-2 6-5 5-2 5-2 1 0 6-4 5-3 8-4 4-2 5-3 2 0 7-5 5-4 3-9-1-5-5-9-3-4-4-5 0-1-5-4-4-4-8-5-5-2-5-2-1-1-3-5-3-5-5-10-2-5-2-6-1-1-2-5-2-4-2-9z"/><path class="c1" d="M0,5q0-5 0-5 0 0 5 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 6 0 2 0 0 3-1 4-1 5-1 2-2 7-1 5-4 10-2 5-3 7-1 2-2 5-1 3 0 6 1 4 2 5 1 2 2 7 2 5 1 10 0 5 0 10 0 5 3 10 3 5 3 5 0 0 5 4 5 5 6 5 2 1 3 6 2 5-1 10-2 5 2 10 5 5 10 4 5 0 9-5 4-4 5-6 1-2 6-4 5-2 10 2 5 4 5 4 0 1 5 5 5 5 6 5 1 0 5 2 4 1 9 4 5 3 6 4 0 0 2 5 1 5 3 10 2 5 3 6 1 2 3 5 1 4 3 9 3 5 4 8 1 4 2 5 1 2 3 7 2 5 4 10 2 5 2 5 0 1 3 5 3 5 4 10 1 5 1 10 0 5 0 10-1 5-4 10-4 4-6 5-1 0-5 1-3 2-8 3-5 1-10 3-5 3-5 3 0 0-3 5-2 5-5 7-2 2-7 2-5 1-10-1-5-2-6-3 0 0-5-1-4-1-5 0 0 1-2 6-1 5-1 10-1 5-3 5-3 0-8 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-5 0 0 0 0-5 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10zM266,5q-1-5 2-5 2 0 7 0 5 0 10 0 5 0 6 0 1 0 2 5 2 5 4 8 3 3 4 0 2-3 5-7 4-5 4-5 1-1 5-1 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 5 0 0 0 0 5 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 7 0 3-4 5-3 3-5 6-1 3-1 5-1 2-5 2-5 0-10 0-5 0-10 0-5 0-10 0-5 0-8 0-3 0-5-5-2-4-2-5 0 0-5-5-4-5-4-6-1-1-2-5 0-4 0-9 1-5 1-6 0 0 4-5 4-4 5-5 1-1 6-1 5-1 7 1 2 1 5 3 3 2 8 3 5 1 10 0 5 0 7-3 3-2 4-7 2-5 0-10-1-5-4-6-2-1-7-2-5 0-10-1-5 0-8-3-3-3-3-8 1-5 0-10-1-5-3-7-1-1-5-5-5-3-5-3-1 0-6-1-5-1-10-1-5-1-9-4-5-4-5-4-1-1-5-5-4-5-5-6-1 0-6-3-5-2-10-3-5-1-7-2-3-1-5-2-3-2-5-5-2-4-3-9 0-5-1-10 0-5 0-10 0-5 0-10 0-5 2-10 2-5 3-5 1-1 6-3 5-2 8-4 2-3 5-4 2-2 7-4 5-3 7-4 1-1 5-5 3-3 4-5 1-1 0-6 0-5-1-5 0 0-5-4-5-3-6-4-1-2-5-6-4-4-5-5 0-1-3-6-3-5-5-6-1-1-5-5-4-4-5-4-1-1-3-5-2-5-2-10z"/><path class="c2" d="M0,5q0-5 0-5 0 0 5 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 5 0 1 0 0 2 0 1-1 5 0 3-3 8-2 5-4 8-2 3-3 5-2 2-2 7-1 5 1 10 2 5 2 5 0 0 2 5 2 5 2 10-1 5-1 10 0 5 3 10 4 5 4 5 0 1 4 5 4 5 4 10 1 5-1 10-2 5-4 10-1 5 2 10 3 5 4 6 1 0 6 3 5 4 7 5 1 1 5 3 3 3 8 2 5 0 10-2 5-1 7-2 1 0 5-1 3 0 4 0 1 1 5 3 4 1 9 2 5 2 10 4 5 2 5 2 1 0 5 3 5 3 7 5 2 2 4 7 3 5 4 7 0 3 1 5 0 3 2 8 1 5 3 10 1 5 3 10 1 5 1 5 0 1 3 5 3 5 3 10 0 5-3 9-3 3-8 3-5 1-10 1-5 0-7 1-3 1-5 2-3 2-8 5-5 3-9 3-5 1-5 1-1 0-6 1-5 1-10 0-5 0-9 4-5 5-4 10 0 5-1 8-1 2-3 5-1 2-2 7-1 5-3 5-3 0-8 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-5 0 0 0 0-5 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-5 0 0 2 0 2 0 5 0 3 1 5 0 3 0 5-1 3 0 8-5 5-4 5-5 0-1 1-5 1-4 0-6-1-1-3-5-2-3-5-4-3-2-8-2-5 0-10 1-5 2-5-3 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10zM321,3q1-3 5-3 4 0 9 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 5 0 0 0 0 5 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 9 0 4-5 4-5-1-10-1-5-1-10-1-5-1-7-3-3-3-5-8-2-5-3-5 0-1-3-5-2-5-5-6-2-2-7-4-5-2-10-3-5-1-5-2-1 0-5-2-5-3-7-5-2-3-5-7-3-4-4-5 0-1-5-6-4-5-4-5 0 0-5-3-5-3-10-3-5 0-6-2-1-2 0-6 1-4 3-5 1-1 4-6 2-5 2-10 0-5 1-7 1-2 2-5 1-3 5-7 4-4 6-5 1-1 5-3 3-2 7-5 4-3 5-4 1-2 2-5 2-4 2-9 0-5-1-10-2-5-2-5 0 0-5-5-4-5-5-6 0 0-1-5 0-4 0-5 1-1 3-5 1-4 4-9 2-5 3-7 1-2 2-5z"/><path class="c3" d="M0,5q0-5 0-5 0 0 5 0 5 0 10 0 5 0 10 0 5 0 2 5-2 5-4 7-3 3-7 5-4 3-5 4-1 1-6 3-5 2-5-1 0-3 0-8 0-5 0-10zM331,2q1-2 5-2 4 0 9 0 5 0 10 0 5 0 9 0 4 0 5 1 1 1 2 0 2-1 5-1 4 0 9 0 5 0 10 0 5 0 5 0 0 0 0 5 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 7 0 2-5 1-5-1-9-2-4-1 0-6 4-5 4-6 0 0 1-5 1-4 0-5-1 0-6-5-5-4-5-4 0 0-5 0-5 0-5 0 0 0-5 5-5 5-5 5 0 0 0 0 0 0-5-1-5-1-10-3-5-1-9-4-5-2-5-2-1-1-4-5-2-5-5-8-2-2-4-5-2-2-5-7-2-5-2-10 0-5-1-5 0-1-2-5-2-5-3-10-2-5 0-10 3-5 4-6 1 0 6-1 5 0 9 1 4 1 5 2 1 0 3 0 2-1 1-6 0-5-1-10-1-5-1-10 0-5 0-10 1-5 1-10 0-5-1-10 0-5-1-5 0-1-2-5-2-5-3-10-1-5 1-10 2-5 3-8 1-3 2-5zM12,101q1-1 5-3 3-3 8-2 5 2 6 3 1 1 2 6 1 5-1 9-2 3-3 5 0 1-3 6-2 5-2 10 0 5 3 10 3 5 3 5 1 0 5 4 5 3 8 5 2 1 5 4 2 2 7 4 5 3 5 3 1 0 5 4 5 5 6 5 1 1 5 5 4 4 8 5 4 1 5 1 1 1 6 2 5 1 10 1 5 0 10 0 5-1 9 3 3 4 5 7 1 2 2 5 1 2 2 7 1 5 0 10-1 5-2 6-1 0-6 4-5 4-5 5 0 0-5 4-5 3-9 5-4 1-5 1-1 1-1 0-1 0-5-2-5-2-8-5-3-3-5-6-2-4-7-4-5-1-8 3-4 4-5 7-2 2-3 5-1 2-2 7-1 5-2 10-2 5-3 10-1 5-1 10 1 5 4 10 2 5-1 5-4 0-9 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-5 0 0 0 0-5 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-5 0 0 5 0 5 0 10-1 5-1 10-3 5-2 7-4 2-2 5-5 3-3 5-5 2-2 3-7 2-5 1-10 0-5-2-10-3-5-3-5-1-1-6-3-5-3-10-3-5-1-10 0-5 1-10 2-5 2-5-2 0-4 0-9 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-8 0-3 5-4 5 0 7-2z"/></symbol>
+<symbol id="map-5" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice"><rect width="400" height="300" class="sea"/><path class="c0" d="M28,5q1-5 2-5 0 0 5 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 10 0 5 0 8 0 3 0 5 2 2 2 5 5 4 3 5 5 2 1 6 5 5 3 5 4 1 1 3 5 2 4 3 9 2 5 4 8 1 3 2 5 0 2 1 7 1 5 4 10 4 5 4 5 0 0 1 0 1 0 5 0 4-1 8 0 4 0 5 0 1 0 6 1 5 0 10 2 5 1 10 4 5 3 5 3 0 0 5 2 5 1 10 2 5 1 10 2 5 2 6 3 2 1 5 5 4 5 5 5 0 1 2 6 3 5 5 8 2 4 7 2 5-1 7-3 1-2 3-7 1-5 3-10 2-5 2-5 0 0 3-5 4-5 5-7 2-1 6-5 4-3 5-5 1-2 5-5 4-3 0-7-4-3-6-5-2-1-5-2-3 0-8-1-5-1-10-3-5-1-8-3-4-2-5-7-1-5 3-10 4-5 5-5 0-1 5-4 5-2 8-4 3-2 5-2 2-1 6 0 5 0 5 0 1 0 6 3 5 4 7 5 2 2 5 5 3 2 8 1 5 0 10 1 5 1 9 3 4 2 5 5 1 2 2 5 0 2 0 5-1 4-2 5 0 2-5 4-4 3-7 5-4 3 0 6 3 3 7 5 3 2 5 3 1 1 4 5 4 4 5 8 2 4 3 5 0 1 2 6 1 5 3 10 1 5 2 10 1 5 1 10 0 5-1 10-1 5-2 10-1 5-3 10-2 5 0 10 2 5 4 8 3 2 5 5 3 2 5 5 3 2 6 5 4 2 5 4 2 2 5 5 3 3 3 8 1 5-3 9-3 3-4 5-1 1-5 6-3 5-4 6 0 0-2 5-2 4-5 8-3 5-4 5 0 1-5 5-4 4-5 5 0 1-3 6-3 5-4 7-2 3-7 5-5 3-6 3-1 0-5 1-4 0-5 0 0-1-5-5-4-4-4-5-1-1-5-4-5-2-10-3-5 0-10 1-5 1-10 2-5 2-10 2-5 1-10-1-5-1-8-5-4-3-5-4-2-1-5-5-4-4-5-6-2-2-5-5-2-3-3-8 0-5 1-10 1-5 3-9 2-4 2-5 1-1 2-6 2-5 4-10 3-5 3-6 1-2 5-5 5-4 0-8-4-5-9-2-5 2-8 4-2 2-5 3-2 2-7 5-4 4-5 4 0 1-4 5-5 5-4 10 1 5 0 10-1 5-1 6-1 1-3 5-1 4-2 9-1 5-4 9-2 4-2 5-1 1-4 6-2 5-4 8-2 3-3 5-1 2-3 7-2 5-4 10-2 5-2 5 0 1-3 5-2 5-5 5-2 0-7 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-7 0-2 0-5-5-2-5-3-5 0 0-2-5-2-5-4-10-2-5-3-7-1-3-2-5-1-3-3-8-1-5-2-10-1-5-3-9-1-5-1-5 0-1-2-6-1-5 1-7 1-3 4-5 3-3 5-4 2-2 7-5 5-4 3-9-2-5-4-10-2-5-2-10 0-5 2-10 3-5-1-9-3-4-4-5 0-1-4-6-3-5-4-6-1 0-6-2-5-1-10-1-5 1-10 1-5 0-10-1-5-2-7-4-1-2-2-7-1-5 0-10 1-5-1-10-1-5-3-7-2-1-6-5-3-3-5-4-1-1-4-5-3-4-4-9-1-5-1-10 1-5 0-10-1-5-2-6 0-1-1-5-2-4 0-7 1-2 6-4 5-2 7-2 1-1 4-6 4-5 2-10-1-5 0-10zM265,156q-5 3-6 3-1 1-5 6-3 5 1 10 5 4 10 2 5-2 10-3 5-2 9-3 3-1 5-2 1 0 6-5 4-4 0-6-5-3-10-4-5-2-10-2-5 1-10 4z"/><path class="c1" d="M42,13q1-3 5-4 3-1 8-1 5 0 10 0 5 0 10 0 5 1 10 0 5 0 10 0 5 0 8 1 3 1 5 2 2 1 7 5 5 4 5 4 0 0 5 5 5 5 5 6 0 1 2 5 1 4 4 9 2 5 3 8 1 3 2 5 1 2 2 7 1 5 0 10 0 5-1 9-2 5-2 5 0 1-2 6-2 5 0 6 2 2 4 0 1-1 5-6 3-5 3-5 0 0 5-3 5-3 8-5 3-2 5-3 2-1 7-1 5-1 9 1 4 1 5 2 1 1 6 4 5 4 8 4 3 1 5 1 2 1 7 0 5 0 10 1 5 0 10 2 5 2 7 4 3 3 5 8 3 5 3 5 0 1 3 5 2 5 5 7 2 3 7 3 5 0 8-3 3-2 5-4 2-2 4-5 2-3 3-8 1-5 3-10 2-4 2-5 0 0 3-5 4-5 5-6 2-2 7-4 5-1 10-1 5 0 10 0 5 0 10 0 5 1 9 4 3 2 5 4 1 1 3 5 3 3 5 8 2 5 2 8 1 3 2 5 0 2 1 7 0 5 1 10 1 5 0 10 0 5-2 10-1 4-1 5-1 0-5 5-5 5-6 5 0 0 0 1 1 2 2 5 1 4 5 6 4 2 8 5 3 3 5 5 1 1 5 5 4 3 5 4 1 2 5 5 3 4 3 9 1 5-3 10-4 5-4 5 0 0-3 5-3 5-5 10-2 4-2 5 0 0-5 5-4 5-4 6-1 0-5 5-4 4-5 5-1 2-5 5-3 4-5 5-1 1-6 0-5 0-5 0-1-1-5-4-5-3-9-5-5-2-5-2-1 0-6 0-5 0-6 0-1 0-5 1-4 1-9 2-5 1-10 0-5 0-9-1-4-2-5-2-1 0-6-5-5-4-5-5 0 0-4-5-3-5-4-10 0-5 0-10 1-5 2-10 2-5 4-10 2-4 2-5 0 0 4-5 3-5 5-6 1-1 6-4 5-3 7-4 2-1 5-2 3-1 8-2 5-1 10-3 5-1 10-1 5 0 10-1 5-1 6-1 1-1 0-3-1-3-2-5-1-3-5-4-4-1-9-3-5-2-8-4-4-2-5-2-2-1-7-2-5-2-10-3-5 0-10 2-4 3-5 3 0 1-5 4-5 4-7 5-2 1-5 4-3 2-6 5-4 2-5 3-2 1-5 5-3 4-5 6-2 1-7 3-5 2-10 2-5 1-7 2-2 1 0 3 2 3 3 5 1 3 1 8 0 5-1 7-1 2-2 5-2 3-3 8-2 5-3 10 0 5-2 9-1 4-1 5 0 1-2 6-1 5-3 10-2 5-3 9-2 4-3 5 0 1-3 6-2 5-4 8-2 3-4 5-1 2-5 2-3 0-8 0-5 0-10 0-5 0-10 0-5 0-10 0-5 0-7 0-3 0-5-4-3-4-3-5-1-1-4-6-4-5-5-6-1-2-2-5-1-4-4-9-2-5-3-10-2-4-2-5 0 0-1-5-1-5-2-10-1-5-1-10 1-5 2-7 2-1 7-4 5-3 6-4 0 0 5-4 4-4 5-5 1-1 0-3-1-1-2-5 0-3-3-8-2-5-3-10 0-5 3-10 2-5-2-9-4-5-4-5-1-1-5-6-5-4-5-5 0 0-5-4-5-4-7-5-2-1-5-2-3 0-8-1-5-1-10-2-5 0-8-3-3-3-4-8-1-5-2-9-1-4-1-5 0-1-5-5-5-4-6-5 0-1-5-4-4-4-5-5-1-2-2-7-1-5-1-10 1-5 1-10 1-5 2-8 1-4 4-5 4-2 5-2 2-1 6-5 5-5 5-10 0-5 1-7 0-3 2-5z"/><path class="c2" d="M55,25q5-5 5-5 0 0 5 0 5-1 10 0 5 0 5 0 0 0 5 2 5 2 10 4 5 2 7 3 2 1 5 3 3 2 6 5 3 3 5 6 2 3 3 5 2 2 4 7 2 5 3 10 2 5 2 10 0 5 0 5 0 0 0 0 0 0-1 5-2 5-4 10-2 5-1 10 2 5 4 7 2 3 7 2 5-1 8-2 3-2 5-4 2-1 6-5 5-3 5-4 1 0 6-4 5-4 9-4 3-1 5-1 1 0 1 0 1 0 5 3 5 3 9 5 3 2 5 3 1 1 6 1 5 1 10 0 5-1 10-1 5 1 10 5 4 4 5 6 0 2 1 5 1 3 5 8 4 5 4 5 0 1 3 5 2 5 0 7-3 2-7 5-4 3-5 4-1 0-6 3-5 2-8 4-4 2-5 4-2 2-4 5-2 3-5 5-3 2-8 2-5 1-10 1-5-1-10-2-5-2-7-2-2-1-5-2-3-1-8-3-5-2-10-3-5-1-7-2-3-1-5-2-3 0-8-4-5-3-6-4-1-1-5-5-4-4-9-5-5-1-5-1 0 0-5-2-5-2-9-5-3-3-5-4-1 0-6-2-5-2-10-4-5-1-7-2-1-1-5-2-3-1-8-4-5-4-5-4 0-1-3-6-2-5-4-9-3-4-4-5-1-1-5-4-4-3-6-5-3-2-5-7-1-5 0-10 1-5 4-10 3-4 4-5 0 0 5-3 4-3 6-5 2-2 5-7 3-5 3-5 0 0 5-5zM302,95q1-5 5-8 3-2 8-2 5 1 10 0 5 0 10 0 5 1 7 3 3 2 5 6 3 4 4 5 0 1 1 6 1 5 1 10 1 5 1 10 1 5 0 10-1 5-2 7-2 3-7 4-5 2-10 3-5 0-10 0-5 0-10-1-5-1-10-3-5-2-9-4-3-1-5-2-1-2-3-5-3-4 0-5 2-2 5-5 4-4 5-7 2-3 3-5 1-2 1-7 0-5 0-10zM331,180q2 0 5-1 4 0 7 0 3 1 5 2 2 0 7 2 5 3 8 5 2 2 5 5 2 2 4 5 3 2 3 7 0 5-3 9-2 4-3 5 0 1-3 6-2 5-4 10-2 5-2 5 0 0-5 5-5 4-5 5-1 0-5 4-5 3-10 4-5 0-10-1-5-1-10-1-5-1-10-1-5 0-10 0-5 1-10 1-5 0-10-1-5 0-10-2-5-2-5-3 0 0-5-5-4-5-4-7-1-2-2-5 0-3 0-8 1-5 1-5 0 0 2-5 2-5 5-9 3-4 4-5 1-1 5-4 4-4 7-5 3-2 5-3 2-1 7-2 5-1 10-2 5 0 10 0 5 0 10 0 5-1 10-3 5-1 6-2zM136,195q4-5 4-5 0 0 5 0 5-1 7 0 1 0 5 1 3 1 8 2 5 1 10 4 4 3 5 4 0 0 2 5 3 4 2 9 0 5-2 10-2 5-2 5 0 0-1 5-1 5-1 10 0 5-1 10 0 5-1 10-2 5-4 9-2 4-3 5-2 1-5 5-4 4-5 5-1 1-4 6-4 5-4 5-1 0-6 0-5 0-10 0-4 0-5 0 0-1-2-5-2-5-5-10-2-5-3-5 0 0-5-4-5-4-5-5-1-1-5-6-3-5-4-7-1-1-2-5-1-3-2-8-1-5-1-10 0-5 2-9 2-4 4-5 1-1 5-2 3-2 8-4 5-1 8-3 2-2 5-5 2-4 3-5 2-2 5-7z"/><path class="c3" d="M52,42q2-2 5-5 3-3 8-4 5-1 10 1 5 2 10 2 5 1 10 2 5 2 5 2 1 0 5 4 5 4 6 5 1 1 3 6 3 5 5 9 1 4 2 5 0 1 1 6 1 5-1 8-1 3-2 5 0 2-3 7-2 5-2 10-1 5 0 10 0 5-2 6-2 1-7 1-5-1-7-1-3-1-5-1-3-1-8-2-5 0-10-2-5-1-10-2-5-2-6-3-1-1-5-6-4-5-4-5 0 0-2-5-3-5-5-8-3-3-5-5-3-2-5-6-3-3-3-5-1-1 0-3 0-2 1-5 2-3 5-6 4-3 6-5 3-2 5-5 3-2 5-5zM320,101q0-1 0-1 0 0 5-2 5-1 10 0 5 1 6 2 0 0 1 5 1 5 0 10-1 5-1 8-1 2-4 5-4 2-5 3-2 0-7 1-5 0-9-1-5-1 0-4 4-3 5-5 2-2 2-7 0-5-2-9-1-3-1-5zM162,112q3-2 5-4 3-2 8-3 5-1 10 2 5 2 6 3 2 0 5 1 4 1 9 1 5 1 10 1 5 0 10 3 4 4 5 5 0 2 2 5 2 4 2 9 1 5-1 7-3 2-8 4-5 3-7 3-1 1-5 4-3 2-5 5-2 2-5 4-3 2-8 1-5-1-7-2-2-1-5-5-3-3-5-5-1-1-5-4-3-2-8-1-5 2-10 3-5 0-10-2-5-3-7-5-1-2-3-7-2-5 2-8 3-4 5-5 3-2 5-3 3-1 8-3 5-2 7-4zM324,192q4-2 5-2 1 0 6-1 5 0 7 1 2 0 5 1 3 2 8 5 5 3 5 4 1 0 1 5 1 5 0 7-1 2-3 5-1 3-4 8-2 5-3 7-1 2-3 5-2 3-5 5-3 2-8 4-5 3-9 3-4 1-5 1-1 0-6 0-5 0-5 0 0 0-5 0-5 0-10 0-5 0-10-1-5-1-10-2-5-1-10-4-5-2-5-2 0-1-2-6-2-5-1-10 0-5 2-8 1-2 4-5 2-2 5-4 2-2 7-5 5-3 6-3 0 0 5-1 4-1 9-1 5 0 10-1 5 0 10-2 5-2 9-3zM133,221q4-1 5-2 2-1 7-1 5 1 6 1 1 1 5 4 4 3 5 5 2 2 3 7 1 5 1 10 0 5-1 10-1 5-2 8-2 3-3 5-1 2-5 6-4 4-7 5-3 1-5 3-2 1-3 0-1-2-5-5-4-4-5-5-1-2-5-7-4-5-4-5 0 0-5-4-5-4-5-5-1-1-2-6-2-5 0-10 1-5 2-5 0-1 5-3 5-1 10-3 5-2 8-3z"/></symbol>
+</svg>
+
+<script>
+/* 1. Framer. Redraws the SVG and price; the form still submits without it. */
+(() => {
+  const form = document.getElementById('framer-form');
+  const $ = (id) => document.getElementById(id);
+  // top, right, bottom, left: light falls from the top left. Rate is pounds per metre.
+  const WOODS = {
+    cherry: { mm: 30, rate: 16, sides: ['#a4512f', '#74321b', '#8a3f23', '#93462a'] },
+    lime:   { mm: 22, rate: 12, sides: ['#e3d0aa', '#ad9468', '#c4ab7e', '#d2bb90'] },
+    black:  { mm: 40, rate: 18, sides: ['#45464c', '#17181b', '#25262a', '#33343a'] },
+    gilt:   { mm: 52, rate: 34, sides: ['#efcd76', '#94691d', '#b98a2f', '#d3a744'] },
+  };
+  const clamp = (input) => {
+    const n = Number(input.value);
+    return Math.min(+input.max, Math.max(+input.min, Number.isFinite(n) && input.value !== '' ? Math.round(n) : +input.defaultValue));
+  };
+  const poly = (id, pts, fill) => { $(id).setAttribute('points', pts.map((p) => p.join()).join(' ')); if (fill) $(id).setAttribute('fill', fill); };
+  const box = (id, w, h) => { const e = $(id); e.setAttribute('x', -w / 2); e.setAttribute('y', -h / 2); e.setAttribute('width', w); e.setAttribute('height', h); };
+  let timer;
+  const draw = () => {
+    const w = clamp($('fw')), h = clamp($('fh')), m = clamp($('fm'));
+    const wood = WOODS[form.elements.wood.value];
+    const X = w / 2 + m, Y = h / 2 + m, x = X + wood.mm, y = Y + wood.mm;
+    poly('f-top', [[-x, -y], [x, -y], [X, -Y], [-X, -Y]], wood.sides[0]);
+    poly('f-right', [[x, -y], [x, y], [X, Y], [X, -Y]], wood.sides[1]);
+    poly('f-bottom', [[-x, y], [x, y], [X, Y], [-X, Y]], wood.sides[2]);
+    poly('f-left', [[-x, -y], [-x, y], [-X, Y], [-X, -Y]], wood.sides[3]);
+    poly('f-shadow', [[-x + 14, -y + 18], [x + 14, -y + 18], [x + 14, y + 22], [-x + 14, y + 22]]);
+    box('f-mount', 2 * X, 2 * Y); box('f-bevel', w + 8, h + 8); box('f-art', w, h);
+    const price = Math.round((4 * (x + y) / 1000) * wood.rate + (4 * X * Y / 1e6) * 90 + 26);
+    $('f-price').textContent = `£${price}`;
+    $('f-outer').textContent = `${2 * x} × ${2 * y} mm on the wall`;
+    $('f-reply').textContent = '';
+    // Screen readers hear the result once the visitor stops, not at every step.
+    clearTimeout(timer);
+    timer = setTimeout(() => { $('f-status').textContent = `£${price}, ${2 * x} by ${2 * y} millimetres on the wall`; }, 700);
+  };
+  form.addEventListener('input', (e) => {
+    if (e.target.dataset.for) $(e.target.dataset.for).value = e.target.value;
+    else if (e.target.type === 'number' && e.target.value !== '') form.querySelector(`[data-for=${e.target.id}]`).value = e.target.value;
+    draw();
+  });
+  // Correct an out-of-range number only when the visitor leaves the field.
+  form.addEventListener('change', (e) => { if (e.target.type === 'number') { e.target.value = clamp(e.target); draw(); } });
+  form.addEventListener('submit', (e) => { e.preventDefault(); $('f-reply').textContent = 'This is a demo shop, so nothing was ordered.'; });
+  draw(); clearTimeout(timer);
+})();
+
+/* 4. Lighthouse. NOAA's general solar equations, good to a minute or two.
+   Runs once per load, so there is no moving content to pause. */
+(() => {
+  const LAT = 58.7, LON = -4.2, rad = Math.PI / 180, DAY = 864e5;
+  const dayOfYear = (d) => Math.floor((Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()) - Date.UTC(d.getUTCFullYear(), 0, 1)) / DAY) + 1;
+  // Sunrise and sunset in minutes after 00:00 UTC.
+  const sun = (date) => {
+    const g = 2 * Math.PI / 365 * (dayOfYear(date) - 1);
+    const eq = 229.18 * (0.000075 + 0.001868 * Math.cos(g) - 0.032077 * Math.sin(g) - 0.014615 * Math.cos(2 * g) - 0.040849 * Math.sin(2 * g));
+    const dec = 0.006918 - 0.399912 * Math.cos(g) + 0.070257 * Math.sin(g) - 0.006758 * Math.cos(2 * g) + 0.000907 * Math.sin(2 * g) - 0.002697 * Math.cos(3 * g) + 0.00148 * Math.sin(3 * g);
+    // Beyond the polar circles this cosine leaves -1..1: handle "no sunset" before reusing it there.
+    const h = Math.acos((Math.sin(-0.833 * rad) - Math.sin(LAT * rad) * Math.sin(dec)) / (Math.cos(LAT * rad) * Math.cos(dec))) / rad;
+    const noon = 720 - 4 * LON - eq;
+    return { rise: noon - 4 * h, set: noon + 4 * h };
+  };
+  const hhmm = (min) => { const t = Math.round(min); return `${String(Math.floor(t / 60) % 24).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`; };
+  const now = new Date();
+  const mins = now.getUTCHours() * 60 + now.getUTCMinutes();
+  // The night in question: the one we are in, or the next one.
+  const evening = mins < sun(now).rise ? new Date(now - DAY) : now;
+  const { set } = sun(evening);
+  const { rise } = sun(new Date(+evening + DAY));
+  const lit = evening !== now || mins >= set;
+  const dark = Math.round(rise + 1440 - set);
+
+  document.getElementById('light-h').textContent = lit ? `The lamp is lit until ${hhmm(rise)}` : `The lamp comes on at ${hhmm(set)}`;
+  document.getElementById('light-p').textContent = `Tonight has ${Math.floor(dark / 60)} hours and ${dark % 60} minutes between sunset and sunrise. Bring a book.`;
+  document.getElementById('light-c').textContent = `Skerrow Light stands at 58.7° north. Worked out at ${hhmm(mins)} GMT on ${now.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' })}.`;
+
+  const x = ((dayOfYear(evening) - 182 + 365) % 365) / 365 * 100;   // the chart starts on 1 July
+  const line = document.getElementById('today');
+  line.style.setProperty('--x', `${x}%`);
+  line.style.setProperty('--on', (set - 720) / 14.4);
+  line.style.setProperty('--off', (rise + 720) / 14.4);
+  line.classList.toggle('first', x < 8);
+  line.classList.toggle('last', x > 92);
+  line.querySelector('.on').textContent = `On ${hhmm(set)}`;
+  line.querySelector('.off').textContent = `Off ${hhmm(rise)}`;
+  line.hidden = false;
+})();
+</script>
+</body>
+</html>

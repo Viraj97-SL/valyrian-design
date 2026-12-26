@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scrollytelling pattern: the birthday problem</title>
+<style>
+/* RESTYLE HERE. The two colour pairs, two mark colours, type and pace carry the look. */
+:root {
+  --page: #f4c4d1;          /* text side */
+  --ink: #0f332c;
+  --stage: #0f3b33;         /* graphic side */
+  --on-stage: #fbe3ea;
+  --mark: #f4a9bd;          /* people and pairs */
+  --focus-mark: #ffd23f;    /* the one thing this step is about */
+  --display: "Avenir Next", Avenir, Montserrat, Corbel, "URW Gothic", "Century Gothic", system-ui, sans-serif;
+  --text: "Avenir Next", Avenir, Corbel, system-ui, sans-serif;
+  --step-height: 100svh;    /* scroll distance per step */
+  --move: 600ms;
+}
+
+* { box-sizing: border-box; }
+html { color-scheme: light; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 1.125rem/1.55 var(--text); }
+h1, h2, p, figure, ol { margin: 0; padding: 0; }
+h1, h2 { font-family: var(--display); text-wrap: balance; }
+h1 { font-size: clamp(2.5rem, 1.7rem + 3.2vw, 4.25rem); line-height: 1.02; letter-spacing: -.03em; font-weight: 700; }
+h2 { font-size: clamp(1.625rem, 1.3rem + 1.3vw, 2.375rem); line-height: 1.12; letter-spacing: -.02em; font-weight: 700; }
+a { color: inherit; text-underline-offset: .2em; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.skip { position: absolute; left: 1rem; top: 1rem; z-index: 2; padding: .75rem 1rem; background: var(--ink); color: var(--page); }
+.skip:not(:focus) { clip-path: inset(50%); width: 1px; height: 1px; padding: 0; overflow: hidden; }
+.symbols { position: absolute; width: 0; height: 0; }
+
+/* 1. BASE: stacked. Phones, no JavaScript and print all get this version. */
+.intro { padding: clamp(2.5rem, 8vw, 6rem) clamp(1.25rem, 6vw, 6rem); }
+.intro p { max-width: 34ch; margin-top: 1.5rem; font-size: 1.25rem; line-height: 1.45; }
+.stage { display: none; }
+.steps { list-style: none; }
+.step { display: grid; }
+.words { padding: 2rem clamp(1.25rem, 6vw, 6rem) 4.5rem; }
+.words p { max-width: 36ch; margin-top: 1rem; }
+.still { background: var(--stage); color: var(--on-stage); padding: 1rem; }
+
+/* A plot is a square. Marks are SVG; words are HTML placed in per cent, so they never shrink. */
+.plot { position: relative; width: 100%; max-width: 38rem; aspect-ratio: 1; margin: auto; }
+.plot > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; }
+.tags span { position: absolute; left: calc(var(--x) * 1%); top: calc(var(--y) * 1%); font-size: 1rem; line-height: 1.2; white-space: nowrap; }
+.tags .left { translate: -100% 0; }
+.tags .up { translate: -100% -100%; }
+.tags .mid { translate: -50% 0; }
+.tags .hot { color: var(--focus-mark); font-weight: 700; }
+.person { fill: var(--mark); }
+.person.hot, .hot-fill { fill: var(--focus-mark); }
+.pairs { fill: none; stroke: var(--mark); stroke-width: 1; opacity: .5; }
+.mine { fill: none; stroke: var(--focus-mark); stroke-width: 2; }
+.half { stroke: var(--on-stage); stroke-width: 1.5; opacity: .6; }
+
+@media (min-width: 40rem) {
+  .step { grid-template-columns: 1fr 1fr; align-items: center; }
+  .step .still { align-self: stretch; display: grid; padding: 2rem; }
+  .words { padding-block: 3rem; }
+}
+
+/* 2. LIVE: one graphic holds still while the steps pass. Needs script, width and height. */
+@media screen and (min-width: 60rem) and (min-height: 34rem) {
+  .live { display: grid; grid-template-columns: 11fr 9fr; }
+  .live .stage { display: grid; grid-area: 1 / 1 / span 2; position: sticky; top: 0; height: 100svh; align-self: start; background: var(--stage); color: var(--on-stage); padding: 2rem; }
+  .live .stage .plot { width: min(100%, 100svh - 5rem); max-width: 46rem; }
+  .live .stage .tags span { font-size: 1.1875rem; }
+  .live .intro { grid-column: 2; min-height: 76svh; display: grid; align-content: center; padding: 3rem clamp(2rem, 5vw, 5rem); }
+  .live .steps { grid-column: 2; }
+  .live .step { display: grid; grid-template-columns: 1fr; min-height: var(--step-height); position: relative; }
+  .live .words { padding: 2rem clamp(2rem, 5vw, 5rem); }
+  /* The stills leave the screen but stay available to screen readers as each step's text equivalent. */
+  .live .still { position: absolute; width: 1px; height: 1px; min-height: 0; padding: 0; overflow: hidden; clip-path: inset(50%); }
+
+  .stage .person { transform: translate(var(--px), var(--py)) scale(var(--s, 1)); opacity: var(--o, 1); }
+  .stage .fan, .stage .half, .stage .tags { opacity: 0; }
+  .stage .fan line { stroke: var(--mark); stroke-width: 1; }
+  .stage .fan.hot line { stroke: var(--focus-mark); stroke-width: 2; }
+  .stage[data-step="2"] .fan.hot, .stage[data-step="3"] .fan.hot { opacity: 1; }
+  .stage[data-step="3"] .fan:not(.hot) { opacity: .5; }
+  .stage:is([data-step="4"], [data-step="5"]) .half { opacity: .6; }
+  .stage .tags.on { opacity: 1; }
+}
+
+/* 3. MOTION is an extra. Without it the same five states simply switch. */
+@media (prefers-reduced-motion: no-preference) {
+  .stage .person { transition: transform var(--move) cubic-bezier(.3, 0, .1, 1) calc(var(--i) * 8ms), opacity 250ms linear; }
+  .stage .fan { transition: opacity 180ms linear; }
+  .stage[data-step="2"] .fan { transition-delay: var(--wait, 0ms); }
+  .stage[data-step="3"] .fan { transition-delay: calc(var(--wait, 0ms) + var(--i) * 28ms); }
+  .stage.regroup { --wait: var(--move); }  /* scrolling back up: people return to the ring before the lines do */
+  .stage .tags { transition: opacity 120ms linear; }
+  .stage .tags.on { transition: opacity 250ms linear 350ms; }
+}
+
+.check { background: var(--ink); color: var(--on-stage); padding: clamp(3.5rem, 9vw, 8rem) clamp(1.25rem, 6vw, 6rem); display: grid; gap: 3rem clamp(3rem, 8vw, 8rem); position: relative; }
+.check :focus-visible { outline-color: var(--focus-mark); }
+.check p { max-width: 46ch; margin-top: 1.25rem; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+caption { text-align: left; padding-bottom: 1rem; }
+th, td { text-align: right; padding: .55rem 0 .55rem .75rem; font-weight: 400; vertical-align: bottom; line-height: 1.3; }
+th:first-child { text-align: left; padding-left: 0; }
+thead th { font-size: 1rem; }
+tbody tr { border-top: 1px solid color-mix(in srgb, var(--on-stage) 28%, transparent); }
+tr.hot { color: var(--focus-mark); }
+tr.hot :is(th, td) { font-weight: 700; }
+@media (min-width: 60rem) { .check { grid-template-columns: 9fr 11fr; align-items: start; } }
+@media print { .stage { display: none; } .step { break-inside: avoid; } }
+@media (forced-colors: active) { .plot, .still, .stage { forced-color-adjust: none; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#check">Skip the story, go to the numbers</a>
+
+<!-- Shapes used by the stills. Every coordinate is computed; see the script at the end. -->
+<svg class="symbols" aria-hidden="true" focusable="false"><defs>
+<g id="room"><circle class="person hot" cx="300" cy="60" r="10"/><circle class="person" cx="365" cy="69" r="10"/><circle class="person" cx="425" cy="95" r="10"/><circle class="person" cx="475" cy="136" r="10"/><circle class="person" cx="513" cy="190" r="10"/><circle class="person" cx="535" cy="251" r="10"/><circle class="person" cx="539" cy="316" r="10"/><circle class="person" cx="526" cy="380" r="10"/><circle class="person" cx="496" cy="438" r="10"/><circle class="person" cx="451" cy="486" r="10"/><circle class="person" cx="396" cy="520" r="10"/><circle class="person" cx="333" cy="538" r="10"/><circle class="person" cx="267" cy="538" r="10"/><circle class="person" cx="204" cy="520" r="10"/><circle class="person" cx="149" cy="486" r="10"/><circle class="person" cx="104" cy="438" r="10"/><circle class="person" cx="74" cy="380" r="10"/><circle class="person" cx="61" cy="316" r="10"/><circle class="person" cx="65" cy="251" r="10"/><circle class="person" cx="87" cy="190" r="10"/><circle class="person" cx="125" cy="136" r="10"/><circle class="person" cx="175" cy="95" r="10"/><circle class="person" cx="235" cy="69" r="10"/></g>
+<path id="mine" class="mine" d="M300,60L365,69M300,60L425,95M300,60L475,136M300,60L513,190M300,60L535,251M300,60L539,316M300,60L526,380M300,60L496,438M300,60L451,486M300,60L396,520M300,60L333,538M300,60L267,538M300,60L204,520M300,60L149,486M300,60L104,438M300,60L74,380M300,60L61,316M300,60L65,251M300,60L87,190M300,60L125,136M300,60L175,95M300,60L235,69"/>
+<path id="pairs" class="pairs" d="M365,69L425,95M365,69L475,136M365,69L513,190M365,69L535,251M365,69L539,316M365,69L526,380M365,69L496,438M365,69L451,486M365,69L396,520M365,69L333,538M365,69L267,538M365,69L204,520M365,69L149,486M365,69L104,438M365,69L74,380M365,69L61,316M365,69L65,251M365,69L87,190M365,69L125,136M365,69L175,95M365,69L235,69M425,95L475,136M425,95L513,190M425,95L535,251M425,95L539,316M425,95L526,380M425,95L496,438M425,95L451,486M425,95L396,520M425,95L333,538M425,95L267,538M425,95L204,520M425,95L149,486M425,95L104,438M425,95L74,380M425,95L61,316M425,95L65,251M425,95L87,190M425,95L125,136M425,95L175,95M425,95L235,69M475,136L513,190M475,136L535,251M475,136L539,316M475,136L526,380M475,136L496,438M475,136L451,486M475,136L396,520M475,136L333,538M475,136L267,538M475,136L204,520M475,136L149,486M475,136L104,438M475,136L74,380M475,136L61,316M475,136L65,251M475,136L87,190M475,136L125,136M475,136L175,95M475,136L235,69M513,190L535,251M513,190L539,316M513,190L526,380M513,190L496,438M513,190L451,486M513,190L396,520M513,190L333,538M513,190L267,538M513,190L204,520M513,190L149,486M513,190L104,438M513,190L74,380M513,190L61,316M513,190L65,251M513,190L87,190M513,190L125,136M513,190L175,95M513,190L235,69M535,251L539,316M535,251L526,380M535,251L496,438M535,251L451,486M535,251L396,520M535,251L333,538M535,251L267,538M535,251L204,520M535,251L149,486M535,251L104,438M535,251L74,380M535,251L61,316M535,251L65,251M535,251L87,190M535,251L125,136M535,251L175,95M535,251L235,69M539,316L526,380M539,316L496,438M539,316L451,486M539,316L396,520M539,316L333,538M539,316L267,538M539,316L204,520M539,316L149,486M539,316L104,438M539,316L74,380M539,316L61,316M539,316L65,251M539,316L87,190M539,316L125,136M539,316L175,95M539,316L235,69M526,380L496,438M526,380L451,486M526,380L396,520M526,380L333,538M526,380L267,538M526,380L204,520M526,380L149,486M526,380L104,438M526,380L74,380M526,380L61,316M526,380L65,251M526,380L87,190M526,380L125,136M526,380L175,95M526,380L235,69M496,438L451,486M496,438L396,520M496,438L333,538M496,438L267,538M496,438L204,520M496,438L149,486M496,438L104,438M496,438L74,380M496,438L61,316M496,438L65,251M496,438L87,190M496,438L125,136M496,438L175,95M496,438L235,69M451,486L396,520M451,486L333,538M451,486L267,538M451,486L204,520M451,486L149,486M451,486L104,438M451,486L74,380M451,486L61,316M451,486L65,251M451,486L87,190M451,486L125,136M451,486L175,95M451,486L235,69M396,520L333,538M396,520L267,538M396,520L204,520M396,520L149,486M396,520L104,438M396,520L74,380M396,520L61,316M396,520L65,251M396,520L87,190M396,520L125,136M396,520L175,95M396,520L235,69M333,538L267,538M333,538L204,520M333,538L149,486M333,538L104,438M333,538L74,380M333,538L61,316M333,538L65,251M333,538L87,190M333,538L125,136M333,538L175,95M333,538L235,69M267,538L204,520M267,538L149,486M267,538L104,438M267,538L74,380M267,538L61,316M267,538L65,251M267,538L87,190M267,538L125,136M267,538L175,95M267,538L235,69M204,520L149,486M204,520L104,438M204,520L74,380M204,520L61,316M204,520L65,251M204,520L87,190M204,520L125,136M204,520L175,95M204,520L235,69M149,486L104,438M149,486L74,380M149,486L61,316M149,486L65,251M149,486L87,190M149,486L125,136M149,486L175,95M149,486L235,69M104,438L74,380M104,438L61,316M104,438L65,251M104,438L87,190M104,438L125,136M104,438L175,95M104,438L235,69M74,380L61,316M74,380L65,251M74,380L87,190M74,380L125,136M74,380L175,95M74,380L235,69M61,316L65,251M61,316L87,190M61,316L125,136M61,316L175,95M61,316L235,69M65,251L87,190M65,251L125,136M65,251L175,95M65,251L235,69M87,190L125,136M87,190L175,95M87,190L235,69M125,136L175,95M125,136L235,69M175,95L235,69"/>
+<path id="half" class="half" d="M50 320H550"/>
+<g id="arrivals"><circle class="person" cx="50" cy="540" r="10"/><circle class="person" cx="73" cy="539" r="10"/><circle class="person" cx="95" cy="536" r="10"/><circle class="person" cx="118" cy="533" r="10"/><circle class="person" cx="141" cy="528" r="10"/><circle class="person" cx="164" cy="522" r="10"/><circle class="person" cx="186" cy="515" r="10"/><circle class="person" cx="209" cy="507" r="10"/><circle class="person" cx="232" cy="498" r="10"/><circle class="person" cx="255" cy="489" r="10"/><circle class="person" cx="277" cy="478" r="10"/><circle class="person" cx="300" cy="467" r="10"/><circle class="person" cx="323" cy="454" r="10"/><circle class="person" cx="345" cy="442" r="10"/><circle class="person" cx="368" cy="429" r="10"/><circle class="person" cx="391" cy="415" r="10"/><circle class="person" cx="414" cy="401" r="10"/><circle class="person" cx="436" cy="387" r="10"/><circle class="person" cx="459" cy="373" r="10"/><circle class="person" cx="482" cy="359" r="10"/><circle class="person" cx="505" cy="345" r="10"/><circle class="person" cx="527" cy="331" r="10"/><circle class="person hot" cx="550" cy="317" r="10"/></g>
+<g id="sixty"><circle class="person" cx="50" cy="540" r="5"/><circle class="person" cx="58" cy="539" r="5"/><circle class="person" cx="67" cy="536" r="5"/><circle class="person" cx="75" cy="533" r="5"/><circle class="person" cx="84" cy="528" r="5"/><circle class="person" cx="92" cy="522" r="5"/><circle class="person" cx="101" cy="515" r="5"/><circle class="person" cx="109" cy="507" r="5"/><circle class="person" cx="118" cy="498" r="5"/><circle class="person" cx="126" cy="489" r="5"/><circle class="person" cx="135" cy="478" r="5"/><circle class="person" cx="143" cy="467" r="5"/><circle class="person" cx="152" cy="454" r="5"/><circle class="person" cx="160" cy="442" r="5"/><circle class="person" cx="169" cy="429" r="5"/><circle class="person" cx="177" cy="415" r="5"/><circle class="person" cx="186" cy="401" r="5"/><circle class="person" cx="194" cy="387" r="5"/><circle class="person" cx="203" cy="373" r="5"/><circle class="person" cx="211" cy="359" r="5"/><circle class="person" cx="219" cy="345" r="5"/><circle class="person" cx="228" cy="331" r="5"/><circle class="person hot" cx="236" cy="317" r="5"/><circle class="person" cx="245" cy="303" r="5"/><circle class="person" cx="253" cy="290" r="5"/><circle class="person" cx="262" cy="277" r="5"/><circle class="person" cx="270" cy="264" r="5"/><circle class="person" cx="279" cy="252" r="5"/><circle class="person" cx="287" cy="240" r="5"/><circle class="person" cx="296" cy="229" r="5"/><circle class="person" cx="304" cy="219" r="5"/><circle class="person" cx="313" cy="209" r="5"/><circle class="person" cx="321" cy="199" r="5"/><circle class="person" cx="330" cy="190" r="5"/><circle class="person" cx="338" cy="182" r="5"/><circle class="person" cx="347" cy="174" r="5"/><circle class="person" cx="355" cy="167" r="5"/><circle class="person" cx="364" cy="160" r="5"/><circle class="person" cx="372" cy="154" r="5"/><circle class="person" cx="381" cy="148" r="5"/><circle class="person hot" cx="389" cy="143" r="5"/><circle class="person" cx="397" cy="138" r="5"/><circle class="person" cx="406" cy="133" r="5"/><circle class="person" cx="414" cy="130" r="5"/><circle class="person" cx="423" cy="126" r="5"/><circle class="person" cx="431" cy="123" r="5"/><circle class="person" cx="440" cy="120" r="5"/><circle class="person" cx="448" cy="117" r="5"/><circle class="person" cx="457" cy="115" r="5"/><circle class="person" cx="465" cy="113" r="5"/><circle class="person" cx="474" cy="111" r="5"/><circle class="person" cx="482" cy="110" r="5"/><circle class="person" cx="491" cy="108" r="5"/><circle class="person" cx="499" cy="107" r="5"/><circle class="person" cx="508" cy="106" r="5"/><circle class="person" cx="516" cy="105" r="5"/><circle class="person hot" cx="525" cy="104" r="5"/><circle class="person" cx="533" cy="104" r="5"/><circle class="person" cx="542" cy="103" r="5"/><circle class="person" cx="550" cy="103" r="5"/></g>
+</defs></svg>
+
+<main>
+<article class="story" id="story">
+  <header class="intro">
+    <h1>Two of these 23 people probably share a birthday</h1>
+    <p>That sounds wrong with 365 days to choose from. It stops sounding wrong once you count the right thing.</p>
+  </header>
+
+  <!-- The live graphic. Decorative to assistive technology: each step carries its own described still. -->
+  <div class="stage" data-step="1" aria-hidden="true"><div class="plot"></div></div>
+
+  <ol class="steps">
+    <li class="step" id="step-1">
+      <figure class="still"><div class="plot">
+        <svg viewBox="0 0 600 600" role="img" aria-label="Twenty-three dots in a circle, one for each person. The one at the top is you."><use href="#room"/></svg>
+        <div class="tags" aria-hidden="true"><span class="hot mid" style="--x:50;--y:2">You</span></div>
+      </div></figure>
+      <div class="words">
+        <h2>Twenty‑three people, one question</h2>
+        <p>What is the chance that at least two of them have the same birthday? The yellow dot is you. Make a guess before you go on.</p>
+      </div>
+    </li>
+    <li class="step" id="step-2">
+      <figure class="still"><div class="plot">
+        <svg viewBox="0 0 600 600" role="img" aria-label="Twenty-two lines run from you to every other person."><use href="#mine"/><use href="#room"/></svg>
+        <div class="tags" aria-hidden="true"><span class="hot mid" style="--x:50;--y:2">You</span><span class="mid" style="--x:50;--y:95.5">22 pairs include you</span></div>
+      </div></figure>
+      <div class="words">
+        <h2>First, the sum most of us start with</h2>
+        <p>You compare yourself with each of the other 22. The chance that one of them has your birthday is only <strong>5.9%</strong>. The sum is right. It answers a different question.</p>
+      </div>
+    </li>
+    <li class="step" id="step-3">
+      <figure class="still"><div class="plot">
+        <svg viewBox="0 0 600 600" role="img" aria-label="Every person is now joined to every other: 253 lines, of which 22 are yours."><use href="#pairs"/><use href="#mine"/><use href="#room"/></svg>
+        <div class="tags" aria-hidden="true"><span class="hot mid" style="--x:50;--y:2">You</span><span class="mid" style="--x:50;--y:95.5">253 pairs in the room</span></div>
+      </div></figure>
+      <div class="words">
+        <h2>The question was about any two</h2>
+        <p>Everyone can match everyone else. That makes <strong>253 pairs</strong>, and your 22 are a small part of them. Each line is another chance of a match.</p>
+      </div>
+    </li>
+    <li class="step" id="step-4">
+      <figure class="still"><div class="plot">
+        <svg viewBox="0 0 600 600" role="img" aria-label="The same people in order of arrival, rising along a curve from 0% for the first person to 50.7% for the 23rd."><use href="#half"/><use href="#arrivals"/></svg>
+        <div class="tags" aria-hidden="true"><span style="--x:8.3;--y:54.5">50%, a coin toss</span><span class="hot left up" style="--x:91.7;--y:49.8">23rd person, 50.7%</span><span style="--x:8.3;--y:93">1st person</span></div>
+      </div></figure>
+      <div class="words">
+        <h2>Now let them arrive one at a time</h2>
+        <p>Each newcomer has to miss every birthday already in the room, and that gets harder. A dot’s height is the chance of a match once that person is in. The 23rd takes it to <strong>50.7%</strong>, just past a coin toss.</p>
+      </div>
+    </li>
+    <li class="step" id="step-5">
+      <figure class="still"><div class="plot">
+        <svg viewBox="0 0 600 600" role="img" aria-label="The curve continued to 60 people. It climbs steeply past 50% at 23 people, passes 90% at 41 and flattens near 100% from 57."><use href="#half"/><use href="#sixty"/></svg>
+        <div class="tags" aria-hidden="true"><span class="left" style="--x:91.7;--y:54.5">50%, a coin toss</span><span class="hot left up" style="--x:37.9;--y:51.8">23 people</span><span class="hot left up" style="--x:63.3;--y:23.8">41 people</span><span class="hot left up" style="--x:89.4;--y:14.9">57 people</span><span style="--x:8.3;--y:93">1st person</span><span class="left" style="--x:91.7;--y:93">60th</span></div>
+      </div></figure>
+      <div class="words">
+        <h2>Near certainty comes early</h2>
+        <p>Keep the door open. At 41 people the chance is <strong>90.3%</strong>, and at 57 it is <strong>99.0%</strong>. Only a 366th person would make a match certain, but by then you stopped doubting it 300 people ago.</p>
+      </div>
+    </li>
+  </ol>
+</article>
+
+<section class="check" id="check" tabindex="-1" aria-labelledby="check-title">
+  <div>
+    <h2 id="check-title">Check the arithmetic</h2>
+    <p>Multiply the chances of missing. The second person misses the first with chance 364/365, the third misses both with chance 363/365, and so on. Take the product away from one and you have the chance of at least one match.</p>
+    <p>This assumes 365 equally likely days and no twins. Real births are not spread evenly, and any unevenness makes a match slightly more likely.</p>
+  </div>
+  <table>
+    <caption>Chance of a shared birthday by size of group</caption>
+    <thead><tr><th scope="col">People</th><th scope="col">Pairs</th><th scope="col">Someone matches you</th><th scope="col">Any two match</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">5</th><td>10</td><td>1.1%</td><td>2.7%</td></tr>
+      <tr><th scope="row">10</th><td>45</td><td>2.4%</td><td>11.7%</td></tr>
+      <tr class="hot"><th scope="row">23</th><td>253</td><td>5.9%</td><td>50.7%</td></tr>
+      <tr><th scope="row">30</th><td>435</td><td>7.6%</td><td>70.6%</td></tr>
+      <tr><th scope="row">41</th><td>820</td><td>10.4%</td><td>90.3%</td></tr>
+      <tr><th scope="row">57</th><td>1596</td><td>14.2%</td><td>99.0%</td></tr>
+      <tr><th scope="row">70</th><td>2415</td><td>17.2%</td><td>99.9%</td></tr>
+    </tbody>
+  </table>
+</section>
+</main>
+
+<script>
+// Enhancement only. Builds one graphic with a state per step and switches state as steps cross mid-screen.
+(() => {
+  const story = document.getElementById('story');
+  const stage = story.querySelector('.stage');
+  const steps = [...story.querySelectorAll('.step')];
+  if (!('IntersectionObserver' in window)) return;
+
+  const PEOPLE = 60, ROOM = 23;
+  const chance = (n) => { let miss = 1; for (let i = 0; i < n; i++) miss *= (365 - i) / 365; return 1 - miss; };
+  const ring = (n) => { const a = (n - 1) / ROOM * 2 * Math.PI - Math.PI / 2; return [300 + 240 * Math.cos(a), 300 + 240 * Math.sin(a)]; };
+  const curve = (n, last) => [50 + (n - 1) / (last - 1) * 500, 540 - chance(n) * 440];
+
+  // Where person n stands in each step: [x, y], scale, opacity.
+  const place = (n, step) => {
+    const inRoom = n <= ROOM;
+    if (step <= 3) return inRoom ? [ring(n), 1, 1] : [curve(n, ROOM), .5, 0];
+    if (step === 4) return [curve(n, ROOM), 1, inRoom ? 1 : 0];
+    return [curve(n, PEOPLE), .5, 1];
+  };
+  const hot = { 1: [1], 2: [1], 3: [1], 4: [23], 5: [23, 41, 57] };
+
+  const NS = 'http://www.w3.org/2000/svg';
+  const make = (name, attrs, parent) => {
+    const el = document.createElementNS(NS, name);
+    for (const k in attrs) el.setAttribute(k, attrs[k]);
+    return parent.appendChild(el);
+  };
+  const plot = stage.firstElementChild;
+  const svg = make('svg', { viewBox: '0 0 600 600' }, plot);
+  make('line', { class: 'half', x1: 50, x2: 550, y1: 320, y2: 320 }, svg);
+  for (let a = ROOM - 1; a >= 1; a--) {
+    const fan = make('g', { class: a === 1 ? 'fan hot' : 'fan', style: `--i:${a}` }, svg);
+    for (let b = a + 1; b <= ROOM; b++) {
+      const [p, q] = [ring(a), ring(b)];
+      make('line', { x1: p[0], y1: p[1], x2: q[0], y2: q[1] }, fan);
+    }
+  }
+  const people = Array.from({ length: PEOPLE }, (_, i) => make('circle', { r: 10, class: 'person', style: `--i:${i}` }, svg));
+  // The words on the graphic come from the stills, so they are written once.
+  const tags = steps.map((s) => plot.appendChild(s.querySelector('.tags').cloneNode(true)));
+
+  const show = (step) => {
+    stage.classList.toggle('regroup', stage.dataset.step > 3);
+    stage.dataset.step = step;
+    people.forEach((el, i) => {
+      const [[x, y], s, o] = place(i + 1, step);
+      el.style.setProperty('--px', `${x}px`);
+      el.style.setProperty('--py', `${y}px`);
+      el.style.setProperty('--s', s);
+      el.style.setProperty('--o', o);
+      el.classList.toggle('hot', hot[step].includes(i + 1));
+    });
+    tags.forEach((t, i) => t.classList.toggle('on', i + 1 === step));
+  };
+
+  show(1);
+  story.classList.add('live');
+  // A zero-height line at mid-screen: exactly one step can cross it, in either direction.
+  const watch = new IntersectionObserver((entries) => {
+    for (const e of entries) if (e.isIntersecting) show(steps.indexOf(e.target) + 1);
+  }, { rootMargin: '-50% 0px -50% 0px' });
+  steps.forEach((s) => watch.observe(s));
+})();
+</script>
+</body>
+</html>

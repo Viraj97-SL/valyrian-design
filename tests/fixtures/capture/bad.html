@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Broken page</title>
+<style>
+  body { margin: 0; }
+  .wide { width: 360px; }
+  .tiny { width: 12px; height: 12px; padding: 0; }
+  .fade { opacity: 0; }
+  @keyframes spin { to { rotate: 1turn; } }
+  .spin { width: 40px; animation: spin 2s linear infinite; }
+</style>
+</head>
+<body>
+<h1>Broken page</h1>
+<div class="scroller" style="overflow:auto;width:100px"><div class="innocent" style="width:900px">Contained</div></div>
+<div class="wide">Too wide for a small phone</div>
+<button class="tiny" aria-label="Close panel"></button>
+<p class="fade">Shown only by a script that gives up under reduced motion.</p>
+<div class="spin">o</div>
+<script>
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.querySelector('.fade').style.opacity = 1;
+</script>
+</body>
+</html>

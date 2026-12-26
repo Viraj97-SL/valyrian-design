@@ -1,0 +1,39 @@
+# Product screens
+
+For tools people use for hours. Memorable is a side effect here. The aim is that a tired person makes the right decision.
+
+## Before drawing
+
+Write down:
+
+- **The decision** the screen supports. "See everything" is not a decision.
+- **How much must be visible at once**, and at which window size. "All 40 stations at 1440 by 900 without scrolling" is a design constraint. "Overview" is not.
+- **Where it is used.** Lighting, distance from the screen, gloves, noise, time pressure, one screen or three.
+- **What the user compares.** Put those things next to each other, in the same units, with aligned figures.
+
+## Let normal be quiet
+
+If every row has a coloured badge, none stands out. Show normal states in plain text and spend colour, size and position on the exceptions. Rank problems by how soon someone must act, not by when they arrived. Never rely on colour alone.
+
+## Tell the truth about data
+
+- Show how old a reading is, once its age matters.
+- "No signal" is not zero and not the last value. Give unknown its own appearance.
+- Mark projections as projections, and state the assumption behind them.
+- Say the unit and the limit next to the number.
+
+## Actions
+
+- Put the action beside the evidence that justifies it.
+- Before a risky action, state what will happen and what has been checked. Ask for confirmation only when it cannot be undone. A dialog on everything teaches people to click through.
+- Show the in-between state. Equipment, payments and messages take time.
+- **Design the screen after the action.** Update headline, list, chart and history together. A page that still says "Act now" after the user acted is a common fault, and no automated check catches it.
+- Leave a record: who, what, when.
+
+## Phones
+
+A phone version of a control screen is often a different job: receive one problem, judge it, act or call someone. Design that job, not a stack of the desktop panels.
+
+## Finding a direction for a tool
+
+Ideas come from how the work is organised. The same data arranged by time, by place, by flow, by urgency or as a written log gives different products. Try arranging it by the thing the user worries about.

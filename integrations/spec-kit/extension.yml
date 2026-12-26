@@ -1,0 +1,42 @@
+schema_version: "1.0"
+
+extension:
+  id: "valyrian"
+  name: "Valyrian Design"
+  version: "0.1.0"
+  description: "Adds a design stage to Spec Kit: three directions, a human choice, a visual system, a storyboard and a rendered review."
+  category: "process"
+  effect: "read-write"
+  author: "Viraj97-SL"
+  repository: "https://github.com/Viraj97-SL/valyrian-design"
+  license: "MIT"
+  homepage: "https://github.com/Viraj97-SL/valyrian-design"
+
+requires:
+  speckit_version: ">=1.5.0"
+
+provides:
+  commands:
+    - name: "speckit.valyrian.direct"
+      file: "commands/direct.md"
+      description: "Set the design direction before specifying: brief, references, three rendered samples, your choice, tokens, storyboard"
+    - name: "speckit.valyrian.review"
+      file: "commands/review.md"
+      description: "Review the rendered interface against the design files and the spec"
+
+hooks:
+  before_specify:
+    command: "speckit.valyrian.direct"
+    optional: true
+    prompt: "Does this feature have a user interface that needs a design direction?"
+    description: "Choose a visual direction before writing the spec"
+  after_implement:
+    command: "speckit.valyrian.review"
+    optional: true
+    prompt: "Review the rendered interface?"
+    description: "Check the built pages against the design"
+
+tags:
+  - "design"
+  - "frontend"
+  - "accessibility"

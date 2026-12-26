@@ -1,0 +1,13 @@
+{
+  "name": "valyrian-design",
+  "owner": { "name": "Viraj97-SL" },
+  "description": "The design stage that comes before AI writes your frontend.",
+  "plugins": [
+    {
+      "name": "valyrian-design",
+      "source": "./plugins/valyrian-design",
+      "description": "Design direction and design review skills for websites, products and data stories.",
+      "category": "design"
+    }
+  ]
+}
