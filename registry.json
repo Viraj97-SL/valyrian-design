@@ -514,6 +514,11 @@
           "target": "~/public/valyrian/wax-seal/ebgaramond-OFL.txt"
         },
         {
+          "path": "plugins/valyrian-design/skills/design-pieces/assets/wax-seal/stage-option.js",
+          "type": "registry:file",
+          "target": "~/public/valyrian/wax-seal/stage-option.js"
+        },
+        {
           "path": "plugins/valyrian-design/skills/design-pieces/assets/wax-seal/wax-seal.assets.js",
           "type": "registry:file",
           "target": "~/public/valyrian/wax-seal/wax-seal.assets.js"
