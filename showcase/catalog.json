@@ -1,5 +1,21 @@
 [
   {
+    "id": "property-listing",
+    "skill": "design-templates",
+    "path": "plugins/valyrian-design/skills/design-templates/assets/property-listing.html",
+    "title": "A home sold by its daylight",
+    "category": "Templates",
+    "use": "A listing for one home, holiday let or venue where people need to understand the space before they visit",
+    "tags": [
+      "property",
+      "floor-plan",
+      "sunlight",
+      "booking",
+      "real-estate"
+    ],
+    "tech": "SVG plan in metres, sun position and window projection in vanilla JS, live SVG crops with use"
+  },
+  {
     "id": "ai-product",
     "skill": "design-templates",
     "path": "plugins/valyrian-design/skills/design-templates/assets/ai-product.html",
@@ -16,6 +32,22 @@
     "tech": "Canvas spectrogram, Web Audio synthesis, variable font weight as data, vanilla JS"
   },
   {
+    "id": "architecture-practice",
+    "skill": "design-templates",
+    "path": "plugins/valyrian-design/skills/design-templates/assets/architecture-practice.html",
+    "title": "Architects who show what they kept",
+    "category": "Templates",
+    "use": "An architecture, interior or restoration practice whose judgement is easier to see in a before and after than in a photograph",
+    "tags": [
+      "architecture",
+      "portfolio",
+      "before-after",
+      "drawings",
+      "case-studies"
+    ],
+    "tech": "SVG section drawings with four stages from one data attribute, CSS transitions, vanilla JS"
+  },
+  {
     "id": "editorial-article",
     "skill": "design-templates",
     "path": "plugins/valyrian-design/skills/design-templates/assets/editorial-article.html",
@@ -30,6 +62,22 @@
       "magazine"
     ],
     "tech": "Grid with named lines, inline SVG, Web Audio, scroll-driven rope"
+  },
+  {
+    "id": "clinic-booking",
+    "skill": "design-templates",
+    "path": "plugins/valyrian-design/skills/design-templates/assets/clinic-booking.html",
+    "title": "Clinic that starts where it hurts",
+    "category": "Templates",
+    "use": "A health, therapy or repair service where people know what is wrong in their own words, not which appointment to choose",
+    "tags": [
+      "health",
+      "booking",
+      "clinic",
+      "multi-step",
+      "body-map"
+    ],
+    "tech": "Inline SVG body map tied to radio buttons, three-step form in vanilla JS, safety check before booking"
   },
   {
     "id": "saas-landing",
@@ -79,6 +127,38 @@
     "tech": "Canvas 2D, a real graph search in vanilla JS, SVG chart, CSS grid"
   },
   {
+    "id": "law-or-finance-firm",
+    "skill": "design-templates",
+    "path": "plugins/valyrian-design/skills/design-templates/assets/law-or-finance-firm.html",
+    "title": "Law firm that argues with a sentence",
+    "category": "Templates",
+    "use": "A law, accountancy, finance or advisory firm that must look serious and still show, not claim, what its expertise is worth",
+    "tags": [
+      "law",
+      "finance",
+      "professional-services",
+      "fees",
+      "enquiry-form"
+    ],
+    "tech": "Inline links and margin notes that work without a script, details, vanilla JS"
+  },
+  {
+    "id": "fashion-label",
+    "skill": "design-templates",
+    "path": "plugins/valyrian-design/skills/design-templates/assets/fashion-label.html",
+    "title": "Lookbook you can lay flat",
+    "category": "Templates",
+    "use": "A small fashion or craft label where how the thing is made is the reason to buy it",
+    "tags": [
+      "fashion",
+      "lookbook",
+      "shop",
+      "bag",
+      "garments"
+    ],
+    "tech": "SVG pattern pieces moved by one registered CSS property, native dialog, vanilla JS"
+  },
+  {
     "id": "app-dashboard",
     "skill": "design-templates",
     "path": "plugins/valyrian-design/skills/design-templates/assets/app-dashboard.html",
@@ -125,6 +205,22 @@
       "reviews"
     ],
     "tech": "Parametric inline SVG, radio options, native dialog, vanilla JS"
+  },
+  {
+    "id": "restaurant",
+    "skill": "design-templates",
+    "path": "plugins/valyrian-design/skills/design-templates/assets/restaurant.html",
+    "title": "Restaurant that cooks down with its fire",
+    "category": "Templates",
+    "use": "A restaurant, bar or bakery where the time you come changes what you get, and booking is part of choosing",
+    "tags": [
+      "restaurant",
+      "menu",
+      "booking",
+      "food",
+      "seating-plan"
+    ],
+    "tech": "Inline SVG hearth driven by one CSS variable, radio groups shared between menu and booking, vanilla JS"
   },
   {
     "id": "data-story",
