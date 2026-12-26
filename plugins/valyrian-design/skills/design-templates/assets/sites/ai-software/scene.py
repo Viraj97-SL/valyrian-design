@@ -30,7 +30,9 @@ def webp():
         src = os.path.join(OUT, name + '.png')
         if not os.path.exists(src): print('missing', name); continue
         im = Image.open(src).convert('RGB')
-        out = 'edge-s' if name == 'edge-phone' else name
+        if name == 'edge-phone':                                # only ever shown on phones
+            im.resize((sw, round(sw * h / w)), Image.LANCZOS).save(os.path.join(dest, 'edge-s.webp'), quality=q, method=6); continue
+        out = name
         im.save(os.path.join(dest, out + '.webp'), quality=q, method=6)
         if sw:
             ph = round(sw * h / w)
@@ -44,6 +46,12 @@ def webp():
                 x, y = (im.width - cw) // 2, (im.height - ch) // 2
                 small = im.crop((x, y, x + cw, y + ch))
             small.resize((sw, ph), Image.LANCZOS).save(os.path.join(dest, out + '-s.webp'), quality=q - 4, method=6)
+    # compressed bytes can spell an email address by chance, which the repository's tests refuse
+    email = re.compile(rb'[\w.+-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}\b', re.I)
+    for f in os.listdir(dest):
+        path = os.path.join(dest, f); q = 70
+        while email.search(open(path, 'rb').read()) and q > 40:
+            q -= 1; Image.open(path).copy().save(path, quality=q, method=6)
     total = sum(os.path.getsize(os.path.join(dest, f)) for f in os.listdir(dest))
     print('images', total // 1024, 'KB')
 

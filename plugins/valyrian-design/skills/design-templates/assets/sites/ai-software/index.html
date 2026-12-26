@@ -31,10 +31,10 @@ nav ul a{display:inline-block;padding:.65rem 0;text-decoration:none;font-weight:
 nav ul a:hover{text-decoration:underline}
 
 .hero{position:relative;background:var(--blue);color:var(--white);min-height:min(100svh,58rem);display:flex;align-items:flex-start;overflow:hidden}
-.hero picture img{position:absolute;inset:0;height:100%;object-fit:cover;object-position:62% 60%}
-.hero div{position:relative;padding:clamp(6rem,15vh,10rem) var(--edge) 2rem;max-width:min(100%,58rem)}
-.hero h1{max-width:13ch}
-.hero p{max-width:23rem;margin-top:1.4rem;font-size:1.2rem;line-height:1.5}
+.hero picture img{position:absolute;inset:0;height:100%;object-fit:cover;object-position:62% 20%}
+.hero div{position:relative;padding:clamp(5rem,12vh,10rem) var(--edge) 2rem;max-width:min(100%,58rem)}
+.hero h1{max-width:13ch;font-size:clamp(2.8rem,min(7.4vw,12vh),6.9rem)}
+.hero p{max-width:23rem;margin-top:clamp(.8rem,2vh,1.4rem);font-size:1.2rem;line-height:1.5}
 .hero p a{display:inline-block;padding:.5rem 0;font-weight:700}
 
 .try{padding:clamp(4rem,9vw,8rem) var(--edge)}
@@ -127,7 +127,7 @@ form button:hover{background:var(--blue)}
 footer{background:var(--deep);color:var(--white);padding:3.5rem var(--edge);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:2rem}
 footer a{display:inline-block;padding:.35rem 0}
 
-@media (max-width:860px),(max-aspect-ratio:5/4){
+@media (max-width:860px),(max-aspect-ratio:7/5){
 .hero{flex-direction:column;align-items:stretch;min-height:0}
 .hero div{order:-1;padding-bottom:0;max-width:none}
 .hero picture img{position:static;height:auto;aspect-ratio:4/5;max-height:90svh;object-fit:cover;object-position:50% 70%;-webkit-mask-image:linear-gradient(transparent,#000 22%);mask-image:linear-gradient(transparent,#000 22%)}
@@ -160,7 +160,7 @@ nav ul{gap:0 1rem}nav ul a{font-size:.85rem}
 <main id="top">
 <header class="hero">
 <picture>
-<source media="(max-width:860px),(max-aspect-ratio:5/4)" srcset="images/hero-phone-s.webp 800w, images/hero-phone.webp 1280w" sizes="100vw" width="1280" height="1600">
+<source media="(max-width:860px),(max-aspect-ratio:7/5)" srcset="images/hero-phone-s.webp 800w, images/hero-phone.webp 1280w" sizes="100vw" width="1280" height="1600">
 <img src="images/hero.webp" width="2000" height="1250" alt="A thick stack of printed contract pages on a blue surface in low sunlight. One sheet lies drawn out, with a brass marker framing a single highlighted sentence." fetchpriority="high">
 </picture>
 <div>
@@ -251,7 +251,7 @@ nav ul{gap:0 1rem}nav ul a{font-size:.85rem}
 <p>Sample answers for an invented product. A real one must replace each with what is true, and show the evidence.</p>
 <dl>
 <div><dt>Where is our contract kept?</dt><dd>In a UK data centre, encrypted in transit and at rest. You can ask for the named hosting provider and the list of sub-processors before you sign.</dd></div>
-<div><dt>Is it used to train models?</dt><dd>No. Your files and questions are not used to train any model, ours or a supplier's, and that sentence is in our terms.</dd></div>
+<div><dt>Is it used to train models?</dt><dd>No. Your files and questions are not used to train any model, ours or a supplier’s, and that sentence is in our terms.</dd></div>
 <div><dt>Who can open it?</dt><dd>The people you invite. Our staff cannot, unless you grant access for a support case, and you can see the log of when they did.</dd></div>
 <div><dt>What happens when we delete?</dt><dd>The file, its text and its index go at once. Backups expire within 30 days.</dd></div>
 <div><dt>Can the document trick the tool?</dt><dd>Text inside a contract is treated as material to read, never as an instruction. No safeguard of this kind is perfect, which is one more reason every answer shows its source.</dd></div>
@@ -299,7 +299,7 @@ nav ul{gap:0 1rem}nav ul a{font-size:.85rem}
 <footer>
 <div><a class="word" href="#top">Lineproof</a><p>A sample site. Lineproof, the firms in the contract and the prices are invented.</p></div>
 <div><a href="#try">Try the sample</a><br><a href="#security">Security</a><br><a href="#price">Pricing</a></div>
-<div><p>Sales and support (sample): Monday to Friday, 9:00 to 17:30 UK time.<br>hello@lineproof.example</p></div>
+<div><p>Sales and support (sample): Monday to Friday, 9:00 to 17:30 UK time.<br>hello@example.com</p></div>
 </footer>
 
 <script type="application/json" id="contract">
@@ -399,7 +399,7 @@ addEventListener('scroll',ask2,{passive:true});addEventListener('resize',ask2);s
 const form=$('form');
 form.addEventListener('submit',e=>{
   e.preventDefault();$('sent').textContent='';let bad=null;
-  for(const [id,msg] of [['name','Enter your name.'],['email','Enter an email address, like name@company.com.']]){
+  for(const [id,msg] of [['name','Enter your name.'],['email','Enter an email address, like name@example.com.']]){
     const f=$(id),ok=f.value.trim()&&f.validity.valid;
     document.getElementById(id+'-err')?.remove();
     f.setAttribute('aria-invalid',!ok);f.removeAttribute('aria-describedby');
