@@ -64,6 +64,7 @@ KB is the piece's own files. Pieces marked three.js share one more file of about
 | `espresso-pour` | Loader | Progress | 234 |  |  |
 | `frost-thaw` | Loader | Progress that can go back | 621 |  |  |
 | `potion` | Loader | Progress, short waits | 95 | yes |  |
+| `tea-steep` | Loader | Progress, for a few minutes of waiting | 300 |  |  |
 | `balloon-words` | Text | Celebration heading | 99 |  |  |
 | `embroidered-title` | Text | Crafted heading that sews itself in | 175 |  |  |
 | `gold-leaf` | Text | Heading uncovered by rubbing | 210 |  |  |
@@ -80,6 +81,7 @@ KB is the piece's own files. Pieces marked three.js share one more file of about
 | `rain-window` | Background | Full-screen scene over your own picture | 174 |  |  |
 | `sand-garden` | Background | Pale, calm scene | 91 |  |  |
 | `silk-field` | Background | Quiet moving cloth behind words | 48 |  |  |
+| `water-light` | Background | Calm, bright backdrop for a headline | 319 |  |  |
 | `window-blinds` | Background | Sunlit scene that also sets a value | 295 |  |  |
 <!-- table:end -->
 
