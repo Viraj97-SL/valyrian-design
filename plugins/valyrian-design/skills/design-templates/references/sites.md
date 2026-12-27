@@ -102,6 +102,22 @@ To make it yours:
 - Connect the form to your own booking or email service; the sample sends nothing.
 - Replace every price, specification, address and hour. All are sample data.
 
+## `music-festival`
+
+**Saltmarsh Noise: build your own two days** (Music festival). The line-up is the interface: paint over the acts you want, and the page builds your two days, finds the clashes and tells you which path the tide has taken.
+
+Use it for: A small festival, fringe or weekend event with several stages and a visitor who has to choose.
+
+Sections: Hero; Woven wristband marquee; Line-up poster whose names are buttons; Flags marquee; Planner: stages by time, clashes, walking time, swaps, calendar and link; Map with walking times and tide chart; Ticket states with refund and resale; Painted boards marquee; Notice board of practical information; Footer.
+
+To make it yours:
+
+- Festival name, dates, stages and acts in plan.js; check every act name and remove the sample labels only when the details are real.
+- The walking-time table, flood height and tide table in plan.js. The map labels are placed from the positions printed by the map shot.
+- Ticket tiers, prices, refund and resale terms. The buttons are samples and send nothing: connect a real ticket seller.
+- Calendar times assume British Summer Time. Change the offset for another place or season.
+- Re-render the signposts, boards, wristband and hero so that their painted words match. Bump VERSION in sw.js after any change.
+
 ## `restaurant-table`
 
 **Lowember: one table, one evening** (Restaurant). One table, seen from above, is laid, filled, eaten from and left with crumbs and candle ends while the light goes from late sun to candlelight.

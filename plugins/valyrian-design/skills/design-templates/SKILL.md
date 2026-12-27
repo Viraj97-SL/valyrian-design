@@ -21,6 +21,7 @@ Start here. Each is a complete site built around pictures that look photographed
 | `furniture-shop` | Furniture shop | Will it fit? Every piece is checked against the visitor's own room and doorway, to scale. |
 | `hardware-launch` | Consumer hardware | Everything you can see is a part you can buy, so the page takes the product apart in front of you and prices each piece. |
 | `independent-watchmaker` | Independent watchmaking | The page is one watch taken apart: each section goes a layer deeper, from the finished face to the balance wheel, then the visitor puts it back together. |
+| `music-festival` | Music festival | The line-up is the interface: paint over the acts you want, and the page builds your two days, finds the clashes and tells you which path the tide has taken. |
 | `restaurant-table` | Restaurant | One table, seen from above, is laid, filled, eaten from and left with crumbs and candle ends while the light goes from late sun to candlelight. |
 | `small-hotel` | Hotel and hospitality | One room, one day: the same window and bed at dawn, midday, late afternoon and by lamp-light, with what a guest could do in each. |
 | `strength-studio` | Fitness and wellbeing | The week's timetable is the home page, under one picture you can feel the weight of. |
