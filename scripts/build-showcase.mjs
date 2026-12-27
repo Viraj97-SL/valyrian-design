@@ -70,7 +70,7 @@ function home(list, reels, whole, plots, pages) {
     .replaceAll('{{reels}}', reels.length).replaceAll('{{whole}}', whole.length)
     .replaceAll('{{pieces}}', list.length).replaceAll('{{pages}}', pages)
     .replace('{{filter}}', kinds.map((k, i) => `<button type="button" aria-pressed="${i === 0}">${esc(k)}</button>`).join(''))
-    .replace('{{films}}', reels.map((f) => `<a class="film" href="${f.path}/index.html"><img src="${f.path}/${f.poster}" alt="" width="1280" height="720"><b>${esc(f.title)}</b><span>${esc(f.use)}</span></a>`).join('\n'))
+    .replace('{{films}}', reels.map((f) => `<a class="film" href="${f.path}/index.html"><span class="pic" data-film="${f.id}"><img src="${f.path}/${f.poster}" alt="" width="1280" height="720" loading="lazy"></span><b>${esc(f.title)}</b><span>${esc(f.use)}</span></a>`).join('\n'))
     .replace('{{sites}}', whole.map((s) => `<a class="site" href="${s.path}/index.html"><img src="showcase/sites/${s.id}.webp" alt="" width="1440" height="900" loading="lazy"><b>${esc(s.title)}</b><span>${esc(s.idea)}</span></a>`).join('\n'))
     .replaceAll('{{plots}}', plots.length)
     .replace('{{charts}}', plots.map((c) => `<li><a href="${c.path}/index.html"><img src="${c.path}/still.webp" alt="" width="1200" height="900" loading="lazy"><b>${esc(c.title)}</b></a><p>${esc(c.question)}</p></li>`).join('\n'))

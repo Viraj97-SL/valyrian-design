@@ -54,7 +54,7 @@ p{margin:0}
 @media (max-aspect-ratio:9/10) and (max-height:700px){.b1::before{inset:26% 0 0;background:linear-gradient(transparent,rgb(7 5 4/.9) 32%)}}
 @media (max-height:600px){.beat{gap:.8rem}.count a{padding:.15rem 0}.count b{font-size:1.5rem}.beat h1,.beat h2{font-size:clamp(2rem,6vw,3.4rem)}}
 .films{display:grid;gap:clamp(3rem,8vw,7rem);padding:clamp(3rem,9vw,8rem) var(--edge)}
-.film{display:block;text-decoration:none}.film img{display:block;width:100%;height:auto}
+.film{display:block;text-decoration:none}.film img{display:block;width:100%;height:auto}.film .pic{display:block;position:relative;overflow:hidden}.film canvas{position:absolute;inset:0;width:100%;height:100%}
 .film b{display:block;font-size:clamp(2.2rem,5vw,4.75rem);margin-top:1.25rem}.film span{color:var(--ash)}.film:hover b{text-decoration:underline;text-decoration-thickness:1px}
 .sites{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:clamp(3rem,7vw,6rem) 1.5rem;padding:0 var(--edge) clamp(5rem,10vw,9rem)}.sites h2{grid-column:1/-1}
 .site{display:block;text-decoration:none;grid-column:span 6}.site:nth-of-type(3n+1){grid-column:1/-1}.site img{display:block;width:100%;height:auto}
@@ -85,12 +85,12 @@ footer a{padding:.5rem 0}
 </div></header>
 <main>
 <section class="films" id="films" aria-label="Films">
-<a class="film" href="examples/cinema/first-light/index.html"><img src="examples/cinema/first-light/frames/d/f119.webp" alt="" width="1280" height="720"><b>First light</b><span>Roast, grind and brew one coffee bean as you scroll, from green seed to a full cup in morning sun.</span></a>
-<a class="film" href="examples/cinema/harrow/index.html"><img src="examples/cinema/harrow/frames/d/f119.webp" alt="" width="1280" height="720"><b>Harrow</b><span>A sword cools from white heat to finished steel as you scroll.</span></a>
-<a class="film" href="examples/cinema/ink-silk/index.html"><img src="examples/cinema/ink-silk/frames/d/f119.webp" alt="" width="1280" height="720"><b>Ink and silk</b><span>Scroll as one drop of dye becomes a silk dress, then choose a dye, length and lining and watch a sample pattern follow your measurements.</span></a>
-<a class="film" href="examples/cinema/last-move/index.html"><img src="examples/cinema/last-move/frames/d/f119.webp" alt="" width="1280" height="720"><b>The last move</b><span>Walk a stone chessboard at pawn height as you scroll, until the king falls.</span></a>
-<a class="film" href="examples/cinema/sandglass/index.html"><img src="examples/cinema/sandglass/frames/d/f119.webp" alt="" width="1280" height="720"><b>Sandglass</b><span>Scroll as one grain of desert sand becomes a bottle of perfume, then build a scent by mood and notes, with a sample set.</span></a>
-<a class="film" href="examples/cinema/winter-gate/index.html"><img src="examples/cinema/winter-gate/frames/d/f119.webp" alt="" width="1280" height="720"><b>Winter gate</b><span>One snowflake melts on a sealed door, the water wakes the lock, and dawn comes through. Then choose a morning and a team size.</span></a>
+<a class="film" href="examples/cinema/first-light/index.html"><span class="pic" data-film="first-light"><img src="examples/cinema/first-light/frames/d/f119.webp" alt="" width="1280" height="720" loading="lazy"></span><b>First light</b><span>Roast, grind and brew one coffee bean as you scroll, from green seed to a full cup in morning sun.</span></a>
+<a class="film" href="examples/cinema/harrow/index.html"><span class="pic" data-film="harrow"><img src="examples/cinema/harrow/frames/d/f119.webp" alt="" width="1280" height="720" loading="lazy"></span><b>Harrow</b><span>A sword cools from white heat to finished steel as you scroll.</span></a>
+<a class="film" href="examples/cinema/ink-silk/index.html"><span class="pic" data-film="ink-silk"><img src="examples/cinema/ink-silk/frames/d/f119.webp" alt="" width="1280" height="720" loading="lazy"></span><b>Ink and silk</b><span>Scroll as one drop of dye becomes a silk dress, then choose a dye, length and lining and watch a sample pattern follow your measurements.</span></a>
+<a class="film" href="examples/cinema/last-move/index.html"><span class="pic" data-film="last-move"><img src="examples/cinema/last-move/frames/d/f119.webp" alt="" width="1280" height="720" loading="lazy"></span><b>The last move</b><span>Walk a stone chessboard at pawn height as you scroll, until the king falls.</span></a>
+<a class="film" href="examples/cinema/sandglass/index.html"><span class="pic" data-film="sandglass"><img src="examples/cinema/sandglass/frames/d/f119.webp" alt="" width="1280" height="720" loading="lazy"></span><b>Sandglass</b><span>Scroll as one grain of desert sand becomes a bottle of perfume, then build a scent by mood and notes, with a sample set.</span></a>
+<a class="film" href="examples/cinema/winter-gate/index.html"><span class="pic" data-film="winter-gate"><img src="examples/cinema/winter-gate/frames/d/f119.webp" alt="" width="1280" height="720" loading="lazy"></span><b>Winter gate</b><span>One snowflake melts on a sealed door, the water wakes the lock, and dawn comes through. Then choose a morning and a team size.</span></a>
 </section>
 <section class="sites" aria-labelledby="s">
 <h2 id="s">Whole sites</h2>
@@ -263,6 +263,26 @@ const wake=()=>{raf||=requestAnimationFrame(frame)};
 const size=()=>{const r=Math.min(devicePixelRatio||1,1.75);cv.width=cv.clientWidth*r;cv.height=cv.clientHeight*r;shown=-1;load();wake()};
 addEventListener('scroll',wake,{passive:true});addEventListener('resize',size);at=target();size();
 }}
+// Each film plays as its card passes. It loads only when the card is near: every second frame, or on phones one small sheet of the same 60.
+if(document.documentElement.classList.contains('js')&&!navigator.connection?.saveData){
+const N=60,small=innerWidth<700,live=new Set();let raf=0;
+const cards=[...document.querySelectorAll('.film .pic')].map((el)=>({el,im:[],at:null}));
+const get=(src)=>{const im=new Image();im.src=src;return im.decode().then(()=>im)};
+const show=(c)=>{if(!c.el.contains(c.cv)){size(c);c.el.append(c.cv)}c.was=null;wake()};
+const start=(c)=>{if(c.cv)return;c.cv=document.createElement('canvas');c.cv.setAttribute('aria-hidden','true');c.cx=c.cv.getContext('2d');const id=c.el.dataset.film;
+ if(small)return get(`showcase/reels/${id}.webp`).then((s)=>{c.sheet=s;show(c)}).catch(()=>{});
+ const q=[0,N-1];for(let s=16;s>=1;s/=2)for(let i=0;i<N;i+=s)if(!q.includes(i))q.push(i);
+ const next=()=>{if(!q.length)return;const i=q.shift();get(`examples/cinema/${id}/frames/d/f${String(i===N-1?119:i*2).padStart(3,'0')}.webp`).then((im)=>{c.im[i]=im;if(++c.got>7)show(c)}).catch(()=>{}).finally(next)};c.got=0;for(let k=0;k<5;k++)next()};
+const size=(c)=>{const k=Math.min(devicePixelRatio||1,1.75);c.cv.width=Math.min(1280,Math.round(c.el.clientWidth*k));c.cv.height=Math.round(c.cv.width*9/16);c.was=null};
+const paint=(c,i)=>{const w=c.cv.width,h=c.cv.height;if(c.sheet)return c.cx.drawImage(c.sheet,i%10*512+2,Math.floor(i/10)*288+1,508,286,0,0,w,h);
+ for(let d=0;d<N;d++){const im=c.im[i-d]||c.im[i+d];if(im)return c.cx.drawImage(im,0,0,w,h)}};
+const tick=()=>{raf=0;let more=false;for(const c of live){if(!c.el.contains(c.cv))continue;const b=c.el.getBoundingClientRect(),v=innerHeight,to=Math.min(1,Math.max(0,(v*.82-b.top)/(v*.72+b.height*.45)));
+ c.at=c.at===null||Math.abs(to-c.at)<.0008?to:c.at+(to-c.at)*.18;if(c.at!==to)more=true;const i=Math.round(c.at*(N-1));if(c.was!==i){c.was=i;paint(c,i)}}if(more)wake()};
+const wake=()=>{raf||=requestAnimationFrame(tick)};
+const by=new Map(cards.map((c)=>[c.el,c]));
+const io=new IntersectionObserver((l)=>{for(const e of l){const c=by.get(e.target);if(e.isIntersecting){live.add(c);start(c)}else live.delete(c)}wake()},{rootMargin:'70% 0px'});
+cards.forEach((c)=>io.observe(c.el));addEventListener('scroll',wake,{passive:true});addEventListener('resize',()=>{for(const c of cards)if(c.el.contains(c.cv))size(c);wake()});
+}
 document.querySelector('#local').hidden = location.protocol !== 'file:';
 document.addEventListener('click', async (e) => {
   const b = e.target.closest('button');
