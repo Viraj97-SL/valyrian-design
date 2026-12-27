@@ -1,0 +1,59 @@
+<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>What it remembers</title>
+<link rel="stylesheet" href="base.css"><style>
+@font-face{font-family:U;src:url(../../../../../plugins/valyrian-design/skills/design-library/fonts/figtree.woff2);font-weight:300 900}
+@font-face{font-family:N;src:url(../../../../../plugins/valyrian-design/skills/design-library/fonts/newsreader.woff2);font-weight:200 800}
+:root{--ui:U;--ink:#1f2421;--soft:#59625c;--stage:#93a596;--paper:#fcfaf4;--bad:#96281b}
+body{padding:0;display:block}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 760px;min-height:100vh;max-width:none}
+.chat{align-self:center;justify-self:center;max-width:430px;padding:32px}
+.me{background:#e8ede6;border-radius:14px 14px 3px 14px;padding:11px 16px;margin:0 0 18px 60px;box-shadow:0 2px 4px -1px rgba(30,45,35,.3)}
+.reply{padding:18px 22px;font:400 18px/1.5 N}
+.used{font:600 12.5px U;margin-top:14px;padding-top:12px;border-top:1px solid #e2ddcf;display:flex;gap:8px;align-items:center}
+.drawer{position:relative;background:#e3ddcd;box-shadow:-2px 0 3px rgba(30,40,30,.25),-30px 0 60px -26px rgba(20,35,25,.55);padding:26px 34px 20px 52px;display:flex;flex-direction:column;gap:12px}
+.handle{position:absolute;left:-15px;top:calc(50% - 130px);width:30px;height:260px}.handle i{position:absolute;left:-115px;top:115px;width:260px;height:30px;transform:rotate(90deg);background:url(bar.webp) center/108% 100%}.handle img{position:absolute;left:-5px;width:42px}.handle img:first-of-type{top:-14px}.handle img:last-of-type{bottom:-14px}
+header{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}
+h1{font:500 30px/1.1 N;letter-spacing:-.01em}
+header p{color:var(--soft);font-size:13.5px;margin-top:5px}
+.search{display:flex;justify-content:space-between;background:#f7f4ea;border-radius:7px;padding:8px 12px;box-shadow:inset 0 1px 3px rgba(60,55,35,.3);color:var(--soft);font-size:13.5px}
+h2{font-size:13px;color:#4c554f;margin-top:4px}
+ul{list-style:none;display:flex;flex-direction:column;gap:12px}
+.slip{padding:13px 18px 0;overflow:visible}
+.text{font:400 18px/1.4 N}
+.row{display:flex;justify-content:space-between;gap:14px;align-items:flex-start}
+.do{display:flex;gap:2px;flex:none}
+.do button{font-size:12.5px;font-weight:600;padding:3px 8px;border-radius:5px;color:#3d463f;box-shadow:0 0 0 1px #d5cfbd}
+.do button+button{margin-left:4px}
+.from{position:relative;margin:9px -18px 0;padding:8px 18px 9px 18px;background:#f0ebdd;border-top:1px dashed #cfc7ae;border-radius:0 0 4px 4px;font-size:12.5px;color:var(--soft)}
+.from q{color:var(--ink);font-style:italic;font-family:N;font-size:14px}
+.from img{position:absolute;left:-5px;top:-14px;width:15px;height:45px;z-index:2;transform:rotate(-4deg)}
+.edit .text del{color:var(--soft);text-decoration-color:var(--bad);text-decoration-thickness:1.5px;display:block;font-size:15px}
+.edit input{font:400 18px N;width:100%;border:0;border-bottom:2px solid var(--ink);background:#eef3fb;padding:4px 6px;margin-top:4px;color:var(--ink)}
+.edit .do{margin-top:10px}.edit .do .btn{min-height:30px;box-shadow:none;border-radius:6px}.edit .do .solid{color:#fbf7ee}
+.clash{box-shadow:0 0 0 1.5px #a5620c,0 12px 24px -16px rgba(60,45,25,.6)}
+.warn{font-size:12.5px;font-weight:700;color:#85500a;margin-top:6px}
+.off{background:#efebdf;box-shadow:0 0 0 1px rgba(60,45,25,.12)}.off .text{color:var(--soft)}
+.badge{font:700 11.5px U;border:1px solid currentColor;border-radius:99px;padding:0 8px;margin-left:8px;white-space:nowrap}
+.tray{margin-top:auto;background:#d3ccb8;border-radius:8px;box-shadow:inset 0 2px 6px rgba(60,50,25,.35);padding:10px 14px;display:flex;justify-content:space-between;gap:12px;align-items:center;font-size:13px}
+.tray s{color:#4d4a3d}
+footer{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+@media(max-width:900px){.wrap{display:block}.chat{display:none}.drawer{padding:22px 14px 18px;min-height:100vh}.handle{display:none}h1{font-size:26px}.row{flex-direction:column;gap:8px}}
+</style>
+<div class="wrap">
+<div class="chat"><p class="me">Can you plan next week’s workshop rota?</p><div class="reply paper">Here is a rota for four people. I kept Friday clear for you and left glue-ups until Monday afternoons.<div class="used"><button class="btn" style="min-height:30px">Used 2 memories →</button></div></div></div>
+<aside class="drawer" role="dialog" aria-labelledby="h"><div class="handle"><i></i><img src="pin.webp" alt=""><img src="pin.webp" alt=""></div>
+<header><div><h1 id="h">What it remembers</h1><p>9 notes · 8 are sent with each message, about 210 tokens · sample data</p></div><button class="btn">Close <kbd>Esc</kbd></button></header>
+<div class="search"><span>Search what it remembers</span><kbd>/</kbd></div>
+<h2>Used in the last reply</h2>
+<ul>
+<li class="slip paper"><div class="row"><p class="text">You work from home on Fridays.</p><div class="do"><button>Correct</button><button>Pause</button><button>Forget</button></div></div><div class="from"><img src="clip.webp" alt="">You said <q>I’m never in on a Friday</q> · 3 December</div></li>
+<li class="slip paper edit"><p class="text"><del>Glue-ups happen on Monday afternoons.</del><input value="Glue-ups happen on Monday mornings." aria-label="Correct this note"></p><div class="do"><button class="btn solid">Save correction</button><button class="btn">Cancel</button></div><div class="from"><img src="clip.webp" alt="">It worked this out from <q>we glued up after the Monday delivery</q> · 9 January</div></li>
+</ul>
+<h2>About you and your work</h2>
+<ul>
+<li class="slip paper clash"><div class="row"><div><p class="text">Quotes should show prices without VAT.</p><p class="warn">Disagrees with “Always include VAT in quotes”, 2 March</p></div><div class="do"><button>Keep this</button><button>Keep other</button></div></div><div class="from"><img src="clip.webp" alt="">You said <q>leave the VAT off that one</q> · 17 February</div></li>
+<li class="slip paper off"><div class="row"><p class="text">Your dog is called Biscuit.<span class="badge">Paused, not sent</span></p><div class="do"><button>Use again</button><button>Forget</button></div></div><div class="from"><img src="clip.webp" alt="">You said <q>Biscuit needs a walk at noon</q> · 21 January</div></li>
+</ul>
+<button class="btn quiet" style="align-self:flex-start">Show 5 more notes</button>
+<div class="tray"><span>Forgotten: <s>You prefer short replies.</s></span><button class="btn">Undo <b>8 s</b></button></div>
+<footer><button class="btn quiet">Download as a file</button><button class="btn quiet" style="color:var(--bad)">Empty the drawer…</button></footer>
+</aside></div></html>

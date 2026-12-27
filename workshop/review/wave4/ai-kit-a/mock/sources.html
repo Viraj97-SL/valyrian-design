@@ -1,0 +1,77 @@
+<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sources you can check</title>
+<link rel="stylesheet" href="base.css"><style>
+@font-face{font-family:S;src:url(../../../../../plugins/valyrian-design/skills/design-library/fonts/sourceserif4.woff2);font-weight:200 900}
+@font-face{font-family:U;src:url(../../../../../plugins/valyrian-design/skills/design-library/fonts/instrumentsans.woff2);font-weight:400 700}
+:root{--ui:U;--serif:S;--ink:#221e17;--soft:#665d4e;--stage:#cfc7b6;--paper:#fbf8f1;--mark:#f6dc7a;--ok:#2f6b3f;--warn:#8a4b0b;--no:#9b2c1f}
+.wrap{max-width:1240px;display:grid;grid-template-columns:minmax(0,500px) minmax(0,1fr);gap:96px;align-items:start}
+.answer{padding:28px 30px 20px;background:#f3eee3}
+.q{font-weight:600;font-size:15px;padding-bottom:14px;border-bottom:1px solid #d8d0bf}
+.claims{list-style:none;margin-top:8px}
+.claim{display:grid;grid-template-columns:30px 1fr;gap:12px;padding:14px 10px;margin:0 -10px;border-radius:6px}
+.claim p{font:400 18px/1.45 S}
+.n{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--ink);display:grid;place-items:center;font-weight:700;font-size:13px;margin-top:1px}
+.state{display:flex;flex-wrap:wrap;gap:2px 7px;align-items:center;margin-top:7px;font-size:12.5px;font-weight:600}
+.state svg{width:14px;height:14px;flex:none}
+.state span{font-weight:400;color:var(--soft)}
+.claim.on{background:#fffdf7;box-shadow:0 0 0 1.5px var(--ink),0 4px 12px -6px rgba(50,38,20,.4)}
+.claim.on .n{background:var(--ink);color:#fbf7ee}
+.claim.none .n{border-style:dashed;border-color:var(--no);color:var(--no)}
+.claim.off .n{border-color:var(--warn);color:var(--warn)}
+.tally{display:flex;justify-content:space-between;gap:12px;margin-top:10px;padding-top:14px;border-top:1px solid #d8d0bf;font-size:12.5px;color:var(--soft);flex-wrap:wrap}
+.doc{padding:0;font-family:S}
+.tabs{display:flex;gap:2px;position:absolute;left:28px;bottom:100%;font-family:U}
+.tabs button{padding:8px 14px 7px;border-radius:7px 7px 0 0;background:#e2dacb;font-size:12.5px;color:#4d4536;box-shadow:0 -1px 4px rgba(60,45,25,.14) inset}
+.tabs button[aria-selected=true]{background:var(--paper);color:var(--ink);font-weight:700;box-shadow:0 -1px 0 rgba(60,45,25,.1)}
+.meta{font:400 12px U;color:var(--soft);display:flex;justify-content:space-between;gap:12px;padding:16px 56px 0}
+.page{padding:22px 56px 34px}
+.page h2{font-size:23px;font-weight:600;margin-bottom:16px}
+.page h3{font-size:15px;font-weight:700;margin:18px 0 5px}
+.page p{font-size:16px;line-height:1.62;max-width:62ch}
+mark{background:linear-gradient(transparent 8%,var(--mark) 8%,var(--mark) 92%,transparent 92%);color:inherit;padding:0;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.proof{font:400 12.5px/1.5 U;color:var(--soft);border-top:1px solid #e3dccd;padding:12px 56px 16px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.proof b{color:var(--ink)}
+.thread{position:absolute;left:0;top:0;overflow:visible;pointer-events:none;z-index:3}
+.pin{position:absolute;width:34px;height:34px;z-index:4;pointer-events:none}
+@media(max-width:900px){body{padding:14px 12px 24px;align-items:flex-start}.wrap{grid-template-columns:1fr}.tally span+span{display:none}.tabs{display:none}.claim .doc{grid-column:1/-1;margin:12px 0 0 20px}.claim .doc .page h2,.claim .doc .page h3:not(:last-of-type),.claim .doc .page p:not(:last-of-type){display:none}.claim .doc .page p{font-size:15px}.answer{padding:18px 16px 14px}.claim p{font-size:16.5px}.meta{padding:14px 20px 0}.page{padding:14px 20px 22px}.page p{font-size:15px}.proof{padding:12px 20px}.tabs{left:44px}.tabs button{padding:8px 10px 7px}}
+</style>
+<div class="wrap">
+<section class="answer paper" aria-label="Answer">
+<p class="q">Can we leave the Unit 4 studio before the lease ends?</p>
+<ol class="claims">
+<li class="claim"><button class="n">1</button><div><p>Yes, once 18 months have passed, by giving six months’ written notice.</p><div class="state" style="color:var(--ok)"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 7.5 5.5 11 12 3.5"/></svg>Quoted passage found <span>Lease, clause 8.1</span></div></div></li>
+<li class="claim on" id="c2"><button class="n">2</button><div><p>Leaving early costs a break fee of one month’s rent, paid with the notice.</p><div class="state" style="color:var(--ok)"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 7.5 5.5 11 12 3.5"/></svg>Quoted passage found <span>Lease, clause 8.3</span></div></div></li>
+<li class="claim off"><button class="n">3</button><div><p>You can send the notice by email.</p><div class="state" style="color:var(--warn)"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 2v6M7 10.5v1.5"/></svg>Quote does not match the document <span>Do not rely on it</span></div></div></li>
+<li class="claim none"><button class="n">4</button><div><p>The deposit is returned within 30 days of leaving.</p><div class="state" style="color:var(--no)"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3l8 8M11 3l-8 8"/></svg>Not found in the sources <span>No passage was given</span></div></div></li>
+</ol>
+<div class="tally"><span><b style="color:var(--ink)">2 of 4</b> claims have a passage you can read</span><span><kbd>↑</kbd> <kbd>↓</kbd> move between claims</span></div>
+</section>
+<section class="doc paper" id="doc" aria-label="Source document">
+<div class="tabs" role="tablist"><button role="tab" aria-selected="true">Studio lease</button><button role="tab">House rules</button><button role="tab">Welcome letter</button></div>
+<div class="meta"><span>unit-4-lease.txt · sample document</span><span>Page 3 of 7</span></div>
+<div class="page">
+<h2>8. Ending the lease early</h2>
+<h3>8.1 When the tenant may end it</h3>
+<p>The tenant may end this lease at any time after the first eighteen months by giving the landlord not less than six months’ notice in writing.</p>
+<h3>8.2 How notice is given</h3>
+<p>Notice must be delivered by hand or sent by recorded post to the address in clause 1. Notice takes effect on the day it arrives.</p>
+<h3>8.3 What it costs</h3>
+<p>Where the tenant ends the lease under clause 8.1, <mark id="m">the tenant shall pay a sum equal to one month’s rent, due on the date the notice is given</mark>. No further charge applies if the unit is returned in the condition described in clause 11.</p>
+</div>
+<div class="proof"><span><b>Exact match</b> · characters 6,214 to 6,304</span><span>A match shows the words are there. Whether they support the claim is yours to judge.</span></div>
+</section>
+</div>
+<svg class="thread" id="t" width="1" height="1"></svg><img class="pin" id="p1" src="pin.webp" alt=""><img class="pin" id="p2" src="pin.webp" alt="">
+<script>
+if(innerWidth<=900)document.querySelector('#c2').append(document.querySelector('#doc'));
+function draw(){
+ const n=document.querySelector('#c2').getBoundingClientRect(),m=document.querySelector('#m').getClientRects(),d=document.querySelector('#doc').getBoundingClientRect(),narrow=innerWidth<=900,sy=scrollY;
+ let a,b,path;
+ if(!narrow){a={x:n.right+8,y:n.top+28+sy};b={x:d.left+28,y:m[0].top+m[0].height/2+sy};
+  path=`M${a.x} ${a.y} C ${a.x+50} ${a.y+26}, ${b.x-70} ${b.y+22}, ${b.x} ${b.y}`}
+ else{const q=document.querySelector('#c2 .n').getBoundingClientRect();a={x:q.left+q.width/2,y:q.bottom+10+sy};b={x:d.left,y:m[0].top+m[0].height/2+sy};
+  path=`M${a.x} ${a.y} C ${a.x-4} ${a.y+60}, ${b.x-26} ${b.y-20}, ${b.x} ${b.y}`}
+ const t=document.querySelector('#t');t.innerHTML=`<path d="${path}" fill="none" stroke="rgba(50,30,15,.22)" stroke-width="3" transform="translate(5,11)" style="filter:blur(2px)"/><path d="${path}" fill="none" stroke="#8f2a20" stroke-width="2.2" stroke-linecap="round"/><path d="${path}" fill="none" stroke="#d98a7c" stroke-width=".8" stroke-dasharray="2 2.6"/>`;
+ for(const [el,p] of [[p1,a],[p2,b]]){el.style.left=p.x-17+'px';el.style.top=p.y-17+'px'}
+}
+document.fonts.ready.then(draw);onresize=draw;
+</script></html>

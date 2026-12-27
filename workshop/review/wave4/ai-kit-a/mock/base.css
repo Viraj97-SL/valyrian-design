@@ -1,0 +1,16 @@
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{font-family:var(--ui);color:var(--ink);background:var(--stage);font-size:14px;line-height:1.45;padding:32px;min-height:100vh;display:flex;align-items:center;justify-content:center;position:relative;overflow-x:hidden}
+/* window light from the upper left, and the tooth of the surface */
+body::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 90% at 12% -10%,rgba(255,250,238,.55),transparent 60%),radial-gradient(100% 100% at 100% 110%,rgba(40,30,20,.16),transparent 55%)}
+body::after,.paper::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.32;mix-blend-mode:multiply;border-radius:inherit;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .5 0 0 0 0 .42 .5 0 0 0 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E")}
+body{isolation:isolate}
+.paper{position:relative;background:var(--paper);border-radius:4px;box-shadow:0 0 0 1px rgba(60,45,25,.09),0 1px 1px rgba(60,45,25,.18),3px 6px 10px -4px rgba(60,45,25,.22),14px 30px 50px -22px rgba(60,45,25,.38)}
+.wrap{position:relative;z-index:1;width:100%}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.btn{min-height:36px;padding:0 14px;border-radius:6px;border:1px solid rgba(40,32,20,.28);background:linear-gradient(#fffdf8,#f4efe4);box-shadow:0 1px 0 rgba(255,255,255,.8) inset,0 1px 2px rgba(50,38,20,.18);font-weight:600;font-size:13px;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.btn.solid{background:var(--ink);color:#fbf7ee;border-color:var(--ink);box-shadow:0 1px 0 rgba(255,255,255,.14) inset,0 3px 6px -2px rgba(30,22,10,.45)}
+.btn.quiet{background:none;border-color:transparent;box-shadow:none;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;padding:0 6px}
+kbd{font:600 11px var(--mono,var(--ui));border:1px solid currentColor;border-radius:3px;padding:0 4px;opacity:.75}
+.sample{font-size:12px;color:var(--soft)}
+h1,h2,h3{line-height:1.2;text-wrap:balance}

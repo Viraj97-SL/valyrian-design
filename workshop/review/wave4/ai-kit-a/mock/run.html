@@ -1,0 +1,107 @@
+<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>A run, step by step</title>
+<link rel="stylesheet" href="base.css"><style>
+@font-face{font-family:U;src:url(../../../../../plugins/valyrian-design/skills/design-library/fonts/geist.woff2);font-weight:100 900}
+@font-face{font-family:M;src:url(../../../../../plugins/valyrian-design/skills/design-library/fonts/geistmono.woff2);font-weight:100 900}
+:root{--ui:U;--mono:M;--ink:#1b2224;--soft:#55646a;--stage:#bcc6c6;--paper:#f7f8f5;--line:#d9dedb;--model:#2d4a7c;--tool:#2e6b62;--read:#7a6420;--bad:#a62d1f}
+.wrap{max-width:1240px}
+.sheet{padding:26px 32px 22px;--name:270px;--num:152px}
+header{display:flex;gap:24px;align-items:flex-end;flex-wrap:wrap;justify-content:space-between;margin-bottom:18px}
+h1{font-size:20px;font-weight:650;letter-spacing:-.01em}
+.totals{display:flex;gap:28px;font:500 22px M;letter-spacing:-.03em}
+.totals small{display:block;font:500 12px U;color:var(--soft);letter-spacing:0}
+.seg{display:flex;border:1px solid #c3cbc8;border-radius:8px;padding:2px;background:#e9ecea}
+.seg button{padding:5px 14px;border-radius:6px;font-weight:600;font-size:12.5px;color:var(--soft)}
+.seg button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(20,30,30,.25)}
+.note{display:flex;gap:10px;align-items:center;background:#f6e4df;border-left:3px solid var(--bad);padding:9px 14px;border-radius:0 6px 6px 0;margin-bottom:20px;font-size:13.5px}
+.chart{position:relative;margin-top:14px}
+.row,.ruler,.money{display:grid;grid-template-columns:var(--name) 1fr var(--num);align-items:center;column-gap:16px}
+.ruler{height:40px;border-bottom:1px solid #aab5b2;font:500 11px M;color:var(--soft)}
+.ticks{position:relative;height:100%;background:repeating-linear-gradient(90deg,#8b9894 0 1px,transparent 1px calc(100%/38.4)) left bottom/100% 6px no-repeat}
+.ticks span{position:absolute;bottom:9px;transform:translateX(-50%);white-space:nowrap}
+.ruler>.h,.row>.h{display:flex;justify-content:space-between;font:600 12px U;color:var(--soft)}
+.row{height:38px;border-bottom:1px solid var(--line)}
+.row .name{display:flex;gap:9px;align-items:center;font-weight:550;white-space:nowrap;overflow:hidden}
+.row .name i{width:9px;height:9px;border-radius:2px;flex:none;background:var(--c)}
+.row .name em{font:500 11px M;font-style:normal;color:var(--soft)}
+.row.kid .name{padding-left:22px;font-weight:450;position:relative}
+.row.kid .name::before{content:"";position:absolute;left:6px;top:-14px;bottom:-14px;border-left:1.5px solid #9daaa6}
+.row.kid.last .name::before{bottom:50%}
+.row .num{display:grid;grid-template-columns:1fr 1fr;text-align:right;font:500 12.5px M}
+.track{position:relative;height:100%}
+.bar{position:absolute;top:10px;height:18px;border-radius:3px;background:var(--c);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),1px 2px 3px -1px rgba(20,30,40,.45);min-width:3px}
+.bar.later{background:color-mix(in srgb,var(--c) 22%,#f7f8f5);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 55%,#f7f8f5)}
+.bar.fail{background:repeating-linear-gradient(45deg,#a62d1f 0 3px,#f1d5ce 3px 7px);box-shadow:inset 0 0 0 1px var(--bad)}
+.wait{position:absolute;top:18px;border-top:2px dotted var(--bad)}
+.tag{position:absolute;top:11px;font:600 11px U;white-space:nowrap;padding:0 4px;line-height:16px;border-radius:3px}
+.group .bar{top:16px;height:6px;border-radius:0;background:var(--ink);box-shadow:none}
+.group .bar::before,.group .bar::after{content:"";position:absolute;top:0;border-left:2px solid var(--ink);height:12px}.group .bar::after{right:0}
+.money{height:64px;border-bottom:1px solid #aab5b2}
+.money .track{height:64px}.money svg{display:block;overflow:hidden}
+.money .h{font:600 12px U;color:var(--soft)}
+.money svg{width:100%;height:100%;display:block}
+.money .num{font:500 12.5px M;text-align:right}
+.cursor{position:absolute;top:2px;bottom:0;width:26px;margin-left:-13px;background:rgba(255,255,255,.16);border-inline:1px solid rgba(70,85,90,.35);box-shadow:2px 0 8px -2px rgba(20,30,30,.3),inset 1px 0 0 rgba(255,255,255,.9),inset -1px 0 0 rgba(255,255,255,.6);z-index:3}
+.cursor::after{content:"";position:absolute;left:12px;top:0;bottom:0;width:1.5px;background:#c03a22}
+.cursor img{position:absolute;left:-10px;top:-30px;width:46px;z-index:2}
+.cursor b{position:absolute;left:36px;top:-21px;font:600 11.5px M;background:var(--ink);color:#fff;padding:2px 7px;border-radius:4px;white-space:nowrap}
+.now{display:grid;grid-template-columns:auto 1fr 1fr;gap:28px;margin-top:20px;align-items:start}
+.play{display:flex;gap:6px}
+.now h2{font-size:14px;margin-bottom:4px}
+.now dl{display:grid;grid-template-columns:auto 1fr;gap:2px 14px;font-size:12.5px}
+.now dt{color:var(--soft)}
+.now dd,.now pre{font:450 12px/1.6 M;white-space:pre-wrap}
+.now pre{background:#eceeec;padding:10px 12px;border-radius:6px}
+.foot{display:flex;gap:18px;flex-wrap:wrap;margin-top:16px;font-size:12px;color:var(--soft);justify-content:space-between}
+.foot span span{display:inline-flex;align-items:center;gap:6px;margin-right:14px}.foot i{width:10px;height:10px;border-radius:2px;background:var(--c)}
+.ph{display:none}
+@media(max-width:900px){body{padding:12px 10px 20px;align-items:flex-start}.sheet{padding:18px 16px}header{gap:14px}.totals{gap:22px;font-size:19px}
+.row,.ruler,.money{grid-template-columns:1fr auto;column-gap:8px}
+.ruler{height:40px}.ruler>.h{display:none}.ticks{grid-column:1/-1}
+.row{height:auto;grid-template-areas:"n v" "t t";padding-top:7px}.row .name{grid-area:n}.row .num{grid-area:v;grid-template-columns:52px 52px}.track{grid-area:t;height:26px}.bar{top:4px;height:14px}.wait{top:11px}.tag{top:3px}.group .bar{top:8px}.row.kid .name{padding-left:16px}.row.kid .name::before{display:none}
+.money{height:auto;grid-template-areas:"n v" "t t";padding:8px 0}.money .track{height:64px}.money svg{display:block;overflow:hidden}
+.money .h{grid-area:n}.money .num{grid-area:v}.money .track{grid-area:t;height:44px}.money svg{height:44px}
+.cursor{width:16px;margin-left:-8px;bottom:auto;height:42px}.track::after{content:"";position:absolute;left:calc(21/38.4*100%);top:0;bottom:0;width:1.5px;background:#c03a22}.tag{display:none}.ph{display:inline!important}.dk{display:none}.cursor::after{left:7px}.cursor img{left:-12px;top:-24px;width:40px}.cursor b{left:26px;top:-17px}
+.now{grid-template-columns:1fr;gap:14px}}
+</style>
+<div class="wrap"><section class="sheet paper">
+<header><div><p class="sample">Recorded sample run · 14 March, 09:41</p><h1>Draft the quarterly supplier report</h1></div>
+<div class="totals"><div><small>Took</small>38.4 s</div><div><small>Cost</small>$0.214</div><div><small>Tokens</small>41,870</div></div>
+<div class="seg" role="group" aria-label="Bar width shows"><button aria-pressed="true">Width by time</button><button aria-pressed="false">by cost</button></div></header>
+<p class="note"><span><b>The rate request that timed out made this run 9.4 s longer</b> (24%). The other two searches had finished by 4.2 s.</span></p>
+<div class="chart" id="chart">
+<div class="ruler"><div class="h"><span>Step</span></div><div class="ticks" id="ticks"></div><div class="h"><span style="flex:1;text-align:right">Time</span><span style="flex:1;text-align:right">Cost</span></div></div>
+<div id="rows"></div>
+<div class="money"><div class="h">Spent so far</div><div class="track"><svg viewBox="0 0 384 64" preserveAspectRatio="none"><path d="M0 60H18V58.9H42V58.4H210" fill="none" stroke="#1b2224" stroke-width="2" vector-effect="non-scaling-stroke"/><path d="M210 58.4H279V28H369V8.5H384V6" fill="none" stroke="#8a9793" stroke-width="1.5" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/></svg></div><div class="num">$0.006 <span style="color:var(--soft)">of $0.214</span></div></div>
+<div class="cursor" id="cur"><img src="knob.webp" alt=""><b>21.0 s</b></div>
+</div>
+<div class="now">
+<div class="play"><button class="btn solid">▶ Play <kbd>space</kbd></button><button class="btn" aria-label="Previous step">←</button><button class="btn" aria-label="Next step">→</button></div>
+<div><h2>At 21.0 s: Analyse spend by supplier</h2><dl><dt>Kind</dt><dd>model call, running</dd><dt>Elapsed</dt><dd>7.4 of 14.1 s</dd><dt>Tokens</dt><dd>22,410 in · 3,120 out</dd><dt>Waited on</dt><dd>Exchange rates, attempt 2</dd></dl></div>
+<pre>input   214 invoices, 9 contracts, 4 rates
+output  “Spend rose with two suppliers. The
+         largest change is packaging, where…”</pre>
+</div>
+<div class="foot"><span><span><i style="--c:var(--model)"></i>Model</span><span><i style="--c:var(--tool)"></i>Tool</span><span><i style="--c:var(--read)"></i>Retrieval</span><span><i style="--c:repeating-linear-gradient(45deg,#a62d1f 0 2px,#f1d5ce 2px 4px)"></i>Failed</span></span><span>Pale bars have not happened yet at this point in the replay.</span></div>
+</section></div>
+<script>
+const T=38.4,now=21,pc=v=>v/T*100+'%';
+for(let i=0;i<=35;i+=innerWidth>900?5:10)ticks.insertAdjacentHTML('beforeend',`<span style="left:${pc(i)}">${i} s</span>`);
+const R=[['Plan the work','model',0,1.8,'1.8 s','$0.004'],
+['Gather figures','group',1.8,13.6,'11.8 s','$0.002','3 at once'],
+['Search invoices','tool',1.8,2.5,'0.7 s','$0.000','',1],
+['Read supplier contracts','read',1.8,4.2,'2.4 s','$0.002','',1],
+['Get exchange rates','tool',1.8,13.6,'11.8 s','$0.000','<span class="dk">tried twice</span><span class="ph">2 tries</span>',2],
+['Analyse spend by supplier','model',13.6,27.7,'14.1 s','$0.118'],
+['Draft the report','model',27.7,36.9,'9.2 s','$0.081'],
+['Check totals against source','model',36.9,38.4,'1.5 s','$0.009']];
+const col={model:'var(--model)',tool:'var(--tool)',read:'var(--read)',group:'var(--ink)'};
+for(const [n,k,a,b,d,c,e,kid] of R){
+ const bar=(x,y,cls='')=>`<div class="bar ${cls}" style="left:${pc(x)};width:${pc(y-x)}"></div>`;
+ let t;
+ if(n==='Get exchange rates')t=bar(1.8,11.8,'fail')+`<div class="wait" style="left:${pc(11.8)};width:${pc(1)}"></div>`+bar(12.8,13.6)+`<span class="tag" style="left:${pc(2.3)};background:#f7f8f5;color:var(--bad)">Timed out, 10 s</span><span class="tag" style="left:${pc(14)};color:var(--tool)">2nd try worked</span>`;
+ else if(a<now&&b>now)t=bar(a,b,'later')+bar(a,now);
+ else t=bar(a,b,a>=now?'later':'');
+ rows.insertAdjacentHTML('beforeend',`<div class="row ${k==='group'?'group':''} ${kid?'kid':''} ${kid===2?'last':''}" style="--c:${col[k]}"><div class="name">${k==='group'?'':'<i></i>'}${n} ${e?`<em>${e}</em>`:''}</div><div class="track">${t}</div><div class="num"><span>${d}</span><span>${c}</span></div></div>`)}
+function place(){const t=document.querySelector('.ruler .ticks').getBoundingClientRect(),c=chart.getBoundingClientRect();cur.style.left=t.left-c.left+t.width*now/T+'px'}
+document.fonts.ready.then(place);onresize=place;
+</script></html>
