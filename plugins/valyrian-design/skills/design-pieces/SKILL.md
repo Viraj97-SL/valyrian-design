@@ -68,6 +68,9 @@ KB is the piece's own files. Pieces marked three.js share one more file of about
 | `foil-card` | Card | Membership, prize or profile card | 175 | yes | yes |
 | `ticket-tear` | Card | Confirming a booking | 360 |  |  |
 | `balance-scales` | Input | Split between two things | 64 | yes | yes |
+| `card-counter` | Input | Show a card being filled in beside a payment provider's hosted fields | 92 |  |  |
+| `choice-sets` | Input | Choose one or several on an ordinary form | 51 |  |  |
+| `code-tiles` | Input | Sign in with a code sent by email or text | 92 |  |  |
 | `film-camera-dial` | Input | Choose one of up to eight options | 360 |  |  |
 | `glass-search` | Input | Search | 169 |  | yes |
 | `hourglass` | Input | Set and run a timer | 123 | yes | yes |
@@ -75,7 +78,10 @@ KB is the piece's own files. Pieces marked three.js share one more file of about
 | `quill-ink` | Input | Signature | 109 | yes |  |
 | `rune-dial` | Input | Code entry | 55 | yes |  |
 | `safe-dial` | Input | PIN entry or a protected section | 560 |  |  |
+| `drawer-select` | Input | Choose one or several from a list, short or very long | 96 |  |  |
+| `stay-diary` | Input | Choose the nights of a stay, with prices, closed days and a shortest stay | 228 |  |  |
 | `studio-fader` | Input | One value on a scale | 244 | yes | yes |
+| `upload-folder` | Input | Add files to a form, with progress, failure and retry | 112 |  |  |
 | `candle-timer` | Loader | Progress or a slow countdown | 180 |  |  |
 | `clay-loader` | Loader | Progress or an endless wait | 99 |  | yes |
 | `ember-ring` | Loader | Progress as a ring | 430 |  |  |
