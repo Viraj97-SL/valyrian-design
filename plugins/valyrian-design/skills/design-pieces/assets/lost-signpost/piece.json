@@ -1,0 +1,36 @@
+{
+ "id": "lost-signpost",
+ "title": "Lost signpost",
+ "category": "Empty state",
+ "job": "A 404 page that guesses which page was meant",
+ "what": "A weathered signpost on a misty heath. Its three boards are the pages closest to the address that was typed; when nothing is close it says so and points to the main pages.",
+ "touch": "Follow a board, or search with the words from the address already filled in.",
+ "tech": "Path-traced heath, post and painted board, live text carved on the boards, typing-mistake matching in plain JavaScript, no library",
+ "tags": [
+  "404",
+  "not found",
+  "search",
+  "signpost",
+  "empty state"
+ ],
+ "files": [
+  "lost-signpost.js",
+  "arm.webp",
+  "bricolagegrotesque-OFL.txt",
+  "bricolagegrotesque.woff2",
+  "heath.webp",
+  "match.js",
+  "nd.js",
+  "post.webp"
+ ],
+ "size_kb": 204,
+ "sample": {
+  "pages": [
+   {
+    "title": "Prices",
+    "path": "/prices"
+   }
+  ]
+ },
+ "prompt": "Build a 404 page that helps. PICTURE: an overcast morning on a heath, soft and pale, grass in front, a few bare trees small and far on the horizon so that no words ever cross them. A wooden post with three finger boards of old cream paint, chipped to the grain, each a path-traced cut-out stretched in the middle so long titles fit; left-pointing boards mirror the wood but never the words. Words on the boards are live HTML in dark ink with a light lower edge, as if carved. MATCHING: a pure function closest(path, pages, limit 3): decode the address safely, drop query and extension, strip accents, split into words; compare with each page's path, title and other names using edit distance that counts swapped neighbours once; a beginning of three letters counts; the last word of the address weighs double; return nothing below a score of 0.55. Unit test typos, swapped letters, accents, a stray per cent sign and nonsense. STATES: with matches the boards are those pages and the heading says the path goes nowhere; with none the heading says nothing here looks like that and the boards are the main pages, clearly said to be so. BELOW: a plain GET search form filled with the words from the address, a way back and a link home. SAFETY: the typed address is only ever added with textContent, never as HTML; cut very long ones. Serve with status 404. Keyboard reaches boards, search and links in reading order, focus is visible, text is at least 4.5 to 1, nothing moves under reduced motion, stacked below 860 px, no sideways scroll at 320 px."
+}

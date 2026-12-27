@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page not found</title>
+<style>html,body{margin:0;background:#bfcacb}#stage{display:flex;flex-direction:column;justify-content:flex-end;min-height:100vh}.plain{font:18px/1.6 system-ui,sans-serif;padding:24px;background:#f4f1e8;color:#1c1c1c}</style>
+</head>
+<body>
+<main id="stage"></main>
+<noscript><div class="plain"><h1>Page not found</h1><p><a href="/">Home</a> &middot; <a href="/search">Search the site</a></p></div></noscript>
+<script type="module">
+  import { mount } from './lost-signpost.js';
+  // A sample print shop. Leave `path` out on a real 404 page and the address bar is read.
+  const piece = mount(document.getElementById('stage'), {
+    path: new URLSearchParams(location.search).get('path') ?? '/pricng',
+    pages: [{ title: 'Prices', path: '/prices', words: ['pricing', 'cost'] }, { title: 'Printing', path: '/printing', words: ['print'] }, { title: 'Projects', path: '/projects', words: ['work'] }, { title: 'Contact', path: '/contact' }, { title: 'About the studio', path: '/about' }],
+    main: [{ title: 'Home', path: '/' }, { title: 'Prices', path: '/prices' }, { title: 'Contact', path: '/contact' }],
+  });
+  if (location.search.includes('test')) window.__piece = piece;
+</script>
+</body>
+</html>

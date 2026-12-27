@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Opening hours footer</title>
+<style>html,body{margin:0;background:#7a5033}#stage>footer{min-height:100vh}.plain{font:18px/1.6 system-ui,sans-serif;padding:24px;background:#f4f1e8;color:#1c1c1c}</style>
+</head>
+<body>
+<main id="stage"></main>
+<noscript><div class="plain"><p>Nettle &amp; Rye bakery (sample). Tuesday to Sunday; closed Monday. <a href="tel:01632960482">01632 960482</a></p></div></noscript>
+<script type="module">
+  import { mount } from './hours-footer.js';
+  // A sample bakery (the number is from a range kept for fiction). ?at=2027-01-09T12:00Z previews a moment.
+  const at = new URLSearchParams(location.search).get('at') || '2027-01-07T14:20Z';
+  const day = [['08:00', '17:00']];
+  const piece = mount(document.getElementById('stage'), {
+    name: 'Nettle & Rye bakery (sample)', address: '3 Sample Lane, Harbour Town', phone: '01632 960482', email: 'hello@example.org', now: () => new Date(at),
+    hours: { tue: day, wed: day, thu: day, fri: [['08:00', '13:00'], ['14:00', '19:00']], sat: [['09:00', '16:00']], sun: [['10:00', '14:00']] },
+    holidays: ['2027-01-01'],
+    links: [{ title: 'Bread list', path: '/bread' }, { title: 'Allergens', path: '/allergens' }, { title: 'Privacy', path: '/privacy' }],
+  });
+  if (location.search.includes('test')) window.__piece = piece;
+</script>
+</body>
+</html>

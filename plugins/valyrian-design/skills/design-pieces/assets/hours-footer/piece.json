@@ -1,0 +1,43 @@
+{
+ "id": "hours-footer",
+ "title": "Hours footer",
+ "category": "Footer",
+ "job": "A footer that shows whether you are open, by your own clock",
+ "what": "Opening hours as brass bars set into walnut, with a red thread at the time it is now in the shop. Where the thread crosses brass, the door is open.",
+ "touch": "Look at the thread. Set your hours, two openings a day, late nights and holidays.",
+ "tech": "Figured walnut and path-traced brass, live text, time zones and clock changes through Intl, schema.org opening hours from the same data, no library",
+ "tags": [
+  "footer",
+  "opening hours",
+  "shop",
+  "bakery",
+  "live data"
+ ],
+ "files": [
+  "hours-footer.js",
+  "bar.webp",
+  "dmsans-OFL.txt",
+  "dmsans.woff2",
+  "fraunces-OFL.txt",
+  "fraunces.woff2",
+  "hours.js",
+  "nd.js",
+  "pin.webp",
+  "walnut.webp",
+  "week.js"
+ ],
+ "size_kb": 299,
+ "sample": {
+  "name": "Nettle & Rye",
+  "timeZone": "Europe/London",
+  "hours": {
+   "tue": [
+    [
+     "08:00",
+     "17:00"
+    ]
+   ]
+  }
+ },
+ "prompt": "Build a footer whose reason to exist is opening hours that are true now. PICTURE: one quiet wall of figured walnut with no joints, lit softly from the upper left; for each day a dark groove, brass bars set in it for the open spans, and one red thread with a brass pin at each end running down all seven days. CONTENT, live HTML: the name, a headline such as 'Open now, until 17:00', a line giving the day and time at the shop, seven rows with the hours written out as text, holidays marked, address, phone, email and links. TIME: everything is in the shop's IANA zone, never the visitor's; several spans a day; a closing time at or before the opening runs past midnight, and after midnight the thread stays on the previous day's row; dated holidays close or change hours; the scale stretches to the earliest opening and latest close. Refresh each minute and when the tab returns. DATA: the same rules produce schema.org OpeningHoursSpecification and specialOpeningHoursSpecification JSON-LD. Unit test past midnight, both clock changes, a holiday, two openings and a visitor elsewhere. Mark today with aria-current, give bars no meaning the text does not give, 4.5 to 1 on the wood, visible focus, no animation, 320 to 1440 px without sideways scroll."
+}
