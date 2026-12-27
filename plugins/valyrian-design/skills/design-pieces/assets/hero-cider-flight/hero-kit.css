@@ -1,0 +1,24 @@
+/* Shared by the hero pieces (the same file in each). The hero is its own container, so it lays
+   itself out by the box it is given, not by the window. */
+.hk{position:relative;width:100%;height:100%;min-height:520px;overflow:hidden;container-type:size;text-align:left;line-height:1.4;-webkit-font-smoothing:antialiased}
+.hk *,.hk *::before,.hk *::after{box-sizing:border-box;margin:0;padding:0}
+.hk h1{font-weight:400;line-height:1.02;letter-spacing:-.01em;text-wrap:balance;hyphens:manual}
+.hk a{color:inherit}
+.hk button,.hk select,.hk input{font:inherit;color:inherit}
+.hk :focus-visible{outline:3px solid currentColor;outline-offset:3px}
+.hk .art{--r:1.4;position:absolute;width:max(100cqw,100cqh * var(--r));height:max(100cqh,100cqw / var(--r));left:calc((100cqw - max(100cqw,100cqh * var(--r))) * var(--ax,.5));top:calc((100cqh - max(100cqh,100cqw / var(--r))) * var(--ay,.5))}
+.hk .art>picture img,.hk .art>canvas,.hk .art>.layer{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hk .art button{border:0;background:none;cursor:pointer}
+.hk .nav{position:absolute;inset:0 0 auto;display:flex;justify-content:space-between;align-items:baseline;gap:24px;padding:26px max(22px,4cqw);font-size:15px;z-index:3}
+.hk .nav b{font-size:19px}
+.hk .nav ul{display:flex;gap:30px;list-style:none}
+.hk .nav a{text-decoration:none;display:inline-block;padding:6px 0}
+.hk .nav a:hover{text-decoration:underline}
+.hk .cta{display:inline-block;border:0;border-radius:999px;padding:15px 26px;font-weight:600;font-size:15px;text-decoration:none;cursor:pointer}
+.hk .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@container (max-aspect-ratio: 4/5){
+  .hk .art{--r:.75;--ax:.5!important}
+  .hk .nav{padding:16px 20px}
+  .hk .nav li:not(:last-child){display:none}
+}
+@media (prefers-reduced-motion: reduce){.hk,.hk *{transition:none!important;animation:none!important}}

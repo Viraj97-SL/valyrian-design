@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Limewell Paint</title>
+<link rel="stylesheet" href="./hero-kit.css">
+<link rel="stylesheet" href="./hero-paint-room.css">
+<style>html,body{margin:0}#stage{height:100vh;height:100svh}</style>
+</head>
+<body>
+<main id="stage" data-piece><section class="hk hero-paint-room" style="--ax:.3" aria-label="Limewell Paint">
+  <div class="art"><picture><source media="(max-aspect-ratio: 4/5)" srcset="./sage-t.webp"><img class="room" fetchpriority="high" src="./sage.webp" data-wide="./sage.webp" data-tall="./sage-t.webp" alt="A sunlit wall above an oak shelf with six paint cards and a vase of eucalyptus"></picture><canvas class="paint" hidden></canvas>
+    <fieldset><legend class="sr">Wall colour</legend>
+      <label class="card" style="--x:18.4%;--y:66.78%;--w:5.75%;--h:10.12%;--clip:polygon(5.22% 0%,100% 0%,95.65% 100%,0% 100%);--tx:26.89%;--ty:65.48%;--tw:13.19%;--th:9.73%;--tclip:polygon(1.82% 0%,100% 0%,99.24% 100%,0% 100%);--paint:#fffcee">
+        <input class="sr" type="radio" name="paint" value="Chalk">
+        <span class="swatch"></span><span class="tag">Chalk</span>
+      </label>
+      <label class="card" style="--x:25.96%;--y:66.78%;--w:5.68%;--h:10.12%;--clip:polygon(4.05% 0%,100% 0%,96.83% 100%,0% 100%);--tx:43.46%;--ty:65.48%;--tw:13.08%;--th:9.73%;--tclip:polygon(0.54% 0%,99.46% 0%,100% 100%,0% 100%);--paint:#ffeca2">
+        <input class="sr" type="radio" name="paint" value="Butter">
+        <span class="swatch"></span><span class="tag">Butter</span>
+      </label>
+      <label class="card" style="--x:33.52%;--y:66.78%;--w:5.61%;--h:10.12%;--clip:polygon(2.85% 0%,100% 0%,98.04% 100%,0% 100%);--tx:59.92%;--ty:65.48%;--tw:13.19%;--th:9.73%;--tclip:polygon(0% 0%,98.18% 0%,100% 100%,0.76% 100%);--paint:#f2b291">
+        <input class="sr" type="radio" name="paint" value="Clay">
+        <span class="swatch"></span><span class="tag">Clay</span>
+      </label>
+      <label class="card" style="--x:41.08%;--y:66.78%;--w:5.54%;--h:10.12%;--clip:polygon(1.62% 0%,100% 0%,99.28% 100%,0% 100%);--tx:26.07%;--ty:83.83%;--tw:13.55%;--th:10.01%;--tclip:polygon(0% 0%,100% 0%,100% 100%,0% 100%);--paint:#bbc8aa">
+        <input class="sr" type="radio" name="paint" value="Sage" checked>
+        <span class="swatch"></span><span class="tag">Sage</span>
+      </label>
+      <label class="card" style="--x:48.64%;--y:66.78%;--w:5.51%;--h:10.12%;--clip:polygon(0.18% 0%,99.27% 0%,100% 100%,0% 100%);--tx:43.22%;--ty:83.83%;--tw:13.56%;--th:10.01%;--tclip:polygon(0% 0%,100% 0%,100% 100%,0% 100%);--paint:#a0bfd4">
+        <input class="sr" type="radio" name="paint" value="Harbour">
+        <span class="swatch"></span><span class="tag">Harbour</span>
+      </label>
+      <label class="card" style="--x:56.14%;--y:66.78%;--w:5.57%;--h:10.12%;--clip:polygon(0% 0%,97.85% 0%,100% 100%,1.08% 100%);--tx:60.38%;--ty:83.83%;--tw:13.55%;--th:10.01%;--tclip:polygon(0% 0%,100% 0%,100% 100%,0% 100%);--paint:#94646d">
+        <input class="sr" type="radio" name="paint" value="Fig">
+        <span class="swatch"></span><span class="tag">Fig</span>
+      </label>
+    </fieldset>
+  </div>
+  <nav class="nav"><b>Limewell Paint</b><ul><li><a href="#colours">Colours</a></li><li><a href="#how-much">How much do I need?</a></li><li><a href="#basket">Basket</a></li></ul></nav>
+  <div class="copy">
+    <h1>See the colour on a whole wall.</h1>
+    <p>Pick a card and the room repaints itself in morning light. Then try it at home with a sample pot.</p>
+    <a class="cta" href="#sample-sage">Order a Sage sample, £4</a>
+    <p class="note">Sample price.</p>
+  </div>
+  <p class="sr" role="status"></p>
+</section></main>
+<script type="module">
+import { mount } from './hero-paint-room.js';
+const stage = document.getElementById('stage');
+stage.piece = mount(stage);
+</script>
+</body>
+</html>

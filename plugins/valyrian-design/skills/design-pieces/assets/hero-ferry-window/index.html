@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Skerrow Ferries</title>
+<link rel="stylesheet" href="./hero-kit.css">
+<link rel="stylesheet" href="./hero-ferry-window.css">
+<style>html,body{margin:0}#stage{height:100vh;height:100svh}</style>
+</head>
+<body>
+<main id="stage" data-piece><section class="hk hero-ferry-window" style="--ax:.75" data-light="morning" aria-label="Skerrow Ferries">
+  <div class="art" style="--x:38.47%;--y:14.18%;--w:58.56%;--h:61.62%;--tx:19.8%;--ty:17.77%;--tw:60.4%;--th:56.81%">
+    <div class="sea"><div class="bob"><picture><source media="(max-aspect-ratio: 4/5)" srcset="./view-morning-t.webp"><img fetchpriority="high" src="./view-morning.webp" data-wide="./view-morning.webp" data-tall="./view-morning-t.webp" alt=""></picture></div></div>
+    <div class="cabin"><picture><source media="(max-aspect-ratio: 4/5)" srcset="./cabin-morning-t.webp"><img fetchpriority="high" src="./cabin-morning.webp" data-wide="./cabin-morning.webp" data-tall="./cabin-morning-t.webp" alt="Sea, two islands and a lighthouse through a rounded brass window, a mug and a ticket on the sill"></picture></div>
+  </div>
+  <nav class="nav"><b>Skerrow Ferries</b><ul><li><a href="#timetable">Timetable</a></li><li><a href="#vehicles">Cars and bikes</a></li><li><a href="#booking">My booking</a></li></ul></nav>
+  <div class="copy">
+    <h1><span>Pick a sailing.</span> <span>See your view.</span></h1>
+    <p>The window shows the light you would cross in. Times and fares are samples.</p>
+    <fieldset><legend class="sr">Sailing</legend>
+      <label><input class="sr" type="radio" name="sailing" value="07:10" checked>
+        <span class="row"><b>07:10</b><em>Early light</em><i>£9</i></span></label>
+      <label><input class="sr" type="radio" name="sailing" value="11:40">
+        <span class="row"><b>11:40</b><em>High sun</em><i>£12</i></span></label>
+      <label><input class="sr" type="radio" name="sailing" value="15:20">
+        <span class="row"><b>15:20</b><em>Long shadows</em><i>£12</i></span></label>
+      <label><input class="sr" type="radio" name="sailing" value="20:15">
+        <span class="row"><b>20:15</b><em>Sunset</em><i>£9</i></span></label>
+    </fieldset>
+    <a class="cta" href="#book-07:10">Book the 07:10, £9</a>
+  </div>
+  <p class="sr" role="status"></p>
+</section></main>
+<script type="module">
+import { mount } from './hero-ferry-window.js';
+const stage = document.getElementById('stage');
+stage.piece = mount(stage);
+</script>
+</body>
+</html>

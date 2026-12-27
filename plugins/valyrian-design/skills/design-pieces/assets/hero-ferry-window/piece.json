@@ -1,0 +1,43 @@
+{
+  "id": "hero-ferry-window",
+  "title": "Ferry window",
+  "category": "Hero",
+  "job": "First screen for a timetabled service",
+  "what": "A saloon window in a painted cabin, with the sea, two islands and a lighthouse outside and a mug on the sill. Choose a sailing and the light outside and in slowly changes to that hour, while the boat gently rises and falls.",
+  "touch": "Choose a time in the list. Arrow keys move between sailings.",
+  "tech": "Blender renders in two layers (view and cabin with a transparent window) for four times of day, CSS crossfade and bob, native radios, live HTML, no library",
+  "tags": [
+    "hero",
+    "ferry",
+    "travel",
+    "timetable",
+    "booking",
+    "sea"
+  ],
+  "files": [
+    "archivo-OFL.txt",
+    "archivo.woff2",
+    "cabin-afternoon-t.webp",
+    "cabin-afternoon.webp",
+    "cabin-evening-t.webp",
+    "cabin-evening.webp",
+    "cabin-morning-t.webp",
+    "cabin-morning.webp",
+    "cabin-noon-t.webp",
+    "cabin-noon.webp",
+    "hero-ferry-window.css",
+    "hero-ferry-window.js",
+    "hero-kit.css",
+    "hero-kit.js",
+    "view-afternoon-t.webp",
+    "view-afternoon.webp",
+    "view-evening-t.webp",
+    "view-evening.webp",
+    "view-morning-t.webp",
+    "view-morning.webp",
+    "view-noon-t.webp",
+    "view-noon.webp"
+  ],
+  "size_kb": 621,
+  "prompt": "Build a full-width first screen for a ferry line, 100svh, where the view from a cabin window follows the sailing the visitor chooses.\n\nPICTURES. In a path tracer, model a cream painted steel wall with a rounded window, a brass frame with screws, a black seal, an oak sill with a brass lip, an enamel mug and a ticket stub. Outside: a sea of summed waves with slight roughness, two islands as real height fields with rock and grass by slope, hazed towards the horizon colour with distance, and a small white lighthouse with a red cap on a skerry. Render four times of day (early light, high sun, long shadows, sunset), each with its own sky, clouds, sun and interior fill. For each, render two layers from one camera: the view alone, cropped to the window, and the cabin alone with the window transparent. Render a wide and a tall shape. scene.py makes them all.\n\nPAGE. Headline, sailing list, fares and booking link are live HTML on the wall. The view sits behind the cabin and moves about one percent up and down with a fifth of a degree of roll over 7.5 seconds, paused off screen and still under reduced motion. Changing sailing lays the new pair over the old and fades over 2.4 seconds, after the images have decoded; the page colour follows. Sailings are native radios styled as timetable rows, four across at the bottom on a phone. The button names the chosen time and fare and is a plain link; label sample times and fares as samples.\n\nACCESS. Visible focus, one polite announcement per change, text at 4.5 to 1 on the wall in every light, and the morning picture and working link without script."
+}
