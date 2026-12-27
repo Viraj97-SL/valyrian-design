@@ -35,6 +35,21 @@ test('the finished decks pass at 16:9 and 4:3', { skip: missing }, async () => {
   for (const id of ids()) assert.deepEqual(await check(finished(id)), [], id);
 });
 
+test('a highlighted line stays in its box wherever it breaks', { skip: missing }, async (t) => {
+  const browser = await launch();
+  t.after(() => browser.close());
+  const page = await browser.newPage({ viewport: { width: 1200, height: 900 } });
+  await page.goto(`${pathToFileURL(finished('case-study')).href}#4`);
+  await page.evaluate(() => document.fonts.ready);
+  const out = await page.evaluate(() => [...document.querySelectorAll('.slide.on .thread .form')].flatMap((form) => {
+    const full = form.clientWidth, bad = [];
+    for (let less = 0; less < 120; less += 1) { form.style.width = `${full - less}px`; if (form.scrollWidth > form.clientWidth + 1) bad.push(full - less); }
+    form.style.width = '';
+    return bad;
+  }));
+  assert.deepEqual(out, []);
+});
+
 test('keyboard, presenter view on one screen, and a second screen', { skip: missing }, async (t) => {
   const browser = await launch();
   t.after(() => browser.close());
