@@ -1,0 +1,323 @@
+<!doctype html>
+<!-- valyrian: {"title":"Risen map","use":"Scroll as a hand-drawn sea chart becomes the coast it shows, then plan a walking or sailing route on the chart, with a packing list.","poster":"frames/d/f119.webp"} -->
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inkshore, coast walks and sailing days</title>
+<meta name="description" content="Scroll as a drawn chart turns into land and sea, then plan two to five days on foot or under sail. An invented company with sample routes and prices.">
+<link rel="preload" as="font" href="fonts/besley.woff2" type="font/woff2" crossorigin>
+<link rel="preload" as="image" href="frames/d/f000.webp" media="(min-aspect-ratio: 9/10)">
+<link rel="preload" as="image" href="frames/m/f000.webp" media="(max-aspect-ratio: 9/10)">
+<style>
+@font-face{font-family:Besley;src:url(fonts/besley.woff2) format("woff2");font-weight:400 900;font-display:swap}
+@font-face{font-family:Karla;src:url(fonts/karla.woff2) format("woff2");font-weight:200 800;font-display:swap}
+:root{--paper:#f2e9d6;--leaf:#fbf6ea;--ink:#211a14;--soft:#51463a;--sea:#0f4a50;--moss:#3f4f22;--gold:#e5c171;--line:#8d7c60;--edge:clamp(1.25rem,4.6vw,5rem)}
+*{box-sizing:border-box}
+html{background:var(--paper)}
+body{margin:0;color:var(--ink);background:var(--paper);font:450 clamp(1.0625rem,.35vw + .97rem,1.2rem)/1.55 Karla,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,ul,ol,dl,dt,dd,fieldset,figure{margin:0;padding:0;border:0}
+h1,h2,h3,legend{font-family:Besley,Georgia,serif;font-weight:600;line-height:1.02;letter-spacing:-.015em;text-wrap:balance}
+:focus-visible{outline:3px solid var(--sea);outline-offset:4px;border-radius:4px}
+.skip{position:fixed;left:-99rem;z-index:9;background:var(--ink);color:var(--paper);padding:.8rem 1.2rem}.skip:focus{left:1rem;top:1rem}
+.top{position:absolute;inset:0 0 auto;z-index:4;display:flex;justify-content:space-between;align-items:center;gap:.5rem;padding:1rem var(--edge)}
+.top b,.top a{display:inline-flex;align-items:center;min-height:2.9rem;padding:0 1.1rem;border-radius:99px;background:rgb(251 246 234/.94);white-space:nowrap}
+.top b{font:700 1.35rem/1 Besley,Georgia,serif}
+.top a{color:var(--ink);text-decoration:none;font-weight:700;font-size:1rem}.top a:hover{background:var(--ink);color:var(--paper)}
+
+/* The film: a tall section with one screen that stays put. How far you have scrolled is the time. */
+.film{position:relative;height:820svh}
+.stage{position:sticky;top:0;height:100svh;overflow:clip;background:#b9ab8b}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%}
+#birds{pointer-events:none}
+/* A wash of paper behind the words, so that ink reads over any picture. */
+.shade{position:absolute;inset:0 auto 0 0;width:52%;background:linear-gradient(to right,rgb(246 239 223/.90),rgb(246 239 223/.80) 68%,transparent);opacity:var(--s,0)}
+.say{position:absolute;left:var(--edge);top:52%;width:min(30rem,40vw);display:grid;gap:1.1rem;opacity:var(--o,0);transform:translate3d(0,calc(-50% + var(--y,0rem)),0)}
+.say:not(.on){visibility:hidden}.say.end:not(.on){visibility:visible;pointer-events:none}
+.say h1{font-size:clamp(2.9rem,5.6vw,6rem)}
+.say h2{font-size:clamp(2.4rem,4.4vw,4.8rem)}
+.say p{max-width:25rem}
+.say.end{top:clamp(5.5rem,13svh,9rem);width:min(46rem,58vw);transform:translate3d(0,var(--y,0rem),0);gap:.8rem}
+.say.end h2{font-size:clamp(2.2rem,min(4.4vw,7svh),4.6rem)}.say.end p{max-width:30rem}
+.sky{position:absolute;inset:0 0 auto;height:46%;background:linear-gradient(to bottom,rgb(247 241 228/.55),rgb(247 241 228/.35) 60%,transparent);opacity:var(--e,0)}
+.row{display:flex;flex-wrap:wrap;gap:.6rem}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:3.1rem;padding:0 1.4rem;border-radius:99px;background:var(--ink);color:var(--paper);font:700 1.0625rem Karla,system-ui,sans-serif;text-decoration:none;border:2px solid var(--ink);cursor:pointer}
+.btn:hover{background:var(--sea);border-color:var(--sea)}
+.btn.line{background:rgb(251 246 234/.92);color:var(--ink)}.btn.line:hover{background:var(--ink);color:var(--paper)}
+.hint{position:absolute;left:var(--edge);bottom:clamp(1rem,4svh,2.5rem);font-size:1rem;padding:.4rem 1rem;border-radius:99px;background:rgb(251 246 234/.94);opacity:var(--h,1)}
+
+/* After the film */
+.plan,.kit{padding:clamp(3.5rem,10vh,7rem) var(--edge)}
+.head{display:grid;gap:1rem;margin-bottom:2.2rem;max-width:44rem}
+.head h2{font-size:clamp(2.4rem,5vw,4.6rem)}
+.head p{color:var(--soft)}
+.bench{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(1.5rem,3.5vw,4rem);align-items:start}
+form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.4rem 2rem;margin-bottom:1.6rem}
+fieldset{min-width:0}fieldset.wide{grid-column:1/-1}
+legend{font-size:1.35rem;margin-bottom:.6rem;padding:0}
+.pick{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:.4rem}
+.pick label{position:relative;cursor:pointer}
+.pick input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:inherit}
+.pick span{display:flex;align-items:center;justify-content:center;min-height:3rem;padding:0 .4rem;border:2px solid var(--ink);border-radius:.8rem;font-weight:700;text-align:center}
+.pick label:hover span{background:#e8dcbf}.pick :checked+span{background:var(--ink);color:var(--paper)}
+.pick :focus-visible+span{outline:3px solid var(--sea);outline-offset:3px}
+.chart{position:relative;border:1px solid var(--line);outline:1px solid var(--line);outline-offset:4px;background:#bcd3c9;aspect-ratio:68/46}
+.chart svg{position:absolute;inset:0;width:100%;height:100%}
+.pin{position:absolute;transform:translate(-50%,-50%);width:1.65rem;height:1.65rem;border-radius:50%;background:var(--leaf);border:2px solid var(--ink);font:800 .875rem/1.4rem Karla,system-ui,sans-serif;text-align:center}
+.pin.end{background:var(--ink);color:var(--paper)}
+#route{fill:none;stroke:var(--ink);stroke-width:.62;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:0}
+#route.draw{animation:ink 1.1s ease-out}
+@keyframes ink{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.sum{background:var(--leaf);border-radius:1.2rem;padding:clamp(1.3rem,2.4vw,2.2rem);display:grid;gap:1.3rem}
+.sum h3{font-size:1.7rem;min-height:2.1em}
+.totals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.totals dt{font-size:1rem;color:var(--soft)}
+.totals dd{font:700 clamp(1.7rem,2.6vw,2.2rem)/1.2 Besley,Georgia,serif;font-variant-numeric:lining-nums tabular-nums;white-space:nowrap}
+@media (max-width:360px){.sum{padding:1.1rem}.sum h3{font-size:1.45rem}.totals dd{font-size:1.5rem}}
+.days{list-style:none;display:grid;gap:.75rem}
+.days li{border-top:1px solid var(--line);padding-top:.7rem}
+.days b{display:block}.days span{color:var(--soft);font-size:1rem}
+.note{font-size:1rem;color:var(--soft)}
+.kit{background:var(--sea);color:var(--paper)}
+.kit .head p{color:#d5e3dd}
+.kit ul{list-style:none;columns:17rem;column-gap:3rem;max-width:66rem}
+.kit li{break-inside:avoid;border-bottom:1px solid #6f9a9a;padding:.7rem 0}
+.plain{display:none}
+footer{padding:2rem var(--edge) 2.5rem;color:var(--soft);font-size:1rem}footer p{max-width:42rem}
+
+@media (max-aspect-ratio:9/10){
+  .say{top:auto;bottom:clamp(1rem,3svh,2.5rem);width:auto;right:var(--edge);gap:.6rem;transform:translate3d(0,var(--y,0rem),0)}
+  .say h1{font-size:clamp(2.3rem,min(11vw,6svh),5rem)}.say h2{font-size:clamp(2rem,min(9.5vw,5.4svh),4.2rem)}
+  .say.end{top:clamp(4.6rem,10svh,8rem);bottom:auto;width:auto;text-align:left}.say.end h2{font-size:clamp(2rem,min(9.5vw,5svh),4rem)}
+  .shade{inset:auto 0 0;width:auto;height:46svh;background:linear-gradient(to top,rgb(246 239 223/.92),rgb(246 239 223/.82) 68%,transparent)}
+  .sky{height:44%;background:linear-gradient(to bottom,rgb(247 241 228/.78),rgb(247 241 228/.62) 62%,transparent)}
+  .hint{display:none}
+}
+@media (max-width:900px){.bench{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:640px){form{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:400px){.top{padding-inline:.75rem}.top b{font-size:1.1rem;padding:0 .8rem}.top a{padding:0 .8rem;font-size:.9375rem}.say .btn{padding:0 1rem}}
+
+/* Scripts off, or motion turned off: the same morning told in still pictures. */
+.stills{display:none}
+.calm .film{height:auto}.calm .stage{position:static;height:auto;overflow:visible;background:var(--paper)}
+.calm .stage>canvas,.calm .shade,.calm .sky,.calm .hint,.calm #again{display:none}
+.calm .say{position:static;opacity:1;visibility:visible;transform:none;width:auto;max-width:44rem;padding:1.8rem var(--edge) 4rem}
+.calm .stills{display:block;width:100%;height:auto}
+.calm .top{position:static}
+.calm #route.draw{animation:none}
+</style>
+<script>
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+if(calm.matches)document.documentElement.className='calm';
+calm.addEventListener('change',()=>location.reload());
+</script>
+<noscript><style>
+.film{height:auto!important}.stage{position:static!important;height:auto!important;overflow:visible!important;background:var(--paper)!important}
+.stage>canvas,.shade,.sky,.hint,#again,.bench form,.sum,.chart .pin,#route,.kit{display:none!important}
+.say{position:static!important;opacity:1!important;visibility:visible!important;transform:none!important;width:auto!important;padding:1.8rem var(--edge) 4rem}
+.stills{display:block!important;width:100%;height:auto}
+.top{position:static!important}.bench{grid-template-columns:minmax(0,1fr)!important}.plain{display:block!important}
+</style></noscript>
+</head>
+<body>
+<a class="skip" href="#plan">Skip the film</a>
+<header class="top"><b>Inkshore</b><a href="#plan">Plan a route</a></header>
+<main>
+<section class="film" id="film-section" aria-label="A drawn chart becomes the coast it shows">
+  <div class="stage">
+    <canvas id="film" role="img" aria-label="A dip pen leaves a wet line of ink on thick cream paper. The view draws back over a hand-drawn chart of a bay. The drawn hills press up from the paper, then turn to moss, rock and pines from the shore inwards. The blank part fills with sea, and a small drawn boat stands up and sails. At the far side the paper still curls up."></canvas>
+    <canvas id="birds" aria-hidden="true"></canvas>
+    <div class="shade" aria-hidden="true"></div>
+    <div class="sky" aria-hidden="true"></div>
+
+    <picture class="stills"><source media="(max-aspect-ratio:9/10)" srcset="frames/m/f000.webp" width="576" height="1024"><img class="stills" src="frames/d/f000.webp" width="1280" height="720" alt="A steel pen nib drawing a glossy black line on thick paper"></picture>
+    <div class="say" data-in="-1" data-out=".07"><h1>First, a line of ink</h1><p>Inkshore is an invented company for guided coast walks and sailing days. Scroll, and watch this line. It stays.</p></div>
+    <picture class="stills"><source media="(max-aspect-ratio:9/10)" srcset="frames/m/f040.webp" width="576" height="1024"><img class="stills" src="frames/d/f040.webp" width="1280" height="720" alt="A chart of a bay, its drawn hills pressed up from the paper" loading="lazy"></picture>
+    <div class="say" data-in=".26" data-out=".39"><h2>The hills come up</h2><p>Each ring of strokes is a climb. On the chart it takes a moment. On foot it takes a morning.</p></div>
+    <picture class="stills"><source media="(max-aspect-ratio:9/10)" srcset="frames/m/f060.webp" width="576" height="1024"><img class="stills" src="frames/d/f060.webp" width="1280" height="720" alt="Green land spreading inland from the shore while blue-green paint fills the sea" loading="lazy"></picture>
+    <div class="say" data-in=".48" data-out=".59"><h2>Paper turns to shore</h2><p>The land wakes from the coast inwards. The first ink line is now the wet foot of the rocks.</p></div>
+    <picture class="stills"><source media="(max-aspect-ratio:9/10)" srcset="frames/m/f080.webp" width="576" height="1024"><img class="stills" src="frames/d/f080.webp" width="1280" height="720" alt="A small white sailing boat in a green bay under wooded hills" loading="lazy"></picture>
+    <div class="say" data-in=".70" data-out=".82"><h2>The drawing sails</h2><p>That boat was six strokes of a pen. Now it has a wake.</p></div>
+    <picture class="stills"><source media="(max-aspect-ratio:9/10)" srcset="frames/m/f119.webp" width="576" height="1024"><img class="stills" src="frames/d/f119.webp" width="1280" height="720" alt="The bay in early sun, the far edge of the chart curling up behind the hills" loading="lazy"></picture>
+    <div class="say end" data-in=".925" data-out="2"><h2>Walk it, or sail it</h2><p>Two to five days round one bay.</p><div class="row"><a class="btn" href="#plan">Plan a route</a><button class="btn line" type="button" id="again">Watch again</button></div></div>
+    <p class="hint" aria-hidden="true">Scroll slowly</p>
+  </div>
+</section>
+
+<section class="plan" id="plan" aria-labelledby="plan-h">
+  <div class="head"><h2 id="plan-h">Draw your days</h2><p>Choose, and the ink finds the way. The bay, the places, the distances and the prices are all sample data, invented for this page.</p><p class="plain">A sample: three steady days on foot from Stile End to Quay House, 42 km, 1,260 m of climb, two nights, £615 a person. Turn scripts on to draw your own route and packing list.</p></div>
+  <div class="bench">
+    <div>
+      <form id="choose">
+        <fieldset><legend>How</legend><div class="pick"><label><input type="radio" name="mode" value="walk" checked><span>On foot</span></label><label><input type="radio" name="mode" value="sail"><span>Under sail</span></label></div></fieldset>
+        <fieldset><legend>Effort</legend><div class="pick"><label><input type="radio" name="effort" value="0"><span>Gentle</span></label><label><input type="radio" name="effort" value="1" checked><span>Steady</span></label><label><input type="radio" name="effort" value="2"><span>Strong</span></label></div></fieldset>
+        <fieldset class="wide"><legend>Days</legend><div class="pick"><label><input type="radio" name="days" value="2"><span>2</span></label><label><input type="radio" name="days" value="3" checked><span>3</span></label><label><input type="radio" name="days" value="4"><span>4</span></label><label><input type="radio" name="days" value="5"><span>5</span></label></div></fieldset>
+      </form>
+      <figure class="chart" id="chart">
+        <svg viewBox="-34 -20 68 46" role="img" aria-labelledby="map-t" preserveAspectRatio="xMidYMid meet">
+          <title id="map-t">Chart of the bay</title>
+          <path d="M-40.0 11.3 -39.8 11.5 -39.4 11.5 -38.9 11.9 -38.4 11.8 -37.7 12.0 -36.7 11.6 -33.8 11.4 -33.5 11.2 -33.1 11.4 -32.9 10.7 -32.4 10.2 -31.7 10.1 -31.5 9.8 -31.1 9.9 -30.4 9.6 -30.2 9.3 -29.8 9.1 -29.7 8.8 -28.6 8.6 -28.3 8.8 -27.0 8.0 -27.1 8.4 -26.9 8.4 -26.9 8.7 -26.6 9.1 -26.4 9.3 -25.7 9.4 -25.0 10.3 -24.3 10.2 -23.4 10.8 -22.7 10.5 -22.3 10.8 -21.2 11.0 -20.6 11.6 -19.7 11.6 -18.8 12.5 -18.0 12.5 -17.5 12.2 -17.2 12.2 -16.9 12.0 -16.4 12.0 -15.5 11.3 -15.0 11.5 -14.3 11.2 -14.0 11.5 -13.7 11.2 -13.5 11.2 -13.1 11.4 -12.8 11.3 -12.3 11.4 -11.7 11.1 -11.2 10.7 -10.8 10.6 -10.7 9.6 -10.5 8.8 -10.5 8.3 -9.3 7.6 -9.2 7.0 -8.8 7.0 -8.2 6.5 -8.6 5.5 -9.3 4.8 -9.2 4.4 -9.5 3.8 -10.1 3.0 -10.4 3.0 -10.2 2.3 -9.5 1.5 -8.9 0.3 -9.2 -0.2 -9.0 -0.8 -9.4 -1.7 -9.1 -2.2 -9.2 -2.7 -9.7 -3.0 -10.2 -4.5 -9.7 -4.7 -9.1 -5.3 -9.3 -5.9 -9.1 -6.6 -9.0 -6.6 -8.5 -7.3 -7.4 -8.2 -6.9 -8.2 -6.2 -8.5 -5.7 -8.8 -5.3 -9.3 -4.2 -8.9 -3.8 -9.0 -3.2 -8.6 -2.1 -10.6 -1.8 -10.7 -1.0 -10.8 -0.9 -11.4 -1.1 -11.6 -1.0 -11.8 -0.1 -11.7 0.5 -11.4 1.1 -11.6 1.4 -11.5 2.1 -11.6 2.5 -11.9 3.3 -12.2 3.6 -12.6 4.3 -11.9 4.7 -11.3 4.7 -10.8 5.4 -10.2 5.8 -10.1 6.1 -9.9 7.0 -10.5 8.7 -10.6 9.3 -10.2 9.6 -9.7 10.8 -9.4 10.9 -9.0 10.9 -8.3 11.3 -7.8 11.1 -6.9 11.3 -6.5 11.1 -5.8 11.4 -5.0 12.0 -4.4 12.1 -3.9 11.9 -3.3 12.0 -3.1 12.0 -2.6 12.5 -2.5 12.6 -2.3 13.7 -2.0 14.1 -1.8 14.5 -0.9 14.6 -0.2 14.4 0.3 14.1 0.3 13.9 0.6 13.9 1.6 13.6 1.9 13.6 2.6 13.9 2.8 14.2 2.7 14.3 3.0 14.8 3.2 15.1 3.9 15.6 4.0 16.4 3.7 17.0 4.2 18.5 3.4 18.7 2.8 19.5 1.6 19.9 0.6 20.4 0.2 21.0 0.2 21.6 -0.0 22.2 0.3 23.0 0.0 23.5 0.2 23.7 0.1 24.5 -0.0 25.0 -0.4 25.3 -0.4 25.6 -0.7 26.0 -0.7 26.5 -1.2 27.0 -1.4 27.5 -1.0 27.8 -0.1 28.3 0.1 28.8 1.0 29.5 1.6 29.6 1.9 30.0 2.1 30.3 2.1 30.9 2.5 31.5 2.7 31.7 2.9 32.2 2.9 32.4 3.3 32.8 3.6 33.0 3.6 33.3 3.2 34.3 2.7 34.6 2.4 35.2 2.5 36.1 2.2 36.4 2.4 36.7 2.3 37.0 2.5 37.8 2.4 38.2 2.2 38.7 2.3 39.3 1.9 40.0 2.3 41.2 2.6 41.7 2.6 42.5 2.2 43.6 2.2 43.9 2.0 46.0 3.0 46.0 -32.0 -42.0 -32.0 -42.0 8.0ZM7.6 1.2 8.1 1.5 8.2 1.3 8.4 1.3 8.7 1.0 9.2 0.1 9.1 -0.3 8.8 -0.8 8.3 -0.7 7.9 -0.8 7.8 -0.4 7.4 -0.3 7.4 0.5 7.6 1.2ZM-14.5 16.5 -13.9 16.1 -13.6 16.2 -13.0 15.6 -13.6 14.6 -14.9 14.6 -15.0 14.9 -14.9 15.2 -15.2 15.5 -15.1 15.8 -14.6 16.0 -14.5 16.5ZM-5.6 8.4 -5.2 8.3 -5.0 8.0 -5.1 7.7 -5.4 7.4 -5.9 7.6 -6.1 7.9 -5.6 8.4Z" fill="#efe3c6" stroke="#211a14" stroke-width=".28" stroke-linejoin="round"/>
+          <path d="M-17.9 5.5Q-16.3 4.9 -15.5 3.5Q-14.7 4.7 -13.1 5.5M-15.2 3.7l-0.25 0.7M-14.7 4.1l-0.25 0.7M-14.3 4.4l-0.25 0.7M-13.9 4.7l-0.25 0.7M-22.9 -3Q-21.1 -3.8 -20 -5.5Q-18.9 -4.0 -17.1 -3M-19.6 -5.2l-0.25 0.9M-19.1 -4.8l-0.25 0.9M-18.5 -4.4l-0.25 0.9M-18.0 -4.0l-0.25 0.9M-19.4 -14Q-17.6 -14.8 -16.5 -16.5Q-15.4 -15.0 -13.6 -14M-16.1 -16.2l-0.25 0.9M-15.6 -15.8l-0.25 0.9M-15.0 -15.4l-0.25 0.9M-14.5 -15.0l-0.25 0.9M-10.9 -19Q-9.1 -19.8 -8 -21.5Q-7.0 -20.0 -5.1 -19M-7.6 -21.2l-0.25 0.9M-7.1 -20.8l-0.25 0.9M-6.5 -20.4l-0.25 0.9M-6.0 -20.0l-0.25 0.9M-1.1 -23Q1.5 -24.1 3 -26.5Q4.5 -24.4 7.1 -23M3.6 -26.1l-0.25 1.2M4.3 -25.5l-0.25 1.2M5.1 -25.0l-0.25 1.2M5.8 -24.4l-0.25 1.2M12.1 -19Q13.9 -19.8 15 -21.5Q16.1 -20.0 17.9 -19M15.4 -21.2l-0.25 0.9M15.9 -20.8l-0.25 0.9M16.5 -20.4l-0.25 0.9M17.0 -20.0l-0.25 0.9M19.6 -9Q21.2 -9.6 22 -11.0Q22.8 -9.8 24.4 -9M22.3 -10.8l-0.25 0.7M22.8 -10.4l-0.25 0.7M23.2 -10.1l-0.25 0.7M23.6 -9.8l-0.25 0.7M30.6 -8Q32.2 -8.6 33 -10.0Q33.8 -8.8 35.4 -8M33.3 -9.8l-0.25 0.7M33.8 -9.4l-0.25 0.7M34.2 -9.1l-0.25 0.7M34.6 -8.8l-0.25 0.7M20.9 -27Q23.5 -28.1 25 -30.5Q26.5 -28.4 29.1 -27M25.6 -30.1l-0.25 1.2M26.3 -29.5l-0.25 1.2M27.1 -29.0l-0.25 1.2M27.8 -28.4l-0.25 1.2M-31.1 -24Q-28.5 -25.1 -27 -27.5Q-25.5 -25.4 -22.9 -24M-26.4 -27.1l-0.25 1.2M-25.7 -26.5l-0.25 1.2M-24.9 -26.0l-0.25 1.2M-24.2 -25.4l-0.25 1.2M-10.1 -28Q-7.5 -29.1 -6 -31.5Q-4.5 -29.4 -1.9 -28M-5.4 -31.1l-0.25 1.2M-4.7 -30.5l-0.25 1.2M-3.9 -30.0l-0.25 1.2M-3.2 -29.4l-0.25 1.2M8.5 -29Q10.7 -29.9 12 -32.0Q13.3 -30.2 15.5 -29M12.5 -31.6l-0.25 1.0M13.1 -31.2l-0.25 1.0M13.8 -30.7l-0.25 1.0M14.4 -30.2l-0.25 1.0M-32.4 -1Q-30.8 -1.6 -30 -3.0Q-29.2 -1.8 -27.6 -1M-29.7 -2.8l-0.25 0.7M-29.2 -2.4l-0.25 0.7M-28.8 -2.1l-0.25 0.7M-28.4 -1.8l-0.25 0.7" fill="none" stroke="#6b5a42" stroke-width=".22" stroke-linecap="round"/>
+          <g transform="translate(22 11)" fill="#211a14" stroke="#211a14" stroke-width=".14"><circle r="3" fill="none"/><path d="M0-4L.5-.5 4 0 .5.5 0 4-.5.5-4 0-.5-.5Z"/><path d="M-4.6 0l-1-.6.3.6-.3.6Z"/></g>
+          <g transform="translate(-30 15)" stroke="#211a14" stroke-width=".16"><path d="M0 0h10M0 -.7v1.4M5-.7v1.4M10-.7v1.4" fill="none"/><path d="M0 0h5v.6H0Z" fill="#211a14"/></g>
+          <path id="route" pathLength="1" d=""/>
+        </svg>
+      </figure>
+      <p class="note">North points left. The bar is 10 km on this sample chart.</p>
+    </div>
+    <div class="sum">
+      <h3 id="title" aria-live="polite">Three steady days on foot</h3>
+      <dl class="totals">
+        <div><dt id="unit">Kilometres</dt><dd id="dist"></dd></div>
+        <div><dt>Climb</dt><dd id="climb"></dd></div>
+        <div><dt>Nights</dt><dd id="nights"></dd></div>
+        <div><dt>Sample price, each</dt><dd id="price"></dd></div>
+      </dl>
+      <ol class="days" id="days"></ol>
+      <p class="note">This is a demonstration. There is nothing to book and nothing is sent.</p>
+    </div>
+  </div>
+</section>
+
+<section class="kit" aria-labelledby="kit-h">
+  <div class="head"><h2 id="kit-h">What to pack</h2><p>The list follows your choices. It is a sample, not safety advice: ask whoever leads your own trip.</p></div>
+  <ul id="pack"></ul>
+</section>
+</main>
+<footer><p>Inkshore is an invented company made for this demonstration. It runs no trips, and the coast on this page is not a real place. Every picture was rendered in Blender from the scene file beside this page.</p></footer>
+
+<script>
+'use strict';
+const $=s=>document.querySelector(s);
+/* ---------- the route picker: sample data ---------- */
+/* places are [x, north] on the chart. via[effort][leg] bends the line: by the shore, through the low hills, or over the tops */
+const PLAN={
+ walk:{rate:165,unit:'km',
+  stops:[['Stile End',-28,-6],['Skerry Light',-12,-8],['Alder Cove',-12,4],['Quay House',1,14],['Gull Shelf',15,6],['Strand Gate',29,1]],
+  via:[[[[-20,-6.5]],[[-13,-3]],[[-9,10],[-5,10]],[[9,12]],[[22,3]]],
+       [[[-21,-2]],[[-16,-1]],[[-14,11],[-6,14]],[[8,16]],[[22,6]]],
+       [[[-23,0],[-18,1]],[[-17,3]],[[-15,13],[-7,18]],[[7,18],[14,13]],[[20,10],[27,7]]]],
+  km:[[11,13,12,10,9],[13,15,14,12,11],[16,18,17,15,13]],
+  up:[[180,220,200,160,140],[380,460,420,360,300],[720,880,810,690,560]],
+  sleep:['a bunk at Skerry Light','a farm room at Alder Cove','a room at Quay House','the hut on Gull Shelf']},
+ sail:{rate:240,unit:'sea miles',
+  stops:[['Stile End',-27,-11],['Skerry Anchorage',-9,-13],['Alder Cove',-7,3],['Quay House',1,9],['Gull Shelf',10,4],['Strand Gate',27,-4]],
+  via:[[[[-19,-13]],[[-7,-6]],[[-4,7]],[[6,8]],[[15,-4],[21,-4]]],
+       [[[-20,-18],[-14,-18]],[[-3,-8],[-5,-2]],[[2,4]],[[3,3]],[[6,-6],[18,-9]]],
+       [[[-23,-21],[-10,-21]],[[4,-12],[0,-2]],[[5,1],[-2,6]],[[0,0],[9,-3]],[[2,-14],[18,-15]]]],
+  km:[[6,7,5,6,8],[9,11,8,10,12],[14,16,13,15,17]],
+  up:[[40,60,30,50,30],[90,140,70,110,60],[190,280,150,220,120]],
+  sleep:['aboard, off Skerry Light','aboard, in Alder Cove','aboard, at Quay House','aboard, under Gull Shelf']}};
+const WORDS={2:'Two',3:'Three',4:'Four',5:'Five'},EFFORT=['gentle','steady','strong'];
+function plan(mode,effort,days){
+ const m=PLAN[mode],legs=[];
+ for(let i=0;i<days;i++)legs.push({from:m.stops[i][0],to:m.stops[i+1][0],dist:m.km[effort][i],up:m.up[effort][i],sleep:i<days-1?m.sleep[i]:''});
+ const pts=[m.stops[0]].map(s=>[s[1],s[2]]);
+ for(let i=0;i<days;i++)pts.push(...m.via[effort][i],[m.stops[i+1][1],m.stops[i+1][2]]);
+ const sum=k=>legs.reduce((a,l)=>a+l[k],0);
+ return{legs,pts,unit:m.unit,dist:sum('dist'),up:sum('up'),nights:days-1,price:days*(m.rate+effort*20)+(days-1)*30,stops:m.stops.slice(0,days+1)};
+}
+function packing(mode,effort,days){
+ const l=['Waterproof jacket and trousers','A warm layer, even in summer','Sun cream and a hat','Any medicine you take, with a spare day of it',`${days} pairs of socks`,`${days} days of clothes in one soft bag`];
+ if(mode==='walk')l.push('Boots you have already walked in','A daypack with a waterproof liner',`Water bottles, ${['1.5','2','3'][effort]} litres in all`,'Blister plasters','A sheet liner for the hut and bunks');
+ else l.push('Deck shoes with soles that do not mark','Warm hat and gloves','A water bottle that closes tightly','A sleeping bag',"Whatever settles your stomach at sea");
+ if(effort>0)l.push('Food you like for the long stretches');
+ if(effort===2)l.push(mode==='walk'?'A head torch and walking poles':'Sailing gloves for the ropes','A spare dry top, kept in a bag');
+ return l;
+}
+/* a smooth line through the points, as a pen would draw it */
+function curve(p){
+ const P=p.map(([x,y])=>[x,-y]);let d=`M${P[0]}`;
+ for(let i=0;i<P.length-1;i++){const a=P[i-1]||P[i],b=P[i],c=P[i+1],e=P[i+2]||c;
+  d+=`C${(b[0]+(c[0]-a[0])/7).toFixed(1)},${(b[1]+(c[1]-a[1])/7).toFixed(1)} ${(c[0]-(e[0]-b[0])/7).toFixed(1)},${(c[1]-(e[1]-b[1])/7).toFixed(1)} ${c}`}
+ return d;
+}
+const form=$('#choose'),num=n=>n.toLocaleString('en-GB');
+function show(){
+ const f=new FormData(form),mode=f.get('mode'),effort=+f.get('effort'),days=+f.get('days'),r=plan(mode,effort,days);
+ $('#title').textContent=`${WORDS[days]} ${EFFORT[effort]} days ${mode==='walk'?'on foot':'under sail'}`;
+ $('#unit').textContent=r.unit==='km'?'Kilometres':'Sea miles';
+ $('#dist').textContent=r.dist;
+ $('#climb').textContent=`${num(r.up)} m`;
+ $('#nights').textContent=r.nights;
+ $('#price').textContent='£'+num(r.price);
+ $('#days').innerHTML=r.legs.map((l,i)=>`<li><b>Day ${i+1}: ${l.from} to ${l.to}</b><span>${l.dist} ${r.unit}, ${num(l.up)} m up${mode==='sail'?' ashore':''}. ${l.sleep?'Sleep '+(mode==='sail'?l.sleep:'in '+l.sleep):'The trip ends here'}.</span></li>`).join('');
+ $('#pack').innerHTML=packing(mode,effort,days).map(t=>`<li>${t}</li>`).join('');
+ const route=$('#route');route.setAttribute('d',curve(r.pts));route.classList.remove('draw');void route.getBoundingClientRect();route.classList.add('draw');
+ const chart=$('#chart');chart.querySelectorAll('.pin').forEach(p=>p.remove());
+ r.stops.forEach(([name,x,y],i)=>{const p=document.createElement('span');p.className='pin'+(i===days?' end':'');p.textContent=i+1;p.setAttribute('aria-hidden','true');
+  p.style.left=(x+34)/68*100+'%';p.style.top=(20-y)/46*100+'%';chart.append(p)});
+ $('#map-t').textContent=`Chart of the bay with the route through ${r.stops.map(s=>s[0]).join(', ')}`;
+}
+form.addEventListener('change',show);form.addEventListener('submit',e=>e.preventDefault());show();
+
+/* ---------- the film ---------- */
+if(!calm.matches){
+const sec=$('#film-section'),cv=$('#film'),cx=cv.getContext('2d'),air=$('#birds'),ax=air.getContext('2d'),N=120,root=document.documentElement.style;
+const tall=matchMedia('(max-aspect-ratio:9/10)'),SETS={},beats=[...document.querySelectorAll('.say')].map(el=>({el,a:+el.dataset.in,b:+el.dataset.out,o:0}));
+/* scroll to film time: slow where there is something to read, quicker between */
+const BEATS=[[0,0],[.07,.035],[.17,.17],[.27,.30],[.38,.37],[.48,.49],[.58,.55],[.70,.68],[.81,.77],[.95,1],[1,1]];
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),smooth=t=>{t=clamp(t);return t*t*(3-2*t)};
+const time=p=>{let i=1;while(i<BEATS.length-1&&p>BEATS[i][0])i++;const a=BEATS[i-1],b=BEATS[i];return a[1]+(b[1]-a[1])*clamp((p-a[0])/(b[0]-a[0]))};
+/* the first and last pictures, then every 32nd, 16th, 8th and so on, six at a time */
+function load(dir){
+ if(SETS[dir])return SETS[dir];
+ const S=SETS[dir]={img:[],ok:[]},order=[0,N-1];for(let s=32;s>=1;s/=2)for(let i=0;i<N;i+=s)if(!order.includes(i))order.push(i);
+ let n=0;const next=()=>{if(n>=order.length)return;const i=order[n++],im=new Image();S.img[i]=im;im.onload=()=>{S.ok[i]=true;dirty=true;start();next()};im.onerror=next;im.src=`frames/${dir}/f${String(i).padStart(3,'0')}.webp`};
+ for(let k=0;k<6;k++)next();return S;
+}
+let W=0,H=0,set,cur=0,shown=-1,dirty=true,last=0,seen=true,running=false;
+function size(){
+ const r=Math.min(devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;
+ for(const c of[cv,air]){c.width=W*r;c.height=H*r;c.getContext('2d').setTransform(r,0,0,r,0,0)}
+ set=load(tall.matches?'m':'d');dirty=true;
+}
+const near=i=>{for(let d=0;d<N;d++){if(set.ok[i-d])return i-d;if(set.ok[i+d])return i+d}return -1};
+function draw(i){
+ const im=set.img[i],k=Math.max(W/im.width,H/im.height),w=im.width*k,h=im.height*k;
+ cx.drawImage(im,(W-w)*(tall.matches?.5:.62),(H-h)*.5,w,h);
+}
+/* gulls: the one live thing. They arrive once there is sea, and give way to the pointer */
+const G=Array.from({length:7},(_,i)=>({x:(i*.37+.45)%1,y:.16+(i*.211)%.22,s:.6+(i*.29)%.6,p:i*1.7}));
+let px=-999,py=-999;
+addEventListener('pointermove',e=>{px=e.clientX;py=e.clientY},{passive:true});
+document.addEventListener('pointerleave',()=>{px=py=-999});
+function gulls(t,now){
+ ax.clearRect(0,0,W,H);
+ const a=smooth((t-.66)/.12);if(a<=0)return false;
+ ax.strokeStyle=`rgba(33,26,20,${.75*a})`;ax.lineCap='round';
+ for(const g of G){
+  let x=((g.x-now*.000008*g.s+2)%1)*W,y=(g.y+Math.sin(now*.0006+g.p)*.012)*H+(tall.matches?H*.18:H*.12);
+  const dx=x-px,dy=y-py,d=Math.hypot(dx,dy);if(d<140&&d>0){const f=(1-d/140)**2*70;x+=dx/d*f;y+=dy/d*f}
+  const w=(tall.matches?5:7)*g.s,f=Math.sin(now*.006*g.s+g.p)*w*.45;
+  ax.lineWidth=1.1+g.s*.5;ax.beginPath();ax.moveTo(x-w,y-f);ax.quadraticCurveTo(x-w*.45,y-w*.4,x,y);ax.quadraticCurveTo(x+w*.45,y-w*.4,x+w,y-f);ax.stroke();
+ }
+ return true;
+}
+function tick(now){
+ if(!seen){running=false;return}
+ const dt=Math.min(.05,(now-last)/1000||.016);last=now;
+ const box=sec.getBoundingClientRect(),want=clamp(-box.top/(box.height-H));
+ cur+=(want-cur)*(1-Math.exp(-dt*9));if(Math.abs(want-cur)<.0004)cur=want;
+ const t=time(cur),i=Math.round(t*(N-1));
+ if(dirty||i!==shown){const a=near(i);if(a>=0){draw(a);shown=a===i?i:-1;dirty=false}}
+ let side=0,top=0;
+ for(const b of beats){const o=Math.min(smooth((cur-b.a)/.03),1-smooth((cur-b.b)/.03));
+  if(b.el.classList.contains('end'))top=o;else side=Math.max(side,o);
+  if(o!==b.o){b.o=o;b.el.classList.toggle('on',o>.01);b.el.style.setProperty('--o',o.toFixed(3));b.el.style.setProperty('--y',((1-o)*(cur>b.b?-1.4:1.4)).toFixed(2)+'rem')}}
+ root.setProperty('--s',side.toFixed(3));root.setProperty('--e',top.toFixed(3));
+ root.setProperty('--h',(1-smooth(cur/.05)).toFixed(3));
+ /* rest when nothing moves: no gulls yet and the film has caught up */
+ if(gulls(t,now)||cur!==want||dirty)requestAnimationFrame(tick);else running=false;
+}
+function start(){if(!running&&seen){running=true;last=performance.now();requestAnimationFrame(tick)}}
+new IntersectionObserver(e=>{seen=e[0].isIntersecting;start()}).observe(sec);
+addEventListener('scroll',start,{passive:true});
+/* Tabbing into a button at the end of the film must bring it into view. */
+sec.addEventListener('focusin',()=>{if(cur<.95)scrollTo(0,sec.offsetTop+sec.offsetHeight-innerHeight)});
+$('#again').addEventListener('click',()=>scrollTo({top:0,behavior:'smooth'}));
+addEventListener('resize',()=>{size();start()});size();start();
+}
+</script>
+</body>
+</html>
