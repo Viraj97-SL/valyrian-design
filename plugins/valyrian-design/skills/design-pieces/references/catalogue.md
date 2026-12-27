@@ -75,4 +75,9 @@ Read the rows for the few you are considering. Each folder also has `still.webp`
 | `silk-field` | A heavy silk sheet lying in side light, its long folds swelling and sliding as slowly as breath. Put a hand on it and the cloth goes with you: folds stretch behind, gather in front, then creep home. |
 | `water-light` | Sunlight bounced off moving water on to a limewashed wall above a stone sill: soft high up, crisp near the water. |
 | `window-blinds` | Low sun through wooden blinds across a limewashed wall, books, a vase and olive stems. Drag and the slats tilt: the bars of light widen, slide and wrap over every object. |
+| `door-sign` | A blue shop door in open shade with an enamel sign on a brass chain. It turns by your real opening hours, the lamp inside goes out at closing time, and the button changes from ringing the shop to leaving a note. |
+| `key-cabinet` | A walnut key cabinet on a plaster wall, a brass hook for every room and an old key on each free one. Take a key and it flies down to the button, which books that room. |
+| `post-slot` | A terracotta painted door in low evening sun with a brass letter plate and a reply card in its mouth. Fill the card in, post it, and the flap lifts and takes it. If the send fails it comes back with your words. |
+| `queue-ticket` | A red enamel ticket dispenser on white glazed tiles in dappled light. Pull, and the paper feeds out carrying the number your server returned, then tears off with a ragged, fibrous edge. |
+| `visitors-book` | An open guest book under a reading lamp, leather bound, with a satin ribbon in the gutter and a fountain pen across the corner. You sign your email on the next ruled line, and the wet blue ink dries once it is taken. |
 <!-- table:end -->

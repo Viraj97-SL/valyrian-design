@@ -86,6 +86,11 @@ KB is the piece's own files. Pieces marked three.js share one more file of about
 | `silk-field` | Background | Quiet moving cloth behind words | 48 |  |  |
 | `water-light` | Background | Calm, bright backdrop for a headline | 319 |  |  |
 | `window-blinds` | Background | Sunlit scene that also sets a value | 295 |  |  |
+| `door-sign` | Call to action | Asking people to ring, or to write when you are shut | 324 |  |  |
+| `key-cabinet` | Call to action | Showing what is left and taking a booking | 246 |  |  |
+| `post-slot` | Call to action | Asking for a quote | 277 |  |  |
+| `queue-ticket` | Call to action | Joining a waiting list | 186 |  |  |
+| `visitors-book` | Call to action | Asking for an email address | 391 |  |  |
 <!-- table:end -->
 
 ## Use a piece
