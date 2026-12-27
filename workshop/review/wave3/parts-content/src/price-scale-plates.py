@@ -48,6 +48,12 @@ geo['panDrop'] = round(uv((sx, .2, 1.94))[1] - uv((sx, .2, 2.14))[1], 5)
 geo['pan'] = [uv((sx - 1.86, .2, 2.34)), uv((sx + 1.86, .2, 2.34))]
 
 pan.hide_render = True
+if '--wide' in sys.argv:  # the background: twice as wide at the same scale
+    sc.render.resolution_x = 3200
+    cam.data.lens = 33
+    cam.data.dof.aperture_fstop = .45
+    render('ps_wide')
+    raise SystemExit
 render('ps_bg')
 # the pan alone
 pan.hide_render = False

@@ -33,14 +33,16 @@ const WORDS = {
 };
 
 const CSS = `
-.pscale{container-type:inline-size;position:relative;color:#f4efe4;background:#193b3d;font-family:'ps-slab',Georgia,serif;line-height:1.35}
+.pscale{container-type:inline-size;position:relative;overflow:clip;color:#1f1a12;background:#bdb6a8;font-family:'ps-slab',Georgia,serif;line-height:1.35}
 @font-face{font-family:'ps-mono';src:url("${file('dmmono.woff2')}") format('woff2');font-display:swap}
 @font-face{font-family:'ps-slab';src:url("${file('besley.woff2')}") format('woff2');font-weight:400 900;font-display:swap}
 .pscale *{box-sizing:border-box}
-.pscale-scene{position:relative}
-.pscale-stage{position:relative;overflow:hidden;aspect-ratio:16/11}
+.pscale-scene{position:relative;max-width:var(--pscale-width,80rem);margin:0 auto;container-type:inline-size}
+.pscale-stage{position:relative;overflow:visible clip;aspect-ratio:16/11}
 .pscale-world{position:absolute;left:0;width:100%;top:-6.6%;aspect-ratio:4/3;container-type:inline-size}
 .pscale-world>img,.pscale-layer{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.pscale-world>.pscale-bg{left:-50%;width:200%;max-width:none;-webkit-mask-image:linear-gradient(90deg,#0000,#000 4% 96%,#0000);mask-image:linear-gradient(90deg,#0000,#000 4% 96%,#0000)}
+.pscale-world::before{content:'';position:absolute;top:0;bottom:0;left:-200%;right:-200%;background:linear-gradient(#2c5351 0 46%,#bdb6a8 46%)}
 .pscale-world img{display:block;user-select:none;-webkit-user-drag:none;pointer-events:none}
 .pscale-pan{position:absolute}
 .pscale-dial{position:absolute;left:0;top:0;width:100px;height:100px;transform-origin:0 0;overflow:visible;font-family:'ps-slab',serif;font-weight:700}
@@ -58,8 +60,10 @@ const CSS = `
 .pscale-shelf em{position:absolute;left:50%;top:101%;translate:-50% 0;font-style:normal;font-size:max(12px,1.2cqw);color:#1f1a12;background:#efe7d6;padding:.1em .6em;border-radius:3px;white-space:nowrap;box-shadow:0 1px 3px rgb(0 0 0/.3)}
 .pscale-more{position:absolute;translate:-50% -50%;background:#efe7d6;color:#1f1a12;border-radius:2em;padding:0 .7em;font-size:max(11px,1.2cqw)}
 .pscale-ghost{position:fixed;z-index:9;pointer-events:none;translate:-50% -80%}
-.pscale-paper{position:absolute;overflow-y:auto;scrollbar-width:thin;display:flex;flex-direction:column;justify-content:flex-start;font-family:'ps-mono',ui-monospace,monospace;color:#14161b;font-size:max(12px,1.18cqw)}
-.pscale-paper:focus-visible{outline:3px solid #ffd98a;outline-offset:3px}
+.pscale-paper{position:absolute;overflow-y:auto;scrollbar-width:thin;display:flex;flex-direction:column;justify-content:flex-start;font-family:'ps-mono',ui-monospace,monospace;color:#14161b;font-size:max(12px,1.08cqw)}
+.pscale-stage::after{content:'';position:absolute;z-index:1;left:-200%;right:-200%;bottom:0;height:3.5rem;background:linear-gradient(#bdb6a800,#bdb6a8);pointer-events:none}
+.pscale-paper{z-index:2}
+.pscale-paper:focus-visible{outline:3px solid #fff3c9;outline-offset:3px}
 .pscale-slip{margin-top:auto;background:#f7f4ec;padding:1.4em .9em 1em;box-shadow:0 .2em .8em rgb(0 0 0/.3);
  clip-path:polygon(0 .45em,4% 0,8% .45em,12% 0,16% .45em,20% 0,24% .45em,28% 0,32% .45em,36% 0,40% .45em,44% 0,48% .45em,52% 0,56% .45em,60% 0,64% .45em,68% 0,72% .45em,76% 0,80% .45em,84% 0,88% .45em,92% 0,96% .45em,100% 0,100% 100%,0 100%)}
 .pscale table{width:100%;border-collapse:collapse;font:inherit;color:inherit}
@@ -73,16 +77,18 @@ const CSS = `
 .pscale tfoot td{text-align:center!important;font-size:max(11px,.85em);color:#444751;padding-top:.6em}
 .pscale tr.print{animation:pscale-print .16s steps(5) both}
 @keyframes pscale-print{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
-.pscale-controls{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;justify-content:center;padding:1rem}
-.pscale-controls label{flex-basis:100%;text-align:center;font-size:1rem}
+.pscale-controls{position:absolute;z-index:3;left:70%;bottom:.9rem;translate:-50% 0;width:max-content;max-width:40%;display:flex;flex-wrap:wrap;gap:.3rem .6rem;align-items:center;justify-content:center}
+.pscale-controls label{flex-basis:100%;text-align:center;font-size:1rem;font-weight:700}
 .pscale-controls button{width:3rem;height:3rem;border-radius:50%;border:0;background:linear-gradient(#e8c98a,#a97d36);color:#231603;font-size:1.6rem;line-height:1;box-shadow:0 .15rem 0 #6d4d1c,0 .3rem .5rem rgb(0 0 0/.35)}
 .pscale-controls button:active{translate:0 .12rem;box-shadow:0 .03rem 0 #6d4d1c}
 .pscale-controls input{width:10ch;min-width:0;height:3rem;font:700 1.35rem 'ps-slab',serif;text-align:center;color:#1b1c20;background:#f7f4ec;border:0;border-radius:.4rem;box-shadow:inset 0 .12rem .35rem rgb(0 0 0/.35)}
-.pscale-controls :focus-visible{outline:3px solid #ffd98a;outline-offset:3px}
+.pscale-controls :focus-visible{outline:3px solid #10302f;outline-offset:3px}
 .pscale-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @container (max-width:819px){
  .pscale-stage{aspect-ratio:1/1.13}
  .pscale-world{width:212%;left:-17.5%;top:-30.5%}
+ .pscale-controls{position:static;translate:none;width:auto;max-width:none;padding:1rem}
+ .pscale-stage::after{height:1.2rem}
  .pscale-paper{position:static;width:min(22rem,calc(100% - 2rem))!important;height:auto!important;margin:1rem auto 0;font-size:14px;overflow:visible}
  .pscale-w span{font-size:1.7cqw}.pscale-w[data-small] span{font-size:1.35cqw}
 }
@@ -173,8 +179,8 @@ export function mount(element, options = {}) {
   controls.append(el('label', '', { htmlFor: id, textContent: o.unitLabel }), minus, input, plus);
   const live = el('p', 'pscale-sr'); live.setAttribute('aria-live', 'polite');
 
-  world.append(img('bg.webp'), panLayer, dial, weightLayer, shelf);
-  stage.append(world); scene.append(stage, paper); root.append(scene, controls, live); element.append(root);
+  world.append(img('bg.webp', 'pscale-bg'), panLayer, dial, weightLayer, shelf);
+  stage.append(world); scene.append(stage, paper, controls); root.append(scene, live); element.append(root);
 
   /* the receipt */
   function rows() {
