@@ -2,8 +2,8 @@
 # hills press up, the sheet turns into land and sea from the coast inward, and the drawn boat stands up and sails.
 # The chart is invented. It is no real place.
 # Needs: pip install bpy==5.3.1 numpy scipy pillow. Run from this folder.
-#   python scene.py --frames all --out raw/d --w 1280 --h 720 --spp 24      the film, 120 pictures
-#   python scene.py --frames all --out raw/m --w 576 --h 1024 --spp 24      again, framed for phones
+#   python scene.py --frames all --out raw/d --w 1280 --h 720 --spp 12 --thr .06      the film, 120 pictures
+#   python scene.py --frames all --out raw/m --w 576 --h 1024 --spp 12 --thr .06      again, framed for phones
 # Finished pictures are skipped, so a render can be stopped and carried on. Then: python grade.py raw/d frames/d 80
 import bpy, bmesh, math, sys, os, time, json
 import numpy as np
@@ -639,12 +639,12 @@ water_me = mesh('water', np.stack([WX, WY, 0 * WX], 1), wF, WATER.m)
 attr(water_me, 'flat', np.stack([WX, WY, 0 * WX], 1))
 water_ob = ob('water', water_me)
 wn1 = fbm(WX * .13, WY * .13, 71, 3)
-WT = .505 + .12 * np.clip(np.hypot(WX + 8.4, WY - 1.0) / 46, 0, 1) ** .72 + .022 * wn1
+WT = .500 + .145 * np.clip(np.hypot(WX + 8.4, WY - 1.0) / 46, 0, 1) ** .72 + .022 * wn1
 
 # the boat's course: it comes forward out of the bay, past us on the right of centre
 def boat_pos(p):
     t = float(np.clip((p - .60) / .40, 0, 1)); t = t * t * (1.6 - .6 * t)
-    a = np.array(BOAT0, float); c = np.array((2.8, -9.6)); b = np.array((3.9, -13.6))
+    a = np.array(BOAT0, float); c = np.array((2.8, -9.6)); b = np.array((3.6, -12.2))
     q = (1 - t) ** 2 * a + 2 * (1 - t) * t * c + t * t * b
     d = 2 * (1 - t) * (c - a) + 2 * t * (b - c)
     return q, math.atan2(d[1], d[0])
@@ -1029,14 +1029,14 @@ def camera(p):
     v = Vector((math.sin(az) * math.cos(el), -math.cos(az) * math.cos(el), math.sin(el))); T = Vector((x, y, z)); co.location = T + v * d
     co.rotation_euler = (-v).to_track_quat('-Z', 'Y').to_euler(); cd.lens = lens; cd.shift_y = sy; cd.dof.focus_distance = d; cd.dof.aperture_fstop = (lens / 1000) / math.exp(lap)
 
-sc.render.engine = 'CYCLES'; c = sc.cycles; c.device = 'CPU'; c.samples = SPP; c.use_adaptive_sampling = True; c.adaptive_threshold = arg('thr', .03); c.adaptive_min_samples = 10
-c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'; c.max_bounces = 5; c.diffuse_bounces = 2; c.glossy_bounces = 3; c.transmission_bounces = 3; c.transparent_max_bounces = 12; c.volume_bounces = 0
+sc.render.engine = 'CYCLES'; c = sc.cycles; c.device = 'CPU'; c.samples = SPP; c.use_adaptive_sampling = True; c.adaptive_threshold = arg('thr', .03); c.adaptive_min_samples = 6
+c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'; c.max_bounces = 3; c.diffuse_bounces = 1; c.glossy_bounces = 2; c.transmission_bounces = 3; c.transparent_max_bounces = 12; c.volume_bounces = 0
 c.caustics_reflective = c.caustics_refractive = False; c.sample_clamp_indirect = 4; c.filter_width = 1.4; c.seed = 0
 sc.render.resolution_x, sc.render.resolution_y = W, H
 sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Medium High Contrast'
 def setup(p):
     set_sheet(p); set_water(p); set_growth(p); set_boat(p); set_pen(p); set_light(p); camera(p)
-    sc.view_settings.exposure = float(keyed([(0, .34), (.3, .28), (.5, .44), (.7, .48), (1, .48)], p)[0]) + arg('ex', 0.)
+    sc.view_settings.exposure = float(keyed([(0, .34), (.3, .30), (.5, .56), (.7, .52), (1, .48)], p)[0]) + arg('ex', 0.)
 
 def frames():
     s = arg('frames', 'all')
