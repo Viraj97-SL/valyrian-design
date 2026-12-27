@@ -1,0 +1,31 @@
+{
+  "id": "dough-button",
+  "title": "Dough button",
+  "category": "Button",
+  "job": "Order from a bakery or book a bake",
+  "what": "A floured boule rests on a linen couche. Press and your finger leaves a dimple that creeps back, as proofed dough does.",
+  "touch": "Press and hold, then let go and watch it recover. Enter or Space pokes it.",
+  "tech": "Cycles renders with subsurface dough: one still and eight depths on a 2D canvas, a slow spring, live HTML on a kraft slip",
+  "tags": [
+    "button",
+    "order",
+    "bakery",
+    "food",
+    "dough",
+    "linen",
+    "press and hold"
+  ],
+  "stage": true,
+  "edge": true,
+  "files": [
+    "stage-option.js",
+    "player.js",
+    "dough-button.js",
+    "base.webp",
+    "frames.webp",
+    "fraunces.woff2",
+    "fraunces-OFL.txt"
+  ],
+  "size_kb": 335,
+  "prompt": "Build a bakery order button as proofed dough, from photoreal renders. Render in Blender: a round boule, subsurface cream dough with a tight fine skin, a few small gas blisters and a soft uneven dusting of flour, never white dots. It rests on a floured linen couche whose two pleats rise at the sides. Warm light low from the left. A kraft slip in front carries the words. Render eight depths of one finger dimple towards the front right, up to about a third of the radius, with a slight raised rim and a few creases. Draw them on a 2D canvas, blending neighbours. While held the depth springs in quickly (stiffness 420, damping 34); on release it creeps back (stiffness 9, damping 6.5) with almost no bounce. A click also places the order. Put the words in live HTML, mapped on to the rendered surface with a CSS matrix3d from its four corners, and shrink then wrap them so long and German words fit. Use a real button with a visible focus outline and a polite status line. Run one animation loop only while something moves, stop it off screen and in a hidden tab, cap the pixel ratio at 2, and under prefers-reduced-motion jump to the end state. Accept an action callback that may return a promise: show busy, then done, or failed if it rejects, and never claim to have sent anything without it."
+}

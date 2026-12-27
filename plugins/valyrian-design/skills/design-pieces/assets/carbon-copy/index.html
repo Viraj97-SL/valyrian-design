@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carbon copy</title>
+<style>
+  @font-face { font-family: "Figtree"; src: url(figtree.woff2); font-weight: 400 800; }
+  html, body { height: 100%; margin: 0; background: #515e51; }
+  #stage { height: 100vh; height: 100dvh; }
+  @font-face { font-family: "Space Mono"; src: url(spacemono.woff2); }
+</style>
+</head>
+<body>
+<main id="stage"></main>
+<script type="module">
+  import { mount } from './carbon-copy.js';
+  // the wait stands in for your own request: nothing is sent from this page
+  const wait = () => new Promise((r) => setTimeout(r, 1200));
+  const piece = mount(document.getElementById('stage'), { code: 'SAMPLE-20', hint: 'Your code (sample)' });
+  if (location.search === '?test') window.__piece = piece;
+</script>
+</body>
+</html>

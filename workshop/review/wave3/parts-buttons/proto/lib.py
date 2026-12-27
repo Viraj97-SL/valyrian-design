@@ -96,3 +96,24 @@ def render(name,quads):
     json.dump(out,open(name+'.json','w')); sc.render.filepath=os.path.abspath(name+'.png'); bpy.ops.render.render(write_still=True)
 def rect(cx,cy,z,w,h,a=0):
     c,s=math.cos(a),math.sin(a); return [(cx+x*c-y*s,cy+x*s+y*c,z) for x,y in ((-w/2,h/2),(w/2,h/2),(w/2,-h/2),(-w/2,-h/2))]
+
+def shoot(path,border=None,scale=1.0,samples=None,transparent=False):
+    """render the whole 1200x900 view, or only `border` (x0,y0,x1,y1 in those pixels, from the top left)"""
+    sc=bpy.context.scene; r=sc.render; r.resolution_x=int(1200*scale); r.resolution_y=int(900*scale)
+    r.use_border=bool(border); r.use_crop_to_border=bool(border)
+    if border:
+        x0,y0,x1,y1=border; r.border_min_x=x0/1200; r.border_max_x=x1/1200; r.border_min_y=1-y1/900; r.border_max_y=1-y0/900
+    sc.cycles.samples=samples or (20 if DRAFT else 80); r.film_transparent=transparent; r.image_settings.color_mode='RGBA' if transparent else 'RGB'
+    r.filepath=os.path.abspath(path); bpy.ops.render.render(write_still=True)
+def pixels(pts):
+    sc=bpy.context.scene; bpy.context.view_layer.update(); out=[]
+    for p in pts:
+        v=world_to_camera_view(sc,sc.camera,Vector(p)); out.append([round(v.x*1200,1),round((1-v.y)*900,1)])
+    return out
+def gone(objs):
+    for o in objs:
+        d=o.data; bpy.data.objects.remove(o)
+def made(fn):
+    before=set(bpy.context.scene.collection.objects); fn(); return [o for o in bpy.context.scene.collection.objects if o not in before]
+ARG=[a for a in sys.argv[1:] if not a.startswith('-')]
+def wanted(n): return [int(x) for x in ARG[0].split(',')] if ARG else range(n)
