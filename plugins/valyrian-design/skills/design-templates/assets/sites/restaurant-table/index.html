@@ -35,10 +35,10 @@ header ul a:hover{text-decoration:underline}
 /* hero */
 .hero{position:relative;display:grid;min-height:40rem;height:100svh;max-height:72rem;background:#000;isolation:isolate}
 .hero picture,.hero .words{grid-area:1/1;min-height:0}
-.hero img{width:100%;height:100%;object-fit:cover;object-position:50% 25%}
+.hero img{width:100%;height:100%;object-fit:cover;object-position:50% 100%}
 header::before{content:"";position:absolute;inset:0 0 -1rem;background:linear-gradient(#000d,#0000);z-index:-1}
-.hero .words{z-index:1;align-self:start;padding:clamp(5.5rem,13svh,9rem) var(--edge) 0;pointer-events:none}
-.hero h1{font-size:clamp(2.6rem,4.7vw,5.75rem);letter-spacing:-.025em;text-shadow:0 0 .6em #000}
+.hero .words{z-index:1;align-self:start;padding:clamp(5.5rem,12svh,9rem) var(--edge) 7rem;pointer-events:none;background:radial-gradient(85% 55% at 0 45%,#000c 40%,#0000 100%)}
+.hero h1{font-size:clamp(2.6rem,min(6vw,10svh),7.5rem);max-width:13ch;letter-spacing:-.025em;text-shadow:0 0 .6em #000}
 .hero .lead{display:flex;flex-wrap:wrap;align-items:center;gap:1rem 2.5rem;margin-top:1.25rem}
 .hero .words p{max-width:30rem;text-wrap:pretty;color:var(--cream);text-shadow:0 0 .5em #000,0 0 1em #000}
 .hero .words a{pointer-events:auto}
@@ -55,12 +55,17 @@ header::before{content:"";position:absolute;inset:0 0 -1rem;background:linear-gr
 .time{display:block;font:400 clamp(2.6rem,4.5vw,4.25rem)/1 "Young Serif",Georgia,serif;color:var(--ember);margin:1.25rem 0 .6rem;font-variant-numeric:tabular-nums}
 .moments p{color:var(--dim);max-width:30rem;margin-top:.6rem}
 .live .track{height:430vh}
-.live .moments{position:sticky;top:0;height:100svh;min-height:34rem;padding:0;display:grid;gap:0;grid-template-columns:minmax(17rem,25%) 1fr;grid-template-rows:100%;overflow:hidden}
+.live .moments{position:sticky;top:0;height:100svh;min-height:34rem;padding:0;display:grid;gap:0;grid-template-columns:minmax(18rem,28%) 1fr;grid-template-rows:100%;overflow:hidden}
 .live .moments li,.live .moments figure{display:contents}
 .live .moments picture{grid-area:1/2;min-height:0;min-width:0}
 .live .moments img{height:100%;object-fit:cover}
 .live .moments .cap{grid-area:1/1;align-self:center;padding:2rem clamp(1.15rem,3vw,3rem) 2rem var(--edge);opacity:0;transition:opacity .35s}
 .live .moments .cap.on{opacity:1}
+@media (min-width:44.01rem){
+  .live .time{font-size:clamp(3.75rem,8vw,8.5rem);margin:0 0 1rem}
+  .live .cap h3{font-size:clamp(1.75rem,2.6vw,2.75rem)}
+  .live .moments .cap p{font-size:clamp(1.15rem,1.45vw,1.45rem);line-height:1.55;margin-top:1rem}
+}
 .live .moments li:not(:first-child) picture{opacity:0}
 
 /* fire */
@@ -104,7 +109,7 @@ fieldset{border:0;margin:0;padding:0}
 .room{position:relative}
 .room img{width:100%}
 .tbl{position:absolute;translate:-50% -50%;width:clamp(44px,7%,62px);aspect-ratio:1;border-radius:50%;border:2px solid var(--cream);background:#0c0806c4;color:var(--cream);font:700 1.05rem/1 Karla,system-ui,sans-serif;cursor:pointer;padding:0}
-.tbl[aria-disabled=true]{border:2px dashed #8b7866;color:var(--dim);background:#0c0806b8;cursor:default}
+.tbl[aria-disabled=true]{border:2px dashed #a8937e;color:#e0d4bf;background:#0c0806f2;cursor:default}
 .tbl[data-state=taken]{text-decoration:line-through}
 .tbl[aria-pressed=true]{background:var(--ember);border-color:#fff;color:#1d0d03;box-shadow:0 0 0 6px #f29a5555}
 .tbl:focus-visible{outline-offset:5px}
@@ -140,13 +145,13 @@ footer .mark{color:var(--cream)}
 @media (max-width:44rem){
   .hero{height:auto;max-height:none;min-height:0;grid-template-rows:auto}
   .hero picture{grid-area:1/1}
-  .hero img{height:auto;aspect-ratio:3/4}
+  .hero img{height:auto;aspect-ratio:3/4;-webkit-mask-image:linear-gradient(#0000,#0007 20%,#000 42%);mask-image:linear-gradient(#0000,#0007 20%,#000 42%)}
   .hero .words{padding-top:6.5rem}
   .hero h1{font-size:clamp(2.5rem,11.5vw,4rem)}
   .hero .words p{font-size:1rem}
   .hero .lead{margin-top:.9rem;gap:1rem}
-  .hero{padding-top:10.5rem;background:#000}
-  .hero .words{margin-top:-10.5rem}
+  .hero{padding-top:12rem;background:#000}
+  .hero .words{margin-top:-12rem;padding-bottom:0;background:none}
   header{padding-top:.5rem}
   .menu .shot{height:auto;aspect-ratio:4/3;object-position:62% 50%}
   .live .moments{grid-template-columns:minmax(0,1fr);grid-template-rows:62% 38%}
@@ -174,7 +179,7 @@ footer .mark{color:var(--cream)}
 <div class="hero" id="top">
   <picture>
     <source media="(max-width:44rem)" srcset="images/hero-tall.webp" width="840" height="1120">
-    <img src="images/hero.webp" srcset="images/hero-960.webp 960w, images/hero.webp 1800w" sizes="100vw" width="1800" height="1200" fetchpriority="high"
+    <img src="images/hero.webp" srcset="images/hero-960.webp 960w, images/hero.webp 1920w" sizes="100vw" width="1920" height="1200" fetchpriority="high"
       alt="A linen-covered table in low evening light: a glass of red wine, a pear on a green glazed plate, a cut sourdough loaf, butter, olives and a lit candle.">
   </picture>
   <div class="words">
@@ -342,7 +347,7 @@ footer .mark{color:var(--cream)}
     const p = Math.min(1, Math.max(0, -box.top / (box.height - innerHeight)));
     const f = p * 4;
     for (let i = 1; i < shots.length; i++) {
-      shots[i].style.opacity = Math.min(1, Math.max(0, (f - i + 0.18) / 0.36)).toFixed(3);
+      shots[i].style.opacity = Math.min(1, Math.max(0, (f - i + 0.12) / 0.24)).toFixed(3);
     }
     const now = Math.min(3, Math.floor(f));
     caps.forEach((c, i) => c.classList.toggle('on', i === now));

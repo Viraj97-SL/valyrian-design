@@ -834,22 +834,27 @@ def leek(x, y, rz, z=0.0, L=0.15, r=0.016, seed=0):
     end = [o.data.vertices[k].co.copy() for k in range(n)]
     cen = sum(end, Vector()) / n
     verts, faces, cols = [], [], []
-    for i in range(30):
-        f = 1 - i / 29 * 0.98
+    rings_n = 90
+    for i in range(rings_n):
+        f = 1 - i / (rings_n - 1) * 0.985
         for p in end:
             q = cen + (p - cen) * f
-            q.x -= 0.0003 + 0.0016 * (1 - f) + 0.0005 * math.sin(f * 19) + 0.0022 * fbm(q.y, q.z, seed, 240, 2)
+            q.x -= 0.0003 + 0.0010 * (1 - f)
             verts.append(q)
-            layer = 0.5 + 0.5 * math.sin(f * 19 + 2.5 * fbm(q.y, q.z, seed, 90, 2))
-            c = np.array((0.34, 0.20, 0.05)) * (0.8 + 0.3 * layer)
-            burnt = smooth((fbm(q.y, q.z, seed + 2, 120, 2) + 0.9 * f - 0.55) * 2.2)
-            c = c * (1 - burnt) + np.array((0.025, 0.010, 0.002)) * burnt
-            cols.append(tuple(c))
-    for i in range(29):
+            wob = f + 0.018 * fbm(q.y, q.z, seed, 140, 2)
+            line = smooth((math.sin(wob * 36) - 0.25) * 2.4)
+            t = smooth((f - 0.25) / 0.7)
+            c = np.array((0.90, 0.92, 0.80)) * (1 - t) + np.array((0.34, 0.56, 0.20)) * t
+            c = c * (1 - line) + c * np.array((0.34, 0.46, 0.18)) * line
+            burnt = smooth((f - 0.90) / 0.07 + 0.6 * fbm(q.y, q.z, seed + 2, 150, 2))
+            cols.append(tuple(c * (1 - burnt) + np.array((0.05, 0.022, 0.004)) * burnt))
+    for i in range(rings_n - 1):
         for j in range(n):
             a, b = i * n + j, i * n + (j + 1) % n
             faces.append((a, b, b + n, a + n))
-    end_face = mesh_object("leekend", verts, faces, M["char"], cols)
+    if "leekcut" not in M:
+        M["leekcut"] = vertex_mat("leekcut", 0.42, 900, 0.2, sss=0.2, grain=0.07)
+    end_face = mesh_object("leekend", verts, faces, M["leekcut"], cols)
     for part in (o, end_face):
         place(part, (x, y, z + r * 0.60), rz=rz)
 
@@ -971,7 +976,7 @@ def table(state):
 
     for i, (cx, cy) in enumerate(((-0.385, 0.165), (0.21, 0.005))):
         burnt = {"laid": 0.150, "filled": 0.120, "eaten": 0.055, "crumbs": 0.012}[state]
-        candle(cx, cy, burnt - i * 0.008, lit=state != "laid", stub=state == "crumbs", power={"crumbs": 0.5, "eaten": 0.85}.get(state, 0.45))
+        candle(cx, cy, burnt - i * 0.008, lit=state != "laid", stub=state == "crumbs", power={"crumbs": 0.36, "eaten": 0.75}.get(state, 0.45))
 
     bx, by = -0.165, 0.095
     bo = outline_solid("board", [(math.copysign(abs(math.cos(t)) ** 0.35, math.cos(t)) * 0.175,
@@ -1088,7 +1093,7 @@ def light_table(state):
         area("room", (0.6, -0.9, 1.2), (0, 0, 0), 1.0, 5.8, (1.0, 0.66, 0.38))
     else:
         world((0.05, 0.06, 0.12), 0.25)
-        area("room", (0.7, -0.6, 1.3), (0, 0, 0), 1.0, 3.6, (1.0, 0.60, 0.32))
+        area("room", (0.7, -0.6, 1.3), (0, 0, 0), 1.0, 4.6, (1.0, 0.62, 0.36))
         area("night", (-1.0, 0.8, 0.9), (0, 0, 0), 0.6, 2.2, (0.40, 0.52, 1.0))
 
 
@@ -1122,24 +1127,58 @@ def shot_table(state):
 
 
 def room_behind():
-    wall = Mat("dark", Base_Color=(0.014, 0.008, 0.006, 1), Roughness=1.0)
+    """The rest of the dining room, far out of focus: a warm wall, two more tables, chairs."""
+    wall = Mat("dimwall", Base_Color=(0.075, 0.040, 0.024, 1), Roughness=1.0)
     wall.set(Specular_IOR_Level=0.0)
-    box("back", 0, 2.6, 0.0, 8, 0.02, 5, wall.m, 0.001)
-    box("floor", 0, 1.6, -0.9, 8, 2.4, 0.02, wall.m, 0.001)
-    lights = (((1.0, 0.45, 0.10), 5.0), ((1.0, 0.62, 0.25), 2.6), ((1.0, 0.28, 0.05), 1.6))
-    mats = [emission("bokeh%d" % i, c, k) for i, (c, k) in enumerate(lights)]
-    spots = [(-0.66, 2.0, -0.30), (-0.50, 2.4, -0.55), (-0.30, 1.9, -0.44), (0.30, 2.3, -0.28), (0.52, 2.0, -0.50), (0.66, 2.4, -0.34),
-             (0.90, 2.2, -0.56), (0.06, 2.5, -0.62), (-0.86, 2.5, -0.62), (0.42, 2.5, -0.60), (-0.12, 2.2, -0.34), (0.80, 1.8, -0.30)]
+    wall.link(wall.ramp(wall.noise(1.6, 5, 0.6), [(0.35, (0.045, 0.024, 0.015)), (0.65, (0.12, 0.062, 0.034))]), wall.b.inputs["Base Color"])
+    box("back", 0, 2.7, 0.2, 9, 0.02, 5, wall.m, 0.001)
+    box("floor", 0, 1.8, -0.78, 9, 2.6, 0.02, M["oak"], 0.001)
+    for i, (x, y) in enumerate(((-0.78, 1.45), (0.55, 1.75))):
+        before = set(COL.objects)
+        chair(x - 0.05, y - 0.55, 0.25)
+        chair(x + 0.45, y - 0.1, 1.7)
+        box("t", x, y, 0.72, 0.8, 0.7, 0.04, M["oak"], 0.01)
+        for o in set(COL.objects) - before:
+            o.location.z -= 0.77
+        flame = lathe("farflame", [(0.001, 0), (0.012, 0.015), (0.001, 0.045)], emission("far%d" % i, (1.0, 0.45, 0.10), 30), 12)
+        place(flame, (x, y, 0.06))
+        lamp = bpy.data.lights.new("farlamp", "POINT")
+        lamp.energy, lamp.color = 1.8, (1.0, 0.52, 0.20)
+        o = bpy.data.objects.new("farlamp", lamp)
+        o.location = (x, y, 0.12)
+        COL.objects.link(o)
+    mats = [emission("bokeh%d" % i, c, k) for i, (c, k) in enumerate((((1.0, 0.45, 0.10), 4.0), ((1.0, 0.62, 0.25), 2.0), ((1.0, 0.28, 0.05), 1.4)))]
+    spots = [(-0.66, 2.0, -0.20), (-0.42, 2.4, -0.45), (-0.24, 1.9, -0.30), (0.20, 2.3, -0.22), (0.62, 2.4, -0.20), (0.90, 2.2, -0.42), (-0.90, 2.5, -0.35), (0.02, 2.5, -0.50)]
     for i, p in enumerate(spots):
         o = lathe("bokeh", [(0.0001, -0.008), (0.007, -0.004), (0.008, 0.0), (0.007, 0.004), (0.0001, 0.008)], mats[i % 3], 12)
-        place(o, p, scale=0.55 + 0.6 * rnd.random())
+        place(o, p, scale=0.5 + 0.6 * rnd.random())
+    area("wallwash", (-1.4, 1.2, 1.2), (0.2, 2.7, -0.3), 1.2, 6.0, (1.0, 0.58, 0.30))
+
+
+def fade_far(start, end, floor):
+    """Let the cloth fall into shade toward the far edge, so it meets the room softly."""
+    g = M["cloth"].node_tree
+    bsdf = next(n for n in g.nodes if n.type == "BSDF_PRINCIPLED")
+    src = bsdf.inputs["Base Color"].links[0].from_socket
+    tc, sep = g.nodes.new("ShaderNodeTexCoord"), g.nodes.new("ShaderNodeSeparateXYZ")
+    ramp, mul = g.nodes.new("ShaderNodeMapRange"), g.nodes.new("ShaderNodeMix")
+    ramp.interpolation_type = "SMOOTHSTEP"
+    for i, v in zip((1, 2, 3, 4), (start, end, 1.0, floor)):
+        ramp.inputs[i].default_value = v
+    mul.data_type, mul.blend_type = "RGBA", "MULTIPLY"
+    mul.inputs[0].default_value = 1.0
+    g.links.new(tc.outputs["Object"], sep.inputs[0])
+    g.links.new(sep.outputs["Y"], ramp.inputs[0])
+    g.links.new(src, mul.inputs[6])
+    g.links.new(ramp.outputs[0], mul.inputs[7])
+    g.links.new(mul.outputs[2], bsdf.inputs["Base Color"])
 
 
 def shot_hero(tall=False):
-    tablecloth(far=0.36)
+    fade_far(0.08, 0.40, 0.22)
+    tablecloth(far=0.40)
     room_behind()
     wine_glass(0.085, 0.02, 0.85)
-    carafe(0.235, 0.215, 0.5)
     bo = outline_solid("board", [(math.copysign(abs(math.cos(t)) ** 0.35, math.cos(t)) * 0.175,
                                   math.copysign(abs(math.sin(t)) ** 0.35, math.sin(t)) * 0.095) for t in np.linspace(0, 6.283, 80)[:-1]], 0.022, M["board"])
     place(bo, (-0.135, 0.125, 0.0), rz=0.22)
@@ -1155,7 +1194,7 @@ def shot_hero(tall=False):
     salt_bowl(-0.03, -0.035)
     knife(-0.14, -0.17, 0.28)
     citrus_half(0.205, -0.245, 0.3, r=0.036, tilt=0.5)
-    candle(-0.285, -0.035, 0.115, lit=True, power=0.35)
+    candle(0.292, 0.045, 0.082, lit=True, power=0.35)  # right of frame: the words sit on the left
     flakes(-0.09, -0.09, 0.001, 25, 0.02)
     sun(21, 148, 5.2, (1.0, 0.66, 0.34), 1.4)
     window_bars(21, 148)
@@ -1166,9 +1205,9 @@ def shot_hero(tall=False):
         lamp.visible_transmission = False
     area("strip", (-0.75, 0.45, 0.30), (0.1, 0.05, 0.12), 0.05, 1.2, (0.60, 0.74, 1.0), size_y=0.7)
     if tall:
-        camera((0.02, -1.30, 0.86), (0.02, -0.02, 0.070), 70, fstop=1.8, focus=(0.07, -0.02, 0.11), shift=(0, 0.13))
+        camera((0.02, -1.34, 0.88), (0.02, -0.02, 0.070), 70, fstop=1.8, focus=(0.07, -0.02, 0.11), shift=(0, 0.16))
     else:
-        camera((0.0, -1.12, 0.64), (0.0, 0.0, 0.070), 70, fstop=1.6, focus=(0.07, -0.01, 0.10), shift=(-0.03, 0.085))
+        camera((0.0, -1.16, 0.66), (0.0, 0.0, 0.070), 67, fstop=1.6, focus=(0.07, -0.01, 0.10), shift=(-0.045, 0.125))
 
 
 def shot_macro():
@@ -1242,6 +1281,8 @@ def shot_fire():
     for o in [o for o in COL.objects if o.name.startswith("face")]:
         scorch(o)
     flakes(-0.02, 0.03, 0.046, 50, 0.035, 0.0032)
+    # a small neutral lamp by the lens, so the cut ends keep their own colour over the embers
+    area("cut", (-0.30, -0.45, 0.22), (-0.06, -0.07, 0.03), 0.12, 0.9, (0.82, 0.90, 1.0))
     ash = Mat("ash", Base_Color=(0.004, 0.003, 0.002, 1), Roughness=1.0)
     ash.set(Specular_IOR_Level=0.0)
     box("pit", 0, 0.1, -0.16, 1.6, 1.4, 0.02, ash.m, 0.001)
@@ -1415,6 +1456,7 @@ def main():
     c.sample_clamp_indirect = 5
     sc.render.resolution_x, sc.render.resolution_y = A.w, A.h
     sc.view_settings.view_transform = "AgX"
+    sc.view_settings.exposure = {"crumbs": 0.65, "eaten": 0.2}.get(s, 0.0)
     try:
         sc.view_settings.look = "AgX - Medium High Contrast"
     except TypeError as e:
