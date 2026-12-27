@@ -37,6 +37,22 @@ To make it yours:
 - Step 7. Read the page at 390 and 1440 px and print it. Card lines longer than about 40 characters are shrunk to fit; keep five or fewer. The counter takes five digits. If your name or sentence is long, wide screens put the words above the picture by themselves.
 - Remove every 'sample' label only when the content is real and yours to publish.
 
+## `hardware-launch`
+
+**Oddwell Seven, a speaker that comes apart** (Consumer hardware). Everything you can see is a part you can buy, so the page takes the product apart in front of you and prices each piece.
+
+Use it for: A launch page for a physical product whose construction is the selling point.
+
+Sections: Hero with four pre-rendered finishes and price; Exploded view pinned over the hero and driven by scroll, with a priced parts ledger; Grille close-up, full bleed; Dial close-up beside its controls; The product on a desk; Parts laid out in the order they come off, with repair steps; Specifications, dimension drawing, box contents, warranty and delivery; Order form with finish, delivery and running total; Footer with sample contacts.
+
+To make it yours:
+
+- Replace the parts list, prices and repair steps with the client's own, checked against the real product
+- Rebuild the model in scene.py, then re-render: stills, finishes and both sequences (40 wide frames, 30 upright ones)
+- Update the label positions in index.html from the ANCHORS and CELLS lines that scene.py prints
+- Change the seamless colour in scene.py and the matching CSS colours together
+- Connect the order form to a real shop and remove every sample notice only when the details are real
+
 ## `independent-watchmaker`
 
 **Penhallow: one watch, taken apart** (Independent watchmaking). The page is one watch taken apart: each section goes a layer deeper, from the finished face to the balance wheel, then the visitor puts it back together.
