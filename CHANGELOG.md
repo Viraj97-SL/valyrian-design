@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Whole site: a strength studio whose timetable is the home page, with booking, waiting lists, a membership calculator and a bar you can load
 - Four marquees: prints on a washing line, partner names on wooden boards along a rope, notices on a printing press, and a slim woven ribbon that fits between two sections
 - Five calls to action, a new kind of piece: a visitors' book to sign, a shop door whose sign follows the real opening hours, a key cabinet, a ticket for a waiting list and a reply card to post
 - Whole site: a dashboard for a cold store, where a miniature of the building is the chart, with linked ECharts charts, replay, alarms, light and dark
