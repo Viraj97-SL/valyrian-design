@@ -31,7 +31,7 @@ h1,h2,h3,legend{font-family:Besley,Georgia,serif;font-weight:600;line-height:1.0
 .stage canvas{position:absolute;inset:0;width:100%;height:100%}
 #birds{pointer-events:none}
 /* A wash of paper behind the words, so that ink reads over any picture. */
-.shade{position:absolute;inset:0 auto 0 0;width:52%;background:linear-gradient(to right,rgb(246 239 223/.90),rgb(246 239 223/.80) 68%,transparent);opacity:var(--s,0)}
+.shade{position:absolute;inset:0 auto 0 0;width:62%;background:linear-gradient(to right,rgb(246 239 223/.90),rgb(246 239 223/.80) 52%,rgb(246 239 223/.52) 68%,rgb(246 239 223/.22) 84%,transparent);opacity:var(--s,0)}
 .say{position:absolute;left:var(--edge);top:52%;width:min(30rem,40vw);display:grid;gap:1.1rem;opacity:var(--o,0);transform:translate3d(0,calc(-50% + var(--y,0rem)),0)}
 .say:not(.on){visibility:hidden}.say.end:not(.on){visibility:visible;pointer-events:none}
 .say h1{font-size:clamp(2.9rem,5.6vw,6rem)}
@@ -39,7 +39,7 @@ h1,h2,h3,legend{font-family:Besley,Georgia,serif;font-weight:600;line-height:1.0
 .say p{max-width:25rem}
 .say.end{top:clamp(5.5rem,13svh,9rem);width:min(46rem,58vw);transform:translate3d(0,var(--y,0rem),0);gap:.8rem}
 .say.end h2{font-size:clamp(2.2rem,min(4.4vw,7svh),4.6rem)}.say.end p{max-width:30rem}
-.sky{position:absolute;inset:0 0 auto;height:46%;background:linear-gradient(to bottom,rgb(247 241 228/.55),rgb(247 241 228/.35) 60%,transparent);opacity:var(--e,0)}
+.sky{position:absolute;inset:0 0 auto;height:34%;background:linear-gradient(to bottom,rgb(247 241 228/.34),rgb(247 241 228/.16) 60%,transparent);opacity:var(--e,0)}
 .row{display:flex;flex-wrap:wrap;gap:.6rem}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:3.1rem;padding:0 1.4rem;border-radius:99px;background:var(--ink);color:var(--paper);font:700 1.0625rem Karla,system-ui,sans-serif;text-decoration:none;border:2px solid var(--ink);cursor:pointer}
 .btn:hover{background:var(--sea);border-color:var(--sea)}
@@ -90,7 +90,7 @@ footer{padding:2rem var(--edge) 2.5rem;color:var(--soft);font-size:1rem}footer p
   .say h1{font-size:clamp(2.3rem,min(11vw,6svh),5rem)}.say h2{font-size:clamp(2rem,min(9.5vw,5.4svh),4.2rem)}
   .say.end{top:clamp(4.6rem,10svh,8rem);bottom:auto;width:auto;text-align:left}.say.end h2{font-size:clamp(2rem,min(9.5vw,5svh),4rem)}
   .shade{inset:auto 0 0;width:auto;height:46svh;background:linear-gradient(to top,rgb(246 239 223/.92),rgb(246 239 223/.82) 68%,transparent)}
-  .sky{height:44%;background:linear-gradient(to bottom,rgb(247 241 228/.78),rgb(247 241 228/.62) 62%,transparent)}
+  .sky{height:32%;background:linear-gradient(to bottom,rgb(247 241 228/.45),rgb(247 241 228/.28) 62%,transparent)}
   .hint{display:none}
 }
 @media (max-width:900px){.bench{grid-template-columns:minmax(0,1fr)}}
@@ -136,7 +136,7 @@ calm.addEventListener('change',()=>location.reload());
     <div class="say" data-in=".26" data-out=".39"><h2>The hills come up</h2><p>Each ring of strokes is a climb. On the chart it takes a moment. On foot it takes a morning.</p></div>
     <picture class="stills"><source media="(max-aspect-ratio:9/10)" srcset="frames/m/f060.webp" width="576" height="1024"><img class="stills" src="frames/d/f060.webp" width="1280" height="720" alt="Green land spreading inland from the shore while blue-green paint fills the sea" loading="lazy"></picture>
     <div class="say" data-in=".48" data-out=".59"><h2>Paper turns to shore</h2><p>The land wakes from the coast inwards. The first ink line is now the wet foot of the rocks.</p></div>
-    <picture class="stills"><source media="(max-aspect-ratio:9/10)" srcset="frames/m/f080.webp" width="576" height="1024"><img class="stills" src="frames/d/f080.webp" width="1280" height="720" alt="A small white sailing boat in a green bay under wooded hills" loading="lazy"></picture>
+    <picture class="stills"><source media="(max-aspect-ratio:9/10)" srcset="frames/m/f090.webp" width="576" height="1024"><img class="stills" src="frames/d/f090.webp" width="1280" height="720" alt="A small white sailing boat in a green bay under wooded hills" loading="lazy"></picture>
     <div class="say" data-in=".70" data-out=".82"><h2>The drawing sails</h2><p>That boat was six strokes of a pen. Now it has a wake.</p></div>
     <picture class="stills"><source media="(max-aspect-ratio:9/10)" srcset="frames/m/f119.webp" width="576" height="1024"><img class="stills" src="frames/d/f119.webp" width="1280" height="720" alt="The bay in early sun, the far edge of the chart curling up behind the hills" loading="lazy"></picture>
     <div class="say end" data-in=".925" data-out="2"><h2>Walk it, or sail it</h2><p>Two to five days round one bay.</p><div class="row"><a class="btn" href="#plan">Plan a route</a><button class="btn line" type="button" id="again">Watch again</button></div></div>

@@ -4,7 +4,7 @@
 # Needs: pip install bpy==5.3.1 numpy scipy pillow. Run from this folder.
 #   python scene.py --frames all --out raw/d --w 1280 --h 720 --spp 12 --thr .06      the film, 120 pictures
 #   python scene.py --frames all --out raw/m --w 576 --h 1024 --spp 12 --thr .06      again, framed for phones
-# Finished pictures are skipped, so a render can be stopped and carried on. Then: python grade.py raw/d frames/d 80
+# Finished pictures are skipped, so a render can be stopped and carried on. Then: python grade.py raw/d frames/d (render.sh does both steps)
 import bpy, bmesh, math, sys, os, time, json
 import numpy as np
 from mathutils import Vector
