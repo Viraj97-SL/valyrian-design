@@ -89,4 +89,12 @@ Read the rows for the few you are considering. Each folder also has `still.webp`
 | `leaded-glass` | A leaded window of work: hand-rolled panes with a garden behind them, amber and sea-green borders, words on fired enamel labels, and coloured light thrown down the wall as one sun follows your pointer. |
 | `milled-aluminium` | A calm bento of machined aluminium tiles with diamond-cut chamfers, and live instruments set into them: an engraved chart, a knurled dial, a toggle, indicator pegs, a glass window over a list, one anodised amber tile. |
 | `type-case` | A printer's walnut type case, its compartments sized by what matters most. Lead sorts, a composing stick, a brayer and an ink tin lie in them beside paper labels, with wear on the edges, ink on the boards and dust in the corners. |
+| `card-index` | Questions stand as ruled cards in a polished wooden box with brass fittings. Choose one and it rises out to be read while the cards in front are pushed over and fall back. |
+| `guest-pages` | An open bound book on blue linen. Each page holds one quotation with a name, a date and where it came from. With none to show it says so: no letters yet. |
+| `meter-count` | A brass water meter on two copper pipes against a limewashed wall. One number stands on its drums, and a card tied to a nail beside it says where the number comes from and when it was read. |
+| `price-scale` | An enamel counter scale with brass weights, and beside it a printer that types the exact bill. Put usage on the pan and the needle swings, the pan sinks and the receipt prints line by line, tier by tier. |
+| `tracing-compare` | Two sheets of tracing paper lie on a lit light table, one for each option. Slide them together and everything that matches falls on itself and turns to pencil, leaving only the differences in blue and red. A plain table underneath says the same. |
+| `cookie-choice` | A small slip of cream paper with a plain question and two buttons of exactly the same size and weight. It waits in the corner without blocking the page, and hands the answer to your code. |
+| `slip-undo` | A slip of paper says what was deleted while a beech sand timer runs beside it on an oak table. On a real page it is a 360 pixel slip at the corner with a 48 pixel timer. |
+| `stack-sheet` | A small stack of cream paper with one button printed on the top sheet. Press it and that sheet lifts off the pile, comes to the middle of the screen with a long soft shadow, and goes back where it came from when you are done. |
 <!-- table:end -->

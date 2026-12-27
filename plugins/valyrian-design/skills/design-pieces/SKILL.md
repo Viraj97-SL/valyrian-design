@@ -100,6 +100,14 @@ KB is the piece's own files. Pieces marked three.js share one more file of about
 | `leaded-glass` | Bento | Features or services shown by importance | 198 |  | yes |
 | `milled-aluminium` | Bento | Features or services shown by importance | 100 |  | yes |
 | `type-case` | Bento | Features or services shown by importance | 132 |  | yes |
+| `card-index` | Content | Questions and answers | 288 |  |  |
+| `guest-pages` | Content | Real quotations, with their source | 236 |  |  |
+| `meter-count` | Content | One true number with its source | 341 |  | yes |
+| `price-scale` | Content | Usage pricing | 144 |  |  |
+| `tracing-compare` | Content | Compare two options and show only what differs | 75 |  | yes |
+| `cookie-choice` | Feedback | Ask about optional cookies honestly | 40 |  | yes |
+| `slip-undo` | Feedback | Undo after a delete | 450 |  | yes |
+| `stack-sheet` | Feedback | Confirm or read something in a dialog | 182 |  | yes |
 <!-- table:end -->
 
 ## Use a piece
