@@ -21,7 +21,7 @@ def torso_r(th,z):
 SEAM=math.pi/2           # the seam is at the back
 def theta(): return SEAM+2*math.pi*np.arange(NU-1)/(NU-1)
 def neckline(th): return 1.345+.125*np.cos(th)+.012*np.cos(2*th)
-TRAIN_AT=-.34*math.pi    # the train runs out to the front and to one side
+TRAIN_AT=-.70*math.pi    # the train runs out to the front and to one side
 def hipline(th): return .955+.085*np.cos(th)          # the bodice ends on a diagonal, high under the gathered shoulder
 
 def crest(x): return (1-np.abs(np.sin(x/2)))**1.6      # a soft, narrow ridge with a broad valley

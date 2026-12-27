@@ -7,7 +7,7 @@
 # Units are metres (the drop is drawn large). z is up. The camera looks along +y. f is the film frame, 0 to 119.
 import bpy, math, sys, os, time, json
 import numpy as np
-from mathutils import Vector
+from mathutils import Vector, Matrix
 from bpy_extras.object_utils import world_to_camera_view
 from scipy.interpolate import PchipInterpolator
 HERE=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,HERE)
@@ -103,33 +103,33 @@ def cloth_mat():
     def noise(sx,sy,detail=2):
         mp=g.n('Mapping'); g.l(uv.outputs[0],mp.inputs[0]); mp.inputs['Scale'].default_value=(sx,sy,1)
         t=g.n('TexNoise'); g.l(mp.outputs[0],t.inputs['Vector']); t.inputs['Scale'].default_value=1; t.inputs['Detail'].default_value=detail; return t.outputs[0]
-    streak=noise(520,9)                                        # slubs: the warp is never quite even
+    streak=noise(260,6)                                        # slubs: the warp is never quite even
     b=g.n('BsdfPrincipled'); g.b=b
-    g.set(Anisotropic=.78,Sheen_Weight=.42,Sheen_Roughness=.42,Specular_IOR_Level=.36)
+    g.set(Anisotropic=.82,Sheen_Weight=.55,Sheen_Roughness=.38,Specular_IOR_Level=.5)
     deep=tuple(c*.19 for c in SILK[:2])+(SILK[2]*1.3+.001,1); bright=(min(1,SILK[0]*1.5),SILK[1]*2.2,SILK[2],1)
     tone=rgb(fold,deep,bright)                                 # wine in the folds, vermilion on the crests
     tone=rgb(g.math('MULTIPLY',g.math('POWER',face,2.0),.75,clamp=True),tone,deep)
-    tone=rgb(g.math('MULTIPLY',g.math('SUBTRACT',streak,.5),1.1,clamp=True),tone,bright)
+    tone=rgb(g.math('MULTIPLY',g.math('SUBTRACT',streak,.5),.45,clamp=True),tone,bright)
     g.l(tone,b.inputs['Base Color'])
-    g.l(g.math('MULTIPLY_ADD',streak,.30,.29),b.inputs['Roughness'])
+    g.l(g.math('MULTIPLY_ADD',streak,.10,.33),b.inputs['Roughness'])
     st=DYE[1] if DYE else (1,.30,.16)
     b.inputs['Sheen Tint'].default_value=(*st,1); b.inputs['Specular Tint'].default_value=(*(DYE[1] if DYE else (1,.56,.40)),1)
     tan=g.n('Tangent',direction_type='UV_MAP',uv_map='uv'); g.l(tan.outputs[0],b.inputs['Tangent'])
     # satin weave: fine warp floats, a finer weft under them
-    warp=g.math('SINE',g.math('MULTIPLY',g.math('MULTIPLY_ADD',noise(140,60),.0022,uu),2*math.pi*760)); weft=g.math('SINE',g.math('MULTIPLY',g.math('MULTIPLY_ADD',noise(60,140),.0018,vv),2*math.pi*620))
-    hgt=g.math('MULTIPLY_ADD',warp,.30,g.math('MULTIPLY_ADD',weft,.14,g.math('MULTIPLY_ADD',noise(900,160),.5,streak)))
-    bu=g.n('Bump'); g.l(hgt,bu.inputs['Height']); bu.inputs['Distance'].default_value=.0009
+    warp=g.math('SINE',g.math('MULTIPLY',g.math('MULTIPLY_ADD',noise(140,60),.0022,uu),2*math.pi*2100)); weft=g.math('SINE',g.math('MULTIPLY',g.math('MULTIPLY_ADD',noise(60,140),.0018,vv),2*math.pi*1700))
+    hgt=g.math('MULTIPLY_ADD',warp,.30,g.math('MULTIPLY_ADD',weft,.14,g.math('MULTIPLY',noise(900,160),.3)))
+    bu=g.n('Bump'); g.l(hgt,bu.inputs['Height']); bu.inputs['Distance'].default_value=.0004
     g.l(g.value('WEAVE',.6),bu.inputs['Strength']); g.l(bu.outputs[0],b.inputs['Normal'])
     # light comes through one layer, most near the edges
     edge=g.math('SUBTRACT',1,g.math('MULTIPLY',g.math('MINIMUM',uu,g.math('MINIMUM',g.math('SUBTRACT',1,vv),vv)),14),clamp=True)
     tl=g.n('BsdfTranslucent'); tl.inputs['Color'].default_value=bright
-    silk=g.mix(g.math('MULTIPLY_ADD',edge,.22,.07),b.outputs[0],tl.outputs[0])
+    silk=g.mix(g.math('MULTIPLY_ADD',edge,.36,.07),b.outputs[0],tl.outputs[0])
     # dye into silk, along the ribbon: veil, then warp threads in the veil, then the weft, then the whole cloth
     def ramp(x,a,bb): return g.math('MULTIPLY',g.math('SUBTRACT',x,a),1/(bb-a),clamp=True)
     def thread(c,n,w):
         t=g.math('ABSOLUTE',g.math('SUBTRACT',g.math('FRACT',g.math('MULTIPLY',g.math('MULTIPLY_ADD',noise(30,30),.012,c),n)),.5))
-        return g.math('MULTIPLY',g.math('SUBTRACT',g.math('MULTIPLY',w,.55),t),9,clamp=True)
-    wa=thread(uu,120,ramp(m,.10,.60)); we=thread(vv,240,ramp(m,.38,.80))
+        return g.math('MULTIPLY',g.math('SUBTRACT',g.math('MULTIPLY',w,.56),t),4,clamp=True)
+    wa=thread(uu,175,ramp(m,.10,.60)); we=thread(vv,330,ramp(m,.38,.80))
     cover=g.math('MAXIMUM',g.math('MAXIMUM',wa,we),ramp(m,.72,.96))
     cover=g.math('MULTIPLY',cover,ramp(m,.02,.12))
     g.l(g.mix(cover,tr.outputs[0],silk),g.out.inputs[0])
@@ -185,6 +185,7 @@ def hems(P,on):
             put(STITCH.data.splines[k],np.stack([Q[j],Q[j]*.35+Q[j+1]*.65])); k+=1
     for o in HEMS+[STITCH]: o.data.update_tag()
 
+def crest(x): return (1-np.abs(np.sin(x/2)))**1.6
 def vnoise(x,y,t,seed=0):
     r=np.random.RandomState(seed)
     s=0
@@ -271,35 +272,49 @@ def ribbon(f):
     gathers=np.sin(2*math.pi*(4.2*U+2.3*V)+3.2*vnoise(U*2,V*3,tt*.5,77))*np.clip(.3+1.4*vnoise(U*2.5,V*2,0,78),0,1)
     crumple=vnoise(U*5.5,V*4.5,tt*.6,79)*.55+vnoise(U*13+V*4,V*8,tt*.8,80)*.20
     fz=fz+body*(.55*fine*np.clip(.6+vnoise(U*3,V*2.5,0,76),0,1.3)+.22*soft+.75*gathers+.55*crumple)*.034/max(fold,.02)
+    fine_off=body*(.020*(crest(2*math.pi*(5.5*U+.7*V)+2.6*vnoise(U*2,V*2.2,tt*.3,91))-.3)*np.clip(.65+vnoise(U*3,V*2,0,92),0,1.4)
+                    +.009*(crest(2*math.pi*(12*U-.9*V)+2.0*vnoise(U*3,V*3,tt*.4,93))-.3)*np.clip(vnoise(U*2,V*3,0,94)*2,0,1)
+                    +.0024*vnoise(U*23,V*1.6,0,71)+.0005*vnoise(U*47,V*3.5,0,72))
     off=fz*fold*(.25+.75*np.sin(math.pi*np.clip(V*.9+.05,0,1)))
-    P=C0[:,None,:]+A[:,None,:]*side[...,None]+B[:,None,:]*off[...,None]
+    P=C0[:,None,:]+A[:,None,:]*side[...,None]+B[:,None,:]*(off+fine_off)[...,None]
     return P
 
 def garment_mix(f):
-    return nsmooth((f-81-9*V-2*np.abs(np.sin(math.pi*U*2)))/22)
+    return nsmooth((f-80-5*V)/13)
+def settling(f):
+    return nsmooth((f-86-21*V**1.3)/12)
+def loose(st):
+    # the gown before it has settled: held a little out from the form and turned about it,
+    # with the train still gathered in close, so that it runs out across the floor last of all
+    r=np.hypot(DRESS[...,0],DRESS[...,1]); th=np.arctan2(DRESS[...,1],DRESS[...,0]); o=1-st
+    near=np.minimum(r,.30); far=r-near
+    th=th-o*1.5*(1-nsmooth((r-.3)/.4)*.6)
+    r=near*(1+o*(.30+.45*V))+far*(1-.6*o)+o*(.04+.035*np.sin(5*th+9*V))
+    z=DRESS[...,2]+(o*(.08+.20*V)+o*.04*np.sin(3*th+7*V))*(1-nsmooth(far/.18))+o*.025
+    return np.stack([r*np.cos(th),r*np.sin(th),z],-1)
 
 def cloth_points(f):
     w=garment_mix(f)
-    if f>=116: return DRESS.copy(),w
-    R=ribbon(min(f,100))
-    P=R*(1-w[...,None])+DRESS*w[...,None]
-    # one turn about the stand as it gathers; the top arrives first, the train last
-    ph=2*math.pi*w
-    c,s=np.cos(ph),np.sin(ph)
-    x,y=P[...,0].copy(),P[...,1].copy()
-    P[...,0]=c*x-s*y; P[...,1]=s*x+c*y
+    if f>=119: return DRESS.copy(),w
+    st=settling(f)
+    R=ribbon(min(f,96))
+    P=R*(1-w[...,None])+loose(st)*w[...,None]
+    if f>76:                                                     # never through the form
+        r=np.hypot(P[...,0],P[...,1]); th=np.arctan2(P[...,1],P[...,0]); z=P[...,2]
+        body=np.where(z<1.56,torso_r(th,z)+.007,0)*nsmooth((z-.87)/.12)
+        k=np.maximum(body,r)/np.maximum(r,1e-6); k=1+(k-1)*step(f,76,86)
+        P[...,0]*=k; P[...,1]*=k
     return P,w
 
 def cloth_look(f,w):
     # the change runs along the ribbon from its lower end to the top
     n=vnoise(U*2.5,V*3.0,1.0,9)
-    front=1.22-1.5*((f-47)/27.)                                # where along the ribbon the change has reached
-    m=nsmooth((V-front+.07*n)/.30+.5)
-    if f>=78: m=np.ones_like(m)
+    m=(f-61)/19.+(V-.5)*1.7+.5+.05*n
+    m=np.clip(m+step(f,72,80),0,1)
     ragged=np.clip(.5+.75*vnoise(U*2.6,V*3.2,float(PHASE(f))*1.2,21)+.25*vnoise(U*7,V*5,float(PHASE(f)),23),0,1)
     edge=nsmooth(np.minimum(U,1-U)/(.20*(1-m)+1e-3))
     ends=nsmooth((1-V)/.06)*.6+.4
-    dens=(.03+.55*ragged**3)*edge*ends+.8*np.exp(-((V-1)/.05)**2)*np.exp(-((U-.5)/.18)**2)
+    dens=(.03+.55*ragged**3)*edge*ends+1.8*np.exp(-((V-1)/.07)**2)*np.exp(-((U-.5)/.18)**2)
     dens=dens*(1+ .9*np.exp(-((f-30)/10.)**2))
     dens=dens*(1-(1-nsmooth(V/.20))*.7*(1-step(f,50,64)))
     return dens,np.clip(m,0,1)
@@ -329,7 +344,7 @@ def veil_grid(f,k):
     across=et*np.cos(tw)[...,None]+np.array([0,0,1.])*np.sin(tw)[...,None]
     P=P+across*(q*wid)[...,None]+er*(R*.13*np.sin(2.6*q+5*s+t)*wid/(R*.34+1e-9))[...,None]
     P[...,2]=np.minimum(P[...,2],ZW-.002)
-    fade=step(f,22,27)*(1-step(f,44+k%3*3,57+k%3*3))
+    fade=step(f,24,35)*(1-step(f,44+k%3*3,57+k%3*3))
     lines=np.clip(.5+.9*vnoise(q*4.2+.6*vnoise(q,s*3,t,61),s*1.2,t*.5,62+k),0,1)
     body=np.clip(.55+.7*vnoise(q*1.2,s*5,t,81+k),0,1)
     lines=lines*.75+.25*np.clip(.5+vnoise(q*9,s*5,t,95+k),0,1)
@@ -377,15 +392,17 @@ def bead_state(f):
 def ribbon_head(f):
     P,w=cloth_points(f)
     if f<22.5: return np.array([0,0,ZW-.004])
+    mid=(NU-1)//2
     t=float(w[HEMI,HEMJ])
-    tip=P[NV-1,(NU-1)//2]*(1-t)+P[HEMI,HEMJ]*t
+    jf=mid+(HEMJ-mid)*step(f,84,110); j0=int(jf); j1=min(j0+1,NU-1); k=jf-j0
+    tip=P[HEMI,j0]*(1-k)+P[HEMI,j1]*k
     th=math.atan2(tip[1],tip[0]); out=np.array([math.cos(th),math.sin(th),0])
-    tip=tip+out*.034*t+np.array([0,0,-.007])*(1-t)
+    tip=tip+out*(.006+.028*step(f,108,118))*t+np.array([0,0,-.007])*(1-t)
     tip[2]=max(tip[2],.033*t)                                      # it rests on the floor, just past the hem
     return tip
 def hem_place():
     p=DRESS[-1]; th=np.arctan2(p[:,1],p[:,0])                       # the point of the hem that lies nearest the camera
-    j=int(np.argmin(np.where(p[:,0]<.55,p[:,1]+.25*p[:,0],9)))
+    j=int(np.argmin(np.where(p[:,0]>-.62,p[:,1]-.25*p[:,0],9)))
     return NV-1,j
 HEMI,HEMJ=hem_place()
 
@@ -499,7 +516,12 @@ STAND=[form,pole,neck]; STANDZ=[0,0,0]
 for o in (pole,neck): o.data.set_sharp_from_angle(angle=math.radians(35))
 
 # ---------------- the room: a pale sweep, one window of sun, soft sky ----------------
-g=G('sweep'); g.set(Base_Color=(.80,.785,.76,1),Roughness=.92,Specular_IOR_Level=.15); SWEEP=g.m
+g=G('sweep'); g.set(Roughness=.92,Specular_IOR_Level=.15); SWEEP=g.m
+geo=g.n('NewGeometry'); sp=g.n('SeparateXYZ'); g.l(geo.outputs['Position'],sp.inputs[0])
+right=g.math('MULTIPLY',g.math('SUBTRACT',sp.outputs['X'],-.9),1/2.6,clamp=True)
+dk=g.math('MULTIPLY',g.math('MULTIPLY',right,right),g.math('MULTIPLY_ADD',right,-2,3))
+mx=g.n('Mix',data_type='RGBA'); g.l(g.math('MULTIPLY',dk,g.value('DARK',0.)),mx.inputs[0]); mx.inputs[6].default_value=(.80,.785,.76,1); mx.inputs[7].default_value=(.43,.405,.385,1); g.l(mx.outputs[2],g.b.inputs['Base Color'])
+SW=g
 prof=[(-30.,0.),(5.0,0.)]+[(5.0+2.5*math.sin(a),2.5*(1-math.cos(a))) for a in np.linspace(0,math.pi/2,24)[1:]]+[(7.5,16.)]
 V_=[]
 for y,z in prof: V_+=[(-20,y,z),(20,y,z)]
@@ -516,17 +538,35 @@ t.links.new(rp.outputs[0],bg.inputs[0]); bg.inputs[1].default_value=.55
 
 def area(name,loc,target,sx,sy,power,col):
     l=bpy.data.lights.new(name,'AREA'); l.shape='RECTANGLE'; l.size=sx; l.size_y=sy; l.energy=power; l.color=col
-    o=link(name,l); o.location=loc; o.rotation_euler=(Vector(target)-Vector(loc)).to_track_quat('-Z','Y').to_euler(); o.visible_camera=False; return o
+    o=link(name,l); o.location=loc; o.rotation_euler=(Vector(target)-Vector(loc)).to_track_quat('-Z','Y').to_euler(); o.visible_camera=False; o.visible_transmission=False; return o
 sun=bpy.data.lights.new('sun','SUN'); sun.energy=3.6; sun.angle=math.radians(6); sun.color=(1,.95,.88)
 so=link('sun',sun)
 def aim(o,d): o.rotation_euler=Vector(d).to_track_quat('Z','Y').to_euler()
 aim(so,(-.90,-.28,.34))
-area('sheen',(-1.3,-1.5,2.4),(0,0,.8),.8,.8,30,(1,.96,.92))
+area('sheen',(-1.3,-1.6,2.3),(0,0,.8),1.3,.7,42,(1,.96,.92))
 area('rimR',(1.5,1.0,1.7),(0,0,1.0),.35,1.8,26,(.95,.97,1))
 area('strip',(-1.7,-.9,1.3),(0,0,.9),.12,2.0,13,(1,.97,.93))
 g=G('flag',False); em=g.n('Emission'); em.inputs[0].default_value=(.05,.045,.045,1); g.l(em.outputs[0],g.out.inputs[0])
 flag=mesh('flag',[(1.25,-1.6,0),(1.9,-.1,0),(1.9,-.1,2.1),(1.25,-1.6,2.1)],[(0,1,2,3)],g.m,False)
 flag.visible_camera=False; flag.visible_shadow=False; flag.visible_transmission=False
+def gobo():
+    # a tall window of many panes between the sun and the room: only the shadows of its frame are ever seen
+    g=G('gobo',False); d=g.n('BsdfDiffuse'); d.inputs['Color'].default_value=(0,0,0,1); tr=g.n('BsdfTransparent')
+    sd=Vector((-.90,-.28,.34)).normalized(); c=Vector((.1,0,.75))+sd*3.2
+    rt=Vector((0,0,1)).cross(sd).normalized(); up=sd.cross(rt).normalized()
+    geo=g.n('NewGeometry')
+    def along(axis):
+        x=g.n('VectorMath',operation='DOT_PRODUCT'); g.l(geo.outputs['Position'],x.inputs[0]); x.inputs[1].default_value=axis
+        return g.math('SUBTRACT',x.outputs['Value'],c.dot(axis))
+    def bars(t,first,period,half):
+        k=g.math('FRACT',g.math('DIVIDE',g.math('SUBTRACT',t,first-period/2),period))
+        return g.math('LESS_THAN',g.math('ABSOLUTE',g.math('SUBTRACT',k,.5)),half/period)
+    mask=g.math('MAXIMUM',bars(along(rt),-.95,2.7,.11),bars(along(up),-1.02,2.35,.08))
+    g.l(g.mix(g.math('MULTIPLY',mask,g.value('GOBO',0.)),tr.outputs[0],d.outputs[0]),g.out.inputs[0])
+    q=[c+rt*x+up*y for x,y in ((-12,-7),(12,-7),(12,7),(-12,7))]
+    o=mesh('gobo',q,[(0,1,2,3)],g.m,False); o.visible_camera=False; o.visible_diffuse=False; o.visible_glossy=False; o.visible_transmission=False
+    return [o],g
+GOBO,GG=gobo()
 # the window itself: seen only in reflections and through glass
 def window():
     g=G('pane',False); em=g.n('Emission'); em.inputs[0].default_value=(1,.985,.96,1); em.inputs[1].default_value=16.; g.l(em.outputs[0],g.out.inputs[0])
@@ -555,7 +595,7 @@ def card():
     for i,k in enumerate((1.0,.975,.935)): g.l(g.math('MULTIPLY',val,k),col.inputs[i])
     em=g.n('Emission'); g.l(col.outputs[0],em.inputs[0]); tr=g.n('BsdfTransparent')
     g.l(g.mix(g.value('CFADE',0.),em.outputs[0],tr.outputs[0]),g.out.inputs[0])
-    o=mesh('card',[(-2.5,1.1,1.40),(2.5,1.1,1.40),(2.5,1.1,2.6),(-2.5,1.1,2.6)],[(0,1,2,3)],g.m,False)
+    o=mesh('card',[(-2.5,1.1,1.453),(2.5,1.1,1.453),(2.5,1.1,2.6),(-2.5,1.1,2.6)],[(0,1,2,3)],g.m,False)
     o.visible_diffuse=False; o.visible_shadow=False; o.visible_transmission=False; return o,g
 CARD,CG=card()
 
@@ -569,9 +609,10 @@ CAM=[(0, (-.003,0,1.4715), (-.02,-.33,.048), 105, 9.0),
      (46,(0,0,1.270),      (.012,-1.15,-.050), 60, 5.6),
      (60,(0,0,1.085),      (.020,-2.45,.020),  58, 4.0),
      (74,(0,0,1.090),      (.000,-3.05,.070),  56, 4.0),
-     (88,(0,0,1.000),      (-.02,-3.90,.270),  58, 4.0),
-     (104,(0,0,.840),      (-.02,-5.40,.690),  62, 4.5),
-     (119,(0,0,.690),      (-.02,-6.85,1.14),  64, 5.0)]
+     (88,(0,0,1.000),      (-.02,-4.30,.320),  58, 4.0),
+     (96,(0,0,.820),      (-.02,-6.20,.800),  60, 4.2),
+     (104,(0,0,.740),      (-.02,-6.60,.980),  62, 4.5),
+     (119,(0,0,.690),      (-.02,-7.10,1.20),  64, 5.0)]
 ck=[k[0] for k in CAM]
 TGT=key([(k[0],k[1]) for k in CAM]); DIR=key([(k[0],np.array(k[2])/np.linalg.norm(k[2])) for k in CAM])
 DIST=key([(k[0],math.log(np.linalg.norm(k[2]))) for k in CAM]); LENS=key([(k[0],k[3]) for k in CAM]); FST=key([(k[0],math.log(k[4])) for k in CAM])
@@ -582,6 +623,12 @@ TDIST=key([(0,1.0),(46,1.0),(60,1.10),(88,.82),(119,.70)])
 TX=key([(0,0),(75,0),(119,.17)])
 TRISE=key([(0,0),(60,0),(90,.04),(119,.10)])
 
+lit=bpy.data.collections.new('lit'); sc.collection.children.link(lit)
+for o in list(sc.collection.objects):
+    if o.type in ('MESH','CURVE') and o!=water: lit.objects.link(o)
+for o in sc.collection.objects:
+    if o.type=='LIGHT' and o.data.type=='AREA': o.light_linking.receiver_collection=lit
+
 def setup(f):
     tgt=Vector(TGT(f)); d=Vector(DIR(f)).normalized(); dist=math.exp(float(DIST(f))); lens=float(LENS(f))
     if TALL:
@@ -589,18 +636,26 @@ def setup(f):
         cam.shift_x=0
     else:
         cam.sensor_fit='HORIZONTAL'; cam.lens=lens; cam.shift_x=float(SHIFT(f))
-    close=step(f,48,57)*(1-step(f,63,76))
+    close=step(f,45,53)*(1-step(f,66,83)); quat=None
     if close>0:
-        front=1.22-1.5*((f-47)/27.)
-        p=ribbon(f)[int(np.clip(front,.3,.75)*(NV-1)),NU//2]
-        tgt=tgt.lerp(Vector(p),close); dist=math.exp(math.log(dist)*(1-close)+math.log(.78)*close); lens+=30*close
-    co.location=tgt+d*dist; co.rotation_euler=(-d).to_track_quat('-Z','Y').to_euler()
+        Rb=ribbon(f); i=int(.52*(NV-1)); j=NU//2
+        p=Vector(Rb[i,j]); tv=(Vector(Rb[i+6,j])-Vector(Rb[i-6,j])).normalized(); tu=(Vector(Rb[i,j+12])-Vector(Rb[i,j-12])).normalized()
+        nn=tv.cross(tu).normalized()
+        if nn.dot(d)<0: nn=-nn
+        d=d.slerp((nn*.8+d*.6).normalized(),close) if hasattr(d,'slerp') else d.lerp((nn*.8+d*.6).normalized(),close).normalized()
+        tgt=tgt.lerp(p,close); dist=math.exp(math.log(dist)*(1-close)+math.log(.74)*close); lens+=28*close
+    co.location=tgt+d*dist; q=(-d).to_track_quat('-Z','Y')
+    if close>0:                                                  # roll so that the lower end of the ribbon is on the left
+        right=q@Vector((1,0,0)); up=q@Vector((0,1,0))
+        roll=math.atan2(-tv.dot(up),-tv.dot(right))
+        q=q@Matrix.Rotation(roll*close,3,'Z').to_quaternion()
+    co.rotation_euler=q.to_euler()
     cam.dof.focus_distance=dist-(.006 if f<20 else 0); cam.dof.aperture_fstop=math.exp(float(FST(f)))
     # cloth
     on=f>=23; show(cloth,on); hems(cloth_points(f)[0] if f>=78 else None,f>=78)
     if on:
-        P,w=cloth_points(f); setco(cloth,P); dens,m=cloth_look(f,w); setattr_(cloth,'dens',dens*(.35+.65*step(f,23,27))); setattr_(cloth,'mix',m)
-        CL.t.nodes['WEAVE'].outputs[0].default_value=.5-.15*step(f,85,110)
+        P,w=cloth_points(f); setco(cloth,P); dens,m=cloth_look(f,w); setattr_(cloth,'dens',dens*(.15+.85*step(f,23,33))); setattr_(cloth,'mix',m)
+        CL.t.nodes['WEAVE'].outputs[0].default_value=.5*min(1,(.8/max(.1,(co.location-Vector((0,0,1.0))).length))**2) if f>60 else .4
         setattr_(cloth,'fold',fold_depth(P,np.array(co.location))); thick.show_render=f>=78
     for k,ov in enumerate(veils):
         P,dens,fade=veil_grid(max(f,23),k); fade=fade if f>22 else 0; show(ov,fade>0.001)
@@ -620,6 +675,8 @@ def setup(f):
     up=step(f,68,90)
     for o,z0 in zip(STAND,STANDZ): show(o,up>0); o.location.z=z0-1.75*(1-up)
     show(sweep,True); show(flag,f>=50)
+    k=step(f,78,104); SW.t.nodes['DARK'].outputs[0].default_value=k; GG.t.nodes['GOBO'].outputs[0].default_value=.8*k
+    for o in GOBO: show(o,k>0)
 
 def note_bead(path,f):
     # where the bead is in the picture, for the glint added in grade.py
