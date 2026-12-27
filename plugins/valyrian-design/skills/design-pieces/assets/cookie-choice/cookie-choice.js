@@ -30,7 +30,8 @@ const CSS = `
 .cc-slip{pointer-events:auto;position:relative;width:min(416px,100%);max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow:auto;padding:20px 20px 18px;border-radius:3px;color:#1d1a15;background-color:#f7f2e5;background-image:var(--fibres),linear-gradient(160deg,rgb(255 255 255/.55),rgb(255 255 255/0) 45%,rgb(90 72 40/.07));box-shadow:0 1px 2px rgb(30 25 10/.35),0 22px 36px -18px rgb(20 15 0/.55),0 0 0 1px rgb(60 50 30/.14)}
 .cc-title{margin:0 0 6px;font-size:18px;line-height:1.25;font-weight:700}
 .cc-text{margin:0;font-size:15px;line-height:1.5}
-.cc-title,.cc-text,.cc details,.cc a{overflow-wrap:anywhere;hyphens:auto}
+.cc-title,.cc-text,.cc details,.cc a{overflow-wrap:anywhere;hyphens:auto;hyphenate-limit-chars:14 6 6}
+.cc-title{hyphens:manual}
 .cc a{color:#173f9c}
 .cc details{margin-top:8px;font-size:14px;line-height:1.45}
 .cc summary{cursor:pointer;min-height:32px;padding:6px 0;width:fit-content;text-decoration:underline;text-underline-offset:3px}
@@ -38,7 +39,7 @@ const CSS = `
 .cc dl div{padding:7px 0;border-bottom:1px dashed rgb(29 26 21/.35)}
 .cc dt{font-weight:700}.cc dd{margin:0}
 .cc-buttons{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));grid-auto-rows:1fr;gap:10px;margin-top:14px}
-.cc button{font:700 15px/1.25 cc-sans,system-ui,sans-serif;min-height:48px;padding:8px 12px;border-radius:3px;border:1.5px solid #1d1a15;background:transparent;color:#1d1a15;cursor:pointer;overflow-wrap:anywhere;hyphens:auto}
+.cc button{font:700 15px/1.25 cc-sans,system-ui,sans-serif;min-height:48px;padding:8px 12px;border-radius:3px;border:1.5px solid #1d1a15;background:transparent;color:#1d1a15;cursor:pointer;overflow-wrap:anywhere;hyphens:auto;hyphenate-limit-chars:14 6 6}
 .cc button:hover{background:#1d1a15;color:#f8f4e9}
 .cc button[aria-disabled=true]{opacity:.7;cursor:progress}
 .cc :focus-visible{outline:3px solid #1a4fc4;outline-offset:3px}

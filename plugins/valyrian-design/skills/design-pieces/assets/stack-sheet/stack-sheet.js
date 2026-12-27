@@ -34,8 +34,8 @@ const CSS = `
 .ss-leaf:nth-child(2){transform:translate(-4px,8px) rotate(-1.7deg);filter:brightness(.94)}
 .ss-leaf:nth-child(3){transform:translate(2px,4px) rotate(.8deg);filter:brightness(.97)}
 .ss-top{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:28px;padding:26px 26px 24px;box-shadow:0 1px 2px rgb(30 25 10/.35),0 4px 9px -3px rgb(30 25 10/.3)}
-.ss-note{margin:0;font-size:19px;line-height:1.4;overflow-wrap:anywhere;hyphens:auto}
-.ss button{font:600 17px/1.2 ss-serif,Georgia,serif;min-height:46px;min-width:46px;padding:10px 20px;border-radius:3px;border:1.5px solid #1d1a15;background:transparent;color:#1d1a15;cursor:pointer;overflow-wrap:anywhere;hyphens:auto}
+.ss-note{margin:0;font-size:19px;line-height:1.4;overflow-wrap:anywhere;hyphens:auto;hyphenate-limit-chars:14 6 6}
+.ss button{font:600 17px/1.2 ss-serif,Georgia,serif;min-height:46px;min-width:46px;padding:10px 20px;border-radius:3px;border:1.5px solid #1d1a15;background:transparent;color:#1d1a15;cursor:pointer;overflow-wrap:anywhere;hyphens:auto;hyphenate-limit-chars:14 6 6}
 .ss button:hover{background:rgb(29 26 21/.07)}
 .ss button:focus-visible{outline:3px solid #1a4fc4;outline-offset:3px}
 .ss .ss-primary{background:#1d1a15;color:#f8f4e9}.ss .ss-primary:hover{background:#38332a}
@@ -46,10 +46,10 @@ const CSS = `
 .ss-dialog.ss-leaving::backdrop{opacity:0}
 .ss-card{display:flex;flex-direction:column;max-height:inherit;box-shadow:0 2px 3px rgb(20 15 5/.3),0 40px 70px -18px rgb(10 10 0/.6)}
 .ss-head{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;padding:22px 22px 10px 28px}
-.ss-title{margin:6px 0 0;font-size:clamp(22px,5.5vw,28px);line-height:1.15;font-weight:600;overflow-wrap:anywhere;hyphens:auto;min-width:0}
+.ss-title{margin:6px 0 0;font-size:clamp(22px,5.5vw,28px);line-height:1.15;font-weight:600;overflow-wrap:anywhere;hyphens:manual;min-width:0}
 .ss-title:focus{outline:none}.ss-title:focus-visible{outline:3px solid #1a4fc4;outline-offset:3px}
 .ss .ss-x{border-color:transparent;padding:0;font-size:26px;font-weight:400;flex:none}
-.ss-body{overflow:auto;overscroll-behavior:contain;padding:4px 28px 18px;font-size:17px;line-height:1.55;min-height:3em;overflow-wrap:anywhere;hyphens:auto}
+.ss-body{overflow:auto;overscroll-behavior:contain;padding:4px 28px 18px;font-size:17px;line-height:1.55;min-height:3em;overflow-wrap:anywhere;hyphens:auto;hyphenate-limit-chars:14 6 6}
 .ss-body:focus-visible{outline:3px solid #1a4fc4;outline-offset:-3px}
 .ss-body p{margin:0 0 .8em}
 .ss-error{margin:0;padding:0 28px;color:#8c2415;font-weight:600;line-height:1.4}.ss-error:not(:empty){padding-bottom:12px}

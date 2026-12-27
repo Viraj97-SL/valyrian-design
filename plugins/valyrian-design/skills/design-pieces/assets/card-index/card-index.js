@@ -16,7 +16,7 @@ import { matches, slug } from './search.js';
 
 const file = (f) => new URL(f, import.meta.url).href;
 /* The box photograph: positions as fractions of the picture. Written by the bake script. */
-const GEO = {"ratio":1.72228,"left":0.11623,"right":0.88377,"frontTop":0.47614,"backTop":0.0189,"label":[0.31808,0.57682,0.67868,0.67651]};
+const GEO = {"ratio":1.6,"left":0.11623,"right":0.88377,"frontTop":0.56133,"backTop":0.13656,"label":[0.31808,0.65486,0.67868,0.74748]};
 
 const DEFAULTS = { items: null, label: 'Questions', searchLabel: 'Search the questions', open: null, hash: true };
 const WORDS = {
@@ -29,12 +29,13 @@ const NOISE = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg
 const CSS = `
 @font-face{font-family:'ci-slab';src:url("${file('besley.woff2')}") format('woff2');font-weight:400 900;font-display:swap}
 @font-face{font-family:'ci-serif';src:url("${file('ebgaramond.woff2')}") format('woff2');font-weight:400 800;font-display:swap}
-.cindex{container-type:inline-size;max-width:46rem;margin:0 auto;color:#201a14;font-family:'ci-serif',Georgia,serif;text-align:left}
+.cindex{overflow:clip;isolation:isolate;background:linear-gradient(#af775d 0 55%,#c3b6a4 55%);color:#201a14;font-family:'ci-serif',Georgia,serif;text-align:left}
 .cindex *{box-sizing:border-box}
+.cindex-col{max-width:46rem;margin:0 auto;padding-top:1rem}
 .cindex-find{display:flex;flex-wrap:wrap;gap:.3rem .8rem;align-items:center;justify-content:center;padding:0 1rem 1rem}
-.cindex-find label{font:600 .95rem 'ci-slab',serif}
+.cindex-find label{font:700 .95rem 'ci-slab',serif;color:#1c1008}
 .cindex-find input{font:1.05rem 'ci-serif',serif;color:#201a14;background:#f6efdf;border:1px solid #6b5138;border-radius:.3rem;padding:.55rem .7rem;width:min(20rem,100%);min-height:2.75rem}
-.cindex-find output{flex-basis:100%;text-align:center;font-size:.95rem;min-height:1.3em}
+.cindex-find output{flex-basis:100%;text-align:center;font-size:1.05rem;font-weight:600;color:#1c1008;min-height:1.3em}
 .cindex-stage{position:relative;padding:0 .75rem}
 .cindex-up{min-height:13rem;transition:height .35s cubic-bezier(.3,.7,.3,1);display:flex;align-items:flex-end;justify-content:center}
 .cindex-up p{margin:0 0 2rem;font-style:italic;font-size:1.15rem;text-align:center}
@@ -42,22 +43,29 @@ const CSS = `
 .cindex-box>*{grid-area:1/1}
 .cindex-box img{display:block;width:100%;height:auto;align-self:end;user-select:none;pointer-events:none}
 .cindex-front{position:relative;z-index:2}
+/* the table and wall: the same camera as the box, more than twice as wide */
+.cindex-table{position:relative;align-self:end;width:100%;pointer-events:none}
+.cindex-table::before{content:'';position:absolute;z-index:-1;left:-100vw;right:-100vw;top:-100vh;bottom:0;background:linear-gradient(#af775d 0 calc(100% - 9rem),#c3b6a4 calc(100% - 9rem))}
+.cindex-box .cindex-table img{position:absolute;bottom:0;left:-62.5%;width:225%;max-width:none;height:175%;-webkit-mask-image:linear-gradient(90deg,#0000,#000 5% 95%,#0000),linear-gradient(#0000,#000 6% 96%,#0000);mask-image:linear-gradient(90deg,#0000,#000 5% 95%,#0000),linear-gradient(#0000,#000 6% 96%,#0000);-webkit-mask-composite:source-in;mask-composite:intersect}
 .cindex-well{align-self:start;justify-self:start;display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;overscroll-behavior:contain;z-index:1}
 .cindex-well::before{content:'';margin-top:auto}
 .cindex-well details{margin:0;flex:none}
-.cindex summary{list-style:none;cursor:pointer}
+.cindex summary{list-style:none;cursor:pointer;hyphens:manual}
 .cindex summary::-webkit-details-marker{display:none}
 .cindex-paper{background-color:#f4ecd9;background-image:${NOISE}}
-.cindex-well details:not([open]){transform-origin:50% 100%;margin-top:-2px}
-.cindex-well details:not([open])>summary{position:relative;display:flex;align-items:center;min-height:2.6rem;padding:.35rem .8rem .55rem;font:600 .95rem/1.25 'ci-slab',serif;border-radius:.3rem .3rem 0 0;box-shadow:0 -.18rem .5rem rgb(40 16 0/.38),inset 0 1px 0 #fffaf0,0 1.7rem 0 #e9dcbd;overflow-wrap:anywhere;hyphens:auto}
+.cindex-well details:not([open]){transform-origin:50% 100%;margin-top:-2px;rotate:var(--lean,0deg)}
+.cindex-well details:not([open])>summary{position:relative;display:flex;align-items:center;min-height:2.6rem;padding:.35rem .8rem .55rem;font:600 .95rem/1.25 'ci-slab',serif;border-radius:.3rem .3rem 0 0;background-image:linear-gradient(104deg,rgb(255 248 225/.55) 0 30%,rgb(255 248 225/0) 46%,rgb(110 62 22/.13) 72%,rgb(110 62 22/.04)),${NOISE},${NOISE};background-size:100% 100%,120px,47px;border-top:1px solid #fffdf4;border-right:2px solid #b7a27c;border-left:1px solid #fbf3df;box-shadow:0 -1px 0 #cdbb95,0 -.45rem .7rem -.1rem rgb(52 22 0/.34),0 -.1rem .15rem rgb(52 22 0/.28),0 1.7rem 0 #e4d6b5;overflow-wrap:anywhere}
 .cindex-well details:not([open]):nth-of-type(even)>summary{background-color:#efe4ca}
 .cindex-well details[data-first]:not([open]){margin-top:1.45rem}
-.cindex-well details[data-first]:not([open])>summary::before{content:attr(data-tab);position:absolute;bottom:100%;left:var(--tab);max-width:11rem;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:.2rem .9rem 0;font-size:.85rem;background:#dfc48f ${NOISE};border-radius:.45rem .45rem 0 0;box-shadow:0 -.1rem .3rem rgb(40 16 0/.25)}
+.cindex-well details[data-first]:not([open])>summary::before{content:attr(data-tab);position:absolute;bottom:100%;left:var(--tab);max-width:11rem;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:.2rem .9rem 0;font-size:.85rem;background:linear-gradient(105deg,rgb(255 245 205/.5),rgb(120 70 10/.16)),${NOISE},${NOISE} #d9bb80;background-size:100% 100%,120px,53px,auto;border-top:1px solid #f6e3b4;border-right:2px solid #a8894f;border-radius:.45rem .45rem 0 0;box-shadow:0 -.25rem .45rem -.1rem rgb(52 22 0/.35)}
 .cindex-well details:not([open])>summary:hover{translate:0 -.3rem;background-color:#fbf5e6}
-.cindex details[open]{position:absolute;z-index:4;left:0;right:0;top:0;margin:0 auto;width:min(36rem,calc(100% - 1.5rem));border-radius:.35rem;box-shadow:0 1.2rem 2rem -.6rem rgb(40 12 0/.5),0 .1rem .3rem rgb(40 12 0/.3),inset 0 1px 0 #fffaf0;transform-origin:50% 100%}
-.cindex details[open]>summary{padding:1rem 3.4rem .55rem 1.2rem;font:700 1.25rem/1.3 'ci-slab',serif;border-bottom:2px solid #a23a2c;overflow-wrap:anywhere;hyphens:auto;cursor:default;min-height:3.4rem}
+.cindex details[open]{position:absolute;z-index:4;left:0;right:0;top:0;margin:0 auto;width:min(36rem,calc(100% - 1.5rem));border-radius:.35rem;filter:drop-shadow(0 .1rem .15rem rgb(50 18 0/.3));rotate:-.5deg;transform-origin:50% 100%}
+/* the foot of the chosen card curls a little: its corners lift off their shadow */
+.cindex details[open]::before,.cindex details[open]::after{content:'';position:absolute;z-index:-1;bottom:.55rem;width:45%;height:1.6rem;box-shadow:0 .8rem .7rem rgb(50 18 0/.45)}
+.cindex details[open]::before{left:.5rem;rotate:-3.2deg}.cindex details[open]::after{right:.5rem;rotate:3.2deg}
+.cindex details[open]>summary{border-radius:.35rem .35rem 0 0;border-top:1px solid #fffdf4;background-image:linear-gradient(104deg,rgb(255 248 225/.55) 0 30%,rgb(255 248 225/0) 46%,rgb(110 62 22/.13) 72%,rgb(110 62 22/.04)),${NOISE};padding:1rem 3.4rem .55rem 1.2rem;font:700 1.25rem/1.3 'ci-slab',serif;border-bottom:2px solid #a23a2c;overflow-wrap:anywhere;cursor:default;min-height:3.4rem}
 .cindex details[open]>summary::before{content:attr(data-tab);display:block;font:400 .9rem 'ci-serif',serif;font-style:italic;color:#5c4a38}
-.cindex-answer{padding:0 1.2rem 1.1rem;font-size:1.18rem;line-height:1.7rem;background-image:repeating-linear-gradient(transparent 0 calc(1.7rem - 1px),rgb(70 105 150/.3) 0 1.7rem);border-radius:0 0 .35rem .35rem;overflow-wrap:anywhere}
+.cindex-answer{hyphens:auto;hyphenate-limit-chars:14 6 6;padding:0 1.2rem 1.1rem;font-size:1.18rem;line-height:1.7rem;background-image:repeating-linear-gradient(transparent 0 calc(1.7rem - 1px),rgb(70 105 150/.3) 0 1.7rem);border-radius:0 0 50% 50%/0 0 .7rem .7rem;box-shadow:inset 0 -.9rem .8rem -.7rem rgb(255 253 240/.95),inset 0 -1.7rem 1rem -1rem rgb(130 85 30/.22);border-bottom:2px solid #c3ae85;overflow-wrap:anywhere}
 .cindex-answer>*{margin:0 0 1.7rem}.cindex-answer>:last-child{margin-bottom:0}
 .cindex-answer a{color:#1d2c6b}
 .cindex-back{position:absolute;right:.4rem;top:.4rem;width:2.75rem;height:2.75rem;border:0;background:none;color:#3c2a1a;font:1.6rem/1 'ci-serif',serif;cursor:pointer;border-radius:50%}
@@ -85,7 +93,7 @@ export function mount(element, options = {}) {
     return d;
   }) : original.filter((n) => n.nodeName === 'DETAILS');
 
-  const root = el('div', 'cindex'), find = el('div', 'cindex-find'), uid = `cindex-${Math.random().toString(36).slice(2, 8)}`;
+  const root = el('div', 'cindex'), col = el('div', 'cindex-col'), find = el('div', 'cindex-find'), uid = `cindex-${Math.random().toString(36).slice(2, 8)}`;
   const input = el('input', '', { id: uid, type: 'search', autocomplete: 'off' }), count = el('output', '', { htmlFor: uid });
   find.append(el('label', '', { htmlFor: uid, textContent: o.searchLabel }), input, count);
   const stage = el('div', 'cindex-stage'), up = el('div', 'cindex-up'), hint = el('p'), box = el('div', 'cindex-box'), well = el('div', 'cindex-well');
@@ -97,9 +105,13 @@ export function mount(element, options = {}) {
   const [x0, y0, x1, y1] = GEO.label, H = 1 / GEO.ratio;
   Object.assign(label.style, { marginLeft: pc(x0), width: pc(x1 - x0), height: pc((y1 - y0) * H), marginTop: pc(y0 * H) });
   Object.assign(well.style, { marginLeft: pc(GEO.left), width: pc(GEO.right - GEO.left), });
-  box.append(el('img', '', { src: file('box.webp'), alt: '', width: 1200, height: Math.round(1200 * H) }), well,
+  const table = el('div', 'cindex-table');
+  table.style.aspectRatio = GEO.ratio;
+  table.append(el('img', '', { src: file('scene.webp'), alt: '' }));
+  box.append(table, well,
     el('img', 'cindex-front', { src: file('front.webp'), alt: '', width: 1200, height: Math.round(1200 * H) }), label);
-  stage.append(up, box); root.append(find, stage);
+  stage.append(up, box); col.append(find, stage);
+  root.append(col);
 
   // remember what we add, so destroy() can hand the client's markup back
   const added = [];
@@ -141,8 +153,9 @@ export function mount(element, options = {}) {
     let need = 0, whole = 0;
     [...well.children].filter((d) => !d.hidden && !d.open).reverse().forEach((d, k) => {
       d.style.marginInline = `${Math.min(k, 8) * .45}%`;
+      d.style.setProperty('--lean', `${[.22, -.3, .12, -.14, .34, -.2][k % 6]}deg`);
       need += d.offsetHeight + (d.hasAttribute('data-first') ? 1.45 * rem : -2);
-      if (need <= front + 12 * rem) whole = need;
+      if (need <= front + 9.5 * rem) whole = need;
     });
     const rise = Math.ceil(Math.max(0, whole - front));
     box.style.paddingTop = `${rise}px`;

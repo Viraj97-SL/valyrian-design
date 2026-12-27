@@ -67,8 +67,8 @@ const CSS = `
 .pscale-slip{margin-top:auto;background:#f7f4ec;padding:1.4em .9em 1em;box-shadow:0 .2em .8em rgb(0 0 0/.3);
  clip-path:polygon(0 .45em,4% 0,8% .45em,12% 0,16% .45em,20% 0,24% .45em,28% 0,32% .45em,36% 0,40% .45em,44% 0,48% .45em,52% 0,56% .45em,60% 0,64% .45em,68% 0,72% .45em,76% 0,80% .45em,84% 0,88% .45em,92% 0,96% .45em,100% 0,100% 100%,0 100%)}
 .pscale table{width:100%;border-collapse:collapse;font:inherit;color:inherit}
-.pscale caption{font-size:1.3em;letter-spacing:.06em;text-transform:uppercase;padding-bottom:.5em}
-.pscale td,.pscale th{padding:.16em 0;text-align:left;vertical-align:top;font-weight:400;overflow-wrap:anywhere;hyphens:auto}
+.pscale caption{hyphens:manual;font-size:1.3em;letter-spacing:.06em;text-transform:uppercase;padding-bottom:.5em}
+.pscale td,.pscale th{padding:.16em 0;text-align:left;vertical-align:top;font-weight:400;overflow-wrap:anywhere;hyphens:auto;hyphenate-limit-chars:14 6 6}
 .pscale td:last-child{text-align:right;white-space:nowrap;padding-left:.8em;overflow-wrap:normal}
 .pscale small{display:block;font-size:max(11px,.85em);color:#444751}
 .pscale tr.rule>*{border-top:1px dashed #555a66;padding-top:.45em}

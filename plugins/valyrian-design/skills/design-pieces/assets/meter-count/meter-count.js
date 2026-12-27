@@ -33,7 +33,7 @@ const CSS = `
   mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent),linear-gradient(#000 80%,transparent);
   -webkit-mask-composite:source-in;mask-composite:intersect}
 .mc-face{position:absolute;inset:calc(var(--f)*.08);border-radius:50%;color:#15181d;font-family:mc-archivo,system-ui,sans-serif;text-align:center}
-.mc-unit,.mc-label,.mc-since{position:absolute;left:14%;right:14%;margin:0;overflow-wrap:anywhere;hyphens:auto;line-height:1.15}
+.mc-unit,.mc-label,.mc-since{position:absolute;left:14%;right:14%;margin:0;overflow-wrap:anywhere;hyphens:auto;hyphenate-limit-chars:14 6 6;line-height:1.15}
 .mc-unit{overflow-wrap:normal;hyphens:manual;bottom:66%;font-weight:750;font-size:calc(var(--f)*.066);letter-spacing:.14em;text-transform:uppercase}
 .mc-label{top:66%;font-weight:500;font-size:calc(var(--f)*.058)}
 .mc-since{position:static;font-weight:500;font-size:.8em;color:#3b4048;margin-top:.25em}
@@ -47,7 +47,7 @@ const CSS = `
 .mc-glint{position:absolute;inset:-1%;width:102%;height:102%;mix-blend-mode:screen;opacity:.55;pointer-events:none}
 .mc-card{position:relative;box-sizing:border-box;flex:none;width:min(86cqw,300px);padding:34px 24px 20px;color:#171a20;text-align:left;
   background:#efe6d0 var(--mc-grain);background-size:300px;background-blend-mode:soft-light;border-radius:2px;
-  font-family:mc-besley,Georgia,serif;box-shadow:0 1px 1px rgb(30 20 5/.4),10px 16px 22px -10px rgb(30 20 5/.6);overflow-wrap:anywhere;hyphens:auto}
+  font-family:mc-besley,Georgia,serif;box-shadow:0 1px 1px rgb(30 20 5/.4),10px 16px 22px -10px rgb(30 20 5/.6);overflow-wrap:anywhere;hyphens:auto;hyphenate-limit-chars:14 6 6}
 .mc-card::before{content:'';position:absolute;top:11px;left:50%;width:9px;height:9px;margin-left:-4.5px;border-radius:50%;background:#2b2114;box-shadow:inset 0 1px 2px #000}
 .mc-nail{position:absolute;left:50%;bottom:calc(100% - 17px);width:34px;height:55px;margin-left:-17px;pointer-events:none}
 .mc-card h3{margin:0 0 10px;padding-bottom:9px;font-size:20px;line-height:1.2;font-weight:700;border-bottom:1.5px solid #9c3426}

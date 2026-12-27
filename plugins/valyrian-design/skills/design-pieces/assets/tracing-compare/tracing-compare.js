@@ -28,15 +28,16 @@ const CSS = `
 .tc{box-sizing:border-box;font-family:tc-grotesk,system-ui,sans-serif;background:var(--stage,#23282b);color:var(--on,#eef0ea);padding:clamp(12px,3vw,36px);text-align:left}
 .tc *{box-sizing:border-box}
 .tc-bed{position:relative;border-radius:14px;padding:10px;background:linear-gradient(160deg,#c9ccce,#777d81 30%,#b4b8ba 62%,#5f6569);box-shadow:0 30px 60px -20px rgb(0 0 0/.6),0 0 90px -10px rgb(255 244 214/.22);max-width:1040px;margin:0 auto}
-.tc-glass{position:relative;overflow:hidden;border-radius:6px;isolation:isolate;background:radial-gradient(120% 90% at 50% 45%,#fffdf4 0%,#f8f4e4 55%,#e4e1d3 100%);box-shadow:inset 0 2px 10px rgb(60 55 40/.28);touch-action:pan-y}
-.tc-sheet{position:absolute;left:0;top:0;padding:18px 18px 22px;color:#17181c;background:#f6f6f0 var(--fibres);mix-blend-mode:multiply;box-shadow:0 0 0 1px rgb(80 80 65/.2),0 8px 18px -8px rgb(60 55 30/.45);border-radius:2px;will-change:transform}
+.tc-glass{position:relative;overflow:hidden;border-radius:6px;isolation:isolate;background:radial-gradient(75% 70% at 50% 46%,#fff 0%,#fffdf0 30%,#efe9d2 62%,#c6c1ac 100%);box-shadow:inset 0 0 40px rgb(70 62 40/.3),inset 0 2px 10px rgb(60 55 40/.3);touch-action:pan-y}
+.tc-sheet{position:absolute;left:0;top:0;padding:18px 18px 22px;color:#17181c;background:linear-gradient(97deg,rgb(120 128 118/.1),rgb(255 255 255/0) 14%,rgb(120 128 118/.09) 31%,rgb(255 255 255/0) 47%,rgb(120 128 118/.07) 68%,rgb(255 255 255/0) 83%,rgb(120 128 118/.13)),var(--fibres),#e6e9e1;mix-blend-mode:multiply;box-shadow:0 0 0 1px rgb(80 80 65/.22),inset 0 0 22px rgb(95 105 92/.16),0 10px 20px -9px rgb(60 55 30/.5);border-radius:3px 26px 4px 34px/3px 7px 4px 10px;will-change:transform}
+.tc-sheet::after{content:"";position:absolute;right:0;bottom:0;width:58px;height:58px;border-radius:inherit;background:linear-gradient(315deg,rgb(110 112 96/.3),rgb(255 255 250/.55) 26%,rgb(255 255 255/0) 55%);pointer-events:none}
 .tc-sheet.tc-b{cursor:grab}
 .tc-dragging .tc-sheet{cursor:grabbing;transition:none!important}
 .tc-glide .tc-sheet{transition:transform .9s cubic-bezier(.3,1.25,.4,1)}
 .tc-glide .tc-glass{transition:height .7s cubic-bezier(.4,0,.2,1)}
 .tc-tape{position:absolute;top:-9px;left:50%;width:74px;height:20px;margin-left:-37px;background:rgb(214 196 140/.55) var(--fibres);transform:rotate(-2deg)}
 .tc-cross{position:absolute;width:13px;height:13px;background:linear-gradient(#555 0 0) 50% 0/1px 100% no-repeat,linear-gradient(#555 0 0) 0 50%/100% 1px no-repeat}
-.tc-row{display:grid;grid-template-columns:minmax(0,42%) minmax(0,58%);gap:0 10px;align-items:center;padding:7px 0;border-bottom:1px solid rgb(60 60 50/.2);position:relative;hyphens:auto;overflow-wrap:anywhere;line-height:1.25}
+.tc-row{display:grid;grid-template-columns:minmax(0,42%) minmax(0,58%);gap:0 10px;align-items:center;padding:7px 0;border-bottom:1px solid rgb(60 60 50/.2);position:relative;hyphens:auto;hyphenate-limit-chars:14 6 6;overflow-wrap:anywhere;line-height:1.25}
 .tc-label{font-size:14px;font-weight:500;padding-right:2px}
 .tc-val{display:grid;font-size:16px;font-weight:700;min-height:2.6em;align-content:center;text-align:center}
 .tc-a-ink{color:#0b3478}.tc-b-ink{color:#94230c}
@@ -51,12 +52,14 @@ const CSS = `
 .tc button[aria-pressed=true]{background:var(--on,#eef0ea);color:var(--stage,#23282b);border-color:var(--on,#eef0ea)}
 .tc input[type=range]{flex:1 1 180px;min-height:44px;accent-color:var(--on,#eef0ea);margin:0}
 .tc button:focus-visible,.tc input:focus-visible{outline:3px solid var(--focus,#ffd66b);outline-offset:3px}
-.tc table{border-collapse:collapse;margin:28px auto 0;width:100%;max-width:720px;font-size:15px;line-height:1.35;table-layout:fixed;hyphens:auto;overflow-wrap:anywhere}
-.tc caption{text-align:left;padding-bottom:8px;font-weight:700}
+.tc table{border-collapse:collapse;margin:28px auto 0;width:100%;max-width:720px;font-size:15px;line-height:1.35;table-layout:fixed;hyphens:auto;hyphenate-limit-chars:14 6 6;overflow-wrap:anywhere}
+.tc-head,.tc caption{hyphens:manual;text-align:left;padding-bottom:8px;font-weight:700}
 .tc th,.tc td{text-align:left;vertical-align:top;padding:9px 8px 9px 0;border-bottom:1px solid color-mix(in srgb,currentColor 28%,transparent)}
 .tc thead th{border-bottom-width:2px;border-bottom-color:currentColor}
 .tc tbody th{font-weight:400}
 .tc td{font-weight:700}.tc td.tc-both{font-weight:400}
+.tc{container-type:inline-size}
+@container (max-width:520px){.tc-controls{flex-direction:column;align-items:stretch;max-width:320px}.tc input[type=range]{flex:none;width:100%}}
 .tc-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media (prefers-reduced-motion:reduce){.tc-glide .tc-sheet,.tc-glide .tc-glass{transition:none}}
 @media (forced-colors:active){.tc-glass,.tc-sheet{forced-color-adjust:none}}

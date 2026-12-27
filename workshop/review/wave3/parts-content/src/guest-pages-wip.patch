@@ -1,0 +1,291 @@
+diff --git a/plugins/valyrian-design/skills/design-pieces/assets/guest-pages/guest-pages.js b/plugins/valyrian-design/skills/design-pieces/assets/guest-pages/guest-pages.js
+index 8e238bf..e73a582 100644
+--- a/plugins/valyrian-design/skills/design-pieces/assets/guest-pages/guest-pages.js
++++ b/plugins/valyrian-design/skills/design-pieces/assets/guest-pages/guest-pages.js
+@@ -13,8 +13,46 @@
+ import { check, day } from './letters.js';
+ 
+ const file = (f) => new URL(f, import.meta.url).href;
+-/* The page rectangles in the photograph, as fractions. Written by the bake script. */
+-const GEO = {"ratio":1.39664,"left":[0.02492,0.03008,0.48584,0.87217],"right":[0.48584,0.03008,0.9502,0.87217]};
++/* The camera of the photograph, written by the bake script: where it stood and how it looked. */
++const CAM = /*cam*/null;
++/* The book in the camera's units: page size, and how high a page lies u of the way from the gutter. */
++const PW = 4.6, PH = 6, lift = (u) => 0.16 + 0.78 * (1 - Math.exp(-u * 7)) - 0.36 * u * u;
++/* Pages are laid out at this size in CSS pixels and then tipped onto the photograph. */
++const W = 460, H = 600, STRIPS = 12;
++/* The photograph is 3000 x 1200; the column shows the 1500 x 1080 round the book. */
++const FRAME = { w: 1500, h: 1080, x: 750, y: 60, focal: 50 / 36 * 3000, cx: 1500, cy: 600 };
++
++/** A point of the book's world, as fractions of the column: [x of its width, y of its height]. */
++export function project([x, y, z]) {
++  const d = [x - CAM.eye[0], y - CAM.eye[1], z - CAM.eye[2]], dot = (a) => d[0] * a[0] + d[1] * a[1] + d[2] * a[2];
++  const depth = dot(CAM.ahead);
++  return [(FRAME.cx + FRAME.focal * dot(CAM.right) / depth - FRAME.x) / FRAME.w, (FRAME.cy - FRAME.focal * dot(CAM.up) / depth - FRAME.y) / FRAME.h];
++}
++
++/** CSS matrix3d that carries a w by h box onto four points (tl, tr, br, bl). */
++function quad(w, h, p) {
++  const [[x0, y0], [x1, y1], [x2, y2], [x3, y3]] = p;
++  const dx1 = x1 - x2, dx2 = x3 - x2, sx = x0 - x1 + x2 - x3, dy1 = y1 - y2, dy2 = y3 - y2, sy = y0 - y1 + y2 - y3;
++  const den = dx1 * dy2 - dx2 * dy1, g = (sx * dy2 - dx2 * sy) / den, k = (dx1 * sy - sx * dy1) / den;
++  return `matrix3d(${(x1 - x0 + g * x1) / w},${(y1 - y0 + g * y1) / w},0,${g / w},${(x3 - x0 + k * x3) / h},${(y3 - y0 + k * y3) / h},0,${k / h},0,0,1,0,${x0},${y0},0,1)`;
++}
++
++/**
++ * The turning leaf as a curve of short straight pieces. t runs 0 to 1 from lying on the right to lying on
++ * the left; the free edge lags behind the gutter edge in the middle of the turn, which is the curl.
++ * Returns STRIPS + 1 points [x, z] from the gutter outwards.
++ */
++export function curl(t, strips = STRIPS) {
++  const turn = Math.PI * t, lag = 1.25 * Math.sin(Math.PI * t), out = [[0, lift(0)]];
++  const flat = Math.abs(1 - 2 * t) ** 3; // near either end the leaf takes the shape of the pages under it
++  for (let i = 0; i < strips; i++) {
++    const a = Math.min(Math.PI, Math.max(0, turn - lag * ((i + 0.5) / strips) * (t < 0.5 ? 1 : 0.8)));
++    const [x, z] = out[i], step = PW / strips;
++    const rest = lift((i + 1) / strips) - lift(i / strips);
++    out.push([x + step * Math.cos(a), z + step * Math.sin(a) + rest * flat]);
++  }
++  return out;
++}
+ 
+ const DEFAULTS = { letters: null, label: 'Letters from our guests', locale: 'en-GB', write: null };
+ const WORDS = {
+@@ -24,42 +62,38 @@ const WORDS = {
+ 
+ const CSS = `
+ @font-face{font-family:'gp-book';src:url("${file('literata.woff2')}") format('woff2');font-weight:200 900;font-display:swap}
+-.gpages{container-type:inline-size;max-width:62rem;margin:0 auto;font-family:'gp-book',Georgia,serif;color:#1d1b22;text-align:left}
++.gpages{position:relative;overflow:clip;container-type:inline-size;isolation:isolate;background:#7b929e;font-family:'gp-book',Georgia,serif;color:#1d1b22;text-align:left}
+ .gpages *{box-sizing:border-box}
+-.gpages-view{position:relative;overflow:hidden;aspect-ratio:${GEO.ratio};container-type:inline-size;touch-action:pan-y}
+-.gpages-world{position:absolute;inset:0;perspective:220cqw}
+-.gpages-world>img{display:block;width:100%;height:100%;pointer-events:none;user-select:none}
+-.gpages-page,.gpages-face{position:absolute;display:flex;flex-direction:column;padding:4.2cqw 4cqw 2.6cqw;font-size:max(13px,2cqw);overflow:hidden}
+-.gpages-page[data-side=left]{padding-right:4.4cqw}.gpages-page[data-side=right]{padding-left:4.6cqw}
+-.gpages-text{flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin}
+-.gpages figure{margin:0}
+ .gpages [hidden]{display:none!important}
+-.gpages blockquote{margin:0;line-height:1.55;font-size:1.14em;overflow-wrap:anywhere;hyphens:auto}
++.gpages-view{position:relative;max-width:var(--gpages-width,64rem);margin:0 auto;aspect-ratio:${FRAME.w / FRAME.h};touch-action:pan-y}
++.gpages-world{position:absolute;left:0;top:0;width:100%;aspect-ratio:${FRAME.w / FRAME.h}}
++.gpages-world>img{position:absolute;left:-50%;top:-5.556%;width:200%;height:111.111%;max-width:none;pointer-events:none;user-select:none;-webkit-mask-image:linear-gradient(90deg,#0000,#000 6% 94%,#0000);mask-image:linear-gradient(90deg,#0000,#000 6% 94%,#0000)}
++.gpages-page,.gpages-strip{position:absolute;left:0;top:0;transform-origin:0 0}
++.gpages-page,.gpages-sheet{width:${W}px;height:${H}px;display:flex;flex-direction:column;padding:34px 40px 22px;font-size:18px}
++.gpages-page[data-side=left]{padding-right:50px}.gpages-page[data-side=right],.gpages-sheet[data-side=right]{padding-left:50px}
++.gpages-sheet[data-side=left]{padding-right:50px}
++.gpages-text{flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin;display:flex;flex-direction:column}
++.gpages figure{margin:auto 0}
++.gpages blockquote{margin:0;line-height:1.45;font-size:1.3em;overflow-wrap:anywhere;hyphens:auto;hyphenate-limit-chars:14 6 6}
+ .gpages blockquote::before{content:'“';display:block;font-size:2.6em;line-height:.75;color:#8a2f24}
+-.gpages blockquote p{margin:0 0 .6em}
+-.gpages figcaption{margin-top:.9em;border-top:2px solid #8a2f24;padding-top:.6em;font-size:.92em;line-height:1.45;color:#3d3944;overflow-wrap:anywhere}
+-.gpages figcaption b{display:block;font-size:1.2em;color:#14255a}
++.gpages blockquote p{margin:0 0 .5em}
++.gpages figcaption{margin-top:.7em;border-top:2px solid #8a2f24;padding-top:.55em;font-size:max(.78em,15px);line-height:1.4;color:#34303b;overflow-wrap:anywhere}
++.gpages figcaption b{display:block;font-size:1.25em;color:#14255a}
+ .gpages figcaption span{display:block}
+ .gpages figcaption a{color:#14255a}
+-.gpages-folio{margin:.6em 0 0;font-size:.82em;color:#4a4552;text-align:right}
+-.gpages-page[data-side=left] .gpages-folio{text-align:left}
+-.gpages-empty{margin:auto 0;text-align:center;font-size:1.05em;line-height:1.6}
+-.gpages-empty strong{display:block;font-size:1.7em;font-weight:600;margin-bottom:.5em}
+-.gpages-empty a{display:inline-block;color:#14255a;font-size:1.2em;padding:.6em 0}
+-.gpages-leaf{position:absolute;transform-style:preserve-3d;z-index:2;pointer-events:none}
+-.gpages-face{inset:0;backface-visibility:hidden;background:linear-gradient(90deg,#b9b5ae,#d0cdc6 14%,#d3d0c9 80%,#c9c6bf);box-shadow:0 0 1.5cqw rgb(20 10 0/.28);width:100%;height:100%}
+-.gpages-face[data-back]{transform:rotateY(180deg)}
+-.gpages-bar{display:flex;gap:1rem;align-items:center;justify-content:center;flex-wrap:wrap;padding:.8rem 1rem;font-size:1rem}
+-.gpages-bar button{font:600 1rem 'gp-book',Georgia,serif;min-height:2.75rem;padding:0 1.2rem;color:#1d1b22;background:#e4e1da;border:1px solid #4a3a3a;border-radius:.3rem;cursor:pointer}
+-.gpages-bar button[aria-disabled=true]{opacity:.45;cursor:default}
+-.gpages-bar p{margin:0;min-width:13ch;text-align:center;background:#e4e1da;border-radius:.3rem;padding:.2rem .7rem}
+-.gpages :focus-visible{outline:3px solid #14255a;outline-offset:2px}
+-@container (max-width:599px){
+- .gpages-view{aspect-ratio:${(0.505 * GEO.ratio).toFixed(3)}}
+- .gpages-world{width:198%;left:-93%;right:auto}
+- .gpages-page,.gpages-face{font-size:max(14px,2.05cqw);padding:4cqw 3.4cqw 2.4cqw 4.4cqw}
+- .gpages-page[data-side=left]{visibility:hidden}
+-}
++.gpages-folio{margin:.6em 0 0;font-size:15px;color:#4a4552;text-align:right}
++.gpages [data-side=left] .gpages-folio{text-align:left}
++.gpages-empty{margin:auto 0;text-align:center;font-size:21px;line-height:1.55}
++.gpages-empty strong{hyphens:manual;display:block;font-size:1.7em;font-weight:600;margin-bottom:.5em}
++.gpages-empty a{display:inline-block;color:#14255a;font-size:1.1em;padding:.6em 0}
++.gpages-strip{overflow:hidden;pointer-events:none;backface-visibility:visible}
++.gpages-sheet{position:absolute;top:0}
++.gpages-strip>i{position:absolute;inset:0;background:#2a1c10}
++.gpages-bar{position:relative;display:flex;gap:1rem;align-items:center;justify-content:center;flex-wrap:wrap;padding:.4rem 1rem 1.1rem;font-size:1rem}
++.gpages-bar button{font:600 1rem 'gp-book',Georgia,serif;min-height:2.75rem;padding:0 1.2rem;color:#1d1b22;background:#ece8df;border:1px solid #4a3a3a;border-radius:.3rem;box-shadow:0 .2rem .4rem rgb(10 20 30/.35);cursor:pointer}
++.gpages-bar button[aria-disabled=true]{opacity:.5;cursor:default}
++.gpages-bar p{margin:0;min-width:13ch;text-align:center;background:#ece8df;border-radius:.3rem;padding:.2rem .7rem}
++.gpages :focus-visible{outline:3px solid #0d1b45;outline-offset:2px}
+ @media (forced-colors:active){.gpages-page{border:1px solid CanvasText}}
+ `;
+ 
+@@ -83,8 +117,7 @@ export function mount(element, options = {}) {
+   const root = el('section', 'gpages');
+   root.setAttribute('aria-label', o.label);
+   const view = el('div', 'gpages-view'), world = el('div', 'gpages-world');
+-  const rect = (node, [x0, y0, x1, y1]) => Object.assign(node.style, { left: `${x0 * 100}%`, top: `${y0 * 100}%`, width: `${(x1 - x0) * 100}%`, height: `${(y1 - y0) * 100}%` });
+-  const pages = ['left', 'right'].map((side) => { const p = el('div', 'gpages-page'); p.dataset.side = side; rect(p, GEO[side]); return p; });
++  const pages = ['left', 'right'].map((side) => { const p = el('div', 'gpages-page'); p.dataset.side = side; return p; });
+   world.append(el('img', '', { src: file('book.webp'), alt: '' }), ...pages);
+   view.append(world);
+   const bar = el('div', 'gpages-bar'), status = el('p');
+@@ -94,9 +127,27 @@ export function mount(element, options = {}) {
+   root.append(view, bar);
+   element.replaceChildren(root);
+ 
+-  let index = 0, leaf = null, motion = null, dead = false;
++  let index = 0, leaf = null, raf = 0, dead = false;
+   const single = () => root.clientWidth < 600;
+   const per = () => (single() ? 1 : 2);
++  const ZP = lift(0.45);
++  const at = (x, y, z) => { const [u, v] = project([x, y, z]); return [u * world.clientWidth, v * world.clientHeight]; };
++  const corners = (x0, z0, x1, z1) => [at(x0, PH / 2, z0), at(x1, PH / 2, z1), at(x1, -PH / 2, z1), at(x0, -PH / 2, z0)];
++
++  /* one page fills a phone; the whole spread fills anything wider */
++  function place() {
++    if (single()) {
++      const l = project([-0.16, 0, ZP])[0], r = project([PW + 0.2, 0, ZP])[0], k = 1 / (r - l);
++      world.style.width = `${k * 100}%`; world.style.left = `${-l * k * 100}%`;
++      view.style.aspectRatio = `${(r - l) * FRAME.w / FRAME.h}`;
++    } else { world.style.width = world.style.left = ''; view.style.aspectRatio = ''; }
++    world.style.top = '';
++    pages[0].hidden = single();
++    pages[0].style.transform = quad(W, H, corners(-PW, ZP, 0, ZP));
++    pages[1].style.transform = quad(W, H, corners(0, ZP, PW, ZP));
++  }
++  /* how large one layout pixel of a page is on screen */
++  const scale = () => (at(PW, 0, ZP)[0] - at(0, 0, ZP)[0]) / W || 1;
+ 
+   function letter(i) {
+     const l = letters[i];
+@@ -119,17 +170,17 @@ export function mount(element, options = {}) {
+     return [box];
+   }
+   const content = (at, side) => (letters.length ? letter(single() ? at : at + side) : empty(side));
+-  const show = (side, nodes) => { const page = single() ? pages[1] : pages[side]; page.replaceChildren(...nodes); shrink(page); };
++  const show = (side, nodes) => { const page = single() ? pages[1] : pages[side]; page.replaceChildren(...nodes); fit(page); };
+ 
+-  /* a long letter is set smaller, down to about 12px, and after that the page scrolls */
+-  function shrink(page) {
++  /* a short letter is set large enough to fill its page; a long one smaller, down to 13px on screen, then it scrolls */
++  function fit(page) {
+     const text = page.querySelector('.gpages-text');
+     page.style.fontSize = '';
+     if (!text) return;
+-    let size = parseFloat(getComputedStyle(page).fontSize);
+-    const least = Math.max(12, size * .7);
+-    if (size < 13) page.style.fontSize = `${(size = 13)}px`;
+-    while (text.scrollHeight > text.clientHeight + 1 && size > least) page.style.fontSize = `${(size -= .5)}px`;
++    const least = 13 / scale();
++    let size = Math.max(30, least);
++    page.style.fontSize = `${size}px`;
++    while (text.scrollHeight > text.clientHeight + 1 && size > least) page.style.fontSize = `${(size -= 1)}px`;
+     if (text.scrollHeight > text.clientHeight + 1) { text.tabIndex = 0; text.setAttribute('role', 'region'); text.setAttribute('aria-label', letters[index]?.name ?? o.label); }
+   }
+   function labels() {
+@@ -139,9 +190,10 @@ export function mount(element, options = {}) {
+     prev.setAttribute('aria-disabled', index === 0);
+     next.setAttribute('aria-disabled', index + per() >= n);
+   }
+-  function still() { motion?.cancel(); motion = null; leaf?.remove(); leaf = null; }
++  function still() { cancelAnimationFrame(raf); raf = 0; leaf?.forEach((n) => n.node.remove()); leaf = null; }
+   function draw() {
+     still();
++    place();
+     index = Math.min(Math.max(0, index - (index % per())), Math.max(0, letters.length - 1));
+     pages[0].replaceChildren();
+     if (!single()) show(0, content(index, 0));
+@@ -150,6 +202,38 @@ export function mount(element, options = {}) {
+     labels();
+   }
+ 
++  /* the leaf: STRIPS slivers, each with the old words on its face and the new on its back */
++  function build(front, back, backSide) {
++    const w = W / STRIPS;
++    return Array.from({ length: STRIPS }, (_, i) => {
++      const node = el('div', 'gpages-strip'), shade = el('i');
++      node.setAttribute('aria-hidden', 'true'); node.inert = true;
++      Object.assign(node.style, { width: `${w + 1}px`, height: `${H}px` });
++      const faces = [[front, 'right', i * w], [back, backSide, W - (i + 1) * w]].map(([nodes, side, offset]) => {
++        const sheet = el('div', 'gpages-sheet'); sheet.dataset.side = side;
++        sheet.append(...nodes()); sheet.style.left = `${-offset}px`;
++        node.append(sheet);
++        return sheet;
++      });
++      node.append(shade); world.append(node);
++      for (const f of faces) fit(f);
++      return { node, shade, faces };
++    });
++  }
++  function pose(t) {
++    const line = curl(t);
++    leaf.forEach(({ node, shade, faces }, i) => {
++      const [x0, z0] = line[i], [x1, z1] = line[i + 1];
++      // past upright the sliver shows its back
++      const back = at(x1, 0, z1)[0] < at(x0, 0, z0)[0];
++      faces[0].hidden = back; faces[1].hidden = !back;
++      node.style.transform = quad(W / STRIPS, H, back ? corners(x1, z1, x0, z0) : corners(x0, z0, x1, z1));
++      node.style.zIndex = 2 + Math.round((z0 + z1) * 20);
++      const tilt = Math.atan2(z1 - z0, x1 - x0);
++      shade.style.opacity = (0.3 * Math.sin(Math.min(Math.PI, Math.max(0, tilt))) ** 2).toFixed(3);
++    });
++  }
++
+   function go(to) {
+     const step = per();
+     to = Math.min(Math.max(0, to - (to % step)), Math.max(0, letters.length - 1 - ((letters.length - 1) % step)));
+@@ -159,21 +243,19 @@ export function mount(element, options = {}) {
+     const from = index; index = to;
+     if (calm.matches) draw();
+     else {
+-      const one = single(), side = one || forward ? 1 : 0;
+-      leaf = el('div', 'gpages-leaf'); rect(leaf, GEO[side ? 'right' : 'left']);
+-      leaf.style.transformOrigin = side ? '0 50%' : '100% 50%';
+-      leaf.setAttribute('aria-hidden', 'true'); leaf.inert = true;
+-      const front = el('div', 'gpages-face'), back = el('div', 'gpages-face'); back.dataset.back = '';
+-      // the page in the air carries the old words on one side and the new on the other
+-      front.append(...content(one && !forward ? to : from, one ? 0 : side));
+-      back.append(...(one ? [] : content(to, 1 - side)));
+-      leaf.append(front, back); world.append(leaf);
+-      if (!one) { show(side, content(to, side)); } else if (forward) show(1, content(to, 0));
+-      const turned = `rotateY(${side ? -180 : 180}deg)`, lifted = `rotateY(${side ? -90 : 90}deg) translateZ(1px) skewY(${side ? -4 : 4}deg)`;
+-      const frames = [{ transform: 'rotateY(0deg)' }, { transform: lifted }, { transform: turned }];
+-      // on one page the leaf comes back in from the gutter when going back
+-      motion = leaf.animate(one && !forward ? frames.reverse() : frames, { duration: 700, easing: 'cubic-bezier(.45,.05,.3,1)', fill: 'forwards' });
+-      motion.onfinish = () => draw();
++      const one = single(), lo = forward ? from : to, hi = forward ? to : from;
++      // the leaf in the air is the same sheet either way: it lies on the right before a turn on, on the left after it
++      leaf = build(() => content(lo, one ? 0 : 1), () => (one ? [] : content(hi, 0)), 'left');
++      if (!one) { show(0, content(forward ? from : to, 0)); show(1, content(forward ? to : from, 1)); } else show(1, content(hi, 0));
++      const start = performance.now(), ease = (p) => p * p * (3 - 2 * p);
++      pose(forward ? 0 : 1);
++      const frame = (now) => {
++        const p = Math.min(1, (now - start) / 900);
++        if (p >= 1) { draw(); return; }
++        pose(forward ? ease(p) : 1 - ease(p));
++        raf = requestAnimationFrame(frame);
++      };
++      raf = requestAnimationFrame(frame);
+       labels();
+     }
+     if (held) (forward ? next : prev).focus({ preventScroll: true });
+diff --git a/plugins/valyrian-design/skills/design-pieces/assets/guest-pages/index.html b/plugins/valyrian-design/skills/design-pieces/assets/guest-pages/index.html
+index 41334c2..ef23ee9 100644
+--- a/plugins/valyrian-design/skills/design-pieces/assets/guest-pages/index.html
++++ b/plugins/valyrian-design/skills/design-pieces/assets/guest-pages/index.html
+@@ -5,10 +5,10 @@
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <title>Guest pages</title>
+ <style>
+-  html { background: #8fa3b0; }
++  html { background: #7b929e; }
+   body { margin: 0; min-height: 100vh; display: grid; align-content: center; font: 1.05rem/1.55 Georgia, serif; color: #1d1b22; }
+-  main { width: 100%; max-width: min(62rem, calc((100vh - 6rem) * 1.39)); margin: 0 auto; padding: 1rem 0; }
+-  @media (max-width: 700px) { main { max-width: 100%; } }
++  main { width: 100%; min-width: 0; --gpages-width: max(40rem, calc((100vh - 6rem) * 1.389)); }
++  @media (max-width: 700px) { main { --gpages-width: 100%; } }
+   /* without JavaScript the letters are plain quotations */
+   main > figure { margin: 1rem; padding: 1rem 1.2rem; background: #e4e1da; }
+   main > figure > blockquote { margin: 0; }

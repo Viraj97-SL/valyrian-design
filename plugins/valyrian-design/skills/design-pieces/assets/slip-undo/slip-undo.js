@@ -51,7 +51,7 @@ const CSS = `
 .su-toast .su-shade{width:48px;height:64px;position:static;grid-area:1/1}
 .su-toast .su-glass{grid-area:1/1}
 .su-slip{position:relative;box-sizing:border-box;min-width:0;background:#f5efe0 var(--su-grain);background-size:300px;background-blend-mode:soft-light;
-  padding:14px 14px 20px 14px;overflow-wrap:anywhere;hyphens:auto;
+  padding:14px 14px 20px 14px;overflow-wrap:anywhere;hyphens:auto;hyphenate-limit-chars:14 6 6;
   --teeth:conic-gradient(from 135deg at top,#0000,#000 1deg 89deg,#0000 90deg) bottom/10px 51% repeat-x,linear-gradient(#000 0 0) top/100% calc(100% - 4.9px) no-repeat;
   -webkit-mask:var(--teeth);mask:var(--teeth)}
 .su-toast .su-slip{border-radius:0 3px 0 0;padding-left:8px;--teeth:none}
