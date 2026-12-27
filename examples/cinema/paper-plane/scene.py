@@ -8,7 +8,7 @@
 import bpy, bmesh, math, os, sys, time, random
 import numpy as np
 from mathutils import Vector, Matrix
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFont, ImageFilter
 import sky
 
 argv = sys.argv[1:]
@@ -40,7 +40,7 @@ def track(keys, p):
 # ---------------------------------------------------------------- the writing
 PW, PH = 2048, 1400                          # covers x in [-.5,.5] (nose to the right) and y in [-.34,.34]
 def write_page():
-    ink = Image.new('L', (PW, PH), 0); d = ImageDraw.Draw(ink)
+    ink = Image.new('L', (PW, PH), 0)
     f = ImageFont.truetype(os.path.join(HERE, 'fonts', 'caveat.woff2'), 82)
     lines = ['Dear you,', 'the spare room is made up and the kettle works.', 'Come and see the sea before the summer goes.',
              'Take the early flight, sit by the window,', 'and watch for the sun over the clouds.',
@@ -48,10 +48,22 @@ def write_page():
              'as much as we always think.', 'With love, and the porch light on,', 'M.']
     rnd = random.Random(7)
     for i, line in enumerate(lines):
-        y = 190 + i * 98
-        d.text((150 + rnd.randint(-20, 30), y), line, font=f, fill=232)
+        x = 150. + rnd.randint(-20, 30); y = 190. + i * 98; slope = rnd.uniform(-.008, .006); drift = 0.
+        press = rnd.uniform(215, 245)
+        for ch in line:
+            # every letter is drawn on its own, a little different each time
+            g = Image.new('L', (130, 150), 0); ImageDraw.Draw(g).text((30, 25), ch, font=f, fill=int(min(255, press + rnd.uniform(-35, 15))),
+                                                                  stroke_width=1 if rnd.random() < .12 else 0, stroke_fill=200)
+            k = rnd.uniform(.93, 1.07)
+            g = g.resize((int(130 * k), int(150 * rnd.uniform(.94, 1.07))), Image.BICUBIC).rotate(rnd.uniform(-3.5, 3.5), resample=Image.BICUBIC)
+            drift = drift * .8 + rnd.uniform(-1.6, 1.6)
+            ink.paste(255, (int(x - 30 * k), int(y + (x - 150) * slope + drift - 25)), g)
+            x += f.getlength(ch) * rnd.uniform(.97, 1.04)
     ink = ink.rotate(1.1, resample=Image.BICUBIC)
-    a = np.asarray(ink, np.float32) / 255.
+    # the pen gives more ink in some places than others
+    n = np.random.default_rng(5).random((PH // 14 + 2, PW // 14 + 2)).astype(np.float32)
+    n = np.asarray(Image.fromarray(n).resize((PW, PH), Image.BICUBIC))
+    a = np.asarray(ink, np.float32) / 255. * np.clip(.62 + .6 * n, 0, 1)
     # creases: the two folds that make the dart, as soft dark lines in the green channel
     cr = Image.new('L', (PW, PH), 0); c = ImageDraw.Draw(cr)
     def P(x, y): return ((x + .5) * PW, (.34 - y) / .68 * PH)
@@ -68,12 +80,88 @@ def write_page():
 def write_name():
     """one line of the letter, in the same hand, which the finished craft carries along its side"""
     im = Image.new('L', (1600, 150), 0); d = ImageDraw.Draw(im)
-    f = ImageFont.truetype(os.path.join(HERE, 'fonts', 'caveat.woff2'), 132)
+    f = ImageFont.truetype(os.path.join(HERE, 'fonts', 'caveat.woff2'), 140)
     d.text((800, 72), 'Come and see the sea', font=f, fill=255, anchor='mm', stroke_width=2, stroke_fill=255)
-    a = np.asarray(im, np.float32)[::-1] / 255.
-    out = bpy.data.images.new('name', 1600, 150, alpha=True, float_buffer=True); out.colorspace_settings.name = 'Non-Color'
-    out.pixels.foreach_set(np.stack([a, a, a, np.ones_like(a)], -1).astype(np.float32).ravel()); out.pack()
+    a = np.asarray(im, np.float32) / 255.
+    return image('name', np.stack([a, a, a, np.ones_like(a)], -1))
+
+def image(name, top_down):
+    h, w = top_down.shape[:2]
+    out = bpy.data.images.new(name, w, h, alpha=True, float_buffer=True); out.colorspace_settings.name = 'Non-Color'
+    out.alpha_mode = 'CHANNEL_PACKED'
+    out.pixels.foreach_set(top_down[::-1].astype(np.float32).ravel()); out.pack()
     return out
+
+# the painted skins. red: glass; green: joints in the metal; blue: light behind a window; alpha: grime
+class Skin:
+    def __init__(s, w, h):
+        s.w, s.h = w, h
+        s.c = [Image.new('L', (w, h), 0) for _ in range(4)]
+        s.d = [ImageDraw.Draw(i) for i in s.c]
+    def P(s, u, v): return (u * s.w, (1 - v) * s.h)
+    def line(s, pts, width=3, val=255, ch=1): s.d[ch].line([s.P(*q) for q in pts], fill=val, width=width, joint='curve')
+    def poly(s, pts, val=255, ch=0): s.d[ch].polygon([s.P(*q) for q in pts], fill=val)
+    def rrect(s, u0, v0, u1, v1, r, ch, val=255, outline=0):
+        (x0, y0), (x1, y1) = s.P(u0, v1), s.P(u1, v0)
+        if outline: s.d[ch].rounded_rectangle((x0, y0, x1, y1), r, outline=val, width=outline)
+        else: s.d[ch].rounded_rectangle((x0, y0, x1, y1), r, fill=val)
+    def streak(s, u, v, length, width, val, rnd):
+        # grime drawn out towards the tail (or the trailing edge) from a joint
+        n = 14
+        for i in range(n):
+            k = i / n
+            s.d[3].line([s.P(u - length * k, v), s.P(u - length * (k + 1 / n), v + rnd.uniform(-.002, .002))], fill=int(val * (1 - k)), width=width)
+    def done(s, name): return image(name, np.stack([np.asarray(i.filter(ImageFilter.GaussianBlur(.8)), np.float32) / 255 for i in s.c], -1))
+
+def body_skin():
+    k = Skin(4096, 640); rnd = random.Random(21)
+    # cabin windows: small, rounded, evenly spaced, a few with the blind part way down
+    u = .315; i = 0
+    while u < .80:
+        k.rrect(u - .0042, .604, u + .0042, .668, 13, 1, 235)                         # the frame
+        k.rrect(u - .0031, .611, u + .0031, .661, 9, 0)
+        k.rrect(u - .0031, .611, u + .0031, .661, 9, 2, 255 if rnd.random() < .7 else 90)
+        if i % 7 in (2, 5):
+            drop = .661 - rnd.choice((.022, .034, .050))
+            k.rrect(u - .0031, drop, u + .0031, .661, 6, 0, 0); k.rrect(u - .0031, drop, u + .0031, .661, 6, 2, 45)
+        u += .0165; i += 1
+    # flight deck: three framed panes each side, meeting over the nose
+    panes = ([(.892, .815), (.925, .880), (.921, .992), (.893, .992)], [(.866, .755), (.888, .800), (.889, .968), (.868, .930)],
+             [(.838, .735), (.862, .748), (.864, .908), (.850, .880)])
+    for q in panes:
+        k.poly(q, 255, 0); k.line(q + [q[0]], 9)
+    for u0, u1, v0, v1 in ((.806, .826, .42, .74), (.268, .288, .46, .76)):              # doors
+        k.rrect(u0, v0, u1, v1, 26, 1, 255, 5); k.line([(u0 + .004, .62), (u0 + .009, .62)], 6)
+        k.streak(u0, v0 + .02, .09, 7, 120, rnd)
+    k.rrect(.565, .56, .582, .70, 12, 1, 170, 3)                                        # over-wing exit
+    for u in (.10, .17, .245, .34, .43, .52, .63, .72, .785, .835, .955):
+        k.line([(u, 0), (u, 1 if u < .83 or u > .93 else .70)], 3, 170)
+        for _ in range(9): k.streak(u, rnd.uniform(.02, .55), rnd.uniform(.02, .07), rnd.randint(2, 5), rnd.randint(40, 110), rnd)
+    for v in (.24, .50): k.line([(.06, v), (.95, v)], 3, 130)
+    for _ in range(260):                                                                  # fasteners and access hatches
+        u, v = rnd.uniform(.08, .83), rnd.uniform(.05, .52)
+        if rnd.random() < .06: k.rrect(u, v, u + .008, v + .04, 6, 1, 160, 2)
+        else: k.d[1].point(k.P(u, v), fill=200)
+    return k.done('bodyskin')
+
+def wing_skin():
+    """u: root to tip, v: 0 at the trailing edge, 1 at the leading edge"""
+    k = Skin(2048, 640); rnd = random.Random(33)
+    k.line([(.12, .85), (.90, .85)], 5)                                                    # slats
+    for u in (.12, .31, .50, .70, .90): k.line([(u, .85), (u, 1)], 5)
+    k.line([(.08, .27), (.60, .27), (.62, .27)], 5)                                        # flaps
+    k.line([(.63, .24), (.88, .24)], 5)                                                    # aileron
+    for u in (.08, .34, .60, .63, .88): k.line([(u, 0), (u, .27 if u < .62 else .24)], 5)
+    for u in (.16, .27, .38, .49): k.rrect(u, .30, u + .095, .41, 5, 1, 190, 3)            # spoilers
+    for v in (.52, .70): k.line([(.06, v), (.93, v)], 2, 120)
+    for i in range(1, 9): k.line([(i * .11, .42), (i * .11, .85)], 2, 120)
+    for _ in range(330):
+        u = rnd.uniform(.08, .9); v = rnd.choice((.26, .30, .42, .84, .52))
+        for i in range(10):
+            a = rnd.uniform(.05, .2)
+            k.d[3].line([k.P(u, v - a * i / 10), k.P(u + .001, v - a * (i + 1) / 10)], fill=int(rnd.uniform(20, 75) * (1 - i / 10)), width=rnd.randint(1, 4))
+    for u in np.linspace(.08, .9, 90): k.d[1].point(k.P(u, .82), fill=220)
+    return k.done('wingskin')
 
 # ---------------------------------------------------------------- materials
 class G:
@@ -110,75 +198,95 @@ def mat(name, color, rough=.6, metal=0., coat=0., emit=None, es=0.):
     if emit: g.set(Emission_Color=(*emit, 1), Emission_Strength=es)
     return g.m
 
-def craft_material(page, name):
-    """paper where m = 0, painted metal where m = 1; the writing and the leading edge stay"""
-    g = G('craft'); m = g.attr('m').outputs['Fac']; edge = g.attr('edge').outputs['Fac']; win = g.attr('win').outputs['Fac']
+def craft_material(page, name, bskin, wskin):
+    """paper to begin with. The paint runs out from the folds, the joints show where the folds were,
+    and the letter stays as a faint mark under the paint"""
+    g = G('craft'); m = g.attr('m').outputs['Fac']; edge = g.attr('edge').outputs['Fac']
+    front = g.attr('front').outputs['Fac']; thin = g.attr('thin').outputs['Fac']
+    mm = g.math('MULTIPLY', g.math('SUBTRACT', g.math('MULTIPLY', m, 1.7), front), 2.0, True)
     pc = g.attr('pc').outputs['Vector']
     mp = g.n('Mapping'); g.l(pc, mp.inputs[0])
     mp.inputs['Scale'].default_value = (1., 1 / .68, 1.); mp.inputs['Location'].default_value = (.5, .5, 0)
-    tex = g.n('TexImage'); tex.image = page; tex.extension = 'CLIP'; g.l(mp.outputs[0], tex.inputs[0])
-    sep = g.n('SeparateColor'); g.l(tex.outputs['Color'], sep.inputs[0])
-    top = g.attr('top').outputs['Fac']
-    ink = g.math('MULTIPLY', sep.outputs[0], top, True)
-    crease = g.math('MULTIPLY', sep.outputs[1], g.math('SUBTRACT', 1., m), True)
+    def tex(img, vec):
+        t = g.n('TexImage'); t.image = img; t.extension = 'CLIP'; g.l(vec, t.inputs[0]); return t
+    def chans(t):
+        s = g.n('SeparateColor'); g.l(t.outputs['Color'], s.inputs[0]); return s.outputs
+    pg = chans(tex(page, mp.outputs[0]))
+    bt, wt = tex(bskin, g.attr('buv').outputs['Vector']), tex(wskin, g.attr('wuv').outputs['Vector'])
+    b, w = chans(bt), chans(wt)
+    glass = g.math('MULTIPLY', b[0], mm, True)
+    joint = g.math('MULTIPLY', g.math('MAXIMUM', b[1], w[1]), mm, True)
+    lit = g.math('MULTIPLY', g.math('MULTIPLY', b[2], b[0] if False else mm), 1.0, True)
+    grime = g.math('MULTIPLY', g.math('MAXIMUM', bt.outputs['Alpha'], wt.outputs['Alpha']), mm, True)
+    ink = g.math('MULTIPLY', pg[0], g.attr('top').outputs['Fac'], True)
+    crease = pg[1]
     tc = g.n('TexCoord')
     fib = g.noise(pc, 420, 5, .65); blot = g.noise(pc, 9, 3, .6)
     paper = g.mix(g.math('MULTIPLY_ADD', fib, .9, True), (.66, .60, .49), (.82, .77, .66))
     paper = g.mix(g.math('MULTIPLY', blot, .35), paper, (.70, .62, .47))
     paper = g.mix(g.math('MULTIPLY', crease, .45), paper, (.38, .32, .24))
-    paint = g.mix(g.math('MULTIPLY', g.noise(pc, 26, 2, .5), .4), (.72, .72, .735), (.60, .62, .66))
-    ps = g.n('SeparateXYZ'); g.l(pc, ps.inputs[0])
-    seams = g.math('MAXIMUM', g.math('LESS_THAN', g.math('PINGPONG', ps.outputs[0], .047), .00075), g.math('LESS_THAN', g.math('PINGPONG', ps.outputs[1], .083), .0007))
-    paint = g.mix(g.math('MULTIPLY', seams, .55), paint, (.30, .32, .36))
-    base = g.mix(m, paper, paint)
-    base = g.mix(g.math('MULTIPLY', ink, g.math('MULTIPLY_ADD', m, -.30, True) if False else g.math('SUBTRACT', 1., g.math('MULTIPLY', m, .04))), base, (.010, .018, .10))
-    nt = g.n('TexImage'); nt.image = name; nt.extension = 'CLIP'; g.l(g.attr('lv').outputs['Vector'], nt.inputs[0])
-    ns = g.n('SeparateColor'); g.l(nt.outputs['Color'], ns.inputs[0])
-    base = g.mix(g.math('MULTIPLY', ns.outputs[0], m, True), base, (.008, .016, .10))
-    # the crease becomes the wing's edge: polished metal along the leading edge
-    le = g.math('MULTIPLY', edge, m, True)
-    base = g.mix(le, base, (.80, .62, .42))
-    base = g.mix(g.math('MULTIPLY', win, m, True), base, (.015, .018, .025))
+    paint = g.mix(g.math('MULTIPLY', g.noise(pc, 26, 2, .5), .35), (.76, .765, .775), (.66, .68, .72))
+    base = g.mix(mm, paper, paint)
+    base = g.mix(g.math('MULTIPLY', ink, g.math('SUBTRACT', 1., g.math('MULTIPLY', mm, .91))), base, (.010, .018, .10))
+    base = g.mix(g.math('MULTIPLY', grime, .55), base, (.20, .17, .15))
+    base = g.mix(g.math('MULTIPLY', joint, .62), base, (.16, .17, .20))
+    # the folds of the page stay on as joints in the metal
+    base = g.mix(g.math('MULTIPLY', g.math('MULTIPLY', crease, mm), .5), base, (.22, .24, .28))
+    le = g.math('MULTIPLY', edge, mm, True)
+    base = g.mix(le, base, (.78, .72, .64))
+    base = g.mix(glass, base, (.012, .016, .026))
+    nt = tex(name, g.attr('lv').outputs['Vector'])
+    base = g.mix(g.math('MULTIPLY', chans(nt)[0], mm, True), base, (.008, .016, .10))
     g.l(base, g.b.inputs['Base Color'])
-    rough = g.math('MULTIPLY_ADD', m, -.56, False)
-    rough = g.math('ADD', rough, .88)
-    rough = g.math('SUBTRACT', rough, g.math('MULTIPLY', le, .16), True)
+    rough = g.math('ADD', g.math('MULTIPLY_ADD', mm, -.70), .88)
+    rough = g.math('ADD', rough, g.math('MULTIPLY', grime, .25))
+    rough = g.math('ADD', rough, g.math('MULTIPLY', g.noise(pc, 60, 3, .6), g.math('MULTIPLY', mm, .05)))
+    rough = g.math('SUBTRACT', rough, g.math('MULTIPLY', le, .05), True)
+    rough = g.math('SUBTRACT', rough, g.math('MULTIPLY', glass, .16), True)
     g.l(rough, g.b.inputs['Roughness'])
     g.l(le, g.b.inputs['Metallic'])
-    g.l(g.math('MULTIPLY', m, .45), g.b.inputs['Coat Weight']); g.b.inputs['Coat Roughness'].default_value = .12
-    g.set(Specular_IOR_Level=.3)
-    # paper lets a little of the sun through; a few windows are lit
-    lit = g.math('MULTIPLY', g.attr('lit').outputs['Fac'], m, True)
-    glow = g.mix(lit, (.82, .50, .24), (1., .62, .28))
-    g.l(glow, g.b.inputs['Emission Color'])
+    g.l(mm, g.b.inputs['Coat Weight']); g.b.inputs['Coat Roughness'].default_value = .045
+    g.l(g.math('MULTIPLY_ADD', mm, .3, False) if False else g.math('ADD', g.math('MULTIPLY', mm, .25), .28), g.b.inputs['Specular IOR Level'])
+    lit = g.math('MULTIPLY', b[2], mm, True)
+    g.l(g.mix(lit, (.86, .50, .22), (1., .66, .34)), g.b.inputs['Emission Color'])
+    # thin paper lets the sun through; where it is folded double it lets through less
     back = g.n('Value'); back.outputs[0].default_value = 0.
-    es = g.math('MULTIPLY', g.math('SUBTRACT', 1., m), back.outputs[0])
+    es = g.math('MULTIPLY', g.math('SUBTRACT', 1., mm), back.outputs[0])
+    es = g.math('MULTIPLY', es, thin)
     es = g.math('MULTIPLY', es, g.math('SUBTRACT', 1., g.math('MULTIPLY', ink, .85)))
-    es = g.math('ADD', es, g.math('MULTIPLY', lit, 1.6))
+    es = g.math('MULTIPLY', es, g.math('MULTIPLY_ADD', blot, .9, False) if False else g.math('ADD', .55, g.math('MULTIPLY', blot, .9)))
+    es = g.math('ADD', es, g.math('MULTIPLY', lit, .9))
     g.l(es, g.b.inputs['Emission Strength'])
-    # bumps: paper fibres and a slight cockle, gone when it is metal
     hgt = g.math('ADD', g.math('MULTIPLY', fib, .25), g.math('MULTIPLY', g.noise(pc, 16, 2, .5), 1.0))
+    hgt = g.math('MULTIPLY', hgt, g.math('SUBTRACT', 1., mm))
     hgt = g.math('SUBTRACT', hgt, g.math('MULTIPLY', crease, .5))
-    bu = g.n('Bump'); g.l(hgt, bu.inputs['Height']); bu.inputs['Distance'].default_value = .006
-    g.l(g.math('MULTIPLY_ADD', m, -.55), bu.inputs['Strength']) if False else g.l(g.math('MULTIPLY', g.math('SUBTRACT', 1., m), .55), bu.inputs['Strength'])
+    hgt = g.math('SUBTRACT', hgt, g.math('MULTIPLY', joint, .35))
+    bu = g.n('Bump'); g.l(hgt, bu.inputs['Height']); bu.inputs['Distance'].default_value = .005
+    bu.inputs['Strength'].default_value = .5
     g.l(bu.outputs[0], g.b.inputs['Normal'])
     return g.m, back
 
 # ---------------------------------------------------------------- the craft: one mesh, two shapes
 class Part:
-    """grids of points, each with a paper place, an aircraft place and a few numbers that travel with it"""
-    def __init__(s, name, material):
-        s.name = name; s.mat = material; s.P = []; s.A = []; s.F = []; s.at = {k: [] for k in ('pc', 'lv', 'edge', 'win', 'lit', 'top', 'delay')}
+    """grids of points, each with a paper place, an aircraft place and a few numbers that travel with it.
+    A growing part (engine, aerial) swells from a point on the skin, so it never passes through it"""
+    FLOATS = ('edge', 'top', 'front', 'thin')
+    VECS = ('pc', 'lv', 'buv', 'wuv')
+    def __init__(s, name, material, t0=0., t1=.8, grow=False):
+        s.name = name; s.mat = material; s.P = []; s.A = []; s.F = []; s.t0, s.t1, s.grow = t0, t1, grow
+        s.anchor = []; s.at = {k: [] for k in s.FLOATS + s.VECS + ('delay',)}
     def grid(s, nu, nv, fn, flip=False, closed=False):
         base = len(s.P)
         for i in range(nu):
             for j in range(nv):
                 d = fn(i / (nu - 1), j / (nv - 1))
-                s.P.append(d['p']); s.A.append(d['a'])
-                s.at['pc'].append(d.get('pc', (d['p'][0], d['p'][1], 0.)))
-                s.at['lv'].append(d.get('lv', (-9., -9., 0.)))
-                for k in ('edge', 'win', 'lit', 'top'): s.at[k].append(d.get(k, 0.))
-                s.at['delay'].append(d.get('delay', (.5 - d['p'][0]) * .45))
+                s.P.append(d.get('p', d['a'])); s.A.append(d['a'])
+                if s.grow: s.anchor.append(d['anchor'])
+                s.at['pc'].append(d.get('pc', (s.P[-1][0], s.P[-1][1], 0.)))
+                for k in ('lv', 'buv', 'wuv'): s.at[k].append(d.get(k, (-9., -9., 0.)))
+                s.at['edge'].append(d.get('edge', 0.)); s.at['top'].append(d.get('top', 0.))
+                s.at['front'].append(d.get('front', .3)); s.at['thin'].append(d.get('thin', 1.))
+                s.at['delay'].append(d.get('delay', (.5 - s.P[-1][0]) * .10))
         for i in range(nu - 1):
             for j in range(nv - 1):
                 q = [base + i * nv + j, base + (i + 1) * nv + j, base + (i + 1) * nv + j + 1, base + i * nv + j + 1]
@@ -188,21 +296,26 @@ class Part:
         me.materials.append(s.mat)
         for p in me.polygons: p.use_smooth = True
         me.set_sharp_from_angle(angle=math.radians(42))
-        n = len(s.P)
-        for k in ('edge', 'win', 'lit', 'top'):
+        for k in s.FLOATS:
             me.attributes.new(k, 'FLOAT', 'POINT').data.foreach_set('value', np.array(s.at[k], np.float32))
-        me.attributes.new('pc', 'FLOAT_VECTOR', 'POINT').data.foreach_set('vector', np.array(s.at['pc'], np.float32).ravel())
-        me.attributes.new('lv', 'FLOAT_VECTOR', 'POINT').data.foreach_set('vector', np.array(s.at['lv'], np.float32).ravel())
+        for k in s.VECS:
+            me.attributes.new(k, 'FLOAT_VECTOR', 'POINT').data.foreach_set('vector', np.array(s.at[k], np.float32).ravel())
         me.attributes.new('m', 'FLOAT', 'POINT')
         o = bpy.data.objects.new(s.name, me); coll.objects.link(o)
         s.obj = o; s.P = np.array(s.P, np.float32); s.A = np.array(s.A, np.float32); s.delay = np.array(s.at['delay'], np.float32)
+        s.anchor = np.array(s.anchor, np.float32)
         return o
     def morph(s, T):
-        t = np.clip((T * 1.45 - s.delay) / (1.45 - .45), 0, 1); m = t * t * (3 - 2 * t)
-        co = s.P + (s.A - s.P) * m[:, None]
+        t = np.clip((T - s.t0 - s.delay) / (s.t1 - s.t0), 0, 1); m = t * t * (3 - 2 * t)
+        if s.grow:
+            co = s.anchor + (s.A - s.anchor) * m[:, None]
+            s.obj.hide_render = bool(T <= s.t0)
+            mat_m = np.ones_like(m)
+        else:
+            co = s.P + (s.A - s.P) * m[:, None]; mat_m = m
         me = s.obj.data
         me.vertices.foreach_set('co', co.astype(np.float32).ravel())
-        me.attributes['m'].data.foreach_set('value', m.astype(np.float32))
+        me.attributes['m'].data.foreach_set('value', mat_m.astype(np.float32))
         me.update()
 
 def build_craft(coll, cm):
@@ -225,58 +338,64 @@ def build_craft(coll, cm):
         z = -.014 + .085 * s + .085 * tip ** 2 + (th if up > 0 else -th * .55)
         y -= .020 * tip ** 3
         return (x, sg * y, z)
-    wing = Part('wing', cm)
+    def wing_at(sg, s, c, up):
+        d = {'p': wing_p(sg, s, c, up), 'a': wing_a(sg, s, c, up), 'top': 1. if up > 0 else 0.,
+             'wuv': (s, 1. - c, 0.), 'edge': 1. - smooth((c - .045) / .04), 'front': min(.85, min(c * 1.7, s * 1.5))}
+        return d
+    wing = Part('wing', cm, .08, .86)
     for sg in (1, -1):
         for up in (1, -1):
-            def fn(u, v, sg=sg, up=up):
-                c = v * v * (.6) + v * .4
-                return {'p': wing_p(sg, u, c, up), 'a': wing_a(sg, u, c, up), 'top': 1. if up > 0 else 0.,
-                        'edge': 1. - smooth((c - .045) / .04)}
-            wing.grid(120, 56, fn, flip=(sg > 0) == (up > 0))
-        # the trailing and root edges are thin enough to stay open
+            wing.grid(120, 60, lambda u, v: wing_at(sg, u, v * v * .6 + v * .4, up), flip=(sg > 0) == (up > 0))
+        # the thickness of the sheet, closed along both edges
+        for c in (0., 1.):
+            def rim(u, v):
+                d = wing_at(sg, u, c, 1); e = wing_at(sg, u, c, -1)
+                d['p'] = tuple(lerp(d['p'][i], e['p'][i], v) for i in range(3)); d['a'] = tuple(lerp(d['a'][i], e['a'][i], v) for i in range(3))
+                d['top'] = 0.
+                return d
+            wing.grid(120, 2, rim, flip=(sg > 0) == (c == 0.))
     parts.append(wing)
-    # the two folded flaps of the dart, which sink into the wing as it becomes one surface
-    flap = Part('flap', cm)
+    # the two folded flaps of the dart: they settle on to the wing and become a panel of it
+    flap = Part('flap', cm, .08, .86)
     for sg in (1, -1):
         def fn(u, v, sg=sg):
-            # from the leading edge back to a straight fold line
             s0 = u * .80; lx, ly = .5 - s0 * .965, .004 + s0 * .33
             qx, qy = lerp(0., .5 - .8 * .965 - .01, u), lerp(.004, .004 + .8 * .33 - .006, u)
             x, y = lerp(lx, qx, v), lerp(ly, qy, v)
             s = max(0., (y - .004) / .33); xle = .5 - s * .965
             c = min(1., max(0., (xle - x) / (xle + .5)))
-            p = wing_p(sg, s, c, 1); p = (p[0], p[1], p[2] + .0030 * (1 - .4 * v))
-            a = wing_a(sg, s, c, 1); a = (a[0], a[1], a[2] - .0016)
-            return {'p': p, 'a': a, 'top': 1., 'edge': 0.}
+            d = wing_at(sg, s, c, 1)
+            d['p'] = (d['p'][0], d['p'][1], d['p'][2] + .0028 * (1 - .4 * v))
+            d['a'] = (d['a'][0], d['a'][1], d['a'][2] + .0007)
+            d['thin'] = .25
+            return d
         flap.grid(60, 24, fn, flip=sg > 0)
     parts.append(flap)
     # the keel of the dart swells into the body
-    body = Part('body', cm)
+    body = Part('body', cm, 0., .74)
     def radius(v):                      # v: 0 tail, 1 nose
         r = .056
         if v > .70: r *= math.sqrt(max(0., 1 - ((v - .70) / .30) ** 1.75))
         if v < .36: r *= .16 + .84 * smooth(v / .36)
         return max(r, .0006)
+    def zc_of(u): return .045 * (1 - smooth(u / .42)) - .006 * smooth((u - .84) / .16)
+    def skin(u, ang):
+        r = radius(u)
+        return (lerp(-.60, .60, u), r * math.cos(ang), zc_of(u) + r * math.sin(ang) * 1.04)
+    def keel(sg, u, v):
+        zb = -.086 * min(1., (1 - u) * 2.2) ** .8 * (1. if u > .05 else .9 + 2 * u)
+        return (lerp(-.5, .5, u), sg * (.0012 + .0030 * v), lerp(zb, .0050, v))
     for sg in (1, -1):
         def fn(u, v, sg=sg):
-            x = lerp(-.5, .5, u)
-            zb = -.086 * min(1., (1 - u) * 2.2) ** .8 * (1. if u > .05 else .9 + 2 * u)
-            p = (x, sg * (.0012 + .0030 * v), lerp(zb, .0050, v))
-            r = radius(u); ang = math.radians(-90 + 180 * v)
-            zc = .045 * (1 - smooth(u / .42)) - .006 * smooth((u - .84) / .16)
-            a = (lerp(-.60, .60, u), sg * r * math.cos(ang), zc + r * math.sin(ang) * 1.04)
-            win = lit = 0.
-            if .30 < u < .80:
-                k = ((u - .30) / .50 * 30) % 1
-                if abs(v - .640) < .036 and abs(k - .5) < .27: win = 1.; lit = 1. if int((u - .30) / .50 * 30) % 3 != 1 else .25
-            win = max(win, (1 - smooth((abs(u - .868 + .05 * (v - .76)) - .006 - .045 * (v - .76)) / .002)) * smooth((v - .755) / .015))
-            tu = (u - .40) / .40
-            lv = (tu if sg < 0 else 1 - tu, (v - .695) / .235, 0.)
-            return {'p': p, 'a': a, 'win': win, 'lit': lit, 'lv': lv, 'pc': (x, sg * (.002 + v * .02), 0.), 'delay': (.5 - x) * .45}
-        body.grid(520, 72, fn, flip=sg < 0)
+            x = lerp(-.5, .5, u); a = skin(u, math.radians(-90 + 180 * v)); a = (a[0], sg * a[1], a[2])
+            tu = (u - .36) / .46
+            lv = (tu if sg < 0 else 1 - tu, (v - .678) / .285, 0.)
+            return {'p': keel(sg, u, v), 'a': a, 'lv': lv, 'buv': (u, v, 0.), 'pc': (x, sg * (.002 + v * .02), 0.),
+                    'front': v * .75, 'thin': .9}
+        body.grid(520, 90, fn, flip=sg < 0)
     parts.append(body)
-    # two tail fins, folded flat on the page until they unfold into a V
-    fin = Part('fin', cm)
+    # two tail fins: flaps folded flat on the page, which stand up into a V
+    fin = Part('fin', cm, .16, .90)
     for sg in (1, -1):
         for up in (1, -1):
             def fn(u, v, sg=sg, up=up):
@@ -289,27 +408,73 @@ def build_craft(coll, cm):
                 axl = -.40 - u * .15; axt = -.55 - u * .075
                 a = (lerp(axl, axt, v), sg * (.012 + L * math.sin(ang)) + up * th * math.cos(ang) * sg * -1,
                      .052 + L * math.cos(ang) + up * th * math.sin(ang))
-                return {'p': p, 'a': a, 'top': 0., 'edge': 1. - smooth((v - .05) / .05), 'delay': .42}
-            fin.grid(30, 24, fn, flip=(sg > 0) == (up > 0))
+                joint = (.5, .24 + .0 * v, 0.) if .70 < v < .73 else (-9., -9., 0.)
+                return {'p': p, 'a': a, 'top': 1., 'wuv': (.64 + u * .23, 1 - v, 0.), 'edge': 1. - smooth((v - .05) / .05), 'thin': .4, 'front': .45}
+            fin.grid(30, 30, fn, flip=(sg > 0) == (up > 0))
     parts.append(fin)
-    # two engines above the tail, inside the V. In the page they are a hair inside the fold
-    pod = Part('pod', cm)
-    dark = Part('intake', mat('intake', (.012, .012, .016), .35, .6))
+    # ---- engines: polished lip, deep inlet, a fan with its blades, a nozzle
+    fanm = mat('fan', (.20, .21, .24), .28, 1.)
+    ductm = mat('duct', (.018, .019, .023), .45, .5)
+    lipm = mat('lip', (.82, .78, .72), .13, 1.)
+    nozm = mat('nozzle', (.30, .24, .20), .34, 1.)
+    paintm = mat('podpaint', (.74, .75, .77), .15, 0., 1.)
+    XA, XB, RP = -.405, -.185, .034                      # nozzle end, lip, largest radius
+    def centre(sg, x): return (x, sg * .076, .070)
+    def anchor(sg, x):
+        u = (x + .60) / 1.2; q = skin(u, math.radians(36))
+        return (q[0], sg * q[1], q[2])
+    def lathe(name, material, prof, sg, seg=72, start=.55):
+        part = Part(name, material, start, .97, grow=True)
+        def fn(u, v):
+            i = u * (len(prof) - 1); k = min(len(prof) - 2, int(i)); f = i - k
+            x = lerp(prof[k][0], prof[k + 1][0], f); r = lerp(prof[k][1], prof[k + 1][1], f)
+            a = v * 2 * math.pi; c = centre(sg, x)
+            return {'a': (x, c[1] + r * math.cos(a), c[2] + r * math.sin(a)), 'anchor': anchor(sg, x), 'delay': 0.}
+        part.grid(len(prof) * 3, seg, fn, flip=True)
+        parts.append(part)
     for sg in (1, -1):
-        def centre(x): return (x, sg * .050, .056)
-        def fn(u, v, sg=sg):
-            x = lerp(-.47, -.17, u); r = .030 * (.62 + .38 * math.sin(math.pi * min(1, u * .85 + .08)) ** .6)
-            a = v * 2 * math.pi; c = centre(x)
-            return {'p': (lerp(-.3, -.2, u), sg * .002, -.01), 'a': (c[0], c[1] + r * math.cos(a), c[2] + r * math.sin(a)), 'delay': .45,
-                    'edge': 1. if u > .93 else 0.}
-        pod.grid(30, 40, fn, flip=True)
-        def lip(u, v, sg=sg):
-            r0 = .030 * (.62 + .38 * math.sin(math.pi * .93) ** .6); r = r0 * (1 - u * .9) if u < 1 else .001
-            a = v * 2 * math.pi; x = -.17 - .02 * min(1, u * 2.5)
-            c = centre(x)
-            return {'p': (-.2, sg * .002, -.01), 'a': (c[0], c[1] + r * math.cos(a), c[2] + r * math.sin(a)), 'delay': .45}
-        dark.grid(8, 40, lip, flip=True)
-    parts.append(pod); parts.append(dark)
+        lathe('nacelle', paintm, [(XA + .030, .026), (XA + .06, .0305), (XA + .11, RP), (XB - .05, RP), (XB - .022, .0326)], sg)
+        lathe('lip', lipm, [(XB - .022, .0326), (XB - .008, .0308), (XB - .001, .0286), (XB, .0266), (XB - .003, .0246), (XB - .012, .0236)], sg)
+        lathe('duct', ductm, [(XB - .012, .0236), (XB - .030, .0232), (XB - .056, .0240), (XB - .058, .001)], sg)
+        lathe('spinner', fanm, [(XB - .056, .0086), (XB - .047, .0070), (XB - .038, .0040), (XB - .032, .0002)], sg)
+        lathe('nozzle', nozm, [(XA + .030, .026), (XA + .014, .0232), (XA, .0198), (XA + .006, .0175), (XA + .03, .017)], sg)
+        lathe('plug', ductm, [(XA + .03, .017), (XA + .028, .009), (XA - .016, .0006)], sg)
+        blades = Part('blades', fanm, .55, .97, grow=True)
+        for b in range(24):
+            def fn(u, v, b=b):
+                r = lerp(.0075, .0234, u); a = b / 24 * 2 * math.pi + u * .55 + (v - .5) * (.20 + .06 * u)
+                x = XB - .048 + (v - .5) * .011
+                c = centre(sg, x)
+                return {'a': (x, c[1] + r * math.cos(a), c[2] + r * math.sin(a)), 'anchor': anchor(sg, x), 'delay': 0.}
+            blades.grid(8, 5, fn)
+        parts.append(blades)
+        pylon = Part('pylon', paintm, .55, .97, grow=True)
+        for up in (1, -1):
+            def fn(u, v, up=up):
+                x = lerp(-.355, -.265, u) - .022 * v
+                q = anchor(sg, x); c = centre(sg, x)
+                top = (x, lerp(q[1] * .9, c[1] * .93, v), lerp(q[2] * .96, c[2] - .016, v) + up * .0028 * math.sin(math.pi * u))
+                return {'a': top, 'anchor': anchor(sg, x), 'delay': 0.}
+            pylon.grid(12, 6, fn, flip=up * sg < 0)
+        parts.append(pylon)
+    # ---- blade aerials on the back and belly, and the wires that bleed static from the wing tips
+    black = mat('aerial', (.05, .055, .065), .35, .3)
+    for x, top, h, ch in ((.10, 1, .026, .028), (-.02, 1, .014, .018), (.22, 1, .011, .012), (.05, -1, .020, .022), (-.18, -1, .012, .016)):
+        fin2 = Part('aerial', paintm if h > .02 else black, .6, 1.0, grow=True)
+        def fn(u, v, x=x, top=top, h=h, ch=ch):
+            uu = (x + .6) / 1.2; base = zc_of(uu) + top * radius(uu) * 1.03
+            px = x + ch * (.5 - u) * (1 - .55 * v) - .7 * h * v
+            return {'a': (px, .0012 * (1 - v) * math.sin(math.pi * u), base + top * h * v), 'anchor': (px, 0., base), 'delay': 0.}
+        fin2.grid(8, 6, fn)
+        parts.append(fin2)
+    wires = Part('wicks', black, .7, 1.0, grow=True)
+    for sg in (1, -1):
+        for s0 in (.80, .86, .92, .97):
+            def fn(u, v, sg=sg, s0=s0):
+                q = wing_a(sg, s0, 1., 1); a = v * 2 * math.pi
+                return {'a': (q[0] - .030 * u, q[1] + .00055 * math.cos(a), q[2] + .00055 * math.sin(a)), 'anchor': q, 'delay': 0.}
+            wires.grid(3, 6, fn)
+    parts.append(wires)
     for p in parts: p.build(coll)
     return parts
 
@@ -446,7 +611,7 @@ def collection(n):
     k = bpy.data.collections.new(n); sc.collection.children.link(k); return k
 C_CRAFT, C_WIN, C_TOWN = collection('craft'), collection('window'), collection('town')
 page = write_page()
-cm, BACK = craft_material(page, write_name())
+cm, BACK = craft_material(page, write_name(), body_skin(), wing_skin())
 PARTS = build_craft(C_CRAFT, cm)
 craft_root = bpy.data.objects.new('craftroot', None); sc.collection.objects.link(craft_root)
 for part in PARTS: part.obj.parent = craft_root
@@ -488,7 +653,7 @@ CAM = [
     (0.505, -140, 8, 1.55, .02, .00, .00, 45, 7),
     (0.670, -118, 27, 1.95, -.02, .00, .00, 52, -7),
     (0.840, -64, 5, 2.60, .00, .00, .00, 64, -7),
-    (1.000, -48, -1.5, 2.96, .00, .00, .02, 70, -4)]
+    (1.000, -46, -1.5, 3.85, .00, .00, .02, 70, -4)]
 CAM_TALL = [
     (0.000, -128, 32, 2.6, .02, .05, .03, 42, 0),
     (0.085, -134, 30, 1.85, .04, .03, -.02, 40, 0),
@@ -496,11 +661,11 @@ CAM_TALL = [
     (0.335, -167, 18, 2.30, .10, .00, .04, 36, 9),
     (0.505, -146, 14, 2.20, .02, .00, .00, 42, 10),
     (0.670, -122, 34, 2.90, -.02, .00, .00, 46, -12),
-    (0.840, -42, 30, 3.60, .00, .00, .00, 55, -30),
-    (1.000, -30, 26, 3.70, .00, .00, .00, 58, -34)]
+    (0.840, -68, 18, 3.60, .00, .00, .00, 55, -22),
+    (1.000, -74, 10, 3.90, .00, .00, .00, 58, -16)]
 # where on screen the craft sits: shift of the lens (negative x puts it to the right)
-SHIFT = [(0, 0., .02), (.34, 0., 0.), (.67, -.04, 0.), (.84, -.09, -.01), (1, -.092, .0)]
-SHIFT_TALL = [(0, 0., 0.), (.67, 0., -.04), (1, 0., -.12)]
+SHIFT = [(0, 0., .02), (.34, 0., 0.), (.67, -.04, 0.), (.84, -.13, -.01), (1, -.215, -.005)]
+SHIFT_TALL = [(0, 0., 0.), (.67, 0., -.04), (1, 0., -.04)]
 # the craft's own attitude: p, pitch (nose up), roll (right bank)
 ATT = [(0, 0, -15), (.075, 0, -15), (.14, 9, -3), (.25, 13, 8), (.35, 16, -10), (.50, 8, 6), (.67, 3, -10), (.84, 3, 27), (1, 3, 36)]
 # how far the dart has flown from the sill, along the window's outward way
@@ -520,9 +685,10 @@ def direction(az, el):
 WIN_YAW = math.radians(-36)          # the window faces this much to the side of the dart's first heading
 OUTWARD = Matrix.Rotation(WIN_YAW, 3, 'Z') @ Vector((0, 1, 0))
 
+target_now = [None]
 def setup(p):
     az, el, dist, tx, ty, tz, lens, roll = track(CAM_TALL if TALL else CAM, p)
-    target = Vector((tx, ty, tz)); off = direction(az, el) * dist
+    target = Vector((tx, ty, tz)); target_now[0] = target; off = direction(az, el) * dist
     cob.location = target + off
     q = (-off).to_track_quat('-Z', 'Y') @ Matrix.Rotation(math.radians(roll), 3, 'Z').to_quaternion()
     cob.rotation_mode = 'QUATERNION'; cob.rotation_quaternion = q
@@ -531,6 +697,7 @@ def setup(p):
     cam.dof.use_dof = True; cam.dof.focus_distance = dist - .05
     cam.dof.aperture_fstop = track([(0, 1.3), (.10, 1.3), (.20, 3.2), (.34, 4.5), (1, 11)], p)
     pitch, bank = track(ATT, p)
+    if TALL: bank *= 1 - .7 * step(p, .70, 1.)          # on a phone, show the side and the words
     craft_root.rotation_euler = (math.radians(bank), math.radians(-pitch), 0)
     fly, drop = track(FLOWN, p)
     for root in (win_root, town_root):
@@ -546,7 +713,7 @@ def setup(p):
     fdir = (off.normalized() + Vector((0, 0, .9))).normalized()
     FILL.location = target + fdir * 3; aim(FILL, fdir)
     FILL.data.energy = track([(0, 9.), (.17, 14), (.5, 12), (.67, 12), (1, 7)], p)
-    BACK.outputs[0].default_value = .055 * step(p, .40, .55)
+    BACK.outputs[0].default_value = track([(0, .012), (.40, .02), (.55, .085), (1, .085)], p)
     return R3(q), lens, sun
 
 def R3(q): return np.array(q.to_matrix(), np.float64)
@@ -568,7 +735,7 @@ def frame(f, path):
     land = np.where(vv < 0, under * np.clip(-vv * 6, 0, 1), 0)
     pano = pano * (1 - land) + np.array((.07, .06, .065)) * land
     rgba = np.ones((192, 384, 4), np.float32); rgba[..., :3] = pano[::-1]
-    rgba[..., :3] *= track([(0, 1.), (.67, 1.), (.84, .70), (1, .66)], p)
+    rgba[..., :3] *= track([(0, 1.), (.67, 1.), (.84, .82), (1, .80)], p)
     env.pixels.foreach_set(rgba.ravel()); env.update()
     # ---- the sky behind, with the same camera (and lens shift)
     fpx = lens / 36. * max(W, H)
@@ -590,24 +757,31 @@ def frame(f, path):
     im = bpy.data.images.load(path + '.exr'); px = np.empty(W * H * 4, np.float32); im.pixels.foreach_get(px); bpy.data.images.remove(im)
     px = px.reshape(H, W, 4)[::-1]; os.remove(path + '.exr')
     comp = back * (1 - px[..., 3:]) + px[..., :3]
-    # ---- cloud passing between us and the craft
-    veil = track([(0, 0), (.27, 0), (.335, .42), (.385, .20), (.44, .30), (.50, 0), (1, 0)], p)
-    if veil > 0:
-        n = noise2(W * 2, H * 2, W / 5.5, 5) * .6 + noise2(W * 2, H * 2, W / 17., 6) * .3 + noise2(W * 2, H * 2, W / 48., 8) * .1
-        zoom = 1 + (p * 9 % 1.0) * .0 + (p - .27) * 2.2
-        ch, cw = int(H * 2 / zoom), int(W * 2 / zoom)
-        ox, oy = int((W * 2 - cw) * .5), int((H * 2 - ch) * .5)
-        n = np.asarray(Image.fromarray(n[oy:oy + ch, ox:ox + cw]).resize((W, H), Image.BICUBIC))
-        a = np.clip((n - .36) * 2.6, 0, 1)[..., None] * veil * 1.5
-        a = np.clip(a, 0, .85)
-        # the sun is near: the cloud is warmer and brighter up and to one side, with darker hollows below
-        gx, gy = np.meshgrid(np.linspace(0, 1, W, dtype=np.float32), np.linspace(0, 1, H, dtype=np.float32))
-        sunny = np.clip(1 - np.hypot(gx - .80, (gy + .10) * .9) * .95, 0, 1)[..., None] ** 1.6
-        deep = np.clip((gy - .45) * 1.6, 0, 1)[..., None]
-        mist = blur(back, 40 * W / 1280) * .75 + np.array((.62, .52, .55), np.float32) * .35
-        mist = mist * (1 - .30 * deep * np.array((1.1, 1.0, .7), np.float32)) + sunny * np.array((1.25, .72, .34), np.float32)
-        comp = comp + sunny * veil * np.array((.55, .30, .14), np.float32)
-        comp = comp * (1 - a) + mist * a
+    # ---- through the cloud: wisps behind the craft, and between us and it, streaming past as it flies
+    thick = track([(0, 0), (.255, 0), (.295, .35), (.336, .60), (.378, 1.7), (.41, .85), (.445, .55), (.495, 0), (1, 0)], p)
+    if thick > 0:
+        eye = np.array(cob.location, np.float64); reach = (Vector(cob.location) - target_now[0]).length
+        flow = np.array((p * 17.0, p * 1.3, -p * .8))
+        dr = SKY.rays(R, lens, W, H)
+        shift = np.array((cam.shift_x, cam.shift_y)) * max(W, H)
+        if shift.any(): dr = d
+        # inside the cloud the far world is gone: dim violet, opening to a warm glow where the sun is
+        mu = (dr @ s).reshape(H, W, 1)
+        dz = dr[:, 2].reshape(H, W, 1)
+        fog = np.array((.20, .21, .36), np.float32) + np.clip(dz + .45, 0, 1) * np.array((.22, .19, .18), np.float32)
+        fog = fog + np.clip(mu, 0, 1) ** 5 * np.array((1.25, .80, .46), np.float32)
+        k = min(1., thick * 2.2)
+        back = back * (1 - k) + fog.astype(np.float32) * k
+        near_a = sky.wisps(eye + flow, dr, .12, reach - .30, thick, s, SKY)
+        far_a = sky.wisps(eye + flow, dr, reach + .45, reach + 4.0, thick * .45, s, SKY)
+        far = blur4(far_a.reshape(H, W, 4), 16 * W / 1280)                 # the far cloud is out of focus
+        far_rgb = far[..., :3]; far_t = far[..., 3:]
+        back2 = back * far_t + far_rgb
+        comp = back2 * (1 - px[..., 3:]) + px[..., :3]
+        near = blur4(near_a.reshape(H, W, 4), 2.2 * W / 1280)
+        comp = comp * near[..., 3:] + near[..., :3]
+        white = track([(0, 0), (.34, 0), (.378, .55), (.425, 0), (1, 0)], p)
+        comp = comp * (1 - white) + np.array((1.30, 1.12, .98), np.float32) * white
     np.save(path + '.npy', comp.astype(np.float16))
     np.save(path + '.meta.npy', np.array([track(EXPO, p), *sun_on_screen(R, lens, sun)], np.float32))
     print(f'frame {f}: {time.time() - t0:.1f}s', flush=True)
@@ -637,6 +811,9 @@ def blur(a, r):
             sm = sum(g[i] * (q[i:i + q.shape[0] - 2 * rad, :] if ax == 0 else q[:, i:i + q.shape[1] - 2 * rad]) for i in range(2 * rad + 1))
         out[..., c] = np.asarray(Image.fromarray(sm.astype(np.float32)).resize((a.shape[1], a.shape[0]), Image.BICUBIC))
     return out
+
+def blur4(a, r):
+    return np.concatenate([blur(a[..., :3], r), blur(np.repeat(a[..., 3:], 3, -1), r)[..., :1]], -1)
 
 def frames():
     if FR == 'all': return range(N)

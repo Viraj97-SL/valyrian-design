@@ -142,15 +142,15 @@ def march(ro, dirs, tmax, sun, B, D, C, Wp, cover_bias, cirrus, pix, out):
             # a fixed hash starts each ray, so the same pixel always starts the same way
             j = math.sin(k * 12.9898 + 4.1) * 43758.5453
             j -= math.floor(j)
-            t = t0 + (.014 + t0 * .0035) * j
-            step = max(.014, t * .0046)
+            t = t0 + (.004 + t0 * .001) * j
+            step = max(.012, t * .0036)
             inside = False
             empty = 0
             while t < t1 and T > .008:
-                step = max(.014, t * .0046)
+                step = max(.012, t * .0036)
                 stride = step if inside else step * 1.8
                 px = ox + dx * t; py = oy + dy * t; pz = oz + dz * t
-                fine = min(1., max(0., 1.6 - t / 22.))
+                fine = min(1., max(0., 1.25 - t / 13.))
                 d = density(px, py, pz, B, D, C, cover_bias, fine)
                 if d > 0.:
                     if not inside:
@@ -205,6 +205,49 @@ def march(ro, dirs, tmax, sun, B, D, C, Wp, cover_bias, cirrus, pix, out):
                 pass
         out[k, 0] = Lr; out[k, 1] = Lg; out[k, 2] = Lb; out[k, 3] = T
 
+@njit(fastmath=True, parallel=True)
+def _wisps(eye, dirs, t0, t1, thick, sun, B, D, out):
+    # cloud close by, in the craft's own units
+    sx, sy, sz = sun[0], sun[1], sun[2]
+    for k in prange(dirs.shape[0]):
+        dx, dy, dz = dirs[k, 0], dirs[k, 1], dirs[k, 2]
+        mu = dx * sx + dy * sy + dz * sz
+        ph = .7 * (1 - .36) / (1 + .36 - 1.2 * mu) ** 1.5 + .3
+        j = math.sin(k * 78.233 + 1.7) * 43758.5453
+        j -= math.floor(j)
+        t = t0 + .02 * j
+        Lr = 0.; Lg = 0.; Lb = 0.; T = 1.
+        while t < t1 and T > .01:
+            step = .018 + t * .012
+            x = eye[0] + dx * t; y = eye[1] + dy * t; z = eye[2] + dz * t
+            # drawn out along the way we fly, and curled by a second noise
+            w = tri(B, x / 4.0 + .61, y / 2.2, z / 2.2) - .5
+            big = tri(B, x / 7.5, (y + w * .9) / 2.3, (z - w * .7) / 1.7)
+            d = big - .72
+            fine = min(1., max(0., 1.5 - t / 3.2))
+            if d > -.20:
+                d += (tri(D, x / 2.6, (y + w) / .85, z / .70) - .55) * .38 * (.35 + .65 * fine) + (tri(D, x / .80 + .37, (y - w * .4) / .27, z / .24) - .5) * .13 * fine
+                if d > 0.:
+                    d = min(1., d * 4.0)
+                    d *= d * (3. - 2. * d)
+                    tau = 0.
+                    for q in range(1, 4):
+                        l = .10 * q * q
+                        tau += max(0., tri(B, (x + sx * l) / 7.5, (y + sy * l) / 2.3, (z + sz * l) / 1.7) - .64) * .10 * (2 * q - 1)
+                    sunl = (math.exp(-tau * 14.) * ph + math.exp(-tau * 3.) * .30) * 1.25
+                    cr = sunl * 1.00 + .25; cg = sunl * .70 + .24; cb = sunl * .50 + .38
+                    fade = min(1., (t - t0) / .25)
+                    a = 1. - math.exp(-d * thick * fade * step * 3.6)
+                    Lr += T * a * cr; Lg += T * a * cg; Lb += T * a * cb
+                    T *= 1. - a
+            t += step
+        out[k, 0] = Lr; out[k, 1] = Lg; out[k, 2] = Lb; out[k, 3] = T
+
+def wisps(eye, dirs, t0, t1, thick, sun, S):
+    out = np.zeros((len(dirs), 4), np.float32)
+    _wisps(np.asarray(eye, np.float64), dirs, t0, t1, thick, np.asarray(sun, np.float64), S.B, S.D, out)
+    return out
+
 class Sky:
     def __init__(s):
         s.B, s.D, s.C, s.Wp = make_textures()
@@ -233,7 +276,7 @@ class Sky:
         march(np.asarray(ro, np.float64), d, np.full(len(d), 1e9, np.float32), np.asarray(sun, np.float64), s.B, s.D, s.C, s.Wp, cover, cirrus, .01, out)
         return out.reshape(h, w, 4)[..., :3]
 
-def smooth_march(ro, R, lens, w, h, shift, sun, S, cover, cirrus, ss=1.5):
+def smooth_march(ro, R, lens, w, h, shift, sun, S, cover, cirrus, ss=2.0):
     from PIL import Image
     W, H = int(w * ss), int(h * ss)
     f = lens / 36. * max(W, H)
