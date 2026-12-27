@@ -33,27 +33,25 @@ def rough_rock(color_a, color_b, rough=.75, scale=3.0, bump=.6):
 # ---------------------------------------------------------------------------
 @builder('iceland-spar')
 def iceland_spar(p):
-    glass = Mat((.93, .97, .96), .012, Transmission_Weight=1.0, IOR=1.62, Coat_Weight=.3)
-    glass.bump(glass.math('SINE', glass.math('MULTIPLY', glass.noise(.7, 2), 40)), .02, .02)
-    def rhomb(sx, sy, sz, loc, rz):
-        o = cube((sx, sy, sz), glass)
-        for v in o.data.vertices: v.co.x += v.co.z * .42; v.co.y += v.co.z * .22; v.co.z += sz / 2
-        o.data.update(); bevel(o, .018, 2); place(o, loc, (0, 0, rz)); return o
-    rhomb(1.5, 1.15, .92, (-.18, .05, 0), -.35)
-    rhomb(.55, .42, .34, (1.14, -.42, 0), .5)
-    rhomb(.3, .26, .2, (-1.25, -.55, 0), .15)
-    # a printed card under the crystal, so the double refraction has something to double
-    card = Mat(lin('#fbfaf5'), .7); card.bump(card.noise(90, 3), .2, .01)
-    g = bpy.data.objects.new('card', None); scene().collection.objects.link(g); g.location = (-.15, -.05, 0); g.rotation_euler.z = -.16
-    c = cube((2.75, 1.9, .012), card); c.parent = g; c.location.z = .006
-    ink = Mat(lin(p['text']), .6); mark = Mat(lin(p['accent']), .5); rnd = random.Random(3)
-    for i in range(11):
-        y = .76 - i * .15; x = -1.2
-        while x < 1.15:
-            w = rnd.uniform(.07, .26); w = min(w, 1.22 - x)
-            b = cube((w, .075 if i == 0 else .038, .002), mark if i == 0 else ink); b.parent = g; b.location = (x + w / 2, y, .0135)
-            x += w + .05
-    return dict(key=(-3.5, 1.5, 5.0), cam=(0, -5.4, 4.3), look=(0, -.05, .3), exposure=-.25)
+    """One printed line under a clear rhomb. A ray tracer has one refractive index, so the second image is a
+    copy of the line that only rays which have passed through the crystal can see."""
+    card = Mat(lin('#fbfaf6'), .75); card.bump(card.noise(120, 4), .18, .008)
+    c = cube((4.2, 2.6, .012), card); c.location = (0, 0, .006)
+    ink = Mat(lin(p['text']), .7, Specular_IOR_Level=.1)
+    ruby = Mat(lin(p['accent']), .6)
+    def line(dy, ghost):
+        cu = bpy.data.curves.new('t', 'FONT'); cu.body = 'one line, seen twice'; cu.size = .31; cu.align_x = 'CENTER'; cu.align_y = 'CENTER'
+        o = bpy.data.objects.new('t', cu); scene().collection.objects.link(o); cu.materials.append(ink.m); o.location = (0, -.03 + dy, .0135 + (.0006 if ghost else 0))
+        r = cube((3.3, .022, .002), ruby); r.location = (0, -.3 + dy, .013 + (.0006 if ghost else 0))
+        if ghost:
+            for x in (o, r):
+                x.visible_camera = False; x.visible_diffuse = False; x.visible_shadow = False; x.visible_glossy = False
+    line(0, False); line(.19, True)
+    glass = Mat((.955, .985, .975), .006, Transmission_Weight=1.0, IOR=1.5)
+    o = cube((1.5, 1.2, .5), glass)
+    for v in o.data.vertices: v.co.x += v.co.z * .42; v.co.y += v.co.z * .16; v.co.z += .25
+    o.data.update(); bevel(o, .022, 3); o.location = (-.12, .02, .016); o.rotation_euler.z = -.2
+    return dict(key=(-3.5, 2.2, 5.0), cam=(0, -3.4, 5.6), look=(0, 0, .2), lens=78, fstop=1.2, exposure=-.3)
 
 
 @builder('verdigris-copper')
@@ -391,72 +389,87 @@ def madder(p):
 
 @builder('larch-shingle')
 def larch(p):
+    """Weathered larch after rain: silver grey with the old brown still in the grain, a wet sheen and drops."""
     def wood(seed):
-        m = Mat(lin('#a86f45'), .62); v = m.vec((1, 1, 1))
+        m = Mat(lin('#8a8078'), .4)
         warp = m.noise(1.4, 4, vec=m.vec((2.4, .35, 2)))
-        sx = m.n('SeparateXYZ', {'Vector': v}).outputs['X']
-        rings = m.math('SINE', m.math('ADD', m.math('MULTIPLY', sx, 40 + seed % 23), m.math('MULTIPLY', warp, 46)))
-        rings = m.math('MULTIPLY_ADD' if False else 'ADD', m.math('MULTIPLY', rings, .5), .5)
-        fine = m.noise(1, 6, vec=m.vec((60, 3, 60)))
-        col = m.ramp(m.math('ADD', m.math('MULTIPLY', rings, .28), m.math('MULTIPLY', fine, .8)),
-                     [(.3, lin(['#4a2814', '#6b3d22', '#583018', '#7a4a2a'][seed % 4])), (.6, lin(['#8a5230', '#a86e45', '#96603a', '#b47e52'][seed % 4])), (.92, lin('#c99a6c'))])
-        weather = m.noise(1.1 + seed % 5 * .1, 7, .7, vec=m.vec((1, 1, 1)))
-        m.set(Base_Color=m.mix(m.ramp(weather, [(.52, (0, 0, 0)), (.72, (1, 1, 1))]), col, lin('#77736c')))
-        m.bump(m.math('ADD', rings, m.math('MULTIPLY', fine, 2.5)), .55, .02)
+        sx = m.n('SeparateXYZ', {'Vector': m.vec()}).outputs['X']
+        rings = m.math('SINE', m.math('ADD', m.math('MULTIPLY', sx, 55 + seed % 29), m.math('MULTIPLY', warp, 44)))
+        fine = m.noise(1, 5, .55, vec=m.vec((48, 2.2, 48)))
+        grain = m.math('ADD', m.math('MULTIPLY', rings, .12), fine)
+        silver = ['#6f6a62', '#847d73', '#605a52', '#79736a'][seed % 4]
+        col = m.ramp(grain, [(.24, lin('#3a322b')), (.52, lin(silver)), (.86, lin('#a29c90'))])
+        brown = m.ramp(m.noise(1.2 + seed % 5 * .15, 7, .7, vec=m.vec((2.5, .7, 1))), [(.5, (0, 0, 0)), (.68, (1, 1, 1))])
+        col = m.mix(m.math('MULTIPLY', brown, .75), col, lin('#4a2f1f'))
+        wet = m.ramp(m.noise(1.6, 5, vec=m.vec((1, 1, 1))), [(.4, (0, 0, 0)), (.62, (1, 1, 1))])
+        m.set(Base_Color=col, Roughness=m.math('SUBTRACT', .42, m.math('MULTIPLY', wet, .34)), Coat_Weight=m.math('MULTIPLY', wet, .7), Coat_Roughness=.04)
+        m.bump(m.math('ADD', m.math('MULTIPLY', rings, .2), m.math('MULTIPLY', fine, 2.2)), .75, .02)
         return m
-    W_ = .48
-    for row in range(4):
-        for k in range(-3, 4):
-            s = row * 11 + k + 20; rnd = random.Random(s)
-            w = W_ * rnd.uniform(.9, .985); L = 1.0
-            n = 14; top, bot = [], []
-            pts = [(-w / 2, -L / 2 + .12)] + [(-w / 2 + w * i / n, -L / 2 + .12 - math.sin(math.pi * i / n) * .14 + .006 * mn.noise(Vector((i, s, 0)))) for i in range(1, n)] + [(w / 2, -L / 2 + .12), (w / 2, L / 2), (-w / 2, L / 2)]
-            th = lambda y: .09 - (y + .5) * .06
-            o = loft([[(x, y, 0) for x, y in pts], [(x, y, th(y)) for x, y in pts]], wood(s), smooth=False)
-            bevel(o, .008, 2)
-            place(o, (k * W_ + (row % 2) * W_ / 2 - .1 + rnd.uniform(-.008, .008), -row * .52 + .85 + rnd.uniform(-.025, .025), (row) * .075 + .02), (.085, rnd.uniform(-.012, .012), rnd.uniform(-.014, .014)))
-    nail = Mat((.09, .08, .075), .5, Metallic=1.0)
-    for i in range(9):
-        lathe([(.001, 0), (.03, 0), (.027, .012), (.001, .018)], nail).location = (-1.6 + i * .42 + U(-.03, .03), -.62, .29)
-    return dict(look=(.05, -.25, .2), cam=(1.6, -3.9, 3.3), key=(-5, .5, 2.6), lens=68, fstop=.3, exposure=-.1)
+    W_ = .5
+    drop = Mat((1, 1, 1), 0, Transmission_Weight=1.0, IOR=1.33)
+    for row in range(5):
+        for k in range(-4, 5):
+            s_ = row * 13 + k + 40; rnd = random.Random(s_)
+            w = W_ * rnd.uniform(.9, .975); L = 1.0; n = 16
+            pts = [(-w / 2, -L / 2 + .12)] + [(-w / 2 + w * i / n, -L / 2 + .12 - math.sin(math.pi * i / n) * .14 + .012 * mn.noise(Vector((i * .7, s_, 0)))) for i in range(1, n)] + [(w / 2, -L / 2 + .12), (w / 2, L / 2), (-w / 2, L / 2)]
+            th = lambda y: .095 - (y + .5) * .065
+            o = loft([[(x, y, 0) for x, y in pts], [(x, y, th(y)) for x, y in pts]], wood(s_), smooth=False)
+            bevel(o, .01, 2)
+            loc = (k * W_ + (row % 2) * W_ / 2 - .1 + rnd.uniform(-.008, .008), -row * .5 + 1.15 + rnd.uniform(-.03, .03), row * .078 + .02)
+            place(o, loc, (.09, rnd.uniform(-.014, .014), rnd.uniform(-.016, .016)))
+            for i in range(rnd.randint(8, 20)):
+                r = rnd.uniform(.012, .036) if rnd.random() < .88 else rnd.uniform(.042, .065)
+                y = rnd.uniform(-.48, -.02)
+                d = ico(r, 3, drop); d.location = (loc[0] + rnd.uniform(-.4, .4) * w, loc[1] + y, loc[2] + th(y) + .09 * y + r * .42); d.scale = (1, 1.15, .6)
+    return dict(look=(-.05, -.35, .2), cam=(.7, -3.7, 3.5), lens=66, fstop=.6, key=(-4.5, 2.2, 2.4), key_color=(.92, .95, 1), sky=((.14, .16, .18), (.6, .7, .85)), sky_power=.8, exposure=-.1)
 
 
 @builder('salt-crust')
 def salt(p):
-    m = Mat(lin('#f1f0ec'), .55, Subsurface_Weight=.3, Subsurface_Scale=.04)
-    m.bump(m.math('ADD', m.noise(25, 8, .7), m.math('MULTIPLY', m.voronoi(40), .6)), .8, .035)
-    n = 420; half = 3.6
-    seeds = []
+    """A crust seen close: pressure ridges, grains, and stepped crystals under a blue sky and a low sun."""
+    crust = Mat(lin('#e9e8e4'), .62, Subsurface_Weight=.15, Subsurface_Scale=.03)
+    crust.bump(crust.math('ADD', crust.noise(38, 8, .75), crust.math('MULTIPLY', crust.voronoi(55), .9)), 1.0, .03)
     rnd = random.Random(4)
-    for gx in range(-6, 7):
-        for gy in range(-6, 7):
-            seeds.append((gx * .68 + rnd.uniform(-.26, .26), gy * .68 + rnd.uniform(-.26, .26)))
+    seeds = [(gx * .9 + rnd.uniform(-.34, .34), gy * .9 + rnd.uniform(-.34, .34)) for gx in range(-6, 7) for gy in range(-6, 9)]
+    n, half = 460, 4.2
     verts, faces = [], []
     for j in range(n + 1):
         for i in range(n + 1):
-            x = (i / n - .5) * half * 2; y = (j / n - .5) * half * 2
-            wx = x + .09 * mn.noise(Vector((x * 2.4, y * 2.4, 0))); wy = y + .09 * mn.noise(Vector((x * 2.4, y * 2.4, 5)))
+            x = (i / n - .5) * half * 2; y = (j / n - .35) * half * 2
+            wx = x + .1 * mn.noise(Vector((x * 2.4, y * 2.4, 0))); wy = y + .1 * mn.noise(Vector((x * 2.4, y * 2.4, 5)))
             d1 = d2 = 9
             for sx, sy in seeds:
-                if abs(sx - wx) > 1.3 or abs(sy - wy) > 1.3: continue
+                if abs(sx - wx) > 1.6 or abs(sy - wy) > 1.6: continue
                 d = math.hypot(sx - wx, sy - wy)
                 if d < d1: d1, d2 = d, d1
                 elif d < d2: d2 = d
-            ridge = math.exp(-((d2 - d1) / .07) ** 2)
-            z = ridge * (.13 + .09 * mn.noise(Vector((x * 5, y * 5, 2)))) + .018 * mn.noise(Vector((x * 9, y * 9, 0))) + .03
+            ridge = math.exp(-((d2 - d1) / .06) ** 2)
+            z = ridge * (.1 + .08 * mn.noise(Vector((x * 7, y * 7, 2)))) + .014 * mn.fractal(Vector((x * 11, y * 11, 0)), 1, 2, 4) + .02
             verts.append((x, y, max(.002, z)))
     for j in range(n):
         for i in range(n):
             a = j * (n + 1) + i; faces.append((a, a + 1, a + n + 2, a + n + 1))
-    obj('salt', verts, faces, m, True, 55)
-    crystal = Mat((.96, .97, .97), .08, Transmission_Weight=.85, IOR=1.54)
-    for loc, s, r in [((.15, -.15, .3), .52, (.1, .05, .5)), ((.62, -.28, .2), .3, (.0, -.1, 1.1)), ((-.15, -.5, .16), .24, (.12, .1, -.3)), ((.45, .18, .2), .26, (-.1, 0, 0))]:
-        o = cube((s, s, s), crystal); bevel(o, s * .04, 2); place(o, loc, r)
-        for k in range(3):  # stepped hopper faces
-            c = cube((s * (.8 - k * .2), s * (.8 - k * .2), s * .08), crystal); c.parent = o; c.location = (0, 0, s / 2 + k * s * .06)
-    rust = rough_rock(lin('#9c3d00'), lin('#c9682a'), .6, 5)
-    place(stone(.2, rust, 7, (1.2, 1, .65), .25), (-.95, -.75, .17))
-    return dict(floor=False, look=(0, -.05, .1), cam=(0, -5.6, 3.6), key=(-5, 2.5, 1.7), dof_at=(.2, -.2, .3), fstop=.35, exposure=-.75)
+    obj('salt', verts, faces, crust, True, 40)
+    clear = Mat((.93, .97, 1.0), .025, Transmission_Weight=.93, IOR=1.54, Coat_Weight=.3)
+    milk = Mat((.9, .92, .93), .3, Transmission_Weight=.5, IOR=1.54)
+    def hopper(loc, s_, rot, mat):
+        g = bpy.data.objects.new('g', None); scene().collection.objects.link(g); g.location = loc; g.rotation_euler = rot
+        body = cube((s_, s_, s_ * .86), mat); bevel(body, s_ * .018, 1); body.parent = g
+        for k in range(1, 4):  # the hollow stepped faces that salt grows
+            w = s_ * (1 - k * .22)
+            for dx, dy in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+                bar = cube((w if dy else s_ * .075, s_ * .075 if dy else w, s_ * .05), mat); bevel(bar, s_ * .008, 1); bar.parent = g
+                bar.location = (dx * w / 2, dy * w / 2, s_ * .43 + (3 - k) * s_ * .045)
+    hopper((-.12, -.1, .38), .78, (.08, -.06, .55), clear)
+    hopper((.6, -.34, .24), .44, (-.1, .12, -.35), clear)
+    hopper((-.72, -.42, .19), .34, (.14, .1, .9), milk)
+    hopper((.34, .42, .26), .46, (-.08, -.1, .2), milk)
+    for i in range(150):
+        r, a = abs(rnd.gauss(0, .55)) + .5, rnd.uniform(0, TAU); w = rnd.uniform(.02, .085)
+        c = cube((w, w, w), clear if i % 3 else milk); bevel(c, w * .08, 1)
+        c.location = (r * math.cos(a) * 1.2, -.15 + r * math.sin(a) * .7, .04 + w * .4); c.rotation_euler = (rnd.uniform(-.5, .5), rnd.uniform(-.5, .5), rnd.uniform(0, 3))
+    return dict(floor=False, look=(0, -.1, .25), cam=(0, -3.7, 2.3), lens=70, fstop=.3, dof_at=(0, -.4, .45), exposure=-.35,
+                sky=((.12, .2, .34), (.16, .42, .95)), sky_power=.9, key=(-5, 1.6, 2.2), key_color=(1, .9, .76))
 
 
 @builder('aventurine-glass')

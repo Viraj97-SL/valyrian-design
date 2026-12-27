@@ -179,7 +179,8 @@ def stone(r, mat, seed, squash=(1, 1, .7), rough=.25, facets=14):
 
 
 # ---------- the studio ----------
-def studio(p, w, h, spp, cam=(0, -7.2, 4.1), look=(0, 0, .55), lens=75, fstop=.55, key=(-4, -3, 6), dof_at=None, exposure=0, floor=True):
+def studio(p, w, h, spp, cam=(0, -7.2, 4.1), look=(0, 0, .55), lens=75, fstop=.55, key=(-4, -3, 6), dof_at=None, exposure=0, floor=True,
+           sky=((.16, .15, .14), (.75, .8, .88)), sky_power=.55, key_color=(1, .93, .84)):
     s = scene(); s.render.engine = 'CYCLES'; c = s.cycles; c.device = 'CPU'; c.samples = spp
     c.use_adaptive_sampling = True; c.adaptive_threshold = .035; c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'
     c.max_bounces = 10; c.transmission_bounces = 10; c.glossy_bounces = 6; c.sample_clamp_indirect = 6
@@ -190,15 +191,15 @@ def studio(p, w, h, spp, cam=(0, -7.2, 4.1), look=(0, 0, .55), lens=75, fstop=.5
     # a soft gradient sky gives glossy things something to reflect
     tc = nt.nodes.new('ShaderNodeTexCoord'); sep = nt.nodes.new('ShaderNodeSeparateXYZ'); rp = nt.nodes.new('ShaderNodeValToRGB')
     nt.links.new(tc.outputs['Generated'], sep.inputs[0]); nt.links.new(sep.outputs['Z'], rp.inputs[0])
-    e = rp.color_ramp.elements; e[0].position = 0; e[0].color = (.16, .15, .14, 1); e[1].position = .9; e[1].color = (.75, .8, .88, 1)
-    nt.links.new(rp.outputs[0], bg.inputs['Color']); bg.inputs['Strength'].default_value = .55
+    e = rp.color_ramp.elements; e[0].position = 0; e[0].color = (*sky[0], 1); e[1].position = .9; e[1].color = (*sky[1], 1)
+    nt.links.new(rp.outputs[0], bg.inputs['Color']); bg.inputs['Strength'].default_value = sky_power
 
     def area(loc, size, power, color=(1, 1, 1), sy=None):
         l = bpy.data.lights.new('a', 'AREA'); l.energy = power; l.color = color; l.size = size
         if sy: l.shape = 'RECTANGLE'; l.size_y = sy
         o = bpy.data.objects.new('a', l); s.collection.objects.link(o); o.location = loc
         o.rotation_euler = (Vector(look) - Vector(loc)).to_track_quat('-Z', 'Y').to_euler(); o.visible_camera = False
-    area(key, 2.0, 520, (1, .93, .84))
+    area(key, 2.0, 520, key_color)
     area((5, -1, 2.2), 4, 90, (.82, .89, 1))
     area((2.5, 4, 3.5), .8, 300, (1, .9, .78), sy=3)
 
