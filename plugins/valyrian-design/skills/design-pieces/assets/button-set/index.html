@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Button set</title>
+<style>
+  @font-face { font-family: Figtree; src: url(figtree.woff2); font-weight: 300 900; }
+  @font-face { font-family: Fraunces; src: url(fraunces.woff2); font-weight: 100 900; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #e2ddd3; color: #23201b; }
+  body { font: 16px/1.45 Figtree, sans-serif; min-height: 100vh; background-image: radial-gradient(120% 90% at 0 0, #fff8ea99, transparent 60%); }
+  main { max-width: 1240px; margin: 0 auto; padding: 36px 24px 56px; display: grid; gap: 28px; grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: start; }
+  header { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; justify-content: space-between; }
+  h1, h2 { font-family: Fraunces, serif; font-weight: 600; margin: 0; }
+  h1 { font-size: 28px; } h2 { font-size: 22px; }
+  select { font: inherit; color: inherit; background: #fbf9f4; border: 1px solid #7a7263; border-radius: 6px; padding: 8px 10px; margin-left: 8px; }
+  section { display: grid; gap: 16px; padding: 24px; background: #f3f0e8; border-radius: 12px; box-shadow: 0 1px 2px #2a1f1022, 2px 10px 24px -14px #2a1f1066; min-width: 0; }
+  .form { grid-column: span 4; } .card { grid-column: span 4; padding: 0; overflow: hidden; } .tools { grid-column: span 4; }
+  .card img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; }
+  .card > div { display: grid; gap: 12px; padding: 0 24px 24px; }
+  .photo { grid-column: 1 / -1; padding: 40px 24px; background: #6b5a45 url(card.webp) center / cover; display: flex; flex-wrap: wrap; justify-content: center; }
+  label { display: grid; gap: 4px; font-size: 14px; }
+  input { font: inherit; padding: 10px 12px; border: 1px solid #7a7263; border-radius: 6px; background: #fff; color: inherit; min-width: 0; }
+  .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .note { font-size: 14px; color: #575043; margin: 0; }
+  :is(input, select):focus-visible { outline: 2.5px solid #1c5bd9; outline-offset: 2px; }
+  [data-family=frost] :is([data-slot]:not(:empty), .photo) { background: linear-gradient(#fff5, #fff5), url(card.webp) center / cover; padding: 14px; border-radius: 8px; }
+  [data-family=frost] [data-slot][data-slot=terms] { background: none; padding: 0; }
+  @media (max-width: 960px) { .form, .card { grid-column: span 6; } .tools { grid-column: 1 / -1; } }
+  @media (max-width: 660px) { main { padding: 20px 12px 40px; gap: 16px; } .form, .card { grid-column: 1 / -1; } section { padding: 18px; } .card { padding: 0; } .card > div { padding: 0 18px 18px; } }
+</style>
+</head>
+<body>
+<main>
+  <header><h1>Button set</h1><label class="row" style="display:block">Material<select id="family"></select></label></header>
+  <section class="form" aria-labelledby="f">
+    <h2 id="f">Create an account</h2>
+    <form id="signup" style="display:grid;gap:12px">
+      <label>Name<input name="name" required autocomplete="name"></label>
+      <label>Email<input name="email" type="email" required autocomplete="email"></label>
+      <div class="row" data-slot="submit"></div>
+    </form>
+    <div class="row" data-slot="terms"></div>
+    <p class="note">A sample form. Nothing is sent.</p>
+  </section>
+  <section class="card" aria-labelledby="c">
+    <img src="card.webp" width="720" height="540" alt="A faceted glass bottle on folded cloth">
+    <div><h2 id="c">Sample item, £40</h2><p class="note">A sample product and price.</p>
+      <div class="row" data-slot="buy"></div><div class="row" data-slot="more"></div></div>
+  </section>
+  <section class="tools" aria-labelledby="t">
+    <h2 id="t">Editor toolbar</h2>
+    <div data-slot="view"></div>
+    <div data-slot="actions"></div>
+    <div class="row" data-slot="save"></div>
+    <div data-slot="sizes" class="row"></div>
+  </section>
+  <section class="photo" aria-label="Over a photograph" data-slot="photo"></section>
+</main>
+<script type="module">
+  import { mount, families } from './button-set.js';
+  const NAMES = { glaze: 'Glazed ceramic', anod: 'Anodised aluminium', paper: 'Letterpressed paper', leather: 'Stitched leather', enamel: 'Enamel and brass', rubber: 'Soft rubber', felt: 'Cut felt', wood: 'Carved wood', frost: 'Frosted glass', tin: 'Stamped tin', news: 'Ink on newsprint', resin: 'Cast resin', matt: 'Soft-touch black', ground: 'Ground glass', plain: 'Paper and ink' };
+  const wanted = new URLSearchParams(location.search).get('family');
+  let family = families.includes(wanted) ? wanted : 'matt', made = [];
+  const select = document.getElementById('family'), slot = (name) => document.querySelector(`[data-slot="${name}"]`);
+  for (const f of families) select.add(new Option(NAMES[f], f, false, f === family));
+  const wait = () => new Promise((r) => setTimeout(r, 1400)); // stands in for your own request
+  document.getElementById('signup').addEventListener('submit', (e) => e.preventDefault());
+  function build() {
+    for (const m of made) m.destroy();
+    const add = (name, o) => { const m = mount(slot(name), { family, ...o }); made.push(m); return m; };
+    made = [];
+    document.querySelector('main').dataset.family = family;
+    add('submit', { label: 'Create account', type: 'submit', size: 'lg', action: wait });
+    add('submit', { label: 'Sign in', kind: 'secondary', size: 'lg', href: '#f' });
+    add('terms', { label: 'Read the terms', kind: 'quiet', size: 'sm', href: '#f' });
+    add('buy', { label: 'Add to bag', icon: 'bag', size: 'lg', action: wait, doneLabel: 'In your bag' });
+    add('buy', { label: 'Save for later', icon: 'heart', iconOnly: true, kind: 'secondary', size: 'lg' });
+    add('more', { label: 'See details', kind: 'secondary', iconAfter: 'arrow' });
+    add('more', { label: 'Size guide', kind: 'quiet' });
+    add('view', { joined: true, toggle: 'single', name: 'Period', items: [{ label: 'Day', pressed: true }, { label: 'Week' }, { label: 'Month' }] });
+    add('actions', { name: 'Item actions', items: [{ label: 'Search', icon: 'search', iconOnly: true, kind: 'secondary' }, { label: 'Share', icon: 'share', iconOnly: true, kind: 'secondary' }, { label: 'Email', icon: 'mail', iconOnly: true, kind: 'secondary' }, { label: 'Archive', kind: 'secondary', disabled: true }] });
+    add('save', { label: 'Publish', iconAfter: 'arrow', action: () => wait().then(() => { throw new Error('sample failure'); }), failedLabel: 'Not sent' });
+    add('save', { label: 'Discard', kind: 'quiet' });
+    add('sizes', { label: 'Small', size: 'sm' }); add('sizes', { label: 'Medium' }); add('sizes', { label: 'Large', size: 'lg' });
+    add('photo', { name: 'Over a photograph', size: 'lg', items: [{ label: 'Book a viewing', icon: 'mail' }, { label: 'Opening times', kind: 'secondary' }] });
+    window.__made = made;
+  }
+  select.addEventListener('change', () => { family = select.value; history.replaceState(null, '', `?family=${family}`); build(); });
+  build();
+</script>
+</body>
+</html>

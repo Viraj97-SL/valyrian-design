@@ -1,0 +1,4 @@
+const u = (n) => `url("${new URL('./' + n + '.webp', import.meta.url).href}")`;
+export default {
+  css: `.vb[data-family=resin]{--p:#9a4300;--pi:#fff;--s:#f3dca6;--si:#3b1700;--r:13px;--face:${u('resin')};--paint:linear-gradient(115deg,#6d2a00,var(--c) 45%,#c46a08);--down:1px;--squash:.985;--t:90ms;--back:340ms;--ts:0 1px 2px rgb(40 12 0/.75);--sh:1px 1px 1px rgb(60 25 0/.35),3px 5px 8px -2px rgb(190 100 0/.45)}.vb[data-family=resin]::before{background:${u('sprig')} right 3px center/auto 84% no-repeat,var(--paint)}.vb[data-family=resin]:not([data-icon-only]):not([data-kind=quiet]){padding-right:calc(var(--h)*.98)}.vb[data-family=resin][data-kind=secondary]{--ts:none;--paint:linear-gradient(115deg,#e9c67c,var(--c) 45%,#fbeac0)}.vb[data-family=resin][data-icon-only]::before{background:var(--paint)}`,
+};
