@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Slide drawer</title>
+<style>html,body{margin:0;min-height:100%;background:#d9d5cb}#stage>div{min-height:100vh;min-height:100dvh}</style>
+</head>
+<body>
+<main id="stage" data-piece></main>
+<script type="module">
+import { mount } from './slide-drawer.js';
+const q = new URLSearchParams(location.search), at = f => new URL(`../_shared/gallery-samples/${f}.webp`, location.href).href;
+const samples = [
+  ['room', 'Room at first light', 'Rooms', 1100, 733], ['late', 'The room at night', 'Rooms', 1100, 733], ['sill', 'Carafe on the sill', 'Rooms', 880, 1100], ['shutters', 'Green shutters', 'Rooms', 880, 1100],
+  ['table', 'A table laid', 'Kitchen', 1100, 825], ['eaten', 'After supper', 'Kitchen', 1100, 825], ['embers', 'Over the embers', 'Kitchen', 1100, 825],
+  ['chair', 'Ash chair', 'Workshop', 900, 900], ['bells', 'Bells in a row', 'Workshop', 1100, 688], ['rope', 'Rope and chalk', 'Workshop', 1100, 825],
+].map(([f, caption, group, width, height]) => ({ src: at(f), caption, group, width, height }));
+// sample pictures; ?n=3 or ?n=40 shows other counts
+const n = +(q.get('n') ?? samples.length);
+const items = Array.from({ length: n }, (_, i) => samples[i % samples.length]).sort((a, b) => ['Rooms', 'Kitchen', 'Workshop'].indexOf(a.group) - ['Rooms', 'Kitchen', 'Workshop'].indexOf(b.group));
+const stage = document.getElementById('stage');
+stage.piece = mount(stage, { items, title: 'Spring visits', stage: q.get('stage') });
+</script>
+</body>
+</html>

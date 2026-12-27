@@ -76,9 +76,9 @@ const CSS = `
 .cs-list{display:block;width:min(100%,520px);margin:10px auto 0;min-height:120px;font:13px/1.4 ui-monospace,Menlo,monospace}
 .cs-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .cs-empty{margin:0;padding:40px 10px;text-align:center}
-@media (max-width:620px){.cs .cs-tools button.cs-btn{width:calc(50% - 30px)}.cs .cs-tools button.cs-btn[data-tool=look]{width:44px}.cs-tools{flex-wrap:nowrap;width:100%}.cs-tools span.cs-tag{padding:4px 6px;white-space:nowrap}.cs .cs-tools button.cs-btn[data-tool=look]{min-width:56px}}
+@media (max-width:620px){.cs .cs-tools button.cs-btn{width:calc(50% - 30px)}.cs .cs-tools button.cs-btn[data-tool=look]{width:44px}.cs-tools{flex-wrap:nowrap;width:100%;min-width:0;gap:6px}.cs .cs-tools button.cs-btn{min-width:0;padding:0 0 4px}.cs-tools img{max-width:100%}.cs-tools span.cs-tag{padding:4px 6px;white-space:nowrap}.cs .cs-tools button.cs-btn[data-tool=look]{min-width:56px;flex:none}}
 @media (prefers-reduced-motion:reduce){.cs-tools img{transition:none}}
-@media (hover:none),(pointer:coarse){.cs-key{display:none}}
+@media (hover:none),(pointer:coarse),(max-width:620px){.cs-key{display:none}}
 `;
 
 /** Points along a mark, in a box w by h. `seed` makes every hand a little different. */
