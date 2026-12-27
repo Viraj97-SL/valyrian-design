@@ -470,7 +470,9 @@ def sheet_material():
     col = g.mix(lk, paper, lcol); g.put('Base Color', col)
     g.put('Roughness', g.mix(lk, paper_rough, lrough))
     g.put('Specular IOR Level', g.add(.22, g.mul(g.math('MAXIMUM', wetness, g.mul(lk, wetrock)), .5)))
-    paper_amp = g.inv(lk); na = g.mul(paper_amp, near)
+    paper_amp = g.inv(lk)
+    flat_z = g.fit(g.sep(g.n('NewGeometry').outputs['Position'])[2], .15, 1.2, 1., 0.)
+    paper_amp = g.mul(paper_amp, g.inv(g.mul(g.mul(flat_z, g.value('smoothpaper', 0.)), .5))); na = g.mul(paper_amp, near)
     dry = g.inv(g.mul(wetness, .9))
     g.bump((g.add(g.mul(fib, .22), g.add(g.mul(tooth, .8), g.mul(g.noise(flat, 9, 4, .7), .9))), g.mul(na, g.mul(dry, .55)), .022),
            (cloud, g.mul(paper_amp, g.add(.12, g.mul(near, .43))), .09),
@@ -623,7 +625,7 @@ def set_sheet(p):
     TOWER[0] = 4.6 * float(step(p, .70, .98))
     e = emboss_k(p)
     land = smooth((p - T_LAND) / .085)
-    z = GRAIN * (1 - land) + EMB * e + CREASE * step(p, .14, .34) * (1 - land) + (LH - EMB * e) * land * MARGIN
+    z = GRAIN * (1 - land) * (1 - .6 * float(step(p, 14 / 119, 22 / 119))) + EMB * e + CREASE * step(p, .14, .34) * (1 - land) + (LH - EMB * e) * land * MARGIN
     ck = .45 + .55 * float(step(p, .18, .80))
     z = z - .45 * smooth((p - np.maximum(T_WASH + .14, .48)) / .07) * smooth((-D - .02) / .5) * MARGIN
     X, Y, Z = curl(FX, FY, z, ck)
@@ -975,7 +977,8 @@ def world():
     ck = g.mul(g.fit(cl, .50, .74), g.fit(z, .02, .12))
     ccol = g.mix(g.math('POWER', dt, 6.), (.80, .84, .86), (1.05, .93, .70))
     col = g.mix(g.mul(ck, .75), col, ccol)
-    col = g.mix(g.fit(z, 0., -.25), col, (.22, .23, .22))
+    seen = g.n('LightPath').outputs['Is Camera Ray']
+    col = g.mix(g.fit(z, 0., -.12), col, g.mix(seen, (.22, .23, .22), (.95, .68, .37)))
     bg = g.n('Background'); g.l(col, bg.inputs[0]); g.l(g.value('k', 1.), bg.inputs[1]); wo = g.n('OutputWorld'); g.l(bg.outputs[0], wo.inputs[0])
     return g
 WORLD = world()
@@ -1001,6 +1004,7 @@ def set_light(p):
     SHEET.t.nodes['near'].outputs[0].default_value = float(1 - .8 * step(p, .13, .34))
     SHEET.t.nodes['curlglow'].outputs[0].default_value = float(step(p, .45, .75))
     SHEET.t.nodes['bleed'].outputs[0].default_value = float(step(p, .44, .60))
+    SHEET.t.nodes['smoothpaper'].outputs[0].default_value = float(step(p, 14 / 119, 22 / 119))
     SHEET.t.nodes['warm'].outputs[0].default_value = low
     SHEET.t.nodes['contk'].outputs[0].default_value = float(step(p, .17, .30))
     SHEET.t.nodes['boatk'].outputs[0].default_value = float(1 - step(p, .452, .47))
