@@ -1,5 +1,5 @@
 # The dawn through the gap, a light film grade, and WebP. Needs pillow, numpy and ffmpeg.
-#   python grade.py raw/d frames/d 82
+#   python grade.py raw/d frames/d 80      the number is the best quality to try; it steps down until the set is under 5 MB
 import sys,os,glob,json,subprocess
 import numpy as np
 from PIL import Image,ImageFilter
@@ -47,5 +47,11 @@ def one(job):
     subprocess.run(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{im.width}x{im.height}','-i','-','-c:v','libwebp','-preset','photo','-quality',str(q),'-compression_level','6',o],input=im.tobytes(),check=True)
 
 if __name__=='__main__':
-    A,B,Q=sys.argv[1],sys.argv[2],int(sys.argv[3]); os.makedirs(B,exist_ok=True)
-    with ProcessPoolExecutor(4) as p: list(p.map(one,[(f,f'{B}/{os.path.basename(f)[:-4]}.webp',Q) for f in sorted(glob.glob(A+'/*.png'))]))
+    A,B,Q=sys.argv[1],sys.argv[2],int(sys.argv[3]); os.makedirs(B,exist_ok=True); BUDGET=4_900_000
+    jobs=[(f,f'{B}/{os.path.basename(f)[:-4]}.webp') for f in sorted(glob.glob(A+'/*.png'))]
+    with ProcessPoolExecutor(4) as p:
+        while True:                                              # lower the quality until the set fits the budget
+            list(p.map(one,[(f,o,Q) for f,o in jobs])); size=sum(os.path.getsize(o) for _,o in jobs)
+            print(f'quality {Q}: {size/1e6:.2f} MB')
+            if size<=BUDGET or Q<=30: break
+            Q-=4

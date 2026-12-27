@@ -2,9 +2,10 @@
 # channel in black stone and wakes the brass inlay, the rings of a great lock turn into a six-armed star, and the
 # doors part on a winter dawn. All ornament comes from six-fold geometry.
 # Needs: pip install bpy numpy pillow (Blender 5.3 as a module). Run from this folder.
-#   python scene.py --frames all --out raw/d --w 1280 --h 720 --spp 20      the film, 120 pictures. Finished ones are skipped
-#   python scene.py --frames all --out raw/m --w 576 --h 1024 --spp 20      the film again, framed for phones
-# Then: python grade.py raw/d frames/d 82      dawn rays, a light grade and WebP (needs pillow and ffmpeg)
+#   python scene.py --frames all --out raw/d --w 1280 --h 720 --spp 12 --thr .045 --keep 1    the film, 120 pictures
+#   python scene.py --frames all --out raw/m --w 576 --h 1024 --spp 12 --thr .045 --keep 1    again, framed for phones
+# Finished pictures are skipped, so a render can be stopped and carried on.
+# Then: python grade.py raw/d frames/d 80      dawn rays, a light grade and WebP (needs pillow and ffmpeg)
 import bpy, bmesh, math, sys, os, time, json
 import numpy as np
 from mathutils import Vector, Matrix
@@ -168,7 +169,7 @@ def ringstone():
     r=g.mix(ink,rough,g.fit(tarn,.3,.7,.46,.24)); r=g.mix(wetk,r,(.07,.07,.07)); g.put('Roughness',r)
     # the light: bright heart, uneven as old metal, a short hot front where it is still arriving
     front=g.math('MULTIPLY',lit,g.fit(g.math('SUBTRACT',wake,s),.10,.55,1.,0.))
-    power=g.math('MULTIPLY',g.math('ADD',g.math('MULTIPLY',ink,g.fit(tarn,.3,.7,.55,1.25)),g.math('MULTIPLY',gro,.035)),lit)
+    power=g.math('MULTIPLY',g.math('ADD',g.math('MULTIPLY',ink,g.fit(tarn,.34,.66,.30,1.40)),g.math('MULTIPLY',gro,.035)),lit)
     power=g.math('MULTIPLY',power,g.math('ADD',1.,g.math('MULTIPLY',front,2.2)))
     g.put('Emission Color',g.mix(g.fit(g.noise(o,55,4,.7),.40,.62),(1.0,.24,.02),(1.0,.55,.12))); g.put('Emission Strength',g.math('MULTIPLY',power,g.value('glow',2.2)))
     smoothk=g.math('SUBTRACT',1.,g.math('MULTIPLY',ink,.93))
@@ -482,7 +483,7 @@ def mountains():
     halo=g.math('POWER',2.718,g.math('MULTIPLY',sun,-1.))
     c=g.mix(g.math('MULTIPLY',halo,.9,clamp=True),col.outputs[0],(1.0,.86,.55))
     em=g.n('Emission'); g.l(c,em.inputs[0]); st=g.math('MULTIPLY',g.math('ADD',1.,g.math('MULTIPLY',halo,5.)),g.value('skyk',.0)); g.l(st,em.inputs[1]); g.l(em.outputs[0],g.out.inputs[0])
-    V=[(-90,62,-8),(90,62,-8),(90,62,55),(-90,62,55)]; o=ob('sky',mesh('sky',V,[[0,1,2,3]],g.m)); o.visible_shadow=False
+    V=[(-90,62,-8),(90,62,-8),(90,62,160),(-90,62,160)]; o=ob('sky',mesh('sky',V,[[0,1,2,3]],g.m)); o.visible_shadow=False
     mats=[]
     for k,(y,base,amp,c_) in enumerate(((58,4.0,5.5,(.55,.30,.30)),(50,2.0,3.6,(.28,.16,.24)))):
         xs=np.linspace(-80,80,700); P=np.stack([xs*.09,0*xs,0*xs+k*5],1)
@@ -603,7 +604,7 @@ def set_lock(p):
     ang=math.radians(50)*keyed([(0,0),(.715,0),(.76,.04),(.83,.34),(.92,.86),(.965,1),(1,1)],p)[0]
     HINGE[-1].rotation_euler=(0,0,ang); HINGE[1].rotation_euler=(0,0,-ang)
     n=RING.t.nodes; n['wake'].outputs[0].default_value=float(keyed(WAKE,p)[0]); n['wet'].outputs[0].default_value=drop_s(p)+.004 if p>.14 else -1.
-    n['glow'].outputs[0].default_value=lerp(1.3,3.0,step(p,.2,.55))*(1-.35*step(p,.82,1))
+    n['glow'].outputs[0].default_value=lerp(1.3,2.5,step(p,.2,.55))*(1-.25*step(p,.82,1))
 def set_water(p):
     m=step(p,.035,.130); flake.hide_render=p>.128
     old=flake.data; flake.data=flake_mesh(m*.93); bpy.data.meshes.remove(old)
@@ -611,13 +612,13 @@ def set_water(p):
     flake.scale=(1,1,1) if p<.095 else (1-.55*step(p,.095,.128),)*3
     g=step(p,.050,.125); pool.hide_render=not(.052<p<.150)
     if not pool.hide_render:
-        k=1-step(p,.133,.150); r=.0100*(.22+.78*g)*(.35+.65*k); old=pool.data; pool.data=ball('pool',r*1.02,r*.55*(.6+.4*g),r*(1+.22*step(p,.125,.145)),.16,3); bpy.data.meshes.remove(old)
-        pool.location=(P0.x,FACE_Y+.0006,P0.z-.004*step(p,.12,.15))
+        k=1-step(p,.133,.150); r=.0100*(.22+.78*g)*(.35+.65*k); old=pool.data; pool.data=ball('pool',r*1.02,r*.74*(.6+.4*g),r*(1+.22*step(p,.125,.145)),.025,3); bpy.data.meshes.remove(old)
+        pool.location=(P0.x,FACE_Y-r*.18,P0.z-.004*step(p,.12,.15))
     s=drop_s(p); on=.128<p<.43; drop.hide_render=not on
     if on:
-        v=(drop_s(p+.008)-drop_s(p-.008))/.016; grow=.35+.65*step(p,.128,.16); r=.0125*grow*(1-.7*step(p,.385,.43))
+        v=(drop_s(p+.008)-drop_s(p-.008))/.016; grow=.35+.65*step(p,.128,.16); r=.0138*grow*(1-.7*step(p,.385,.43))
         a=along(max(0,s)); b=along(s+.008) if s<PLEN[-1]-.01 else along(PLEN[-1]); d=b-along(max(0,s-.008)); d/=np.linalg.norm(d)+1e-9
-        st=1+min(1.3,v*.12); old=drop.data; drop.data=ball('drop',r*st,r*.85,r*.92,.07,7); bpy.data.meshes.remove(old)
+        st=1+min(1.3,v*.12); old=drop.data; drop.data=ball('drop',r*st,r*.85,r*.92,.022,7); bpy.data.meshes.remove(old)
         y=FACE_Y if s<.035 else -.170+.016-r*.30
         drop.location=(a[0],lerp(FACE_Y,-.170+.016-r*.34,step(s,.02,.075)),ZC+a[1]); drop.rotation_euler=(0,-math.atan2(d[1],d[0]),0)
     beads.hide_render=p>.3
@@ -626,9 +627,15 @@ def set_water(p):
 R=np.random.default_rng(12); NA=1500
 AIR=np.stack([R.uniform(-15,13,NA),R.uniform(-19,-.9,NA),R.uniform(GROUND,13,NA)],1); AS=R.uniform(.006,.016,NA); APH=R.uniform(0,6.28,NA)
 air=ob('air',bpy.data.meshes.new('air')); air.visible_shadow=False
-NL=5200; LX=R.uniform(-5.4,5.4,NL); LC=(vnoise(np.stack([LX*1.7,0*LX,0*LX],1),300)+1)/2; LD=R.uniform(0,1,NL)**1.5*.9+(1-LC)*.3
-LY=-1.05+R.normal(0,.09,NL); LS=R.uniform(.008,.03,NL)**1.0; LV=R.uniform(.7,1.3,NL); LJ=R.normal(0,1,(NL,3))
-fall=ob('fall',bpy.data.meshes.new('fall'))
+FALLS=[(-4.4,.22,0.0),(-2.35,.34,.5),(-.7,.12,1.3),(1.15,.28,.25),(3.6,.40,.9),(4.9,.15,1.7)]
+def falls():
+    R=np.random.default_rng(14); X=[]; D=[]
+    for x,w,d in FALLS:
+        n=int(2600*w); X.append(x+R.normal(0,w*.34,n)); D.append(d+R.uniform(0,1,n)**1.3*2.3)
+    X=np.concatenate(X); D=np.concatenate(D); n=len(X)
+    return X,D,-1.07+R.normal(0,.05,n),R.uniform(.0035,.0105,n),R.uniform(.6,1.4,n),R.normal(0,1,(n,3))
+LX,LD,LY,LS,LV,LJ=falls()
+fall=ob('fall',bpy.data.meshes.new('fall')); fall.visible_shadow=False
 def set_snow(p,cam):
     air.hide_render=p<.36
     if not air.hide_render:
@@ -638,14 +645,12 @@ def set_snow(p,cam):
         old=air.data; air.data=scatter('air',P[k],AS[k],FLAKEAIR,1); bpy.data.meshes.remove(old)
     fall.hide_render=not(.655<p<.93)
     if not fall.hide_render:
-        t=(p-.66)*17-LD*1.6                                                                  # seconds since each clump let go
-        k=(t>0); z=10.62-(1.9*t**2/(1+.16*t))*LV; k&=z>GROUND+.02
-        sheet=(LC>.45); k&=sheet
-        P=np.stack([LX+LJ[:,0]*.10*t,LY-.10*t+LJ[:,1]*.09*t,z+LJ[:,2]*.12*t],1)[k]; S=(LS*(1+.35*t).clip(1,1.8))[k]
-        P0_=P.copy()
+        t=(p-.665)*19-LD                                                                     # seconds since each grain let go
+        v=np.where(t>0,t,0); z=10.6-(2.3*v**2/(1+.22*v))*LV; k=(t>0)&(z>GROUND+.05)
+        spread=(1+v*1.1)
+        P=np.stack([LX+LJ[:,0]*.055*spread,LY-.06*v+LJ[:,1]*.05*spread,z+LJ[:,2]*.10*spread],1)[k]; S=LS[k]; V_=v[k]
         if len(P):
-            tail=np.concatenate([P0_+np.array((0,0,.09*i))+LJ[k]*.035*i for i in range(3)]); St=np.concatenate([S,S*.6,S*.35])
-            old=fall.data; fall.data=scatter('fall',tail,St,SNOW,1,(1,1,1.25)); bpy.data.meshes.remove(old)
+            old=fall.data; fall.data=scatter('fall',P,S,FLAKEAIR,1,(1,1,3.2)); bpy.data.meshes.remove(old)
         else: fall.hide_render=True
 
 # ---------- light ----------
@@ -660,7 +665,11 @@ RIM=area('rimlight',(7.5,-3.5,8.5),(0,0,4),2.0,110,(.55,.70,1.0))
 MK=area('mkey',(P0.x-.16,FACE_Y-.10,P0.z+.13),P0,.07,.32,(.50,.68,1.0))
 MR=area('mrim',(P0.x+.13,FACE_Y-.035,P0.z-.07),P0,.030,.10,(1.0,.62,.30))
 MS=area('msoft',(P0.x+.14,FACE_Y-.16,P0.z+.10),P0,.14,.14,(.75,.82,1.0))
+RAKE=area('rake',(-7.5,-2.2,7.5),(0,0,ZC),.8,0,(.60,.74,1.0))
 DF=area('dropkey',(0,0,0),(0,0,1),.22,0,(.55,.70,1.0))
+C1=area('glint',(0,0,0),(0,0,1),.09,0,(.85,.92,1.0))
+C2=area('crescent',(0,0,0),(0,0,1),.05,0,(1.0,.58,.22))
+for o in (C1,C2): o.visible_diffuse=False
 wd=bpy.data.worlds.new('w'); sc.world=wd; wd.use_nodes=True; t=wd.node_tree; t.nodes.clear()
 def wn(k,**kw):
     x=t.nodes.new('ShaderNode'+k)
@@ -685,12 +694,20 @@ def set_light(p):
     for m in SKYM: m.t.nodes['skyk'].outputs[0].default_value=float(keyed([(0,.04),(.60,.10),(.74,.45),(.92,1.05),(1,1.12)],p)[0])
     MOON.data.energy=lerp(1.6,1.35,d); FILL.data.energy=lerp(260,230,d); RIM.data.energy=lerp(120,60,d)
     for l,e_ in ((MK,.30),(MR,.085),(MS,.12)): l.data.energy=e_*near; l.hide_render=near<.01
-    s=drop_s(p); a=along(s); k=step(p,.14,.20)*(1-step(p,.40,.50))
+    rk=step(p,.36,.50)*(1-.6*step(p,.80,.95)); RAKE.data.energy=420*rk; RAKE.hide_render=rk<.01
+    s=drop_s(p); a=along(s)
+    wpos=Vector((a[0],-.168,ZC+a[1])) if p>.13 else Vector((P0.x,FACE_Y,P0.z))
+    ck=step(p,.045,.09)*(1-step(p,.40,.46))
+    for l,off,pw in ((C1,(-.11,-.13,.13),.26),(C2,(.09,-.075,-.11),.22)):
+        l.hide_render=ck<.01; l.data.energy=pw*ck; l.location=wpos+Vector(off); l.rotation_euler=(wpos-l.location).to_track_quat('-Z','Y').to_euler()
+    k=step(p,.14,.20)*(1-step(p,.40,.50))
     DF.hide_render=k<.01; DF.data.energy=1.6*k; DF.location=(a[0]-.16,-.36,ZC+a[1]+.20); DF.rotation_euler=(Vector((a[0],-.16,ZC+a[1]))-DF.location).to_track_quat('-Z','Y').to_euler()
 
 # ---------- camera: time, look x y z, distance, side angle, height angle, lens, aperture across (m) ----------
 def drop_at(s): a=along(s); return (float(a[0]),-.165,ZC+float(a[1]))
 def K(p,t,dist,az,el,lens,ap): return (p,t[0],t[1],t[2],math.log(dist),az,el,lens,ap)
+SHIFT_D=[(0,-.13,.055),(.125,-.11,.03),(.19,-.08,0),(.36,-.05,0),(.54,-.16,0),(.72,-.15,0),(.86,-.04,0),(1,0,0)]
+SHIFT_M=[(0,0,-.07),(.36,0,-.05),(.54,0,-.10),(.72,0,-.08),(.86,0,-.02),(1,0,0)]
 F0=(P0.x,FACE_Y,P0.z)
 KD=[K(0,F0,.150,-17,7,70,.0052),K(.06,F0,.142,-13,6,70,.0052),K(.125,(P0.x-.001,FACE_Y,P0.z-.004),.160,-7,5,70,.006),
     K(.19,drop_at(.11),.30,6,8,65,.008),K(.27,drop_at(.53),.52,17,7,60,.012),K(.345,drop_at(1.04),.95,20,3,55,.018),
@@ -704,13 +721,13 @@ cd=bpy.data.cameras.new('cam'); co=ob('cam',cd); sc.camera=co; cd.dof.use_dof=Tr
 def camera(p):
     x,y,z,ld,az,el,lens,ap=keyed(KM if TALL else KD,p); d=math.exp(ld); az,el=math.radians(az),math.radians(el)
     v=Vector((math.sin(az)*math.cos(el),-math.cos(az)*math.cos(el),math.sin(el))); T=Vector((x,y,z)); co.location=T+v*d
-    co.rotation_euler=(-v).to_track_quat('-Z','Y').to_euler(); cd.lens=lens; cd.dof.focus_distance=d; cd.dof.aperture_fstop=(lens/1000)/ap
+    co.rotation_euler=(-v).to_track_quat('-Z','Y').to_euler(); cd.lens=lens; cd.shift_x,cd.shift_y=(float(v_) for v_ in keyed(SHIFT_M if TALL else SHIFT_D,p)); cd.dof.focus_distance=d; cd.dof.aperture_fstop=(lens/1000)/ap
     return co.location
 
 c=sc.render.engine='CYCLES'; c=sc.cycles; c.device='CPU'; c.samples=SPP; c.use_adaptive_sampling=True; c.adaptive_threshold=arg('thr',.03); c.adaptive_min_samples=8
 c.use_denoising=True; c.denoiser='OPENIMAGEDENOISE'; c.max_bounces=8; c.diffuse_bounces=3; c.glossy_bounces=4; c.transmission_bounces=8; c.volume_bounces=0
 c.caustics_reflective=c.caustics_refractive=False; c.sample_clamp_indirect=4; c.filter_width=1.4
-sc.render.resolution_x,sc.render.resolution_y=W,H; sc.render.use_persistent_data=False
+sc.render.resolution_x,sc.render.resolution_y=W,H; sc.render.use_persistent_data='--keep' in argv
 sc.view_settings.view_transform='AgX'; sc.view_settings.look='AgX - Medium High Contrast'
 def setup(p):
     set_lock(p); set_water(p); set_light(p); cam=camera(p); set_snow(p,cam)
