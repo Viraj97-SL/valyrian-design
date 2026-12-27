@@ -12,7 +12,7 @@
 .hero-ferry-window img.next{opacity:0;transition:opacity 2.4s ease-in-out}
 .hero-ferry-window img.next.in{opacity:1}
 .hero-ferry-window fieldset{border:0;margin-top:24px;border-top:1.5px solid currentColor}
-.hero-ferry-window .copy{position:absolute;left:max(22px,4cqw);top:max(84px,14cqh);width:min(33cqw,470px);min-width:290px}
+.hero-ferry-window .copy{position:absolute;left:max(22px,4cqw);top:max(84px,14cqh);width:min(30cqw,470px);min-width:270px}
 .hero-ferry-window h1{font-weight:700;font-stretch:110%;font-size:clamp(34px,min(3.9cqw,6.6cqh),62px);line-height:1.02}
 .hero-ferry-window h1 span{display:block}
 .hero-ferry-window .copy p{margin-top:14px;font-size:16px;line-height:1.5;max-width:36ch}
