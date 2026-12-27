@@ -1,0 +1,30 @@
+{
+  "id": "sounding-line",
+  "title": "Sounding line",
+  "category": "Scroll",
+  "job": "Travel a single measure from one end to the other",
+  "what": "A lead weight on a hemp line going down through water. The depth reads beside it, the light goes, weed and an old chain pass, and it lands on a sandy bed.",
+  "touch": "Scroll to let the line out.",
+  "tech": "Blender renders of the surface from below, the bed, the lead and the line, over water colour set by depth, no library",
+  "tags": [
+    "scroll",
+    "number line",
+    "depth",
+    "data story",
+    "water"
+  ],
+  "files": [
+    "sounding-line.js",
+    "surface.webp",
+    "bed.webp",
+    "lead.webp",
+    "rope.webp",
+    "chain.webp",
+    "frond.webp",
+    "motes.webp",
+    "familjengrotesk.woff2",
+    "familjengrotesk-OFL.txt"
+  ],
+  "size_kb": 230,
+  "prompt": "Build a scroll journey down a measure, shown as a sounding line going through water, in one ES module with no library. Options: title, intro, depth in metres, marks (depth, title, sentence) and a closing line.\n\nPICTURES. Render four in Blender: the water surface seen from just below, so refraction gives the bright window; a sandy bed with ripples of light, stones, shells and weed; an eight-sided lead weight with a brass eye; and a three-strand hemp line that repeats from top to bottom. Add faint drifting specks on a repeating tile.\n\nLAYOUT. A tall section holding a sticky view. The lead stays at one place, two thirds across, its foot two thirds down, with the line running to the top. The depth in very large figures sits beside it. Keep it to scale: the view shows eleven metres of water.\n\nMOTION. Scroll sets the depth, with a short rest at each end. The surface rises out of view and fades, the water colour steps from teal to near black, specks pass at two speeds, notes come up past the lead at their true depth, and the bed rises in at the end while the lead settles onto it over a soft shadow. Never take over the scroll. Give the number a dark backing over pale sand so it stays readable, and keep all text at 4.5 to 1.\n\nACCESS. A real ordered list of depths and notes for screen readers. With reduced motion show that list on a plain water colour and no tall section. Send an event with the whole metre. One frame request at a time; remove listeners in destroy."
+}

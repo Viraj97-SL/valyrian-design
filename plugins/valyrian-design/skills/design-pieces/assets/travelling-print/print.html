@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A view</title>
+<link rel="stylesheet" href="travelling-print.css">
+<link rel="expect" href="#end-of-view" blocking="render">
+<script src="travelling-print-pages.js"></script>
+</head>
+<body>
+<main class="one">
+<div class="frame big" style="view-transition-name:tp-print"><img alt=""></div>
+<h1></h1>
+<p></p>
+<a class="back" data-back href="index.html">Back to all six</a>
+<span id="end-of-view"></span>
+</main>
+<script>travellingPrint({
+  room: { title: 'Room two', text: 'The window over the water, late in the day.', alt: 'A bedroom with a window over the sea' },
+  table: { title: 'The corner table', text: 'Bread first, then whatever came in that morning.', alt: 'Bread, wine, pears and butter by candlelight' },
+  watch: { title: 'Orange dial', text: 'A small seconds hand and nothing more.', alt: 'A wristwatch with an orange dial' },
+  chair: { title: 'Ash chair', text: 'Rust wool on a pegged frame.', alt: 'A wooden armchair with rust cushions' },
+  breakfast: { title: 'Breakfast', text: 'Eggs, figs, olives and a long morning.', alt: 'A breakfast table seen from above' },
+  basin: { title: 'The basin', text: 'Glazed tiles, no two the same green.', alt: 'A stone basin on a wall of green tiles' }
+});</script>
+</body>
+</html>

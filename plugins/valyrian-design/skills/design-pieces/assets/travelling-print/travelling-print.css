@@ -1,0 +1,29 @@
+/* Two real pages with one picture that travels between them. Without support this is two ordinary pages. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+}
+@font-face { font-family: "Tp Sans"; src: url("figtree.woff2") format("woff2"); font-weight: 300 900; font-display: swap; }
+html { background: #c9c2b6; }
+body { margin: 0; min-height: 100vh; background: linear-gradient(165deg, #d8d2c6, #c9c2b6 55%, #b4ac9e); color: #1c1a16; font: 400 1.125rem/1.5 "Tp Sans", system-ui, sans-serif; }
+main { max-width: 80rem; margin: 0 auto; padding: clamp(1.25rem, 4vw, 3.5rem); }
+h1 { margin: 0 0 1.75rem; font-size: clamp(2rem, 4vw, 3.4rem); font-weight: 650; line-height: 1.1; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid #1c4f9c; outline-offset: 4px; }
+ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 30rem), 1fr)); gap: 2.5rem 2rem; }
+.print { display: block; padding: 14px 14px 0; text-decoration: none; background: url("paper.webp"); box-shadow: 0 1px 2px rgb(50 40 24 / .35), 0 18px 30px -12px rgb(50 40 24 / .5); }
+.print > span:last-child { display: block; padding: .9rem .25rem 1.1rem; font-weight: 600; }
+.frame { display: block; aspect-ratio: 3 / 2; overflow: hidden; background: #b9b1a2 center / cover no-repeat; position: relative; }
+.frame img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.big { aspect-ratio: auto; height: min(66svh, 44rem); box-shadow: 0 30px 50px -20px rgb(50 40 24 / .6); }
+.big img { position: absolute; inset: 0; opacity: 0; transition: opacity .35s; }
+.big img.in { opacity: 1; }
+.one h1 { margin: 1.5rem 0 .4rem; font-size: clamp(2.4rem, 6vw, 5rem); }
+.one p { margin: 0 0 1.25rem; font-size: 1.3rem; }
+.back { display: inline-flex; align-items: center; min-height: 46px; padding: 0 1.4rem; border-radius: 99px; background: #1c1a16; color: #f6f2ea; text-decoration: none; }
+::view-transition-group(tp-print) { animation-duration: .5s; animation-timing-function: cubic-bezier(.65, 0, .25, 1); }
+::view-transition-old(tp-print) { display: none; }
+::view-transition-new(tp-print) { animation: none; width: 100%; height: 100%; object-fit: cover; }
+::view-transition-old(root) { animation: tp-out .16s ease-in both; }
+::view-transition-new(root) { animation: tp-in .28s .22s ease-out both; }
+@keyframes tp-out { to { opacity: 0; } }
+@keyframes tp-in { from { opacity: 0; } }

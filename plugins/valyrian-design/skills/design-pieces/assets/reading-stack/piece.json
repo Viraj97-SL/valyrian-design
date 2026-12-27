@@ -1,0 +1,29 @@
+{
+  "id": "reading-stack",
+  "title": "Reading stack",
+  "category": "Scroll",
+  "job": "Walk through a few steps while keeping the earlier ones in reach",
+  "what": "Cards of cotton paper that stack as the page is scrolled. Each leaves its heading showing, and the heading takes you back to it.",
+  "touch": "Scroll, or choose a heading to jump to its card.",
+  "tech": "CSS position sticky, a baked paper tile, a light script only for depth",
+  "tags": [
+    "scroll",
+    "cards",
+    "stack",
+    "steps",
+    "sticky",
+    "anchors"
+  ],
+  "files": [
+    "reading-stack.js",
+    "paper.webp",
+    "arrive.webp",
+    "room.webp",
+    "breakfast.webp",
+    "evening.webp",
+    "faustina.woff2",
+    "faustina-OFL.txt"
+  ],
+  "size_kb": 130,
+  "prompt": "Build a set of cards that stack while the page scrolls and stay readable, in one ES module with no library. Each card has a title, a sentence or two, a picture and its alternative text.\n\nLOOK. A cool plaster ground and cream cotton paper cards, using a small paper texture tile lit from one side, with a layered soft shadow. A serif face. A heading row with the title at the left and the count at the right, then the words at the left and the picture at the right, with room to breathe. On a phone the picture goes above the words.\n\nMOTION. Use position sticky: card i sticks at a top offset of i heading heights, so every earlier heading stays showing (stop adding offsets after five). Size the cards so the whole pile fits the window. As the next card slides over, the one below shrinks by about one per cent and darkens a little. Do the stacking in CSS so it works with no script.\n\nACCESS. Each heading is a link to its own card. Put an empty marker in the normal flow before each card to be the link target, with scroll-margin-top equal to the card's sticky offset, because a stuck element is not where it was. Show a visible focus ring. With reduced motion, or in a window under 700 px high, lay the cards out in an ordinary column. Keep the text at 4.5 to 1 and remove listeners in destroy."
+}

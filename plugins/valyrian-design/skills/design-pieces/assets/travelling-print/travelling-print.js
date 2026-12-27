@@ -1,11 +1,14 @@
-// A wall of prints. Choose one and that same picture travels into its own page (View Transitions); without support the page simply changes.
+// A wall of prints. Choose one and that same picture travels into its own view (View Transitions); without support
+// the view simply changes. This is the one-page version for apps; index.html and print.html show it between two real
+// pages, with travelling-print-pages.js and travelling-print.css.
+const own = (f) => new URL(f, import.meta.url).href;
 const PRINTS = [ // sample: pictures from made-up businesses
-  { id: 'room', title: 'Room two', text: 'The window over the water, late in the day.', picture: './room.webp' },
-  { id: 'table', title: 'The corner table', text: 'Bread first, then whatever came in that morning.', picture: './table.webp' },
-  { id: 'watch', title: 'Orange dial', text: 'A small seconds hand and nothing more.', picture: './watch.webp' },
-  { id: 'chair', title: 'Ash chair', text: 'Rust wool on a pegged frame.', picture: './chair.webp' },
-  { id: 'breakfast', title: 'Breakfast', text: 'Eggs, figs, olives and a long morning.', picture: './breakfast.webp' },
-  { id: 'basin', title: 'The basin', text: 'Glazed tiles, no two the same green.', picture: './basin.webp' },
+  { id: 'room', title: 'Room two', text: 'The window over the water, late in the day.', picture: own('room.webp') },
+  { id: 'table', title: 'The corner table', text: 'Bread first, then whatever came in that morning.', picture: own('table.webp') },
+  { id: 'watch', title: 'Orange dial', text: 'A small seconds hand and nothing more.', picture: own('watch.webp') },
+  { id: 'chair', title: 'Ash chair', text: 'Rust wool on a pegged frame.', picture: own('chair.webp') },
+  { id: 'breakfast', title: 'Breakfast', text: 'Eggs, figs, olives and a long morning.', picture: own('breakfast.webp') },
+  { id: 'basin', title: 'The basin', text: 'Glazed tiles, no two the same green.', picture: own('basin.webp') },
 ];
 
 export function mount(element, options = {}) {
@@ -29,8 +32,7 @@ export function mount(element, options = {}) {
 .tp .one h2{margin:1.5rem 0 .4rem;font-size:clamp(2.4rem,6vw,5rem)}.tp .one p{margin:0 0 1.25rem;font-size:1.25rem}
 .tp .back{background:#1c1a16;color:#f6f2ea;border-radius:99px;min-height:46px;padding:0 1.4rem}
 ::view-transition-group(tp-print){animation-duration:.6s;animation-timing-function:cubic-bezier(.65,0,.25,1)}
-::view-transition-old(tp-print){display:none}
-::view-transition-new(tp-print){animation:none;height:100%;width:100%;object-fit:cover}
+::view-transition-old(tp-print){display:none}::view-transition-new(tp-print){animation:none;height:100%;width:100%;object-fit:cover}
 ::view-transition-old(root){animation:tp-out .18s ease-in both}::view-transition-new(root){animation:tp-in .34s .26s ease-out both}
 @keyframes tp-out{to{opacity:0}}@keyframes tp-in{from{opacity:0}}
 @media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
@@ -38,8 +40,8 @@ export function mount(element, options = {}) {
   element.append(root);
   const stage = root.querySelector('.stage');
   let open = null, last = 0;
-  const wall = () => `<h2>Six views (sample)</h2><ul>${prints.map((p, i) => `<li><button class="print" data-i="${i}"><img alt="" src="${url(p.picture)}"><span>${p.title}</span></button></li>`).join('')}</ul>`;
-  const one = (p) => `<div class="one"><img alt="" src="${url(p.picture)}"><h2 tabindex="-1">${p.title}</h2><p>${p.text}</p><button class="back">Back to all six</button></div>`;
+  const wall = () => `<h2>Six views (sample)</h2><ul>${prints.map((p, i) => `<li><button class="print" data-i="${i}"><img alt="" src="${p.picture}"><span>${p.title}</span></button></li>`).join('')}</ul>`;
+  const one = (p) => `<div class="one"><img alt="" src="${p.picture}"><h2 tabindex="-1">${p.title}</h2><p>${p.text}</p><button class="back">Back to all six</button></div>`;
   stage.innerHTML = wall();
   /** Shows print i, or the wall for null. The picture that is chosen carries the same transition name on both sides. */
   function show(i) {

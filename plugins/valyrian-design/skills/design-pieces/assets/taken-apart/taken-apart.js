@@ -1,88 +1,99 @@
-// A pen that comes apart as the page is scrolled, in four chapters. The parts are baked renders moved along the pen's axis.
-const BOX = { cap: [348, 277, 955, 418], nib: [534, 299, 754, 325], converter: [1016, 314, 770, 269], barrel: [928, 283, 1119, 367] };
+// A pen that comes apart as the page is scrolled. A camera goes to the part being described; each part is a baked
+// render, sharper for the parts that are seen close, and moved along the pen's own axis.
+const own = (f) => new URL(f, import.meta.url).href;
+// where each picture sits in the layout frame the renders share: x, y, width, height
+const BOX = { cap: [320, 250, 1010, 470], nib: [500, 270, 820, 390], converter: [990, 290, 810, 320], barrel: [900, 255, 1175, 425] };
 const ORDER = ['converter', 'nib', 'barrel', 'cap']; // back to front: the barrel hides the converter until it slides off
-const AT = [ // offset of each part in render pixels, per chapter
-  { cap: 0, nib: 0, converter: 0, barrel: 0 },
-  { cap: -720, nib: 0, converter: 0, barrel: 0 },
-  { cap: -900, nib: -120, converter: -120, barrel: 640 },
-  { cap: -1050, nib: -250, converter: 190, barrel: 1060 },
+// one view a chapter: how far each part has moved, the stretch of the frame to look at, and how much of the width it takes
+const VIEWS = [
+  { off: { cap: 0, nib: 0, converter: 0, barrel: 0 }, see: [445, 1882], fill: .82 },
+  { off: { cap: -850, nib: 0, converter: 0, barrel: 420 }, see: [560, 880], fill: .82 },
+  { off: { cap: -1100, nib: -120, converter: 0, barrel: 640 }, see: [458, 2522], fill: .9 },
+  { off: { cap: -1300, nib: -560, converter: 170, barrel: 1050 }, see: [1295, 1800], fill: .76 },
 ];
-// on a phone: the chapter in which each part leaves, and the row it goes to
-const OUT_AT = { cap: 0, barrel: 1, converter: 2, nib: 2 };
-const ROW = { cap: -480, nib: -160, converter: 160, barrel: 480 };
+// on a phone, the chapter with three parts puts them in rows instead: each one's centre in the layout, and its row
+const ROWS = { nib: [856, -250], converter: [1377, 0], barrel: [1487, 250] };
 const CHAPTERS = [
   { title: 'A pen in four parts', text: 'Scroll, and it comes apart on the desk. Sample copy for a made-up maker.' },
-  { title: 'The nib', text: 'Gold-plated steel, slit to carry ink by capillary action. Sample text.' },
-  { title: 'Barrel off', text: 'It unscrews from the grip. A brass thread, so it stays true. Sample text.' },
-  { title: 'The converter', text: 'Refill from any bottle. Twist the piston, wipe the nib, write. Sample text.' },
+  { title: 'The nib', text: 'Gold plate on steel, engraved by hand, split to carry the ink. Sample text.' },
+  { title: 'Barrel off', text: 'It unscrews from the grip on a brass thread, and the ink is underneath. Sample text.' },
+  { title: 'The converter', text: 'Fill it from any bottle. Turn the piston, wipe the nib, write. Sample text.' },
 ];
 const clamp = (v) => Math.min(1, Math.max(0, v));
 const ease = (t) => t * t * (3 - 2 * t);
+const mix = (a, b, t) => a + (b - a) * t;
+
+/**
+ * Where a scroll share from 0 to 1 is: the view it is moving from, how far to the next (0 to 1), and whose words show.
+ * Each move takes most of its stretch and the next starts soon after; the words change only when the part has settled.
+ */
+export function timeline(share, chapters = VIEWS.length) {
+  const s = clamp(share) * (chapters - 1), from = Math.min(chapters - 2, Math.floor(s));
+  const move = ease(clamp((s - from) / .85));
+  return { from, move, words: move > .99 ? from + 1 : from };
+}
 
 export function mount(element, options = {}) {
   const chapters = options.chapters ?? CHAPTERS;
-  const url = (f) => new URL(f, import.meta.url).href;
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   const root = document.createElement('section');
   root.className = 'ta';
   root.innerHTML = `<style>
-@font-face{font-family:"Ta Serif";src:url("${url('./cormorantgaramond.woff2')}") format("woff2");font-weight:300 700;font-display:swap}
-.ta{position:relative;height:420vh;background:#c4a070;color:#1c1408;font:600 1.4rem/1.4 "Ta Serif",Georgia,serif}
+@font-face{font-family:"Ta Serif";src:url("${own('literata.woff2')}") format("woff2");font-weight:300 800;font-display:swap}
+.ta{position:relative;height:380vh;background:#c4a070;color:#1c1408;font:400 1.3rem/1.5 "Ta Serif",Georgia,serif}
 .ta .view{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:radial-gradient(120% 90% at 20% 0%,#d9b988,#c4a070 55%,#a98656)}
-.ta .rig{position:absolute;left:50%;top:44%;width:0;height:0}
-.ta .rig img{position:absolute;max-width:none;display:block}
-.ta .say{position:absolute;left:clamp(1.25rem,6vw,6rem);bottom:clamp(2rem,8vh,6rem);max-width:30rem;right:1.25rem}
-.ta h2{font:600 clamp(2.4rem,5.4vw,5rem)/1 "Ta Serif",Georgia,serif;margin:0 0 .6rem}
-.ta p{margin:0}.ta .n{display:block;margin-bottom:.6rem;font-size:1.2rem}
-.ta .list{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-@media (max-aspect-ratio:4/5){.ta .rig{top:38%}.ta .say{bottom:1.5rem}.ta h2{font-size:2.3rem}.ta p{font-size:1.25rem}}
-@media (prefers-reduced-motion:reduce){.ta{height:auto}.ta .view{position:relative}}
-</style><div class="view"><div class="rig" aria-hidden="true">${ORDER.map((n) => `<img data-p="${n}" alt="" src="${url(`./${n}.webp`)}">`).join('')}</div>
-<div class="say"><span class="n"></span><h2></h2><p></p></div></div><div class="list">${chapters.map((c) => `<h3>${c.title}</h3><p>${c.text}</p>`).join('')}</div>`;
+.ta .rig{position:absolute;left:50%;top:40%;width:0;height:0}
+.ta .rig img{position:absolute;left:0;top:0;max-width:none;display:block;transform-origin:0 0}
+.ta .say{position:absolute;left:clamp(1.25rem,6vw,6rem);bottom:clamp(1.5rem,7vh,5rem);max-width:34rem;right:1.25rem}
+.ta h2{font:650 clamp(2.2rem,4.4vw,4rem)/1.08 "Ta Serif",Georgia,serif;margin:0 0 .6rem;letter-spacing:-.01em}
+.ta p{margin:0}.ta .n{display:block;margin-bottom:.4rem;font-size:1.25rem}
+.ta .flat{display:none}
+@media (max-width:640px){.ta{font-size:1.25rem}.ta h2{font-size:2.2rem}.ta .rig{top:34%}}
+@media (prefers-reduced-motion:reduce){.ta{height:auto}.ta .view{position:relative;height:auto;padding-bottom:1px}.ta .rig{position:relative;display:block;left:0;top:0;height:min(56vw,30rem);width:100%}.ta .view{overflow:hidden}.ta .say{display:none}.ta .flat{display:block;padding:1rem 1.25rem 3rem;max-width:40rem;margin:0 auto}}
+</style><div class="view"><div class="rig" aria-hidden="true">${ORDER.map((n) => `<img data-p="${n}" alt="" src="${own(`${n}.webp`)}">`).join('')}</div>
+<div class="say" aria-hidden="true"><span class="n"></span><h2></h2><p></p></div>
+<div class="flat">${chapters.map((c) => `<h2>${c.title}</h2><p>${c.text}</p>`).join('')}</div></div>`;
+  // the moving words are a picture of the list; a screen reader gets the list, whole, at any scroll position
+  const flat = root.querySelector('.flat');
+  if (!still.matches) flat.style.cssText = 'display:block;position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)';
   element.append(root);
   const view = root.querySelector('.view'), rig = root.querySelector('.rig'), imgs = [...rig.children], say = root.querySelector('.say');
   let raf = 0, shown = -1;
+  /** The camera and the parts for one view, in this window. */
+  function frame(v, W, tall, whole) {
+    const rows = tall && v === 2 && !whole;
+    const at = {};
+    for (const n of ORDER) at[n] = { x: BOX[n][0] + VIEWS[v].off[n], y: BOX[n][1] - 362 };
+    let [x0, x1] = VIEWS[v].see;
+    if (rows) {
+      for (const [n, [cx, row]] of Object.entries(ROWS)) at[n] = { x: BOX[n][0] + (1200 - cx), y: BOX[n][1] - 362 + row };
+      at.cap.x = -2000; x0 = 780; x1 = 1620;
+    }
+    return { at, k: (tall ? .92 : VIEWS[v].fill) * W / (x1 - x0), cx: (x0 + x1) / 2 };
+  }
   function draw() {
     raf = 0;
-    const r = root.getBoundingClientRect(), n = chapters.length - 1;
-    const p = still.matches ? 1 : clamp(-r.top / Math.max(1, r.height - innerHeight));
-    const s = p * n, i = Math.min(n - 1, Math.floor(s)), t = ease(clamp((s - i - .18) / .64));
-    const off = {};
-    for (const k of ORDER) off[k] = AT[i][k] + (AT[i + 1][k] - AT[i][k]) * t;
-    const tall = view.clientWidth / view.clientHeight < .8;
-    const at = {};
-    let k, cx, cy = 420;
-    if (tall) { // a phone: each part leaves for a row of its own, so it stays large
-      let span = 0;
-      for (const n of ORDER) {
-        const [x, y, w, h] = BOX[n], u = ease(clamp((s - OUT_AT[n] - .18) / .64));
-        at[n] = [x + (1197 - (x + w / 2)) * u, y + (420 + ROW[n] - (y + h / 2)) * u];
-        span = Math.max(span, Math.abs(at[n][0] - 1197), Math.abs(at[n][0] + w - 1197));
-      }
-      k = Math.min(view.clientWidth * .47 / span, view.clientHeight * .5 / 1300); cx = 1197;
-    } else { // wide: the camera pulls back as the parts spread along the pen's axis
-      for (const n of ORDER) at[n] = [BOX[n][0] + off[n], BOX[n][1]];
-      const seen = p < .02 ? ['cap', 'barrel'] : ORDER;
-      const x0 = Math.min(...seen.map((n) => at[n][0])), x1 = Math.max(...seen.map((n) => at[n][0] + BOX[n][2]));
-      k = Math.min(view.clientWidth * .94 / (x1 - x0), .85); cx = (x0 + x1) / 2;
-    }
+    const r = root.getBoundingClientRect(), flatly = still.matches;
+    const W = rig.parentElement.clientWidth, tall = W / innerHeight < .8;
+    const t = flatly ? { from: 0, move: 0, words: 0 } : timeline(-r.top / Math.max(1, r.height - innerHeight), chapters.length);
+    const a = frame(t.from, W, tall, flatly), b = frame(t.from + 1, W, tall, flatly);
+    const k = Math.exp(mix(Math.log(a.k), Math.log(b.k), t.move)), cx = mix(a.cx, b.cx, t.move);
+    rig.style.left = flatly ? '0' : '50%';
     for (const img of imgs) {
       const n = img.dataset.p, [, , w, h] = BOX[n];
-      img.style.width = `${w * k}px`; img.style.height = `${h * k}px`;
-      img.style.transform = `translate3d(${(at[n][0] - cx) * k}px,${(at[n][1] - cy) * k}px,0)`;
-      img.style.left = '0'; img.style.top = '0';
+      const x = (mix(a.at[n].x, b.at[n].x, t.move) - cx) * k + (flatly ? W / 2 : 0), y = mix(a.at[n].y, b.at[n].y, t.move) * k + (flatly ? rig.clientHeight / 2 : 0);
+      img.style.width = `${w * k}px`; img.style.height = `${h * k}px`; img.style.transform = `translate3d(${x}px,${y}px,0)`;
     }
-    const c = Math.round(s);
-    if (c !== shown) {
-      shown = c;
-      say.querySelector('h2').textContent = chapters[c].title; say.querySelector('p').textContent = chapters[c].text;
-      say.querySelector('.n').textContent = `${c + 1} of ${chapters.length}`;
-      root.dispatchEvent(new CustomEvent('taken-apart:chapter', { bubbles: true, detail: { chapter: c } }));
+    if (t.words !== shown) {
+      shown = t.words;
+      const c = chapters[shown];
+      say.querySelector('h2').textContent = c.title; say.querySelector('p').textContent = c.text;
+      say.querySelector('.n').textContent = `${shown + 1} of ${chapters.length}`;
+      root.dispatchEvent(new CustomEvent('taken-apart:chapter', { bubbles: true, detail: { chapter: shown } }));
     }
   }
   const wake = () => { if (!raf) raf = requestAnimationFrame(draw); };
   addEventListener('scroll', wake, { passive: true });
   const ro = new ResizeObserver(wake); ro.observe(view);
-  still.addEventListener('change', wake);
-  return { destroy() { removeEventListener('scroll', wake); ro.disconnect(); still.removeEventListener('change', wake); cancelAnimationFrame(raf); root.remove(); } };
+  return { destroy() { removeEventListener('scroll', wake); ro.disconnect(); cancelAnimationFrame(raf); root.remove(); } };
 }

@@ -1,7 +1,8 @@
-"""The pen, part by part: python scene.py <out dir> [samples]. Blender 5.3 as a module. Writes <part>.png with alpha and its own shadow."""
+"""The pen, part by part: python scene.py <out dir> [samples] [part ...]. Blender 5.3 as a module. Writes <part>.png with alpha and its own shadow."""
 import bpy, bmesh, math, sys, os
 from mathutils import Vector
 OUT, SPP = sys.argv[1], int(sys.argv[2]) if len(sys.argv) > 2 else 64
+ONLY = sys.argv[3:]   # name parts to render only those
 W, H, SPAN = 2400, 720, 24.0
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
@@ -26,6 +27,7 @@ brushed = mat('brushed', (.82, .55, .22), .34, metal=1, grain=.35, scale=90)
 ebonite = mat('ebonite', (.008, .008, .008), .42)
 glass = mat('glass', (.92, .96, 1), .02, trans=1, ior=1.12)
 ink = mat('ink', (.008, .05, .38), .08, coat=1)
+cut = mat('cut', (.16, .075, .012), .45, metal=1)
 iridium = mat('iridium', (.75, .76, .78), .12, metal=1)
 
 PARTS = {}
@@ -67,7 +69,7 @@ band('nib', -1.5, -1.3, .60)
 lathe('nib', [(-1.3, .50)] + [(-1.3 + .045 * i, .50 if i % 2 else .545) for i in range(1, 14)] + [(-.66, .42)], brushed, angle=20)
 band('nib', -4.12, -3.96, .47)
 def nib():
-    N, M = 90, 48; x0, x1 = -4.0, -6.15; bm = bmesh.new(); vs = {}
+    N, M = 240, 128; x0, x1 = -4.0, -6.15; bm = bmesh.new(); vs = {}
     def width(t): return .40 * (1 + .18 * math.sin(math.pi * min(1, t / .55))) if t < .42 else (.40 * 1.18 * math.sin(math.pi * .764 / 1) if False else max(.02, .455 * (1 - ((t - .42) / .58) ** 1.35) + .02))
     for i in range(N + 1):
         t = i / N; x = x0 + (x1 - x0) * t; w = width(t); R = .46 * (1 - .55 * t) + .06
@@ -79,7 +81,7 @@ def nib():
     for i in range(N):
         for j in range(M):
             t = (i + .5) / N; s = -1 + 2 * (j + .5) / M; x = x0 + (x1 - x0) * t; w = width(t)
-            if j in (M // 2 - 1, M // 2) and t > .46 and t < .985 and j == M // 2: continue
+            if j in (M // 2 - 1, M // 2) and .46 < t < .985: continue
             if ((x + 4.98) ** 2 + (s * w) ** 2) < .075 ** 2: continue
             bm.faces.new((vs[i, j], vs[i + 1, j], vs[i + 1, j + 1], vs[i, j + 1]))
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
@@ -88,7 +90,24 @@ def nib():
     o = add('nib', 'blade', me, gold)
     so = o.modifiers.new('s', 'SOLIDIFY'); so.thickness = .045; so.offset = 0
     bv = o.modifiers.new('b', 'BEVEL'); bv.width = .012; bv.segments = 2; bv.limit_method = 'ANGLE'
-    bpy.ops.mesh.primitive_uv_sphere_add(radius=.062, location=(-6.16, -.037, -.01), segments=32, ring_count=16)
+    # engraving: two scrolls following the metal, cut as fine dark lines
+    def on(t, s, lift=.026):
+        w = width(t); R = .46 * (1 - .55 * t) + .06; a = s * min(1.35, w / R); phi = math.radians(128) + a
+        return (x0 + (x1 - x0) * t, (R + lift) * math.cos(phi), (R + lift) * math.sin(phi) - .06 * t)
+    def engrave(pts, depth=.0055):
+        cu = bpy.data.curves.new('cut', 'CURVE'); cu.dimensions = '3D'; cu.bevel_depth = depth; cu.bevel_resolution = 2; cu.use_fill_caps = True
+        sp = cu.splines.new('POLY'); sp.points.add(len(pts) - 1)
+        for p, q in zip(sp.points, pts): p.co = (*q, 1)
+        add('nib', 'cut', cu, cut)
+    for side in (-1, 1):
+        engrave([on(.06 + .30 * u, side * (.82 - .10 * u)) for u in [i / 30 for i in range(31)]])
+        engrave([on(.06 + .26 * u, side * (.66 - .10 * u)) for u in [i / 30 for i in range(31)]], .0035)
+        engrave([on(.19 + .075 * (1 - i / 70) * math.cos(i / 70 * 9.5), side * (.34 + .24 * (1 - i / 70) * math.sin(i / 70 * 9.5))) for i in range(71)], .0042)
+    # a turned rim round the breather hole
+    hole = (-4.98 - x0) / (x1 - x0)
+    engrave([on(hole + .078 / 2.15 * math.cos(q), .078 / width(hole) * math.sin(q), .02) for q in [i / 64 * 2 * math.pi for i in range(65)]], .016)
+    engrave([on(.06, s) for s in [i / 20 * 1.64 - .82 for i in range(21)]])
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=.046, location=(-6.16, -.037, -.01), segments=32, ring_count=16)
     b = bpy.context.object; b.data.materials.append(iridium); bpy.ops.object.shade_smooth(); PARTS['nib'].append(b)
 nib()
 lathe('nib', [(-5.75, .03), (-5.4, .15), (-4.6, .27), (-4.0, .34)], ebonite)
@@ -123,7 +142,13 @@ cam = bpy.data.cameras.new('c'); cam.type = 'ORTHO'; cam.ortho_scale = SPAN
 co = bpy.data.objects.new('c', cam); sc.collection.objects.link(co); sc.camera = co
 el = math.radians(38); co.location = (0, -30 * math.cos(el), 30 * math.sin(el)); co.rotation_euler = (math.pi / 2 - el, 0, 0)
 os.makedirs(OUT, exist_ok=True)
-for part in PARTS:
+# x0, y0, x1, y1 in layout pixels (the W x H frame), and how many times sharper than the layout
+REGION = {'cap': (320, 250, 1330, 720, 1.6), 'nib': (500, 270, 1320, 660, 4), 'converter': (990, 290, 1800, 610, 3), 'barrel': (900, 255, 2075, 680, 1.6)}
+r = sc.render; r.use_border = r.use_crop_to_border = True
+for part, obs_ in PARTS.items():
+    if ONLY and part not in ONLY: continue
     for k, obs in PARTS.items():
         for o in obs: o.hide_render = k != part
-    sc.render.filepath = os.path.abspath(f'{OUT}/{part}.png'); bpy.ops.render.render(write_still=True)
+    x0, y0, x1, y1, f = REGION[part]; r.resolution_x, r.resolution_y = round(W * f), round(H * f)
+    r.border_min_x, r.border_max_x = x0 / W, x1 / W; r.border_min_y, r.border_max_y = 1 - y1 / H, 1 - y0 / H
+    r.filepath = os.path.abspath(f'{OUT}/{part}.png'); bpy.ops.render.render(write_still=True)
