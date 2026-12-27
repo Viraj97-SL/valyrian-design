@@ -117,4 +117,10 @@ Read the rows for the few you are considering. Each folder also has `still.webp`
 | `reading-stack` | Cards of cotton paper that stack as the page is scrolled. Each leaves its heading showing, and the heading takes you back to it. |
 | `taken-apart` | A black fountain pen on an ochre desk that comes apart as the page is scrolled. The camera goes in on the engraved nib, pulls back as the barrel comes off and closes on the ink converter. |
 | `travelling-print` | A wall of prints. Choose one and that same picture travels into its own page; go back and it returns to its place. |
+| `ink-colophon` | Five thick strokes of paint drawn down on cards, each in one of your colours. Press a card to copy its code; each says whether black or white words read on it. |
+| `tide-footer` | A harbour wall with an enamel board of highs and lows and a tide staff. The water rises to the height it has at this moment, estimated between the turns you give. |
+| `lost-signpost` | A weathered signpost on a misty heath. Its three boards are the pages closest to the address that was typed; when nothing is close it says so and points to the main pages. |
+| `order-rail` | A steel ticket rail on an ochre kitchen wall, plates on the shelf. Press once and a test ticket prints down in steps. |
+| `returned-letter` | An airmail envelope on a blue table with the typed address on it, stamped not known at this address, and a yellow label saying where it should go. |
+| `wet-paint` | A wooden floor half painted in glossy blue, the brush resting on the open tin, and a card that says when the site is back. |
 <!-- table:end -->

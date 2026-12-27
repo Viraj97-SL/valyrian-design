@@ -128,6 +128,12 @@ KB is the piece's own files. Pieces marked three.js share one more file of about
 | `reading-stack` | Scroll | Walk through a few steps while keeping the earlier ones in reach | 130 |  |  |
 | `taken-apart` | Scroll | Show what something is made of, a part at a time | 427 |  |  |
 | `travelling-print` | Scroll | Open a picture into its own page and come back to where you were | 302 |  |  |
+| `ink-colophon` | Footer | A colophon that hands over the site colours and says what can be read on them | 95 |  |  |
+| `tide-footer` | Footer | A footer for a place that lives by the tide: the water stands at its height now | 164 |  |  |
+| `lost-signpost` | Empty state | A 404 page that guesses which page was meant | 204 |  |  |
+| `order-rail` | Empty state | An empty orders screen that teaches by sending a test order | 210 |  |  |
+| `returned-letter` | Empty state | A 404 page where the mistyped address comes back as post | 167 |  |  |
+| `wet-paint` | Empty state | A maintenance page that says when you will be back and what still works | 221 |  |  |
 <!-- table:end -->
 
 ## Use a piece
