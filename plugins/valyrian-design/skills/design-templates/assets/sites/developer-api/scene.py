@@ -1,11 +1,16 @@
 """Sortwell: a miniature parcel-label sorting machine. Cycles source for every picture.
 
-  python scene.py --shot hero --out renders                 one still (add --w --h --spp to draft)
+  python scene.py --shot frames --out renders   the machine, its request frames (patches) and frames.js
+  python scene.py --shot stamp  --out renders   macro of the stamp
+  python scene.py --shot holes  --out renders   the pigeon-holes
+  python scene.py --shot belt   --out renders   the seamless parcel conveyor
+  python scene.py --pack renders                PNG renders to images/ and frames.js
 
-Shots: hero, tall, stamp, holes. Needs bpy, numpy, pillow, fonttools, brotli. 1 unit = 100 mm.
-Label text is drawn here with fonts from design-library and put on real paper meshes.
+Add --w --h --spp to draft, --only f00,r4a to redo some frames. Needs bpy, numpy, pillow, fonttools, brotli.
+1 unit = 100 mm. In the request frames the labels are blank paper: the page draws the visitor's own address on them.
 """
-import bpy, bmesh, math, sys, os, random, tempfile
+import bpy, bmesh, math, sys, os, random, tempfile, json
+from bpy_extras.object_utils import world_to_camera_view
 from mathutils import Vector, Matrix, noise as mnoise
 from PIL import Image, ImageDraw, ImageFont
 from fontTools.ttLib import TTFont
@@ -15,8 +20,38 @@ def arg(n, d):
     return type(d)(argv[argv.index('--' + n) + 1]) if '--' + n in argv else d
 HERE = os.path.dirname(os.path.abspath(__file__))
 FONTS = os.path.abspath(os.path.join(HERE, '../../../../design-library/fonts'))
-SHOT = arg('shot', 'hero'); OUT = arg('out', 'renders')
-SIZE = {'hero': (2200, 900), 'tall': (900, 1100), 'stamp': (1500, 1000), 'holes': (1200, 1300)}[SHOT]
+def pack(src):
+    from PIL import Image, ImageEnhance
+    out = os.path.join(HERE, 'images'); os.makedirs(out, exist_ok=True)
+    def save(im, name, q, **kw):
+        im.save(os.path.join(out, name + '.webp'), 'WEBP', quality=q, method=6, **kw)
+    meta = json.load(open(f'{src}/frames.json'))
+    save(Image.open(f'{src}/hero.png').convert('RGB'), 'machine', 78)
+    for name, f in meta['frames'].items():
+        im = Image.open(f'{src}/{name}.png').convert('RGBA'); x, y, w, h = f['box']
+        if im.size != (w, h): im = im.crop((x, y, x + w, y + h))
+        a = Image.new('L', (w, h), 0); px = a.load(); F = 10
+        for j in range(h):
+            for i in range(w):
+                d = min(i if x > 0 else F, w - 1 - i if x + w < meta['w'] else F, j if y > 0 else F, h - 1 - j if y + h < meta['h'] else F)
+                px[i, j] = 255 if d >= F else int(255 * d / F)
+        im.putalpha(a); save(im, name, 74, alpha_quality=80)
+    for n, w, q in (('stamp', 1500, 76), ('holes', 1500, 74), ('belt', 2400, 74)):
+        if not os.path.exists(f'{src}/{n}.png'): continue
+        im = Image.open(f'{src}/{n}.png').convert('RGB')
+        if n == 'belt': im = ImageEnhance.Brightness(ImageEnhance.Color(im).enhance(1.35)).enhance(1.07)
+        save(im.resize((w, round(im.height * w / im.width)), Image.LANCZOS), n, q)
+        save(im.resize((w // 2, round(im.height * w // 2 / im.width)), Image.LANCZOS), n + '-s', q - 4)
+    with open(os.path.join(HERE, 'frames.js'), 'w') as fh:
+        fh.write('// Written by scene.py --pack. Where each frame patch sits and where the label paper is in it.\n')
+        fh.write('window.FRAMES=' + json.dumps(meta, separators=(',', ':')) + ';\n')
+    print('images', round(sum(os.path.getsize(os.path.join(out, f)) for f in os.listdir(out)) / 1024), 'KB')
+
+if '--pack' in argv:
+    pack(argv[argv.index('--pack') + 1]); sys.exit()
+
+SHOT = arg('shot', 'frames'); OUT = arg('out', 'renders')
+SIZE = {'frames': (1920, 784), 'stamp': (1500, 1000), 'holes': (1500, 1150), 'belt': (2400, 420)}[SHOT]
 W, H = arg('w', SIZE[0]), arg('h', SIZE[1]); SPP = arg('spp', 64)
 TMP = tempfile.mkdtemp(prefix='sortwell-')
 random.seed(11)
@@ -31,7 +66,7 @@ c.caustics_reflective = False; c.caustics_refractive = False
 sc.render.resolution_x, sc.render.resolution_y = W, H
 sc.view_settings.view_transform = 'AgX'
 sc.view_settings.look = 'AgX - High Contrast'
-sc.view_settings.exposure = arg('exp', -0.42)
+sc.view_settings.exposure = arg('exp', -0.52)
 
 def lin(h):
     v = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
@@ -96,13 +131,16 @@ wall_m = mat('limewash', (.78, .78, .76), .72, bump=.012, bscale=5, vary=.04)
 mortar = mat('mortar', (.66, .66, .64), .85, bump=.02, bscale=14)
 kraft = mat('kraft', (.36, .21, .09), .72, bump=.004, bscale=22, vary=.16)
 string = mat('string', (.62, .56, .44), .8, bump=.002, bscale=80)
-tape = mat('tape', (.015, .08, .55), .28, coat=.3, bump=.001, bscale=40)
+tape = mat('tape', (.001, .012, .30), .28, coat=.3, bump=.001, bscale=40)
 glass_blue = mat('blue lens', (.02, .09, .75), .05, coat=1)
 def emit(name, col, s):
     m = bpy.data.materials.new(name); m.use_nodes = True; b = m.node_tree.nodes['Principled BSDF']
     b.inputs['Base Color'].default_value = (*col, 1); b.inputs['Emission Color'].default_value = (*col, 1); b.inputs['Emission Strength'].default_value = s
     return m
 lamp = emit('blue lamp', (.02, .11, 1.0), 2.2)
+red = mat('red enamel', (.55, .015, .008), .28, coat=.4, bump=.001, bscale=60, wear=.7)
+press_lamp = emit('press lamp', (.05, .07, .10), .2)
+read_lamp = emit('read lamp', (.02, .11, 1.0), 2.2)
 
 # ------------------------------------------------------------------ geometry
 def obj(name, bm, m, smooth=35, bevel=0.0, parent=None):
@@ -187,16 +225,19 @@ def text(s, size, loc, m, rot=(math.pi / 2, 0, 0), wght=800, wdth=112, extrude=.
     o = bpy.data.objects.new('t', cu); sc.collection.objects.link(o); cu.materials.append(m); o.location = loc; o.rotation_euler = rot; return o
 
 # ------------------------------------------------------------------ paper labels
-LW, LH, PX = 1.55, 1.04, 800        # label size in units, texture pixels per unit
+LW, LH, PX = 1.30, .85, 900        # label size in units, texture pixels per unit
 BLUE, INK = (45, 91, 255), (22, 22, 26)
 
-ADDRESSES = {7: ('FLAT 2', '14 HARBOUR ROAD', 'BRINDLEMOOR', 'QX4 7TB'),
-             1: ('UNIT 9', '3 KILN YARD', 'ASHCOMBE FEN', 'QX1 2LD'), 2: ('41 ORCHARD WAY', '', 'PENNY CROSS', 'QX2 9HA'),
+ADDRESSES = {7: ('FLAT 2', '14 HARBOUR ROAD', 'BRINDLEMOOR', 'QX7 4TB'),
+             1: ('UNIT 9', '3 KILN YARD', 'ASHCOMBE FEN', 'QX1 2LD'), 2: ('41 ORCHARD WAY', '', 'PENNY CROSS', 'QX2 9HA'), 3: ('5 FOUNDRY LANE', '', 'MARLSTEAD', 'QX3 8KD'),
+             4: ('22 STATION APPROACH', '', 'COBBLEFORD', 'QX4 6BN'),
              5: ('THE OLD DAIRY', 'MILL LANE', 'HOLLOWBY', 'QX5 1NE'), 6: ('FLAT 11', '8 TANNERY ST', 'WRENFORD', 'QX6 4PR'),
              8: ('27 BEACON HILL', '', 'SALTERGATE', 'QX8 3JU'), 9: ('SHOP 4', '60 CANAL SIDE', 'OSTLEY', 'QX9 6MW')}
 
 def label_texture(kind, name, route=7):
     w, h = int(LW * PX), int(LH * PX); k = w / 1170
+    if kind == 'blank':
+        p = os.path.join(TMP, 'blank.png'); Image.new('RGB', (64, 64), (241, 237, 226)).save(p); return p
     base = {'hand': (233, 225, 205), 'read': (240, 236, 224), 'clean': (248, 247, 242), 'stamped': (248, 247, 242)}[kind]
     im = Image.new('RGB', (w, h), base); d = ImageDraw.Draw(im)
     S = lambda v: int(v * k)
@@ -206,7 +247,7 @@ def label_texture(kind, name, route=7):
         d.rectangle((S(40), S(40), w - S(40), h - S(40)), outline=(150, 70, 55), width=S(5))
         for y in (285, 420, 555, 690): d.line((S(60), S(y), w - S(60), S(y)), fill=(176, 162, 140), width=S(3))
         for s, x, y, sz, ang in (('flat 2,  14 harbour rd', 95, 170, 112, 2.0), ('brindlemore', 180, 310, 118, -1.6),
-                                 ('(blue door!)', 640, 440, 82, 4.0), ('qx4  7tb', 120, 540, 130, 1.2)):
+                                 ('(blue door!)', 640, 440, 82, 4.0), ('qx7  4tb', 120, 540, 130, 1.2)):
             f = font('caveat', S(sz), 700); t = Image.new('L', (w, S(220)), 0)
             ImageDraw.Draw(t).text((S(x), S(30)), s, font=f, fill=235)
             t = t.rotate(ang, center=(S(x), S(110)), resample=Image.BICUBIC)
@@ -263,7 +304,7 @@ def label(kind, loc, rot=(0, 0, 0), crumple=0.0, scale=1.0, seed=2, route=7):
                     d = abs((x - fx) * math.sin(a) - (y - fy) * math.cos(a))
                     fade = max(0, 1 - math.hypot(x - fx, y - fy) / .75)
                     z += amp * max(0, 1 - d / wd) * fade
-                z = z * .11 * crumple + mnoise.noise(Vector((x * 5, y * 5, seed))) * .018 * crumple
+                z = z * .09 * crumple + mnoise.noise(Vector((x * 5, y * 5, seed))) * .018 * crumple
                 z += crumple * .11 * max(0, u - .82) / .18 * max(0, v - .7) / .3
                 x *= 1 - .03 * crumple * mnoise.noise(Vector((y * 4, seed, 0))); y *= 1 - .05 * crumple * mnoise.noise(Vector((x * 4, 0, seed)))
             row.append((bm.verts.new((x, y, z)), (u, v)))
@@ -282,7 +323,7 @@ def label(kind, loc, rot=(0, 0, 0), crumple=0.0, scale=1.0, seed=2, route=7):
     return o
 
 # ------------------------------------------------------------------ the machine
-BZ = 2.0                    # belt top
+BZ = 2.75                   # belt top
 X0, X1 = -5.9, 2.55         # drum centres
 BR = .24
 
@@ -335,6 +376,7 @@ def rollers(x=-2.75):
     box(1.05, .030, .20, (x, -1.035, BZ - .20), black, .008)
     text('1  PRESS', .125, (x, -1.055, BZ - .20), mat('enamel', (.82, .82, .80), .3))
     cyl(.06, 1.75, (x, .0, BZ + .80), steel, 'y')
+    cyl(.19, .09, (x + .66, -.92, BZ + .98), black, 'z', .02); cyl(.15, .20, (x + .66, -.92, BZ + 1.09), press_lamp, 'z', .065)
 
 def reader(x=-.50):
     box(.34, .20, 1.95, (x, 1.00, BZ + .60), black, .05)
@@ -351,12 +393,12 @@ def reader(x=-.50):
     cyl(.165, .025, (x, -.14, BZ + .66), glass_blue, 'z', .01)
     for sx in (-.66, .66):
         cyl(.075, .09, (x + sx, -.20, BZ + 1.73), black, 'z', .012)
-        o = cyl(.055, .09, (x + sx, -.20, BZ + 1.80), lamp if sx < 0 else glass_blue, 'z', .025)
+        cyl(.075, .11, (x + sx, -.20, BZ + 1.81), read_lamp, 'z', .03)
     box(.045, 1.24, .006, (x + .02, 0, BZ + .012), lamp, 0)
     curve([(x + .35, .7, BZ + 1.66), (x + .55, .9, BZ + 2.25), (x + 1.2, 1.3, BZ + 1.7), (x + 1.25, 1.5, BZ - .4)], .035, rubber)
     curve([(x + .2, .7, BZ + 1.66), (x + .25, 1.1, BZ + 2.1), (x + .9, 1.5, BZ + 1.4), (x + .9, 1.6, BZ - .6)], .028, tape)
 
-def stamp(x=1.55, lift=.66):
+def stamp_frame(x=1.55):
     plate([(x - .36, BZ - .5), (x + .36, BZ - .5), (x + .30, BZ + 1.65), (x + .16, BZ + 1.86), (x - .16, BZ + 1.86), (x - .30, BZ + 1.65)], .24, .92, yellow, .06)
     box(.56, 1.34, .34, (x, .42, BZ + 1.62), yellow, .11)
     cyl(.27, .46, (x, -.08, BZ + 1.62), yellow, 'z', .06)
@@ -365,6 +407,11 @@ def stamp(x=1.55, lift=.66):
     bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=5, radius=.23)
     obj('knob', bm, black, 80).location = (x, -.08, BZ + 2.47)
     cyl(.11, .10, (x, -.08, BZ + 2.28), brass, 'z', .02)
+    screw((x - .18, .918, BZ + .2), .05); screw((x + .18, .918, BZ + .2), .05)
+    box(.78, .045, .22, (x, -.40, BZ + 1.62), black, .01)
+    text('3  STAMP', .115, (x, -.428, BZ + 1.62), mat('enamel3', (.82, .82, .80), .3))
+
+def stamp_head(x=1.55, lift=.66):
     cyl(.10, 1.10, (x, -.08, BZ + lift + .62), steel, 'z', .01)
     cyl(.17, .10, (x, -.08, BZ + lift + .30), brass, 'z', .02)
     box(.66, .46, .20, (x, -.08, BZ + lift + .15), black, .05)
@@ -373,13 +420,10 @@ def stamp(x=1.55, lift=.66):
         bpy.ops.mesh.primitive_torus_add(major_radius=.145, minor_radius=.022, location=(x, -.08, BZ + lift + .40 + i * (1.34 - lift - .40) / 8.6))
         o = bpy.context.object; o.data.materials.append(steel)
         for p in o.data.polygons: p.use_smooth = True
-    screw((x - .18, .918, BZ + .2), .05); screw((x + .18, .918, BZ + .2), .05)
-    box(.78, .045, .22, (x, -.40, BZ + 1.62), black, .01)
-    text('3  STAMP', .115, (x, -.428, BZ + 1.62), mat('enamel3', (.82, .82, .80), .3))
 
 ROUTE = 7
 # pigeon-holes: 3 x 3, numbered 1..9, open towards the camera
-CX0, CZ0, HW, HH, CY, CD = 3.30, .34, 1.46, .98, -.55, 1.15
+CX0, CZ0, HW, HH, CY, CD = 3.25, .16, 1.62, .82, -.55, 1.15
 def hole(n):
     col, row = (n - 1) % 3, (n - 1) // 3
     return CX0 + HW / 2 + col * HW, CZ0 + (2 - row) * HH
@@ -396,35 +440,73 @@ def cabinet():
     for i in range(4):
         for j in range(4): screw((CX0 + i * HW, CY - .002, CZ0 + j * HH), .034, brass)
     for sx in (CX0 + .1, CX0 + w - .1):
-        box(.22, CD - .2, CZ0 - .02, (sx, CY + CD / 2, CZ0 / 2 - .02), black, .04)
+        box(.30, CD - .2, CZ0 - .02, (sx, CY + CD / 2, CZ0 / 2 - .02), black, .02)
     for n in range(1, 10):
         x, z = hole(n)
-        plate(rrect(x - .27, z - .13, x + .27, z + .13, .075), .032, CY - .062, brass, .010)
-        text(str(n), .185, (x, CY - .068, z - .002), ink, wght=900)
-        screw((x - .21, CY - .064, z), .018, steel); screw((x + .21, CY - .064, z), .018, steel)
+        plate(rrect(x - .25, z - .105, x + .25, z + .105, .06), .032, CY - .062, brass, .010)
+        text(str(n), .16, (x, CY - .068, z - .002), ink, wght=900)
+        screw((x - .19, CY - .064, z), .016, steel); screw((x + .19, CY - .064, z), .016, steel)
     box(w * .62, .05, .30, (xm, CY + .02, CZ0 + h + .40), black, .02)
     text('4  ROUTE', .17, (xm, CY - .012, CZ0 + h + .40), mat('enamel4', (.82, .82, .80), .3))
 
-def chute():
-    """Curved sheet-steel slide from the end of the belt down to the routed hole."""
-    hx, hz = hole(ROUTE)
-    path = [Vector((X1 + .18, 0, BZ - .09)), Vector((X1 + .43, -.27, hz + 1.39)), Vector((X1 + .68, -.54, hz + 1.19)), Vector((CX0 + .12, -.80, hz + 1.00))]
-    def bez(t):
-        a, b, c_, d = path; s = 1 - t
-        return a * s ** 3 + b * 3 * s * s * t + c_ * 3 * s * t * t + d * t ** 3
-    prof = [(-.70, .20), (-.64, .17), (-.58, .01), (0, 0), (.58, .01), (.64, .17), (.70, .20)]
-    rings = []
-    for i in range(33):
-        t = i / 32; p = bez(t); tg = (bez(min(1, t + .01)) - bez(max(0, t - .01))).normalized()
-        side = tg.cross(Vector((0, 0, 1))).normalized(); up = side.cross(tg).normalized()
-        k = 1 - .30 * t
-        rings.append([p + side * (-u * k) + up * v for u, v in prof])
+def spout_path(n):
+    """Bezier from the belt end to the mouth of hole n. None is the retracted lip."""
+    a = Vector((X1 + .20, 0, BZ - .09))
+    if n is None:
+        return [a, Vector((X1 + .34, -.03, BZ - .12)), Vector((X1 + .46, -.08, BZ - .18)), Vector((X1 + .56, -.13, BZ - .27))]
+    x, z = hole(n)
+    d = Vector((x - .30, CY - .42, z + HH * .72))
+    return [a, Vector((X1 + .55, -.20, BZ - .14)), Vector((d.x - (d.x - a.x) * .30, CY - .55, d.z + (a.z - d.z) * .42)), d]
+
+def bez(path, t):
+    a, b, c_, d = path; u = 1 - t
+    return a * u ** 3 + b * 3 * u * u * t + c_ * 3 * u * t * t + d * t ** 3
+
+def spout_frame_at(path, t):
+    tg = (bez(path, min(1, t + .01)) - bez(path, max(0, t - .01))).normalized()
+    side = tg.cross(Vector((0, 0, 1))).normalized(); up = side.cross(tg).normalized()
+    q = Matrix.Rotation(math.radians(20 if t > 0 else 0) * min(1, t * 2.5), 3, tg)
+    if (q @ up).y > 0: q = q.inverted()
+    return bez(path, t), tg, q @ side, q @ up
+
+def spout(n=None):
+    """Sheet-steel slide on a hinge drum, with black rolled edges and rivets."""
+    path = spout_path(n)
+    cyl(.11, 1.52, (X1 + .22, 0, BZ - .20), black, 'y', .03)
+    for y in (-.80, .80): screw((X1 + .22, y - .03, BZ - .20), .05, brass)
+    prof = [(-.72, .10), (-.70, .01), (-.62, -.0), (0, 0), (.62, 0), (.70, .01), (.72, .10)]
+    rings = []; lips = ([], [])
+    N = 36
+    for i in range(N + 1):
+        p, tg, side, up = spout_frame_at(path, i / N)
+        k = 1 - .10 * i / N
+        ring = [p + side * (-u * k) + up * v for u, v in prof]
+        rings.append(ring); lips[0].append(ring[0].copy()); lips[1].append(ring[-1].copy())
     bm = bmesh.new(); vs = [[bm.verts.new(p) for p in r] for r in rings]
     for a, b in zip(vs, vs[1:]):
         for i in range(len(a) - 1): bm.faces.new((a[i], a[i + 1], b[i + 1], b[i]))
-    o = obj('chute', bm, yellow, 50)
-    md = o.modifiers.new('t', 'SOLIDIFY'); md.thickness = .045; md.offset = 0
-    bv = o.modifiers.new('b', 'BEVEL'); bv.width = .016; bv.segments = 3; bv.limit_method = 'ANGLE'
+    o = obj('spout', bm, yellow, 50)
+    md = o.modifiers.new('t', 'SOLIDIFY'); md.thickness = .04; md.offset = 0
+    bv = o.modifiers.new('b', 'BEVEL'); bv.width = .014; bv.segments = 3; bv.limit_method = 'ANGLE'
+    for lip in lips:
+        curve([lip[i] for i in range(0, N + 1, 6)], .032, black)
+        if n is not None:
+            for i in (3, 12, 21, 30):
+                cyl(.028, .02, lip[i] + Vector((0, -.035, -.07)), steel, 'y', .008, 20)
+
+PADX = -3.55
+def paddle(drop=0.0):
+    """Red stop paddle on a post behind the belt: raised at rest, dropped over the infeed when the limit is hit."""
+    piv = Vector((PADX, .98, BZ + 1.30))
+    box(.16, .14, 1.45, (PADX, .98, BZ + .66), black, .04)
+    a = math.radians(drop); d = Vector((-math.sin(a), 0, math.cos(a)))
+    cyl(.14, .24, piv, brass, 'y', .03); screw(piv + Vector((0, -.14, 0)), .06, steel)
+    box(.10, .07, 1.20, piv + d * .56 + Vector((0, -.14, 0)), steel, .02, (0, -a, 0))
+    c_ = piv + d * 1.28 + Vector((0, -.22, 0))
+    cyl(.44, .09, c_, red, 'y', .025)
+    cyl(.35, .02, c_ + Vector((0, -.052, 0)), mat('white ring', (.8, .8, .78), .3), 'y', .004)
+    cyl(.29, .02, c_ + Vector((0, -.062, 0)), red, 'y', .004)
+    text('429', .24, c_ + Vector((0, -.078, 0)), mat('white num', (.85, .85, .83), .3), wght=900)
 
 def parcel(x, y, z, sx, sy, sz, rz):
     e = bpy.data.objects.new('p', None); sc.collection.objects.link(e); e.location = (x, y, z); e.rotation_euler = (0, 0, rz)
@@ -490,33 +572,255 @@ def look(target, az, el, dist, lens, fstop=None, focus=None, shift=(0, 0)):
         cam.dof.use_dof = True; cam.dof.aperture_fstop = fstop
         cam.dof.focus_distance = (Vector(focus or target) - co.location).length
 
-room(); belt_and_frame(); rollers(); reader(); cabinet(); chute(); props(); lights()
-
-if SHOT in ('hero', 'tall'):
-    stamp(lift=.66)
-    label('hand', (-4.55, -.02, BZ + .012), (0, 0, .13), crumple=1.7, seed=2)
-    label('read', (-.62, -.10, BZ + .012), (0, 0, -.06), crumple=.12, seed=5)
-    label('stamped', (1.50, -.04, BZ + .012), (0, 0, .03), seed=7)
-    hx, hz = hole(ROUTE)
-    label('stamped', (hx + .08, CY - .12, hz + .50), (math.radians(70), math.radians(-7), math.radians(-3)), scale=.86, seed=8)
-    if SHOT == 'hero':
-        look((.75, 0, 2.02), -16, 21, 40, 100, fstop=.13, focus=(.8, -.6, 2.3))
-    else:
-        look((-3.6, 0, 2.35), -24, 27, 17, 70, fstop=.4, focus=(-4.5, 0, 2.1))
-elif SHOT == 'stamp':
-    stamp(lift=.34)
-    label('stamped', (1.08, .08, BZ + .012), (0, 0, -.04), seed=7)
-    look((1.40, -.15, 2.45), 19, 29, 8.4, 92, fstop=.15, focus=(1.45, -.2, 2.05))
-elif SHOT == 'holes':
-    stamp(lift=.52)
-    for n, k, sd in ((1, 'clean', 20), (2, 'stamped', 21), (5, 'stamped', 8), (6, 'clean', 22), (8, 'stamped', 23), (9, 'stamped', 24)):
-        x, z = hole(n)
-        label(k, (x + random.uniform(-.03, .03), CY + .34, z + .44), (math.radians(64), math.radians(random.uniform(-2.5, 2.5)), 0), scale=.75, seed=sd, route=n)
-    hx, hz = hole(7)
-    label('stamped', (hx + .05, CY - .16, hz + .52), (math.radians(60), math.radians(9), math.radians(-7)), scale=.79, seed=31)
-    look((5.45, -.3, 1.95), 19, 15, 15.5, 85, fstop=.22, focus=(hx + 1.2, -.4, hz + .9))
-
 os.makedirs(OUT, exist_ok=True)
 sc.render.image_settings.file_format = 'PNG'
-sc.render.filepath = os.path.abspath(f'{OUT}/{SHOT}.png')
-bpy.ops.render.render(write_still=True)
+def render(name):
+    sc.render.filepath = os.path.abspath(f'{OUT}/{name}.png')
+    bpy.ops.render.render(write_still=True)
+
+def grab(fn):
+    """Run a builder and return everything it added, so it can be taken away again."""
+    before = set(sc.collection.objects)
+    fn()
+    return [o for o in sc.collection.objects if o not in before]
+
+def drop(objs):
+    for o in objs: bpy.data.objects.remove(o, do_unlink=True)
+
+def belt_scene():
+    """One period of a loaded conveyor, seen square on; everything repeats every P so the picture tiles."""
+    global sc
+    P = 24.0
+    lights()
+    for o in list(sc.collection.objects):
+        if o.type == 'LIGHT' and o.data.type == 'AREA' or o.type == 'MESH': bpy.data.objects.remove(o, do_unlink=True)
+    sc.world.node_tree.nodes['Background'].inputs[1].default_value = .75
+    bm = bmesh.new(); bmesh.ops.create_grid(bm, x_segments=2, y_segments=2, size=60)
+    bg = obj('back', bm, mat('yellow wall', (.82, .36, .0), .55, bump=.004, bscale=9, vary=.04)); bg.location = (0, 4, 0); bg.rotation_euler = (math.pi / 2, 0, 0)
+    box(P * 3, 2.3, .26, (0, 0, -.13), belt, .09)
+    for i in range(-8, 32 + 8):                              # moulded ribs and the joint
+        box(.05, 2.24, .02, (-P / 2 + i * P / 32 + .2, 0, .004), belt, .008)
+    box(P * 3, .10, .34, (0, -1.16, -.50), black, .03)
+    for i in range(-8, 24):
+        x = -P / 2 + i * P / 16 + .5
+        cyl(.34, 2.34, (x, .04, -.62), steel, 'y', .05)
+        cyl(.15, .1, (x, -1.22, -.62), black, 'y', .03); screw((x, -1.29, -.62), .07, brass)
+    items = [  # x, width, depth, height, turn, tape, label, small print
+        (1.6, 2.5, 1.6, 1.55, .07, 'blue', 'UK', 'QX7 4TB'), (4.9, 1.6, 1.2, 2.2, -.11, 'white', 'US', '02134'),
+        (7.9, 3.0, 1.7, 1.05, .05, 'black', 'CA', 'K1A 0B1'), (11.3, 2.0, 1.5, 1.8, .14, 'blue', 'NL', '1234 AB'),
+        (14.3, 2.3, 1.3, 1.25, -.06, 'red', 'DE', '10115'), (17.6, 2.7, 1.6, 1.9, -.04, 'white', 'JP', '100-0001'),
+        (20.9, 1.9, 1.4, 1.2, .12, 'black', 'PO', 'BOX 118'), (23.2, 1.25, 1.1, .9, -.2, 'blue', 'FL', 'FLAT 3B')]
+    tapes = {'blue': tape, 'white': mat('paper tape', (.72, .70, .62), .6, bump=.001, bscale=90), 'black': rubber, 'red': red}
+    krafts = [kraft, mat('kraft pale', (.48, .31, .15), .7, bump=.004, bscale=25, vary=.14), mat('kraft dark', (.24, .13, .05), .75, bump=.005, bscale=18, vary=.2)]
+    for n, (x, w, d, h, rz, tp, cc, code) in enumerate(items):
+        png = os.path.join(TMP, f'p{n}.png')
+        lw, lh = min(w * .82, 2.0), min(h * .74, 1.05)
+        im = Image.new('RGB', (int(lw * 300), int(lh * 300)), (248, 247, 242)); g = ImageDraw.Draw(im)
+        iw, ih = im.size
+        g.rectangle((0, 0, int(iw * .26), ih), fill=INK)
+        g.text((iw * .13, ih * .5), cc, font=font('archivo', int(min(ih * .34, iw * .15)), 900, 112), fill=(255, 210, 63), anchor='mm')
+        size = int(min(ih * .36, iw * .70 / max(5, len(code)) / .62))
+        g.text((iw * .63, ih * .36), code, font=font('jetbrainsmono', size, 800), fill=INK, anchor='mm')
+        rnd = random.Random(n); bx = iw * .32
+        while bx < iw * .94:
+            bw = rnd.choice((3, 5, 8)); g.rectangle((bx, ih * .62, bx + bw, ih * .9), fill=INK); bx += bw + rnd.choice((4, 6, 9))
+        im.save(png); m = paper(f'pl{n}', png)
+        for k in (-1, 0, 1):
+            e = bpy.data.objects.new('p', None); sc.collection.objects.link(e)
+            e.location = (x - P / 2 + k * P, 0, 0); e.rotation_euler = (0, 0, rz)
+            box(w, d, h, (0, 0, h / 2 + .012), krafts[n % 3], .05, parent=e)
+            box(w + .008, d * .2, .008, (0, 0, h + .014), tapes[tp], .001, parent=e)
+            for sx in (-w / 2 - .003, w / 2 + .003): box(.008, d * .2, h * .35, (sx, 0, h * .83), tapes[tp], .001, parent=e)
+            bm = bmesh.new(); uv = bm.loops.layers.uv.new('u')
+            vs = [bm.verts.new(p) for p in ((-lw / 2, 0, -lh / 2), (lw / 2, 0, -lh / 2), (lw / 2, 0, lh / 2), (-lw / 2, 0, lh / 2))]
+            f = bm.faces.new(vs)
+            for lp, q in zip(f.loops, ((0, 0), (1, 0), (1, 1), (0, 1))): lp[uv].uv = q
+            o = obj('lab', bm, m, 30, 0, e); o.location = (rnd.uniform(-.04, .04) * w, -d / 2 - .006, h * .47)
+    cam.type = 'ORTHO'; cam.ortho_scale = P
+    tilt = math.radians(14)
+    co.rotation_euler = (math.pi / 2 - tilt, 0, 0)
+    co.location = Vector((0, -30 * math.cos(tilt), .80 + 30 * math.sin(tilt)))
+
+if SHOT == 'belt':
+    belt_scene(); sc.view_settings.exposure = -.28; render('belt'); sys.exit()
+
+room(); belt_and_frame(); rollers(); reader(); stamp_frame(); cabinet(); props(); lights()
+
+if SHOT == 'stamp':
+    stamp_head(lift=.34); spout(None); paddle()
+    label('stamped', (1.08, .08, BZ + .012), (0, 0, -.04), seed=7)
+    look((1.40, -.15, BZ + .45), 19, 29, 8.4, 92, fstop=.15, focus=(1.45, -.2, BZ + .05))
+    render('stamp'); sys.exit()
+
+def in_hole(n, seed, kind='blank'):
+    x, z = hole(n)
+    return label(kind, (x, CY + .24, z + .405), (math.radians(55), math.radians((n % 3 - 1) * 2), 0), seed=seed, route=n)
+
+if SHOT == 'holes':
+    stamp_head(); spout(None); paddle()
+    for n, k, sd in ((1, 'clean', 20), (2, 'stamped', 21), (3, 'stamped', 25), (4, 'clean', 26), (5, 'stamped', 8), (6, 'clean', 22), (7, 'stamped', 31), (8, 'stamped', 23), (9, 'stamped', 24)):
+        in_hole(n, sd, k)
+    x, z = hole(5)
+    look((CX0 + 1.5 * HW, -.3, CZ0 + 1.5 * HH + .2), 18, 15, 16.0, 85)
+    bpy.context.view_layer.update()
+    pp = [Vector((px, py, pz)) for px in (CX0 - .12, CX0 + 3 * HW + .12) for py in (CY - .1, CY + CD) for pz in (CZ0 - .1, CZ0 + 3 * HH + .62)]
+    for _ in range(3):
+        bpy.context.view_layer.update()
+        uv = [world_to_camera_view(sc, co, p) for p in pp]
+        x0, x1 = min(p.x for p in uv), max(p.x for p in uv); y0, y1 = min(p.y for p in uv), max(p.y for p in uv)
+        k = min(.96 / (x1 - x0), .92 / (y1 - y0)); cam.lens *= k
+        cam.shift_x += ((x0 + x1) / 2 - .5) * k; cam.shift_y += ((y0 + y1) / 2 - .5) * k * H / W
+    cam.dof.use_dof = True; cam.dof.aperture_fstop = .25; cam.dof.focus_distance = (Vector((hole(5)[0], CY, hole(5)[1] + .3)) - co.location).length
+    render('holes'); sys.exit()
+
+# ---------------------------------------------------------- the request frames
+look((.75, 0, 2.3), -14, 18, 40, 100)
+bpy.context.view_layer.update()
+def fit(points, mx=.015, mt=.03, mb=.02):
+    """Lens and shift so that the whole machine is in the frame, nothing clipped."""
+    for _ in range(3):
+        bpy.context.view_layer.update()
+        uv = [world_to_camera_view(sc, co, Vector(p)) for p in points]
+        x0, x1 = min(p.x for p in uv), max(p.x for p in uv); y0, y1 = min(p.y for p in uv), max(p.y for p in uv)
+        k = min((1 - 2 * mx) / (x1 - x0), (1 - mt - mb) / (y1 - y0))
+        cam.lens *= k
+        cx, cy = (x0 + x1) / 2 - .5, (y0 + y1) / 2 - .5
+        cam.shift_x += cx * k; cam.shift_y += (cy * k - (mb - mt) / 2) * H / W
+pts = [(X0 - .3, -1, BZ - .5), (X0 - .3, .9, BZ), (X0, -1, 0), (CX0 + 3 * HW + .2, -.6, CZ0 + 3 * HH + .25), (CX0 + 3 * HW + .2, .7, CZ0 + 3 * HH + .25),
+       (CX0 + 3 * HW, -.6, 0), (1.55, -.3, BZ + 2.72), (-.5, 1, BZ + 2.45), (-2.6, -1, 0), (X0 + .5, -1, 0)]
+pts += [(PADX, .7, BZ + 3.05)]
+fit(pts, .012, .025, .012)
+cam.dof.use_dof = True; cam.dof.aperture_fstop = .16; cam.dof.focus_distance = (Vector((.6, -.6, BZ)) - co.location).length
+bpy.context.view_layer.update()
+sc.render.use_persistent_data = True
+HOME = 7
+
+def crumple_at(x): return 1.7 if x < -3.9 else 1.3 if x < -3.3 else .55 if x < -2.5 else .16 if x < -1.0 else .05
+
+# name: (label spec or None, stamp lift, spout route or None, paddle angle, lamp state)
+def on_belt(x, kind='blank', cr=None, rz=None):
+    cr = crumple_at(x) if cr is None else cr
+    return dict(kind=kind, loc=(x, -.04, BZ + .012), rot=(0, 0, .13 * min(1, cr) if rz is None else rz), crumple=cr, seed=2)
+STATES = {}
+def state(name, lab=None, lift=.66, route=None, pad=0, lamp_=None):
+    STATES[name] = (lab, lift, route, pad, lamp_)
+XS = [-4.55, -4.15, -3.75, -3.35, -2.95, -2.55, -2.15, -1.7, -1.25, -.85, -.50, -.05, .45, .95, 1.55]
+for i, x in enumerate(XS):
+    state(f'f{i:02d}', on_belt(x), lamp_='read' if abs(x + .5) < .4 else None)
+state('down', on_belt(1.55), lift=.03)
+state('up', on_belt(1.55))
+state('end', on_belt(2.30))
+state('held', on_belt(-.50), lamp_='held')
+for i, (x, z, ry, rz) in enumerate(((-3.40, .10, -.28, .35), (-3.52, .26, -.62, .55), (-3.50, .22, -.52, .45))):
+    d = on_belt(x, cr=2.0 + .4 * i, rz=rz); d['loc'] = (x, -.30, BZ + z); d['rot'] = (.35, ry, rz)
+    state(f'jam{i}', d, lamp_='jam')
+for i, a in enumerate((55, 105, 138)):
+    state(f'stop{i}', on_belt(-4.55), pad=a)
+for n in range(1, 10):
+    p = spout_path(n)
+    loc, tg, side, up = spout_frame_at(p, .66)
+    rot = Matrix((tg, up.cross(tg), up)).transposed().to_euler()
+    state(f'r{n}a', dict(kind='blank', loc=tuple(loc + up * .035), rot=tuple(rot), crumple=.03, seed=2), route=n)
+    x, z = hole(n)
+    state(f'r{n}b', dict(kind='blank', loc=(x, CY + .24, z + .405), rot=(math.radians(55), 0, 0), crumple=.03, seed=2))
+
+def box_of(objs):
+    bpy.context.view_layer.update()
+    out = []
+    for o in objs:
+        if o.type not in ('MESH', 'CURVE', 'FONT'): continue
+        for c_ in o.bound_box:
+            p = world_to_camera_view(sc, co, o.matrix_world @ Vector(c_)); out.append((p.x * W, (1 - p.y) * H))
+    return out
+
+def project(o):
+    """Where the label paper is: a 9 by 7 grid of screen points, and which cells something stands in front of."""
+    dg = bpy.context.evaluated_depsgraph_get()
+    base = [v.co.copy() for v in o.data.vertices]
+    nx, ny = 120, 80
+    def at(i, j): return o.matrix_world @ (base[j * (nx + 1) + i] + Vector((0, 0, .009)))
+    def scr(p):
+        q = world_to_camera_view(sc, co, p); return [round(q.x * W, 1), round((1 - q.y) * H, 1)]
+    grid = [scr(at(round(i * nx / 8), round(j * ny / 6))) for j in range(7) for i in range(9)]
+    eye = co.location
+    bits = ''
+    for j in range(16):
+        for i in range(24):
+            p = at(round((i + .5) * nx / 24), round((j + .5) * ny / 16))
+            d = p - eye; dist = d.length
+            hit, loc, _, _, ob, _ = sc.ray_cast(dg, eye, d.normalized(), distance=dist + .1)
+            bits += '1' if (not hit or ob.name == o.name or (loc - eye).length > dist - .03) else '0'
+    return grid, bits
+
+def set_lamps(kind):
+    def lampset(m, col, s):
+        b = m.node_tree.nodes['Principled BSDF']
+        for k in ('Base Color', 'Emission Color'): b.inputs[k].default_value = (*col, 1)
+        b.inputs['Emission Strength'].default_value = s
+    lampset(read_lamp, (1.0, .02, .0), 3.0) if kind == 'held' else lampset(read_lamp, (.02, .11, 1.0), 9.0 if kind == 'read' else .6)
+    lampset(press_lamp, (1.0, .02, .0), 3.0) if kind == 'jam' else lampset(press_lamp, (.05, .07, .10), .2)
+
+only = arg('only', '')
+only = only.split(',') if only else None
+meta = {'w': W, 'h': H, 'frames': {}}
+if only and os.path.exists(f'{OUT}/frames.json'): meta = json.load(open(f'{OUT}/frames.json'))
+
+# the picture shown before scripts run: the sample label, handwriting and all, waiting at the infeed
+rest = grab(lambda: (stamp_head(), spout(None), paddle()))
+if not only or 'hero' in only:
+    set_lamps(None)
+    spec = on_belt(-4.55, 'hand'); hl = grab(lambda: label(**spec)); render('hero'); drop(hl)
+rest_box = box_of(rest)
+drop(rest)
+
+def build(st):
+    lab, lift, route, pad, lamp_ = st
+    set_lamps(lamp_)
+    objs = grab(lambda: (stamp_head(lift=lift), spout(route), paddle(pad)))
+    paper_ = None
+    if lab:
+        before = set(sc.collection.objects); paper_ = label(**lab); objs += [o for o in sc.collection.objects if o not in before]
+    return objs, paper_
+
+def patch(name, st, extra):
+    """Render only the part of the picture that differs from the resting machine."""
+    objs, paper_ = build(st)
+    lab, lift, route, pad, lamp_ = st
+    moving = [paper_] if paper_ else []
+    if lift != .66 or route is not None or pad or name == 'clear':
+        for o in objs:
+            if o is not paper_ and (name != 'clear'): moving.append(o)
+    pts_ = box_of(moving) + extra
+    if lift != .66: pts_ += box_of([o for o in objs if o is not paper_ and abs(o.location.x - 1.55) < .5 and o.location.z > BZ])
+    if route is not None: pts_ += rest_box_spout
+    if pad: pts_ += rest_box_pad
+    if lamp_ in ('read', 'held'): pts_ += lamp_box['read']
+    if lamp_ == 'jam': pts_ += lamp_box['jam']
+    xs = [p[0] for p in pts_]; ys = [p[1] for p in pts_]
+    x0, y0 = max(0, int(min(xs)) - 26), max(0, int(min(ys)) - 22); x1, y1 = min(W, int(max(xs)) + 30), min(H, int(max(ys)) + 34)
+    r = sc.render; r.use_border = True; r.use_crop_to_border = True
+    r.border_min_x, r.border_max_x = x0 / W, x1 / W; r.border_min_y, r.border_max_y = 1 - y1 / H, 1 - y0 / H
+    render(name)
+    im = Image.open(f'{OUT}/{name}.png'); w, h = im.size
+    info = {'box': [x0, y0, w, h]}
+    if paper_:
+        bpy.context.view_layer.update()
+        info['grid'], info['see'] = project(paper_)
+    meta['frames'][name] = info
+    r.use_border = False
+    drop(objs)
+
+def points_of(fn):
+    o = grab(fn); p = box_of(o); drop(o); return p
+rest_box_spout = points_of(lambda: spout(None))
+rest_box_pad = points_of(lambda: paddle())
+lamp_box = {'read': points_of(lambda: [cyl(.2, .2, (-.5 + sx, -.2, BZ + 1.81), ink) for sx in (-.66, .66)]),
+            'jam': points_of(lambda: cyl(.25, .35, (-2.09, -.92, BZ + 1.09), ink))}
+# "clear" wipes the sample label from the still picture before any frame is laid on it
+spec0 = on_belt(-4.55)
+tmp = grab(lambda: label(**spec0)); clear_pts = box_of(tmp); drop(tmp)
+if not only or 'clear' in only: patch('clear', (None, .66, None, 0, None), clear_pts)
+for name, st in STATES.items():
+    if only and name not in only: continue
+    patch(name, st, [])
+json.dump(meta, open(f'{OUT}/frames.json', 'w'))
