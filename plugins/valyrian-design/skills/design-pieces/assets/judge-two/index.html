@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Judge two answers</title>
+<style>
+  html, body { margin: 0; height: 100%; }
+  main { min-height: 100vh; min-height: 100dvh; display: grid; }
+</style>
+</head>
+<body>
+<main></main>
+<script type="module">
+  import { mount } from './judge-two.js';
+  import { ITEMS } from './sample.js';
+  mount(document.querySelector('main'), { items: ITEMS }); // sample data
+</script>
+</body>
+</html>

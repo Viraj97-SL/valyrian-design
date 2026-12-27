@@ -1,0 +1,44 @@
+{
+  "id": "streaming-answer",
+  "title": "Streaming answer",
+  "category": "AI",
+  "job": "Show a model's answer as it arrives",
+  "what": "An answer written onto paper that feeds up from a rubber platen: the line being written stays where it is, and the roller turns only while words arrive. Markdown, tables, code and formulas hold their shape while half finished.",
+  "touch": "Watch it write. Scroll up and the paper stays where you left it. Stop keeps what arrived and Carry on fetches the rest.",
+  "stage": true,
+  "tech": "Plain JavaScript, own incremental markdown and TeX reader, native MathML, Blender render of the platen",
+  "tags": [
+    "ai",
+    "chat",
+    "streaming",
+    "markdown",
+    "answer",
+    "llm",
+    "accessible"
+  ],
+  "files": [
+    "streaming-answer.js",
+    "md.js",
+    "tex.js",
+    "hl.js",
+    "render.js",
+    "say.js",
+    "sample.js",
+    "roller-l.webp",
+    "roller-m.webp",
+    "roller-r.webp",
+    "stage-option.js",
+    "grain.webp",
+    "figtree.woff2",
+    "figtree-OFL.txt",
+    "jetbrainsmono.woff2",
+    "jetbrainsmono-OFL.txt"
+  ],
+  "size_kb": 220,
+  "data": {
+    "turns": "[{ question?: string, answer?: string (markdown) }] shown above, already finished",
+    "stream": "any AsyncIterable<string>, or (AbortSignal) => AsyncIterable<string>; each string is the next piece of markdown",
+    "onContinue": "(textSoFar, AbortSignal) => AsyncIterable<string> of what comes after it"
+  },
+  "prompt": "Build a component that shows a language model's answer while it arrives, for people who read such answers for hours.\n\nLOOK. A warm sand desk. A column of white paper, up to 820 px wide, runs from the top of the box down into a black rubber typewriter platen with knurled steel knobs, lit by one long soft box from above. Render the platen in Blender in four rotation steps and cut it into a left knob, a middle that may stretch, and a right knob. Text in a clear sans whose zero has no slash; code in a monospace.\n\nBEHAVIOUR. The paper feeds upward: the newest line stays just above the platen. Turn the roller only while pieces are arriving and stop it 250 ms after the last one. If the reader scrolls up, never move the text under them: show a Jump to the newest button. Stop keeps everything received and offers Carry on. A failure keeps the text and says it was cut off.\n\nPARSING. Read markdown yourself, or with a library you can configure, into data and then into elements with createElement and text nodes. Never set innerHTML. Raw HTML is shown as text, pictures are never fetched, and only http, https and mailto become links. While text is unfinished: an open code fence or formula stays open, a lone table header waits for its separator, unclosed bold is already bold, an unclosed link shows only its words. Parse again only from the last two blocks and leave finished elements untouched, so selections and scroll positions survive. Fix table column widths from the header so columns never move. Feeding the text in any chunk size must give the same result as parsing it at once: test that.\n\nACCESS. Do not make the answer a live region. Announce complete sentences in a separate polite status, no more than every 1.5 seconds, and name tables, code and formulas when they finish. Escape stops. Keep focus when a button disappears. Reduced motion: the roller and caret are still. No sideways scroll at 320 px; long code and wide tables scroll inside their own box."
+}

@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A small chat, on recorded data</title>
+<style>
+  html, body { margin: 0; height: 100%; }
+  body { display: flex; flex-direction: column; height: 100vh; height: 100dvh; background: #d9cbb4; color: #1b1d21; font: 14px/1.5 vd-figtree, system-ui, sans-serif; }
+  header { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 8px 16px; border-bottom: 1px solid #b6a88f; }
+  h1 { font-size: 15px; margin: 0 auto 0 0; }
+  header button, summary { font: 600 14px vd-figtree, system-ui, sans-serif; min-height: 40px; padding: 0 13px; border: 1.5px solid #6f6a5e; border-radius: 7px; background: #fdfcf9; color: inherit; cursor: pointer; }
+  header button[aria-pressed=true] { background: #1d2026; border-color: #1d2026; color: #fbfaf6; }
+  header button[aria-pressed=true]::before { content: '✓ '; }
+  button:focus-visible, summary:focus-visible { outline: 2.5px solid #1b3f8b; outline-offset: 2px; }
+  summary { display: flex; align-items: center; }
+  details[open] > div { position: absolute; z-index: 20; right: 8px; left: 8px; max-width: 900px; margin: 6px auto; max-height: 75vh; overflow: auto; background: #fdfcf9; border-radius: 8px; padding: 4px 16px 12px; box-shadow: 0 20px 50px rgb(30 25 18 / .4); }
+  pre { font-variant-ligatures: none; font: 12px/1.6 vd-mono, ui-monospace, monospace; background: #f4f2ec; border: 1px solid #d8d5cc; border-radius: 7px; padding: 10px 12px; overflow-x: auto; }
+  script[type="text/plain"] { display: none; }
+  #chat { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  #answer { flex: 1; min-height: 0; }
+  #box { flex: none; }
+  #box .mb { padding: 0 24px 12px; min-height: 0; }
+  #box .mb::before { display: none; }
+  #judge { flex: 1; min-height: 0; overflow: auto; }
+  #judge > div, #judge .jt { min-height: 100%; }
+  [hidden] { display: none !important; }
+  @media (max-width: 600px) { h1 { width: 100%; font-size: 13px; } header { padding: 6px 10px; } .wide { display: none; } #answer .sa[data-state=writing] .sa-bar .sa-main, #answer .sa[data-state=waiting] .sa-bar .sa-main { display: none; } #box .mb { padding: 0 10px 8px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Support bot evaluation · recorded sample data, nothing is sent</h1>
+  <button type="button" data-view="chat" aria-pressed="true">Chat</button>
+  <button type="button" data-view="judge" aria-pressed="false">Compare<span class="wide"> two versions</span></button>
+  <details>
+    <summary>Connect<span class="wide"> a real model</span></summary>
+    <div>
+      <p>The page talks to your own server, and only the server holds the key. In the page:</p>
+      <pre id="show-client"></pre>
+      <p>On your server. <code>askProvider</code> is your provider’s streaming call, yielding text:</p>
+      <pre id="show-server"></pre>
+    </div>
+  </details>
+</header>
+<main id="chat"><div id="answer"></div><div id="box"></div></main>
+<main id="judge" hidden><div></div></main>
+
+<script type="text/plain" id="client">
+const reply = text => async function* (signal) {
+  const res = await fetch('/api/chat', { method: 'POST', signal, body: JSON.stringify({ message: text }) });
+  if (!res.ok) throw new Error(`The server said ${res.status}`);
+  const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+  for (let part; !(part = await reader.read()).done;) yield part.value;
+};
+// then, in the message box: onSend: ({ text }) => { answer.ask(text); return answer.stream(reply(text)); }
+</script>
+<script type="text/plain" id="server">
+import { createServer } from 'node:http';
+createServer(async (req, res) => {
+  if (req.method !== 'POST' || req.url !== '/api/chat') return res.writeHead(404).end();
+  // Check who is asking, and limit how often, before you spend money for them.
+  let body = '';
+  for await (const part of req) if ((body += part).length > 100_000) return res.writeHead(413).end();
+  res.writeHead(200, { 'content-type': 'text/plain; charset=utf-8' });
+  for await (const text of askProvider(JSON.parse(body).message, process.env.PROVIDER_KEY)) res.write(text);
+  res.end();
+}).listen(3000);
+</script>
+
+<script type="module">
+  // Installed on their own, the three pieces sit in folders side by side, which is what these paths expect.
+  import { mount as mountAnswer } from './streaming-answer.js';
+  import { mount as mountBox } from '../message-box/message-box.js';
+  import { mount as mountJudge } from '../judge-two/judge-two.js';
+  import { estimateTokens } from '../message-box/budget.js';
+  import { MODELS, HISTORY } from '../message-box/sample.js';
+  import { ITEMS } from '../judge-two/sample.js';
+  import { EARLIER, QUESTION, ANSWER, recording } from './sample.js';
+
+  for (const id of ['client', 'server']) document.getElementById(`show-${id}`).textContent = document.getElementById(id).textContent.trim();
+
+  const REPLIES = [ANSWER, 'Yes. Keep both indexes until the comparison is done, so that you can switch back in one step.\n\n- Name each index after its chunking, such as `kb-800` and `kb-300-o60`.\n- Store the setting next to the scores, or you will not remember which run was which.\n\nThis is a recorded sample answer.'];
+  const desk = '#d9cbb4';
+  let history = HISTORY, turns = 0, current = null;
+
+  const answerHost = document.getElementById('answer'), boxHost = document.getElementById('box');
+  const rest = from => signal => recording(current.reply.slice(from.length))(signal);
+  const answer = mountAnswer(answerHost, { turns: EARLIER, stage: desk, note: 'Recorded answers', onContinue: rest });
+  const box = mountBox(boxHost, {
+    models: MODELS, history, stage: desk, compact: true, showLast: false, value: QUESTION, placeholder: 'Ask about the support bot',
+    onStop: () => answer.stop(),
+    onSend: message => {
+      if (message.editOf !== null && current) { answer.retract(); history = history.filter(h => h.id !== current.id); }
+      current = { id: message.editOf ?? Date.now(), question: message.text, tokens: message.tokens, reply: REPLIES[turns++ % REPLIES.length] };
+      box.setBusy(true);
+      answer.ask(message.text);
+      answer.stream(recording(current.reply));
+    },
+  });
+  const settle = () => {
+    box.setBusy(false);
+    history = [...history.filter(h => h.id !== current.id), { id: current.id, label: current.question, tokens: estimateTokens(current.question) + estimateTokens(answer.text) }];
+    box.setHistory(history);
+  };
+  for (const name of ['done', 'stop', 'error']) answerHost.addEventListener(`streaming-answer:${name}`, settle);
+  answerHost.addEventListener('streaming-answer:continue', () => box.setBusy(true));
+
+  let judge = null;
+  for (const button of document.querySelectorAll('[data-view]')) button.addEventListener('click', () => {
+    const view = button.dataset.view;
+    for (const other of document.querySelectorAll('[data-view]')) other.setAttribute('aria-pressed', String(other === button));
+    document.getElementById('chat').hidden = view !== 'chat';
+    document.getElementById('judge').hidden = view !== 'judge';
+    if (view === 'judge') judge ??= mountJudge(document.querySelector('#judge > div'), { items: ITEMS, stage: desk });
+  });
+</script>
+</body>
+</html>

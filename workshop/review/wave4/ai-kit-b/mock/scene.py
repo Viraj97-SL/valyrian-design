@@ -66,7 +66,8 @@ def catcher(sc, z, w=40, h=20):
     o=add(sc,'floor',bm,mat('f',(.8,.8,.8),.9),False); o.is_shadow_catcher=True
 
 def roller():
-    sc=scene(2000,230,20.0,tilt=math.radians(24),spp=96)
+  for phase in range(4):
+    sc=scene(2000,230,20.0,tilt=math.radians(24),spp=64)
     rubber=mat('rubber',(.014,.014,.016),.46,0,nscale=38,bump=.22)
     steel=mat('steel',(.55,.55,.57),.27,1.0,nscale=8,bump=.05,stretch=(14,1,1))
     R=.72
@@ -75,9 +76,11 @@ def roller():
         def p(a): return [(s*x,r) for x,r in a]
         add(sc,'collar',lathe_x(p([(8.5,.62),(8.55,.68),(8.72,.68),(8.77,.3),(9.0,.3)])),steel)
         add(sc,'knob',lathe_x(p([(9.0,.56),(9.06,.66),(9.62,.66),(9.68,.56),(9.74,.34),(9.82,.30),(9.86,.12)]),knurl=(min(s*9.06,s*9.62),max(s*9.06,s*9.62))),steel,smooth=False)
+    for o in list(sc.collection.objects):
+        if o.type=='MESH': o.rotation_euler=(phase*math.radians(11.25/4),0,0)
     catcher(sc,-.80)
     area(sc,(-1,-2.5,6),18,1.1,520,(1,.98,.95)); area(sc,(2,4,2.4),18,.5,260,(.86,.92,1)); area(sc,(-12,-1,3),2,2,220,(1,.9,.78))
-    sc.render.filepath=f'{OUT}/roller.png'; bpy.ops.render.render(write_still=True)
+    sc.render.filepath=f'{OUT}/roller{phase}.png'; bpy.ops.render.render(write_still=True)
 
 def rule():
     sc=scene(1800,112,18.0,spp=64)

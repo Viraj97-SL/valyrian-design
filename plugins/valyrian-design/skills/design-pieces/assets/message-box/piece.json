@@ -1,0 +1,39 @@
+{
+  "id": "message-box",
+  "title": "Message box",
+  "category": "AI",
+  "job": "Write a prompt and see its cost and size before sending",
+  "what": "A message box for AI products with a steel rule that shows the context window to scale: earlier messages, files, your words and the room kept for the answer. It says what it will cost, and what would be dropped, before anything is sent.",
+  "touch": "Type, attach or drop files, paste a picture. Press Enter to send, Escape to stop, and the up arrow in an empty box to edit your last message.",
+  "stage": true,
+  "tech": "Plain JavaScript, Blender render of the steel rule, tested token and price sums",
+  "tags": [
+    "ai",
+    "chat",
+    "prompt",
+    "composer",
+    "tokens",
+    "cost",
+    "upload",
+    "input"
+  ],
+  "files": [
+    "message-box.js",
+    "budget.js",
+    "sample.js",
+    "rule.webp",
+    "stage-option.js",
+    "grain.webp",
+    "figtree.woff2",
+    "figtree-OFL.txt",
+    "jetbrainsmono.woff2",
+    "jetbrainsmono-OFL.txt"
+  ],
+  "size_kb": 172,
+  "data": {
+    "models": "[{ id, name, contextWindow?, inputPerMillion?, outputPerMillion? }] your own models and prices",
+    "history": "[{ id?, label?, tokens }] oldest first",
+    "onSend": "({ text, files: File[], model, tokens, dropped: ids, editOf }) => void | Promise; a rejection gives the draft back"
+  },
+  "prompt": "Build the message box of an AI product, keyboard first, that tells people the size and price of a message before they send it.\n\nLOOK. A cool grey desk. A white sheet holds attached files in one row that scrolls sideways, a text area that starts one line high and grows, and a tool row: attach, model, an estimate, Send. Above it lies a brushed stainless steel rule (a Blender render) with engraved ticks. On it, coloured strips to scale show earlier messages, files, your words and, hatched, the room kept for the answer. Every strip is also named with its number beneath, so colour is never the only key.\n\nSUMS. Take models and prices from the page, never from the component. Estimate tokens at about four Latin characters each, one per Chinese, Japanese or Korean character, let the page pass a better counter, and write \"about\" on every estimate. Show the price of what goes in and the most it can be with the answer. Near the limit, warn. Past it, name the oldest messages that would be dropped. If dropping all of them is not enough, disable Send and say how far over it is. Put the sums in a module with no DOM and test them.\n\nFILES. Drag and drop, paste an image, or choose. A file that is too large or cannot be read stays in the row, first, with the reason, and is not sent.\n\nKEYS. Enter sends, Shift Enter makes a line, never send while an input method is composing, Escape stops the answer or cancels an edit, up arrow in an empty box edits the last message. On touch screens Enter makes a new line and no key hints show. If sending fails, put the words and files back.\n\nPHONE. Below 600 px the rule folds to one line until it is tapped, or until more than 70 percent is used."
+}

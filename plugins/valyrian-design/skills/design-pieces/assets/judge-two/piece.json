@@ -1,0 +1,59 @@
+{
+  "id": "judge-two",
+  "title": "Judge two answers",
+  "category": "AI",
+  "job": "Compare two model answers without knowing which is which",
+  "what": "Two answers on two sheets with their makers covered by torn kraft tape. Choose, say why, and the tape peels. A running tally gives an honest interval, and every verdict exports as JSONL.",
+  "touch": "Press 1 to 4 to choose, pick reasons, press Enter to save and peel the names. U takes the last verdict back.",
+  "stage": true,
+  "tech": "Plain JavaScript, Wilson score interval, Blender render of the tape, JSONL export",
+  "tags": [
+    "ai",
+    "evaluation",
+    "compare",
+    "blind",
+    "annotation",
+    "llm",
+    "feedback"
+  ],
+  "files": [
+    "judge-two.js",
+    "verdicts.js",
+    "md.js",
+    "tex.js",
+    "hl.js",
+    "render.js",
+    "sample.js",
+    "tape.webp",
+    "stage-option.js",
+    "grain.webp",
+    "figtree.woff2",
+    "figtree-OFL.txt",
+    "jetbrainsmono.woff2",
+    "jetbrainsmono-OFL.txt"
+  ],
+  "size_kb": 197,
+  "sample": {
+    "items": [
+      {
+        "id": "login-002",
+        "prompt": "The sign-in code never arrives.",
+        "answers": [
+          {
+            "model": "sample-bot v2",
+            "text": "Check the spam folder, then ask for a new code."
+          },
+          {
+            "model": "sample-bot v1",
+            "text": "Codes can take a while. Try again later."
+          }
+        ]
+      }
+    ]
+  },
+  "data": {
+    "items": "[{ id: string, prompt?: string, answers: [{ model: string, text: markdown }, the same] }]",
+    "JSONL line": "{ item, at (ISO time), rater, verdict: \"a\"|\"b\"|\"same\"|\"poor\", winner: model or null, a: model shown on the left, b: model shown on the right, reasons: string[], note, afterReveal: true when the names had already been seen }"
+  },
+  "prompt": "Build a blind comparison tool for two model answers, for someone judging fifty of them in a sitting.\n\nLOOK. A linen desk. The question is the heading. Two white sheets side by side, as tall as the longer answer and no taller, headed Answer A and Answer B with a word count. Where the model's name would be lies a strip of torn kraft tape (a Blender render) saying name covered. Under the sheets: A is better on the left under A, B is better on the right under B, About the same and Both are poor between. A chosen button carries a tick and a double edge, not only a colour. Reasons are toggle chips, with a free note.\n\nBLIND. Shuffle the sides for every item. Do not put the names anywhere in the page until the verdict is saved. Then peel the tape, show both names and the tally. Offer Next, Undo, Download and Copy. A verdict given again after its names were seen is marked afterReveal and left out of the count. This hides names from the judge using the page, not from someone reading its source.\n\nHONEST NUMBERS. For each pair of models count wins, same and both poor. Over decided verdicts give a 95 percent Wilson score interval. Call a lead only when the interval leaves one half and there are at least 20 decided verdicts, otherwise say how many it would take at this share, and warn that looking after every verdict makes false leads more likely. Test the sums against known values.\n\nKEYS AND PHONE. 1 A, 2 same, 3 poor, 4 B, Enter save or next, U undo. Below 700 px show one sheet at a time with two tabs. Reduced motion: the tape simply goes. Render answers as markdown without innerHTML."
+}
