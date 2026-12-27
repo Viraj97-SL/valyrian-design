@@ -30,6 +30,18 @@ CHARTS = {
     'confusion-matrix': ('ConfusionMatrix', 'Confusion matrix with totals', 'Which classes does the model mix up?',
         '{ labels: class names, counts: square array, rows actual and columns predicted, item, source }',
         'More than about ten classes: list the worst pairs instead.'),
+    'handoff-chord': ('HandoffChord', 'Chord of handoffs', 'Who passes work to whom, and where does it loop?',
+        '{ agents: names, counts: square array from row to column, unit, source }',
+        'More than about eight parties, or one-way flows with stages, where a Sankey is clearer.'),
+    'model-picker': ('ModelPicker', 'Parallel coordinates picker', 'Which options meet every limit at once?',
+        '{ measures: [{ key, label, limit, better: low | high }], rows: [{ name, one number per key }], source }',
+        'One or two measures (use bars or a scatter), or readers who need exact values first.'),
+    'candlestick-brush': ('CandlestickBrush', 'Candlesticks with volume and a brushed summary', 'How did the price move, and what happened in this stretch?',
+        '{ days: [[ISO date, open, high, low, close, volume]], events: [{ date, label }], currency, unit, name, source }',
+        'Data without an open, high and low, or readers who only need the closing trend.'),
+    'reply-beeswarm': ('ReplyBeeswarm', 'Beeswarm of every reading', 'What does the spread really look like, behind the average?',
+        '{ values: positive numbers in minutes, item, source }',
+        'More than a few thousand readings (use a histogram), or zero and negative values.'),
 }
 
 for chart, (component, title, question, shape, avoid) in CHARTS.items():

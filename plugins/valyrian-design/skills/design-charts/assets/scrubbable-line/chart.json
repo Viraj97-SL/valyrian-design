@@ -4,7 +4,7 @@
   "question": "Did it change, and when?",
   "data": "{ start: ISO date, values: one number or null a day, unit, events: [{ date, label, after, main }], source }",
   "library": "Apache ECharts 6.1.0, tree-shaken",
-  "size_kb": 207,
+  "size_kb": 212,
   "size_note": "gzip size of the ECharts code this chart loads; its own code, the shared frame and fonts are extra",
   "not_when": "Fewer than about 30 points, or several series that need comparing.",
   "prompt": "Add the annotated line with an overview strip from design-charts to my page. It should answer: Did it change, and when? Copy assets/scrubbable-line, assets/_themes and assets/_vendor/echarts, keeping their places beside each other. Feed it my data in this shape: { start: ISO date, values: one number or null a day, unit, events: [{ date, label, after, main }], source }. Keep the computed headline and the table of numbers."

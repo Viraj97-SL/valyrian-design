@@ -211,3 +211,68 @@ test('each chart folder is complete and states its true size', () => {
     for (const file of ['index.html', `${id}.js`, `${id}.tsx`, 'data.json', 'still.webp']) assert.ok(existsSync(at(`${id}/${file}`)), `${id} ${file}`);
   }
 });
+
+const chord = await load('handoff-chord/handoff-chord.js');
+const picker = await load('model-picker/model-picker.js');
+const candles = await load('candlestick-brush/candlestick-brush.js');
+const swarm = await load('reply-beeswarm/reply-beeswarm.js');
+
+test('the chord finding tells a loop from a one-way route', () => {
+  const data = chord.clean(json('handoff-chord/data.json'));
+  assert.equal(chord.finding(data), 'Drafting and Review pass work back and forth: 55% of all handoffs');
+  const oneWay = chord.clean({ agents: ['A', 'B', 'C'], counts: [[9, 80, 0], [1, 0, 19], [0, 0, 0]] });
+  assert.equal(chord.finding(oneWay), 'A to B is the busiest route, 80% of all handoffs');
+  assert.equal(chord.clean({ agents: ['A'], counts: [[5]] }), null, 'work kept by one agent is not a handoff');
+  assert.throws(() => chord.clean({ agents: ['A', 'A'], counts: [[0, 1], [1, 0]] }), /different/);
+});
+
+test('the picker counts what meets every limit and every dragged range', () => {
+  const data = picker.clean(json('model-picker/data.json'));
+  assert.equal(picker.finding(data), 'Only 3 of 40 models meet all 3 limits');
+  assert.deepEqual(picker.survivors(data).map((r) => r.name), ['Wren small', 'Heron mini', 'Plover 2']);
+  assert.ok(picker.survivors(data, { latency: true, cost: true }).length > 3);
+  assert.deepEqual(picker.survivors(data, {}, { latency: [[0, 500]] }).map((r) => r.name), ['Wren small']);
+  assert.match(picker.leftText(data, { ranges: { cost: [[50, 60]] } }), /^Nothing is left/);
+  const none = { ...data, measures: data.measures.map((m) => (m.key === 'accuracy' ? { ...m, limit: 99 } : m)) };
+  assert.equal(picker.finding(none), 'None of 40 models meets all 3 limits');
+});
+
+test('the candlestick finding and summary follow the days', () => {
+  const data = candles.clean(json('candlestick-brush/data.json'));
+  assert.equal(candles.finding(data), 'The price opened 13% higher on 27 May, after a port strike began');
+  const flat = candles.clean({ currency: '$', days: [['2026-01-05', 10, 11, 9, 10, 5], ['2026-01-06', 10, 12, 10, 12, null]] });
+  assert.equal(candles.finding(flat), 'The price rose 20% to $12');
+  assert.deepEqual(candles.summary(flat.days, 1, 0), { from: '2026-01-05', to: '2026-01-06', open: 10, close: 12, high: 12, low: 9, volume: 5, days: 2 });
+  assert.throws(() => candles.clean({ days: [['2026-01-05', 10, 9, 8, 10, 1]] }), /do not hold/);
+  assert.equal(candles.clean({ days: [['2026-01-05', null, 1, 1, 1, 1]] }), null);
+});
+
+test('two crowds are only claimed when the data has two', () => {
+  const data = swarm.clean(json('reply-beeswarm/data.json'));
+  assert.match(swarm.finding(data), /^Replies come in two crowds, near 4\.2\u00a0min and 8\.9\u00a0h/);
+  const one = swarm.clean({ item: 'replies', values: Array.from({ length: 200 }, (_, i) => 10 + (i % 40)) });
+  assert.equal(swarm.crowds(one.values), null);
+  assert.match(swarm.finding(one), /^Half of replies take/);
+  assert.equal(swarm.clean({ values: [0, -1, null] }), null);
+});
+
+test('every ECharts recipe in the reference renders', async () => {
+  const echarts = await load('_vendor/echarts/dist/all.js');
+  const blocks = [...readFileSync(join(CHARTS, 'references/echarts.md'), 'utf8').matchAll(/```js\n([\s\S]*?)```/g)].map((m) => m[1]);
+  assert.ok(blocks.length >= 8);
+  for (const block of blocks) {
+    const chart = echarts.init(null, null, { renderer: 'svg', ssr: true, width: 640, height: 400 });
+    chart.setOption(new Function(`${block}\nreturn option;`)());
+    const svg = chart.renderToSVGString();
+    chart.dispose();
+    assert.ok((svg.match(/<(path|rect|circle)\b/g) ?? []).length > 1, block);
+    assert.doesNotMatch(svg, /NaN/, block);
+  }
+});
+
+test('a pointer on the calendar finds its day, however ECharts hands back the time', () => {
+  const data = calendar.clean(json('calendar-heatmap/data.json'));
+  const time = Date.parse('2026-03-13');
+  for (const answer of [time, [time]]) assert.equal(data.days[calendar.spec.locate(data, { convertFromPixel: () => answer }, [0, 0])][0], '2026-03-13');
+  assert.equal(calendar.spec.locate(data, { convertFromPixel: () => NaN }, [0, 0]), null);
+});

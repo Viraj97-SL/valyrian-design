@@ -122,7 +122,8 @@ export const spec = {
     return count === null ? `${day}: no reading` : `${day}: ${number(count)} ${unit}${undone ? `, ${undone} rolled back` : ''}`;
   },
   locate(data, chart, pixel) {
-    const found = chart.convertFromPixel({ calendarIndex: 0 }, pixel)?.[0];
+    // ECharts 6 gives back the time itself here, not a [time] pair
+    const found = [chart.convertFromPixel({ calendarIndex: 0 }, pixel)].flat()[0];
     if (!Number.isFinite(found)) return null;
     const iso = new Date(found).toISOString().slice(0, 10);
     const i = data.days.findIndex((d) => d[0] === iso);

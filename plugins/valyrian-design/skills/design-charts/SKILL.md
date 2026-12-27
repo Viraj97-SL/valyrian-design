@@ -1,24 +1,77 @@
 ---
 name: design-charts
-description: Finished charts that open with their own finding, built on a small bundled build of Apache ECharts and drawn as physical objects such as an engraved sheet, an enamel plate or a night instrument. Use this skill when the user wants a chart, graph or dashboard panel that looks far better than a library default, for latency, cost, token or time series data, or an ECharts theme with checked contrast.
+description: Finished charts that open with their own finding, built on small per-chart builds of Apache ECharts 6 and themed as materials such as engraved paper, enamel, a night instrument, a botanical plate, blueprint film, risograph or a clean product panel. Use this skill when the user wants a chart, graph or dashboard panel that looks far better than a library default, needs help choosing a chart or a chart library, or wants ECharts themes with checked contrast.
 license: MIT
-compatibility: Browser components using ECharts 6, bundled locally. Framework-free modules. Demos need a local web server.
+compatibility: Browser components using ECharts 6, bundled locally. Framework-free modules with React wrappers. Demos need a local web server.
 metadata:
   version: "0.7.0"
 ---
 
 # Charts
 
-Each chart is a folder in `assets/` with a demo page, a module exporting `mount(element, { data, theme, mode, frame })`, a React wrapper, sample data and a `chart.json`. Without `frame: true` the chart is a plain panel that sits on any page.
+## Work in this order
 
-| Folder in `assets/` | Question it answers | World | ECharts, gzip KB |
+1. Write the finding as a sentence. It picks the chart. See `references/choosing.md`.
+2. Take the nearest folder below. Change its data first, its look second.
+3. Keep the computed headline, the table of numbers and the states.
+4. Check it at 320 px and 1440 px, with the keyboard, in greyscale.
+
+## Charts
+
+Each folder in `assets/` holds a demo page, a module exporting `mount(element, { data, theme, mode, frame })`, a React wrapper, sample data, `chart.json` and a still. The last column is the ECharts code a page loads for that chart, gzip KB. The chart's own code, the shared frame and fonts are extra.
+
+| Folder in `assets/` | Question it answers | World | KB |
 |---|---|---|---|
-| `latency-heatmap/` | When are requests slow, and how slow? | Night observatory | 199 |
-| `token-cost-sankey/` | Where does the money go? | Engraved ink | 184 |
-| `scrubbable-line/` | Did it change, and when? | Enamel plate | 207 |
-| `calendar-heatmap/` | Which days are busy or empty? | Botanical plate | 174 |
+| `latency-heatmap/` | When are requests slow, and how slow? | Night observatory | 202 |
+| `token-cost-sankey/` | Where does the money go? | Engraved ink | 185 |
+| `scrubbable-line/` | Did it change, and when? | Enamel plate | 212 |
+| `calendar-heatmap/` | Which days are busy or empty? | Botanical plate | 175 |
 | `treemap-sunburst/` | What is the whole made of? | Risograph | 176 |
-| `broken-axis-bars/` | How do the rest compare to a giant? | Blueprint film | 186 |
+| `broken-axis-bars/` | How do the rest compare to a giant? | Blueprint film | 188 |
 | `confusion-matrix/` | Which classes are mixed up? | Clean | 177 |
+| `handoff-chord/` | Who passes work to whom? | Night observatory | 178 |
+| `model-picker/` | Which options meet every limit? | Clean | 166 |
+| `candlestick-brush/` | How did the price move? | Engraved ink | 207 |
+| `reply-beeswarm/` | What does the spread look like? | Botanical plate | 183 |
 
-The themes and the shared frame are in `assets/_themes/`. The library is in `assets/_vendor/echarts/`, with its licence and a build script.
+## Use one
+
+Copy the chart's folder, `assets/_themes/` and `assets/_vendor/echarts/`, keeping their places beside each other. Serve them over HTTP.
+
+```text
+import { mount } from './charts/latency-heatmap/latency-heatmap.js';
+
+const chart = mount(document.querySelector('#slot'), { mode: 'auto' });   // shows loading
+chart.update(await (await fetch('/api/latency')).json());                 // null means no data yet
+chart.destroy();
+```
+
+| Option | Meaning |
+|---|---|
+| `data` | The shape in that chart's `chart.json`. Undefined shows loading, null shows empty |
+| `theme` | Any world in `assets/_themes/themes.js` |
+| `mode` | `light`, `dark` or `auto` |
+| `frame` | `true` draws the material around the chart. Off by default, so the chart sits on any page |
+
+Only copy the textures and fonts your theme uses. Keep each font's `-OFL.txt` with it.
+
+## What every chart does
+
+- Computes its headline from the data.
+- Reads exact values by pointer, touch and arrow keys, in a live line under the plot, and in a table.
+- Draws loading, empty and error. Treats a missing value as a gap.
+- Stops animating under `prefers-reduced-motion`.
+- Keeps 3:1 for marks and 4.5:1 for text. The tests check each theme against its darkest and lightest surface.
+
+## Make a new one
+
+Copy the closest folder. A chart is a `spec` with `clean`, `describe`, `option`, `height`, `steps` and `readout`, passed to `createChart` in `assets/_themes/kit.js`. Keep the data work in exported pure functions and test them. For ECharts recipes and traps see `references/echarts.md`.
+
+## Rebuild and regenerate
+
+| What | Command, run in that folder |
+|---|---|
+| ECharts bundles, in `assets/_vendor/echarts/` | `node build.mjs`, or `node build.mjs --check` |
+| Sample data, in `assets/_themes/` | `node make-data.mjs` |
+| Textures, in `assets/_themes/` | `python3 make-textures.py` (needs numpy and pillow) |
+| `chart.json` and wrappers, in `assets/_themes/` | `python3 make-meta.py` |

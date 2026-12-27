@@ -1,0 +1,11 @@
+{
+  "id": "model-picker",
+  "title": "Parallel coordinates picker",
+  "question": "Which options meet every limit at once?",
+  "data": "{ measures: [{ key, label, limit, better: low | high }], rows: [{ name, one number per key }], source }",
+  "library": "Apache ECharts 6.1.0, tree-shaken",
+  "size_kb": 166,
+  "size_note": "gzip size of the ECharts code this chart loads; its own code, the shared frame and fonts are extra",
+  "not_when": "One or two measures (use bars or a scatter), or readers who need exact values first.",
+  "prompt": "Add the parallel coordinates picker from design-charts to my page. It should answer: Which options meet every limit at once? Copy assets/model-picker, assets/_themes and assets/_vendor/echarts, keeping their places beside each other. Feed it my data in this shape: { measures: [{ key, label, limit, better: low | high }], rows: [{ name, one number per key }], source }. Keep the computed headline and the table of numbers."
+}

@@ -4,7 +4,7 @@
   "question": "Where does the money go?",
   "data": "{ links: [{ source, target, value }] with no loops, currency, period, phrases: { node: wording for the finding }, source }",
   "library": "Apache ECharts 6.1.0, tree-shaken",
-  "size_kb": 184,
+  "size_kb": 185,
   "size_note": "gzip size of the ECharts code this chart loads; its own code, the shared frame and fonts are extra",
   "not_when": "Flows that loop, more than about 20 nodes, or a single level of parts, where sorted bars are clearer.",
   "prompt": "Add the token and cost sankey from design-charts to my page. It should answer: Where does the money go? Copy assets/token-cost-sankey, assets/_themes and assets/_vendor/echarts, keeping their places beside each other. Feed it my data in this shape: { links: [{ source, target, value }] with no loops, currency, period, phrases: { node: wording for the finding }, source }. Keep the computed headline and the table of numbers."

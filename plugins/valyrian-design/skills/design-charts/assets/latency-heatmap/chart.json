@@ -4,7 +4,7 @@
   "question": "When are requests slow, and how slow?",
   "data": "{ start: ISO time, binMinutes, edges: rising ms bucket edges, counts: one array of bucket counts (or null) per time column, source }",
   "library": "Apache ECharts 6.1.0, tree-shaken",
-  "size_kb": 199,
+  "size_kb": 202,
   "size_note": "gzip size of the ECharts code this chart loads; its own code, the shared frame and fonts are extra",
   "not_when": "Fewer than a few hundred requests per column, or when one percentile line would answer the question.",
   "prompt": "Add the latency over time with percentiles from design-charts to my page. It should answer: When are requests slow, and how slow? Copy assets/latency-heatmap, assets/_themes and assets/_vendor/echarts, keeping their places beside each other. Feed it my data in this shape: { start: ISO time, binMinutes, edges: rising ms bucket edges, counts: one array of bucket counts (or null) per time column, source }. Keep the computed headline and the table of numbers."

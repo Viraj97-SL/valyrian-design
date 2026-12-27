@@ -164,6 +164,7 @@ export function createChart(host, spec, options = {}) {
     }
     const ctx = context();
     shape = `${plot.clientWidth}`;
+    const done = () => spec.after?.(data, { ...context(), chart });
     if (spec.list && ctx.narrow) {
       chart?.dispose();
       chart = null;
@@ -181,6 +182,7 @@ export function createChart(host, spec, options = {}) {
       spec.bind?.(chart, () => ({ data, ...context() }));
     } else chart.resize();
     chart.setOption({ animation: ctx.animate, animationDuration: 600, animationDurationUpdate: 350, animationEasing: 'cubicOut', ...spec.option(data, ctx) }, { notMerge: true });
+    done();
   }
 
   function refresh(fresh = false) {

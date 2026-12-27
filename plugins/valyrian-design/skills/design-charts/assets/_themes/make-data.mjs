@@ -113,9 +113,75 @@ export function birds() {
   };
 }
 
+export function handoffs() {
+  return {
+    sample: true, source: 'Sample data, invented. One week of an agent pipeline.', unit: 'handoffs',
+    agents: ['Triage', 'Research', 'Drafting', 'Review', 'Billing'],
+    // from the row to the column
+    counts: [[0, 420, 260, 30, 150], [40, 0, 510, 40, 10], [20, 90, 0, 1180, 5], [15, 30, 940, 0, 20], [60, 5, 25, 10, 0]],
+  };
+}
+
+export function models(seed = 11) {
+  const r = random(seed);
+  const rows = Array.from({ length: 37 }, (_, i) => {
+    const size = r();
+    const latency = Math.round(250 + 2200 * size + 500 * r());
+    const cost = Number((0.1 + 9 * size ** 2 + r()).toFixed(2));
+    const accuracy = Number((62 + 30 * size ** 0.6 + 4 * gauss(r)).toFixed(1));
+    const row = { name: `Model ${String(i + 1).padStart(2, '0')}`, latency, cost, accuracy: Math.min(96, accuracy) };
+    // keep the field honest to the story: none of these meets all three limits
+    if (row.latency <= 800 && row.cost <= 2 && row.accuracy >= 80) row.accuracy = 78.5;
+    return row;
+  });
+  rows.splice(6, 0, { name: 'Wren small', latency: 420, cost: 0.6, accuracy: 82.4 });
+  rows.splice(19, 0, { name: 'Heron mini', latency: 640, cost: 1.3, accuracy: 85.1 });
+  rows.splice(31, 0, { name: 'Plover 2', latency: 760, cost: 1.8, accuracy: 87.9 });
+  return {
+    sample: true, source: 'Sample data, invented. Invented model names, one test set.',
+    measures: [
+      { key: 'latency', label: 'Latency, ms', limit: 800, better: 'low' },
+      { key: 'cost', label: 'Cost, $ per 1k', limit: 2, better: 'low' },
+      { key: 'accuracy', label: 'Accuracy, %', limit: 80, better: 'high' },
+    ],
+    rows,
+  };
+}
+
+export function market(seed = 4) {
+  const r = random(seed);
+  const days = [];
+  let close = 6200;
+  for (let at = Date.UTC(2026, 2, 2); days.length < 110; at += 864e5) {
+    const weekday = new Date(at).getUTCDay();
+    if (weekday === 0 || weekday === 6) continue;
+    const strike = days.length === 62;
+    const open = Math.round(close * (strike ? 1.13 : 1 + 0.004 * gauss(r)));
+    close = Math.round(open * (1 + 0.013 * gauss(r) + (strike ? 0.02 : 0)));
+    const high = Math.round(Math.max(open, close) * (1 + Math.abs(0.006 * gauss(r))));
+    const low = Math.round(Math.min(open, close) * (1 - Math.abs(0.006 * gauss(r))));
+    const volume = Math.round((strike ? 41000 : 14000) * (1 + 0.25 * Math.abs(gauss(r))));
+    days.push([new Date(at).toISOString().slice(0, 10), open, high, low, close, volume]);
+  }
+  return {
+    sample: true, source: 'Sample data, invented. Not a real market or price.', name: 'Sample cocoa contract', currency: '$', unit: 'a tonne',
+    events: [{ date: days[62][0], label: 'a port strike began' }], days,
+  };
+}
+
+export function replies(seed = 9) {
+  const r = random(seed);
+  const values = Array.from({ length: 640 }, () => {
+    const quick = r() < 0.64;
+    return Number(Math.exp(Math.log(quick ? 4 : 540) + (quick ? 0.45 : 0.35) * gauss(r)).toFixed(1));
+  });
+  return { sample: true, source: 'Sample data, invented. One month of first replies from a support desk.', unit: 'minutes', item: 'replies', values };
+}
+
 for (const [folder, data] of [
   ['latency-heatmap', latency()], ['token-cost-sankey', tokens()], ['scrubbable-line', orders()],
   ['calendar-heatmap', deploys()], ['treemap-sunburst', bill()], ['broken-axis-bars', usage()], ['confusion-matrix', birds()],
+  ['handoff-chord', handoffs()], ['model-picker', models()], ['candlestick-brush', market()], ['reply-beeswarm', replies()],
 ]) {
   mkdirSync(new URL(`../${folder}/`, import.meta.url), { recursive: true });
   writeFileSync(new URL(`../${folder}/data.json`, import.meta.url), `${JSON.stringify(data)}\n`);

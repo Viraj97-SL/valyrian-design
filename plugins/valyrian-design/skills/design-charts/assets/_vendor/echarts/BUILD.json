@@ -4,67 +4,103 @@
   "esbuild": "0.25.12",
   "entries": {
     "all": {
-      "bytes": 917116,
-      "gzipBytes": 326468
+      "bytes": 922203,
+      "gzipBytes": 336564
     },
     "broken-axis-bars": {
-      "bytes": 522275,
-      "gzipBytes": 186149
+      "bytes": 523156,
+      "gzipBytes": 187522
     },
     "calendar-heatmap": {
-      "bytes": 490577,
-      "gzipBytes": 174159
+      "bytes": 490797,
+      "gzipBytes": 174521
+    },
+    "candlestick-brush": {
+      "bytes": 572527,
+      "gzipBytes": 206791
     },
     "confusion-matrix": {
-      "bytes": 497059,
-      "gzipBytes": 176793
+      "bytes": 497279,
+      "gzipBytes": 177154
+    },
+    "handoff-chord": {
+      "bytes": 503820,
+      "gzipBytes": 177759
     },
     "latency-heatmap": {
-      "bytes": 559838,
-      "gzipBytes": 198627
+      "bytes": 561442,
+      "gzipBytes": 201784
+    },
+    "model-picker": {
+      "bytes": 471592,
+      "gzipBytes": 166355
+    },
+    "reply-beeswarm": {
+      "bytes": 517413,
+      "gzipBytes": 183462
     },
     "scrubbable-line": {
-      "bytes": 587282,
-      "gzipBytes": 207160
+      "bytes": 589787,
+      "gzipBytes": 211927
     },
     "token-cost-sankey": {
-      "bytes": 521515,
-      "gzipBytes": 183526
+      "bytes": 522505,
+      "gzipBytes": 185122
     },
     "treemap-sunburst": {
-      "bytes": 498213,
-      "gzipBytes": 175644
+      "bytes": 498690,
+      "gzipBytes": 176143
     }
   },
   "files": {
-    "all.js": "e7611b4d7f624c849927d4595be48e8cd05b863d88ca300cd36dee40a6cce898",
-    "broken-axis-bars.js": "a7fcedef22e449ebc1549e63a27f923300853f80f14d0ccfce99b430767fe148",
-    "calendar-heatmap.js": "81e6844534bddd3ecc021621bee50f3f67e5576537f662f702a7fda2b1ad6cd3",
-    "confusion-matrix.js": "4885dad7d686cef13390dce3be9416e00b971f835dcb592157b2846f4586c412",
+    "all.js": "9f68cdc50c3893a12bb87d3c7129b00317ed67de478c3fc94cad5bfa8bdec71b",
+    "broken-axis-bars.js": "6169276529a68df81e65ce62c54c77f95806e08b898d4adbb7af2961e95792cb",
+    "calendar-heatmap.js": "b78d79682764181124d69164a446f29f98e956e94936e41cf70cb4baea7abfe9",
+    "candlestick-brush.js": "71de9486270f6eacde5c5bf31d92b9041343a61cc4edde9429a0566756d54d77",
+    "confusion-matrix.js": "61e021f3dc506888011a40e3cb5ad10a1f93a7f6e3fed560fa8ee7e4f1df6e34",
+    "core-2K5GLKRE.js": "7c4bc4fb91653e671b571fe70cecb9c2d341d4bfabdcba45badd6eec65ffcda5",
+    "core-36ZEVG7C.js": "5dc84d61f6728fce85e956edec77c73e6a95b3fe44c875824712fa579a9f36ab",
+    "core-4OL3DFOS.js": "916e3e8d601189f32bfabe489f76f6321e55b303911c316ab5a048fe33bf52a8",
     "core-5AWUZD65.js": "c0614ee52d57151c36de9dd320f135f3d476325ed87f044b7102f910f2ae2bfb",
-    "core-6X6XIGEX.js": "888174e2874812e89a0656a513e4a31126ae0861b1c0a0e614dee20ff41ff6ff",
+    "core-5BVBND3V.js": "005064e1d3502ec5662a277bbb4c1af1e8ea70e09f2c1af4157334ee66859f62",
+    "core-6KMC5WXF.js": "5a5da21d07eff83e5cadf93f06911f3764b9f13908ed466afd1e564477c1c354",
+    "core-6WRS7IPD.js": "1e327ef654c14f1d7460dd36ad994da7641d775a8e611b69c5888dd8a92bc0cc",
+    "core-7HAYIDYT.js": "f3941ee49efb6edf7f8a421d41c4280a6f5af8b2b5773b2c338d6b1a8a7e2748",
     "core-7Y3YKCNV.js": "b9d14357dd003fdc0f33fa1e37518b622adf63547085edaf3c7f56f3cf492e25",
-    "core-C4N2PYQD.js": "39147cc53819eaf65226eeaec547caab6de02e48735ac29ea7ff05928e734e55",
+    "core-C5GTAE2A.js": "290533434e6fc188568a3f6a2880c4d1daacd75cbd5c4f165d558b0b78d9eb91",
+    "core-CKBXCKM6.js": "e21a96b5962539a338db38f5b0d8f391b6838301a01fec18818b96eac985aa6c",
     "core-DTFCZDEG.js": "7e4fe49436c5caf1fcfbe9f81806c1fb0b98e435190a124ce247e40659c36b3d",
-    "core-DTW5OANJ.js": "cfda78145366664e3a1c75764c6a6dd7ad2a456774245a74ee3bd35e763b68a1",
-    "core-EKAZGP4K.js": "4e2ad5bc55133f0c739ed0b169cfb23bbb7f6bc7a753a8138bd6d9e2c1513d19",
-    "core-HDHVPHG3.js": "e56d6abae87468fa9b1d3018196dca3b8a1880934e15d2b544aa86489ca778a1",
-    "core-IOV4HI27.js": "dd105a30825a6fb167e15ad7fba1607b9811d1fdbcddea122b03b8cfdd7e9210",
+    "core-EPXSM6TK.js": "82d8dce444cad70e19807eb93e0f896389941329af1b3d5dc1020bf598b0a32a",
+    "core-GM7TLF7O.js": "2f1c3c732cbcf37c260c16fdbe7cc4f52545c5a537fb0cb14cde1eb3f7eea824",
+    "core-HFZQFPY4.js": "d17758b68123b0a36cf25894033cc7258fc5298488be14d0dc8cdb5e99e5a22b",
+    "core-HR4J23FB.js": "1e59d78290c226e8dea4f781931956a6939ba7ccbd50d317637046c0f3625df4",
+    "core-IMOZICXD.js": "f09b02bde96ba1edd5dd02139c0f10c3d005c753f1c52e27091d7af3335575a1",
+    "core-IU5NO6JL.js": "9513d344cf0aacfee9ef70a272d8e358e555c9057d76610122455919f348d61b",
+    "core-JDWMZDTB.js": "788cc19efdea81f56dfc4b9ee82c546a08f39bd462b7f996b22091ab7b6ea617",
     "core-JTFVB6GT.js": "c1c7881da124d7960d5fd958126951c5e42f8315947d1f9c32bfacac884948be",
     "core-K6APDSPN.js": "e560a471a6e9804af92c89322545dbdb94e76442bc7f73a69b32874f4598fd12",
-    "core-NU4W2R7O.js": "3487595990a463c023c89f0c2ca181e3f27ce21c6f2a3bc7e994298b7a84e4e0",
-    "core-OCP3X6VM.js": "6979dda64167151bd583eb8783c8b537895a6ef49588893b1028c94584481fa4",
-    "core-RKZBESMN.js": "4996badc41fe50ced5505d8d794e7ad19e34113868ae284dcdbf1d3115cd5301",
+    "core-KKMCL52N.js": "c481f3ef584040ddfa77cecdaae72b07d917a1b0a6e5401044b5fd36932b6c4f",
+    "core-KKZZXQZF.js": "07ac4edcf953b4a8eb841bf6017f534e06885821f3de682e2429a876f703213e",
+    "core-KT5AHWJM.js": "80ac5379001e8bf511fdaa2430f1b4d089118c7b457d59d8c0a734813db6e3d4",
+    "core-KWTH3SK7.js": "e6f464d20880ca4f110d62059d72823bdedb191f88aa502123ed4c769fe28581",
+    "core-NBNRB6OK.js": "92f60c40909a9729f0139d0f3530749f12c73a3e9a9c3f02e97e6d1be0bd4166",
+    "core-QQR33DUO.js": "a2ce079e26a60c32d38f13d226ebeacd4002275af9d835eda1c76d2bed2baa4c",
+    "core-RJ6CBJSR.js": "13aeed7ae473a2f3f04a376f70444acc9a40752b8be764e467a317f0eba68c44",
+    "core-S37ZJA7O.js": "e7a160665dfe04a243d710b109b9a1f49eeff41966391c3614f1a7247ac277c5",
+    "core-SLGNQKAT.js": "05ccb0e406136ec5734aeca76989d9baaf965029c18d172a8a63e22d094e4395",
+    "core-TAUAEPHO.js": "e87cdec07662aad31c1fbc2b216d8bfc1a41979e86617c9a35209c984bd09930",
     "core-TCTCN6OA.js": "25cd3d9f803bcce73f9820a5dbe8eb6642920280d942b50e83c6aad7a7ffe401",
     "core-U5HJVB2B.js": "d319c505c5bfdaddd78517cfe43f6d68148fd2179544589ed9c6f6957f39af86",
-    "core-X57AFTBC.js": "35cf618964c7da397da5f55f0cf928c7f616a8a6ccca5388b0109fe9d8c099ef",
+    "core-X3MP4WLQ.js": "0798e2e268effc7018d55365fa380975560dc6a603411e3bbfe32e3336772874",
     "core-XSS65OUN.js": "32b305d5ef902d0652d09b24eeaa00a66a4498421ca342a038612395c5ba48c0",
     "core-Y4ID7K7Z.js": "0e7f95564533979dc9807a89e6b7bf0085421c9a3f6d6a3c63ee85d4da9f6459",
-    "core-YFXBKQ4Q.js": "77183522812cc7bbfdf19760102267909a835f21c889faed56e31e0dc7ebc3f9",
-    "core-ZRQGPDQH.js": "fedc4c9d9c5d0abb217fd3af9fc6ee706aedff0547560bf55f02a3cb94d51748",
-    "latency-heatmap.js": "14093df618da08101bc71ece0457ddcef59be6d241ea4bb2bda2a7d8b4201de4",
-    "scrubbable-line.js": "9bb4606bd22fdc47cdce800ae3c061b8e4ae4f8f7b098f3de413f38a11c2bffa",
-    "token-cost-sankey.js": "196fd3f2d30d39717e08f5425c4d98e510636670aff06b4910b8f161192705ef",
-    "treemap-sunburst.js": "d4882791833f44649bad973186076d5436d602d279ec87a32d29f5c4e36c9c22"
+    "core-ZEGKUJMT.js": "da489b36c1e4563bc462f1f6d983f98fe46bfe36e358d230f0d7d3ad116fc9d6",
+    "handoff-chord.js": "12caa5792a84a7d40c279180477bb3b7c61f040e6ac5b1337894a8882d0ead5b",
+    "latency-heatmap.js": "c16876bd22e89aa0b97209879cd6d4df14bfc4d44a4d30e9eedb40a5533cdc44",
+    "model-picker.js": "0f8885c593cc570d5da4a69c0f97c0f234ee6d1991f81ec324084da7e3d2b5e3",
+    "reply-beeswarm.js": "d509dba30974a149d83beb45013cfec84c383d0a1b827f589325476aefa63b22",
+    "scrubbable-line.js": "df00efd3b74c1dd9382547658fc14722a9de584bfde87b856e10543a1c4ddbfc",
+    "token-cost-sankey.js": "21cff8b3e23f0e777e673dde422b99dd2fb95795e6d16508cb6e077961f9073f",
+    "treemap-sunburst.js": "013887a55beda4d2cf89d28da2de1e8ffa3f9304357c26ebc0ac25b993c832ec"
   }
 }

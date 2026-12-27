@@ -1,0 +1,11 @@
+{
+  "id": "candlestick-brush",
+  "title": "Candlesticks with volume and a brushed summary",
+  "question": "How did the price move, and what happened in this stretch?",
+  "data": "{ days: [[ISO date, open, high, low, close, volume]], events: [{ date, label }], currency, unit, name, source }",
+  "library": "Apache ECharts 6.1.0, tree-shaken",
+  "size_kb": 207,
+  "size_note": "gzip size of the ECharts code this chart loads; its own code, the shared frame and fonts are extra",
+  "not_when": "Data without an open, high and low, or readers who only need the closing trend.",
+  "prompt": "Add the candlesticks with volume and a brushed summary from design-charts to my page. It should answer: How did the price move, and what happened in this stretch? Copy assets/candlestick-brush, assets/_themes and assets/_vendor/echarts, keeping their places beside each other. Feed it my data in this shape: { days: [[ISO date, open, high, low, close, volume]], events: [{ date, label }], currency, unit, name, source }. Keep the computed headline and the table of numbers."
+}

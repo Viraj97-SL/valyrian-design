@@ -1,0 +1,11 @@
+{
+  "id": "reply-beeswarm",
+  "title": "Beeswarm of every reading",
+  "question": "What does the spread really look like, behind the average?",
+  "data": "{ values: positive numbers in minutes, item, source }",
+  "library": "Apache ECharts 6.1.0, tree-shaken",
+  "size_kb": 183,
+  "size_note": "gzip size of the ECharts code this chart loads; its own code, the shared frame and fonts are extra",
+  "not_when": "More than a few thousand readings (use a histogram), or zero and negative values.",
+  "prompt": "Add the beeswarm of every reading from design-charts to my page. It should answer: What does the spread really look like, behind the average? Copy assets/reply-beeswarm, assets/_themes and assets/_vendor/echarts, keeping their places beside each other. Feed it my data in this shape: { values: positive numbers in minutes, item, source }. Keep the computed headline and the table of numbers."
+}
