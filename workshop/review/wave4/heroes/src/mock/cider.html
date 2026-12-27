@@ -1,0 +1,23 @@
+<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="base.css"><style>
+@font-face{font-family:g;src:url(gloock.woff2)}@font-face{font-family:t;src:url(hankengrotesk.woff2);font-weight:100 900}
+body{font-family:t;color:#2a1a0e}
+h1{font-family:g;font-size:clamp(40px,4.8vw,72px)}
+.copy{left:0;right:0;top:100px;text-align:center}
+.copy p{margin:16px auto 0;font-size:17px;line-height:1.5;max-width:52ch}
+.glass{position:absolute;z-index:2}
+.glass span{position:absolute;left:50%;transform:translateX(-50%);top:calc(100% + 36px);font-size:14px;font-weight:600;color:#2a1a0e;background:#f4ead9;padding:5px 14px;border-radius:99px;white-space:nowrap}
+.glass[aria-pressed=true] span{background:#2a1a0e;color:#fff}
+.note{left:0;right:0;bottom:28px;text-align:center;color:#fbf3e4;font-size:16px}
+.note .cta{background:#f4ead9;color:#2a1a0e;margin-left:18px}
+@media(max-width:700px){.copy{top:68px;left:20px;right:20px}h1{font-size:40px}.copy p{font-size:15px;margin-top:10px}.note{left:16px;right:16px;bottom:16px;font-size:14px}.note .cta{display:block;margin:10px auto 0}.glass span{top:calc(100% + 4px);font-size:12px;padding:3px 10px}.glass.back span{top:-26px}}
+</style>
+<main class="hero"><picture><source media="(max-width:700px)" srcset="cider-tall.webp"><img class="bg" src="cider-wide.webp" alt="Four glasses of cider on an ash board in low sun, with apples"></picture>
+<nav class="nav"><b>Hollin Yard Cider</b><span><i>Our orchard</i><i>Visit</i><em style="font-style:normal">Shop</em></span></nav>
+<div class="abs copy"><h1>Four glasses. Start anywhere.</h1><p>Choose a glass to read how it tastes, what it is pressed from and what to eat with it.</p></div>
+<div id="g"></div><div class="abs note"><span><b>Vintage</b>: bittersweet, deep, a dry finish. Good with a hard cheese.</span><button class="cta">Book a tasting</button></div></main>
+<script>
+const m=innerWidth<700?'tall':'wide',W=innerWidth,H=innerHeight,iw=m=='wide'?2160:780,ih=m=='wide'?1350:1688,s=Math.max(W/iw,H/ih),x=(W-iw*s)/2,y=(H-ih*s)/2;
+for(const p of window.SPOTS[m]){const e=document.createElement('button');e.className='glass'+(m=='tall'&&['Vintage','Perry'].includes(p.name)?' back':'');e.setAttribute('aria-pressed',p.name=='Vintage');e.innerHTML=`<span>${p.name}</span>`;
+Object.assign(e.style,{left:x+p.box[0]*iw*s+'px',top:y+p.box[1]*ih*s+'px',width:p.box[2]*iw*s+'px',height:p.box[3]*ih*s+'px'});document.getElementById('g').append(e)}
+document.body.dataset.ready=1</script></html>

@@ -1,0 +1,19 @@
+<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="base.css"><style>
+@font-face{font-family:b;src:url(bricolagegrotesque.woff2);font-weight:200 800;font-stretch:75% 100%}
+body{font-family:b;color:#1c160c;background:#f0bd45}
+.hero{background:#f0bd45}
+h1{position:absolute;left:56px;top:112px;width:1180px;font-size:clamp(48px,5.9vw,88px);font-weight:750;line-height:1.14;letter-spacing:-.025em;text-wrap:wrap;z-index:2}
+h1 button{font-weight:750;letter-spacing:-.025em;border-bottom:.08em solid #1c160c;line-height:1;padding:0 .04em;white-space:nowrap}
+h1 button::after{content:"";display:inline-block;width:.2em;height:.2em;border:solid #1c160c;border-width:0 .06em .06em 0;transform:rotate(45deg);margin:0 .06em .14em .2em}
+.price{left:56px;bottom:48px;width:520px;font-size:18px;line-height:1.45}
+.price strong{display:block;font-size:64px;line-height:1;margin-bottom:8px;font-weight:750}
+.price .cta{margin-top:20px;background:#1c160c;color:#fff}
+.boxes{position:absolute;right:0;bottom:-24px;width:520px;z-index:1}
+@media(max-width:700px){h1{left:22px;right:14px;width:auto;top:70px;font-size:43px;line-height:1.2}.price{left:22px;bottom:18px;width:auto;right:22px;font-size:14px}.price strong{font-size:38px}.price .cta{margin-top:12px}.boxes{width:300px;right:-6px;bottom:214px}.price p{max-width:22ch}}
+</style>
+<main class="hero"><nav class="nav"><b>Tallowby Removals</b><span><i>What we move</i><i>Packing</i><em style="font-style:normal">Call us</em></span></nav>
+<h1>We are moving a <button>two-bed flat</button> from the <button>second floor</button>, <button>next month</button>.</h1>
+<picture><source media="(max-width:700px)" srcset="boxes-tall.webp"><img class="boxes" src="boxes-wide.webp" alt="A stack of five taped cardboard boxes"></picture>
+<div class="abs price"><strong>About £620</strong><p>Two people, one van, around six hours. A sample estimate.</p><button class="cta">Hold a date</button></div></main>
+<script>document.body.dataset.ready=1</script></html>

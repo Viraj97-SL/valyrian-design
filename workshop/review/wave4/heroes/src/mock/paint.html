@@ -1,0 +1,30 @@
+<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="base.css"><style>
+@font-face{font-family:s;src:url(instrumentserif.woff2)}@font-face{font-family:t;src:url(figtree.woff2);font-weight:300 900}
+body{font-family:t;color:#1d211c}
+h1{font-family:s;font-size:clamp(46px,5.6vw,84px)}
+.copy{left:56px;top:118px;width:470px}
+.copy p{margin-top:18px;font-size:17px;line-height:1.5;max-width:36ch}
+.copy .cta{margin-top:24px;background:#1d211c;color:#fff}
+.chip{position:absolute;z-index:2;display:flex;align-items:flex-end;justify-content:center}
+.chip span{position:absolute;top:calc(100% + 34px);font-size:14px;white-space:nowrap;padding:3px 10px;border-radius:99px}
+.chip[aria-pressed=true] span{background:#1d211c;color:#fff}
+@media(max-width:700px){.copy{left:22px;right:22px;top:72px;width:auto}h1{font-size:44px}.copy p{font-size:15px;margin-top:12px}.copy .cta{margin-top:16px;padding:12px 20px}.chip span{font-size:11px;top:calc(100% + 20px);padding:2px 6px}}
+</style>
+<main class="hero"><canvas class="bg" id="c"></canvas>
+<nav class="nav"><b>Limewell Paint</b><span><i>Colours</i><i>How much do I need?</i><em style="font-style:normal">Basket</em></span></nav>
+<div class="abs copy"><h1>See the colour on a whole wall.</h1><p>Pick a card and the room repaints itself in morning light. Then try it at home with a sample pot.</p><button class="cta">Order a Sage sample, £4</button><p class="small">Sample price.</p></div>
+<div id="chips"></div></main>
+<script>
+const tall=innerWidth<700,m=tall?'tall':'wide',chosen='Sage';
+const load=s=>new Promise(r=>{const i=new Image;i.onload=()=>r(i);i.src=s});
+(async()=>{const spots=await (window.SPOTS[m]);const b=await load(`paint-${m}.webp`),k=await load(`paint-${m}-mask.png`);
+const d=Math.max(1,devicePixelRatio),W=innerWidth,H=innerHeight,c=document.getElementById('c');c.width=W*d;c.height=H*d;
+const s=Math.max(c.width/b.width,c.height/b.height),w=b.width*s,h=b.height*s,x=(c.width-w)/2,y=(c.height-h)/2,g=c.getContext('2d');
+g.drawImage(b,x,y,w,h);const t=document.createElement('canvas');t.width=c.width;t.height=c.height;const q=t.getContext('2d');
+q.drawImage(b,x,y,w,h);q.globalCompositeOperation='multiply';q.fillStyle='#c4d0b4';q.fillRect(0,0,t.width,t.height);
+q.globalCompositeOperation='destination-in';q.drawImage(k,x,y,w,h);g.drawImage(t,0,0);
+for(const p of spots){const e=document.createElement('button');e.className='chip';e.setAttribute('aria-pressed',p.name==chosen);e.innerHTML=`<span>${p.name}</span>`;
+Object.assign(e.style,{left:(x+p.box[0]*w)/d+'px',top:(y+p.box[1]*h)/d+'px',width:p.box[2]*w/d+'px',height:p.box[3]*h/d+'px'});document.getElementById('chips').append(e)}
+document.body.dataset.ready=1})();
+</script></html>

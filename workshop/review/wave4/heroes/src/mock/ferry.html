@@ -1,0 +1,22 @@
+<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="base.css"><style>
+@font-face{font-family:a;src:url(archivo.woff2);font-weight:100 900;font-stretch:62% 125%}
+body{font-family:a;color:#14263a}
+h1{font-size:clamp(36px,3.8vw,56px);font-weight:700;font-stretch:112%;line-height:1}
+.copy{left:56px;top:136px;width:470px}
+.copy p{margin-top:18px;font-size:17px;line-height:1.5;max-width:34ch}
+.times{margin-top:28px;border-top:1.5px solid #14263a}
+.times button{display:flex;width:100%;justify-content:space-between;padding:12px 10px;border-bottom:1px solid #14263a44;font-size:16px;text-align:left}
+.times b{font-size:20px;width:80px}.times em{font-style:normal;flex:1}
+.times [aria-pressed=true]{background:#14263a;color:#fff}
+.cta{margin-top:20px;background:#b23a22;color:#fff}
+body.eve{color:#14263a}
+@media(max-width:700px){.copy{left:22px;right:22px;top:68px;width:auto;bottom:16px;display:flex;flex-direction:column}h1{font-size:36px}.copy>p{display:none}.times{margin-top:auto;display:grid;grid-template-columns:repeat(4,1fr);border:0;gap:6px}.times button{flex-direction:column;align-items:center;border:1px solid #14263a55;border-radius:12px;padding:8px 2px;font-size:12px}.times b{width:auto;font-size:18px}.times i{display:none}.cta{margin-top:10px;width:100%}}
+</style>
+<main class="hero"><picture id="p"><source media="(max-width:700px)" srcset="ferry-tall-morning.webp"><img class="bg" src="ferry-wide-morning.webp" alt="Sea and two islands through a saloon window on an early crossing"></picture>
+<nav class="nav"><b>Skerrow Ferries</b><span><i>Timetable</i><i>Cars and bikes</i><em style="font-style:normal">My booking</em></span></nav>
+<div class="abs copy"><h1>Pick a sailing.<br>See your view.</h1><p>The window shows the light you would cross in. Times and fares are samples.</p>
+<div class="times"><button aria-pressed="true"><b>07:10</b><em>Early light</em><i>£9</i></button><button><b>11:40</b><em>High sun</em><i>£12</i></button><button><b>15:20</b><em>Long shadows</em><i>£12</i></button><button><b>20:15</b><em>Sunset</em><i>£9</i></button></div>
+<div><button class="cta">Book the 07:10, £9</button></div></div></main>
+<script>if(location.hash=='#evening'){document.querySelector('source').remove();document.querySelector('.bg').src='ferry-wide-evening.webp';const t=[...document.querySelectorAll('.times button')];t[0].setAttribute('aria-pressed','false');t[3].setAttribute('aria-pressed','true');document.querySelector('.cta').textContent='Book the 20:15, £9'}
+document.body.dataset.ready=1</script></html>
