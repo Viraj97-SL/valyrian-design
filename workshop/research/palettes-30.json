@@ -1,0 +1,302 @@
+[
+ {
+  "name": "Iceland spar",
+  "ground": "#EEF2F1",
+  "surface": "#FFFFFF",
+  "text": "#17211F",
+  "muted": "#4B5B58",
+  "accent": "#B0005C",
+  "accent2": "#1F6F8B",
+  "trade": "optician, lab, research studio"
+ },
+ {
+  "name": "Verdigris gutter",
+  "ground": "#2A655D",
+  "surface": "#20504A",
+  "text": "#F4FBF7",
+  "muted": "#CDE5DC",
+  "accent": "#F2C14E",
+  "accent2": "#FF9E7A",
+  "trade": "roofer, restorer, architect"
+ },
+ {
+  "name": "Gamboge resin",
+  "ground": "#F2B705",
+  "surface": "#FFD24A",
+  "text": "#1D1606",
+  "muted": "#4A3A08",
+  "accent": "#1B3FA0",
+  "accent2": "#8A1E12",
+  "trade": "print fair, street food"
+ },
+ {
+  "name": "Ullapool harbour",
+  "ground": "#DCE3E6",
+  "surface": "#F4F7F8",
+  "text": "#10232F",
+  "muted": "#465C69",
+  "accent": "#C2410C",
+  "accent2": "#00707A",
+  "trade": "ferry line, fishmonger, boatyard"
+ },
+ {
+  "name": "Basalt column",
+  "ground": "#232426",
+  "surface": "#2F3134",
+  "text": "#ECEAE6",
+  "muted": "#A9ABAE",
+  "accent": "#FF6B4A",
+  "accent2": "#7FC8C2",
+  "trade": "photography, recording studio"
+ },
+ {
+  "name": "Ochre pit at Roussillon",
+  "ground": "#8E3B1F",
+  "surface": "#73301A",
+  "text": "#FFF1E3",
+  "muted": "#F1CBB0",
+  "accent": "#FFC64D",
+  "accent2": "#A8D8C9",
+  "trade": "ceramics, earth builder"
+ },
+ {
+  "name": "Cyanotype bath",
+  "ground": "#0F3D5C",
+  "surface": "#0A2D45",
+  "text": "#EAF4F8",
+  "muted": "#A9C6D6",
+  "accent": "#F4E285",
+  "accent2": "#FF8F70",
+  "trade": "archive, science museum"
+ },
+ {
+  "name": "Pistachio husk",
+  "ground": "#E5E8C8",
+  "surface": "#F6F7E4",
+  "text": "#262A12",
+  "muted": "#55592F",
+  "accent": "#7A2E4D",
+  "accent2": "#2E6B4F",
+  "trade": "bakery, gelato, grocer"
+ },
+ {
+  "name": "Carrara offcut",
+  "ground": "#E9E9E7",
+  "surface": "#FAFAF9",
+  "text": "#1A1B1D",
+  "muted": "#55575B",
+  "accent": "#0047C2",
+  "accent2": "#8C2F39",
+  "trade": "architect, law, gallery"
+ },
+ {
+  "name": "Indigo vat at Kano",
+  "ground": "#1E2A5A",
+  "surface": "#16204A",
+  "text": "#F0EDE4",
+  "muted": "#B4B9D6",
+  "accent": "#E8A33D",
+  "accent2": "#6FD1B5",
+  "trade": "textile maker, music label"
+ },
+ {
+  "name": "Madder root",
+  "ground": "#F3E1DF",
+  "surface": "#FCF0EE",
+  "text": "#35100F",
+  "muted": "#6E3D3B",
+  "accent": "#A11D2F",
+  "accent2": "#0F5C63",
+  "trade": "florist, dress studio"
+ },
+ {
+  "name": "Larch shingle",
+  "ground": "#6B4A34",
+  "surface": "#553A28",
+  "text": "#FBF3E9",
+  "muted": "#E4CDB8",
+  "accent": "#BFE36B",
+  "accent2": "#8FD3F4",
+  "trade": "cabin rental, carpentry"
+ },
+ {
+  "name": "Atacama salar",
+  "ground": "#F4F4F2",
+  "surface": "#FFFFFF",
+  "text": "#222120",
+  "muted": "#5E5B57",
+  "accent": "#9C3D00",
+  "accent2": "#006C67",
+  "trade": "travel, observatory, outdoor gear"
+ },
+ {
+  "name": "Murano aventurine",
+  "ground": "#0E2B25",
+  "surface": "#163A32",
+  "text": "#EFF5EE",
+  "muted": "#A8C4B8",
+  "accent": "#E2A04A",
+  "accent2": "#F08BA9",
+  "trade": "perfume, jeweller"
+ },
+ {
+  "name": "Signal box enamel",
+  "ground": "#B3261E",
+  "surface": "#8F1C16",
+  "text": "#FFF8F0",
+  "muted": "#FFDAD2",
+  "accent": "#FFD23F",
+  "accent2": "#BFE9FF",
+  "trade": "rail heritage, fire equipment, diner"
+ },
+ {
+  "name": "Sloe hedge",
+  "ground": "#2A1F2D",
+  "surface": "#38293C",
+  "text": "#F1E9EF",
+  "muted": "#BBAAB9",
+  "accent": "#C9E265",
+  "accent2": "#FF8C66",
+  "trade": "distillery, wine bar"
+ },
+ {
+  "name": "Cuttlefish ink",
+  "ground": "#1B1A17",
+  "surface": "#27251F",
+  "text": "#EDE6D6",
+  "muted": "#ABA38F",
+  "accent": "#5FC2D9",
+  "accent2": "#E9785B",
+  "trade": "tattoo studio, seafood restaurant"
+ },
+ {
+  "name": "Glacier flour",
+  "ground": "#CFE8E6",
+  "surface": "#E8F5F4",
+  "text": "#0C2B2E",
+  "muted": "#335558",
+  "accent": "#A03318",
+  "accent2": "#3A3F9E",
+  "trade": "outdoor, clinic, water utility"
+ },
+ {
+  "name": "Mustard seed drill",
+  "ground": "#C9A227",
+  "surface": "#DDBB4A",
+  "text": "#211B05",
+  "muted": "#453A0E",
+  "accent": "#5B1647",
+  "accent2": "#0E4A5C",
+  "trade": "farm shop, seed merchant"
+ },
+ {
+  "name": "Portland stone",
+  "ground": "#D9D5CB",
+  "surface": "#ECE9E1",
+  "text": "#1F2328",
+  "muted": "#4C5258",
+  "accent": "#00604A",
+  "accent2": "#A4330F",
+  "trade": "civic, museum, university"
+ },
+ {
+  "name": "Tamarillo skin",
+  "ground": "#4A0E1C",
+  "surface": "#5E1627",
+  "text": "#FCEDEA",
+  "muted": "#E0B4B8",
+  "accent": "#FF9B45",
+  "accent2": "#9ADBC5",
+  "trade": "chef, patisserie"
+ },
+ {
+  "name": "Kingfisher bank",
+  "ground": "#00637C",
+  "surface": "#004F63",
+  "text": "#F2FBFD",
+  "muted": "#BFE3EB",
+  "accent": "#FF9F1C",
+  "accent2": "#D6F06D",
+  "trade": "wildlife trust, swimming school"
+ },
+ {
+  "name": "Galvanised pail",
+  "ground": "#B9C0C4",
+  "surface": "#D3D8DB",
+  "text": "#15191C",
+  "muted": "#3A4248",
+  "accent": "#8E1B5A",
+  "accent2": "#0B4F8A",
+  "trade": "hardware, workshop, logistics"
+ },
+ {
+  "name": "Sichuan peppercorn",
+  "ground": "#F6D9CF",
+  "surface": "#FDEBE5",
+  "text": "#2B0F0A",
+  "muted": "#66372D",
+  "accent": "#B3121B",
+  "accent2": "#2F5D2A",
+  "trade": "noodle bar, spice trader"
+ },
+ {
+  "name": "Whitby jet",
+  "ground": "#161513",
+  "surface": "#232120",
+  "text": "#F3F0EA",
+  "muted": "#B1ACA3",
+  "accent": "#E3C567",
+  "accent2": "#8DB7E8",
+  "trade": "antiquarian, watchmaker"
+ },
+ {
+  "name": "Alpine gentian",
+  "ground": "#2438A8",
+  "surface": "#1B2B86",
+  "text": "#F5F7FF",
+  "muted": "#C9D0F5",
+  "accent": "#FFD84D",
+  "accent2": "#FF9DB0",
+  "trade": "ski school, sport club"
+ },
+ {
+  "name": "Celadon kiln",
+  "ground": "#C7DCC7",
+  "surface": "#E2EEE0",
+  "text": "#142A1E",
+  "muted": "#3C5546",
+  "accent": "#7C2D12",
+  "accent2": "#1D4E89",
+  "trade": "tea house, ceramics, spa"
+ },
+ {
+  "name": "Orpiment grotto",
+  "ground": "#FFE14D",
+  "surface": "#FFF0A0",
+  "text": "#181400",
+  "muted": "#4D4400",
+  "accent": "#C4001D",
+  "accent2": "#14307A",
+  "trade": "festival, record shop"
+ },
+ {
+  "name": "Lichen on slate",
+  "ground": "#4A5452",
+  "surface": "#394240",
+  "text": "#F4F6EE",
+  "muted": "#D3DACB",
+  "accent": "#D9E86B",
+  "accent2": "#FFB38A",
+  "trade": "landscape designer, ecology"
+ },
+ {
+  "name": "Sea lavender marsh",
+  "ground": "#E6E2F0",
+  "surface": "#F6F4FB",
+  "text": "#221C33",
+  "muted": "#524A6B",
+  "accent": "#00665A",
+  "accent2": "#B0420F",
+  "trade": "bookshop, therapist, garden"
+ }
+]
