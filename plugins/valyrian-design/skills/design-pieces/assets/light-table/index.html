@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Light table</title>
+<style>html,body{margin:0;min-height:100%;background:#1d1f21}#stage>div{min-height:100vh;min-height:100dvh}</style>
+</head>
+<body>
+<main id="stage" data-piece></main>
+<script type="module">
+import { mount } from './light-table.js';
+const q = new URLSearchParams(location.search), at = f => new URL(f, location.href).href;
+const samples = [
+  ['room', 'Room at first light', 1100, 733], ['table', 'A table laid', 1100, 825], ['sill', 'Carafe on the sill', 880, 1100], ['bells', 'Bells in a row', 1100, 688],
+  ['shutters', 'Green shutters', 880, 1100], ['embers', 'Over the embers', 1100, 825], ['chair', 'Ash chair', 900, 900], ['rope', 'Rope and chalk', 1100, 825],
+].map(([f, caption, width, height]) => ({ src: at(`../_shared/gallery-samples/${f}.webp`), caption, width, height }));
+// sample pictures; ?n=3 or ?n=40 shows other counts
+const n = +(q.get('n') ?? samples.length);
+const items = Array.from({ length: n }, (_, i) => samples[i % samples.length]);
+const stage = document.getElementById('stage');
+stage.piece = mount(stage, { items, label: 'Sample pictures', stage: q.get('stage') });
+</script>
+</body>
+</html>

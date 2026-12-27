@@ -3,11 +3,13 @@ import { readFileSync, statSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
 import { pictures } from '../plugins/valyrian-design/skills/design-pieces/assets/contact-sheet/gallery.js';
 import { perStrip } from '../plugins/valyrian-design/skills/design-pieces/assets/contact-sheet/contact-sheet.js';
+import { justify } from '../plugins/valyrian-design/skills/design-pieces/assets/light-table/light-table.js';
+import { wrap } from '../plugins/valyrian-design/skills/design-pieces/assets/sample-book/sample-book.js';
 import { dividers, matches } from '../plugins/valyrian-design/skills/design-pieces/assets/slide-drawer/slide-drawer.js';
 import { turnOf } from '../plugins/valyrian-design/skills/design-pieces/assets/turning-slats/turning-slats.js';
 
 const ASSETS = new URL('../plugins/valyrian-design/skills/design-pieces/assets/', import.meta.url);
-const GALLERIES = ['contact-sheet', 'slide-drawer', 'turning-slats'];
+const GALLERIES = ['contact-sheet', 'light-table', 'sample-book', 'slide-drawer', 'turning-slats'];
 
 test('galleries share one full view, byte for byte', () => {
   const [first, ...rest] = GALLERIES.map((g) => readFileSync(new URL(`${g}/gallery.js`, ASSETS), 'utf8'));
@@ -38,6 +40,26 @@ test('contact sheet: three to a strip on a phone, and as few blanks as possible'
   assert.equal(perStrip(1440, 8), 4);
   assert.equal(perStrip(1440, 40), 5);
   assert.equal(perStrip(1440, 12), 6);
+});
+
+test('light table: rows fit the glass, and no row holds a lone picture', () => {
+  for (const n of [1, 2, 3, 4, 7, 8, 9, 13, 40]) for (const width of [260, 500, 700, 900, 1200]) for (const shapes of [[1.5, 0.8, 1, 1.33], [1.5, 1.33, 0.8, 0.8, 1.6], [3.2, 0.67]]) {
+    const aspects = Array.from({ length: n }, (_, i) => shapes[i % shapes.length]);
+    const rows = justify(aspects, width, 200, 10, 140);
+    assert.equal(rows.flat().length, n);
+    for (const row of rows) assert.ok(row.reduce((t, w) => t + w, 10 * (row.length - 1)) <= width, `${row} in ${width}`);
+    if (n > 1 && width >= 700) for (const row of rows) assert.ok(row.length > 1, `${n} in ${width}: ${JSON.stringify(rows.map((r) => r.length))}`);
+  }
+});
+
+test('sample book: captions wrap, break a long word and end with an ellipsis', () => {
+  const measure = (t) => t.length * 10;
+  assert.deepEqual(wrap('A table laid', 200, measure), ['A table laid']);
+  const long = wrap('Donaudampfschifffahrtsgesellschaftskapitän im Hafen am Morgen', 150, measure);
+  assert.equal(long.length, 2);
+  for (const line of long) assert.ok(measure(line) <= 150, line);
+  assert.ok(long[1].endsWith('…'));
+  assert.deepEqual(wrap('', 100, measure), []);
 });
 
 test('slide drawer: dividers from groups, or in tens, and a search that wants every word', () => {

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Three more: a lead weight that sinks through the sea as you scroll and lands in the sand, a fabric sample book whose pages bend, and a light table with a loupe that really magnifies
 - Opening hours as brass bars in a plaster wall, with a red thread at the time it is now, by the shop's own clock
 - Three picture galleries, a new kind of piece: a contact sheet to ring and cross with wax pencils and export the list, a drawer of slides you can search and hold to the window, and slats that turn one by one from before to after
 - Six page endings, two new kinds of piece: a signpost and a returned letter for pages that were not found, wet paint for a site that is down, an order rail that teaches with a test order, a footer whose water follows the tide, and a colophon that hands over the site's colours

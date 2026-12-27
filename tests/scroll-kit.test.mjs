@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('../plugins/valyrian-design/skills/design-pieces/', import.meta.url));
 const load = (id) => import(`../plugins/valyrian-design/skills/design-pieces/assets/${id}/${id}.js`);
 const read = (p) => readFileSync(root + p, 'utf8');
-const KIT = ['taken-apart', 'reading-stack', 'opening-picture', 'travelling-print'];
+const KIT = ['taken-apart', 'sounding-line', 'reading-stack', 'opening-picture', 'travelling-print'];
 const steps = Array.from({ length: 201 }, (_, i) => i / 200);
 
 test('taken apart: every view is reached in order and the words wait for the part to settle', async () => {
@@ -22,6 +22,36 @@ test('taken apart: every view is reached in order and the words wait for the par
   }
   assert.equal(timeline(-4).from, 0);
   assert.equal(timeline(9).words, 3);
+});
+
+test('sounding line: the reading is bounded, only goes one way, and arrives at the very end of its range', async () => {
+  const { travel, valueAt, colourAt } = await load('sounding-line');
+  assert.deepEqual(travel(0), { run: 0, land: 0 });
+  assert.deepEqual(travel(1), { run: 1, land: 1 });
+  let last = 0, light = Infinity;
+  for (const share of steps) {
+    const { run, land } = travel(share), sum = colourAt(run).reduce((a, b) => a + b);
+    assert.ok(run >= last && run <= 1 && land >= 0 && land <= 1);
+    assert.ok(sum <= light, `water gets lighter at ${share}`);
+    last = run; light = sum;
+  }
+  assert.equal(valueAt(.5, 0, 42), 21);
+  assert.equal(valueAt(1, 900, 100), 100, 'a range may count down');
+  assert.equal(valueAt(2, 0, 3000), 3000);
+});
+
+test('sounding line: marks ahead are below going down and above going up, and meet the marker at their value', async () => {
+  const { markY } = await load('sounding-line');
+  assert.equal(markY(11, 4, 0, 'down', 10, 500), 570);
+  assert.equal(markY(11, 4, 0, 'up', 10, 500), 430);
+  assert.equal(markY(11, 11, 0, 'up', 10, 500), 500);
+  assert.equal(markY(20, 80, 100, 'down', 1, 0), 60, 'a range that counts down');
+});
+
+test('sounding line: white lettering reads on the water at every depth', async () => {
+  const { colourAt } = await load('sounding-line');
+  const lum = (c) => c.map((v) => v / 255).map((v) => (v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4)).reduce((s, v, i) => s + [.2126, .7152, .0722][i] * v, 0);
+  for (const t of steps) assert.ok(1.05 / (lum(colourAt(t)) + .05) >= 4.5, `contrast at ${t}`);
 });
 
 test('reading stack: card links are safe and never repeat', async () => {
@@ -69,6 +99,11 @@ test('the movement guide names a date and sources for its browser table', () => 
   const page = read('references/movement.md');
   assert.match(page, /27 December 2026/);
   for (const id of ['@view-transition', 'startViewTransition', 'position: sticky', 'clip-path']) assert.ok(page.includes(id), id);
+});
+
+test('sounding line: nothing a client writes goes into the page as markup', () => {
+  const source = read('assets/sounding-line/sounding-line.js');
+  assert.doesNotMatch(source, /\$\{[dm]\.(title|intro|unit|bottom|text|at|to|from)\}/, 'wrap it in esc()');
 });
 
 test('words from the client are never read as HTML', () => {

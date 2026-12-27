@@ -1,0 +1,36 @@
+{
+  "id": "sounding-line",
+  "title": "Sounding line",
+  "category": "Scroll",
+  "job": "Travel a single measure from one end to the other",
+  "what": "A lead weight on a hemp line going down beside a harbour wall. The depth reads next to it, weed thins, an old chain and a crab pot pass, and it lands in a puff of sand with the line gone slack.",
+  "touch": "Scroll to let the line out.",
+  "tech": "Blender renders of the surface from below, the bed, the lead and the line, over water colour set by depth, no library",
+  "tags": [
+    "scroll",
+    "number line",
+    "depth",
+    "data story",
+    "water"
+  ],
+  "files": [
+    "sounding-line.js",
+    "surface.webp",
+    "bed.webp",
+    "wall.webp",
+    "chain.webp",
+    "lead.webp",
+    "rope.webp",
+    "puff.webp",
+    "motes.webp",
+    "rest.webp",
+    "familjengrotesk.woff2",
+    "familjengrotesk-OFL.txt"
+  ],
+  "size_kb": 326,
+  "prompt": "Build a scroll journey along one measure, shown by default as a sounding line going down through water, in one ES module with no library. Options: title, intro, unit, from, to, span (units visible at once), decimals, direction down or up, marks (at, title, sentence, optional picture and side), a closing line, the pictures (start, end, side, weight, cord, dust, still) and ground colours by share of the way.\n\nPICTURES. Render in Blender: the sea surface from just below, softened and brightest where the sun is; a dim blue-green sandy bed; a harbour wall of rock as one tall strip with ledges, a crack, weed that thins with depth and a crab pot; a bight of chain whose ends leave the frame; an eight-sided lead weight; a three-strand line that repeats. Nothing floats without something to hold it.\n\nLAYOUT. A tall section with a sticky view. The marker stays at one place with the number in large figures beside it, notes on the left, the wall on the right. Everything in the water is drawn to the same scale: one window is `span` units.\n\nMOTION. Scroll sets the value. The surface leaves, the colour deepens, notes and objects pass at their true places, and the bed arrives. Give the arrival a tenth of the scroll: the lead settles, tilts, the line hangs slack in a gentle curve and sand puffs up. At depth, light the bed only by a soft glow round the lead. Never take over the scroll, and let nothing move by itself for more than five seconds.\n\nREADING. Labels at least 16 px, white at 4.5 to 1 with no boxes behind them: keep the picture dark there. The number never covers a picture mark. Screen readers get the list of marks in order. With reduced motion show one still beside that list and no tall section. One frame request at a time; remove listeners in destroy.",
+  "uses": [
+    "A balloon ascent: direction 'up', unit 'm', from 0, to 3000, span 700, decimals 0, marks for what is at each height, your own start picture (the field it leaves) and end picture (above the cloud), weight a picture of the balloon, cord its tether, side and dust null.",
+    "A thermometer for a kiln firing or a price through a year: unit '°C' or '£', from the first value to the last (to may be lower than from), span about a quarter of the range, a mark with its own picture at each stage, weight a needle or a tag, side a tall picture that changes as the value does or null."
+  ]
+}
