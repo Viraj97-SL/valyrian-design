@@ -167,23 +167,26 @@ def ringstone():
     rr=g.math('SQRT',g.math('ADD',g.math('MULTIPLY',x,x),g.math('MULTIPLY',z,z))); th=g.math('ARCTAN2',z,x)
     cb=g.n('CombineXYZ'); g.l(g.math('MULTIPLY',th,9.),cb.inputs[0]); g.l(g.math('MULTIPLY',rr,520.),cb.inputs[1]); scratch=g.noise(cb.outputs[0],1.,3,.6)
     soft=g.noise(o,7,3,.55); mot=g.noise(o,38,6,.72); pits=g.fit(g.noise(o,800,2,.6),.66,.74)
-    lit=g.fit(g.math('SUBTRACT',wake,s),0.,.22)
+    lit=g.fit(g.math('SUBTRACT',wake,s),-.012,.035)
     # the light's side of the wheel: a direction that swings round as the rings turn
     sx=g.value('sheenx',-.5); sz=g.value('sheenz',-.8)
-    side=g.fit(g.math('ADD',g.math('MULTIPLY',x,sx),g.math('MULTIPLY',z,sz)),-2.0,2.0,0.,1.); facing=g.fit(g.math('ABSOLUTE',x),.2,2.5,1.,.12); sm=g.value('seam',0.)
+    side=g.fit(g.math('ADD',g.math('MULTIPLY',x,sx),g.math('MULTIPLY',z,sz)),-2.0,2.0,0.,1.); facing=g.fit(g.math('ABSOLUTE',x),.6,3.6,1.,.55); sm=g.value('seam',0.)
     side=g.math('ADD',g.math('MULTIPLY',side,g.math('SUBTRACT',1.,sm)),g.math('MULTIPLY',facing,sm))
     brass=g.mix(g.fit(soft,.35,.65),(.55,.33,.13),(.80,.53,.22))
     brass=g.mix(g.math('MULTIPLY',g.math('SUBTRACT',1.,side),g.math('SUBTRACT',1.,g.value('near',1.))),brass,(.075,.050,.028))
-    brass=g.mix(lit,g.mix(.42,brass,(.085,.075,.045)),brass)
+    dull=g.mix(g.fit(mot,.42,.66),(.030,.024,.016),(.075,.058,.032))
+    brass=g.mix(lit,dull,brass)
     brass=g.mix(g.fit(mot,.46,.64),brass,(.20,.115,.040)); brass=g.mix(g.math('MULTIPLY',pits,.6),brass,(.10,.07,.03))
+    brass=g.mix(g.math('MULTIPLY',g.fit(scratch,.58,.72),.28),brass,(.90,.68,.32))
     patina=g.fit(ac,.50,.76); brass=g.mix(patina,brass,(.030,.024,.014))
     col=g.mix(g.fit(gro,0.,.5),col,(.030,.030,.034)); col=g.mix(ink,col,brass)
     wetk=g.math('MULTIPLY',g.fit(g.math('SUBTRACT',wet,s),0.,.015),g.fit(s,0.,.01,0.,1.)); wetk=g.math('MULTIPLY',wetk,ink)
-    r=g.math('ADD',g.fit(mot,.35,.65,.22,.42),g.fit(scratch,.3,.7,-.04,.04)); r=g.mix(lit,g.math('ADD',r,.24),r); r=g.mix(patina,r,(.55,.55,.55)); r=g.mix(wetk,r,(.07,.07,.07))
-    g.put('Base Color',col); g.put('Metallic',ink); g.put('Roughness',g.mix(ink,rough,r))
-    g.put('Emission Color',(1.0,.50,.14)); g.put('Emission Strength',g.math('MULTIPLY',g.math('MULTIPLY',ink,lit),g.math('MULTIPLY',g.math('MULTIPLY',side,side),g.value('glow',.05))))
+    r=g.math('ADD',g.fit(mot,.35,.65,.22,.42),g.fit(scratch,.34,.66,-.07,.07)); r=g.mix(lit,g.math('ADD',r,.30),r); r=g.mix(patina,r,(.55,.55,.55)); r=g.mix(wetk,r,(.20,.20,.20))
+    g.put('Base Color',col); g.put('Metallic',g.math('MULTIPLY',ink,g.fit(lit,0.,1.,.45,1.))); g.put('Roughness',g.mix(ink,rough,r))
+    g.put('Emission Color',(1.0,.50,.14)); warm=g.math('ADD',g.math('MULTIPLY',g.math('MULTIPLY',side,side),g.value('glow',.05)),g.math('MULTIPLY',g.value('near',1.),g.fit(mot,.3,.7,.10,.38)))
+    g.put('Emission Strength',g.math('MULTIPLY',g.math('MULTIPLY',ink,g.math('SUBTRACT',1.,patina)),g.math('MULTIPLY',lit,warm)))
     smoothk=g.math('SUBTRACT',1.,g.fit(ac,1.0,1.3,1.,0.))
-    g.bump(*[(g.math('MULTIPLY',h,smoothk),k,d_) for h,k,d_ in bumps],(g.math('MULTIPLY',scratch,ink),.08,.001),(g.math('MULTIPLY',pits,ink),.18,.0008),(g.math('MULTIPLY',mot,ink),.25,.003),(g.math('MULTIPLY',soft,ink),.2,.004)); return g
+    g.bump(*[(g.math('MULTIPLY',h,smoothk),k,d_) for h,k,d_ in bumps],(g.math('MULTIPLY',scratch,ink),.26,.0012),(g.math('MULTIPLY',pits,ink),.18,.0008),(g.math('MULTIPLY',mot,ink),.25,.003),(g.math('MULTIPLY',soft,ink),.2,.004)); return g
 def iron():
     g=G('iron'); o=g.obj(); a=g.noise(o,70,5,.65); b=g.noise(o,500,3,.6)
     col=g.mix(g.fit(a,.4,.65),(.040,.040,.044),(.115,.092,.074))
@@ -254,7 +257,7 @@ def grooves(P,circles,segs,channel=False):
         s[k]=np.where(m,sv,s[k]); depth[k]=np.maximum(depth[k],dp); inlay[k]=np.maximum(inlay[k],il)
     if channel:
         for i in range(len(PATH)-1):
-            half=.026 if i<len(PATH)-2 else .040
+            half=.020 if i<len(PATH)-2 else .034
             lo=np.minimum(PATH[i],PATH[i+1])-.06; hi=np.maximum(PATH[i],PATH[i+1])+.06; k=np.nonzero(((P>lo)&(P<hi)).all(1))[0]
             if not len(k): continue
             d,t=seg_dist(P[k],PATH[i],PATH[i+1]); dp=np.clip((half-d)/(half*.24),0,1); il=np.clip((half*.77-d)/(half*.05)+.5,0,1); across[k]=np.minimum(across[k],d/half); sv=PLEN[i]+(PLEN[i+1]-PLEN[i])*t
@@ -282,7 +285,7 @@ RINGS=[
  (.565,1.130,.120,[],[]),
  (1.150,1.700,.140,[],[]),
  (1.720,2.200,.105,[],[]),
- (2.215,2.680,.170,[(2.45,.026,frame_circle)],[]),
+ (2.215,2.680,.170,[(2.45,.020,frame_circle)],[]),
 ]
 def ring_half(i,side):
     r0,r1,dep,circles,extra=RINGS[i]; t0,t1=(90,270) if side<0 else (-90,90); frame=i==4
@@ -502,7 +505,7 @@ def mountains():
     """far peaks and the sky they stand against, seen only through the gate"""
     g=G('sky'); g.t.nodes.remove(g.b); q=g.n('SeparateXYZ'); g.l(g.pos(),q.inputs[0]); x,z=q.outputs[0],q.outputs[2]
     h=g.fit(z,-4,40); col=g.n('ValToRGB'); e=col.color_ramp.elements
-    stops=[(0,(1.0,.45,.12)),(.22,(1.0,.66,.26)),(.36,(.95,.52,.34)),(.50,(.36,.28,.44)),(.72,(.07,.12,.31)),(1,(.020,.045,.15))]
+    stops=[(0,(1.0,.45,.12)),(.22,(1.0,.66,.26)),(.36,(.95,.52,.34)),(.50,(.27,.24,.33)),(.72,(.065,.090,.155)),(1,(.012,.018,.040))]
     while len(e)<len(stops): e.new(.5)
     for i,(p,c) in enumerate(stops): e[i].position=p; e[i].color=(*c,1)
     g.l(h,col.inputs[0])
@@ -646,7 +649,7 @@ def keyed(K,p,cols=None):
     u=min(1,max(0,(p-t[i])/h[i])); return (2*u**3-3*u*u+1)*K[i,1:]+(u**3-2*u*u+u)*h[i]*m[i]+(-2*u**3+3*u*u)*K[i+1,1:]+(u**3-u*u)*h[i]*m[i+1]
 DROP=[(0,0),(.125,.0),(.165,.045),(.21,.19),(.27,.56),(.33,.98),(.37,1.25),(1,1.25)]
 def drop_s(p): return float(keyed(DROP,p)[0])
-WAKE=[(0,-.5),(.14,-.3),(.165,-.02),(.21,.15),(.27,.50),(.33,.93),(.37,1.22),(.43,2.6),(.49,4.3),(.55,6.3),(.62,8.),(1,8.)]
+WAKE=[(0,-.5),(.14,-.3),(.165,.055),(.21,.20),(.27,.57),(.33,.99),(.37,1.26),(.43,2.6),(.49,4.3),(.55,6.3),(.62,8.),(1,8.)]
 TURN=[(30.,.50,.63),(-37.,.52,.655),(26.,.545,.675),(60.,.50,.60),(0,0,1)]
 def set_lock(p):
     for i,o in RINGOB:
@@ -656,7 +659,7 @@ def set_lock(p):
     n=RING.t.nodes; sw=math.radians(lerp(225,305,step(p,.42,.70))+40*step(p,.80,1)); n['sheenx'].outputs[0].default_value=math.cos(sw); n['sheenz'].outputs[0].default_value=math.sin(sw)
     n['seam'].outputs[0].default_value=step(p,.76,.92)
     n['near'].outputs[0].default_value=1-step(p,.38,.52); n['wake'].outputs[0].default_value=float(keyed(WAKE,p)[0]); n['wet'].outputs[0].default_value=drop_s(p)+.004 if p>.14 else -1.
-    n['glow'].outputs[0].default_value=lerp(.02,.16,step(p,.45,.60))
+    n['glow'].outputs[0].default_value=lerp(.02,.16,step(p,.45,.60))+.55*step(p,.78,.95)
 # rime the flake has settled into, and the small drops that gather at its tips as it gives way
 R=np.random.default_rng(41); n_=1500; rr=np.abs(R.normal(0,.0095,n_))+.0015; aa=R.uniform(0,6.283,n_)
 FROSTM=G('hoar'); FROSTM.set(Base_Color=(.86,.92,1.),Roughness=.18,IOR=1.31,Transmission_Weight=.7,Emission_Color=(.5,.65,1.),Emission_Strength=.025)
@@ -680,7 +683,7 @@ def set_water(p):
         pool.location=(P0.x,FACE_Y-r*.18,P0.z-.004*step(p,.12,.15))
     s=drop_s(p); on=.128<p<.43; drop.hide_render=not on
     if on:
-        v=(drop_s(p+.008)-drop_s(p-.008))/.016; grow=.35+.65*step(p,.128,.16); r=.0175*grow*(1-.7*step(p,.385,.43))
+        v=(drop_s(p+.008)-drop_s(p-.008))/.016; grow=.35+.65*step(p,.128,.16); r=.0145*grow*(1-.7*step(p,.385,.43))
         a=along(max(0,s)); b=along(s+.008) if s<PLEN[-1]-.01 else along(PLEN[-1]); d=b-along(max(0,s-.008)); d/=np.linalg.norm(d)+1e-9
         st=1+min(1.3,v*.12); old=drop.data; drop.data=ball('drop',r*st,r*.85,r*.92,.022,7); bpy.data.meshes.remove(old)
         y=FACE_Y if s<.035 else -.170+.016-r*.30
@@ -754,6 +757,8 @@ def set_mirror(p,cam):
     MIR.location=at; MIR.rotation_euler=(T-at).to_track_quat('-Z','Y').to_euler(); MIR.data.size=D2*.38
     k=step(p,.135,.19)*(1-step(p,.74,.90)); MIR.hide_render=k<.01; MIR.data.energy=k*D2*D2*lerp(.8,2.6,far)
 RIMS=[area('warmrim',(sd*6.3,-1.7,5.0),(sd*9.0,.1,3.4),.2,0,(1.0,.55,.20)) for sd in (-1,1)]
+GRAZE=[area('graze',(sd*.15,-1.9,ZC+.7),(sd*2.0,.3,ZC),.5,0,(1.0,.56,.22)) for sd in (-1,1)]
+for o in GRAZE: o.visible_diffuse=True
 wd=bpy.data.worlds.new('w'); sc.world=wd; wd.use_nodes=True; t=wd.node_tree; t.nodes.clear()
 def wn(k,**kw):
     x=t.nodes.new('ShaderNode'+k)
@@ -769,17 +774,18 @@ starw=wn('Math',operation='MULTIPLY'); t.links.new(star.outputs[0],starw.inputs[
 addc=wn('VectorMath',operation='ADD'); sv=wn('VectorMath',operation='SCALE'); sv.inputs[0].default_value=(.8,.85,1.); t.links.new(starw.outputs[0],sv.inputs['Scale']); t.links.new(ramp.outputs[0],addc.inputs[0]); t.links.new(sv.outputs[0],addc.inputs[1])
 bg=wn('Background'); t.links.new(addc.outputs[0],bg.inputs[0]); wo=wn('OutputWorld'); t.links.new(bg.outputs[0],wo.inputs[0])
 NIGHT=[(0,(.050,.085,.17)),(.22,(.022,.042,.11)),(.55,(.007,.016,.052)),(1,(.003,.007,.028))]
-DAY=[(0,(.55,.30,.24)),(.12,(.19,.18,.33)),(.38,(.045,.080,.23)),(1,(.012,.030,.12))]
+DAY=[(0,(.45,.28,.23)),(.12,(.145,.150,.215)),(.38,(.040,.056,.100)),(1,(.010,.015,.032))]
 def set_light(p):
     d=step(p,.70,.96); near=1-step(p,.34,.46)
     for i,((a,c0),(_,c1)) in enumerate(zip(NIGHT,DAY)): e[i].position=a; e[i].color=(*[lerp(x,y,d) for x,y in zip(c0,c1)],1)
     starw.inputs[1].default_value=(1-d)*.55
-    DAWN.data.energy=120.*keyed([(0,0),(.66,0),(.72,.08),(.80,.40),(.92,.92),(1,1)],p)[0]
+    DAWN.data.energy=185.*keyed([(0,0),(.66,0),(.72,.08),(.80,.40),(.92,.92),(1,1)],p)[0]
     for m in SKYM: m.t.nodes['skyk'].outputs[0].default_value=float(keyed([(0,.04),(.60,.10),(.74,.45),(.92,1.05),(1,1.12)],p)[0])
     MIST.t.nodes['k'].outputs[0].default_value=.55*step(p,.74,.94)
     pass
     for l in RIMS: l.data.energy=34*step(p,.82,.98); l.hide_render=p<.82
     for o in GL: o.hide_render=p<.84
+    for l in GRAZE: l.data.energy=30*step(p,.78,.95); l.hide_render=p<.78
     MOON.data.energy=lerp(1.6,.52,d); FILL.data.energy=lerp(260,45,d)*(1-.6*step(p,.45,.55)*(1-step(p,.78,.9))); RIM.data.energy=lerp(120,60,d)
     for l,e_ in ((MK,.30),(MR,.085),(MS,.12)): l.data.energy=e_*near; l.hide_render=near<.01
     rk=step(p,.36,.50)*(1-.8*step(p,.82,.96)); RAKE.data.energy=1500*rk; RAKE.hide_render=rk<.01
@@ -799,11 +805,11 @@ SHIFT_D=[(0,-.13,.055),(.125,-.11,.03),(.19,-.08,0),(.36,-.05,0),(.54,-.16,0),(.
 SHIFT_M=[(0,0,-.07),(.36,0,-.05),(.54,0,-.10),(.72,0,-.08),(.86,0,.05),(1,0,.17)]
 F0=(P0.x,FACE_Y,P0.z)
 KD=[K(0,F0,.150,-17,7,70,.0052),K(.06,F0,.142,-13,6,70,.0052),K(.125,(P0.x-.001,FACE_Y,P0.z-.004),.160,-7,5,70,.006),
-    K(.19,drop_at(.11),.30,6,8,65,.008),K(.27,drop_at(.53),.52,17,7,60,.012),K(.345,drop_at(1.04),.95,20,3,55,.018),
+    K(.19,drop_at(.11),.44,6,8,65,.008),K(.27,drop_at(.53),.66,17,7,60,.012),K(.345,drop_at(1.04),.95,20,3,55,.018),
     K(.44,(-.55,-.15,5.35),3.6,14,-1,50,.028),K(.54,(0,-.1,ZC+.25),9.6,7,-3,48,.03),K(.63,(0,-.1,ZC),11.2,0,-2,48,.03),
     K(.72,(-.1,0,ZC+.6),15.5,-4,-4,40,.02),K(.86,(-1.4,0,3.0),19.5,-7,-5,30,.016),K(1,(-2.7,0,.55),16.2,-7,0,22.4,.030)]
 KM=[K(0,F0,.190,-17,7,70,.0052),K(.06,F0,.180,-13,6,70,.0052),K(.125,(P0.x-.001,FACE_Y,P0.z-.005),.205,-7,5,70,.006),
-    K(.19,drop_at(.11),.40,6,8,65,.008),K(.27,drop_at(.53),.72,17,7,60,.012),K(.345,drop_at(1.04),1.30,18,3,55,.018),
+    K(.19,drop_at(.11),.56,6,8,65,.008),K(.27,drop_at(.53),.88,17,7,60,.012),K(.345,drop_at(1.04),1.30,18,3,55,.018),
     K(.44,(-.5,-.15,5.2),5.2,13,-1,50,.028),K(.54,(0,-.1,ZC+.15),14.5,6,-2,45,.03),K(.63,(0,-.1,ZC),15.5,0,-2,45,.03),
     K(.72,(0,0,ZC+.7),19.,-3,-4,40,.02),K(.86,(-.3,0,3.2),20.,-6,-5,32,.016),K(1,(-.45,0,.7),16.5,-5,0,26,.030)]
 cd=bpy.data.cameras.new('cam'); co=ob('cam',cd); sc.camera=co; cd.dof.use_dof=True; cd.clip_start=.004; cd.clip_end=400
