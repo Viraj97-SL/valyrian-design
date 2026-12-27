@@ -1012,7 +1012,7 @@ def setup(f):
     for o in DESKPROPS: o.location.z=-.5*step(f,68,84); o.hide_render=f>=84
     curtain.data.vertices.foreach_set('co',np.array(curtain_co(f),np.float32).ravel()); curtain.data.update()
     # evening
-    day=step(f,52,74)          # the office becomes outdoors
+    day=step(f,42,62) if TALL else step(f,52,74)          # the office becomes outdoors
     dusk=step(f,72,96)
     setw('out',day)
     for m_ in (ZINC,SEAM): m_.node_tree.nodes['EVE'].outputs[0].default_value=dusk
