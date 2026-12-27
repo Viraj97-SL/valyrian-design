@@ -40,6 +40,10 @@ def grade(f):
     s=a*a*(3-2*a); a=a+(s-a)*.16
     yy,xx=np.mgrid[0:h,0:w].astype(np.float32); r=((xx/w-.5)**2+(yy/h-.5)**2)*2
     a*=(1-.22*np.clip(r,0,1)**1.6)[...,None]
+    if h>w:                                                      # phones: hold back the near snow, so the beam keeps its grain
+        near=np.clip((yy/h-.62)/.30,0,1); near=near*near*(3-2*near)
+        lum=a@np.array((.2126,.7152,.0722),np.float32)
+        a*=(1-.30*near*np.clip((lum-.45)/.45,0,1))[...,None]
     return Image.fromarray((np.clip(a,0,1)*255+.5).astype(np.uint8))
 
 def one(job):
