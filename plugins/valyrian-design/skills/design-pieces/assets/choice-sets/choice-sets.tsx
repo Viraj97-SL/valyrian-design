@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useRef, type CSSProperties } from 'react';
 // @ts-ignore plain ES module, no types needed
-import { html, mount } from './choice-sets.js';
+import { mount } from './choice-sets.js';
 
 export type Choice = { value: string; label: string; note?: string; checked?: boolean; disabled?: boolean };
 export type ChoiceGroup = {
@@ -16,7 +16,7 @@ export type ChoiceGroup = {
 };
 export type ChoiceSetsProps = { groups: ChoiceGroup[]; family?: string; id?: string; onChange?: (values: Record<string, string[]>) => void; className?: string; style?: CSSProperties };
 
-/** The server renders the plain fields, so the form works before any script runs. */
+/** For a form that must work before any script runs, put html(options) from the module in your server's page. */
 export function ChoiceSets({ onChange, className, style, ...options }: ChoiceSetsProps) {
   const host = useRef<HTMLDivElement>(null), heard = useRef(onChange);
   heard.current = onChange;
@@ -28,5 +28,5 @@ export function ChoiceSets({ onChange, className, style, ...options }: ChoiceSet
     const piece = mount(node, options);
     return () => { node.removeEventListener('choice-sets:change', listen); piece.destroy(); };
   }, [words]);
-  return <div key={words} ref={host} className={className} style={style} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: html(options) }} />;
+  return <div key={words} ref={host} className={className} style={style} />;
 }

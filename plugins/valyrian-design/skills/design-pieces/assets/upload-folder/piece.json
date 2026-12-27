@@ -21,6 +21,7 @@
     "form.js",
     "upload-folder.css",
     "demo.css",
+    "lip.webp",
     "bench.webp",
     "folder.webp",
     "slip.webp",
@@ -28,7 +29,7 @@
     "figtree.woff2",
     "figtree-OFL.txt"
   ],
-  "size_kb": 0,
+  "size_kb": 112,
   "sample": {
     "id": "drawings",
     "name": "drawings",

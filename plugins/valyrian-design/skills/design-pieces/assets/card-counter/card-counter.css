@@ -9,9 +9,9 @@
 /* The card and its test boxes */
 .cc{color:#22201c;display:grid;gap:26px;justify-items:center;width:100%}
 .cc-card{position:relative;isolation:isolate;width:min(100%,460px);aspect-ratio:420/265;container-type:inline-size;color:#f4ead2;font-family:vf-mono,ui-monospace,monospace}
-.cc-card::before{content:"";position:absolute;inset:-9.06% -5.71%;z-index:-1;background:url(./card.webp) 0 0/100% 100%}
+.cc-card::before{content:"";position:absolute;pointer-events:none;inset:-9.06% -5.71%;z-index:-1;background:url(./card.webp) 0 0/100% 100%}
 /* a soft sheen across the satin face */
-.cc-card::after{content:"";position:absolute;inset:1px;border-radius:4.3% / 6.8%;pointer-events:none;background:linear-gradient(118deg,rgb(255 255 255/0) 22%,rgb(255 255 255/.11) 40%,rgb(255 255 255/.02) 55%,rgb(0 0 0/.16))}
+.cc-card::after{content:"";position:absolute;pointer-events:none;inset:1px;border-radius:4.3% / 6.8%;pointer-events:none;background:linear-gradient(118deg,rgb(255 255 255/0) 22%,rgb(255 255 255/.11) 40%,rgb(255 255 255/.02) 55%,rgb(0 0 0/.16))}
 .cc-card>*{position:absolute;margin:0;white-space:nowrap;font-weight:400;
 text-shadow:-.6px -.6px 0 rgb(255 255 255/.75),.8px .8px 0 #8d8266,1.6px 1.8px 0 #3b3a30,2px 3px 3px rgb(0 0 0/.55)}
 .cc-kind{left:8.6%;top:10%;font-size:4.4cqw;text-transform:uppercase}

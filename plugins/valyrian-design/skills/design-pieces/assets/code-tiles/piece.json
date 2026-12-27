@@ -20,6 +20,7 @@
     "form.js",
     "code-tiles.css",
     "demo.css",
+    "note.webp",
     "counter.webp",
     "rail.webp",
     "recess.webp",
@@ -27,7 +28,7 @@
     "figtree.woff2",
     "figtree-OFL.txt"
   ],
-  "size_kb": 0,
+  "size_kb": 92,
   "sample": {
     "id": "code",
     "name": "code",

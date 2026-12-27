@@ -6,7 +6,7 @@ body{margin:0;font:16px/1.45 vf-figtree,system-ui,sans-serif;color:#22201c}
 main{overflow:clip;min-height:100vh;display:grid;align-content:center;justify-items:center;padding:28px 12px}
 form{width:min(100%,620px);display:grid;gap:30px;justify-items:center}
 .note{position:relative;isolation:isolate;width:min(100%,520px);padding:20px clamp(14px,4vw,36px);text-align:center}
-.note::before{content:"";position:absolute;inset:-24px;z-index:-1;border:44px solid transparent;border-image:url(./note.webp) 88 fill / 44px stretch}
+.note::before{content:"";position:absolute;pointer-events:none;inset:-24px;z-index:-1;border:44px solid transparent;border-image:url(./note.webp) 88 fill / 44px stretch}
 .note>*{margin:8px 0}
 h1{font-size:clamp(23px,4vw,32px);line-height:1.15}
 .demo{background:#f1e6c4;border-radius:8px;padding:8px 12px;font-size:14px;font-weight:600}
