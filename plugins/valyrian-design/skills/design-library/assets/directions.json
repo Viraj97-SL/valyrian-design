@@ -1,0 +1,33 @@
+{
+  "about": "Theme directions. Edit by hand. Each has a palette named after a material, a pairing, and its own shape, border, shadow, texture and motion.",
+  "directions": [
+    {
+      "id": "signal-cabin", "title": "Signal cabin", "palette": "signal-enamel",
+      "fonts": { "display": ["sciencegothic", "Science Gothic", 800, 118], "text": ["specialgothic", "Special Gothic", 400, 100] },
+      "character": "Fired enamel: a double rim inside each edge, screw heads on panels, a hard 3px drop, a lever-like 120ms snap.",
+      "light": { "ground": "#efe4cf", "surface": "#fbf6ea", "text": "#2a1210", "muted": "#6b4a42", "primary": "#b3261e", "on-primary": "#fff8f0", "accent": "#7d5700", "accent2": "#1f5f80", "line": "#b3261e" },
+      "dark": { "ground": "#5c110d", "surface": "#8f1c16", "text": "#fff8f0", "muted": "#ffdad2", "primary": "#ffd23f", "on-primary": "#231400", "accent": "#ffd23f", "accent2": "#bfe9ff", "line": "#fff1dc" }
+    },
+    {
+      "id": "antiquarian-case", "title": "Antiquarian case", "palette": "whitby-jet",
+      "fonts": { "display": ["geistserif", "Geist Serif", 400, 100], "text": ["wittgenstein", "Wittgenstein", 400, 100] },
+      "character": "A jeweller's case: two gold hairlines, a deep tight shadow, raking light over velvet, one slow movement.",
+      "light": { "ground": "#e9e1cf", "surface": "#f7f2e5", "text": "#1c1a16", "muted": "#575145", "primary": "#1c1a16", "on-primary": "#f1dc9a", "accent": "#6f5510", "accent2": "#214e80", "line": "#9a7a26" },
+      "dark": { "ground": "#141311", "surface": "#201e1c", "text": "#f3f0ea", "muted": "#b1aca3", "primary": "#e3c567", "on-primary": "#171306", "accent": "#e3c567", "accent2": "#8db7e8", "line": "#a98f45" }
+    },
+    {
+      "id": "orpiment-press", "title": "Orpiment press", "palette": "orpiment-crystal",
+      "fonts": { "display": ["heptaslab", "Hepta Slab", 900, 100], "text": ["petrona", "Petrona", 500, 100] },
+      "character": "A letterpress poster: square corners, 4px ink rules, a solid 7px offset, halftone in pictures, a press-down on click.",
+      "light": { "ground": "#ffdf45", "surface": "#fff3b0", "text": "#181400", "muted": "#4d4400", "primary": "#c4001d", "on-primary": "#fff8d8", "accent": "#a80019", "accent2": "#14307a", "line": "#181400" },
+      "dark": { "ground": "#14120a", "surface": "#221f10", "text": "#fff0a0", "muted": "#cfc377", "primary": "#ffe14d", "on-primary": "#181400", "accent": "#ff8a75", "accent2": "#a8bdff", "line": "#ffe14d" }
+    },
+    {
+      "id": "kiln-room", "title": "Kiln room", "palette": "celadon-glaze",
+      "fonts": { "display": ["kalnia", "Kalnia", 500, 112], "text": ["petrona", "Petrona", 400, 100] },
+      "character": "Thrown pottery: vessel corners, no borders, pooled glaze surfaces with crackle, a soft green shadow, slow settling.",
+      "light": { "ground": "#c5dac5", "surface": "#e3efe1", "text": "#122619", "muted": "#365040", "primary": "#7c2d12", "on-primary": "#fff3ea", "accent": "#7c2d12", "accent2": "#1d4e89", "line": "#4f7a60" },
+      "dark": { "ground": "#101d16", "surface": "#1c3026", "text": "#e3f0e2", "muted": "#a6c2ac", "primary": "#aedbb7", "on-primary": "#0c1a12", "accent": "#f0a57c", "accent2": "#9cc4f0", "line": "#5f8a70" }
+    }
+  ]
+}
