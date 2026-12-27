@@ -1,0 +1,63 @@
+/* Signal cabin: CSS variables. Add data-scheme="dark" to <html> for the dark scheme. Fonts: Science Gothic and Special Gothic, in the design library's fonts/ folder with their licences. */
+:root {
+  color-scheme: light;
+  --background: #f1e8d6;
+  --foreground: #2a1210;
+  --card: #fcf8ee;
+  --card-foreground: #2a1210;
+  --popover: #fcf8ee;
+  --popover-foreground: #2a1210;
+  --primary: #a8201a;
+  --primary-foreground: #fff8f0;
+  --secondary: #ece6dc;
+  --secondary-foreground: #2a1210;
+  --muted: #ece6dc;
+  --muted-foreground: #6b4a42;
+  --accent: #ece6dc;
+  --accent-foreground: #2a1210;
+  --destructive: #c4232b;
+  --destructive-foreground: #ffffff;
+  --border: #a8201a;
+  --input: #a8201a;
+  --ring: #8f1c16;
+  --link: #8f1c16;
+  --chart-1: #9c8c82;
+  --chart-2: #8d695e;
+  --chart-3: #7a473d;
+  --chart-4: #63271f;
+  --chart-5: #490504;
+  --font-display: "Science Gothic", sans-serif;
+  --font-sans: "Special Gothic", sans-serif;
+  --font-display-weight: 800;
+  --radius: 10px;
+  --duration: 120ms;
+}
+:root[data-scheme="dark"] {
+  color-scheme: dark;
+  --background: #4a0f0c;
+  --foreground: #fff8f0;
+  --card: #7a1813;
+  --card-foreground: #fff8f0;
+  --popover: #7a1813;
+  --popover-foreground: #fff8f0;
+  --primary: #ffd23f;
+  --primary-foreground: #231400;
+  --secondary: #852b23;
+  --secondary-foreground: #fff8f0;
+  --muted: #852b23;
+  --muted-foreground: #ffd5cc;
+  --accent: #852b23;
+  --accent-foreground: #fff8f0;
+  --destructive: #fe867e;
+  --destructive-foreground: #000000;
+  --border: #fff1dc;
+  --input: #fff1dc;
+  --ring: #ffd23f;
+  --link: #ffd23f;
+  --chart-1: #c0776e;
+  --chart-2: #d29573;
+  --chart-3: #e4b27c;
+  --chart-4: #f6d089;
+  --chart-5: #ffeebd;
+}
+@media (prefers-reduced-motion: reduce) { :root { --duration: 0ms; } }

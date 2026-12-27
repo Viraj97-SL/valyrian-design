@@ -1,0 +1,62 @@
+/* Night gig: Tailwind CSS v4. Gives bg-background, text-foreground, font-display and so on. Fonts: BBH Bogle and Mozilla Text, in the design library's fonts/ folder with their licences. */
+@theme {
+  --color-background: oklch(94.20% 0.0117 334.09);
+  --color-foreground: oklch(25.85% 0.0301 318.93);
+  --color-card: oklch(98.00% 0.0058 333.98);
+  --color-card-foreground: oklch(25.85% 0.0301 318.93);
+  --color-popover: oklch(98.00% 0.0058 333.98);
+  --color-popover-foreground: oklch(25.85% 0.0301 318.93);
+  --color-primary: oklch(25.85% 0.0301 318.93);
+  --color-primary-foreground: oklch(92.78% 0.1435 119.38);
+  --color-secondary: oklch(93.00% 0.0076 332.13);
+  --color-secondary-foreground: oklch(25.85% 0.0301 318.93);
+  --color-muted: oklch(93.00% 0.0076 332.13);
+  --color-muted-foreground: oklch(43.74% 0.0441 320.42);
+  --color-accent: oklch(93.00% 0.0076 332.13);
+  --color-accent-foreground: oklch(25.85% 0.0301 318.93);
+  --color-destructive: oklch(53.18% 0.1948 25.02);
+  --color-destructive-foreground: oklch(100.00% 0.0000 0.00);
+  --color-border: oklch(25.85% 0.0301 318.93);
+  --color-input: oklch(25.85% 0.0301 318.93);
+  --color-ring: oklch(46.21% 0.1497 36.79);
+  --color-link: oklch(46.21% 0.1497 36.79);
+  --color-chart-1: oklch(65.14% 0.0401 320.37);
+  --color-chart-2: oklch(55.38% 0.0488 4.45);
+  --color-chart-3: oklch(45.68% 0.0664 23.85);
+  --color-chart-4: oklch(35.77% 0.0840 31.83);
+  --color-chart-5: oklch(26.15% 0.0894 36.07);
+  --font-display: "BBH Bogle", sans-serif;
+  --font-sans: "Mozilla Text", sans-serif;
+  --radius-md: 0px;
+  --default-transition-duration: 0ms;
+}
+@layer base {
+  [data-scheme="dark"] {
+    color-scheme: dark;
+    --color-background: oklch(22.98% 0.0263 317.57);
+    --color-foreground: oklch(94.20% 0.0117 334.09);
+    --color-card: oklch(27.48% 0.0357 318.11);
+    --color-card-foreground: oklch(94.20% 0.0117 334.09);
+    --color-popover: oklch(27.48% 0.0357 318.11);
+    --color-popover-foreground: oklch(94.20% 0.0117 334.09);
+    --color-primary: oklch(86.93% 0.1531 119.15);
+    --color-primary-foreground: oklch(20.43% 0.0488 120.60);
+    --color-secondary: oklch(32.22% 0.0330 319.92);
+    --color-secondary-foreground: oklch(94.20% 0.0117 334.09);
+    --color-muted: oklch(32.22% 0.0330 319.92);
+    --color-muted-foreground: oklch(75.71% 0.0285 329.60);
+    --color-accent: oklch(32.22% 0.0330 319.92);
+    --color-accent-foreground: oklch(94.20% 0.0117 334.09);
+    --color-destructive: oklch(66.74% 0.1953 24.74);
+    --color-destructive-foreground: oklch(0.00% 0.0000 0.00);
+    --color-border: oklch(75.79% 0.1491 38.93);
+    --color-input: oklch(75.79% 0.1491 38.93);
+    --color-ring: oklch(78.54% 0.1287 39.00);
+    --color-link: oklch(78.54% 0.1287 39.00);
+    --color-chart-1: oklch(55.17% 0.0437 320.65);
+    --color-chart-2: oklch(65.05% 0.0461 0.02);
+    --color-chart-3: oklch(75.04% 0.0587 22.59);
+    --color-chart-4: oklch(85.02% 0.0736 33.25);
+    --color-chart-5: oklch(94.98% 0.0259 38.46);
+  }
+}

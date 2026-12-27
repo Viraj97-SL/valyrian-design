@@ -1,33 +1,65 @@
 {
-  "about": "Theme directions. Edit by hand. Each has a palette named after a material, a pairing, and its own shape, border, shadow, texture and motion.",
+  "about": "Twelve theme directions: colour, type and character. Edit by hand, then run scripts/build-directions.mjs. Layout, shape and motion are in assets/directions.css.",
   "directions": [
     {
-      "id": "signal-cabin", "title": "Signal cabin", "palette": "signal-enamel",
-      "fonts": { "display": ["sciencegothic", "Science Gothic", 800, 118], "text": ["specialgothic", "Special Gothic", 400, 100] },
-      "character": "Fired enamel: a double rim inside each edge, screw heads on panels, a hard 3px drop, a lever-like 120ms snap.",
-      "light": { "ground": "#efe4cf", "surface": "#fbf6ea", "text": "#2a1210", "muted": "#6b4a42", "primary": "#b3261e", "on-primary": "#fff8f0", "accent": "#7d5700", "accent2": "#1f5f80", "line": "#b3261e" },
-      "dark": { "ground": "#5c110d", "surface": "#8f1c16", "text": "#fff8f0", "muted": "#ffdad2", "primary": "#ffd23f", "on-primary": "#231400", "accent": "#ffd23f", "accent2": "#bfe9ff", "line": "#fff1dc" }
+      "id": "spar-bench", "title": "Spar bench", "palette": "iceland-spar", "mood": "calm", "use": "Software, internal tools, admin", "fonts": {"display": {"family": "Golos Text", "weight": 700, "stretch": 100}, "text": {"family": "Golos Text", "weight": 400}}, "character": "A working surface: small type, tight rows, hairlines, the table before the picture, 120ms.",
+      "light": {"ground": "#eef2f1", "surface": "#ffffff", "text": "#17211f", "muted": "#4b5b58", "primary": "#17211f", "on-primary": "#ffffff", "accent": "#b0005c", "quiet": "#6f8a86", "line": "#cfdad7"},
+      "dark": {"ground": "#101716", "surface": "#18211f", "text": "#e6eeec", "muted": "#9db0ac", "primary": "#e6eeec", "on-primary": "#101716", "accent": "#ff7ab5", "quiet": "#64807b", "line": "#2b3936"}
     },
     {
-      "id": "antiquarian-case", "title": "Antiquarian case", "palette": "whitby-jet",
-      "fonts": { "display": ["geistserif", "Geist Serif", 400, 100], "text": ["wittgenstein", "Wittgenstein", 400, 100] },
-      "character": "A jeweller's case: two gold hairlines, a deep tight shadow, raking light over velvet, one slow movement.",
-      "light": { "ground": "#e9e1cf", "surface": "#f7f2e5", "text": "#1c1a16", "muted": "#575145", "primary": "#1c1a16", "on-primary": "#f1dc9a", "accent": "#6f5510", "accent2": "#214e80", "line": "#9a7a26" },
-      "dark": { "ground": "#141311", "surface": "#201e1c", "text": "#f3f0ea", "muted": "#b1aca3", "primary": "#e3c567", "on-primary": "#171306", "accent": "#e3c567", "accent2": "#8db7e8", "line": "#a98f45" }
+      "id": "stone-chambers", "title": "Stone chambers", "palette": "portland-stone", "mood": "calm", "use": "Law, accountancy, institutions", "fonts": {"display": {"family": "Libre Caslon Condensed", "weight": 700, "stretch": 100}, "text": {"family": "Faustina", "weight": 400}}, "character": "A well-set document: headings in the margin, a long measure, one rule under each, no shadow, almost no movement.",
+      "light": {"ground": "#e4e1d8", "surface": "#f6f4ee", "text": "#1f2328", "muted": "#4c5258", "primary": "#1f2328", "on-primary": "#f6f4ee", "accent": "#00604a", "quiet": "#7d827f", "line": "#8d8a80"},
+      "dark": {"ground": "#17191b", "surface": "#212427", "text": "#e9e6dc", "muted": "#aaa89f", "primary": "#e9e6dc", "on-primary": "#17191b", "accent": "#6fc3a4", "quiet": "#7b807d", "line": "#55595a"}
     },
     {
-      "id": "orpiment-press", "title": "Orpiment press", "palette": "orpiment-crystal",
-      "fonts": { "display": ["heptaslab", "Hepta Slab", 900, 100], "text": ["petrona", "Petrona", 500, 100] },
-      "character": "A letterpress poster: square corners, 4px ink rules, a solid 7px offset, halftone in pictures, a press-down on click.",
-      "light": { "ground": "#ffdf45", "surface": "#fff3b0", "text": "#181400", "muted": "#4d4400", "primary": "#c4001d", "on-primary": "#fff8d8", "accent": "#a80019", "accent2": "#14307a", "line": "#181400" },
-      "dark": { "ground": "#14120a", "surface": "#221f10", "text": "#fff0a0", "muted": "#cfc377", "primary": "#ffe14d", "on-primary": "#181400", "accent": "#ff8a75", "accent2": "#a8bdff", "line": "#ffe14d" }
+      "id": "glacier-clinic", "title": "Glacier clinic", "palette": "glacier-flour", "mood": "calm", "use": "Clinics, care, public services", "fonts": {"display": {"family": "Radio Canada", "weight": 600, "stretch": 100}, "text": {"family": "Radio Canada", "weight": 400}}, "character": "Large type, large targets, air instead of rules, rounded panels, fades only.",
+      "light": {"ground": "#e4f2f1", "surface": "#ffffff", "text": "#0c2b2e", "muted": "#335558", "primary": "#0c5f66", "on-primary": "#ffffff", "accent": "#a03318", "quiet": "#6e9698", "line": "#bcd9d7"},
+      "dark": {"ground": "#0b1c1f", "surface": "#13292d", "text": "#e3f3f2", "muted": "#9fc0c0", "primary": "#8adbd8", "on-primary": "#052225", "accent": "#ffa488", "quiet": "#5f8a8c", "line": "#24454a"}
     },
     {
-      "id": "kiln-room", "title": "Kiln room", "palette": "celadon-glaze",
-      "fonts": { "display": ["kalnia", "Kalnia", 500, 112], "text": ["petrona", "Petrona", 400, 100] },
-      "character": "Thrown pottery: vessel corners, no borders, pooled glaze surfaces with crackle, a soft green shadow, slow settling.",
-      "light": { "ground": "#c5dac5", "surface": "#e3efe1", "text": "#122619", "muted": "#365040", "primary": "#7c2d12", "on-primary": "#fff3ea", "accent": "#7c2d12", "accent2": "#1d4e89", "line": "#4f7a60" },
-      "dark": { "ground": "#101d16", "surface": "#1c3026", "text": "#e3f0e2", "muted": "#a6c2ac", "primary": "#aedbb7", "on-primary": "#0c1a12", "accent": "#f0a57c", "accent2": "#9cc4f0", "line": "#5f8a70" }
+      "id": "harbour-noticeboard", "title": "Harbour noticeboard", "palette": "net-float-glass", "mood": "lively", "use": "Ferries, venues, timetables", "fonts": {"display": {"family": "Special Gothic Condensed One", "weight": 400, "stretch": 100}, "text": {"family": "Golos Text", "weight": 500}}, "character": "A quayside board: the timetable sits beside the headline, tall capitals, 3px ink, rows that flip in steps.",
+      "light": {"ground": "#dce3e6", "surface": "#f4f7f8", "text": "#10232f", "muted": "#465c69", "primary": "#10232f", "on-primary": "#f4f7f8", "accent": "#b23a0a", "quiet": "#6c8390", "line": "#10232f"},
+      "dark": {"ground": "#0e1b23", "surface": "#162832", "text": "#e8f0f3", "muted": "#9fb4bf", "primary": "#ff8a4c", "on-primary": "#1c0d04", "accent": "#ff9a63", "quiet": "#617b89", "line": "#8fa6b2"}
+    },
+    {
+      "id": "antiquarian-case", "title": "Antiquarian case", "palette": "whitby-jet", "mood": "quiet", "use": "Watchmakers, dealers, collections", "fonts": {"display": {"family": "Geist Serif", "weight": 400, "stretch": 100}, "text": {"family": "Wittgenstein", "weight": 400}}, "character": "A display case: the object first and large, two gold hairlines, deep tight shadow, slow movement.",
+      "light": {"ground": "#e9e1cf", "surface": "#f7f2e5", "text": "#1c1a16", "muted": "#575145", "primary": "#1c1a16", "on-primary": "#f1dc9a", "accent": "#6f5510", "quiet": "#8a826f", "line": "#9a7a26"},
+      "dark": {"ground": "#141311", "surface": "#201e1c", "text": "#f3f0ea", "muted": "#b1aca3", "primary": "#e3c567", "on-primary": "#171306", "accent": "#e3c567", "quiet": "#7d776c", "line": "#a98f45"}
+    },
+    {
+      "id": "signal-cabin", "title": "Signal cabin", "palette": "signal-enamel", "mood": "bold", "use": "Heritage, diners, fire and rail", "fonts": {"display": {"family": "Science Gothic", "weight": 800, "stretch": 118}, "text": {"family": "Special Gothic", "weight": 400}}, "character": "Fired enamel: a centred headline, a wide plate for the object, double rim and screws, a lever snap.",
+      "light": {"ground": "#f1e8d6", "surface": "#fcf8ee", "text": "#2a1210", "muted": "#6b4a42", "primary": "#a8201a", "on-primary": "#fff8f0", "accent": "#8f1c16", "quiet": "#9a8a80", "line": "#a8201a"},
+      "dark": {"ground": "#4a0f0c", "surface": "#7a1813", "text": "#fff8f0", "muted": "#ffd5cc", "primary": "#ffd23f", "on-primary": "#231400", "accent": "#ffd23f", "quiet": "#d98e84", "line": "#fff1dc"}
+    },
+    {
+      "id": "orpiment-press", "title": "Orpiment press", "palette": "orpiment-crystal", "mood": "loud", "use": "Fairs, record shops, campaigns", "fonts": {"display": {"family": "Hepta Slab", "weight": 900, "stretch": 100}, "text": {"family": "Petrona", "weight": 500}}, "character": "A letterpress poster: a headline the width of the page, square corners, 4px ink, hard offset, press-down.",
+      "light": {"ground": "#ffdf45", "surface": "#fff3b0", "text": "#181400", "muted": "#4d4400", "primary": "#181400", "on-primary": "#ffdf45", "accent": "#a80019", "quiet": "#7a6c10", "line": "#181400"},
+      "dark": {"ground": "#14120a", "surface": "#221f10", "text": "#fff0a0", "muted": "#cfc377", "primary": "#ffe14d", "on-primary": "#181400", "accent": "#ff8a75", "quiet": "#8d8344", "line": "#ffe14d"}
+    },
+    {
+      "id": "kiln-room", "title": "Kiln room", "palette": "celadon-glaze", "mood": "soft", "use": "Tea houses, ceramics, spas", "fonts": {"display": {"family": "Kalnia", "weight": 500, "stretch": 112}, "text": {"family": "Petrona", "weight": 400}}, "character": "Thrown pottery: one centred column, arched pictures, no borders, pooled glaze and crackle, slow settling.",
+      "light": {"ground": "#c9ddc9", "surface": "#e4f0e2", "text": "#122619", "muted": "#33493b", "primary": "#7c2d12", "on-primary": "#fff3ea", "accent": "#7c2d12", "quiet": "#6f8f78", "line": "#8aab92"},
+      "dark": {"ground": "#101d16", "surface": "#1c3026", "text": "#e3f0e2", "muted": "#a6c2ac", "primary": "#aedbb7", "on-primary": "#0c1a12", "accent": "#f0a57c", "quiet": "#6d8c77", "line": "#3d5c4a"}
+    },
+    {
+      "id": "dye-works", "title": "Dye works", "palette": "indigo-cloth", "mood": "warm", "use": "Textiles, craft, music labels", "fonts": {"display": {"family": "Texturina", "weight": 800, "stretch": 100}, "text": {"family": "Castoro", "weight": 400}}, "character": "Cloth and thread: a banner picture, centred headline, stitched borders, a weave, colour soaking in.",
+      "light": {"ground": "#f0ede4", "surface": "#fbf9f2", "text": "#1e2a5a", "muted": "#4d567e", "primary": "#1e2a5a", "on-primary": "#fbf9f2", "accent": "#8a5200", "quiet": "#7f86a8", "line": "#1e2a5a"},
+      "dark": {"ground": "#182250", "surface": "#1f2b62", "text": "#f0ede4", "muted": "#b4b9d6", "primary": "#e8a33d", "on-primary": "#1a1000", "accent": "#f2bc66", "quiet": "#7a83ae", "line": "#8d97c4"}
+    },
+    {
+      "id": "night-gig", "title": "Night gig", "palette": "sloe", "mood": "loud", "use": "Venues, bars, record releases", "fonts": {"display": {"family": "BBH Bogle", "weight": 400, "stretch": 100}, "text": {"family": "Mozilla Text", "weight": 400}}, "character": "A gig wall: giant condensed capitals, a tilted print, pill buttons, hard cuts and no easing.",
+      "light": {"ground": "#f1e9ef", "surface": "#fbf7fa", "text": "#2a1f2d", "muted": "#5d4a61", "primary": "#2a1f2d", "on-primary": "#dcf582", "accent": "#9a2e08", "quiet": "#8d7b91", "line": "#2a1f2d"},
+      "dark": {"ground": "#221925", "surface": "#2f2233", "text": "#f1e9ef", "muted": "#bbaab9", "primary": "#c9e265", "on-primary": "#141a00", "accent": "#ff9b7a", "quiet": "#7f6b83", "line": "#ff8c66"}
+    },
+    {
+      "id": "trail-head", "title": "Trail head", "palette": "larch-shingle", "mood": "warm", "use": "Parks, cabins, outdoor kit", "fonts": {"display": {"family": "National Park", "weight": 800, "stretch": 100}, "text": {"family": "National Park", "weight": 400}}, "character": "A routed waymark: double cut borders, a round window for the picture, distances read across, a path that draws.",
+      "light": {"ground": "#eadfce", "surface": "#f7f0e4", "text": "#2c1d12", "muted": "#604a39", "primary": "#3f5a14", "on-primary": "#f7f0e4", "accent": "#6b4a12", "quiet": "#9a8570", "line": "#6b4a34"},
+      "dark": {"ground": "#2c1e14", "surface": "#3d2a1c", "text": "#fbf3e9", "muted": "#d9c0a9", "primary": "#bfe36b", "on-primary": "#172000", "accent": "#bfe36b", "quiet": "#9c806a", "line": "#c9a98c"}
+    },
+    {
+      "id": "seed-merchant", "title": "Seed merchant", "palette": "mustard-seed", "mood": "warm", "use": "Farm shops, grocers, growers", "fonts": {"display": {"family": "Zilla Slab", "weight": 700, "stretch": 100}, "text": {"family": "Zilla Slab", "weight": 400}}, "character": "A seed catalogue: three columns, packet-shaped card with a clipped corner, dashed tear lines.",
+      "light": {"ground": "#e9d58a", "surface": "#f7eab5", "text": "#211b05", "muted": "#4c400f", "primary": "#5b1647", "on-primary": "#fdf3cf", "accent": "#5b1647", "quiet": "#87732a", "line": "#211b05"},
+      "dark": {"ground": "#1d1905", "surface": "#2b250b", "text": "#f7eab5", "muted": "#c9bb75", "primary": "#e0b93a", "on-primary": "#1d1600", "accent": "#f0c4e2", "quiet": "#8a7c38", "line": "#8f7f30"}
     }
   ]
 }

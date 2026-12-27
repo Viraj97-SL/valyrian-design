@@ -1,0 +1,62 @@
+/* Glacier clinic: Tailwind CSS v4. Gives bg-background, text-foreground, font-display and so on. Fonts: Radio Canada and Radio Canada, in the design library's fonts/ folder with their licences. */
+@theme {
+  --color-background: oklch(95.04% 0.0149 191.76);
+  --color-foreground: oklch(26.77% 0.0364 204.05);
+  --color-card: oklch(100.00% 0.0000 0.00);
+  --color-card-foreground: oklch(26.77% 0.0364 204.05);
+  --color-popover: oklch(100.00% 0.0000 0.00);
+  --color-popover-foreground: oklch(26.77% 0.0364 204.05);
+  --color-primary: oklch(44.41% 0.0723 204.04);
+  --color-primary-foreground: oklch(100.00% 0.0000 0.00);
+  --color-secondary: oklch(94.79% 0.0025 228.79);
+  --color-secondary-foreground: oklch(26.77% 0.0364 204.05);
+  --color-muted: oklch(94.79% 0.0025 228.79);
+  --color-muted-foreground: oklch(42.48% 0.0398 202.92);
+  --color-accent: oklch(94.79% 0.0025 228.79);
+  --color-accent-foreground: oklch(26.77% 0.0364 204.05);
+  --color-destructive: oklch(53.18% 0.1948 25.02);
+  --color-destructive-foreground: oklch(100.00% 0.0000 0.00);
+  --color-border: oklch(86.35% 0.0309 191.51);
+  --color-input: oklch(62.79% 0.0318 191.01);
+  --color-ring: oklch(47.94% 0.1493 34.73);
+  --color-link: oklch(47.94% 0.1493 34.73);
+  --color-chart-1: oklch(65.70% 0.0448 199.90);
+  --color-chart-2: oklch(55.57% 0.0080 88.68);
+  --color-chart-3: oklch(45.68% 0.0439 39.22);
+  --color-chart-4: oklch(35.99% 0.0751 35.85);
+  --color-chart-5: oklch(25.94% 0.0940 33.69);
+  --font-display: "Radio Canada", sans-serif;
+  --font-sans: "Radio Canada", sans-serif;
+  --radius-md: 18px;
+  --default-transition-duration: 240ms;
+}
+@layer base {
+  [data-scheme="dark"] {
+    color-scheme: dark;
+    --color-background: oklch(21.32% 0.0235 210.16);
+    --color-foreground: oklch(95.20% 0.0169 192.36);
+    --color-card: oklch(26.46% 0.0289 210.55);
+    --color-card-foreground: oklch(95.20% 0.0169 192.36);
+    --color-popover: oklch(26.46% 0.0289 210.55);
+    --color-popover-foreground: oklch(95.20% 0.0169 192.36);
+    --color-primary: oklch(83.87% 0.0795 192.74);
+    --color-primary-foreground: oklch(23.21% 0.0345 204.74);
+    --color-secondary: oklch(31.30% 0.0277 210.83);
+    --color-secondary-foreground: oklch(95.20% 0.0169 192.36);
+    --color-muted: oklch(31.30% 0.0277 210.83);
+    --color-muted-foreground: oklch(78.35% 0.0355 196.45);
+    --color-accent: oklch(31.30% 0.0277 210.83);
+    --color-accent-foreground: oklch(95.20% 0.0169 192.36);
+    --color-destructive: oklch(66.44% 0.1955 25.12);
+    --color-destructive-foreground: oklch(0.00% 0.0000 0.00);
+    --color-border: oklch(36.74% 0.0396 208.13);
+    --color-input: oklch(53.88% 0.0398 209.62);
+    --color-ring: oklch(80.31% 0.1155 37.86);
+    --color-link: oklch(80.31% 0.1155 37.86);
+    --color-chart-1: oklch(53.93% 0.0467 199.67);
+    --color-chart-2: oklch(64.27% 0.0110 154.97);
+    --color-chart-3: oklch(74.44% 0.0302 48.29);
+    --color-chart-4: oklch(84.84% 0.0552 40.95);
+    --color-chart-5: oklch(94.98% 0.0259 38.46);
+  }
+}

@@ -33,6 +33,10 @@ def upright_files(metadata):
     return variable[:1] or [x for x in upright if x[0] in (400, 700)]
 
 
+def looks_like_email(data):
+    return bool(re.search(r'[\w.+-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}\b', data.decode('utf-8', 'replace'), re.I | re.A))
+
+
 def get(url):
     return urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'generic-client'}), timeout=60).read()
 
@@ -56,17 +60,26 @@ def main(out, families):
             src = os.path.join(out, 'src', name)
             if not os.path.exists(src):
                 open(src, 'wb').write(get(BASE + fam + '/' + urllib.parse.quote(name)))
-            font = TTFont(src)
+            font = TTFont(src, recalcTimestamp=False)
             if fam in LIMITS:
                 axes_now = {a.axisTag: a for a in font['fvar'].axes}
                 limits = {tag: (axes_now[tag].defaultValue if r is None else r) for tag, r in LIMITS[fam].items() if tag in axes_now}
                 font = instancer.instantiateVariableFont(font, limits)
-                buffer = io.BytesIO(); font.save(buffer); buffer.seek(0); font = TTFont(buffer); font.ensureDecompiled()
-            options = subset.Options(flavor='woff2', layout_features=['*'], name_IDs=['*'], name_languages=['*'], hinting=False, desubroutinize=True, notdef_outline=True)
-            sub = subset.Subsetter(options); sub.populate(unicodes=subset.parse_unicodes(UNICODES)); sub.subset(font)
+                buffer = io.BytesIO(); font.save(buffer); buffer.seek(0); font = TTFont(buffer, recalcTimestamp=False); font.ensureDecompiled()
             target = fam + ('' if len(files) == 1 else f'-{weight}') + '.woff2'
             path = os.path.join(out, 'woff2', target)
-            subset.save_font(font, path, options)
+            plain = io.BytesIO(); font.flavor = None; font.save(plain)
+            # Compressed bytes can look like an email address by chance, which the repository's checks refuse.
+            # Keeping fewer name records packs the file differently; copyright and licence records always stay.
+            for names in (['*'], [0, 1, 2, 3, 4, 5, 6, 13, 14, 16, 17, 25], [0, 1, 2, 4, 6, 13, 14, 25]):
+                plain.seek(0); font = TTFont(plain, recalcTimestamp=False); font.ensureDecompiled()
+                options = subset.Options(flavor='woff2', layout_features=['*'], name_IDs=names, name_languages=['*'], hinting=False, desubroutinize=True, notdef_outline=True)
+                sub = subset.Subsetter(options); sub.populate(unicodes=subset.parse_unicodes(UNICODES)); sub.subset(font)
+                subset.save_font(font, path, options)
+                if not looks_like_email(open(path, 'rb').read()):
+                    break
+            else:
+                sys.exit(f'{target}: every packing matches the email pattern')
             axes = {a.axisTag: (a.minValue, a.maxValue) for a in font['fvar'].axes} if 'fvar' in font else {}
             entry['out'].append({'file': target, 'weight': weight, 'axes': axes, 'kb': round(os.path.getsize(path) / 1024, 1)})
             print(target, entry['out'][-1]['kb'], 'KB')

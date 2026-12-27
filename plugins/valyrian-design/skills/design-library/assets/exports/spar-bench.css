@@ -1,0 +1,63 @@
+/* Spar bench: CSS variables. Add data-scheme="dark" to <html> for the dark scheme. Fonts: Golos Text and Golos Text, in the design library's fonts/ folder with their licences. */
+:root {
+  color-scheme: light;
+  --background: #eef2f1;
+  --foreground: #17211f;
+  --card: #ffffff;
+  --card-foreground: #17211f;
+  --popover: #ffffff;
+  --popover-foreground: #17211f;
+  --primary: #17211f;
+  --primary-foreground: #ffffff;
+  --secondary: #eceded;
+  --secondary-foreground: #17211f;
+  --muted: #eceded;
+  --muted-foreground: #4b5b58;
+  --accent: #eceded;
+  --accent-foreground: #17211f;
+  --destructive: #c4232b;
+  --destructive-foreground: #ffffff;
+  --border: #cfdad7;
+  --input: #838d8b;
+  --ring: #b0005c;
+  --link: #b0005c;
+  --chart-1: #7d9995;
+  --chart-2: #816f75;
+  --chart-3: #774757;
+  --chart-4: #66203b;
+  --chart-5: #480022;
+  --font-display: "Golos Text", sans-serif;
+  --font-sans: "Golos Text", sans-serif;
+  --font-display-weight: 700;
+  --radius: 8px;
+  --duration: 120ms;
+}
+:root[data-scheme="dark"] {
+  color-scheme: dark;
+  --background: #101716;
+  --foreground: #e6eeec;
+  --card: #18211f;
+  --card-foreground: #e6eeec;
+  --popover: #18211f;
+  --popover-foreground: #e6eeec;
+  --primary: #e6eeec;
+  --primary-foreground: #101716;
+  --secondary: #242d2b;
+  --secondary-foreground: #e6eeec;
+  --muted: #242d2b;
+  --muted-foreground: #9db0ac;
+  --accent: #242d2b;
+  --accent-foreground: #e6eeec;
+  --destructive: #ec4e4c;
+  --destructive-foreground: #000000;
+  --border: #2b3936;
+  --input: #5e6e6a;
+  --ring: #ff7ab5;
+  --link: #ff7ab5;
+  --chart-1: #55706b;
+  --chart-2: #91858c;
+  --chart-3: #c79bad;
+  --chart-4: #fbb4d0;
+  --chart-5: #fee7f0;
+}
+@media (prefers-reduced-motion: reduce) { :root { --duration: 0ms; } }

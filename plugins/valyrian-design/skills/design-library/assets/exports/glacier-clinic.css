@@ -1,0 +1,63 @@
+/* Glacier clinic: CSS variables. Add data-scheme="dark" to <html> for the dark scheme. Fonts: Radio Canada and Radio Canada, in the design library's fonts/ folder with their licences. */
+:root {
+  color-scheme: light;
+  --background: #e4f2f1;
+  --foreground: #0c2b2e;
+  --card: #ffffff;
+  --card-foreground: #0c2b2e;
+  --popover: #ffffff;
+  --popover-foreground: #0c2b2e;
+  --primary: #0c5f66;
+  --primary-foreground: #ffffff;
+  --secondary: #eceeef;
+  --secondary-foreground: #0c2b2e;
+  --muted: #eceeef;
+  --muted-foreground: #335558;
+  --accent: #eceeef;
+  --accent-foreground: #0c2b2e;
+  --destructive: #c4232b;
+  --destructive-foreground: #ffffff;
+  --border: #bcd9d7;
+  --input: #738f8d;
+  --ring: #a03318;
+  --link: #a03318;
+  --chart-1: #719a9c;
+  --chart-2: #75736e;
+  --chart-3: #6d4f45;
+  --chart-4: #5e2d20;
+  --chart-5: #470900;
+  --font-display: "Radio Canada", sans-serif;
+  --font-sans: "Radio Canada", sans-serif;
+  --font-display-weight: 600;
+  --radius: 18px;
+  --duration: 240ms;
+}
+:root[data-scheme="dark"] {
+  color-scheme: dark;
+  --background: #0b1c1f;
+  --foreground: #e3f3f2;
+  --card: #13292d;
+  --card-foreground: #e3f3f2;
+  --popover: #13292d;
+  --popover-foreground: #e3f3f2;
+  --primary: #8adbd8;
+  --primary-foreground: #052225;
+  --secondary: #203539;
+  --secondary-foreground: #e3f3f2;
+  --muted: #203539;
+  --muted-foreground: #9fc0c0;
+  --accent: #203539;
+  --accent-foreground: #e3f3f2;
+  --destructive: #f45552;
+  --destructive-foreground: #000000;
+  --border: #24454a;
+  --input: #53757b;
+  --ring: #ffa488;
+  --link: #ffa488;
+  --chart-1: #4d7779;
+  --chart-2: #888f8a;
+  --chart-3: #bda79c;
+  --chart-4: #eec2b2;
+  --chart-5: #ffe9e2;
+}
+@media (prefers-reduced-motion: reduce) { :root { --duration: 0ms; } }
