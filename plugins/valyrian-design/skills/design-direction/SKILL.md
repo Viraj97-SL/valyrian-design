@@ -4,7 +4,7 @@ description: Decides how a website, landing page, portfolio, dashboard or app sh
 license: MIT
 compatibility: The optional gate checker needs Node 20 or later. Everything else works without tools.
 metadata:
-  version: "0.6.0"
+  version: "0.7.0"
 ---
 
 # Design direction

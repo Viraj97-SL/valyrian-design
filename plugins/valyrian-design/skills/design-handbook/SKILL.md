@@ -3,7 +3,7 @@ name: design-handbook
 description: A taught reference on interface and web design, with theory, worked examples, code and exercises. Covers how people see, layout, colour and 60:30:10, typography, UX psychology, navigation, forms, accessibility, responsive design, performance, interface writing, motion and scrollytelling, charts, premium and luxury design, case studies of real sites, trends and design process. Use this skill when the user asks why a design works or fails, wants to learn or be taught a design topic, asks for best practice, or when a design decision needs deeper reasoning than a quick rule.
 license: MIT
 metadata:
-  version: "0.6.0"
+  version: "0.7.0"
 ---
 
 # Design handbook
