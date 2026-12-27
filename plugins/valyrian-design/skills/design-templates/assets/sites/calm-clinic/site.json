@@ -1,0 +1,25 @@
+{
+  "id": "calm-clinic",
+  "title": "Sandglass Dental",
+  "industry": "Dental practice",
+  "idea": "The whole visit, with its minutes and prices, is laid out on a tray before you book it.",
+  "use": "A dentist, physiotherapist or any practice where the visitor is nervous about what happens and what it costs.",
+  "sections": [
+    "Hero in morning light",
+    "First visit: a live tray, a sand timer and a filling price card",
+    "Appointment finder and sample diary",
+    "Raise a hand: how to stop",
+    "Every price, on a card that adds up",
+    "Entrance, hours, access and urgent help",
+    "Footer"
+  ],
+  "adapt": [
+    "Replace the steps, minutes and prices in visit.js and in the matching words in index.html (the test checks they agree)",
+    "Render or photograph your own tools: one picture at rest and one per step with that thing raised",
+    "Check the urgent numbers. NHS 111 and 999 are United Kingdom numbers and were not checked against an nhs.uk page: confirm them, and the wording, for your country before publishing",
+    "Replace the sample phone number, address, hours, cancelling rule and the sample dentist's words",
+    "Connect the diary to a real booking system",
+    "Add no medical claims or advice without a qualified person signing them off"
+  ],
+  "prompt": "Design a one-page site for a small practice whose visitors are nervous, such as a physiotherapy clinic. The organising idea is that the whole first visit is shown before booking: every step in order, with what the visitor will notice, its minutes and its price. Open with one calm, photoreal picture of the things used in the gentlest part of the visit, lit by soft morning window light on a pale worktop, with a short headline that sits clear of every object. Nothing sharp or frightening appears first. The centre of the page is a sticky stage beside the steps: a flat lay of the tools from above, where the tool for the step being read rises into the light and the rest dims, a sand timer that runs down to scale, and a price card that fills line by line. Optional steps can be added or left out, and totals follow. Then a finder that asks plain questions and returns one appointment with its length, price and next sample times; it sorts only by what the person asks for and never judges symptoms. Urgent help is visible in the header, beside the finder and near the foot of the page. Include a price list the visitor can tick to total minutes and money, a promise about how to stop during treatment in a named clinician's words marked as sample, a picture of the real entrance showing step-free access, hours, and the cancelling rule. Bright and quiet: deep teal ink, pale mint paper, one rust accent for urgent things, a friendly rounded heading face and a very legible text face. No stock smiles, no testimonials, no claims. All data is labelled as sample. It must work at 320 pixels, by keyboard, with reduced motion and without the animation."
+}
