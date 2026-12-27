@@ -29,7 +29,7 @@ test('one version number everywhere', () => {
 
 test('files shared by copying are the same in every piece that has them', () => {
   const dir = 'plugins/valyrian-design/skills/design-pieces/assets/';
-  for (const name of ['stage-option.js', 'cta-kit.js']) {
+  for (const name of ['stage-option.js', 'cta-kit.js', 'marquee.js', 'drive.js']) {
     const texts = readdirSync(root + dir).filter((d) => existsSync(`${root}${dir}${d}/${name}`)).map((d) => read(`${dir}${d}/${name}`));
     assert.ok(texts.length > 1, name);
     assert.equal(new Set(texts).size, 1, `${name} differs between pieces`);

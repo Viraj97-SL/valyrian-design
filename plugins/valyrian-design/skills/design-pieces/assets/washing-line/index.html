@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Washing line</title>
+<style>
+html,body{margin:0;height:100%;background:#d8cbb3}
+#stage{width:100%;height:100vh;height:100dvh}
+</style>
+</head>
+<body>
+<main id="stage" data-piece></main>
+<script type="module">
+import { mount } from './washing-line.js';
+const stage = document.getElementById('stage');
+const q = new URLSearchParams(location.search);
+const items = [
+  { title: 'Autumn fair', text: 'Two colours on cotton paper', image: './sample-hills.webp', width: 4, height: 5 },
+  { title: 'Night market', text: 'Every second Friday', image: './sample-arches.webp', width: 4, height: 5 },
+  { title: 'Halftone study', text: 'A sample proof', image: './sample-dots.webp', width: 1, height: 1 },
+  { title: 'Stripe and sun', text: 'Landscape pictures hang wide', image: './sample-stripes.webp', width: 7, height: 5 },
+  { title: 'Words alone work too', text: 'No picture needed' },
+];
+stage.piece = mount(stage, { items: items.map(i => i.image ? { ...i, image: new URL(i.image, location.href).href } : i), height: innerHeight, stage: q.get('stage'), edge: q.get('edge') });
+</script>
+</body>
+</html>
