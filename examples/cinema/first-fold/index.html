@@ -119,10 +119,12 @@ footer p{max-width:42rem}
 .calm .top{position:static;background:var(--paper)}
 
 @media print{
-  .top,.film,.how,.asks,.head,footer,.skip,.acts,#fallback{display:none!important}
+  .top,.film,.how,.asks,.head,footer,.skip,.acts,#fallback,.sheet .said{display:none!important}
   body,.sheet{background:#fff;box-shadow:none;padding:0;font-size:11pt}
   .brief{padding:0}.bench{display:block}
   #plan figure,tr{break-inside:avoid}
+  @page{margin:12mm}
+  .sheet{gap:.55rem}.totals{padding:.4rem 0}th,td{padding-block:.12rem}#notes{gap:.1rem;font-size:10pt}
 }
 </style>
 <script>
