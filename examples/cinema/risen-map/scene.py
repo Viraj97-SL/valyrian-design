@@ -390,6 +390,7 @@ def sheet_material():
     paper = g.mix(g.mul(g.fit(g.noise(flat, 19, 2, .5, (4, .4, 1), 2.6), .68, .74), g.mul(near, .55)), paper, (.14, .19, .24))
     paper = g.mix(g.mul(g.fit(g.noise(flat, 48, 1, .5), .73, .80), .7), paper, (.24, .19, .13))
     paper = g.mix(g.mul(g.fit(g.sep(g.n('NewGeometry').outputs['Position'])[2], .25, 3.0), g.fit(g.sep(flat)[1], 36., 40., 1., 0.)), paper, (.50, .32, .13))
+    paper = g.mix(g.value('warm', 0.), paper, g.vmath('MULTIPLY', paper, (1.06, .975, .84)))
     # --- watercolour wash running into the fibres ---
     sdf, sarc, clear = g.tex(IM_F, uv)
     wash = g.attr('wash'); ragged = g.add(g.mul(g.sub(g.noise(flat, .75, 7, .66), .5), 1.9), g.mul(g.sub(f1, .5), .7))
@@ -402,7 +403,10 @@ def sheet_material():
     paint = g.mix(g.mul(g.fit(g.noise(flat, 9, 2, .6), .58, .76), .3), paint, (.02, .12, .12))
     paper = g.mix(g.mul(wk, g.add(.62, g.mul(g.fit(g.noise(flat, .32, 4, .55), .35, .65), .36))), paper, paint); paper = g.mix(g.mul(rim, .7), paper, (.045, .19, .21))
     # --- ink ---
-    ir, ib, ic = g.tex(IM_I, uv)
+    bleed = g.mul(g.value('bleed', 0.), g.fit(sdf, -1.6, -2.6))
+    nz_ = g.n('TexNoise'); g.l(flat, nz_.inputs['Vector']); nz_.inputs['Scale'].default_value = 1.6; nz_.inputs['Detail'].default_value = 3
+    sc_ = g.n('VectorMath', operation='SCALE'); g.l(g.vmath('SUBTRACT', nz_.outputs['Color'], (.5, .5, .5)), sc_.inputs[0]); g.l(g.mul(bleed, 1.3), sc_.inputs['Scale'])
+    ir, ib, ic = g.tex(IM_I, uv_of(g, g.vmath('ADD', flat, sc_.outputs[0])))
     rag = g.mul(g.sub(g.noise(flat, 17, 4, .7), .5), .045); rag2 = g.mul(g.sub(fib, .3), .018)
     wob = g.add(rag, rag2)
     width = g.add(.052, g.mul(g.sub(g.noise(flat, 1.3, 2, .5), .5), .05))
@@ -423,6 +427,7 @@ def sheet_material():
         shade = g.math('MAXIMUM', shade, g.mul(l_, k_))
     shade = g.mul(shade, g.math('MAXIMUM', clear, g.value('shadek', 0.)))
     drawn = g.math('MAXIMUM', drawn, shade)
+    drawn = g.mul(drawn, g.inv(g.mul(g.mul(wk, g.fit(sdf, -1.6, -2.6)), g.add(.30, g.mul(bleed, .25)))))
     ink = g.math('MAXIMUM', coast, g.mul(drawn, .93)); ink = g.math('MAXIMUM', ink, g.mul(cont, .55))
     paper = g.mix(ink, paper, g.mix(g.fit(coast, 0., .5), (.040, .027, .017), inkc))
     halo = g.mul(g.inv(g.fit(g.add(g.math('ABSOLUTE', sdf), g.mul(wob, 3.)), width, g.add(width, .06))), g.mul(g.inv(coast), g.fit(f2, .4, .8)))
@@ -437,10 +442,10 @@ def sheet_material():
     torn = g.mul(torn, g.mul(g.fit(g.add(fib, g.mul(g.noise(flat, 5, 4, .7), .8)), .55, .95), g.fit(sdf, .3, .8)))
     paper = g.mix(torn, paper, (.96, .90, .74))
     big = g.noise(flat, .16, 5, .62); mid = g.noise(flat, .9, 5, .65); fine = g.noise(flat, 5.5, 3, .65); speck = g.noise(flat, 17, 2, .7)
-    moss = g.mix(g.fit(big, .38, .62), (.040, .085, .018), (.150, .190, .030))
-    moss = g.mix(g.fit(mid, .50, .66), moss, (.30, .25, .058))                    # dry grass catching the sun
+    moss = g.mix(g.fit(big, .38, .62), (.044, .078, .026), (.140, .168, .048))
+    moss = g.mix(g.fit(mid, .50, .66), moss, (.26, .22, .085))                    # dry grass catching the sun
     moss = g.mix(g.fit(g.noise(flat, .45, 4, .7), .55, .70), moss, (.013, .033, .018))
-    moss = g.mix(g.fit(fine, .50, .70), moss, (.16, .21, .045)); moss = g.mix(g.fit(speck, .62, .74), moss, (.01, .018, .006))
+    moss = g.mix(g.fit(fine, .50, .70), moss, (.15, .19, .062)); moss = g.mix(g.fit(speck, .62, .74), moss, (.01, .018, .006))
     rockc = g.mix(g.fit(mid, .35, .66), (.050, .052, .048), (.19, .18, .155))
     rockc = g.mix(g.fit(g.noise(flat, 2.3, 3, .6, (3, .5, 1), .7), .52, .66), rockc, (.30, .28, .23))
     rockc = g.mix(g.fit(fine, .62, .72), rockc, (.34, .30, .10))                 # lichen
@@ -459,7 +464,7 @@ def sheet_material():
     lcol = g.mix(sandk, lcol, g.mix(g.fit(g.noise(flat, 3, 4, .7), .4, .62), (.62, .48, .29), (.82, .68, .45)))
     lcol = g.mix(g.mul(sandk, g.fit(sdf, .45, .12)), lcol, (.26, .19, .11))          # wet sand
     brook = g.attr('stream')
-    lcol = g.mix(g.fit(brook, .25, .6), lcol, g.mix(g.fit(g.noise(flat, 9, 3, .7), .56, .68), (.050, .16, .17), (.80, .86, .84)))
+    lcol = g.mix(g.mul(g.fit(brook, .2, .9), .85), lcol, g.mix(g.fit(g.noise(flat, 5, 3, .65), .40, .66), (.30, .33, .32), (.66, .69, .68)))
     lcol = g.mix(g.mul(line, g.sub(.8, g.mul(sandk, .55))), lcol, INKC)             # the first ink line, now the tide line
     lrough = g.mix(rocky, (.9, .9, .9), (.72, .72, .72)); lrough = g.mix(wetrock, lrough, (.17, .17, .17))
     col = g.mix(lk, paper, lcol); g.put('Base Color', col)
@@ -503,6 +508,10 @@ def water_material():
     foam = g.math('MAXIMUM', foam, surf)
     foam = g.mul(foam, g.value('foamk', 0.))
     col = g.mix(foam, col, (.72, .77, .76))
+    nz_ = g.n('TexNoise'); g.l(flat, nz_.inputs['Vector']); nz_.inputs['Scale'].default_value = 2.2; nz_.inputs['Detail'].default_value = 3
+    sc_ = g.n('VectorMath', operation='SCALE'); g.l(g.vmath('SUBTRACT', nz_.outputs['Color'], (.5, .5, .5)), sc_.inputs[0]); g.l(g.value('ripple', 0.), sc_.inputs['Scale'])
+    under = g.tex(IM_I, uv_of(g, g.vmath('ADD', flat, sc_.outputs[0])))[0]
+    col = g.mix(g.mul(g.mul(g.fit(under, .16, .70), g.value('ghost', 0.)), g.fit(sdf, -1.6, -2.6)), col, (.010, .016, .016))
     g.put('Base Color', col); g.put('IOR', 1.333); g.put('Roughness', g.mix(foam, (.085, .085, .085), (.7, .7, .7)))
     rip = g.n('CombineXYZ'); g.l(g.mul(t, 3.), rip.inputs[0]); g.l(g.mul(t, 1.3), rip.inputs[1]); mv = g.vmath('ADD', flat, rip.outputs[0])
     ws = g.value('waves', 1.)
@@ -562,7 +571,7 @@ _t = np.linspace(0, 1, 900); _k = np.linspace(0, 1, len(STREAM_P))
 _sp = np.stack([np.interp(_t, _k, STREAM_P[:, 0]), np.interp(_t, _k, STREAM_P[:, 1])], 1)
 _sp += np.stack([.35 * fbm(_t * 34, _t * 0, 67, 3), .25 * fbm(_t * 34, _t * 0, 68, 3)], 1)
 SDIST = cKDTree(_sp).query(np.stack([FX, FY], 1))[0]
-STREAM = np.where(D > 0, np.exp(-(SDIST / .26) ** 4), 0)
+STREAM = np.where(D > 0, np.exp(-(SDIST / .17) ** 4), 0)
 LH = LH - np.where(D > 0, .45 * np.exp(-(SDIST / .9) ** 2) * smooth(LH / 1.2), 0)
 LH = np.where(D > 0, LH, 0) * (1 - .5 * smooth((FY - 18) / 16)) * (1 - smooth((FY - 32) / 8))
 EMB = EMB * (1 - smooth((FY - 34) / 7))
@@ -577,11 +586,12 @@ CREASE = creases()
 GRAIN = .022 * fbm(FX * 1.4, FY * 1.4, 62, 3) + .006 * fbm(FX * 7, FY * 7, 63, 2)          # the hand-made sheet is never flat
 # when each place turns: coast first
 n1 = fbm(FX * .13, FY * .13, 71, 3); n2 = fbm(FX * .6, FY * .6, 72, 3)
-T_LAND = .375 + .235 * np.clip(np.maximum(D, 0) / 34, 0, 1) ** .7 + .022 * n1 + .008 * n2
+T_LAND = .355 + .255 * np.clip(np.maximum(D, 0) / 34, 0, 1) ** .7 + .022 * n1 + .008 * n2
 SEED = np.hypot(FX + 8.4, FY - 1.0)                                          # one pool at the ink line, running outwards
-T_WASH = .358 + .15 * np.clip(SEED / 46, 0, 1) ** .72 + .012 * n1
+T_WASH = .334 + .17 * np.clip(SEED / 46, 0, 1) ** .72 + .012 * n1
 MARGIN = smooth((39.5 + 2.2 * fbm(FX * .2, FY * 0, 73, 4) - FY) / 2.)                        # the far margin stays paper
 
+TOWER = [0.]                                                                   # how much higher the far edge stands at the end
 def curl(x, y, z, k):
     """the far edge of the sheet lifts and rolls back"""
     y0 = 40.; R = 11.5
@@ -591,7 +601,7 @@ def curl(x, y, z, k):
     Y = np.where(u > 0, y0 + (Rr - z) * np.sin(a), y)
     Z = np.where(u > 0, Rr - (Rr - z) * np.cos(a), z)
     v = np.clip(u - 16.5 - 1.0 * fbm(x * .11, x * 0, 82, 3), 0, None) * min(1., k)          # the last strip rolls back towards us
-    return x, Y - v * 1.05, Z - .075 * v * v
+    return x, Y - v * 1.05, Z - .075 * v * v + TOWER[0] * np.clip(u / 19., 0, 1.15) ** 1.7 * (.72 + .28 * smooth((x + 4) / 20))
 
 sheet_me = mesh('sheet', np.stack([FX, FY, 0 * FX], 1), grid(len(YS), len(XS)), SHEET.m)
 attr(sheet_me, 'flat', np.stack([FX, FY, 0 * FX], 1)); attr(sheet_me, 'beach', BEACH); attr(sheet_me, 'stream', STREAM)
@@ -607,14 +617,15 @@ thick_ob = ob('thick', thick_me)
 
 def emboss_k(p):
     wave = np.clip((np.hypot(FX + 6, FY - 2) / 45), 0, 1)
-    return smooth((p - (.085 + .11 * wave + .02 * n1)) / .13)
+    return smooth((p - (.090 + .13 * wave + .02 * n1)) / .17)
 
 def set_sheet(p):
+    TOWER[0] = 4.6 * float(step(p, .70, .98))
     e = emboss_k(p)
     land = smooth((p - T_LAND) / .085)
     z = GRAIN * (1 - land) + EMB * e + CREASE * step(p, .14, .34) * (1 - land) + (LH - EMB * e) * land * MARGIN
     ck = .45 + .55 * float(step(p, .18, .80))
-    z = z - .45 * smooth((p - T_WASH - .14) / .07) * smooth((-D - .02) / .5) * MARGIN
+    z = z - .45 * smooth((p - np.maximum(T_WASH + .14, .48)) / .07) * smooth((-D - .02) / .5) * MARGIN
     X, Y, Z = curl(FX, FY, z, ck)
     sheet_me.vertices.foreach_set('co', np.stack([X, Y, Z], 1).astype(np.float32).ravel())
     top = np.stack([X[EDGE], Y[EDGE], Z[EDGE]], 1); x_ = FX[EDGE]
@@ -644,7 +655,7 @@ WT = .500 + .145 * np.clip(np.hypot(WX + 8.4, WY - 1.0) / 46, 0, 1) ** .72 + .02
 # the boat's course: it comes forward out of the bay, past us on the right of centre
 def boat_pos(p):
     t = float(np.clip((p - .60) / .40, 0, 1)); t = t * t * (1.6 - .6 * t)
-    a = np.array(BOAT0, float); c = np.array((2.8, -9.6)); b = np.array((3.6, -12.2))
+    a = np.array(BOAT0, float); c = np.array((2.8, -9.6)); b = np.array((3.5, -11.3))
     q = (1 - t) ** 2 * a + 2 * (1 - t) * t * c + t * t * b
     d = 2 * (1 - t) * (c - a) + 2 * t * (b - c)
     return q, math.atan2(d[1], d[0])
@@ -657,28 +668,25 @@ def set_water(p):
                       .022 * fbm(WX * .7 + t * 5, WY * .9 + t * 3, 91, 3))
     # wake: two arms spreading from the stern, and the churned track
     wake = 0 * WX
-    if p > .66:
-        span = np.linspace(.60, p, 80)
-        for j, u in enumerate(span[:-1]):
-            q, h = boat_pos(u); q2, _ = boat_pos(span[j + 1])
-            gone = np.hypot(*(boat_pos(p)[0] - q))
-            if gone > 9: continue
-            nx, ny = -math.sin(h), math.cos(h)
-            for off, w, s in ((0., .28 + .08 * gone, 1.), (.34 + .34 * gone, .12 + .035 * gone, 1.), (-.34 - .34 * gone, .12 + .035 * gone, 1.)):
-                cx, cy = q[0] + nx * off, q[1] + ny * off
-                near = (np.abs(WX - cx) < 1.4) & (np.abs(WY - cy) < 1.4)
-                if not near.any(): continue
-                i = np.nonzero(near)[0]
-                v = s * max(0, 1 - gone / 9) ** .6 * np.exp(-((WX[i] - cx) ** 2 + (WY[i] - cy) ** 2) / (w * w))
-                wake[i] = np.maximum(wake[i], v)
-        wake *= float(step(p, .66, .74))
-        z = z + wake * .045
+    if p > .62:
+        q, h = boat_pos(p); c_, s_ = math.cos(h), math.sin(h)
+        ax = (WX - q[0]) * c_ + (WY - q[1]) * s_; ay = -(WX - q[0]) * s_ + (WY - q[1]) * c_          # along and across the hull
+        back = -1.25 - ax                                                                         # distance behind the stern
+        wob = .10 * fbm(WX * 1.7, WY * 1.7, 93, 3) * np.clip(back, 0, 4)
+        arm = np.exp(-((np.abs(ay + wob) - (.30 + .30 * back)) / (.09 + .045 * back)) ** 2) * np.exp(-np.clip(back, 0, None) / 5.0)
+        churn = np.exp(-(ay / (.30 + .07 * back)) ** 4) * np.exp(-np.clip(back, 0, None) / 2.4)
+        wake = np.where(back > 0, np.maximum(arm, churn), 0)
+        nose = 1.42 - ax                                                                          # distance back from the bow
+        bow = np.exp(-((np.abs(ay) - (.06 + .46 * nose)) / .11) ** 2) * np.clip(1 - nose / 1.7, 0, 1) ** .5
+        wake = np.maximum(wake, np.where(nose > 0, bow, 0)) * float(step(p, .62, .74))
+        z = z + wake * .05
     X, Y, Z = curl(WX, WY, z, 1.)
     water_me.vertices.foreach_set('co', np.stack([X, Y, Z], 1).astype(np.float32).ravel())
     attr(water_me, 'water', k); attr(water_me, 'wake', wake)
     water_me.update()
     water_ob.hide_render = p < .49
     n = WATER.t.nodes; n['time'].outputs[0].default_value = t; n['foamk'].outputs[0].default_value = float(step(p, .56, .70)); n['waves'].outputs[0].default_value = float(.15 + .85 * step(p, .55, .74)); n['glit'].outputs[0].default_value = float(step(p, .68, .90))
+    n['ghost'].outputs[0].default_value = .8 * float(1 - step(p, .545, .625)); n['ripple'].outputs[0].default_value = .5 + 2.4 * float(step(p, .50, .62))
 
 # ---------- trees and rocks ----------
 def simple(name, col, rough, bump=0, scale=8, col2=None, spec=.3):
@@ -688,21 +696,21 @@ def simple(name, col, rough, bump=0, scale=8, col2=None, spec=.3):
     g.put('Base Color', c); g.put('Roughness', rough); g.put('Specular IOR Level', spec)
     if bump: g.bump((g.noise(o, scale * 2.5, 3, .65), .7, bump))
     g.haze(g.b.outputs[0]); return g
-def pine_mesh(seed, mat, trunk):
+def pine_mesh(seed, mat, trunk, tiers=13, wide=.30, taper=.85, lean=0., low=.14, droop=1.):
     """a small dark pine: whorls of drooping boughs on a straight trunk, height 1"""
     R = np.random.default_rng(seed); V = []; F = []
     def tri(a, b, c): k = len(V); V.extend([a, b, c]); F.append((k, k + 1, k + 2))
-    tiers = 13
     for t in range(tiers):
-        u = t / (tiers - 1); z = .14 + .82 * u; r = (.30 * (1 - u) ** .85 + .035) * R.uniform(.85, 1.12)
+        u = t / (tiers - 1); z = low + (.96 - low) * u; r = (wide * (1 - u) ** taper + .035) * R.uniform(.72, 1.18)
         n = int(11 - 4 * u); rot = R.uniform(0, 6.28)
         for k in range(n):
             a = rot + 6.283 * k / n + R.uniform(-.2, .2); L = r * R.uniform(.7, 1.15)
             d = np.array((math.cos(a), math.sin(a), 0.)); s = np.array((-d[1], d[0], 0.))
-            root = np.array((0, 0, z + .075)); mid = d * L * .6 + (0, 0, z + .01); tip = d * L + (0, 0, z - .035 * R.uniform(.4, 1.4))
+            root = np.array((0, 0, z + .075)); mid = d * L * .6 + (0, 0, z + .01); tip = d * L + (0, 0, z - .035 * droop * R.uniform(.4, 1.4))
             w = L * .34
             tri(root, mid + s * w, tip); tri(root, tip, mid - s * w)
     tri((-.03, 0, .84), (.03, 0, .84), (0, 0, 1.06)); tri((0, -.03, .84), (0, .03, .84), (0, 0, 1.06))
+    V = [(v[0] + lean * v[2] ** 2, v[1], v[2]) for v in V]
     me = mesh(f'pine{seed}', V, F, mat, False)
     n0 = len(V)
     bm = bmesh.new(); bm.from_mesh(me)
@@ -713,6 +721,8 @@ def pine_mesh(seed, mat, trunk):
 PINEM = [simple('pine_a', (.010, .030, .016), .85, 0, 6, (.028, .060, .022)), simple('pine_b', (.022, .048, .018), .85, 0, 5, (.050, .082, .026))]
 TRUNK = simple('trunk', (.045, .028, .018), .9)
 PINES = [pine_mesh(100 + k, PINEM[k % 2].m, TRUNK.m) for k in range(6)]
+PINES += [pine_mesh(110, PINEM[0].m, TRUNK.m, 9, .44, .6, 0., .22), pine_mesh(111, PINEM[1].m, TRUNK.m, 7, .34, .35, .22, .42, .4),
+          pine_mesh(112, PINEM[0].m, TRUNK.m, 17, .19, 1.0, 0., .10, 1.6), pine_mesh(113, PINEM[1].m, TRUNK.m, 6, .40, .25, -.12, .50, .2)]
 
 def ground_at(x, y):
     i = np.clip(np.searchsorted(XS, x) - 1, 0, len(XS) - 2); j = np.clip(np.searchsorted(YS, y) - 1, 0, len(YS) - 2)
@@ -738,7 +748,7 @@ def tree_places():
 TA, TZ, TT = tree_places(); R = np.random.default_rng(33)
 TREES = []
 for k, ((x, y, s, m), z, t) in enumerate(zip(TA, TZ, TT)):
-    o = ob('tree', PINES[int(R.integers(6))], (x, y, z - .03)); o.rotation_euler = (R.normal(0, .04), R.normal(0, .04), R.uniform(0, 6.28))
+    o = ob('tree', PINES[int(R.integers(len(PINES)))], (x, y, z - .03)); o['wide'] = float(R.uniform(.8, 1.25)); o.rotation_euler = (R.normal(0, .04), R.normal(0, .04), R.uniform(0, 6.28))
     TREES.append((o, float(s), float(t) + .025 + .06 * float(R.random()) - (.02 if m else 0), float(z), bool(m)))
 
 def rock_mesh(seed, mat):
@@ -785,7 +795,7 @@ add_scree()
 def set_growth(p):
     for o, s, t, z, m in TREES:
         g = float(step(p, t, t + .055)); o.hide_render = g < .02
-        o.scale = (s * (.35 + .65 * g), s * (.35 + .65 * g), s * g)
+        o.scale = (s * (.35 + .65 * g) * o['wide'], s * (.35 + .65 * g) * o['wide'], s * g)
         if not o.hide_render:
             o.location.z = curl(np.array(o.location.x), np.array(o.location.y), np.array(z - .03), 1)[2] if o.location.y > 42 else z - .03
     for o, s, t, z in ROCKS:
@@ -825,7 +835,7 @@ def boat_parts():
         a = Vector(a); b = Vector(b); d = (b - a).normalized(); s = d.orthogonal().normalized(); t = d.cross(s); seg = 8
         V = [tuple(c + (s * math.cos(6.283 * k / seg) + t * math.sin(6.283 * k / seg)) * r) for c in (a, b) for k in range(seg)]
         child('rod', V, [(k, (k + 1) % seg, seg + (k + 1) % seg, seg + k) for k in range(seg)], mat)
-    rod((.05, 0, .34), (.05, 0, 2.36), .026, mats['wood'].m); rod((.05, 0, .58), (-1.0, -.20, .60), .018, mats['wood'].m)
+    rod((.05, 0, .34), (.05, 0, 2.36), .026, mats['wood'].m); rod((.05, 0, .58), (-1.0, -.42, .60), .018, mats['wood'].m)
     def sail(tri, belly, name):
         a, b, c = [np.array(q, float) for q in tri]; n = 20; V = []; F = []; idx = {}
         for i in range(n + 1):
@@ -840,8 +850,8 @@ def boat_parts():
                 if j < n - i - 1: F.append((idx[i + 1, j], idx[i + 1, j + 1], idx[i, j + 1]))
         child(name, V, F, mats['sail'].m)
     p3 = lambda q, y: (q[0], y, q[1])
-    sail((p3(MAIN2D[0], 0), p3(MAIN2D[1], 0), p3(MAIN2D[2], -.19)), .20, 'mainsail')
-    sail((p3(JIB2D[0], 0), p3(JIB2D[1], 0), p3(JIB2D[2], -.05)), .15, 'jib')
+    sail((p3(MAIN2D[0], 0), p3(MAIN2D[1], 0), p3(MAIN2D[2], -.40)), .34, 'mainsail')
+    sail((p3(JIB2D[0], 0), p3(JIB2D[1], 0), p3(JIB2D[2], -.14)), .27, 'jib')
     return emp, mats
 BOAT, BMATS = boat_parts()
 def set_boat(p):
@@ -977,10 +987,11 @@ Q0 = pen_at(1.2)
 WIN = area('window', (Q0[0] - 4.6, Q0[1] + 4.1, 5.6), (Q0[0], Q0[1], 0), 2.6, 170, (.85, .92, 1.0))
 def set_light(p):
     t = float(step(p, .30, .85))
-    d = toward(lerp(84, 102, t), lerp(14, 17, t))
+    low = float(step(p, .09, .17) * (1 - step(p, .37, .52)))
+    d = toward(lerp(84, 102, t), lerp(14, 17, t) - 6.0 * low)
     SUN.rotation_euler = (-d).to_track_quat('-Z', 'Y').to_euler()
-    SUN.data.energy = lerp(3.4, 5.0, t) - .8 * float(step(p, .15, .35) * (1 - step(p, .45, .60))); SUN.data.color = (1.0, lerp(.92, .85, t), lerp(.80, .64, t))
-    WORLD.t.nodes['k'].outputs[0].default_value = float(lerp(.80, 1.0, step(p, .1, .7)))
+    SUN.data.energy = lerp(3.4, 5.0, t) * (1 + .36 * low); SUN.data.color = (1.0, lerp(lerp(.92, .85, t), .82, low), lerp(lerp(.80, .64, t), .56, low))
+    WORLD.t.nodes['k'].outputs[0].default_value = float(lerp(.80, 1.0, step(p, .1, .7)) * (1 - .22 * low))
     k = 1 - float(step(p, .12, .26)); WIN.data.energy = 170 * k; WIN.hide_render = k < .01
     mk = float(step(p, .68, .86))
     MIST.t.nodes['k'].outputs[0].default_value = .85 * mk; MIST.t.nodes['time'].outputs[0].default_value = p
@@ -989,6 +1000,8 @@ def set_light(p):
     for g in [SHEET, WATER, ROCKDRY, ROCKWET, TRUNK, *PINEM, *BMATS.values()]: g.t.nodes['haze'].outputs[0].default_value = hz
     SHEET.t.nodes['near'].outputs[0].default_value = float(1 - .8 * step(p, .13, .34))
     SHEET.t.nodes['curlglow'].outputs[0].default_value = float(step(p, .45, .75))
+    SHEET.t.nodes['bleed'].outputs[0].default_value = float(step(p, .44, .60))
+    SHEET.t.nodes['warm'].outputs[0].default_value = low
     SHEET.t.nodes['contk'].outputs[0].default_value = float(step(p, .17, .30))
     SHEET.t.nodes['boatk'].outputs[0].default_value = float(1 - step(p, .452, .47))
     SHEET.t.nodes['shadek'].outputs[0].default_value = float(step(p, .12, .2))
@@ -1008,21 +1021,21 @@ KD = [C(0, Qa[0] - .12, Qa[1] - .30, .05, 5.6, 48, 45, 68, .12, 0),
       C(15, Qc[0] + .1, Qc[1] - .7, 0, 10, 28, 52, 52, .09, 0),
       C(21, -12.0, -1.6, 0, 20, 10, 55, 46, .06, 0),
       C(30, -5.0, -2.2, 0, 37, 0, 55, 42, .04, 0),
-      C(45, -.6, -.4, 0, 56, 2, 47, 40, .02, 0),
+      C(45, -.6, -.4, 0, 57, 5, 45, 40, .02, 0),
       C(62, -.4, -1.5, .8, 50, 1, 31, 36, .02, 0),
-      C(80, .0, -1.0, 1.6, 39, -.5, 16.5, 31, .012, .015),
-      C(100, .2, -1.0, 2.6, 33.5, -1.2, 8.8, 28, .006, .045),
-      C(119, .2, -1.0, 3.0, 30.5, -1.5, 7.2, 27, .006, .062)]
+      C(84, .1, -1.0, 1.9, 37.5, -.7, 14.5, 30, .012, .02),
+      C(102, .3, -1.6, 3.0, 27.5, -1.0, 6.2, 28, .007, .022),
+      C(119, .4, -2.0, 3.7, 23.2, -1.2, 2.6, 27, .007, -.018)]
 KM = [C(0, Qa[0] + .14, Qa[1] + .06, .05, 9.0, 48, 46, 62, .12, 0),
       C(8, Qb[0] + .16, Qb[1] - .02, .03, 9.6, 42, 49, 58, .11, 0),
       C(15, Qc[0] + .1, Qc[1] - .6, 0, 13.5, 28, 54, 48, .09, 0),
       C(21, -11.0, -2.0, 0, 28, 10, 58, 42, .06, 0),
       C(30, -4.0, -3.0, 0, 52, 0, 60, 40, .04, 0),
-      C(45, -.4, -2.0, 0, 72, 2, 55, 38, .02, 0),
-      C(62, -.2, -3.5, .8, 62, 1, 38, 34, .02, 0),
-      C(80, .6, -4.0, 1.4, 46, -.5, 23, 30, .012, .0),
-      C(100, 1.2, -4.5, 2.6, 37, -1.0, 14, 28, .006, .03),
-      C(119, 1.4, -5.0, 3.2, 33, -1.5, 11.5, 28, .006, .05)]
+      C(45, -.4, -2.0, 0, 70, 4, 52, 38, .02, 0),
+      C(62, -.2, -3.5, .8, 61, 1, 37, 34, .02, 0),
+      C(84, .7, -4.0, 1.5, 43, -.6, 21, 30, .012, 0),
+      C(102, 1.4, -4.5, 3.0, 31, -1.0, 11, 28, .007, .015),
+      C(119, 1.9, -4.5, 3.9, 23.5, -1.0, 4.0, 28, .007, .015)]
 cd = bpy.data.cameras.new('cam'); co = ob('cam', cd); sc.camera = co; cd.dof.use_dof = True; cd.clip_start = .05; cd.clip_end = 900; cd.sensor_width = 36; cd.sensor_fit = 'AUTO'
 def camera(p):
     x, y, z, ld, az, el, lens, lap, sy = keyed(KM if TALL else KD, p); d = math.exp(ld); az, el = math.radians(az), math.radians(el)
