@@ -2,6 +2,7 @@
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { places, runtimeFile, usesShared } from './add.mjs';
+import { references } from './charts.mjs';
 import { isInside, posix } from './project.mjs';
 
 // Imports, new URL() and the url() helper the pieces share, as far as they are plain strings.
@@ -35,6 +36,23 @@ export function doctor(items, { project, cwd, to }) {
       for (const f of ['three.module.min.js', 'three-LICENSE.txt']) if (!existsSync(path.join(at.served, '_shared', f))) problems.push(`${short(path.join(at.served, '_shared', f))} is missing. ${id} needs it.`);
     }
     if (problems.length === before) ok.push(`${id}: files, fonts and imports resolve`);
+  }
+
+  const charts = path.join(at.served, 'charts');
+  if (existsSync(charts)) {
+    const before = problems.length;
+    // Every script and stylesheet under charts/ must find what it asks for.
+    for (const f of readdirSync(charts, { recursive: true }).map((x) => posix(String(x))).filter((x) => /\.(js|css)$/.test(x))) {
+      const file = path.join(charts, f);
+      for (const ref of references(f, readFileSync(file, 'utf8'))) {
+        const target = path.resolve(path.dirname(file), ref);
+        if (!isInside(charts, target) || !existsSync(target)) problems.push(`${short(file)} needs ${ref}, which does not resolve.`);
+      }
+    }
+    for (const id of dirs(charts).filter((d) => items.has(`chart/${d}`))) {
+      found++;
+      if (problems.length === before) ok.push(`chart ${id}: files and imports resolve`);
+    }
   }
 
   for (const id of dirs(path.join(at.served, 'pages'))) {

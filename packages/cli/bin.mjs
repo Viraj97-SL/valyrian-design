@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// valyrian-design: put a piece, theme or page into a real project. No dependencies, no network.
+// valyrian-design: put a piece, chart, theme or page into a real project. No dependencies, no network.
 import { realpathSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -10,12 +10,13 @@ import { doctor } from './lib/doctor.mjs';
 import { apply, detect, findRoot, plan, posix, UserError } from './lib/project.mjs';
 import { FORMATS, renderTheme } from './lib/themes.mjs';
 
-export const HELP = `valyrian-design: pieces, themes and pages for your project
+export const HELP = `valyrian-design: pieces, charts, themes and pages for your project
 
-  list [--category <name>] [--json]   everything, or one category (Button, Theme, template...)
+  list [--category <name>] [--json]   everything, or one category (Button, Chart, Theme...)
   search <words...> [--json]          find by name, tag or use
   info <id> [--json]                  what it is, and what it will copy
   add <id...> [--to <dir>] [--react|--vue|--svelte|--html] [--dry-run] [--force]
+      [--theme <world>]               another look for an ECharts chart
   prompt <id>                         the prompt that describes how a piece was made
   theme <id> [--format ${FORMATS.join('|')}]
   doctor [--to <dir>]                 check that added files, fonts and three.js resolve
@@ -24,7 +25,7 @@ Ids can be written plainly (wax-seal) or with their kind (theme/tide-table).
 add never overwrites a file you changed without --force, and never writes outside your project.`;
 
 const OPTIONS = {
-  category: { type: 'string' }, json: { type: 'boolean' }, to: { type: 'string' }, format: { type: 'string' },
+  category: { type: 'string' }, theme: { type: 'string' }, json: { type: 'boolean' }, to: { type: 'string' }, format: { type: 'string' },
   react: { type: 'boolean' }, vue: { type: 'boolean' }, svelte: { type: 'boolean' }, html: { type: 'boolean' },
   'dry-run': { type: 'boolean' }, force: { type: 'boolean' }, help: { type: 'boolean', short: 'h' },
 };
@@ -58,12 +59,13 @@ export function main(argv, { cwd = process.cwd(), out = (s) => process.stdout.wr
       table(hits);
     } else if (command === 'info') {
       const i = one(args[0]);
-      const info = { ...summary(i), ...(i.touch && { touch: i.touch, technique: i.tech }), ...(i.files && { files: i.files }) };
+      const chart = i.kind === 'chart' && { data: i.data, 'code size': `${i.sizeKb} kB gzip (${i.sizeNote})`, 'not when': i.notWhen, ...(i.themed && { world: i.world }) };
+      const info = { ...summary(i), ...(i.touch && { touch: i.touch, technique: i.tech }), ...chart, ...(i.files && { files: i.files }) };
       if (opt.json) out(JSON.stringify(info, null, 2));
       else out(Object.entries(info).filter(([, v]) => v.length).map(([k, v]) => `${k}: ${Array.isArray(v) ? v.join(', ') : v}`).join('\n'));
     } else if (command === 'prompt') {
       const i = one(args[0]);
-      if (!i.prompt) throw new UserError(`Only pieces and sites come with a prompt. "${i.id}" is a ${i.kind}.`);
+      if (!i.prompt) throw new UserError(`Only pieces, sites and charts come with a prompt. "${i.id}" is a ${i.kind}.`);
       out(i.prompt);
     } else if (command === 'theme') {
       const i = args[0] && (items.get(`theme/${args[0].replace(/^theme\//, '')}`));
@@ -75,11 +77,11 @@ export function main(argv, { cwd = process.cwd(), out = (s) => process.stdout.wr
       const flags = ['react', 'vue', 'svelte', 'html'].filter((f) => opt[f]);
       if (flags.length > 1) throw new UserError('Pick one of --react, --vue, --svelte and --html.');
       const project = detect(findRoot(cwd));
-      const made = planAdd((n) => findItem(items, n), args, { project, cwd, to: opt.to, flag: flags[0] });
+      const made = planAdd((n) => findItem(items, n), args, { project, cwd, to: opt.to, flag: flags[0], theme: opt.theme });
       const steps = plan(project.root, made.files);
       const short = (s) => posix(path.relative(project.root, s.file));
       out(`Project: ${project.root} (${project.framework})`);
-      const changed = steps.filter((s) => s.status === 'changed');
+      const changed = steps.filter((s) => s.status === 'changed' && !made.ours.has(s.file));
       if (opt['dry-run']) {
         for (const s of steps) out(`  ${WORD[s.status].padEnd(8)}${short(s)}`);
         out(`Dry run: nothing was written.${changed.length && !opt.force ? ' Without --force the changed files would stop this.' : ''}`);

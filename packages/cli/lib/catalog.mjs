@@ -2,6 +2,7 @@
 // and file names come from reading those folders, so nothing a user types becomes a path.
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { CHARTS, loadCharts } from './charts.mjs';
 
 export const SKILLS = fileURLToPath(new URL('../../../plugins/valyrian-design/skills/', import.meta.url));
 export const PIECES = `${SKILLS}design-pieces/assets/`;
@@ -37,6 +38,7 @@ export function loadCatalog() {
       .map((f) => `${f.parentPath}/${f.name}`.replaceAll('\\', '/').split(`/sites/${id}/`)[1]).filter((f) => !/\.(py|json)$/.test(f)).sort();
     put({ ...meta, id, kind: 'site', category: 'Site', job: meta.use, what: `${meta.industry}. ${meta.idea}`, tags: [], dir: `${whole}${id}/`, files, adapt });
   }
+  for (const chart of loadCharts(CHARTS(SKILLS))) put(chart);
   for (const t of JSON.parse(read(`${LIBRARY}assets/themes.json`)).themes) {
     put({ id: t.name, kind: 'theme', category: 'Theme', title: t.title, use: t.use, tags: t.mood, what: t.origin, theme: t });
   }
@@ -48,7 +50,7 @@ export const PIECE_USE = 'Pieces share a world of myth and old instruments. That
 /** `wax-seal` or `piece/wax-seal`. Ids do not clash between kinds (a test holds that). */
 export function findItem(items, name) {
   if (items.has(name)) return items.get(name);
-  return ['piece', 'site', 'template', 'pattern', 'theme'].map((k) => items.get(`${k}/${name}`)).find(Boolean) ?? null;
+  return ['piece', 'chart', 'site', 'template', 'pattern', 'theme'].map((k) => items.get(`${k}/${name}`)).find(Boolean) ?? null;
 }
 
 export const summary = (i) => ({ id: i.id, kind: i.kind, category: i.category, title: i.title, job: i.job ?? '', about: i.what ?? i.use ?? '', tags: i.tags ?? [] });

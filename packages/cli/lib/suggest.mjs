@@ -1,4 +1,4 @@
-// Fits pieces, themes and templates to a trade and a task, using only what their metadata says.
+// Fits pieces, charts, themes and templates to a trade and a task, using only what their metadata says.
 import { PIECE_USE, words } from './catalog.mjs';
 
 // Words people use for a trade, mapped to words our metadata uses.
@@ -44,9 +44,9 @@ export function suggest(items, { trade, task, limit = 5 }) {
     for (const w of new Set(taskWords)) match(w, w, 1);
     if (item.kind === 'piece') for (const [category, hit] of jobs) if (item.category === category) { score += 8; reasons.push(`it is a ${category} piece, which suits "${hit.join(' ')}"`); }
     // One passing word in a long description is no reason to offer an object.
-    if (item.kind === 'piece' && score < 3) score = 0;
+    if ((item.kind === 'piece' || item.kind === 'chart') && score < 3) score = 0;
     return { id: item.id, kind: item.kind, category: item.category, title: item.title, about: item.use ?? (item.job ? `${item.job}. ${item.what}` : item.what ?? ''), score, reasons };
   }).filter((r) => r.score > 0).sort((a, b) => b.score - a.score || a.id.localeCompare(b.id));
   const of = (kind) => ranked.filter((r) => r.kind === kind).slice(0, limit).map(({ score: _, ...r }) => r);
-  return { sites: of('site'), pieces: of('piece'), templates: of('template'), themes: of('theme'), note: PIECE_USE };
+  return { sites: of('site'), pieces: of('piece'), charts: of('chart'), templates: of('template'), themes: of('theme'), note: PIECE_USE };
 }

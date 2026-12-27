@@ -10,9 +10,9 @@ const call = async (name, args) => { const r = await client.callTool({ name, arg
 before(() => client.connect(new StdioClientTransport({ command: process.execPath, args: [fileURLToPath(new URL('../server.mjs', import.meta.url))], stderr: 'ignore' })));
 after(() => client.close());
 
-test('lists six read-only tools', async () => {
+test('lists eight read-only tools', async () => {
   const { tools } = await client.listTools();
-  assert.deepEqual(tools.map((t) => t.name).sort(), ['get_design', 'get_piece_file', 'get_rule', 'list_pieces', 'search_design', 'suggest']);
+  assert.deepEqual(tools.map((t) => t.name).sort(), ['get_chart_file', 'get_design', 'get_piece_file', 'get_rule', 'list_charts', 'list_pieces', 'search_design', 'suggest']);
   assert.ok(tools.every((t) => t.annotations.readOnlyHint));
 });
 test('search leads to an item that can be fetched', async () => {
@@ -68,6 +68,19 @@ test('suggestions can all be fetched, and give reasons', async () => {
     assert.ok(r.reasons.length, r.fetch);
     assert.ok(!(await call('get_design', { id: r.fetch })).error, r.fetch);
   }
+});
+test('charts can be listed, read file by file and suggested', async () => {
+  const all = JSON.parse((await call('list_charts', {})).text);
+  assert.ok(all.length >= 21);
+  const [heat] = JSON.parse((await call('list_charts', { query: 'latency percentiles' })).text);
+  assert.equal(heat.id, 'latency-heatmap');
+  assert.ok(heat.files.includes('_themes/kit.js') && !heat.files.some((f) => f.endsWith('index.html')));
+  assert.match((await call('get_chart_file', { id: 'latency-heatmap', file: '_themes/kit.js' })).text, /export function createChart/);
+  for (const [id, file] of [['latency-heatmap', '../SKILL.md'], ['latency-heatmap', 'latency-heatmap/index.html'], ['__proto__', 'size'], ['bump-chart', '_themes/kit.js']]) assert.ok((await call('get_chart_file', { id, file })).error, `${id} ${file}`);
+  assert.match((await call('get_design', { id: 'chart/calibration' })).text, /add calibration/);
+  const found = JSON.parse((await call('suggest', { trade: 'software', task: 'a chart of latency percentiles' })).text);
+  assert.equal(found.charts[0].fetch, 'chart/latency-heatmap');
+  assert.ok(!(await call('get_design', { id: found.charts[0].fetch })).error);
 });
 test('prompts for common jobs', async () => {
   const { prompts } = await client.listPrompts();

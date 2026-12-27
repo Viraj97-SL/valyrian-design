@@ -130,11 +130,13 @@ For React and Tailwind projects, add the [component kit](plugins/valyrian-react-
 /plugin install valyrian-react-kit --marketplace Viraj97-SL/valyrian-design
 ```
 
-**One piece, in your own project**, with no plugin. It works out whether you use Next.js, Vite, Vue, Svelte, Astro or plain HTML, copies the files and prints what to paste ([all commands](packages/cli/README.md)):
+**One piece or chart, in your own project**, with no plugin. It works out whether you use Next.js, Vite, Vue, Svelte, Astro or plain HTML, copies the files and prints what to paste ([all commands](packages/cli/README.md)):
 
 ```bash
 npx github:Viraj97-SL/valyrian-design add wax-seal
 ```
+
+Charts work the same way, for example `add calibration`.
 
 **Tools with MCP but no skills**: there is a small read-only [MCP server](packages/mcp-server/README.md).
 
