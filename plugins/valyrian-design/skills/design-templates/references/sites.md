@@ -118,3 +118,19 @@ To make it yours:
 - Replace the invented availability function with the real booking system's answer, and take prices and totals from the server.
 - Replace the address, telephone, email, access facts, hours and cancellation terms with checked ones.
 - Change the four hour colours to match the new pictures, then check text contrast again.
+
+## `strength-studio`
+
+**Plumb Iron: a strength studio run from its timetable** (Fitness and wellbeing). The week's timetable is the home page, under one picture you can feel the weight of.
+
+Use it for: A small gym, strength or movement studio, or any business that sells places in timed classes.
+
+Sections: A loaded bar and the headline; The next seven days, by day and hour, with filters and booking; Classes painted on rolling plates; What it will cost, worked out; A twelve week plan drawn as plate stacks; The iron: pictures and a bar loader; First visit, what to bring and how to cancel; Footer; A bar that names the next beginner class.
+
+To make it yours:
+
+- Replace the class list and the weekly pattern in the C and WEEK tables, and the closed days in CLOSED. Update the noscript week to match.
+- Replace the invented places-left figures and the browser-only booking with the real booking system, and take time, price and capacity from the server.
+- Replace the four options in PLANS with the real prices and terms.
+- Render or photograph the hero with a clear, darker area behind the headline, plus a tall crop with the subject low for phones.
+- Replace the address, hours, email and cancellation window with checked ones, and have a qualified coach approve any training words.

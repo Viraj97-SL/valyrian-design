@@ -22,6 +22,7 @@ Start here. Each is a complete site built around pictures that look photographed
 | `independent-watchmaker` | Independent watchmaking | The page is one watch taken apart: each section goes a layer deeper, from the finished face to the balance wheel, then the visitor puts it back together. |
 | `restaurant-table` | Restaurant | One table, seen from above, is laid, filled, eaten from and left with crumbs and candle ends while the light goes from late sun to candlelight. |
 | `small-hotel` | Hotel and hospitality | One room, one day: the same window and bed at dawn, midday, late afternoon and by lamp-light, with what a guest could do in each. |
+| `strength-studio` | Fitness and wellbeing | The week's timetable is the home page, under one picture you can feel the weight of. |
 <!-- sites:end -->
 
 The words, prices and people in them are samples. Render or photograph new pictures for a real client (`design-studio` makes them), because the pictures are what makes them work.
