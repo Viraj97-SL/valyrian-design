@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Four buttons that tell a small story: a carabiner that clips your bag on, a carbon slip that copies the code, dough that takes your thumb, and a rope that opens the way
 - Eight everyday parts: a card drawer of questions with search, a guest book of reviews, a brass scale that prices by weight and prints the bill, two plans compared as tracings, a meter that says where its number comes from, an undo slip with an hourglass, a confirmation sheet and a fair cookie choice
 - Whole site: a developer API you can try, where a sorting machine carries your messy address and the reply, the errors and the rate limit are all real states
 - Whole site: a music festival whose poster is the interface. Pick acts and it finds clashes, suggests swaps, counts the walk, knows when the tide covers the path, and works offline
