@@ -1,0 +1,11 @@
+{
+  "id": "handoff-chord",
+  "title": "Chord of handoffs",
+  "question": "Who passes work to whom, and where does it loop?",
+  "data": "{ agents: names, counts: square array from row to column, unit, source }",
+  "library": "Apache ECharts 6.1.0, tree-shaken",
+  "size_kb": 178,
+  "size_note": "gzip size of the ECharts code this chart loads; its own code, the shared frame and fonts are extra",
+  "not_when": "More than about eight parties, or one-way flows with stages, where a Sankey is clearer.",
+  "prompt": "Add the chord of handoffs from design-charts to my page. It should answer: Who passes work to whom, and where does it loop? Copy assets/handoff-chord, assets/_themes and assets/_vendor/echarts, keeping their places beside each other. Feed it my data in this shape: { agents: names, counts: square array from row to column, unit, source }. Keep the computed headline and the table of numbers."
+}

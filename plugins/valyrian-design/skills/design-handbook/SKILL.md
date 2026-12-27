@@ -22,7 +22,7 @@ Seventeen chapters. Each opens with "In short", which holds the decisions and nu
 | Phones, images, speed | `references/08-responsive-and-performance.md` |
 | Headlines, buttons, tone | `references/09-words-and-content.md` |
 | Animation, scroll, scrollytelling | `references/10-motion-and-scroll.md` |
-| Charts, dashboards, data stories | `references/11-charts-and-data.md` |
+| Charts, dashboards, data stories | `references/11-charts-and-data.md`. Finished charts are in the `design-charts` skill |
 | Making something feel premium | `references/12-premium-and-luxury.md` |
 | Real sites worth studying | `references/13-case-studies.md` |
 | What is current, what is tired | `references/14-trends.md` |

@@ -1,0 +1,42 @@
+{
+  "ink-paper": {
+    "dark": "#e5dfcc",
+    "light": "#f6eddb"
+  },
+  "ink-paper-dark": {
+    "dark": "#1b1918",
+    "light": "#1c1a19"
+  },
+  "enamel-white": {
+    "dark": "#eae5d9",
+    "light": "#f1ece0"
+  },
+  "enamel-blue": {
+    "dark": "#15203f",
+    "light": "#13243e"
+  },
+  "enamel-wall": {
+    "dark": "#ada698",
+    "light": "#c0b9ab"
+  },
+  "night-dial": {
+    "dark": "#0e1221",
+    "light": "#0f1322"
+  },
+  "plate-paper": {
+    "dark": "#eee9dd",
+    "light": "#fcf7eb"
+  },
+  "film": {
+    "dark": "#e4ecf0",
+    "light": "#e8f3f6"
+  },
+  "cyanotype": {
+    "dark": "#143d71",
+    "light": "#124074"
+  },
+  "riso-stock": {
+    "dark": "#e9e6db",
+    "light": "#fffdf3"
+  }
+}

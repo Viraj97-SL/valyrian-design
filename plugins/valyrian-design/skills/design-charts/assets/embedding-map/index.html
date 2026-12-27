@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Embedding map</title>
+<style>
+html,body{margin:0;min-height:100%}
+body{background:linear-gradient(112deg,#f1ede4 0%,#e4ddd0 45%,#cfc6b6 100%);padding:clamp(0px,2.4vw,28px);box-sizing:border-box;min-height:100dvh;display:grid;align-items:center}
+main{width:min(1144px,100%);margin:0 auto;min-width:0}
+@media (prefers-color-scheme:dark){body{background:linear-gradient(112deg,#55524c,#34322e 55%,#1e1d1b)}}
+</style>
+</head>
+<body>
+<main id="stage"></main>
+<script type="module">
+import { mount } from './embedding-map.js';
+const theme = new URLSearchParams(location.search).get('theme') || 'auto';
+const stage = document.getElementById('stage');
+const plain = new URLSearchParams(location.search).get('plain');
+if (plain) document.body.style.background = plain;
+const chart = mount(stage, plain ? { theme, frame: false, background: plain } : { theme });
+try {
+  const response = await fetch(new URL('./data.json', location.href));
+  if (!response.ok) throw new Error(`data.json answered ${response.status}`);
+  chart.update({ data: await response.json() });
+} catch (error) {
+  chart.update({ error: error.message });
+}
+stage.chart = chart;
+</script>
+</body>
+</html>

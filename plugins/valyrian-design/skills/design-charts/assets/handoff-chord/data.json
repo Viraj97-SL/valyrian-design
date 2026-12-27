@@ -1,0 +1,1 @@
+{"sample":true,"source":"Sample data, invented. One week of an agent pipeline.","unit":"handoffs","agents":["Triage","Research","Drafting","Review","Billing"],"counts":[[0,420,260,30,150],[40,0,510,40,10],[20,90,0,1180,5],[15,30,940,0,20],[60,5,25,10,0]]}

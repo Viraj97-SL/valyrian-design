@@ -33,6 +33,15 @@ No photographs? The [photo studio](plugins/valyrian-design/skills/design-studio/
 
 [![An open tin of loose-leaf tea with its lid, a wooden scoop and spilled leaves on cream paper](showcase/studio-tea.webp)](plugins/valyrian-design/skills/design-studio)
 
+## Charts
+
+Each one opens with its finding, computed from the data. Eleven are for judging AI and machine learning models, with tested statistics and a [plain guide](plugins/valyrian-design/skills/design-charts/references/ai-evaluation.md). Ten are built on Apache ECharts 6. All data is invented.
+
+| [![A comparison of two prompts over twelve tasks, on a page of field notes](plugins/valyrian-design/skills/design-charts/assets/eval-dumbbell/still.webp)](plugins/valyrian-design/skills/design-charts/assets/eval-dumbbell)<br>Which tasks got better or worse | [![A dark instrument with a brass threshold slider](plugins/valyrian-design/skills/design-charts/assets/threshold-explorer/still.webp)](plugins/valyrian-design/skills/design-charts/assets/threshold-explorer)<br>What each kind of mistake costs |
+|---|---|
+| [![Model rankings drawn like a transport map](plugins/valyrian-design/skills/design-charts/assets/bump-chart/still.webp)](plugins/valyrian-design/skills/design-charts/assets/bump-chart)<br>Who overtook whom | [![A year of releases drawn as leaves and berries](plugins/valyrian-design/skills/design-charts/assets/calendar-heatmap/still.webp)](plugins/valyrian-design/skills/design-charts/assets/calendar-heatmap)<br>Which days are busy |
+| [![Support tickets as islands on a sea chart](plugins/valyrian-design/skills/design-charts/assets/embedding-map/still.webp)](plugins/valyrian-design/skills/design-charts/assets/embedding-map)<br>What people ask about | [![An engraved diagram of where AI spending goes](plugins/valyrian-design/skills/design-charts/assets/token-cost-sankey/still.webp)](plugins/valyrian-design/skills/design-charts/assets/token-cost-sankey)<br>Where the money goes |
+
 ## Pieces
 
 Single objects, each a real control:
@@ -68,6 +77,7 @@ Then open the address it prints. It needs Node 22 or later and installs nothing.
 | [**Upgrade**](plugins/valyrian-design/skills/design-upgrade/SKILL.md) | Makes a working site look expensive in small, reversible steps, with 16 moves ranked by effect and risk, and a script that reports any link, field, heading or tag that went missing |
 | [**Photo studio**](plugins/valyrian-design/skills/design-studio/SKILL.md) | Product pictures for clients with no photographs: 18 materials, five lighting set-ups and four example scenes, in landscape and phone framing |
 | [**Films**](plugins/valyrian-design/skills/design-cinema/SKILL.md) | How to make a cinematic scroll page: camera, light, material, rendering, compression, with a working engine and Blender scene |
+| [**Charts**](plugins/valyrian-design/skills/design-charts/SKILL.md) | 21 finished charts, seven looks for ECharts, a guide to choosing one and a guide to evaluating models |
 | [**Pieces**](plugins/valyrian-design/skills/design-pieces/SKILL.md) | 70 interactive pieces: buttons, navigation, cards, inputs, loaders, text, backgrounds and 3D objects |
 | [**Handbook**](plugins/valyrian-design/skills/design-handbook/references) | Theory from zero, with worked examples, exercises and sources |
 | [**Library**](plugins/valyrian-design/skills/design-library) | 40 original themes with 22 dark companions, 61 open themes such as Catppuccin and daisyUI, 60 palettes, 68 colour ramps, 40 font systems, 57 open-licence font families |

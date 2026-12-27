@@ -25,7 +25,8 @@ Each page in `assets/` works by itself. The behaviour is finished. The look belo
 | Marquees | `references/marquee.md` |
 | Transitions | `references/transitions.md` |
 | Components | `references/components.md`, `references/components-2.md` |
-| Charts | `references/charts.md` |
+| Finished charts, ECharts, charts for AI models | the `design-charts` skill |
+| Simple charts without a library | `references/charts.md` |
 | More charts and dashboards | `references/charts-and-dashboards.md`, `references/charts-2.md` |
 
 ## Pages

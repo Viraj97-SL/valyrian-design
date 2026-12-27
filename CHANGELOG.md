@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- `design-charts`: a new skill with 21 finished charts. Eleven judge AI and machine learning models, with tested statistics and a guide for beginners. Ten use Apache ECharts 6, in seven looks, and load only the parts they need
+
 ## 0.7.0
 
 Two new scroll films, each one unbroken shot in which one thing becomes another. Five films in all.

@@ -36,6 +36,12 @@ export function sites() {
   return readdirSync(root + dir).filter((d) => existsSync(`${root}${dir}/${d}/site.json`)).sort()
     .map((d) => ({ ...JSON.parse(readFileSync(`${root}${dir}/${d}/site.json`, 'utf8')), path: `${dir}/${d}` }));
 }
+// Finished charts. AI evaluation charts first, then the rest, by title.
+export function charts() {
+  const dir = `${SKILLS}/design-charts/assets`;
+  return readdirSync(root + dir).filter((d) => !d.startsWith('_')).map((d) => ({ ...JSON.parse(readFileSync(`${root}${dir}/${d}/chart.json`, 'utf8')), path: `${dir}/${d}` }))
+    .sort((a, b) => a.title.localeCompare(b.title));
+}
 export function films() {
   return readdirSync(`${root}examples/cinema`).map((d) => {
     const path = `examples/cinema/${d}`;
@@ -58,13 +64,15 @@ function html(items) {
     .replace('{{groups}}', [...groups].map(([g, list]) => `<section id="${slug(g)}"><h2>${esc(g)}</h2><ul>${list.map(card).join('\n')}</ul></section>`).join('\n'));
 }
 
-function home(list, reels, whole, pages) {
+function home(list, reels, whole, plots, pages) {
   const kinds = ['All', ...new Set(list.map((p) => p.category))];
   return readFileSync(`${root}showcase/home.html`, 'utf8')
     .replaceAll('{{pieces}}', list.length).replaceAll('{{pages}}', pages)
     .replace('{{filter}}', kinds.map((k, i) => `<button type="button" aria-pressed="${i === 0}">${esc(k)}</button>`).join(''))
     .replace('{{films}}', reels.map((f) => `<a class="film" href="${f.path}/index.html"><img src="${f.path}/${f.poster}" alt="" width="1280" height="720"><b>${esc(f.title)}</b><span>${esc(f.use)}</span></a>`).join('\n'))
     .replace('{{sites}}', whole.map((s) => `<a class="site" href="${s.path}/index.html"><img src="showcase/sites/${s.id}.webp" alt="" width="1440" height="900" loading="lazy"><b>${esc(s.title)}</b><span>${esc(s.idea)}</span></a>`).join('\n'))
+    .replaceAll('{{plots}}', plots.length)
+    .replace('{{charts}}', plots.map((c) => `<li><a href="${c.path}/index.html"><img src="${c.path}/still.webp" alt="" width="1200" height="900" loading="lazy"><b>${esc(c.title)}</b></a><p>${esc(c.question)}</p></li>`).join('\n'))
     .replace('{{list}}', list.map((p) => `<li data-kind="${esc(p.category)}"><a href="${p.path}/index.html"><img src="${p.path}/still.webp" alt="" width="1200" height="900" loading="lazy"><b>${esc(p.title)}</b></a><p>${esc(p.what)}</p><p class="do">${esc(p.touch)}</p><button type="button" data-prompt="${p.path}/piece.json">Copy the prompt</button></li>`).join('\n'));
 }
 
@@ -78,7 +86,7 @@ export function outputs() {
   return {
     'showcase/catalog.json': `${JSON.stringify(items, null, 2)}\n`,
     'pages.html': html(items),
-    'index.html': home(pieces(), films(), sites(), items.length),
+    'index.html': home(pieces(), films(), sites(), charts(), items.length),
     ...Object.fromEntries([
       between(`${SKILLS}/design-patterns/SKILL.md`, ['| Page in `assets/` | Kind | Use |', '|---|---|---|', ...of('design-patterns').map((i) => `| \`${i.id}.html\` | ${i.category} | ${cell(i.use)} |`)]),
       between(`${SKILLS}/design-templates/SKILL.md`, ['| File in `assets/` | Use | Guide |', '|---|---|---|', ...of('design-templates').map((i) => `| \`${i.id}.html\` | ${cell(i.use)} | \`references/${guideFor(i.id)}\` |`)]).map((x, i) => (i ? x.replace(/<!-- sites:start -->[\s\S]*?<!-- sites:end -->/, () => `<!-- sites:start -->\n| Folder in \`assets/sites/\` | Trade | Idea |\n|---|---|---|\n${sites().map((s) => `| \`${s.id}\` | ${cell(s.industry)} | ${cell(s.idea)} |`).join('\n')}\n<!-- sites:end -->`) : x)),
