@@ -92,7 +92,7 @@ ${img('start', pic.start)}${img('start sheen', pic.start)}${img('end', pic.end)}
 <div class="cord"></div>${img('weight', pic.weight)}${img('dust', pic.dust)}<div class="read" aria-hidden="true"><span></span>${unit}</div>
 <header><h2>${esc(d.title)}</h2><p>${esc(d.intro)}</p></header><p class="last" aria-hidden="true">${esc(d.bottom)}</p>
 ${img('rest', pic.still, 'width="1200" height="900"')}
-<ol class="list">${d.marks.map((m) => `<li><b>${m.at} ${esc(d.unit)}. ${esc(m.title)}.</b> ${esc(m.text)}</li>`).join('')}<li><b>${d.to} ${esc(d.unit)}.</b> ${esc(d.bottom)}</li></ol></div>`;
+<ol class="list">${d.marks.map((m) => `<li><b>${esc(m.at)} ${esc(d.unit)}. ${esc(m.title)}.</b> ${esc(m.text)}</li>`).join('')}<li><b>${esc(d.to)} ${esc(d.unit)}.</b> ${esc(d.bottom)}</li></ol></div>`;
   element.append(root);
   const q = (s) => root.querySelector(s);
   const view = q('.view'), start = q('.start:not(.sheen)'), sheen = q('.sheen'), end = q('.end'), dark = q('.dark'), glow = q('.glow'), side = q('.side'), far = q('.far'), near = q('.near'),
@@ -104,14 +104,14 @@ ${img('rest', pic.still, 'width="1200" height="900"')}
   });
   const marks = d.marks.map((m) => {
     const node = document.createElement('div');
-    node.className = 'm'; node.innerHTML = `<b>${m.at} ${esc(d.unit)}. ${esc(m.title)}</b>${esc(m.text)}`;
+    node.className = 'm'; node.innerHTML = `<b>${esc(m.at)} ${esc(d.unit)}. ${esc(m.title)}</b>${esc(m.text)}`;
     q('.marks').append(node);
     let thing = null;
     if (m.picture) {
       thing = document.createElement('img');
       thing.className = 'thing'; thing.alt = ''; thing.src = m.picture; q('.things').append(thing);
     }
-    return { at: m.at, side: m.side ?? 'right', node, thing };
+    return { at: m.at, side: m.side === 'left' ? 'left' : 'right', node, thing };
   });
   let raf = 0, told = null;
   function draw() {

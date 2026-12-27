@@ -100,3 +100,8 @@ test('the movement guide names a date and sources for its browser table', () => 
   assert.match(page, /27 December 2026/);
   for (const id of ['@view-transition', 'startViewTransition', 'position: sticky', 'clip-path']) assert.ok(page.includes(id), id);
 });
+
+test('sounding line: nothing a client writes goes into the page as markup', () => {
+  const source = read('assets/sounding-line/sounding-line.js');
+  assert.doesNotMatch(source, /\$\{[dm]\.(title|intro|unit|bottom|text|at|to|from)\}/, 'wrap it in esc()');
+});
