@@ -1,7 +1,7 @@
 # The dress: one grid of cloth, draped on a torso form and dropped once, kept in cache/dress.npz.
 # Columns go round the body (u), rows from neckline to hem (v). The film moves the same vertices, so the ribbon can become the dress.
 # The bodice is shaped by hand (gathered at one shoulder, folds crossing the body) and pinned; the skirt is left to fall and pool.
-#   python cloth.py          about half an hour on four cores
+#   python cloth.py          about ten minutes on four cores
 import bpy, math, os, time
 import numpy as np
 HERE=os.path.dirname(os.path.abspath(__file__))

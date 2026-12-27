@@ -1,6 +1,6 @@
 # Ink and silk. One drop of vermilion dye becomes a dress, in one shot. Every shape is made in code.
 # Needs: pip install bpy==5.3.1 numpy scipy pillow. Run from this folder.
-#   python cloth.py                                     once: drops the cloth onto the form (about 9 minutes)
+#   python cloth.py                                     once: drops the cloth onto the form (about 10 minutes)
 #   python scene.py --frames all --out raw/d --w 1280 --h 720
 #   python scene.py --frames all --out raw/m --w 576 --h 1024
 #   python grade.py raw/d frames/d
@@ -108,6 +108,7 @@ def cloth_mat():
     b=g.n('BsdfPrincipled'); g.b=b
     g.set(Anisotropic=.85,Sheen_Weight=.5,Sheen_Roughness=.5,Specular_IOR_Level=.28,Coat_Weight=0)
     deep=tuple(c*.19 for c in SILK[:2])+(SILK[2]*1.3+.001,1); bright=(min(1,SILK[0]*1.5),SILK[1]*2.2,SILK[2],1)
+    if DYE: deep=tuple(c*.24 for c in SILK)+(1,); bright=tuple(min(1,c*1.45) for c in SILK)+(1,)
     tone=rgb(fold,deep,bright)                                 # wine in the folds, vermilion on the crests
     tone=rgb(g.math('MULTIPLY',g.math('POWER',face,2.0),.75,clamp=True),tone,deep)
     tone=rgb(g.math('MULTIPLY',g.math('SUBTRACT',streak,.5),.22,clamp=True),tone,bright)
@@ -164,7 +165,7 @@ thick=cloth.modifiers.new('thick','SOLIDIFY'); thick.thickness=.0007; thick.offs
 def hem_mat():
     g=G('hem'); g.set(Base_Color=(SILK[0]*.8,SILK[1],SILK[2],1),Roughness=.5,Sheen_Weight=.4); return g.m
 def stitch_mat():
-    g=G('stitch'); g.set(Base_Color=(min(1,SILK[0]*2.1),SILK[1]*9+.02,SILK[2]*3+.008,1),Roughness=.3); return g.m
+    g=G('stitch'); g.set(Base_Color=(*((min(1,c*2.0+.02) for c in SILK) if DYE else (min(1,SILK[0]*2.1),SILK[1]*9+.02,SILK[2]*3+.008)),1),Roughness=.3); return g.m
 def curve(name,bevel,mat,splines):
     cu=bpy.data.curves.new(name,'CURVE'); cu.dimensions='3D'; cu.bevel_depth=bevel; cu.bevel_resolution=3; cu.use_fill_caps=True
     for n,cyc in splines:

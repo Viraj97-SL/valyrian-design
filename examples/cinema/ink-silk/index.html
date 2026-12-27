@@ -89,10 +89,11 @@ footer p{max-width:40rem}
 @media (max-aspect-ratio:9/10){
   .say{top:auto;bottom:clamp(1rem,3svh,2.5rem);width:auto;right:var(--edge);gap:.6rem;transform:translate3d(0,var(--y,0rem),0)}
   .say h1{font-size:clamp(2.6rem,min(12vw,7svh),6rem)}.say h2{font-size:clamp(2rem,min(9vw,5.4svh),4.2rem)}
-  .shade{inset:auto 0 0;width:auto;height:52svh;background:linear-gradient(to top,rgb(236 231 223/.95),rgb(236 231 223/.86) 55%,transparent)}
+  .shade{inset:auto 0 0;width:auto;height:36svh;background:linear-gradient(to top,rgb(236 231 223/.96),rgb(236 231 223/.90) 58%,transparent)}
   .hint{display:none}
   .end div{gap:.5rem}.end .btn{padding:0 1.1rem;min-height:3rem}
 }
+@media (max-aspect-ratio:9/10) and (max-height:700px){.shade{height:46svh}.say h1{font-size:2.3rem}.say h2{font-size:1.9rem}.say{gap:.45rem;font-size:1rem}.end .btn{min-height:2.75rem}}
 @media (max-width:1000px){.bench{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:700px){.how ol{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:520px){.view{grid-template-columns:minmax(0,1fr)}.view figure:first-child img{height:auto}.picks{grid-template-columns:repeat(2,minmax(0,1fr))}.picks.three{grid-template-columns:minmax(0,1fr)}}
@@ -271,9 +272,12 @@ function size(){
  set=load(tall.matches?'m':'d');dirty=true;start();
 }
 const near=i=>{for(let d=0;d<N;d++){if(set.ok[i-d])return i-d;if(set.ok[i+d])return i+d}return -1};
+/* On a tall screen the picture keeps more of its left side, where the train runs, and rises at the end to clear the words. */
 function draw_frame(i){
  const im=set.img[i],k=Math.max(W/im.width,H/im.height),w=im.width*k,h=im.height*k;
- cx.drawImage(im,(W-w)*(tall.matches?.5:.62),(H-h)*.5,w,h);
+ const lift=tall.matches?smooth((i-86)/24)*H*(H<700?.15:.10):0;
+ if(lift){cx.fillStyle='#ece7df';cx.fillRect(0,0,W,H)}
+ cx.drawImage(im,(W-w)*(tall.matches?.25:.62),(H-h)*.5-lift,w,h);
 }
 function tick(now){
  const dt=Math.min(.05,(now-last)/1000||.016);last=now;
