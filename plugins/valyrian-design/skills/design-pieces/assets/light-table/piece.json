@@ -1,0 +1,45 @@
+{
+  "id": "light-table",
+  "title": "Light table",
+  "category": "Gallery",
+  "job": "Picture gallery with a magnifying loupe",
+  "what": "Your pictures as transparencies on a lit glass in a screwed metal frame. Drag the loupe over them and it magnifies from the large file.",
+  "touch": "Drag the loupe, or focus it and use the arrow keys; Enter opens the picture under it. Click any picture to see it whole.",
+  "stage": true,
+  "tech": "A baked lightbox cut in nine, justified rows for any picture shapes, a lens that holds its own enlarged copies of the pictures under it, a shared full view in a native dialog",
+  "tags": [
+    "gallery",
+    "light table",
+    "loupe",
+    "magnifier",
+    "photographs",
+    "transparencies",
+    "zoom",
+    "accessible"
+  ],
+  "files": [
+    "gallery.js",
+    "stage-option.js",
+    "light-table.js",
+    "lightbox.webp",
+    "ring.webp"
+  ],
+  "size_kb": 63,
+  "sample": {
+    "items": [
+      {
+        "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='200'%3E%3Crect width='300' height='200' fill='%23a9774f'/%3E%3C/svg%3E",
+        "caption": "Sample picture one"
+      },
+      {
+        "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='300'%3E%3Crect width='200' height='300' fill='%235f7b86'/%3E%3C/svg%3E",
+        "caption": "Sample picture two"
+      },
+      {
+        "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Crect width='300' height='300' fill='%237d8a5c'/%3E%3C/svg%3E",
+        "caption": "Sample picture three"
+      }
+    ]
+  },
+  "prompt": "Build a picture gallery that looks and works like a photographer's light table. It takes a list of pictures, each with an address, an optional larger file for looking closely, caption, alternative text, width and height; any number, any shape.\n\nOBJECT. A square-on view of a light box: a calm, slightly warm opal glass (never burnt out to pure white) inside a brushed metal frame with small screws, on a dark bench. Bake it once in a path tracer and cut it in nine with CSS border-image so that it stretches to any height. On the glass each picture lies as a transparency with a thin black film border, turned by a degree or so, with its caption on a small white tab in 14 px type. Pack them in rows of one height that fill the width, whatever their shapes. Pictures are shown in true colour with nothing over them, and their space is reserved before they load.\n\nLOUPE. A black knurled loupe with a chrome band, baked with a clear middle and laid over a round lens. It magnifies about 2.6 times from the large file: the lens holds copies of the pictures under it, placed by the same geometry including their turn, enlarged about the loupe's centre, with a soft dark rim. It casts a soft shadow. Drag it with a mouse from where it was taken hold of; under a finger it rides above the finger so the lens is never hidden, and only the loupe stops the page scrolling. A press on bare glass brings it there. A press without a drag opens the picture under it. A button puts it away.\n\nFULL VIEW. A press on a picture grows it from its place into a native dialog and returns it there on close, with arrows, swipe, pull down to close, Escape, caption and position.\n\nACCESS. Every picture is a button in reading order. The loupe is a button too: arrow keys move it, Shift moves further, Enter opens the picture under it, and a quiet status line says which picture it is over. Offer open, moveLoupe, setItems and destroy, a stage colour round the table, and an event when a picture is opened. No animation loop is needed; with reduced motion the full view opens at once."
+}
