@@ -91,6 +91,10 @@ KB is the piece's own files. Pieces marked three.js share one more file of about
 | `post-slot` | Call to action | Asking for a quote | 277 |  |  |
 | `queue-ticket` | Call to action | Joining a waiting list | 186 |  |  |
 | `visitors-book` | Call to action | Asking for an email address | 391 |  |  |
+| `press-web` | Marquee | News and notices | 208 |  | yes |
+| `rope-tags` | Marquee | Client and partner names | 352 |  | yes |
+| `washing-line` | Marquee | Marquee of pictures | 278 |  | yes |
+| `woven-ribbon` | Marquee | Strip between sections | 139 |  | yes |
 <!-- table:end -->
 
 ## Use a piece

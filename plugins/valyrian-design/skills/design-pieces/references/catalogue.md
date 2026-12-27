@@ -80,4 +80,8 @@ Read the rows for the few you are considering. Each folder also has `still.webp`
 | `post-slot` | A terracotta painted door in low evening sun with a brass letter plate and a reply card in its mouth. Fill the card in, post it, and the flap lifts and takes it. If the send fails it comes back with your words. |
 | `queue-ticket` | A red enamel ticket dispenser on white glazed tiles in dappled light. Pull, and the paper feeds out carrying the number your server returned, then tears off with a ragged, fibrous edge. |
 | `visitors-book` | An open guest book under a reading lamp, leather bound, with a satin ribbon in the gutter and a fountain pen across the corner. You sign your email on the next ruled line, and the wet blue ink dries once it is taken. |
+| `press-web` | Your notices printed on newsprint that runs over steel rollers. The words bend with the paper, and the same news sits underneath as a real list of links. |
+| `rope-tags` | Names burnt into wooden tags that hang from a rope running over brass pulleys. A warmer answer to the row of grey logos, and it takes a one-colour SVG logo too. |
+| `washing-line` | Your prints pegged on twine against a sunlit limewashed wall. A breeze lifts each sheet from the pegs down and its shadow moves with it; the captions stay real text. |
+| `woven-ribbon` | A woven label tape with a stitched edge that carries your services or client names between two sections, held by a brass keeper with a horn button. |
 <!-- table:end -->
