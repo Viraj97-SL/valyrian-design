@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Whole site: a developer API you can try, where a sorting machine carries your messy address and the reply, the errors and the rate limit are all real states
 - Whole site: a music festival whose poster is the interface. Pick acts and it finds clashes, suggests swaps, counts the walk, knows when the tide covers the path, and works offline
 - A button set in 15 materials, from stitched leather to cast resin, with every state drawn, and four bento grids: a printer's type case, a chocolate box, milled aluminium and leaded glass
 - Whole site: a furniture shop that answers one question, will it fit, with a room planner and a doorway that is really calculated

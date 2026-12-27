@@ -1,0 +1,24 @@
+{
+ "id": "developer-api",
+ "title": "Sortwell, a parcel-address API",
+ "industry": "Developer tool: address cleaning and parcel routing (sample)",
+ "idea": "One request is followed down a miniature sorting machine: a crumpled handwritten label goes in and drops into a numbered pigeon-hole as a clean one.",
+ "use": "A landing page and first docs page for an API, where the visitor can try a request and see what happens at each step.",
+ "sections": [
+  "Request and machine",
+  "Quickstart with curl, JavaScript and Python",
+  "Parcel conveyor",
+  "Capabilities with live input and output",
+  "Latency distribution",
+  "Price calculator",
+  "90 day status",
+  "Changelog"
+ ],
+ "adapt": [
+  "Replace the made-up directory and parser in sortwell.js with calls to the real API, on a server that holds the key",
+  "Replace every sample price, latency figure and status day with measured data",
+  "Change the label design in site.js and the station names in scene.py to match the product's real steps",
+  "Re-render the machine with scene.py and run --pack so frames.js matches the pictures"
+ ],
+ "prompt": "Build a one-page website for an API that developers call to turn a messy input into a clean, routed result. Organise the whole page around one machine that the request travels through, built as a photoreal miniature: painted steel, black belts, rollers, a reader, a stamp and numbered destinations, lit like a bright industrial workshop by day. In the first desktop screen show the whole machine and a working request form: an editable messy input, a Send button, and the JSON reply. On Send, one object travels through the machine station by station in about two and a half seconds and the reply fills in line by line as each station is reached. Give every outcome its own picture: success, not found, malformed and rate limited. The animation can be skipped and jumps to the end when reduced motion is set. Say clearly that it is a demonstration worked out in the browser. Then give developers what they look for: code tabs for curl, JavaScript and Python with copy buttons and a one-key jump; a conveyor of example inputs with a pause button; capability cells that each show real input and output; a latency distribution with p50, p95 and p99 and a table; a price calculator that says what happens past the free tier and how to cap it; 90 days of status readable by keyboard; and a dated changelog. Use a wide heavy sans for headings and a readable mono for code, one bold paint colour, black, white and one accent. Label every figure as sample data."
+}

@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sortwell: an address API for parcels (sample site)</title>
+<meta name="description" content="Send a messy parcel address, get a clean one with a route. A demonstration site with sample data.">
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Archivo;src:url(fonts/archivo.woff2) format('woff2');font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+@font-face{font-family:'JB Mono';src:url(fonts/jetbrainsmono.woff2) format('woff2');font-weight:100 800;font-display:swap}
+@font-face{font-family:Caveat;src:url(fonts/caveat.woff2) format('woff2');font-weight:400 700;font-display:swap}
+:root{--y:#FFD23F;--k:#111;--w:#fff;--b:#2D5BFF;--g:#f1f1ee;--mono:'JB Mono',ui-monospace,monospace;--pad:clamp(16px,4vw,56px)}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{font:400 17px/1.55 Archivo,system-ui,sans-serif;background:var(--w);color:var(--k)}
+img{display:block;max-width:100%;height:auto}
+a{color:inherit}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--b);outline-offset:3px}
+.price :focus-visible,footer :focus-visible,.tile.blue :focus-visible{outline-color:var(--y)}
+h1,h2,h3{font-weight:900;font-stretch:125%;letter-spacing:-.02em;line-height:1;text-wrap:balance}
+h2{font-size:clamp(32px,5vw,70px);line-height:.98;margin-bottom:28px}
+h3{font-size:22px;font-stretch:112%;font-weight:800;line-height:1.15;letter-spacing:-.01em}
+code,pre,textarea,kbd,.m,input[type=text]{font-family:var(--mono)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip{position:absolute;left:8px;top:-60px;background:var(--k);color:var(--w);padding:8px 12px;z-index:9}.skip:focus{top:8px}
+
+/* push buttons: one machine material, a painted cap on a black base */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:800 16px/1 Archivo,sans-serif;font-stretch:112%;background:var(--y);color:var(--k);border:3px solid var(--k);border-radius:4px;padding:12px 18px;text-decoration:none;box-shadow:0 5px 0 var(--k);cursor:pointer;transition:transform .08s,box-shadow .08s}
+.btn:hover{transform:translateY(-1px);box-shadow:0 6px 0 var(--k)}
+.btn:active{transform:translateY(5px);box-shadow:0 0 0 var(--k)}
+.btn:disabled{cursor:not-allowed;transform:translateY(3px);box-shadow:0 2px 0 var(--k);background:#d8d6cf;color:#3d3d3a}
+.btn.blue{background:var(--b);color:var(--w)}
+.btn.blue:disabled{background:#d8d6cf;color:#3d3d3a}
+.btn.busy,.btn.busy:disabled{color:var(--w);background:repeating-linear-gradient(115deg,#111 0 10px,#333 10px 20px);background-size:44px 100%;animation:belt .5s linear infinite}
+.btn.done,.btn.done:disabled{background:var(--k);color:var(--y)}
+@keyframes belt{to{background-position:44px 0}}
+.copy{font:700 13px/1 Archivo,sans-serif;background:var(--w);color:var(--k);border:2px solid var(--k);border-radius:3px;padding:7px 10px;cursor:pointer;box-shadow:0 3px 0 var(--k);min-width:74px}
+.copy:active{transform:translateY(3px);box-shadow:none}
+
+header{display:flex;align-items:center;gap:20px;padding:0 var(--pad);height:56px;border-bottom:3px solid var(--k)}
+.logo{font-weight:900;font-stretch:125%;font-size:22px;margin-right:auto;text-decoration:none}
+header nav{display:flex;gap:22px}header nav a{text-decoration:none;font-weight:600;white-space:nowrap}header nav a:hover{text-decoration:underline;text-underline-offset:5px}
+kbd{font-size:12px;border:2px solid var(--k);border-radius:3px;padding:0 5px;margin-left:5px}
+
+.lead{display:flex;align-items:center;justify-content:space-between;gap:28px;padding:0 var(--pad);height:84px}
+h1{font-size:clamp(26px,3.4vw,54px);white-space:nowrap}
+.lead p{max-width:40ch;font-size:15px;line-height:1.45}
+
+.stage{background:#cecbc4;position:relative;overflow:hidden;border-top:3px solid var(--k)}
+.view{position:relative;width:100%;max-width:calc((100vh - 358px)*2.449);margin:0 auto;aspect-ratio:1920/784;overflow:hidden}
+.view img,.view canvas{position:absolute;inset:0;width:100%;height:100%}
+.tag{position:absolute;left:var(--pad);top:4%;width:clamp(150px,13.5vw,230px);filter:drop-shadow(0 8px 10px #0005)}
+.tag canvas{width:100%;height:auto;display:block;border:3px solid var(--k);border-top:0;background:#f4f1e8}
+.tag figcaption{font:700 13px var(--mono);background:var(--k);color:var(--w);padding:4px 8px}
+.skipanim{position:absolute;right:var(--pad);top:12px}
+
+.bench{background:var(--y);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:var(--pad);padding:10px var(--pad) 14px;border-top:3px solid var(--k)}
+.h{font-weight:800;display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;min-height:30px;font-size:15px}
+.h small{font-weight:400;font-size:13px}
+.entry{display:flex;gap:12px}
+textarea{flex:1;min-width:0;height:62px;border:3px solid var(--k);padding:6px 10px;font-size:14px;line-height:1.55;background:var(--w);resize:none;color:var(--k)}
+.send{font-size:20px;width:148px;height:62px;flex:none}
+.try{display:flex;gap:8px;margin-top:11px;flex-wrap:wrap}
+.try button{font:700 13px Archivo,sans-serif;background:transparent;border:2px solid var(--k);border-radius:3px;padding:6px 10px;cursor:pointer;color:var(--k)}
+.try button:hover{background:#fff8}.try button[aria-pressed=true]{background:var(--k);color:var(--w)}
+.note{font-size:13px;margin-top:8px;line-height:1.4}
+pre{background:var(--w);color:var(--k);font-size:14px;line-height:1.5;overflow:auto;padding:14px 16px;border:3px solid var(--k);tab-size:2}
+#json{height:160px;padding:5px 12px;line-height:1.32;position:relative}
+#json span{display:block;white-space:pre-wrap;padding-left:2ch;text-indent:-2ch}
+#json span.wait{visibility:hidden}
+.code-http{font:800 13px var(--mono);background:var(--k);color:var(--w);padding:3px 8px;border-radius:3px;margin-right:auto}
+
+section{padding:clamp(56px,8vw,112px) var(--pad)}
+.quick{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:var(--pad);align-items:start}
+.quick ol{padding-left:1.2em;max-width:46ch}.quick li{margin-bottom:12px}
+.tabs{display:flex;align-items:flex-end;gap:4px;flex-wrap:wrap}
+.tabset{display:flex;gap:4px;flex-wrap:wrap}
+.tabs [role=tab]{font:700 14px var(--mono);padding:11px 16px;border:3px solid var(--k);border-bottom:0;background:var(--g);cursor:pointer;color:var(--k)}
+.tabs [role=tab][aria-selected=true]{background:var(--k);color:var(--y)}
+.tabs .copy{margin:0 0 8px auto}
+#code{background:var(--k);color:var(--w);border-color:var(--k);height:310px}
+
+.marquee{background:#e8ab10;position:relative;border-block:3px solid var(--k)}
+.run{overflow:hidden}
+.track{display:flex;width:max-content;animation:run 48s linear infinite}
+.track img{height:clamp(140px,17vw,250px);width:auto;max-width:none}
+.marquee.stop .track{animation-play-state:paused}
+@keyframes run{to{transform:translateX(-50%)}}
+.pause{position:absolute;right:var(--pad);top:12px}
+
+.bento{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px 14px}
+.tile{border:3px solid var(--k);border-radius:6px;padding:22px;display:flex;flex-direction:column;gap:14px;min-width:0;box-shadow:0 5px 0 var(--k)}
+.t-holes{grid-column:span 6;grid-row:span 2;padding:0;overflow:hidden}
+.t-holes>div{padding:18px 22px 22px}
+.t-holes picture{flex:1;min-height:320px;position:relative;border-bottom:3px solid var(--k)}
+.t-holes img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 45%}
+.t-spell,.t-note{grid-column:span 6}.t-held{grid-column:span 5}.t-batch{grid-column:span 7}
+.t-note{background:var(--y)}.tile.blue{background:var(--b);color:var(--w)}
+.tile input[type=text]{width:100%;font-size:14px;border:3px solid var(--k);padding:10px;background:var(--w);color:var(--k)}
+.out{font:500 14px/1.65 var(--mono);overflow-wrap:anywhere}
+.out ins{text-decoration:none;background:var(--y);padding:0 3px;font-weight:800}
+.holes-pick{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px;margin:12px 0 8px;max-width:520px}
+.holes-pick button{font:900 18px Archivo,sans-serif;aspect-ratio:1;background:#e9c675;color:var(--k);border:2px solid var(--k);border-radius:50%;cursor:pointer;box-shadow:inset 0 2px 0 #fff8,0 3px 0 var(--k);padding:0}
+.holes-pick button[aria-pressed=true]{background:var(--k);color:var(--y);transform:translateY(3px);box-shadow:none}
+#holeout{min-height:3.3em}
+.parcel-card{position:relative;background:#f4f1e8;border:2px solid var(--k);padding:14px 16px;font:700 15px/1.6 var(--mono);min-height:124px}
+.sticker{position:absolute;right:10px;top:22px;width:56%;background:#bcd0ff;font:700 24px/1.1 Caveat,cursive;padding:16px 14px;transform:rotate(-5deg);transform-origin:100% 0;box-shadow:0 6px 10px #0004;transition:transform .5s cubic-bezier(.4,1.4,.5,1),box-shadow .5s}
+.peeled .sticker{transform:translate(6%,70%) rotate(12deg);box-shadow:0 14px 18px #0003}
+.t-note .btn{align-self:flex-start;background:var(--w);margin-top:14px}
+.tile textarea{flex:none;height:96px;width:100%}
+.batch{width:100%;border-collapse:collapse;font:500 13px/1.5 var(--mono);}
+.batch td{border-top:2px solid var(--w);padding:7px 4px;overflow-wrap:anywhere;width:100%}.batch td:first-child{width:auto;min-width:2.6em;padding-right:14px;font-weight:800;font-size:16px}
+
+.speed{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);padding:0;background:var(--g);border-block:3px solid var(--k)}
+.speed picture{position:relative;min-height:320px}
+.speed picture img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.speed>div{padding:clamp(40px,6vw,88px) var(--pad);min-width:0}
+.hist{width:100%;height:auto;display:block;overflow:visible;margin-top:24px}
+.hist text{font:700 14px var(--mono);fill:var(--k)}
+.hist .bin{outline:none}.hist .bin .hit{fill:transparent}
+.hist .bin:hover .hit,.hist .bin:focus .hit{fill:#2d5bff22}.hist .bin:focus-visible .hit{stroke:var(--b);stroke-width:3}
+.read{font:700 14px var(--mono);min-height:3em;margin-top:8px}
+details{margin-top:8px}summary{cursor:pointer;font-weight:700}
+.data{border-collapse:collapse;font:500 14px var(--mono);margin-top:10px;width:100%}
+.data th,.data td{text-align:left;border-top:2px solid var(--k);padding:5px 4px}
+
+.price{background:var(--b);color:var(--w);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--pad)}
+.price>div:has(output){container-type:inline-size}
+.price label{font-weight:800;display:block}
+.price input{width:100%;height:44px;accent-color:var(--y);cursor:pointer}
+.price output{display:block;font:900 clamp(40px,15.5cqi,128px)/1.05 Archivo,sans-serif;font-stretch:110%;font-variant-numeric:tabular-nums;white-space:nowrap}
+.price .m{font-size:15px}
+#bill{width:100%;border-collapse:collapse;font:500 14px var(--mono);margin-top:18px}
+#bill td{border-top:2px solid #fff8;padding:8px 2px;height:40px}#bill td:last-child{text-align:right}
+.price dt{font-weight:800;font-size:20px;margin-top:4px}.price dd{margin:8px 0 24px;max-width:48ch}
+.price .btn{font-size:20px;padding:16px 26px}
+#keymsg{min-height:4.8em;margin-top:18px;font-size:15px;max-width:48ch}
+
+h2+p{margin-bottom:22px;max-width:60ch}
+.days{display:grid;grid-template-columns:repeat(90,minmax(0,1fr));gap:2px}
+.days button{height:64px;border:0;padding:0;background:var(--k);cursor:pointer;min-width:0}
+.days button.bad{background:var(--y);box-shadow:inset 0 0 0 2px var(--k)}
+.days button:hover,.days button:focus-visible{background:var(--b)}
+.days button:focus-visible{outline-offset:1px}
+.axis{display:flex;justify-content:space-between;font:600 13px var(--mono);margin-top:8px}
+#day{font:700 15px var(--mono);min-height:4.6em;margin-top:14px}
+.meter{height:26px;border:3px solid var(--k);margin:0 0 8px;max-width:640px}.meter i{display:block;height:100%;background:var(--k)}
+.incidents{list-style:none;padding:0;margin-top:12px}.incidents li{border-top:3px solid var(--k);padding:12px 0;display:flex;gap:6px 16px;flex-wrap:wrap}.incidents time{font:800 14px var(--mono)}
+
+.changes{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:var(--pad)}
+.changes ul{padding:0}.changes li{list-style:none;border-top:3px solid var(--k);padding:18px 0;display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px}
+.changes time{font:700 14px var(--mono)}
+code{font-size:.92em}
+footer{background:var(--k);color:var(--w);padding:56px var(--pad);display:flex;flex-wrap:wrap;gap:20px 64px;justify-content:space-between}
+footer .logo{font-size:clamp(48px,11vw,160px);width:100%;line-height:1;margin:0}
+footer p{max-width:52ch}footer nav{display:flex;gap:18px;flex-wrap:wrap;align-self:start}
+
+@media(max-width:900px){
+ .bench,.quick,.speed,.price,.changes{grid-template-columns:minmax(0,1fr)}
+ header{flex-wrap:wrap;height:auto;gap:0 12px;padding-block:8px 0}
+ header nav{order:3;width:100%;justify-content:space-between;gap:6px;padding:12px 0 8px;font-size:15px}
+ kbd{display:none}
+ .lead{display:block;height:auto;padding-block:16px}h1{white-space:normal;font-size:clamp(28px,8.4vw,52px)}.lead p{margin-top:10px}
+ .view{aspect-ratio:auto;height:clamp(250px,74vw,420px);max-width:none}
+ .view img,.view canvas{inset:0 auto 0 0;width:auto;aspect-ratio:1920/784;max-width:none;transition:transform .22s linear}
+ .tag{left:auto;right:8px;top:8px;width:132px}.tag figcaption{font-size:11px}
+ .skipanim{left:8px;right:auto;top:8px}
+ .t-holes,.t-spell,.t-note,.t-held,.t-batch{grid-column:1/-1;grid-row:auto}
+ .t-holes picture{flex:none;min-height:0;aspect-ratio:4/3}
+ .days{grid-template-columns:repeat(15,minmax(0,1fr));gap:4px 3px}.days button{height:28px}
+ header nav a{display:inline-block;line-height:24px;min-height:24px}
+ .speed picture{min-height:0;aspect-ratio:3/2}
+ .pause{position:static;display:block;margin:8px 8px 8px auto}
+}
+@media(max-width:430px){header>.copy{display:none}.entry{flex-wrap:wrap}textarea{flex:1 0 100%;height:92px}.send{width:100%;height:52px}.tile{padding:16px}.t-holes{padding:0}.changes li{grid-template-columns:minmax(0,1fr);gap:4px}.holes-pick{gap:4px}.holes-pick button{font-size:15px}}
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}
+ .track{animation:none}.run{overflow-x:auto}.pause{display:none!important}.btn,.sticker,.view img,.view canvas{transition:none}.btn.busy{animation:none}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#addr">Skip to the request</a>
+<header>
+ <a class="logo" href="#top">Sortwell</a>
+ <nav aria-label="Main"><a href="#quickstart">Quickstart<kbd aria-hidden="true">Q</kbd></a><a href="#pricing">Pricing</a><a href="#status">Status</a><a href="#changelog">Changelog</a></nav>
+ <button class="copy" data-copy="curl" type="button">Copy curl</button>
+ <a class="btn" href="#pricing" style="padding:8px 14px">Get a test key</a>
+</header>
+<main id="top">
+<div class="lead">
+ <h1>Bad address in. Sorted parcel out.</h1>
+ <p>One POST request cleans a delivery address and routes it. The digit after QX is the hole: QX7&nbsp;4TB drops into 7.</p>
+</div>
+
+<div class="stage">
+ <div class="view" id="view">
+  <img id="still" src="images/machine.webp" width="1920" height="784" alt="A miniature yellow sorting machine on a black belt: a crumpled label waits before the press rollers, then a reader, a stamp and a cabinet of nine numbered pigeon-holes.">
+  <canvas id="machine" width="1920" height="784" hidden aria-hidden="true"></canvas>
+ </div>
+ <figure class="tag" id="tagbox" hidden><figcaption id="where">Label: waiting</figcaption><canvas id="tag" width="520" height="340" role="img" aria-label="The label on the belt, enlarged"></canvas></figure>
+ <button class="copy skipanim" id="skip" type="button" hidden>Skip</button>
+</div>
+
+<noscript><p style="background:#111;color:#fff;padding:8px var(--pad)">Sending, copying and the live examples need JavaScript. The sample reply and request below are what the page would show.</p></noscript>
+
+<div class="bench">
+ <form id="form">
+  <label class="h" for="addr">Messy address <small>Edit it, then send</small></label>
+  <div class="entry">
+   <textarea id="addr" spellcheck="false" maxlength="240">flat 2 , 14 harbour  rd
+brindlemore  qx7 4tb (blue door!)</textarea>
+   <button class="btn blue send" id="send" type="submit">Send</button>
+  </div>
+  <div class="try" role="group" aria-label="Try an example">
+   <button type="button" data-ex="ok" aria-pressed="false">Success</button>
+   <button type="button" data-ex="unknown" aria-pressed="false">Unknown address</button>
+   <button type="button" data-ex="bad" aria-pressed="false">Malformed</button>
+   <button type="button" data-ex="rate" aria-pressed="false">Rate limit</button>
+  </div>
+  <p class="note">Demonstration: your browser answers from nine made-up addresses. Nothing is sent. Limit here: 5 sends in 10 seconds.</p>
+ </form>
+ <div>
+  <div class="h"><span id="rlabel">Response</span><span class="code-http" id="http">200 OK</span><button class="copy" data-copy="json" type="button">Copy</button></div>
+  <pre id="json" tabindex="0" aria-labelledby="rlabel">{
+  "status": "clean",
+  "address": {
+    "line1": "Flat 2, 14 Harbour Road",
+    "town": "Brindlemoor",
+    "postcode": "QX7 4TB"
+  },
+  "route": 7,
+  "courier_note": "blue door!",
+  "fixed": [
+    "abbreviation",
+    "town spelling",
+    "postcode format",
+    "note moved"
+  ]
+}</pre>
+  <p class="sr" role="status" id="live"></p>
+ </div>
+</div>
+
+<section class="quick" id="quickstart" tabindex="-1">
+ <div>
+  <h2>Send your first parcel</h2>
+  <ol>
+   <li>Get a test key. The first 1,000 requests each month are free.</li>
+   <li>Put it in <code>SORTWELL_KEY</code> on your server.</li>
+   <li>Copy the request. It carries the address typed above.</li>
+   <li>Read <code>status</code>. Only <code>clean</code> has a <code>route</code>; <code>held</code> needs a person; <code>429</code> says how long to wait.</li>
+  </ol>
+ </div>
+ <div>
+  <div class="tabs">
+   <div class="tabset" role="tablist" aria-label="Language">
+   <button role="tab" type="button" id="tab-curl" data-lang="curl" aria-selected="true" aria-controls="code">curl</button>
+   <button role="tab" type="button" id="tab-js" data-lang="javascript" aria-selected="false" aria-controls="code" tabindex="-1">JavaScript</button>
+   <button role="tab" type="button" id="tab-py" data-lang="python" aria-selected="false" aria-controls="code" tabindex="-1">Python</button>
+   </div>
+   <button class="copy" data-copy="code" type="button">Copy</button>
+  </div>
+  <pre id="code" role="tabpanel" tabindex="0" aria-labelledby="tab-curl">curl https://api.sortwell.example/v1/clean \
+  -H "Authorization: Bearer $SORTWELL_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"address":"flat 2 , 14 harbour  rd\nbrindlemore  qx7 4tb (blue door!)"}'</pre>
+ </div>
+</section>
+
+<div class="marquee" id="marquee">
+ <p class="sr">Address formats on the parcels: UK, US ZIP, Canada, Netherlands, Germany, Japan, PO box and flat numbers.</p>
+ <div class="run" tabindex="0" role="group" aria-label="Conveyor of parcels">
+  <div class="track">
+   <img src="images/belt.webp" srcset="images/belt-s.webp 1200w, images/belt.webp 2400w" sizes="(max-width:700px) 800px, 1430px" width="2400" height="420" alt="" loading="lazy">
+   <img src="images/belt.webp" srcset="images/belt-s.webp 1200w, images/belt.webp 2400w" sizes="(max-width:700px) 800px, 1430px" width="2400" height="420" alt="" loading="lazy">
+  </div>
+ </div>
+ <button class="copy pause" id="pause" type="button" aria-pressed="false">Pause belt</button>
+</div>
+
+<section id="features">
+ <h2>What goes in, what comes out</h2>
+ <div class="bento">
+  <article class="tile t-holes">
+   <picture><source media="(max-width:700px)" srcset="images/holes-s.webp"><img src="images/holes.webp" width="1500" height="1150" loading="lazy" alt="The yellow cabinet of nine pigeon-holes with brass number plates, clean labels standing in eight of them."></picture>
+   <div><h3>Nine holes, nine routes</h3><div class="holes-pick" id="pick" role="group" aria-label="Pick a hole"></div><p class="out" id="holeout" role="status"></p></div>
+  </article>
+  <article class="tile t-spell">
+   <h3><label for="spell">Spelling put right</label></h3>
+   <input type="text" id="spell" value="14 harbor raod, brindlmoor qx7 4tb" spellcheck="false" autocomplete="off">
+   <p class="out" id="spellout" role="status"></p>
+  </article>
+  <article class="tile t-note" id="notetile">
+   <h3>Notes kept off the label</h3>
+   <div class="parcel-card">8 Tannery Street<br>Wrenford<br>QX6 4PR<div class="sticker" aria-hidden="true">leave with no. 10, the bell is broken</div></div>
+   <button class="btn" id="peel" type="button" aria-pressed="false">Peel the note off</button>
+   <p class="out" id="noteout" role="status"></p>
+  </article>
+  <article class="tile t-held">
+   <h3><label for="held">Unsure is not a guess</label></h3>
+   <input type="text" id="held" value="9 foundry lane, marlstead qx3 8kd" spellcheck="false" autocomplete="off">
+   <p class="out" id="heldout" role="status"></p>
+  </article>
+  <article class="tile blue t-batch">
+   <h3><label for="batch">A batch, one reply each</label></h3>
+   <textarea id="batch" spellcheck="false">41 orchard way penny cross qx2 9ha
+the old dairy, mill ln, hollowby qx5 1ne
+shop 4, 60 canal side qx9 6mw</textarea>
+   <table class="batch"><caption class="sr">Route and result for each line</caption><tbody id="batchout"></tbody></table>
+  </article>
+ </div>
+</section>
+
+<section class="speed">
+ <picture><source media="(max-width:700px)" srcset="images/stamp-s.webp"><img src="images/stamp.webp" width="1500" height="1000" loading="lazy" alt="Close view of the stamp lifting from a label marked CHECKED in blue."></picture>
+ <div>
+  <h2 id="p95head">19 in 20 are back within 140 ms</h2>
+  <p>Sample data: 1,000 requests stacked by how long they took. Each small label is 10 of them.</p>
+  <div id="hist"></div>
+  <p class="read" id="binread" role="status">Point at a stack, or tab to it and use the arrow keys.</p>
+  <details><summary>The figures as a table</summary><table class="data" id="bins"></table></details>
+ </div>
+</section>
+
+<section class="price" id="pricing">
+ <div>
+  <h2>Pay for what you sort</h2>
+  <label for="vol">Requests a month</label>
+  <input id="vol" type="range" min="0" max="10" step="1" value="4">
+  <p class="m" id="volout">50,000 requests</p>
+  <output for="vol" id="total">£29.40</output>
+  <p>a month, sample price</p>
+  <table id="bill"><caption class="sr">How the price is made up</caption><tbody></tbody></table>
+ </div>
+ <div>
+  <dl>
+   <dt>What happens when I go over?</dt><dd>There is nothing to go over. Requests never stop at the free 1,000: each one after it is added to the month's bill at the rate shown, and we email you when the bill passes a sum you choose.</dd>
+   <dt>Can I cap it?</dt><dd>Yes. With a cap on, requests past it get a 429 and you pay no more.</dd>
+   <dt>How do I stop?</dt><dd>Delete your key. You pay for what you used up to then.</dd>
+  </dl>
+  <button class="btn" id="getkey" type="button">Get a test key</button>
+  <p id="keymsg" role="status">No card. The key is shown on the next screen.</p>
+ </div>
+</section>
+
+<section id="status">
+ <h2>The last 90 days</h2>
+ <p id="statline">Sample data: 99.94% of requests succeeded against a target of 99.9%, so 56% of the error budget is used.</p>
+ <div class="meter" role="img" aria-label="Error budget used: 56 percent" id="meter"><i style="width:56%"></i></div>
+ <p class="note" id="budget" style="margin:0 0 24px"></p>
+ <div class="days" id="days" role="group" aria-label="One bar for each day. Arrow keys move between days."></div>
+ <div class="axis"><span>90 days ago</span><span>today</span></div>
+ <p id="day" role="status">Yellow bars are days with trouble. Point at a bar to read it.</p>
+ <ul class="incidents" id="incidents"></ul>
+</section>
+
+<section class="changes" id="changelog">
+ <h2>Changelog</h2>
+ <ul>
+  <li><time datetime="2026-12-15">2026-12-15</time><span>Courier notes now come back in their own field, <code>courier_note</code>.</span></li>
+  <li><time datetime="2026-11-02">2026-11-02</time><span>Batches take 500 addresses, up from 100.</span></li>
+  <li><time datetime="2026-10-09">2026-10-09</time><span>A held reply lists the closest matches.</span></li>
+  <li><time datetime="2026-09-01">2026-09-01</time><span><code>route</code> is now always the digit after the district letters.</span></li>
+ </ul>
+</section>
+</main>
+<footer>
+ <span class="logo">Sortwell</span>
+ <p>An invented company, made for a sample site. Prices, figures and addresses are sample data, and no key is ever issued.</p>
+ <nav aria-label="Footer"><a href="#quickstart">Quickstart</a><a href="#pricing">Pricing</a><a href="#status">Status</a><a href="#changelog">Changelog</a></nav>
+</footer>
+<script src="sortwell.js"></script>
+<script src="frames.js"></script>
+<script src="site.js"></script>
+</body>
+</html>
