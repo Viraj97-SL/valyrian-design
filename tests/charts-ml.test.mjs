@@ -183,7 +183,7 @@ test('text colours reach 4.5:1 on their surfaces', () => {
   const ratio = (a, b) => (Math.max(light(a), light(b)) + 0.05) / (Math.min(light(a), light(b)) + 0.05);
   const worlds = {
     'drift-ridgeline': [['#e9e4da', '#22201d', '#57514a'], ['#232220', '#efeae0', '#b9b2a6']],
-    'live-stream': [['#161412', '#efe8d8', '#b8b0a0'], ['#f2ead6', '#2a241a', '#5d5443']],
+    'live-stream': [['#cdd1cd', '#1d2426', '#4a5456'], ['#3c5966', '#f0f2ef', '#c0ced3'], ['#f2ead6', '#2a241a', '#5d5443']],
     streamgraph: [['#d3cac1', '#271d22', '#584a52'], ['#17111a', '#f1e8ee', '#bcaeb8']],
     'token-inspector': [['#cbcecd', '#17191b', '#41474b'], ['#26292b', '#eceeee', '#b4babd']],
     calibration: [['#c6cbce', '#14181b', '#343c42'], ['#2c3238', '#e9edf0', '#b6c0c7', '#ff8d7c']],

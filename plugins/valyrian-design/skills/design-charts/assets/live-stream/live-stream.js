@@ -39,15 +39,15 @@ export function streamFinding(points, { now, staleAfter = 5, states = {}, unit =
 }
 
 const css = `
-.mlc-live{--case:#1c1a17;--caseink:#efe8d8;--casemute:#b8b0a0;--paper:#f2ead6;--ink:#2a241a;--mute:#5d5443;--grid:rgba(150,70,40,.2);--grid2:rgba(150,70,40,.42);--pen:#173a8c;--ok:#d7ceb6;--slow:#c9801b;--down:#8f1d12;--focus:#ffcf70;
- color:var(--caseink);background:var(--grain),linear-gradient(#2a2723,#161412 60%,#0e0d0c);padding:clamp(.9rem,2.6vw,1.8rem) clamp(.7rem,2.4vw,1.8rem) clamp(.7rem,2vw,1.2rem);border-radius:14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),22px 30px 48px -20px rgba(30,15,5,.7),5px 7px 14px -6px rgba(30,15,5,.6);font-family:'Space Mono ML',ui-monospace,monospace}
-.mlc-live[data-theme=dark]{--paper:#2b2820;--ink:#ece3cc;--mute:#b5ab95;--grid:rgba(240,190,150,.13);--grid2:rgba(240,190,150,.3);--pen:#9cc0ff;--ok:#5a5446;--slow:#e3a23f;--down:#ff7a66}
+.mlc-live{--case:#e6e8e4;--caseink:#1d2426;--casemute:#4a5456;--paper:#f2ead6;--ink:#2a241a;--mute:#5d5443;--grid:rgba(150,70,40,.2);--grid2:rgba(150,70,40,.42);--pen:#173a8c;--ok:#d7ceb6;--slow:#c9801b;--down:#8f1d12;--focus:#8a4b00;--bezel:#9aa2a5;
+ color:var(--caseink);background:var(--grain),linear-gradient(104deg,#fbfcfa 0%,#e6e8e4 40%,#cdd1cd 100%);padding:clamp(.9rem,2.6vw,1.8rem) clamp(.7rem,2.4vw,1.8rem) clamp(.7rem,2vw,1.2rem);border-radius:14px;box-shadow:inset 2px 2px 0 #fff,inset -2px -2px 3px rgba(60,75,80,.3),22px 30px 48px -20px rgba(10,40,45,.55),5px 7px 14px -6px rgba(10,40,45,.4);font-family:'Space Mono ML',ui-monospace,monospace}
+.mlc-live[data-theme=dark]{--case:#2d4450;--caseink:#f0f2ef;--casemute:#c0ced3;--focus:#ffcf70;--bezel:#6d7c83;background:var(--grain),linear-gradient(104deg,#3c5966 0%,#2d4450 40%,#1c2d36 100%);box-shadow:inset 1px 1px 0 rgba(255,255,255,.25),22px 30px 48px -20px #000;--paper:#2b2820;--ink:#ece3cc;--mute:#b5ab95;--grid:rgba(240,190,150,.13);--grid2:rgba(240,190,150,.3);--pen:#9cc0ff;--ok:#5a5446;--slow:#e3a23f;--down:#ff7a66}
 .mlc-live .kicker{font-size:.8rem;color:var(--casemute)}
 .mlc-live .finding{font:700 clamp(1.15rem,.85rem + 1.2vw,1.7rem)/1.25 'Space Mono ML',ui-monospace,monospace;letter-spacing:-.02em;margin:.25rem 0 .3rem;min-height:2.5em}
 .mlc-live .sub{font-size:.8rem;color:var(--casemute)}
-.mlc-live .drum{position:relative;margin-top:.8rem;border-radius:4px;background:var(--grain2),var(--paper);box-shadow:0 0 0 6px #0a0908,0 0 0 7px rgba(255,255,255,.14);overflow:hidden;outline-offset:8px}
+.mlc-live .drum{position:relative;margin-top:.8rem;border-radius:4px;background:var(--grain2),var(--paper);box-shadow:0 0 0 5px var(--bezel),0 0 0 6px rgba(0,0,0,.35),inset 0 0 0 1px rgba(0,0,0,.3);overflow:hidden;outline-offset:8px}
 /* The paper turns over a drum: it falls into shadow at top and bottom. */
-.mlc-live .drum::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(rgba(20,10,0,.34),transparent 13%,transparent 84%,rgba(20,10,0,.4))}
+.mlc-live .drum::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(100deg,rgba(255,250,235,.28),rgba(255,250,235,0) 35%,rgba(30,20,5,.16)),linear-gradient(rgba(20,10,0,.2),transparent 12%,transparent 86%,rgba(20,10,0,.26))}
 .mlc-live .drum.stale{filter:grayscale(1)}
 .mlc-live .stamp{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%) rotate(-6deg);z-index:1;font-weight:700;font-size:clamp(1.2rem,3vw,2.2rem);letter-spacing:.16em;color:var(--down);border:4px double var(--down);padding:.2rem 1rem;background:var(--paper);white-space:nowrap}
 .mlc-live text{font-family:'Space Mono ML',ui-monospace,monospace;font-size:12.5px;fill:var(--mute)}
