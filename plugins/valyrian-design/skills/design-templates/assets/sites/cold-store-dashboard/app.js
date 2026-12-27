@@ -8,21 +8,22 @@ const PART = { compressor: 'Compressors', fans: 'Fans', defrost: 'Defrost', ligh
 const atBack = m => NOW - m / 5;
 const WINDOWS = { all: [0, NOW], night: [atBack(575), atBack(95)], morning: [atBack(95), NOW] };   // 22:00 to 06:00, then on
 const params = new URLSearchParams(location.search);
+const online = () => navigator.onLine && params.get('state') !== 'offline';
 const store = (() => { try { return localStorage; } catch { return null; } })();
 const saved = () => { try { return JSON.parse(store.getItem('hoarfrost')) || {}; } catch { return {}; } };
 
-const state = { room: AJAR.room, t: NOW, margin: DEFAULT_MARGIN, win: WINDOWS.all.slice(), sort: ['id', 1], acks: saved().acks || {}, theme: params.get('theme') || saved().theme || 'dark' };
+const state = { room: AJAR.room, t: NOW, pin: NOW, margin: DEFAULT_MARGIN, win: WINDOWS.all.slice(), sort: ['id', 1], acks: saved().acks || {}, theme: params.get('theme') || saved().theme || 'dark' };
 const save = () => { try { store.setItem('hoarfrost', JSON.stringify({ acks: state.acks, theme: state.theme })); } catch { /* private mode */ } };
 
 const f1 = v => v === null ? 'no reading' : `${v > 0 ? '+' : ''}${v.toFixed(1)}`.replace('-', '−');
 const deg = v => v === null ? 'no reading' : `${f1(v)}°`;
 const kwh = v => `${Math.round(v).toLocaleString('en-GB')} kWh`;
 const dur = m => m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')} min`;
-const STATE = { ok: 'Within limit', rising: 'Close to its limit', breach: 'Over its limit', offline: 'No reading' };
+const STATE = { ok: 'Within limit', rising: 'Warming, close to its limit', breach: 'Over its limit', offline: 'No reading' };
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 
 /* ---------- the miniature: a photograph plus one light pass per room ---------- */
-const plan = $('#plan'), close = $('#close'), stage = $('#stage');
+const plan = $('#plan'), stage = $('#stage');
 let base, lights = {};
 const image = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error(src)); i.src = src; });
 
@@ -34,21 +35,13 @@ function toAlpha(img, w, h) {                        // brightness of a light pa
   x.putImageData(d, 0, 0); return c;
 }
 
-const mix = (a, b, k) => a.map((v, i) => Math.round(v + (b[i] - v) * k));
-const COLD = [40, 165, 255], WARM = [255, 190, 170], HOT = [255, 45, 45];
-function tint(room, i) {
-  const v = room.temp[i];
-  if (v === null) return { rgb: [120, 130, 140], a: .25 };
-  const f = (v - room.set) / state.margin;
-  if (f > 1) return { rgb: HOT, a: 1 };
-  if (f > .5) return { rgb: mix(COLD, WARM, (f - .5) * 2), a: .7 };
-  return { rgb: COLD, a: .62 };
-}
+const TINT = { ok: { rgb: [88, 150, 205], a: .55 }, rising: { rgb: [255, 166, 30], a: .9 }, breach: { rgb: [255, 42, 42], a: 1 }, offline: { rgb: [128, 134, 142], a: .5 } };
+const tint = (room, i) => TINT[status(room, i, state.margin)];
 
 const scratch = document.createElement('canvas');
 function paint() {
   if (!base) return;
-  const W = plan.width, H = plan.height, x = plan.getContext('2d');
+  const W = plan.width, H = plan.height, x = plan.getContext('2d', { alpha: true });
   x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1; x.clearRect(0, 0, W, H); x.drawImage(base, 0, 0, W, H);
   for (const r of data.rooms) {
     const l = lights[r.id]; if (!l) continue;
@@ -66,25 +59,12 @@ function paint() {
   x.globalCompositeOperation = 'source-over';
   const pts = MODEL.rooms[state.room].floor;
   x.beginPath(); pts.forEach(([u, v], i) => x[i ? 'lineTo' : 'moveTo'](u * W, v * H)); x.closePath();
-  x.lineWidth = W / 420; x.strokeStyle = '#E8EDF2'; x.stroke();
-  paintClose();
-}
-
-function paintClose() {
-  if (!close.offsetParent) return;
-  const r = MODEL.rooms[state.room], pts = [...r.floor, ...r.top];
-  const us = pts.map(p => p[0] * plan.width), vs = pts.map(p => p[1] * plan.height);
-  let w = (Math.max(...us) - Math.min(...us)) * 1.08, h = w * .75;
-  const tall = (Math.max(...vs) - Math.min(...vs)) * 1.04;
-  if (tall > h) { h = tall; w = h / .75; }
-  const cx = (Math.max(...us) + Math.min(...us)) / 2, cy = (Math.max(...vs) + Math.min(...vs)) / 2;
-  close.width = 780; close.height = 585;
-  const x = close.getContext('2d'); x.drawImage(plan, cx - w / 2, cy - h / 2, w, h, 0, 0, 780, 585);
+  x.lineWidth = W / 320; x.strokeStyle = state.theme === 'light' ? '#0E1116' : '#E8EDF2'; x.stroke();
 }
 
 async function loadModel() {
   stage.dataset.state = 'loading'; $('#stagemsg').textContent = 'Loading the model';
-  const small = Math.min(innerWidth, 1800) * devicePixelRatio < 1000 ? '-s' : '';
+  const small = innerWidth <= 700 ? '-s' : '';
   try {
     if (params.get('state') === 'loading') return;
     if (params.get('state') === 'error') throw new Error('asked for');
@@ -158,8 +138,8 @@ function roomPanel() {
   st.textContent = v === null ? `No reading since ${clock(atBack(GAP.from))}. Last was ${deg(last.value)}.` : STATE[s];
   const comp = r.id === FAULT.room && minutesBeforeNow(i) <= FAULT.from && minutesBeforeNow(i) >= FAULT.to ? 'Stopped, fault' : r.defrost[i] ? 'Defrosting' : r.running[i] ? 'Running' : 'Resting';
   $('#r-facts').innerHTML = `<dt>Set point</dt><dd>${deg(r.set)}</dd><dt>Limit</dt><dd>${deg(limitOf(r, state.margin))}</dd><dt>Door</dt><dd>${r.door[i] ? 'Open' : 'Shut'}</dd><dt>Compressor</dt><dd>${comp}</dd><dt>Over limit, 48 h</dt><dd>${dur(minutesOver(r, state.margin))}</dd><dt>Energy, 48 h</dt><dd>${kwh(energy(r))}</dd>`;
-  $('#walkname').textContent = `${r.name} ${v === null ? '' : deg(v)}`;
-  close.setAttribute('aria-label', `Close view of ${r.name}, ${deg(v)}, ${STATE[s]}`);
+  $('#walkname').textContent = r.name;
+  action(r);
 }
 
 function tagText() {
@@ -171,33 +151,76 @@ function tagText() {
   }
 }
 
+const opened = new Set();
+let allEarlier = false;
+const noteOf = key => state.acks[key]?.note ?? state.acks[`n:${key}`] ?? '';
+const say = t => { $('#say').textContent = t; };
+
+function key(label, fn, cls = '') {
+  const b = document.createElement('button'); b.type = 'button'; b.className = `key ${cls}`; b.textContent = label; b.onclick = () => fn(b); return b;
+}
+function acknowledge(a, b) {
+  if (b.getAttribute('aria-busy')) return;
+  b.setAttribute('aria-busy', 'true'); b.textContent = 'Saving';
+  setTimeout(() => { state.acks[a.key] = { at: clock(NOW), note: noteOf(a.key) }; save(); queue(); roomPanel(); say('Alarm acknowledged. Undo is beside it.'); }, 450);
+}
+function unacknowledge(a) {
+  state.acks[`n:${a.key}`] = noteOf(a.key); delete state.acks[a.key]; save(); queue(); roomPanel(); say('Acknowledgement removed');
+}
+function controls(a, host) {
+  const acts = document.createElement('div'); acts.className = 'acts';
+  const ack = state.acks[a.key];
+  if (ack) {
+    acts.insertAdjacentHTML('beforeend', `<span class="done">Acknowledged ${ack.at}</span>`);
+    acts.append(key('Undo', () => unacknowledge(a)));
+  } else acts.append(key('Acknowledge', b => acknowledge(a, b), 'primary'));
+  const note = noteOf(a.key);
+  const noteBtn = key(note ? 'Edit note' : 'Add note', () => {
+    const ta = document.createElement('textarea'); ta.setAttribute('aria-label', `Note for ${a.title}`); ta.value = noteOf(a.key);
+    ta.oninput = () => { if (state.acks[a.key]) state.acks[a.key].note = ta.value; else state.acks[`n:${a.key}`] = ta.value; save(); };
+    host.querySelector('.note')?.remove(); host.append(ta); ta.focus(); noteBtn.disabled = true;
+  });
+  acts.append(noteBtn, key('Show', () => { select(a.room); setTime(a.ongoing ? NOW : a.end); }));
+  host.append(acts);
+  if (note) { const p = document.createElement('p'); p.className = 'note'; p.textContent = `Note: ${note}`; host.append(p); }
+}
+
 function queue() {
-  const ol = $('#queue'), list = events();
-  if (!list.length) { ol.innerHTML = `<li><h3>No alarms at this limit</h3><p>No room stayed more than ${state.margin.toFixed(1)}° above its set point for 15 minutes in the last 48 hours.</p></li>`; return; }
-  ol.replaceChildren(...list.map(a => {
-    const li = document.createElement('li'), ack = state.acks[a.key];
-    li.dataset.k = a.ongoing ? 'live' : 'past';
-    li.innerHTML = `<h3>${a.title}</h3><p>${a.body}</p><div class="acts"></div>`;
-    const acts = li.querySelector('.acts');
-    const key = (label, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'key'; b.textContent = label; b.onclick = () => fn(b); acts.append(b); return b; };
-    if (ack) {
-      acts.insertAdjacentHTML('beforeend', `<span class="done">Acknowledged ${ack.at}</span>`);
-      key('Undo', () => { delete state.acks[a.key]; save(); queue(); $('#say').textContent = 'Acknowledgement removed'; });
-    } else key('Acknowledge', b => {
-      b.setAttribute('aria-busy', 'true'); b.textContent = 'Saving';
-      setTimeout(() => { state.acks[a.key] = { at: clock(NOW), note: li.querySelector('textarea')?.value || '' }; save(); queue(); $('#say').textContent = 'Alarm acknowledged'; }, 450);
-    });
-    key('Show', () => { select(a.room); setTime(a.ongoing ? NOW : a.end); });
-    const noteBtn = key(ack?.note ? 'Edit note' : 'Add note', () => {
-      if (li.querySelector('textarea')) return;
-      const ta = document.createElement('textarea'); ta.setAttribute('aria-label', `Note for ${a.title}`); ta.value = state.acks[a.key]?.note || state.acks[`n:${a.key}`] || '';
-      ta.oninput = () => { if (state.acks[a.key]) state.acks[a.key].note = ta.value; else state.acks[`n:${a.key}`] = ta.value; save(); };
-      li.append(ta); ta.focus(); noteBtn.disabled = true;
-    });
-    const note = ack?.note || state.acks[`n:${a.key}`];
-    if (note) { const p = document.createElement('p'); p.textContent = `Note: ${note}`; li.append(p); }
-    return li;
-  }));
+  const list = events(), open = list.filter(a => a.ongoing), past = list.filter(a => !a.ongoing);
+  const gapFrom = atBack(GAP.from), gapTo = atBack(GAP.to);
+  past.push({ key: 'gap', room: GAP.room, start: gapFrom, end: gapTo, title: `${byId[GAP.room].name} sensor silent`, body: `${when(gapFrom)} to ${clock(gapTo)}. No reading for ${dur(GAP.from - GAP.to)}.` });
+  past.sort((a, b) => b.start - a.start);
+
+  $('#queue').replaceChildren(...(open.length ? open.map(a => {
+    const li = document.createElement('li'); li.dataset.k = 'live';
+    li.innerHTML = `<h3>${a.title}</h3><p>${a.body}</p>`; controls(a, li); return li;
+  }) : [Object.assign(document.createElement('li'), { innerHTML: `<h3>Nothing open</h3><p>No room has been more than ${state.margin.toFixed(1)}° above its set point for the last 15 minutes.</p>` })]));
+
+  const shown = allEarlier ? past : past.slice(0, 3);
+  const items = shown.map(a => {
+    const li = document.createElement('li'), d = document.createElement('details');
+    d.open = opened.has(a.key); d.ontoggle = () => { d.open ? opened.add(a.key) : opened.delete(a.key); };
+    d.innerHTML = `<summary><span>${byId[a.room].name}${a.key === 'gap' ? ' sensor' : ''}</span><span>${clock(a.start)}${state.acks[a.key] ? ' ✓' : ''}</span></summary><p>${a.key === 'gap' ? '' : `${a.title}. `}${a.body}</p>`;
+    if (a.key === 'gap') d.append(key('Show', () => { select(a.room); setTime((a.start + a.end) / 2); }));
+    else controls(a, d);
+    li.append(d); return li;
+  });
+  if (past.length > 3) { const li = document.createElement('li'); li.append(key(allEarlier ? 'Show fewer' : `Show ${past.length - 3} more`, () => { allEarlier = !allEarlier; queue(); }, 'quiet')); items.push(li); }
+  $('#history').replaceChildren(...items);
+}
+
+/* what to do about the chosen room, for someone standing in front of it */
+function action(r) {
+  const host = $('#r-action'), s = status(r, state.t, state.margin);
+  const open = events().find(a => a.room === r.id && a.ongoing);
+  let text;
+  if (r.temp[state.t] === null) text = 'Check the sensor and read the room by hand.';
+  else if (state.t !== NOW) text = `This is ${when(state.t).toLowerCase()}, not now.`;
+  else if (open) text = (r.id === AJAR.room && r.door[NOW] ? 'Close the door' : 'Check the cooler') + (state.acks[open.key] ? '.' : ', then acknowledge.');
+  else if (s === 'rising') text = 'Look again in ten minutes. Check the door.';
+  else text = 'Nothing to do here.';
+  host.innerHTML = `<p class="todo">${text}</p>`;
+  if (open && state.t === NOW) controls(open, host);
 }
 
 function limitPanel() {
@@ -225,14 +248,22 @@ $('#rooms').addEventListener('click', e => {
 /* ---------- state changes ---------- */
 let charts = null;
 function moment() {
-  document.body.classList.toggle('past', state.t !== NOW);
-  $('#nowtext').textContent = state.t === NOW ? `Live ${clock(NOW)}` : `Replaying ${when(state.t)}`;
+  const live = state.t === NOW;
+  document.body.classList.toggle('past', !live || !online());
+  $('#nowtext').textContent = !online() ? `Last reading ${clock(NOW)}` : live ? `Live ${clock(NOW)}` : `Replaying ${when(state.t)}`;
   $('#time').value = state.t; $('#time').setAttribute('aria-valuetext', when(state.t)); $('#timeout').textContent = when(state.t);
   $('#golive').disabled = state.t === NOW;
   $('#plantcap').textContent = `Plant room. Frozen 2 lost its compressor from ${clock(atBack(FAULT.from))} to ${clock(atBack(FAULT.to))} and was back below its limit before ${clock(atBack(FAULT.to - 60))}.`;
   headline(); roomPanel(); tagText(); paint(); charts?.cursor();
 }
-const setTime = i => { state.t = Math.max(0, Math.min(NOW, Math.round(i))); moment(); table(); };
+const clamp = i => Math.max(0, Math.min(NOW, Math.round(i)));
+const setTime = i => { state.t = state.pin = clamp(i); moment(); table(); };
+let frame = 0;
+function preview(i) {                                   // hover: look, without moving the pinned moment
+  const t = i === null ? state.pin : clamp(i);
+  if (t === state.t) return;
+  state.t = t; cancelAnimationFrame(frame); frame = requestAnimationFrame(() => { moment(); table(); });
+}
 function select(id) { state.room = id; moment(); table(); charts?.update('room'); }
 function setWindow(a, b, name) {
   state.win = [Math.round(a), Math.round(b)];
@@ -245,6 +276,7 @@ let timer = 0;
 function stop() { clearInterval(timer); timer = 0; $('#play').textContent = 'Replay'; $('#play').setAttribute('aria-pressed', 'false'); }
 $('#play').onclick = () => {
   if (timer) return stop();
+  stop();
   if (state.t === NOW) setTime(0);
   $('#play').textContent = 'Pause'; $('#play').setAttribute('aria-pressed', 'true');
   timer = setInterval(() => { setTime(state.t + 3); if (state.t === NOW) stop(); }, 120);
@@ -259,21 +291,49 @@ function theme() {
   document.documentElement.dataset.theme = state.theme;
   $('#theme').setAttribute('aria-checked', state.theme === 'light');
 }
-$('#theme').onclick = () => { state.theme = state.theme === 'light' ? 'dark' : 'light'; theme(); save(); charts?.retheme(); };
+$('#theme').onclick = () => { state.theme = state.theme === 'light' ? 'dark' : 'light'; theme(); save(); paint(); charts?.retheme(); };
 
-const net = () => { $('#offline').hidden = navigator.onLine && params.get('state') !== 'offline'; };
+const net = () => { $('#offline').hidden = online(); moment(); };
 addEventListener('online', net); addEventListener('offline', net);
-addEventListener('resize', () => { placeTags(); paint(); charts?.resize(); });
+let width = innerWidth;
+addEventListener('resize', () => { placeTags(); paint(); if (innerWidth !== width) { width = innerWidth; charts?.resize(); } });
 
-theme(); net(); limitPanel(); queue(); table(); moment(); loadModel();
+/* walking the rooms: a list, and a sideways swipe on the room card or the model */
+$('#pick').onclick = () => {
+  $('#sheetlist').replaceChildren(...data.rooms.map(r => {
+    const li = document.createElement('li'), v = r.temp[NOW], s = status(r, NOW, state.margin);
+    const b = key('', () => { select(r.id); $('#sheet').close(); });
+    b.innerHTML = `<span>${r.name}</span><span data-s="${s}">${deg(v)}${s === 'breach' ? ' over' : s === 'rising' ? ' warming' : ''}</span>`;
+    if (r.id === state.room) b.setAttribute('aria-current', 'true');
+    li.append(b); return li;
+  }));
+  $('#sheet').showModal();
+};
+for (const el of [$('.room'), stage]) {
+  let from = null;
+  el.addEventListener('touchstart', e => { from = [e.touches[0].clientX, e.touches[0].clientY]; }, { passive: true });
+  el.addEventListener('touchend', e => {
+    if (!from) return;
+    const dx = e.changedTouches[0].clientX - from[0], dy = e.changedTouches[0].clientY - from[1]; from = null;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.8) step(dx < 0 ? 1 : -1);
+  });
+}
+
+/* states that can be asked for with ?state=, so each can be seen and tested */
+if (params.get('state') === 'empty') { state.margin = 9; $('#margin').value = 9; }
+if (params.get('state') === 'nodata') { state.room = GAP.room; state.t = state.pin = atBack((GAP.from + GAP.to) / 2); }
+theme(); $('#offline').hidden = online(); limitPanel(); queue(); table(); moment(); loadModel();
 
 async function loadCharts() {
+  if (params.get('state') === 'loading') return;
   try {
     const { mount } = await import('./charts.js');
-    charts = mount({ data, hours, byId, state, setTime, select, setWindow, f1, deg, kwh, css, PART });
+    charts = mount({ data, hours, byId, state, setTime, preview, select, setWindow, f1, deg, kwh, dur, css, PART });
   } catch (e) {
     console.warn(e);
-    document.querySelectorAll('.chart').forEach(c => { c.innerHTML = '<p>This chart did not load. The table below has the same figures. <button type="button" class="key">Try again</button></p>'; c.querySelector('button').onclick = () => location.reload(); });
+    document.querySelectorAll('.chart').forEach(c => { c.innerHTML = '<p class="wait">This chart did not load. Try again, or read the rooms table. <button type="button" class="key">Try again</button></p>'; c.querySelector('button').onclick = () => location.reload(); });
   }
 }
-loadCharts();
+/* the chart library is large: fetch it when the charts are nearly in view */
+const near = new IntersectionObserver((es) => { if (es.some(e => e.isIntersecting)) { near.disconnect(); loadCharts(); } }, { rootMargin: '300px' });
+document.querySelectorAll('.chart').forEach(c => near.observe(c));

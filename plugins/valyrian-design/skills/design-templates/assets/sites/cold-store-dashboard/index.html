@@ -7,6 +7,7 @@
 <meta name="description" content="A cold store seen from above, with every room lit by its own temperature. Sample data.">
 <link rel="preload" href="fonts/sofiasanscondensed.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
+<style>@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}</style>
 </head>
 <body>
 <a class="skip" href="#alarms">Skip to alarms</a>
@@ -16,7 +17,7 @@
   <p class="now"><span class="live" id="livedot" aria-hidden="true"></span><span id="nowtext">Live 07:35</span></p>
   <button type="button" class="switch" role="switch" id="theme" aria-checked="false"><span class="knob" aria-hidden="true"></span><span class="swl">Light</span></button>
 </header>
-<p class="banner" id="offline" role="status" hidden>No connection. These figures were last updated at 07:35 and are not changing.</p>
+<p class="banner" id="offline" role="status" hidden>Offline. The last reading arrived at <b>07:35</b>. Nothing on this page is changing.</p>
 <noscript><p class="banner">This page needs JavaScript to draw the store. At 07:35 in this sample, the Dairy door had been open for 40 minutes.</p></noscript>
 
 <main>
@@ -26,7 +27,7 @@
     <section class="cell model" aria-labelledby="h-model">
       <h2 id="h-model" class="vh">The store from above</h2>
       <div class="stage" id="stage" data-state="loading">
-        <canvas id="plan" role="img" aria-label="Cutaway model of the cold store, each room lit by its temperature"></canvas>
+        <canvas id="plan" width="1800" height="1238" role="img" aria-label="Cutaway model of the cold store, each room lit by its temperature"></canvas>
         <div id="tags"></div>
         <p class="stagemsg" id="stagemsg">Loading the model</p>
       </div>
@@ -48,7 +49,9 @@
 
     <section class="cell alarms" aria-labelledby="h-alarms" id="alarms" tabindex="-1">
       <h2 id="h-alarms">Alarms</h2>
-      <ol id="queue"></ol>
+      <ol id="queue" aria-label="Open now"></ol>
+      <h3 class="sub" id="h-earlier">Earlier</h3>
+      <ol id="history" aria-labelledby="h-earlier"></ol>
       <p class="vh" aria-live="polite" id="say"></p>
     </section>
 
@@ -56,22 +59,19 @@
       <h2 id="h-room">Room</h2>
       <p class="big"><span id="r-temp">--</span><small>°C</small></p>
       <p id="r-state" class="state"></p>
+      <div id="r-action"></div>
       <dl id="r-facts"></dl>
-    </section>
-
-    <section class="cell walk" aria-label="Walk the rooms">
-      <canvas id="close" role="img" aria-label="Close view of the selected room"></canvas>
     </section>
 
     <section class="cell heat">
       <h2 id="h-heat">Every room, every hour</h2>
-      <div class="chart" id="c-heat" tabindex="0" role="group" aria-labelledby="h-heat" aria-describedby="keys"></div>
+      <div class="chart" id="c-heat" tabindex="0" role="group" aria-labelledby="h-heat" aria-describedby="keys"><p class="wait">Drawing the chart</p></div>
       <details><summary>Table</summary><div class="scroll" id="t-heat"></div></details>
     </section>
 
     <section class="cell swarm">
       <h2 id="h-swarm">How far each room wandered</h2>
-      <div class="chart" id="c-swarm" tabindex="0" role="group" aria-labelledby="h-swarm" aria-describedby="keys"></div>
+      <div class="chart" id="c-swarm" tabindex="0" role="group" aria-labelledby="h-swarm" aria-describedby="keys"><p class="wait">Drawing the chart</p></div>
       <details><summary>Table</summary><div class="scroll" id="t-swarm"></div></details>
     </section>
 
@@ -83,7 +83,7 @@
         <button type="button" class="key" data-win="morning" aria-pressed="false">Since 06:00</button>
         <span id="brushhint">or drag across the chart</span>
       </div>
-      <div class="chart" id="c-range" tabindex="0" role="group" aria-labelledby="h-range" aria-describedby="keys"></div>
+      <div class="chart" id="c-range" tabindex="0" role="group" aria-labelledby="h-range" aria-describedby="keys"><p class="wait">Drawing the chart</p></div>
       <details><summary>Table</summary><div class="scroll" id="t-range"></div></details>
     </section>
 
@@ -94,13 +94,13 @@
 
     <section class="cell energy">
       <h2 id="h-energy">Power and the weather</h2>
-      <div class="chart" id="c-energy" tabindex="0" role="group" aria-labelledby="h-energy" aria-describedby="keys"></div>
+      <div class="chart" id="c-energy" tabindex="0" role="group" aria-labelledby="h-energy" aria-describedby="keys"><p class="wait">Drawing the chart</p></div>
       <details><summary>Table</summary><div class="scroll" id="t-energy"></div></details>
     </section>
 
     <section class="cell flow">
       <h2 id="h-flow">Where the electricity went</h2>
-      <div class="chart" id="c-flow" tabindex="0" role="group" aria-labelledby="h-flow" aria-describedby="keys"></div>
+      <div class="chart" id="c-flow" tabindex="0" role="group" aria-labelledby="h-flow" aria-describedby="keys"><p class="wait">Drawing the chart</p></div>
       <details><summary>Table</summary><div class="scroll" id="t-flow"></div></details>
     </section>
 
@@ -119,9 +119,14 @@
 
 <nav class="walkbar" aria-label="Walk the rooms">
   <button type="button" class="key" id="prev">Previous</button>
-  <p id="walkname" aria-live="polite"></p>
-  <button type="button" class="key" id="next">Next room</button>
+  <button type="button" class="key" id="pick" aria-haspopup="dialog"><span id="walkname"></span><small>All rooms</small></button>
+  <button type="button" class="key" id="next">Next</button>
 </nav>
+<dialog id="sheet" aria-labelledby="h-sheet">
+  <h2 id="h-sheet">Rooms</h2>
+  <ul id="sheetlist"></ul>
+  <form method="dialog"><button class="key">Close</button></form>
+</dialog>
 
 <footer>
   <p><strong>Hoarfrost</strong> is an invented product and Unit 4 is an invented building. Every figure comes from one simulation written for this page.</p>

@@ -35,11 +35,12 @@ def pack(src):
     im = load('model')
     if im:
         im = im.convert('RGBA')
-        box = im.getchannel('A').point(lambda a: 255 if a > 6 else 0).getbbox()
         meta = json.load(open(f'{src}/model.json'))
         W, H = im.size
-        pad = 8
-        box = (max(0, box[0] - pad), max(0, box[1] - pad), min(W, box[2] + pad), min(H, box[3] + pad))
+        alpha = im.getchannel('A')
+        solid = alpha.point(lambda a: 255 if a > 235 else 0).getbbox()          # the building itself
+        px, py = round((solid[2] - solid[0]) * .055), round((solid[3] - solid[1]) * .08)
+        box = (max(0, solid[0] - px), max(0, solid[1] - py), min(W, solid[2] + px), min(H, solid[3] + py))
         cw, ch = box[2] - box[0], box[3] - box[1]
         def remap(p):
             return [round((p[0] * W - box[0]) / cw, 4), round((p[1] * H - box[1]) / ch, 4)]
@@ -47,6 +48,13 @@ def pack(src):
             r['floor'] = [remap(p) for p in r['floor']]; r['top'] = [remap(p) for p in r['top']]; r['label'] = remap(r['label'])
         meta['plant'] = [remap(p) for p in meta['plant']]
         c = im.crop(box)
+        import numpy as np
+        a = np.asarray(c).astype('float32')
+        ramp = lambda n, m: np.clip(np.minimum(np.arange(n), np.arange(n)[::-1]) / m, 0, 1) ** 1.6
+        feather = ramp(c.height, py)[:, None] * ramp(c.width, px)[None, :]
+        soft = a[..., 3] < 235                                                  # only the shadow fades
+        a[..., 3] = np.where(soft, a[..., 3] * feather, a[..., 3])
+        c = Image.fromarray(a.round().astype('uint8'), 'RGBA')
         for name, w, q in (('model', 1800, 84), ('model-s', 900, 78)):
             save(c.resize((w, round(w * ch / cw)), Image.LANCZOS), name, q)
         meta['ratio'] = round(cw / ch, 4)
@@ -66,6 +74,9 @@ def pack(src):
             im = im.convert('RGB')
             save(im.resize((w, round(w * im.height / im.width)), Image.LANCZOS), n, q)
             save(im.resize((s, round(s * im.height / im.width)), Image.LANCZOS), n + '-s', q - 4)
+    for n in ('panel-dark', 'panel-light'):
+        im = load(n)
+        if im: save(im.convert('RGBA').resize((384, 384), Image.LANCZOS), n, 88)
     total = sum(os.path.getsize(os.path.join(out, f)) for f in os.listdir(out))
     print('images', len(os.listdir(out)), 'files', round(total / 1024), 'KB')
 
@@ -73,9 +84,9 @@ if '--pack' in argv:
     pack(argv[argv.index('--pack') + 1]); sys.exit()
 
 SHOT = arg('shot', 'model'); OUT = arg('out', 'renders'); SCALE = arg('scale', 1.0)
-SIZE = {'model': (2400, 1700), 'lights': (900, 638), 'plant': (1600, 1100), 'frost': (1600, 1100)}[SHOT]
+SIZE = {'model': (2400, 1700), 'lights': (900, 638), 'plant': (1600, 1100), 'frost': (1600, 1100), 'panel': (768, 768)}[SHOT]
 W, H = round(SIZE[0] * SCALE), round(SIZE[1] * SCALE)
-SPP = arg('spp', {'model': 72, 'lights': 32, 'plant': 72, 'frost': 80}[SHOT])
+SPP = arg('spp', {'model': 72, 'lights': 32, 'plant': 72, 'frost': 80, 'panel': 48}[SHOT])
 random.seed(11)
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -601,7 +612,7 @@ def room_lamps():
         out[k] = area('lamp ' + k, (cx, cy + .5, 3.7), (cx, cy + .5, 0), (x1 - x0) * .72, 1, size_y=(y1 - y0) * .72, spread=math.radians(105))
     return out
 
-MODEL_CAM = dict(target=(15, 8.6, 0), az=-17, el=50, dist=150, lens=145)
+MODEL_CAM = dict(target=(15, 8.6, 0), az=-17, el=50, dist=150, lens=132)
 
 def model_shot():
     building()
@@ -735,5 +746,39 @@ def frost_shot():
     camera(target=(-.06, 0, -.02), az=-24, el=9, dist=3.1, lens=85, fstop=.45, focus=(-.02, -.12, 0))
     render('frost')
 
+def round_slab(half, r, z0, z1, m, bevel):
+    bm = bmesh.new(); ring = []
+    for cx, cy, a0 in ((1, 1, 0), (-1, 1, 90), (-1, -1, 180), (1, -1, 270)):
+        for i in range(10):
+            a = math.radians(a0 + i * 10)
+            ring.append((cx * (half - r) + r * math.cos(a), cy * (half - r) + r * math.sin(a)))
+    lo = [bm.verts.new((x, y, z0)) for x, y in ring]; hi = [bm.verts.new((x, y, z1)) for x, y in ring]
+    bm.faces.new(hi); bm.faces.new(lo)
+    for i in range(len(ring)): bm.faces.new((lo[i], lo[(i + 1) % len(ring)], hi[(i + 1) % len(ring)], hi[i]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    top = [e for e in bm.edges if all(abs(v.co.z - z1) < 1e-6 for v in e.verts)]
+    bmesh.ops.bevel(bm, geom=top, offset=bevel, segments=4, affect='EDGES', profile=.6)
+    return inst(from_bm('slab', bm, m, True), (0, 0, 0))
+
+def panel_shot():
+    """One insulated panel seen square on, used as a nine-slice frame. 192 css px wide, 1 unit = 1 px."""
+    for name, sheet, seal, capc in (('panel-dark', (.0052, .0085, .0145), (.011, .014, .019), (.035, .048, .068)),
+                                    ('panel-light', (.72, .76, .81), (.075, .085, .1), (.45, .49, .55))):
+        for o in list(sc.collection.objects): bpy.data.objects.remove(o)
+        MESHES.clear()
+        round_slab(95, 8, 0, 3.6, mat(name + 'seal', seal, .5, rvary=.06), 2.2)
+        round_slab(90.6, 5, 3.0, 5.2, mat(name + 'sheet', sheet, .42), 1.1)
+        capm = mat(name + 'cap', capc, .34)
+        for x in (-83, 83):
+            for y in (-83, 83):
+                cyl((x, y, 5.5), 3.4, 1.0, capm, bevel=.45)
+                cyl((x, y, 6.05), 1.25, .1, dark, seg=6, bevel=0)
+        sc.render.film_transparent = True; sc.render.image_settings.color_mode = 'RGBA'
+        sc.view_settings.view_transform = 'Standard'; sc.view_settings.look = 'None'
+        world((1, 1, 1) if 'light' in name else (.45, .65, 1), .8 if 'light' in name else .4)
+        area('key', (-160, 190, 220), (0, 0, 0), 120, 480000 if 'light' in name else 240000, (1, .97, .94))
+        cam = camera((0, 0, 0), 0, 90, 600, 50); cam.data.type = 'ORTHO'; cam.data.ortho_scale = 192
+        render(name)
+
 os.makedirs(OUT, exist_ok=True)
-{'model': model_shot, 'lights': model_shot, 'plant': plant_shot, 'frost': frost_shot}[SHOT]()
+{'panel': panel_shot, 'model': model_shot, 'lights': model_shot, 'plant': plant_shot, 'frost': frost_shot}[SHOT]()
