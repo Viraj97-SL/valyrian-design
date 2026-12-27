@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Safe dial</title>
+<style>
+  html, body { height: 100%; margin: 0; background: #161c26; }
+  #stage { height: 100vh; height: 100dvh; }
+</style>
+</head>
+<body>
+<main id="stage"></main>
+<script type="module">
+  import { mount } from './safe-dial.js';
+  // A sample code, checked here only because this is a demonstration. A real page passes verify() and asks its server.
+  const safe = mount(document.getElementById('stage'), { length: 4, code: '2580', label: 'Enter the code', note: 'Sample code 2 5 8 0' });
+  if (location.search === '?test') window.__piece = safe;
+</script>
+</body>
+</html>
