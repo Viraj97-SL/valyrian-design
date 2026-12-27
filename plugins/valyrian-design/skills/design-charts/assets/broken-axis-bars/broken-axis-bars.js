@@ -14,7 +14,7 @@ export function clean(raw) {
 export function breakFor(rows) {
   const [first, second] = rows.filter((r) => r.value !== null).map((r) => r.value);
   if (!(second > 0) || first < second * 4) return null;
-  return { start: second * 1.45, end: first - second * 0.2 };
+  return { start: second * 1.7, end: first - second * 0.2 };
 }
 
 const second = (rows) => rows.filter((r) => r.value !== null)[1].value;
@@ -29,14 +29,19 @@ export function wrap(name, max) {
   }, []).join('\n');
 }
 
+/** A ratio no finer than a reader can check against two rounded labels: "about 40", or "2.5". */
+export function about(ratio) {
+  if (ratio < 10) return ratio.toFixed(1).replace(/\.0$/, '');
+  return `about ${ratio < 20 ? Math.round(ratio) : number(5 * Math.round(ratio / 5))}`;
+}
+
 export function finding(data) {
   const unit = data.unit ?? 'units';
   const [a, b] = data.rows.filter((r) => r.value !== null);
   if (!b) return `${a.name}: ${number(a.value)} ${unit}`;
   if (a.value === b.value) return `${a.name} and ${b.name} lead with ${number(a.value)} ${unit} each`;
   if (b.value > 0 && a.value >= b.value * 1.5) {
-    const ratio = a.value / b.value;
-    return `${a.name} uses ${ratio >= 10 ? Math.round(ratio) : ratio.toFixed(1)} times as many ${unit} as the next customer`;
+    return `${a.name} uses ${about(a.value / b.value)} times as many ${unit} as the next customer`;
   }
   return `${a.name} is highest at ${number(a.value)} ${unit}, ahead of ${b.name} at ${number(b.value)}`;
 }

@@ -33,6 +33,7 @@ test('every theme reaches 4.5:1 for text and 3:1 for marks, and keeps series apa
       if (!t) continue;
       const worst = (colour) => Math.min(...[t.base, ...t.surfaces].map((s) => contrast(colour, s)));
       for (const key of ['ink', 'muted', 'accent']) assert.ok(worst(t[key]) >= 4.5, `${id} ${mode} ${key} ${worst(t[key]).toFixed(2)}`);
+      if (t.riso) assert.ok(contrast(t.riso.over, t.riso.pink) >= 4.5, 'ink on the pink tile');
       for (const c of [...t.series, ...t.ramp, ...(t.line ?? [])]) assert.ok(worst(c) >= 3, `${id} ${mode} ${c} ${worst(c).toFixed(2)}`);
       assert.ok(separation(t.series) >= 0.08, `${id} ${mode} series are too close for some readers`);
     }
@@ -163,7 +164,7 @@ test('the tree sums its branches and drops what has no cost', () => {
 
 test('the axis breaks only when one bar dwarfs the rest', () => {
   const data = bars.clean(json('broken-axis-bars/data.json'));
-  assert.equal(bars.finding(data), 'Harbour Freight Desk uses 41 times as many requests as the next customer');
+  assert.equal(bars.finding(data), 'Harbour Freight Desk uses about 40 times as many requests as the next customer');
   const tear = bars.breakFor(data.rows);
   assert.ok(tear.start > data.rows[1].value && tear.end < data.rows[0].value);
   const rows = (...values) => bars.clean({ unit: 'requests', rows: values.map((value, i) => ({ name: `C${i}`, value })) });
@@ -275,4 +276,14 @@ test('a pointer on the calendar finds its day, however ECharts hands back the ti
   const time = Date.parse('2026-03-13');
   for (const answer of [time, [time]]) assert.equal(data.days[calendar.spec.locate(data, { convertFromPixel: () => answer }, [0, 0])][0], '2026-03-13');
   assert.equal(calendar.spec.locate(data, { convertFromPixel: () => NaN }, [0, 0]), null);
+});
+
+test('ratios are no finer than the labels beside them', () => {
+  assert.deepEqual([1.5, 2, 9.94, 12.4, 40.504, 1234].map(bars.about), ['1.5', '2', '9.9', 'about 12', 'about 40', 'about 1,235']);
+});
+
+test('a year is drawn as two halves that meet at a month', () => {
+  const data = calendar.clean(json('calendar-heatmap/data.json'));
+  assert.deepEqual(calendar.halves(data.days), [['2026-01-01', '2026-06-30'], ['2026-07-01', '2026-12-31']]);
+  assert.equal(calendar.halves(data.days.slice(0, 60)).length, 1);
 });

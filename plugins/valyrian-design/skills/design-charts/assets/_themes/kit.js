@@ -39,7 +39,7 @@ export function createChart(host, spec, options = {}) {
   const themeId = options.theme ?? spec.theme;
   const wanted = () => (options.mode && options.mode !== 'auto' ? options.mode : dark.matches ? 'dark' : 'light');
 
-  const root = el('figure', `vc vc--${themeId}${options.frame ? ' vc--framed' : ''}`, host);
+  const root = el('figure', `vc vc--${themeId} vc-id--${spec.id}${options.frame ? ' vc--framed' : ''}`, host);
   const { echarts } = spec;
   const object = el('div', 'vc-object', root);
   for (let i = 0; i < 4; i += 1) el('i', 'vc-screw', object).setAttribute('aria-hidden', 'true');

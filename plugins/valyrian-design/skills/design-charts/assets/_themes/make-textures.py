@@ -154,13 +154,13 @@ def bezel(name, albedo, size=480, width=54, radius=66, groove=True, inner=None, 
     Image.fromarray(rgba, 'RGBA').save(OUT / f'{name}.webp', quality=90, method=6)
 
 
-def screw(name, albedo, turn, size=96):
+def screw(name, albedo, turn, size=96, slotted=True):
     y, x = (np.mgrid[0:size * 3, 0:size * 3] + 0.5) / (size * 1.5) - 1
     r = np.hypot(x, y)
     height = np.sqrt(np.clip(0.86 ** 2 * 1.9 - r ** 2, 0, None)) - np.sqrt(0.86 ** 2 * 0.9)
     height = np.where(r < 0.86, height, 0)
     across = np.abs(x * np.sin(turn) - y * np.cos(turn))
-    slot = np.clip((0.13 - across) / 0.03, 0, 1) * (r < 0.78)
+    slot = np.clip((0.13 - across) / 0.03, 0, 1) * (r < 0.78) * slotted
     height = height - slot * 0.2
     nm = normals(height * size * 1.5 * 0.75)
     col = metal(rgb(albedo), nm, noise(size * 3, 1, 6))
@@ -188,6 +188,7 @@ wood('night-wood', '#2a1a11')
 bezel('brass-bezel', '#c9a15e')
 screw('brass-screw', '#d2ab66', 0.6)
 screw('brass-screw-2', '#d2ab66', 2.1)
+screw('pin', '#c9a15e', 0.0, slotted=False)
 screw('steel-screw', '#b9bcc0', 1.2)
 screw('steel-screw-2', '#b9bcc0', 2.7)
 

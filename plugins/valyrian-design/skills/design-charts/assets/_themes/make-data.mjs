@@ -15,7 +15,7 @@ const gauss = (r) => Math.sqrt(-2 * Math.log(1 - r())) * Math.cos(2 * Math.PI * 
 
 export function latency(seed = 7) {
   const r = random(seed);
-  const edges = Array.from({ length: 29 }, (_, i) => Math.round(50 * (20000 / 50) ** (i / 28)));
+  const edges = Array.from({ length: 29 }, (_, i) => Number((50 * (20000 / 50) ** (i / 28)).toFixed(2)));
   const counts = Array.from({ length: 4 * 96 }, (_, c) => {
     const hour = (c % 96) / 4;
     const day = Math.max(0, Math.sin(((hour - 7) / 15) * Math.PI));

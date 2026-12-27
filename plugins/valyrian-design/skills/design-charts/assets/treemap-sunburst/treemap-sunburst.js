@@ -57,20 +57,55 @@ function describe(data) {
   };
 }
 
-function option(data, { t, narrow, view, width }) {
+/** A risograph screen: one ink as dots, rules or a cross of both, on bare paper. */
+function screen(doc, ink, paper, kind) {
+  const tile = doc.createElement('canvas');
+  tile.width = 16;
+  tile.height = 16;
+  const g = tile.getContext('2d');
+  g.fillStyle = paper;
+  g.fillRect(0, 0, 16, 16);
+  g.fillStyle = ink;
+  if (kind === 'lines') g.fillRect(0, 0, 16, 3);
+  else for (const [x, y] of [[4, 4], [12, 12]]) { g.beginPath(); g.arc(x, y, 2.6, 0, Math.PI * 2); g.fill(); }
+  if (kind === 'overprint') {
+    // a second screen in another ink, laid slightly off the first
+    g.globalCompositeOperation = 'multiply';
+    g.fillStyle = '#ff48b0';
+    for (const [x, y] of [[11, 5], [3, 13]]) { g.beginPath(); g.arc(x, y, 2.6, 0, Math.PI * 2); g.fill(); }
+  }
+  return { image: tile, repeat: 'repeat', scaleX: 0.5, scaleY: 0.5 };
+}
+
+function option(data, { t, narrow, view, width, plot }) {
   const node = at(data.tree, view.path);
   const total = data.tree.value;
   const star = leaves(data.tree).find((l) => l.note) ?? leaves(data.tree).sort((a, b) => b.value - a.value)[0];
-  const fills = [t.series[0], t.series[2], t.series[3], t.series[0]];
-  // the group colour follows the top-level branch, the named item is printed in pink
+  const inks = t.riso ?? { blue: t.series[2], pink: t.accent, over: t.ink };
+  const doc = plot.ownerDocument;
+  // one pattern per top-level group, so the groups stay apart without colour
+  const screens = ['dots', 'lines', 'overprint'].map((kind) => screen(doc, inks.blue, t.base, kind));
+  // on a screened tile the words sit on a knock-out of bare paper
+  const knocked = { color: inks.over, backgroundColor: t.base, padding: [3, 10, 3, 6], fontFamily: t.fonts.text };
+  const solid = { color: inks.over, fontFamily: t.fonts.text };
+  const size = narrow || width < 700 ? 14 : 18;
+  const rich = (text, small) => ({
+    n: { ...text, fontSize: small ? 14 : size, fontWeight: 800, lineHeight: small ? 17 : size + 5 },
+    v: { ...text, fontSize: small ? 13 : 14, fontWeight: 600, lineHeight: 18 },
+  });
   const paint = (n) => {
-    const top = data.tree.children.findIndex((c) => c.name === n.path[1]);
-    const colour = n.id === star.id ? t.accent : fills[Math.max(0, top) % fills.length];
+    const top = Math.max(0, data.tree.children.findIndex((c) => c.name === n.path[1]));
+    const lit = n.id === star.id;
     const small = !n.children && n.value / total < 0.035;
-    return { name: n.name, id: n.id, value: n.value, itemStyle: { color: colour }, ...(small && !view.rings ? { label: { rich: { n: { color: '#fff', fontSize: 14, fontWeight: 800, lineHeight: 17 }, v: { color: '#fff', fontSize: 13, lineHeight: 16 } } } } : {}), ...(n.children ? { children: n.children.map(paint) } : {}) };
+    return {
+      name: n.name, id: n.id, value: n.value,
+      itemStyle: { color: lit ? inks.pink : screens[top % screens.length] },
+      // rings take one label style from the series; tiles carry their own
+      ...(view.rings ? (lit ? { label: { backgroundColor: 'transparent' } } : {}) : { label: { color: inks.over, fontFamily: t.fonts.text, rich: rich(lit ? solid : knocked, small), ...(narrow && small ? { formatter: `{v|${percent(n.value, total)}}` } : {}) } }),
+      ...(n.children ? { children: n.children.map(paint) } : {}),
+    };
   };
   const items = (node.children ?? [node]).map(paint);
-  const text = { color: '#fff', fontFamily: t.fonts.text };
   const common = {
     id: 'bill', universalTransition: { enabled: true, divideShape: 'clone' }, data: items,
     emphasis: { focus: 'none' }, animationDurationUpdate: 700,
@@ -78,31 +113,31 @@ function option(data, { t, narrow, view, width }) {
   const series = view.rings
     ? {
       ...common, type: 'sunburst', radius: ['18%', '98%'], center: ['50%', '50%'], sort: null, nodeClick: false,
-      itemStyle: { borderColor: t.base, borderWidth: 2 },
-      label: { ...text, rotate: 'radial', fontSize: 14, fontWeight: 600, minAngle: narrow ? 14 : 8, // a long name goes on two lines so that it stays inside its ring
-        lineHeight: 16, formatter: (p) => (p.name.length <= 12 ? p.name : narrow ? percent(p.value, total) : p.name.replace(/^(.{6,}?) /, '$1\n')) },
+      itemStyle: { borderColor: inks.over, borderWidth: 1.5 },
+      // a long name goes on two lines so that it stays inside its ring
+      label: {
+        ...knocked, rotate: 'radial', fontSize: 14, fontWeight: 700, minAngle: narrow ? 14 : 8, lineHeight: 16,
+        formatter: (p) => (p.name.length <= 12 ? p.name : narrow ? percent(p.value, total) : p.name.replace(/^(.{6,}?) /, '$1\n')),
+      },
     }
     : {
       ...common, type: 'treemap', left: 0, right: 0, top: 0, bottom: 0, roam: false, nodeClick: false, breadcrumb: { show: false }, leafDepth: null,
+      itemStyle: { borderColor: inks.over, borderWidth: 1.5, gapWidth: 0 },
       levels: [
-        { itemStyle: { gapWidth: 5, borderWidth: 0 }, upperLabel: { show: false } },
+        { itemStyle: { gapWidth: 4, borderWidth: 0 }, upperLabel: { show: false } },
         { itemStyle: { gapWidth: 2, borderWidth: 0 } },
       ],
       label: {
-        ...text, position: 'insideTopLeft', padding: narrow ? 3 : 7,
+        color: inks.over, fontFamily: t.fonts.text, position: 'insideTopLeft', padding: narrow ? 3 : 7,
         // a narrow tile takes the name on two or three lines, and the share alone
         formatter: (p) => `{n|${narrow ? p.name.split(' ').join('}\n{n|') : p.name}}\n{v|${percent(p.value, total)}${narrow ? '' : `  ${money(p.value, data.currency)}`}}`,
-        rich: {
-          n: { ...text, fontSize: narrow || width < 700 ? 14 : 18, fontWeight: 800, lineHeight: narrow ? 17 : 23 },
-          v: { ...text, fontSize: 14, lineHeight: 18 },
-        },
       },
       visibleMin: 1,
     };
   return {
     series: [series],
     tooltip: {
-      trigger: 'item', confine: true, backgroundColor: t.base, borderColor: t.muted, textStyle: { color: t.ink, fontFamily: t.fonts.text, fontSize: 15 },
+      trigger: 'item', confine: true, backgroundColor: t.base, borderColor: inks.over, textStyle: { color: t.ink, fontFamily: t.fonts.text, fontSize: 15 },
       formatter: (p) => escapeHtml(`${p.name}: ${money(p.value, data.currency)}, ${percent(p.value, total)} of the bill`),
     },
   };

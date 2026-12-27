@@ -168,7 +168,7 @@ function option(data, { t, width, narrow }) {
           const a = api.coord([c, edges[i]]);
           const b = api.coord([c + 1, edges[i + 1]]);
           if (!a || !b) return null;
-          return { type: 'rect', shape: { x: a[0], y: b[1], width: Math.max(1, b[0] - a[0] - 0.6), height: Math.max(1, a[1] - b[1] - 1.2) }, style: { fill: api.visual('color') } };
+          return { type: 'rect', shape: { x: a[0], y: b[1], width: Math.max(1, b[0] - a[0] + 0.5), height: Math.max(1, a[1] - b[1] - 1) }, style: { fill: api.visual('color') } };
         },
       },
       ...lines.flatMap(([name, p, colour, lineWidth], n) => {

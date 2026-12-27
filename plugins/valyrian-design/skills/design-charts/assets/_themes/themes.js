@@ -37,12 +37,12 @@ export const THEMES = {
     dark: {
       base: '#0f1322', surfaces: ['#0e1221', '#101523'], ink: '#f3ebd8', muted: '#a7afc6', accent: '#ff9f80',
       series: ['#f3ebd8', '#ff9f80', '#3d9fdc', '#2a8c7c'], line: ['#ff9f80', '#ffd257', '#4fd6e8'], rule: '#2a3149',
-      ramp: ['#46669f', '#6b86b4', '#98a9c2', '#cbc9c4', '#fff1d6'],
+      ramp: ['#46669f', '#5b75a6', '#6f85ac', '#8594b2', '#9aa3b8', '#b2b6c0', '#cbcac8', '#e5ddcf', '#fff1d6'],
     },
   },
   botanical: {
     name: 'Botanical plate',
-    fonts: { display: 'VC Cormorant', text: 'VC EB Garamond' },
+    fonts: { display: 'VC Besley', text: 'VC EB Garamond' },
     light: {
       base: '#f6f1e4', surfaces: ['#ece5d4', '#faf6ec'], ink: '#22301f', muted: '#4f5a47', accent: '#a3244f',
       series: ['#22301f', '#a3244f', '#004b96', '#007896'], rule: '#cfc8b3',
@@ -68,7 +68,9 @@ export const THEMES = {
     fonts: { display: 'VC Bricolage', text: 'VC Bricolage' },
     light: {
       base: '#f8f4ea', surfaces: ['#ece7db', '#fdfaf2'], ink: '#191750', muted: '#4a4874', accent: '#c4166a',
-      series: ['#191750', '#c4166a', '#0078d2', '#782d00'], rule: '#d5cfc0',
+      // blue, fluorescent pink deepened to carry text, and green. The solid overprint is the navy
+      series: ['#191750', '#c4166a', '#0078bf', '#145f00'], rule: '#d5cfc0',
+      riso: { blue: '#0078bf', pink: '#ff48b0', over: '#191750' },
       ramp: ['#2f86c4', '#1f6fae', '#175998', '#134381', '#112d66'],
     },
   },

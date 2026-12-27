@@ -63,45 +63,68 @@ function describe(data) {
 
 const LEAF = 'M1 19C0 9 7 1 19 1C19 12 12 20 1 19Z';
 
+/** A long period is drawn as two rows, split at a month, so that each leaf stays large. */
+export function halves(days) {
+  const [first, last] = [days[0][0], days.at(-1)[0]];
+  if (days.length <= 200) return [[first, last]];
+  const middle = new Date(days[Math.floor(days.length / 2)][0]);
+  const cut = Date.UTC(middle.getUTCFullYear(), middle.getUTCMonth() + (middle.getUTCDate() > 15 ? 1 : 0), 1);
+  const iso = (ms) => new Date(ms).toISOString().slice(0, 10);
+  return [[first, iso(cut - DAY)], [iso(cut), last]];
+}
+
+const weeksIn = ([from, to]) => Math.ceil((Date.parse(to) - Date.parse(from)) / DAY / 7) + 1;
+
+function layout(data, width, narrow) {
+  const rows = halves(data.days);
+  const weeks = Math.max(...rows.map(weeksIn));
+  const left = narrow ? 22 : 40;
+  const w = Math.max(9, Math.min(40, Math.floor((width - left - 4) / weeks)));
+  const h = Math.round(Math.min(34, Math.max(17, narrow ? w * 1.5 : w)));
+  return { rows, left, cell: [w, h], head: 28, gap: 14 };
+}
+
 function option(data, { t, width, narrow }) {
   const counts = data.days.map((d) => d[1] ?? 0);
   const peak = Math.max(1, ...counts);
-  const range = [data.days[0][0], data.days.at(-1)[0]];
-  const weeks = Math.ceil((Date.parse(range[1]) - Date.parse(range[0])) / DAY / 7) + 1;
-  const cell = narrow ? [Math.floor((width - 56) / 7), 17] : [Math.min(24, Math.floor((width - 70) / weeks)), Math.min(30, Math.max(18, Math.floor((width - 70) / weeks) * 1.35))];
+  const { rows, left, cell, head, gap } = layout(data, width, narrow);
   const label = { color: t.muted, fontFamily: t.fonts.text, fontSize: 14 };
+  const leaf = (params, api) => {
+    const count = api.value(1);
+    const [x, y] = api.coord([api.value(0), count]);
+    const [w, h] = [params.coordSys.cellWidth, params.coordSys.cellHeight];
+    // a leaf may overlap its neighbour a little on a narrow screen, never in height
+    const size = Math.min(h, w * 1.12) * 0.98;
+    const children = [];
+    if (count > 0) {
+      const step = Math.min(t.ramp.length - 1, Math.floor((count / peak) * t.ramp.length));
+      children.push({ type: 'path', shape: { pathData: LEAF, x: x - size / 2, y: y - size / 2, width: size, height: size }, style: { fill: t.ramp[step] } });
+      children.push({ type: 'line', shape: { x1: x - size * 0.42, y1: y + size * 0.42, x2: x + size * 0.2, y2: y - size * 0.2 }, style: { stroke: t.base, lineWidth: 1, opacity: 0.65 } });
+    } else if (count === 0) children.push({ type: 'circle', shape: { cx: x, cy: y, r: Math.max(1.2, size * 0.07) }, style: { fill: t.muted } });
+    else children.push({ type: 'line', shape: { x1: x - 3, y1: y, x2: x + 3, y2: y }, style: { stroke: t.muted, lineWidth: 1 } });
+    if (api.value(2)) children.push({ type: 'circle', z2: 2, shape: { cx: x + size * 0.18, cy: y + size * 0.2, r: Math.max(3.5, size * 0.22) }, style: { fill: t.accent, stroke: t.base, lineWidth: 1.5 } });
+    return { type: 'group', children };
+  };
+  const ring = (params, api) => {
+    const [x, y] = api.coord([api.value(0), 0]);
+    const [w, h] = [params.coordSys.cellWidth, params.coordSys.cellHeight];
+    return { type: 'rect', shape: { x: x - w / 2, y: y - h / 2, width: w, height: h }, style: { fill: 'none', stroke: t.accent, lineWidth: 2 } };
+  };
   return {
-    calendar: {
-      orient: narrow ? 'vertical' : 'horizontal', range, cellSize: cell, left: narrow ? 46 : 46, top: 30,
+    calendar: rows.map((range, i) => ({
+      range, cellSize: cell, left, top: head + i * (cell[1] * 7 + head + gap),
       splitLine: { lineStyle: { color: t.ramp[0], width: 1 } }, itemStyle: { color: 'transparent', borderWidth: 0 },
       yearLabel: { show: false },
       monthLabel: { ...label, nameMap: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] },
-      dayLabel: { ...label, firstDay: 1, nameMap: ['S', 'M', 'T', 'W', 'T', 'F', 'S'] },
-    },
-    series: [{
-      type: 'custom', coordinateSystem: 'calendar', animation: false,
-      data: data.days.map(([date, count, undone]) => [date, count ?? -1, undone]),
-      renderItem: (params, api) => {
-        const count = api.value(1);
-        const at = api.coord([api.value(0), count]);
-        const [w, h] = [params.coordSys.cellWidth, params.coordSys.cellHeight];
-        const size = Math.min(w, h) * 1.02;
-        const [x, y] = at;
-        const children = [];
-        if (count > 0) {
-          const step = Math.min(t.ramp.length - 1, Math.floor((count / peak) * t.ramp.length));
-          children.push({ type: 'path', shape: { pathData: LEAF, x: x - size / 2, y: y - size / 2, width: size, height: size }, style: { fill: t.ramp[step] } });
-          children.push({ type: 'line', shape: { x1: x - size * 0.42, y1: y + size * 0.42, x2: x + size * 0.2, y2: y - size * 0.2 }, style: { stroke: t.base, lineWidth: 0.8, opacity: 0.6 } });
-        } else if (count === 0) children.push({ type: 'circle', shape: { cx: x, cy: y, r: 1.4 }, style: { fill: t.muted } });
-        else children.push({ type: 'line', shape: { x1: x - 3, y1: y, x2: x + 3, y2: y }, style: { stroke: t.muted, lineWidth: 1 } });
-        if (api.value(2)) children.push({ type: 'circle', z2: 2, shape: { cx: x + size * 0.18, cy: y + size * 0.2, r: Math.max(4, size * 0.24) }, style: { fill: t.accent, stroke: t.base, lineWidth: 1.5 } });
-        return { type: 'group', children };
-      },
-    }, { type: 'custom', coordinateSystem: 'calendar', id: 'cursor', silent: true, animation: false, data: [], renderItem: (params, api) => {
-      const [x, y] = api.coord([api.value(0), 0]);
-      const [w, h] = [params.coordSys.cellWidth, params.coordSys.cellHeight];
-      return { type: 'rect', shape: { x: x - w / 2, y: y - h / 2, width: w, height: h }, style: { fill: 'none', stroke: t.accent, lineWidth: 2 } };
-    } }],
+      dayLabel: { ...label, fontSize: narrow ? 13 : 14, margin: narrow ? 6 : 10, firstDay: 1, nameMap: ['S', 'M', 'T', 'W', 'T', 'F', 'S'] },
+    })),
+    series: [
+      ...rows.map(([from, to], i) => ({
+        type: 'custom', coordinateSystem: 'calendar', calendarIndex: i, animation: false, renderItem: leaf,
+        data: data.days.filter((d) => d[0] >= from && d[0] <= to).map(([date, count, undone]) => [date, count ?? -1, undone]),
+      })),
+      ...rows.map((_, i) => ({ type: 'custom', coordinateSystem: 'calendar', calendarIndex: i, id: `cursor${i}`, silent: true, animation: false, data: [], renderItem: ring })),
+    ],
   };
 }
 
@@ -110,9 +133,8 @@ export const spec = {
   keys: 'Left and right arrows step through the days.', hint: 'Point, tap or use the arrow keys to read a day.',
   clean, describe, option,
   height({ narrow, width }, data) {
-    const weeks = Math.ceil((Date.parse(data.days.at(-1)[0]) - Date.parse(data.days[0][0])) / DAY / 7) + 1;
-    if (narrow) return weeks * 17 + 40;
-    return Math.min(30, Math.max(18, Math.floor((width - 70) / weeks) * 1.35)) * 7 + 40;
+    const { rows, cell, head, gap } = layout(data, width, narrow);
+    return rows.length * (cell[1] * 7 + head) + (rows.length - 1) * gap + 6;
   },
   steps: (data) => data.days.length,
   readout(data, i) {
@@ -122,15 +144,20 @@ export const spec = {
     return count === null ? `${day}: no reading` : `${day}: ${number(count)} ${unit}${undone ? `, ${undone} rolled back` : ''}`;
   },
   locate(data, chart, pixel) {
-    // ECharts 6 gives back the time itself here, not a [time] pair
-    const found = [chart.convertFromPixel({ calendarIndex: 0 }, pixel)].flat()[0];
-    if (!Number.isFinite(found)) return null;
-    const iso = new Date(found).toISOString().slice(0, 10);
-    const i = data.days.findIndex((d) => d[0] === iso);
-    return i < 0 ? null : i;
+    for (const [index, [from, to]] of halves(data.days).entries()) {
+      // ECharts 6 gives back the time itself here, not a [time] pair
+      const found = [chart.convertFromPixel({ calendarIndex: index }, pixel)].flat()[0];
+      if (!Number.isFinite(found)) continue;
+      const iso = new Date(found).toISOString().slice(0, 10);
+      if (iso < from || iso > to) continue;
+      const i = data.days.findIndex((d) => d[0] === iso);
+      if (i >= 0) return i;
+    }
+    return null;
   },
   point(data, i, { chart }) {
-    chart.setOption({ series: [{}, { id: 'cursor', data: i < 0 ? [] : [[data.days[i][0]]] }] });
+    const rows = halves(data.days);
+    chart.setOption({ series: rows.map(([from, to], index) => ({ id: `cursor${index}`, data: i >= 0 && data.days[i][0] >= from && data.days[i][0] <= to ? [[data.days[i][0]]] : [] })) });
   },
 };
 
