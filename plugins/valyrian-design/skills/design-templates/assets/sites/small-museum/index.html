@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Skerrow Lamp House: one lamp, as long as you like (sample site)</title>
+<meta name="description" content="A sample one-exhibition museum: turn a lighthouse lamp, read it at three depths, and book a timed ticket.">
+<style>
+@font-face{font-family:Bodoni;src:url(fonts/bodonimoda.woff2) format("woff2");font-weight:400 900;font-display:swap}
+@font-face{font-family:Atkinson;src:url(fonts/atkinsonhyperlegiblenext.woff2) format("woff2");font-weight:200 800;font-display:swap}
+:root{--deep:#06241e;--sea:#0d3b31;--fog:#e6ece6;--ink:#0d1f1a;--paper:#f4f6f2;--brass:#d9ad55;--red:#b8361d}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;background:var(--deep)}
+body{font:400 1.0625rem/1.55 Atkinson,system-ui,sans-serif;color:var(--paper);background:var(--deep)}
+img{display:block;max-width:100%;height:auto}
+h1,h2,h3{font-family:Bodoni,Georgia,serif;font-weight:500;line-height:1.02;letter-spacing:-.01em;hyphens:manual;text-wrap:balance}
+h2{font-size:clamp(2.2rem,5.5vw,5rem)}
+h3{font-size:clamp(1.5rem,2.4vw,2.1rem)}
+a{color:inherit;text-underline-offset:.2em}
+:focus-visible{outline:3px solid var(--brass);outline-offset:3px}
+.light :focus-visible{outline-color:var(--red)}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.wrap{padding-inline:clamp(1.1rem,5vw,5rem)}
+/* brass plate buttons */
+.btn{font:700 1rem/1 Atkinson,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:.5em;min-height:3rem;padding:0 1.4rem;border:0;border-radius:3px;cursor:pointer;text-decoration:none;color:#231703;background:linear-gradient(175deg,#f0d28c,#d9ad55 45%,#b88a34);box-shadow:inset 0 1px 0 #fff6,inset 0 -2px 0 #0004,0 2px 6px #0006}
+.btn:hover{filter:brightness(1.08)}
+.btn:active{transform:translateY(1px);box-shadow:inset 0 2px 4px #0005}
+.btn:disabled{cursor:not-allowed;filter:saturate(.25) brightness(.85);box-shadow:none}
+header{position:absolute;inset:0 0 auto;z-index:3;display:flex;justify-content:space-between;align-items:center;gap:1rem;padding-block:.6rem}
+header b{font:600 1.35rem Bodoni,serif;white-space:nowrap}
+header nav{display:flex;gap:1.6rem}
+header nav a{text-decoration:none;padding-block:.7rem;display:inline-block}
+@media(max-width:760px){header nav a:not(:last-child){display:none}}
+.hero{position:relative;min-height:min(100svh,62.5vw);display:flex;align-items:center;overflow:hidden}
+.hero picture img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:70% 50%}
+.hero>div{position:relative;max-width:min(54%,44rem);padding-block:6rem 3rem}
+h1{font-size:clamp(2.8rem,5.8vw,6rem);margin-bottom:1.3rem;text-shadow:0 2px 30px #021a1599}
+.hero p{max-width:28rem;margin-bottom:1.6rem}
+.hero small{display:block;margin-top:1rem;font-size:.95rem}
+@media(max-width:760px){
+ .hero{display:block;min-height:0}
+ .hero picture img{position:static;aspect-ratio:4/5;object-position:50%}
+ .hero>div{max-width:none;padding-block:1.6rem 2.5rem}
+ h1{margin-bottom:.9rem}
+}
+/* reading the lens */
+.read{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);background:var(--fog);color:var(--ink)}
+.stage{position:sticky;top:0;align-self:start;background:var(--sea);color:var(--paper)}
+.stage .view{position:relative;aspect-ratio:4/5;max-height:calc(100svh - 7rem);width:100%;touch-action:pan-y;cursor:ew-resize}
+.stage .view img{width:100%;height:100%;object-fit:cover}
+.turner{display:flex;flex-wrap:wrap;align-items:center;gap:.8rem 1.2rem;padding:1rem clamp(1rem,2.5vw,2rem);min-height:7rem}
+.turner label{flex:1 1 12rem;display:grid;gap:.2rem;font-size:.95rem}
+.turner input{width:100%;accent-color:var(--brass);height:2rem}
+.text{padding:clamp(3rem,7vw,7rem) clamp(1.1rem,5vw,5rem)}
+.depths{display:flex;flex-wrap:wrap;border-bottom:2px solid var(--ink);margin:2rem 0}
+.depths button{flex:1 1 7rem;font:700 1rem Atkinson,sans-serif;color:var(--ink);background:none;border:0;min-height:3.4rem;cursor:pointer;border-radius:3px 3px 0 0}
+.depths button:hover{background:#0d1f1a14}
+.depths button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.depth h3{margin-bottom:1rem}
+.depth p{max-width:34rem;margin-bottom:1rem}
+.depth+.depth{margin-top:2.5rem}
+.js .depth+.depth{margin-top:0}
+.todo{border-left:3px solid var(--red);padding-left:1rem}
+.close{position:relative}
+.close img{width:100%;height:min(92svh,60rem);object-fit:cover}
+.close p{position:absolute;left:0;bottom:0;background:var(--deep);padding:1.6rem clamp(1.1rem,5vw,5rem);max-width:40rem;font:500 clamp(1.4rem,2.6vw,2.2rem)/1.2 Bodoni,serif}
+.visit{display:grid;grid-template-columns:1fr 1fr;gap:clamp(2rem,5vw,6rem);padding-block:clamp(4rem,9vw,9rem);background:var(--paper);color:var(--ink)}
+.visit svg{width:100%;height:auto;margin-top:2rem}
+.visit dl{margin-top:1.5rem}
+.visit dt{font-weight:700;border-top:1px solid #0d1f1a55;padding-top:.8rem}
+.visit dd{margin:.1rem 0 .8rem}
+.on{padding-block:clamp(4rem,9vw,8rem);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(2rem,5vw,5rem);align-items:start}
+.on ol{list-style:none;padding:0;margin-top:2rem}
+.on li{display:grid;grid-template-columns:8.5rem 1fr;gap:1rem;padding:1.2rem 0;border-top:1px solid #f4f6f244}
+.on time{font:500 1.6rem/1.15 Bodoni,serif;color:var(--brass)}
+.book{background:var(--fog);color:var(--ink);padding-block:clamp(4rem,9vw,8rem)}
+.book form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2rem clamp(2rem,5vw,6rem);margin-top:2.5rem;max-width:72rem}
+fieldset{border:0;padding:0;min-width:0}
+legend,.book label{font-weight:700;margin-bottom:.5rem;display:block}
+select{font:inherit;width:100%;min-height:3rem;padding:0 .8rem;border:2px solid var(--ink);border-radius:3px;background:var(--paper);color:var(--ink)}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(8.5rem,1fr));gap:.5rem}
+.slots label{font-weight:400;margin:0;position:relative}
+.slots input{position:absolute;opacity:0}
+.slots span{display:block;border:2px solid var(--ink);border-radius:3px;padding:.55rem .7rem;cursor:pointer;line-height:1.3}
+.slots span b{display:block}
+.slots i{font-style:normal}
+.slots label:hover span{background:#0d1f1a14}
+.slots input:checked+span{background:var(--ink);color:var(--paper)}
+.slots input:focus-visible+span{outline:3px solid var(--red);outline-offset:2px}
+.slots input:disabled+span{border-style:dashed;cursor:not-allowed;background:none;color:#4a5a55}
+.count{display:grid;grid-template-columns:1fr auto;gap:1rem;align-items:center;padding:.5rem 0;border-top:1px solid #0d1f1a55}
+.count label{margin:0}
+.count select{width:5rem}
+.sum{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:1rem 2.5rem;border-top:2px solid var(--ink);padding-top:1.5rem}
+.sum output{font:500 3rem/1 Bodoni,serif;min-width:5ch}
+.sum p{flex:1 1 18rem}
+footer{padding-block:4rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:2rem}
+@media(max-width:900px){
+ .read,.visit,.on,.book form{grid-template-columns:minmax(0,1fr)}
+ .stage{position:static}
+ .stage .view{max-height:none}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn:active{transform:none}}
+</style>
+</head>
+<body>
+<header class="wrap">
+ <b>Skerrow Lamp House</b>
+ <nav aria-label="Main"><a href="#lens">The lamp</a><a href="#visit">Plan a visit</a><a href="#on">What is on</a><a href="#book">Tickets</a></nav>
+</header>
+<main>
+<section class="hero">
+ <picture>
+  <source media="(max-width:760px)" srcset="images/turn01.webp" width="820" height="1025">
+  <img src="images/hero.webp" width="1800" height="1125" alt="A tall lamp of ringed green glass in a brass frame, lit from inside, standing on a stone plinth against a dark green panelled wall.">
+ </picture>
+ <div class="wrap">
+  <h1>One lamp. Look as long as you like.</h1>
+  <p>We are a small museum with one exhibition: a lighthouse lamp you can walk all the way round.</p>
+  <a class="btn" href="#book">Book a timed ticket</a>
+  <small>Wednesday to Sunday, 10:00 to 17:00. Adults £9, under 16s free. Sample museum and prices.</small>
+ </div>
+</section>
+
+<section class="read" id="lens" aria-labelledby="read-h">
+ <div class="stage">
+  <div class="view" id="view"><img id="lamp" src="images/turn00.webp" width="820" height="1025" alt="The lamp seen from the front, one ringed panel facing you." loading="lazy"></div>
+  <div class="turner" id="turner" hidden>
+   <label for="turn">Turn the lamp<input id="turn" type="range" min="0" max="11" value="0"></label>
+   <button class="btn" id="opener" type="button" aria-pressed="false">Open a panel</button>
+  </div>
+ </div>
+ <div class="text light">
+  <h2 id="read-h">How long have you got?</h2>
+  <div class="depths" role="group" aria-label="How much to read" hidden>
+   <button type="button" aria-pressed="true" data-depth="0">A glance</button>
+   <button type="button" aria-pressed="false" data-depth="1">A minute</button>
+   <button type="button" aria-pressed="false" data-depth="2">Ten minutes</button>
+  </div>
+  <article class="depth">
+   <h3>Six windows of rings, one flame</h3>
+   <p>A single small flame stands in the middle. Glass rings surround it on six sides, with more rings above and below. Turn the lamp and watch which panel lights up.</p>
+  </article>
+  <article class="depth">
+   <h3>Look from the middle outwards</h3>
+   <p>Start at the round eye in the centre of a panel. Follow the rings outwards until the brass frame cuts them off. Then look above the frame, where the rings stop circling an eye and run round the whole lamp.</p>
+   <p>Press “Open a panel” to see the burner without glass in the way.</p>
+   <img src="images/panel.webp" width="1280" height="960" loading="lazy" alt="One panel swung open on its brass frame, showing the burner and a single flame behind a glass chimney.">
+  </article>
+  <article class="depth">
+   <h3>Why is the glass cut into steps?</h3>
+   <p class="todo">Draft. The science and history for this reading will be written only from sources we have opened, and listed here.</p>
+  </article>
+ </div>
+</section>
+
+<section class="close" aria-label="Close up">
+ <img src="images/macro.webp" width="1100" height="1100" loading="lazy" alt="Close up of the glass rings in one panel, green at the edges and gold where the brass shows through.">
+ <p>Stand close. Every ring bends the room behind it a different way.</p>
+</section>
+
+<section class="visit wrap light" id="visit" aria-labelledby="visit-h">
+ <div>
+  <h2 id="visit-h">Before you set off</h2>
+  <dl>
+   <dt>Steps</dt><dd>None. The door from the quay is level and 100 cm wide.</dd>
+   <dt>Seats</dt><dd>Two benches with backs in the lamp room, and folding stools at the desk.</dd>
+   <dt>Light and sound</dt><dd>The lamp room is dim. It is quiet except for talks. A torch is lent at the desk.</dd>
+   <dt>Toilet</dt><dd>One accessible toilet with a changing shelf, next to the desk.</dd>
+   <dt>Companions</dt><dd>A companion comes free.</dd>
+  </dl>
+  <p>All access details are sample data.</p>
+ </div>
+ <figure>
+  <svg viewBox="0 0 600 420" role="img" aria-labelledby="plan-t plan-d" font-family="Atkinson,sans-serif" font-size="19">
+   <title id="plan-t">Floor plan, one level</title><desc id="plan-d">Enter from the quay at the bottom left into the desk room. The toilet is to the left. The lamp room is to the right, with the lamp in the middle and two benches against the walls.</desc>
+   <g fill="none" stroke="#0d1f1a" stroke-width="8"><path d="M140 380H20V40H580V380H210M230 40V180M230 260V380M20 190H130"/></g>
+   <path d="M140 380H210" stroke="#b8361d" stroke-width="8" stroke-dasharray="10 6"/>
+   <path d="M175 370V220H330" fill="none" stroke="#b8361d" stroke-width="4" stroke-dasharray="3 9" stroke-linecap="round"/>
+   <polygon points="405,160 450,185 450,235 405,260 360,235 360,185" fill="#d9ad55" stroke="#0d1f1a" stroke-width="3"/>
+   <g fill="#0d3b31"><rect x="350" y="55" width="120" height="30"/><rect x="535" y="160" width="30" height="100"/><rect x="40" y="300" width="80" height="34"/></g>
+   <g fill="#0d1f1a" text-anchor="middle"><text x="405" y="295">The lamp</text><text x="410" y="112">Bench</text><text x="80" y="360">Desk</text><text x="105" y="115">Toilet</text><text x="175" y="410">Level door</text></g>
+  </svg>
+ </figure>
+</section>
+
+<section class="on wrap" id="on" aria-labelledby="on-h">
+ <img src="images/above.webp" width="1100" height="1100" loading="lazy" alt="The lamp from above: a brass cap, curved ribs and rings of green glass over a stone floor.">
+ <div>
+  <h2 id="on-h">What is on</h2>
+  <ol>
+   <li><time datetime="2027-01-09">Sat 9 Jan</time><div><h3>The panel is opened</h3><p>A keeper of the collection opens one side and answers questions. 14:30, included with your ticket.</p></div></li>
+   <li><time datetime="2027-01-17">Sun 17 Jan</time><div><h3>Quiet morning</h3><p>Ten visitors at most and no talks. 10:00 to 11:30.</p></div></li>
+   <li><time datetime="2027-02-06">Sat 6 Feb</time><div><h3>Draw the rings</h3><p>Boards and pencils lent. All ages. 11:30.</p></div></li>
+   <li><time datetime="2027-02-20">Sat 20 Feb</time><div><h3>Lamp after dark</h3><p>Late opening with the room lights off. 18:00 to 20:00.</p></div></li>
+  </ol>
+ </div>
+</section>
+
+<section class="book wrap light" id="book" aria-labelledby="book-h">
+ <h2 id="book-h">Timed tickets</h2>
+ <p>Choose a day and a time. Nothing is paid or sent: this is a sample.</p>
+ <noscript><p>Booking needs JavaScript. You can also buy a ticket at the desk.</p></noscript>
+ <form id="form" novalidate hidden>
+  <div>
+   <label for="date">Day</label><select id="date"></select>
+   <fieldset style="margin-top:1.5rem"><legend>Time</legend><div class="slots" id="slots"></div></fieldset>
+  </div>
+  <fieldset><legend>Visitors</legend><div id="party"></div></fieldset>
+  <div class="sum">
+   <output id="total">£0</output>
+   <p id="say" role="status"></p>
+   <button class="btn" id="go" type="submit">Hold these places</button>
+   <p>Free to cancel until the day before. The visit takes as long as you like after your entry time.</p>
+  </div>
+ </form>
+</section>
+</main>
+<footer class="wrap">
+ <p><b>Skerrow Lamp House</b><br>2 Quay Loft, Skerrow (sample address)</p>
+ <p>Wednesday to Sunday<br>10:00 to 17:00<br>Last entry 16:00</p>
+ <p>A sample website. The museum, its events and its prices are invented. The pictures are renders of a model made for this page.</p>
+</footer>
+<script src="visit.js"></script>
+<script>
+(() => {
+ const V = window.Visit, $ = id => document.getElementById(id), root = document.documentElement;
+ root.classList.add('js');
+ // the lamp
+ const img = $('lamp'), turn = $('turn'), opener = $('opener');
+ const src = i => `images/turn${String(i).padStart(2, '0')}.webp`;
+ let at = 0, open = false, loaded = false;
+ const preload = () => { if (loaded) return; loaded = true; for (let i = 0; i < V.FRAMES; i++) new Image().src = src(i); new Image().src = 'images/open.webp'; };
+ const draw = () => {
+  img.src = open ? 'images/open.webp' : src(at);
+  img.alt = open ? 'One glass panel swung open on its brass frame, showing the burner and flame inside.' : `The lamp turned ${at * 5} degrees.`;
+  turn.value = at; turn.setAttribute('aria-valuetext', `${at * 5} degrees`);
+  opener.setAttribute('aria-pressed', open); opener.textContent = open ? 'Close the panel' : 'Open a panel';
+ };
+ const set = i => { preload(); at = V.frameAt(i); open = false; draw(); };
+ $('turner').hidden = false;
+ turn.addEventListener('input', () => set(+turn.value));
+ opener.addEventListener('click', () => { preload(); open = !open; draw(); });
+ let from = null;
+ $('view').addEventListener('pointerdown', e => { from = { x: e.clientX, at }; e.currentTarget.setPointerCapture(e.pointerId); preload(); });
+ $('view').addEventListener('pointermove', e => { if (from) set(from.at + (e.clientX - from.x) / 24); });
+ ['pointerup', 'pointercancel'].forEach(t => $('view').addEventListener(t, () => from = null));
+ img.draggable = false;
+ // three depths
+ const tabs = document.querySelectorAll('.depths button'), texts = document.querySelectorAll('.depth');
+ const depth = n => { tabs.forEach((b, i) => b.setAttribute('aria-pressed', i === n)); texts.forEach((a, i) => a.hidden = i !== n); };
+ tabs.forEach((b, i) => b.addEventListener('click', () => depth(i)));
+ document.querySelector('.depths').hidden = false; depth(0);
+ // tickets
+ const n = new Date(), today = `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`;
+ const form = $('form'), date = $('date');
+ const long = iso => new Date(iso + 'T12:00:00Z').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
+ V.openDates(today).forEach(d => date.add(new Option(long(d), d)));
+ $('slots').innerHTML = V.SLOTS.map(s => `<label><input type="radio" name="slot" value="${s}"><span><b>${s}</b><i></i></span></label>`).join('');
+ const names = { adult: 'Adult, £9', concession: 'Concession, £6', child: 'Under 16, free', companion: 'Companion, free' };
+ $('party').innerHTML = Object.keys(V.PRICES).map(k => `<div class="count"><label for="n-${k}">${names[k]}</label><select id="n-${k}">${Array.from({ length: 9 }, (_, i) => `<option>${i}</option>`).join('')}</select></div>`).join('');
+ $('n-adult').value = 1;
+ const read = () => ({ date: date.value, slot: form.querySelector('[name=slot]:checked')?.value, party: Object.fromEntries(Object.keys(V.PRICES).map(k => [k, +$('n-' + k).value])) });
+ const update = () => {
+  form.querySelectorAll('[name=slot]').forEach(r => { const free = V.left(date.value, r.value); r.disabled = !free; if (!free) r.checked = false; r.nextElementSibling.lastChild.textContent = free ? `${free} left` : 'Full'; });
+  const b = read(), why = V.problem(b, today);
+  $('total').textContent = `£${V.total(b.party)}`;
+  $('say').textContent = why || `${V.people(b.party)} on ${long(b.date)} at ${b.slot}.`;
+  $('go').disabled = !!why; $('go').textContent = 'Hold these places';
+ };
+ form.addEventListener('change', update);
+ form.addEventListener('submit', e => { e.preventDefault(); const b = read(); if (V.problem(b, today)) return; $('go').textContent = 'Places held'; $('go').disabled = true; $('say').textContent = `Held for ${long(b.date)} at ${b.slot}. This is a sample, so nothing was sent.`; });
+ form.hidden = false; update();
+})();
+</script>
+</body>
+</html>
