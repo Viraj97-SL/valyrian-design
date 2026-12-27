@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tallowby Removals</title>
+<link rel="stylesheet" href="./hero-kit.css">
+<link rel="stylesheet" href="./hero-move-sentence.css">
+<style>html,body{margin:0}#stage{height:100vh;height:100svh}</style>
+</head>
+<body>
+<main id="stage" data-piece><section class="hk hero-move-sentence" style="--stage:#f0bd45;--ink:#1b150b" aria-label="Tallowby Removals">
+  <nav class="nav"><b>Tallowby Removals</b><ul><li><a href="#what">What we move</a></li><li><a href="#packing">Packing</a></li><li><a href="#call">Call us</a></li></ul></nav>
+  <form action="#hold-a-date" method="get">
+    <h1>What will your move cost?</h1>
+    <p class="sentence">We are moving a <span class="pick"><select name="home" aria-label="Size of home"><option value="studio">studio flat</option><option value="one">one-bed flat</option><option value="two" selected>two-bed flat</option><option value="three">three-bed house</option><option value="four">four-bed house</option></select></span> from the <span class="pick"><select name="floor" aria-label="Floor you are leaving"><option value="0">ground floor</option><option value="1">first floor</option><option value="2" selected>second floor</option><option value="3">third floor</option><option value="4">fourth floor</option></select></span>, <span class="keep"><span class="pick"><select name="when" aria-label="When"><option value="soon">this month</option><option value="next" selected>next month</option><option value="flexible">whenever suits you</option></select></span>.</span></p>
+    <div class="answer">
+      <output class="price">About £600</output>
+      <p class="crew">2 people, 1 van, about 6 hours. About 40 boxes, down 28 stairs.</p>
+      <p class="rule">6 hours × 2 people × £40, plus 1 van at £120. Rounded to the nearest £10.</p>
+      <p class="note">A sample estimate. We confirm it after seeing your home.</p>
+      <button class="cta">Hold a date</button>
+    </div>
+  </form>
+  <img class="boxes" src="./boxes-two.webp" width="1200" height="960" alt="A stack of taped cardboard boxes" fetchpriority="high">
+  <p class="sr" role="status"></p>
+</section></main>
+<script type="module">
+import { mount } from './hero-move-sentence.js';
+const stage = document.getElementById('stage');
+stage.piece = mount(stage);
+</script>
+</body>
+</html>

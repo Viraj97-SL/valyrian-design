@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Four first screens that give the visitor something to do at once, a new kind of piece: a room that repaints, a ferry window that shows the light at your sailing time, a joiner's bench of tools, and a moving quote written as a sentence
 - New whole site: a museum with one exhibition, a lighthouse lamp you turn and open, with a ten minute lesson on how its rings bend light, worked out by tested optics
 - New whole site: a night train where the window is the timetable. Scroll from dusk through rain and moonlight to the sea, then choose a berth on the carriage plan
 - New whole site: a dentist for nervous people, where the whole visit is laid out on a tray, step by step, with its minutes and its price, before anyone books

@@ -1,0 +1,33 @@
+{
+  "id": "hero-move-sentence",
+  "title": "Move in a sentence",
+  "category": "Hero",
+  "job": "First screen for a quoted service",
+  "what": "A headline you finish: size of home, floor and month are chosen inside a huge sentence. The price, the crew, the stairs and a stack of cardboard boxes answer.",
+  "touch": "Change any of the three underlined words.",
+  "tech": "Native selects in a real form, a pure estimate function fed by the client's rates, five transparent Blender renders of boxes, works without script",
+  "tags": [
+    "hero",
+    "removals",
+    "estimate",
+    "calculator",
+    "typography",
+    "form"
+  ],
+  "files": [
+    "boxes-four.webp",
+    "boxes-one.webp",
+    "boxes-studio.webp",
+    "boxes-three.webp",
+    "boxes-two.webp",
+    "bricolagegrotesque-OFL.txt",
+    "bricolagegrotesque.woff2",
+    "estimate.js",
+    "hero-kit.css",
+    "hero-kit.js",
+    "hero-move-sentence.css",
+    "hero-move-sentence.js"
+  ],
+  "size_kb": 265,
+  "prompt": "Build a mostly typographic first screen for a removals firm, 100svh, on one flat warm colour.\n\nTYPE. A small heading asks what the move will cost. Under it a very large sentence, \"We are moving a [two-bed flat] from the [second floor], [next month].\", where each bracket is a native select styled as underlined words with a small chevron, sized to the chosen text with a hidden canvas measure. Put them in a real form with a submit button that goes to the client's address with the three values, so it works without script.\n\nSUMS. A pure module takes the client's rates and returns the total, hours, crew, vans, box count and stair count: (base hours + floors * extra hours) * people * rate per hour, plus vans, times a factor for the date, rounded to the nearest ten. Print the rule in words under the price, so the number can be checked. Never invent rates: show the sample ones as samples. Unit test the floors, factors and rounding and refuse unknown choices.\n\nPICTURE. Render taped kraft cartons with printed arrows and labels on transparency with a shadow catcher, one stack for each size of home from three boxes to fifteen, same camera. Threshold the faintest shadow alpha so nothing smudges the flat colour. When the home changes, decode the new stack, then let it drop 16 px into place.\n\nACCESS. Label each select, announce the price once per change, keep a strong focus outline, no movement under reduced motion, and on a phone put the sentence first, then the boxes, then the price."
+}

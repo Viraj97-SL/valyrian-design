@@ -1,0 +1,36 @@
+{
+  "id": "hero-paint-room",
+  "title": "Paint room",
+  "category": "Hero",
+  "job": "First screen for a paint or surface seller",
+  "what": "A whitewashed room in morning sun with six paint cards on an oak shelf. Choose a card and the whole wall repaints, with its colour bouncing on to the shelf and the vase.",
+  "touch": "Click or tap a card. Arrow keys move between cards.",
+  "tech": "Two Blender renders (black wall, white wall) mixed in WebGL, cards tinted with multiply, live HTML text whose ink follows the wall, no library",
+  "tags": [
+    "hero",
+    "paint",
+    "interior",
+    "configurator",
+    "daylight",
+    "colour"
+  ],
+  "files": [
+    "figtree-OFL.txt",
+    "figtree.woff2",
+    "hero-kit.css",
+    "hero-kit.js",
+    "hero-paint-room.css",
+    "hero-paint-room.js",
+    "instrumentserif-OFL.txt",
+    "instrumentserif.woff2",
+    "paint-light.js",
+    "sage-t.webp",
+    "sage.webp",
+    "w0-t.webp",
+    "w0.webp",
+    "w1-t.webp",
+    "w1.webp"
+  ],
+  "size_kb": 275,
+  "prompt": "Build a full-width first screen for a paint shop, 100svh, where choosing a paint card repaints the whole room behind the headline.\n\nPICTURES. Model a plain wall, an oak shelf across it, a plank floor, six blank white cards standing in an oak rail, a ceramic vase with eucalyptus and two books. Light it with a low morning sun through an unseen window frame, so a soft slanted patch crosses the wall, plus two large soft fills. Render it twice from one camera with a standard (not filmic) view transform: once with the wall albedo 0, once with albedo 0.8. Light adds up, so in linear light picture = black + (white - black) * paint / 0.8, per channel, and that includes the bounce light. Render a wide shot and a tall one for phones, where the cards sit in two rows of three, the second row pinned to the front of the shelf. Project the card corners and keep them as percentages. The scene script is scene.py; change it to change the room.\n\nPAGE. The headline, body, price and buttons are live HTML on the wall. The first paint is a ready-mixed picture of the default colour. Mix the two renders in a fragment shader and move the paint factor over 900 ms with a smoothstep; fall back to a canvas loop without WebGL. Cards are native radios; lay each client colour over its white card with mix-blend-mode multiply, clipped to the projected shape, so new colours need no new render. After each change, sample the wall behind the words and choose dark or light ink, whichever has the better worst-case contrast, and test that every colour stays at 4.5 to 1 or more. The order link names the chosen colour and never pretends to have sent anything.\n\nACCESS. A fieldset of radios with a visible focus ring, one polite announcement per change, labels of at least 14 px, no animation under reduced motion, and nothing lost when the script does not run."
+}

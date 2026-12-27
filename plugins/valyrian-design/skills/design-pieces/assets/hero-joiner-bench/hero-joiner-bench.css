@@ -1,0 +1,67 @@
+@font-face{font-family:'hjb-serif';src:url(literata.woff2) format('woff2');font-weight:200 900;font-display:swap}
+@font-face{font-family:'hjb-sans';src:url(familjengrotesk.woff2) format('woff2');font-weight:400 700;font-display:swap}
+.hero-joiner-bench{font-family:'hjb-sans',system-ui,sans-serif;color:#2a2118;background:#d9bc99}
+.hero-joiner-bench fieldset{border:0}
+.hero-joiner-bench .shade,.hero-joiner-bench .tool{position:absolute;left:var(--x);top:var(--y);width:var(--w);height:var(--h);pointer-events:none;transition:transform .38s cubic-bezier(.2,1.6,.4,1),opacity .3s}
+.hero-joiner-bench .shade img,.hero-joiner-bench .tool img{width:100%;height:100%;display:block}
+.hero-joiner-bench .hit{position:absolute;left:var(--x);top:var(--y);width:var(--w);height:var(--h);cursor:pointer}
+.hero-joiner-bench .tag{position:absolute;top:100%;left:50%;translate:-50% 2px;white-space:nowrap;font-size:15px;font-weight:700;background:#fbf8f0;border-radius:99px;padding:4px 13px;box-shadow:0 3px 10px #4a2b0b33}
+.hero-joiner-bench .hit:hover .tag{box-shadow:0 0 0 2px #2a2118}
+.hero-joiner-bench .sheet{position:absolute;left:var(--x);top:var(--y);width:var(--w);height:var(--h);padding:4.2cqh 2.6cqw;display:flex;flex-direction:column;overflow:hidden}
+.hero-joiner-bench .who{font-size:15px}
+.hero-joiner-bench h1{font-family:'hjb-serif',Georgia,serif;font-size:clamp(24px,min(2.9cqw,5.4cqh),50px);line-height:1.08;margin-top:1.4cqh}
+.hero-joiner-bench .choose{flex:1;min-height:0;display:flex;flex-direction:column;gap:2cqh;margin-top:2.4cqh}
+.hero-joiner-bench .choose label{display:block;cursor:pointer}
+.hero-joiner-bench fieldset{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.hero-joiner-bench .row{display:block;padding:min(9px,1.2cqh) 8px;border:1px solid #2a211866;border-radius:6px;height:100%;font-size:15px;line-height:1.3}
+.hero-joiner-bench .row b{display:block;font-size:17px}
+.hero-joiner-bench label:hover .row{background:#2a211814}
+.hero-joiner-bench input:checked+.row{background:#2a2118;color:#fff}
+.hero-joiner-bench input:focus-visible+.row{outline:3px solid #2a2118;outline-offset:2px;box-shadow:inset 0 0 0 2px #fff}
+.hero-joiner-bench .works{flex:1;min-height:0;display:flex;flex-direction:column}
+.hero-joiner-bench figure{display:none;flex:1;min-height:0;grid-template-columns:1fr auto;grid-template-rows:minmax(0,1fr) auto;gap:10px 14px;align-items:center}
+.hero-joiner-bench figure img{grid-column:1/-1;width:100%;height:100%;object-fit:cover;object-position:50% 40%;display:block}
+.hero-joiner-bench figcaption{font-size:15px;line-height:1.35}
+.hero-joiner-bench .works .cta{background:#2a2118;color:#fff;padding:11px 20px}
+.hero-joiner-bench .sheet .note{margin-top:1.2cqh;font-size:14px}
+.hero-joiner-bench .nav ul{margin-left:auto}
+.hero-joiner-bench:has(input[value="plane"]:checked) figure.is-plane{display:grid}
+.hero-joiner-bench:has(input[value="plane"]:checked) .tool.is-plane{transform:translate(-2.5%,-4%) scale(1.035)}
+.hero-joiner-bench:has(input[value="plane"]:checked) .shade.is-plane{transform:translate(2.5%,3.5%);opacity:.72}
+.hero-joiner-bench:has(input[value="plane"]:checked) .hit.is-plane .tag{background:#2a2118;color:#fff}
+.hero-joiner-bench:has(input[value="mallet"]:checked) figure.is-mallet{display:grid}
+.hero-joiner-bench:has(input[value="mallet"]:checked) .tool.is-mallet{transform:translate(-2.5%,-4%) scale(1.035)}
+.hero-joiner-bench:has(input[value="mallet"]:checked) .shade.is-mallet{transform:translate(2.5%,3.5%);opacity:.72}
+.hero-joiner-bench:has(input[value="mallet"]:checked) .hit.is-mallet .tag{background:#2a2118;color:#fff}
+.hero-joiner-bench:has(input[value="chisel"]:checked) figure.is-chisel{display:grid}
+.hero-joiner-bench:has(input[value="chisel"]:checked) .tool.is-chisel{transform:translate(-2.5%,-4%) scale(1.035)}
+.hero-joiner-bench:has(input[value="chisel"]:checked) .shade.is-chisel{transform:translate(2.5%,3.5%);opacity:.72}
+.hero-joiner-bench:has(input[value="chisel"]:checked) .hit.is-chisel .tag{background:#2a2118;color:#fff}
+.hero-joiner-bench:has(input[value="square"]:checked) figure.is-square{display:grid}
+.hero-joiner-bench:has(input[value="square"]:checked) .tool.is-square{transform:translate(-2.5%,-4%) scale(1.035)}
+.hero-joiner-bench:has(input[value="square"]:checked) .shade.is-square{transform:translate(2.5%,3.5%);opacity:.72}
+.hero-joiner-bench:has(input[value="square"]:checked) .hit.is-square .tag{background:#2a2118;color:#fff}
+.hero-joiner-bench:has(input[value="rule"]:checked) figure.is-rule{display:grid}
+.hero-joiner-bench:has(input[value="rule"]:checked) .tool.is-rule{transform:translate(-2.5%,-4%) scale(1.035)}
+.hero-joiner-bench:has(input[value="rule"]:checked) .shade.is-rule{transform:translate(2.5%,3.5%);opacity:.72}
+.hero-joiner-bench:has(input[value="rule"]:checked) .hit.is-rule .tag{background:#2a2118;color:#fff}
+@container (max-aspect-ratio: 4/5){
+  .hero-joiner-bench .shade,.hero-joiner-bench .tool,.hero-joiner-bench .hit{left:var(--tx);top:var(--ty);width:var(--tw);height:var(--th)}
+  .hero-joiner-bench .sheet{left:max(var(--tx),(100% - 100cqw) / 2 + 12px);width:min(var(--tw),100cqw - 24px);top:var(--ty);height:var(--th);padding:2cqh 16px}
+  .hero-joiner-bench .tag{font-size:14px;padding:3px 10px}
+  .hero-joiner-bench h1{font-size:min(6.4cqw,3.4cqh);margin-top:.6cqh}
+  .hero-joiner-bench .choose{margin-top:1.2cqh;gap:1cqh}
+  .hero-joiner-bench .tag{top:auto;bottom:0}
+  .hero-joiner-bench .hit.is-mallet .tag,.hero-joiner-bench .hit.is-plane .tag,.hero-joiner-bench .hit.is-chisel .tag{bottom:14%}
+  .hero-joiner-bench .row span{display:none}
+  .hero-joiner-bench .row{text-align:center}
+  .hero-joiner-bench .row{padding:min(5px,.6cqh) 5px;font-size:14px;line-height:1.2}
+  .hero-joiner-bench .row b{font-size:15px}
+  .hero-joiner-bench figcaption{font-size:14px;margin-top:6px;line-height:1.3}
+  .hero-joiner-bench .works .cta{margin-top:8px;padding:9px 16px}
+  .hero-joiner-bench .sheet .note{display:none}
+}
+@container (max-aspect-ratio: 4/5) and (max-height: 700px){
+  .hero-joiner-bench figcaption span{display:none}
+  .hero-joiner-bench .works .cta{padding:7px 12px;font-size:14px}
+}

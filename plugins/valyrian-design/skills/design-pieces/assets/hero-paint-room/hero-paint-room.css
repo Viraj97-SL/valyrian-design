@@ -1,0 +1,27 @@
+@font-face{font-family:'hpr-serif';src:url(instrumentserif.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'hpr-sans';src:url(figtree.woff2) format('woff2');font-weight:300 900;font-display:swap}
+.hero-paint-room{font-family:'hpr-sans',system-ui,sans-serif;color:#161a15;background:#99a38d}
+.hero-paint-room [data-ink=light]{color:#fffdf8}
+.hero-paint-room [data-ink=light] .cta{background:#fffdf8;color:#161a15}
+.hero-paint-room fieldset{border:0}
+.hero-paint-room .copy{position:absolute;left:max(22px,4cqw);top:max(84px,13cqh);width:min(34cqw,520px);min-width:300px}
+.hero-paint-room h1{font-family:'hpr-serif',Georgia,serif;font-size:clamp(40px,min(5.6cqw,9.5cqh),92px)}
+.hero-paint-room .copy p{margin-top:16px;font-size:17px;line-height:1.5;max-width:36ch}
+.hero-paint-room .cta{margin-top:22px;background:#161a15;color:#fff}
+.hero-paint-room .copy .note{margin-top:10px;font-size:14px}
+.hero-paint-room .card{position:absolute;left:var(--x);top:var(--y);width:var(--w);height:var(--h);cursor:pointer;color:#161a15}
+.hero-paint-room .swatch{position:absolute;inset:0;background:var(--paint);mix-blend-mode:multiply;clip-path:var(--clip)}
+.hero-paint-room .tag{position:absolute;top:calc(100% + 3.4cqh);left:50%;translate:-50% 0;white-space:nowrap;font-size:15px;font-weight:600;background:#f8f3e9;padding:3px 11px;border-radius:99px}
+.hero-paint-room .card:hover .tag{box-shadow:0 0 0 2px #161a15}
+.hero-paint-room input:checked~.tag{background:#161a15;color:#fff}
+.hero-paint-room input:focus-visible~.tag{outline:3px solid #161a15;outline-offset:2px;box-shadow:0 0 0 7px #fffdf8}
+@container (max-aspect-ratio: 4/5){
+  .hero-paint-room .copy{top:62px;left:20px;right:20px;width:auto;min-width:0}
+  .hero-paint-room h1{font-size:min(11.4cqw,6cqh)}
+  .hero-paint-room .copy p{margin-top:10px;font-size:clamp(14px,2.2cqh,15px)}
+  .hero-paint-room .cta{margin-top:12px;padding:12px 20px}
+  .hero-paint-room .copy .note{margin-top:6px}
+  .hero-paint-room .card{left:var(--tx);top:var(--ty);width:var(--tw);height:var(--th)}
+  .hero-paint-room .swatch{clip-path:var(--tclip)}
+  .hero-paint-room .tag{top:calc(100% + 1.1cqh);font-size:14px;padding:2px 9px}
+}
