@@ -1,7 +1,7 @@
 import bpy, bmesh, math, random, sys, os
 from mathutils import Vector
 random.seed(3)
-OUT=os.path.dirname(os.path.abspath(__file__))
+OUT=os.path.abspath(sys.argv[1])
 def reset(res,scale):
     bpy.ops.wm.read_factory_settings(use_empty=True); sc=bpy.context.scene
     sc.render.engine='CYCLES'; sc.cycles.device='CPU'; sc.cycles.samples=48; sc.cycles.use_denoising=True
@@ -18,7 +18,6 @@ def reset(res,scale):
     def area(loc,size,p):
         l=bpy.data.lights.new('a','AREA'); l.size=size; l.energy=p; o=bpy.data.objects.new('a',l); sc.collection.objects.link(o); o.location=loc; o.rotation_euler=Vector(loc).to_track_quat('Z','Y').to_euler()
     area((-2.5,2,3),2.2,60)
-    bpy.ops.mesh.primitive_plane_add(size=30); bpy.context.object.is_shadow_catcher=True
     return sc
 def mat(name,col,rough=.4,metal=0,noise=0,bump=0,scale=12,coat=0,col2=None,sss=0):
     m=bpy.data.materials.new(name); m.use_nodes=True; t=m.node_tree; b=t.nodes['Principled BSDF']
@@ -65,7 +64,7 @@ def save(sc,name):
 
 DARK=((.040,.012,.005),.22); MILK=((.16,.058,.022),.26); WHITE=((.72,.55,.30),.3)
 def choc(kind):
-    sc=reset(384,2.5); d=mat('d',*DARK,noise=1,bump=.04,coat=.3); mk=mat('m',*MILK,bump=.04,coat=.3); wh=mat('w',*WHITE,bump=.05); gold=mat('g',(.95,.62,.2),.22,1,bump=.3,scale=30)
+    sc=reset(320,2.5); d=mat('d',*DARK,noise=1,bump=.04,coat=.3); mk=mat('m',*MILK,bump=.04,coat=.3); wh=mat('w',*WHITE,bump=.05); gold=mat('g',(.95,.62,.2),.22,1,bump=.3,scale=30)
     if kind=='swirl':   # ganache dome with a piped line
         prof=[(.86,0),(.9,.08),(.88,.34),(.80,.55),(.62,.70),(.34,.79),(.001,.82)]
         revolve(prof,d,lump=.002)
@@ -120,7 +119,7 @@ def choc(kind):
     save(sc,'c-'+kind)
 
 def sorts(name,chars,seed):
-    random.seed(seed); sc=reset(384,3.3)
+    random.seed(seed); sc=reset(320,3.3)
     lead=mat('l',(.33,.34,.35),.38,1,bump=.25,scale=30,col2=(.14,.145,.155))
     face=mat('f',(.62,.63,.64),.24,1,bump=.1,scale=50)
     brass=mat('b',(.80,.55,.22),.3,1,bump=.15,scale=40,col2=(.55,.33,.12))
@@ -135,5 +134,45 @@ def sorts(name,chars,seed):
     box((0,-.82,.14),(n*.82+.25,.09,.28),brass,.018,random.uniform(-.02,.02))
     save(sc,'s-'+name)
 
-for k in ['swirl','square','truffle','oval','cup','bar']: choc(k)
-sorts('a',['A','a','&'],1); sorts('b',['7','2'],2); sorts('c',['R','g'],4); sorts('d',['¶'],5)
+def tools(name):
+    random.seed(sum(map(ord,name))); sc=reset(320,3.3)
+    lead=mat('l',(.30,.31,.32),.4,1,bump=.25,scale=30,col2=(.13,.135,.145))
+    brass=mat('b',(.80,.55,.22),.28,1,bump=.12,scale=40,col2=(.55,.33,.12))
+    steel=mat('s',(.55,.56,.58),.3,1,bump=.08,scale=60,col2=(.34,.35,.37))
+    wood=mat('w',(.22,.095,.03),.38,col2=(.40,.20,.075),scale=5,coat=.2)
+    ink=mat('i',(.006,.006,.008),.18,coat=.5)
+    rubber=mat('r',(.015,.015,.017),.3)
+    def cyl(loc,r,d,m,rx=0,ry=0,rz=0,bev=.02):
+        bpy.ops.mesh.primitive_cylinder_add(radius=r,depth=d,location=loc,vertices=64); o=bpy.context.object; o.rotation_euler=(rx,ry,rz); return link(o,m,bev)
+    if name=='stick':   # composing stick with a line set in it
+        box((0,0,.08),(2.3,.72,.16),steel,.025,.22)
+        c,s=math.cos(.22),math.sin(.22)
+        def at(x,y,z): return (x*c-y*s,x*s+y*c,z)
+        box(at(0,.32,.24),(2.3,.09,.30),steel,.02,.22); box(at(-1.12,0,.3),(.11,.72,.44),brass,.025,.22); box(at(.82,0,.3),(.14,.66,.4),brass,.03,.22)
+        x=-.98
+        for i in range(9):
+            w=random.uniform(.13,.2); h=.56+random.uniform(-.015,.015); box(at(x+w/2,-.03,.16+h/2),(w-.012,.52,h),lead,.012,.22)
+            box(at(x+w/2,-.03,.16+h+.025),(w*.55,.30,.05),steel,.008,.22); x+=w
+    if name=='rules':   # brass rules and leads
+        for i,(l,y,a) in enumerate([(2.3,.55,.05),(2.0,.2,-.02),(2.25,-.17,.03),(1.5,-.52,-.06)]):
+            box((random.uniform(-.12,.12),y,.1),(l,.12 if i!=2 else .2,.2),brass if i!=2 else lead,.015,a+.18)
+    if name=='brayer':
+        cyl((0,.42,.36),.36,1.5,rubber,0,math.pi/2,0,.05)
+        for sx in(-.86,.86): box((sx,.22,.36),(.09,.62,.14),steel,.03)
+        box((0,-.1,.36),(1.8,.09,.11),steel,.03); cyl((0,-.3,.36),.09,.4,brass,math.pi/2)
+        revolve([(.001,0),(.13,.02),(.17,.2),(.13,.55),(.19,.86),(.14,.98),(.001,1.0)],wood,seg=48).rotation_euler=(math.pi/2,0,0)
+        o=bpy.context.scene.collection.objects[-1]; o.location=(0,-.45,.36)
+    if name=='tin':     # an open ink tin and a palette knife
+        revolve([(.82,0),(.86,.04),(.86,.5),(.89,.54),(.84,.57),(.79,.52),(.78,.3)],steel,loc=(-.2,.1,0))
+        revolve([(.78,.28),(.7,.36),(.4,.39),(.001,.37)],ink,loc=(-.2,.1,0),lump=.012)
+        box((.72,-.35,.62),(.2,1.25,.035),steel,.012,-.62); cyl((1.14,-.95,.64),.11,.6,wood,math.pi/2,0,-.62,.05)
+    if name=='quoins':  # quoins and the key that locks a forme
+        for x,y,a in[(-.62,.42,.3),(.18,.55,-.2),(-.3,-.2,1.2)]:
+            box((x,y,.17),(.66,.3,.34),steel,.05,a); cyl((x,y,.35),.085,.05,ink,bev=.01)
+        cyl((.62,-.3,.13),.09,1.3,steel,math.pi/2,0,-.5); box((.91,.24,.14),(.8,.17,.17),steel,.06,-.5); cyl((.33,-.82,.13),.12,.3,brass,math.pi/2,0,-.5)
+    save(sc,'t-'+name)
+what=sys.argv[2:] 
+for k in what:
+    if k.startswith('c-'): choc(k[2:])
+    elif k.startswith('s-'): sorts(k[2:],{'a':['A','a','&'],'b':['7','2']}[k[2:]],1 if k=='s-a' else 2)
+    else: tools(k[2:])

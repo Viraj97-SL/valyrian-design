@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Milled aluminium</title>
+<style>
+html,body{margin:0;background:#d9d6cf;min-height:100%}
+main{min-height:100vh;min-height:100dvh;display:grid;align-content:center}
+#stage{max-width:1600px;width:100%;margin:0 auto}
+</style>
+</head>
+<body>
+<main><div id="stage" data-piece></div></main>
+<script type="module">
+import { mount } from './milled-aluminium.js';
+const stage = document.getElementById('stage');
+// Sample words and figures. Replace them with your own.
+const cells = [
+  { id: 'timeline', weight: 4, heading: 'One place for every release', text: 'Plan, review and ship from a single timeline your whole team can read.', href: '#timeline',
+    instrument: { type: 'chart', label: 'Sample releases a week', data: [3, 5, 4, 7, 6, 9, 8, 12] } },
+  { id: 'rollout', weight: 2, heading: 'Gradual rollout', text: 'Turn the dial to choose who gets it.', instrument: { type: 'dial', label: 'Rollout share', value: .35, onChange() {} } },
+  { id: 'keys', weight: 2, heading: 'Passkeys', text: 'Require them for everyone.', instrument: { type: 'switch', label: 'Require passkeys', value: 1, onChange() {} } },
+  { id: 'audit', weight: 1, heading: 'Audit log', text: 'Who did what, when.', href: '#audit' },
+  { id: 'regions', weight: 3, heading: 'Works with your repository', text: 'Branches and checks sit beside their task.', instrument: { type: 'list', label: 'Sample checks', items: ['main  ·  build passed', 'fix/login  ·  in review', 'docs  ·  ready to merge'] } },
+  { id: 'uptime', weight: 2, heading: 'Seats in use', text: 'Sample: six of eight.', metal: 'graphite', instrument: { type: 'pegs', label: 'Seats in use', count: 8, value: .75, format: v => `${Math.round(v * 8)} of 8` } },
+  { id: 'start', weight: 2, heading: 'Start free', text: 'No card needed.', metal: 'amber', href: '#start', instrument: { type: 'button' } },
+];
+stage.piece = mount(stage, { label: 'Product (sample)', cells, stage: '#d9d6cf' });
+</script>
+</body>
+</html>

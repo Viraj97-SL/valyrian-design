@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chocolate tray</title>
+<style>
+html,body{margin:0;background:#93a8b1;min-height:100%}
+main{min-height:100vh;min-height:100dvh;display:grid;align-content:center}
+#stage{max-width:1600px;width:100%;margin:0 auto}
+</style>
+</head>
+<body>
+<main><div id="stage" data-piece></div></main>
+<script type="module">
+import { mount } from './chocolate-tray.js';
+const stage = document.getElementById('stage');
+// Sample words and figures. Replace them with your own.
+const cells = [
+  { id: 'house', weight: 4, heading: 'The house box', text: 'Twenty four pieces, chosen the morning they leave us.', picture: 'bar', href: '#house' },
+  { id: 'ganache', weight: 3, heading: 'Dark ganache', text: 'Single origin, piped by hand.', picture: 'ganache', action: true },
+  { id: 'praline', weight: 2, heading: 'Praline', text: 'Hazelnut and gold leaf.', picture: 'praline', action: true },
+  { id: 'shell', weight: 2, heading: 'White shell', text: 'Lemon and vanilla.', picture: 'shell', action: true },
+  { id: 'truffle', weight: 1, heading: 'Truffle', text: 'Rolled in cocoa.', picture: 'truffle', action: true },
+  { id: 'cup', weight: 2, heading: 'Nut cup', text: 'Roast and crisp.', picture: 'cup', action: true },
+];
+stage.piece = mount(stage, { label: 'The range (sample)', cells, stage: '#93a8b1', finish: new URLSearchParams(location.search).get('finish') || 'foil' });
+</script>
+</body>
+</html>

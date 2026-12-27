@@ -1,0 +1,60 @@
+{
+  "id": "type-case",
+  "title": "Type case",
+  "category": "Bento",
+  "job": "Features or services shown by importance",
+  "what": "A printer's walnut type case, its compartments sized by what matters most. Lead sorts, a composing stick, a brayer and an ink tin lie in them beside paper labels, with wear on the edges, ink on the boards and dust in the corners.",
+  "touch": "Point at a compartment that leads somewhere: its contents lift and its label rises. Click or press Enter.",
+  "stage": true,
+  "edge": true,
+  "tech": "WebGL2 height-field relief with traced sun shadow, order-keeping treemap layout, spring physics, live HTML list, no libraries",
+  "tags": [
+    "bento",
+    "features",
+    "services",
+    "grid",
+    "wood",
+    "letterpress",
+    "webgl",
+    "accessible"
+  ],
+  "files": [
+    "bento-core.js",
+    "layout.js",
+    "s-a.webp",
+    "s-b.webp",
+    "stage-option.js",
+    "t-brayer.webp",
+    "t-quoins.webp",
+    "t-rules.webp",
+    "t-stick.webp",
+    "t-tin.webp",
+    "type-case.js",
+    "wood.js",
+    "youngserif-OFL.txt",
+    "youngserif.woff2"
+  ],
+  "size_kb": 132,
+  "sample": {
+    "label": "Sample",
+    "cells": [
+      {
+        "weight": 3,
+        "heading": "One"
+      },
+      {
+        "weight": 2,
+        "heading": "Two"
+      },
+      {
+        "weight": 1,
+        "heading": "Three"
+      },
+      {
+        "weight": 1,
+        "heading": "Four"
+      }
+    ]
+  },
+  "prompt": "Build a bento grid as a real object: a walnut printer's type case on an ochre plaster wall, lit by one warm window from the upper left.\n\nTHE GRID. Cells come from data: 1 to 12, each with a weight of 1 to 4, a heading, text, an optional large number, picture and own element. One pure layout function fills the rectangle: cut the list in two between cell k-1 and k, side by side or stacked, choose the k and direction that give the best shapes, and recurse. That can never leave a hole and keeps reading order. Below 560 px use a designed phone layout instead: weights 3 and 4 take the full width, neighbouring 1s and 2s sit side by side. Measure the words first and stretch the grid until every cell holds its own.\n\nDRAWING. Raw WebGL2, no libraries. Pass one writes the relief as a height field in CSS pixels, from rounded-rectangle distances, into an R16F texture. Pass two walks it for parallax, traces a soft sun shadow, samples occlusion and shades with a softbox environment, ACES and fine grain. Redraw only the cells that moved; stop the loop at rest and off screen; cap pixel ratio at 2.\n\nCONTROL. A real list in reading order with live HTML words. A cell is a link with an href, a button when it has an action, and plain text otherwise. Stretch the link over the whole cell, draw a clear focus ring round the cell, dispatch a select event, offer destroy. With reduced motion things change at once. Without WebGL2 show a plain CSS grid with the same words and pictures.\n\nOBJECT. A frame 22 px wide and 50 high, cut at 45 degrees at the corners, each length its own stretch of grain. Dividers 14 px and 40 high, floors at 8, arrises rounded by 3. Draw the walnut in a canvas: rings, fibres, pores. Rub the edges pale in patches, add a few dark ink blots on the floors and pale dust where two walls meet. Labels are cream card 2.6 px proud with a thin printed rule. Tools are small renders with clear backgrounds; draw their shadow in the shader from a blurred copy of their alpha so they can lift.\n\nMOTION. Lift spring 220/17, press 520/26, and a small rattle of the tool on click (260/8)."
+}
