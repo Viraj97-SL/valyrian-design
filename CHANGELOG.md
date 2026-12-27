@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Whole site: a speaker that comes apart as you scroll, each part priced as a spare
 - A matchbox that slides open on a message, and a leather luggage tag that turns over
 - A combination safe for a PIN or a protected section
 - Whole site: a small hotel, one room through one day, with a calendar that works out the stay
