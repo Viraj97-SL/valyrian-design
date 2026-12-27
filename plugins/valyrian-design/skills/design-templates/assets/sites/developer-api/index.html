@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sortwell: an address API for parcels (sample site)</title>
+<meta name="description" content="Send a messy parcel address, get a clean one with a route. A demonstration site with sample data.">
+<style>
+@font-face{font-family:Archivo;src:url(fonts/archivo.woff2) format('woff2');font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+@font-face{font-family:'JB Mono';src:url(fonts/jetbrainsmono.woff2) format('woff2');font-weight:100 800;font-display:swap}
+:root{--y:#FFD23F;--k:#111;--w:#fff;--b:#2D5BFF;--o:#7A6A00;--g:#f1f1ee;--mono:'JB Mono',ui-monospace,monospace;--pad:clamp(16px,4vw,56px)}
+*{box-sizing:border-box;margin:0}
+body{font:400 17px/1.55 Archivo,system-ui,sans-serif;background:var(--w);color:var(--k)}
+img{display:block;max-width:100%;height:auto}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--b);outline-offset:3px}
+h1,h2{font-weight:900;font-stretch:125%;letter-spacing:-.02em;line-height:.95;text-wrap:balance}
+h2{font-size:clamp(34px,5vw,72px)}
+code,pre,textarea,.m{font-family:var(--mono)}
+header{display:flex;align-items:center;gap:24px;padding:0 var(--pad);height:60px;border-bottom:3px solid var(--k)}
+.logo{font-weight:900;font-stretch:125%;font-size:22px;margin-right:auto;text-decoration:none}
+header nav{display:flex;gap:24px}header nav a{text-decoration:none;font-weight:600}
+.btn{display:inline-block;font:800 16px/1 Archivo,sans-serif;font-stretch:112%;background:var(--k);color:var(--w);border:0;padding:14px 20px;text-decoration:none;box-shadow:0 4px 0 #555;cursor:pointer}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #555}
+header .btn{padding:11px 16px}
+.lead{display:flex;align-items:end;justify-content:space-between;gap:24px;padding:22px var(--pad) 18px}
+h1{font-size:clamp(34px,4.6vw,70px)}
+.lead p{max-width:34ch;font-size:16px}
+.machine img{width:100%}
+@media(min-width:901px){.machine img{height:min(40.9vw,calc(100vh - 404px));min-height:400px;object-fit:cover;object-position:50% 55%}}
+.entry{display:flex;gap:12px;align-items:stretch}.entry textarea{flex:1;min-width:0}
+.bench{background:var(--y);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:var(--pad);padding:16px var(--pad) 40px;border-top:3px solid var(--k)}
+label{font-weight:800;display:block;margin-bottom:8px}
+textarea{width:100%;height:96px;border:3px solid var(--k);padding:14px;font-size:16px;background:var(--w);resize:vertical}
+.row{display:flex;gap:12px;align-items:center;margin-top:14px;flex-wrap:wrap}
+.send{font-size:22px;padding:18px clamp(16px,3vw,40px);background:var(--b);box-shadow:0 6px 0 var(--k)}
+.chip{font:600 14px Archivo;background:transparent;border:2px solid var(--k);padding:8px 12px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--k);color:var(--w)}
+pre{background:var(--w);border:3px solid var(--k);padding:16px;font-size:13.5px;line-height:1.6;overflow:auto}
+.note{font-size:13px;margin-top:10px}
+section{padding:clamp(56px,8vw,112px) var(--pad)}
+.code{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:var(--pad);align-items:start}
+.code p{margin-top:18px;max-width:40ch}
+.tabs{display:flex}.tabs button{font:700 15px var(--mono);padding:12px 18px;border:3px solid var(--k);border-bottom:0;margin-right:-3px;background:var(--g);cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--k);color:var(--y)}
+.code pre{background:var(--k);color:var(--w);min-height:250px}
+.belt{background:var(--k);padding:18px 0 26px;overflow:hidden;position:relative;border-block:14px solid var(--y)}
+.track{display:flex;gap:56px;width:max-content;animation:run 40s linear infinite;padding-bottom:4px;border-bottom:14px dashed #555}
+.belt.stop .track{animation-play-state:paused}
+@keyframes run{to{transform:translateX(-50%)}}
+.parcel{background:#b98a55 linear-gradient(90deg,transparent 46%,#2D5BFF 46% 56%,transparent 56%);padding:22px 28px 14px;min-width:240px;box-shadow:inset 0 10px 0 #ffffff30,inset -12px -10px 24px #0005}
+.parcel span{display:block;background:var(--w);font:700 14px/1.4 var(--mono);padding:8px 10px}
+.pause{position:absolute;right:12px;bottom:0;background:var(--y);border:0;font:700 13px Archivo;padding:4px 12px;cursor:pointer}
+.bento{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;background:var(--k);border:3px solid var(--k);margin-top:40px}
+.cell{background:var(--w);padding:24px;display:flex;flex-direction:column;gap:12px}
+.cell h3{font-size:22px;font-stretch:112%;font-weight:800;line-height:1.1}
+.a{grid-column:span 4;grid-row:span 2;padding:0}.a .t{padding:24px}.a img{width:100%;flex:1;object-fit:cover}
+.b1{grid-column:span 2}.c1{grid-column:span 2;background:var(--y)}.d1{grid-column:span 3}.e1{grid-column:span 3;background:var(--b);color:var(--w)}
+.io{font:500 14px/1.6 var(--mono)}.io del{opacity:.75}.io b{display:block}
+.cell .big{font:900 64px/1 Archivo;font-stretch:125%}
+.speed{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:0;background:var(--g)}
+.speed>img{width:100%;height:100%;object-fit:cover}
+.speed>div{padding:clamp(40px,6vw,96px) var(--pad)}
+svg text{font:500 13px var(--mono);fill:var(--k)}
+table{width:100%;border-collapse:collapse;font:500 14px var(--mono);margin-top:16px}
+td,th{text-align:left;border-top:2px solid var(--k);padding:8px 4px}
+.price{background:var(--b);color:var(--w);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--pad)}
+.price output{display:block;font:900 clamp(72px,10vw,160px)/1 Archivo;font-stretch:125%;font-variant-numeric:tabular-nums}
+.price h2{margin-bottom:32px}
+.price input{width:100%;accent-color:var(--y);height:40px}
+.price .btn{background:var(--y);color:var(--k);box-shadow:0 6px 0 var(--k);font-size:20px;padding:18px 28px}
+.price dl{border-top:3px solid var(--w)}.price dt{font-weight:800;margin-top:20px}
+.days{display:flex;gap:2px;margin:28px 0 10px}.days i{flex:1;height:56px;background:var(--k)}.days i.w{background:var(--y);box-shadow:inset 0 0 0 2px var(--o)}
+.changes{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:var(--pad)}
+.changes li{list-style:none;border-top:3px solid var(--k);padding:18px 0;display:grid;grid-template-columns:120px 1fr;gap:16px}
+.changes ul{padding:0}.changes time{font:700 14px var(--mono);color:var(--o)}
+footer{background:var(--k);color:var(--w);padding:56px var(--pad);display:flex;flex-wrap:wrap;gap:24px 64px;justify-content:space-between}
+footer .logo{font-size:clamp(48px,11vw,160px);width:100%;line-height:1}
+@media(max-width:900px){.bench,.code,.speed,.price,.changes{grid-template-columns:minmax(0,1fr)}
+ .lead{display:block}.lead p{margin-top:12px}.bento{grid-template-columns:minmax(0,1fr)}.cell{grid-column:auto;grid-row:auto}header{flex-wrap:wrap;height:auto;gap:0 16px;padding-top:8px}header nav{order:3;width:100%;justify-content:space-between;gap:8px;padding:10px 0 8px;font-size:15px}
+ .lead{padding-top:18px}.speed>img{aspect-ratio:4/3}}
+@media(prefers-reduced-motion:reduce){.track{animation:none}.pause{display:none}}
+</style>
+</head>
+<body>
+<header><a class="logo" href="#">Sortwell</a><nav aria-label="Main"><a href="#quickstart">Quickstart</a><a href="#pricing">Pricing</a><a href="#status">Status</a><a href="#changelog">Changelog</a></nav><a class="btn" href="#pricing">Get a test key</a></header>
+<main>
+<div class="lead"><h1>Bad address in.<br>Sorted parcel out.</h1><p>One POST request cleans a delivery address and tells you which route it belongs on.</p></div>
+<picture class="machine"><source media="(max-width:700px)" srcset="images/tall.webp" width="900" height="1100"><img src="images/hero.webp" width="2200" height="900" alt="A miniature yellow sorting machine: a crumpled handwritten label rides a black belt through rollers, a reader and a stamp, then drops into pigeon-hole 7."></picture>
+<div class="bench">
+ <div><label for="addr">Messy address</label><div class="entry"><textarea id="addr" spellcheck="false">flat 2 , 14 harbour  rd
+brindlemore  qx4 7tb (blue door!)</textarea><button class="btn send">Send</button></div>
+  <div class="row"><button class="chip" aria-pressed="true">Success</button><button class="chip" aria-pressed="false">Unknown address</button><button class="chip" aria-pressed="false">Malformed</button><button class="chip" aria-pressed="false">Rate limit</button></div>
+  <p class="note">Demonstration. The reply is worked out in your browser from a made-up address list. Nothing is sent.</p></div>
+ <div><label>Response <span class="m">200 OK</span></label><pre>{
+  "status": "clean",
+  "address": {
+    "line1": "Flat 2, 14 Harbour Road",
+    "town": "Brindlemoor",
+    "postcode": "QX4 7TB"
+  },
+  "route": 7,
+  "fixed": ["road", "town", "case", "note removed"]
+}</pre></div>
+</div>
+<section class="code" id="quickstart"><div><h2>Three ways to send</h2><p>Same request, same reply. Copy one and put your test key in <code>SORTWELL_KEY</code>.</p></div>
+ <div><div class="tabs" role="tablist"><button role="tab" aria-selected="true">curl</button><button role="tab" aria-selected="false">JavaScript</button><button role="tab" aria-selected="false">Python</button></div>
+ <pre>curl https://api.sortwell.example/v1/clean \
+  -H "Authorization: Bearer $SORTWELL_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"address": "flat 2, 14 harbour rd, brindlemore qx4 7tb"}'</pre></div></section>
+<div class="belt"><div class="track"></div><button class="pause" aria-pressed="false">Pause belt</button></div>
+<section><h2>What goes in,<br>what comes out</h2>
+ <div class="bento">
+  <div class="cell a"><div class="t"><h3>Every parcel gets one hole</h3><p class="m io">"postcode": "QX4 7TB" → "route": 7</p></div><img src="images/holes.webp" width="1200" height="1300" loading="lazy" alt="A yellow cabinet of nine pigeon-holes with brass number plates, each holding a clean printed label."></div>
+  <div class="cell b1"><h3>Spelling put right</h3><p class="io"><del>brindlemore</del><b>Brindlemoor</b></p><p class="io"><del>14 harbour&nbsp; rd</del><b>14 Harbour Road</b></p><p class="io"><del>qx4 7tb</del><b>QX4 7TB</b></p></div>
+  <div class="cell c1"><h3>Notes kept apart</h3><p class="io">"(blue door!)"<b>"courier_note": "Blue door"</b></p></div>
+  <div class="cell d1"><h3>Unsure is not a guess</h3><p class="io">"9 nowhere lane"<b>"status": "held", "candidates": []</b></p></div>
+  <div class="cell e1"><h3>Batches</h3><p class="big">500</p><p>addresses in one request, one reply each.</p></div>
+ </div></section>
+<section class="speed"><img src="images/stamp.webp" width="1500" height="1000" loading="lazy" alt="Close view of the stamp lifting from a label marked CHECKED in blue.">
+ <div><h2>Stamped in under 120 ms, mostly</h2><p>Sample data: 95 in 100 requests came back within 118 ms over 30 days.</p>
+  <svg viewBox="0 0 560 220" role="img" aria-label="Latency by percentile: p50 41 ms, p95 118 ms, p99 260 ms (sample)" width="100%"><g fill="#111"><rect x="70" y="20" width="69" height="34"/><rect x="70" y="84" width="197" height="34" fill="#2D5BFF"/><rect x="70" y="148" width="433" height="34"/></g><text x="0" y="42">p50</text><text x="0" y="106">p95</text><text x="0" y="170">p99</text><text x="147" y="42">41 ms</text><text x="275" y="106">118 ms</text><text x="511" y="170">260</text></svg>
+ </div></section>
+<section class="price" id="pricing"><div><h2>Pay for what you sort</h2><label for="vol">Requests a month</label><input id="vol" type="range" min="0" max="100" value="45"><p class="m">100,000 requests</p><output>£54</output><p>a month, sample price</p></div>
+ <div><dl><dt>What happens when I go over?</dt><dd>Nothing stops. Extra requests are billed at the same rate per thousand and you get an email at 80% and 100%.</dd><dt>Can I cap it?</dt><dd>Yes. With a cap on, requests past it get a 429 and you pay no more.</dd></dl><p style="margin-top:32px"><a class="btn" href="#">Start on the free 1,000</a></p><p class="note">No card needed. You get a test key on the next screen.</p></div></section>
+<section id="status"><h2>The last 90 days</h2><p>Sample data: 99.96% of requests succeeded. The target is 99.9%, so 40% of the error budget is used.</p><div class="days"></div><p class="m note">90 days ago — today. Yellow: a day with trouble.</p></section>
+<section class="changes" id="changelog"><div><h2>Changelog</h2></div><ul><li><time>2026-12-15</time><span>Courier notes now come back in their own field.</span></li><li><time>2026-11-02</time><span>Batches take 500 addresses, up from 100.</span></li><li><time>2026-10-09</time><span>A held reply lists the closest matches.</span></li></ul></section>
+</main>
+<footer><span class="logo">Sortwell</span><p>An invented company for a sample site. Prices, figures and addresses are sample data.</p><p><a href="#quickstart">Quickstart</a> · <a href="#pricing">Pricing</a> · <a href="#status">Status</a></p></footer>
+<script>
+const track=document.querySelector('.track');
+const formats=['UK · QX4 7TB','US · ZIP+4','CA · A1A 1A1','NL · 1234 AB','DE · 5 digits','JP · 123-4567','PO Box','Flat / Unit'];
+track.innerHTML=[...formats,...formats].map(f=>`<div class="parcel"><span>${f}</span></div>`).join('');
+const pause=document.querySelector('.pause');pause.onclick=()=>{const on=document.querySelector('.belt').classList.toggle('stop');pause.setAttribute('aria-pressed',on);pause.textContent=on?'Run belt':'Pause belt'};
+document.querySelector('.days').innerHTML=Array.from({length:90},(_,i)=>`<i class="${[23,58].includes(i)?'w':''}"></i>`).join('');
+</script>
+</body>
+</html>
