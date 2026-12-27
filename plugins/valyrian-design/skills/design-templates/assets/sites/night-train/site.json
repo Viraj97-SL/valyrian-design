@@ -1,0 +1,17 @@
+{
+  "id": "night-train",
+  "title": "Lampwick Line: the night sleeper to the sea",
+  "industry": "Rail travel",
+  "idea": "The night itself is the page: one cabin window runs from dusk to dawn as you scroll, and the berth you choose changes what it shows.",
+  "use": "A sleeper train, night ferry, overnight coach or any journey where the night on board is what is being sold.",
+  "sections": ["The cabin at dusk", "The night, stop by stop", "What your fare buys", "Choose your window on a carriage plan", "Breakfast and arrival", "How late we have been", "Before you book", "Footer"],
+  "adapt": [
+    "Replace the stops, times and words in logic.js and the matching list in index.html.",
+    "Replace the cabin types, fares, weekend supplement and carriage layout in logic.js.",
+    "Replace the invented taken() function with the booking system's answer, and take prices from the server.",
+    "Replace the arrival record with the operator's own published figures and refund terms.",
+    "Re-render the cabin in scene.py, or photograph it from a locked camera with the window left clear, then set the .win position to match.",
+    "Replace the address, telephone, access facts and cancelling terms with checked ones."
+  ],
+  "prompt": "Build a one-page website for a company that runs one sleeper train a night between an inland city and a sea port. The page is organised by one idea: the night itself is the page. Open inside a sleeper cabin at dusk, filling the screen: dark walnut panelling, a rounded window with a brass bead, a made berth with a striped wool blanket, a brass reading lamp and a small table with tea and a ticket. The view outside the window is a separate layer that slides past at two speeds, with a button to pause it. Set the headline on the dark wall as live text. Keep the cabin on screen while the visitor scrolls: the window and the light in the room change from dusk to night to dawn, a large clock runs from departure to arrival, and each stop passes with its time and one plain fact. With reduced motion the view holds still, and without scripts every stop is still listed. Then a lit window seen from the platform in the rain, beside a list of what the fare includes and what costs extra. Then booking: choose a night and a coach on a drawn carriage plan, with sold berths striped. One coach faces the water and one the hills, and an upper berth sees more sky, so the preview window follows the choice. Show one large total, the weekend supplement if it applies, and a button to hold the berth, with the cancelling terms beside it. Follow with breakfast seen from above in low morning sun and the latest time a passenger may stay aboard, then an honest chart of minutes late on the last sixty nights with a sentence that states the finding, keyboard reading of each night and the refund table, then four short questions and a footer. Label all invented data as sample. Pictures must look photographed. Use a high-contrast display serif and one humanist sans, self-hosted, a warm dark wood ground, midnight blue, a pale morning grey and lamp amber. No card grids, badges, testimonials or gradient text. Text contrast at least 4.5 to 1, visible focus, no sideways scroll at 320 px and no network requests."
+}

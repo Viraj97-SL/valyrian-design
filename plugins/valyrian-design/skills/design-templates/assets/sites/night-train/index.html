@@ -1,0 +1,466 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lampwick Line: the night sleeper to Port Ambry</title>
+<meta name="description" content="One sleeper train a night, Vennick Cross 19:40 to Port Ambry 07:35. Choose a berth and see its window. A sample site.">
+<style>
+@font-face{font-family:Bodoni;src:url(fonts/bodonimoda.woff2) format("woff2");font-weight:400 900;font-display:swap}
+@font-face{font-family:Comm;src:url(fonts/commissioner.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{--coal:#140a07;--night:#0b1230;--ink:#111a33;--paper:#dfe7ef;--lamp:#ffc16b;--line:#c43a1e;--milk:#f6efe4;--soft:#cbbfb2}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;background:var(--coal)}
+body{font:400 17px/1.55 Comm,system-ui,sans-serif;color:var(--milk);overflow-x:clip}
+h1,h2,h3{font-family:Bodoni,Georgia,serif;font-weight:600;line-height:1.04;hyphens:manual;text-wrap:balance;font-variation-settings:"opsz" 20}
+h2{font-size:clamp(2.1rem,4.6vw,4rem)}
+h3{font-size:clamp(1.5rem,2.2vw,2rem)}
+a{color:inherit}
+img{display:block;max-width:100%}
+:focus-visible{outline:3px solid var(--lamp);outline-offset:3px}
+.skip{position:absolute;left:-999px}.skip:focus{left:12px;top:12px;z-index:30;background:var(--lamp);color:var(--coal);padding:8px 12px}
+
+header{position:absolute;z-index:10;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px clamp(16px,4vw,56px)}
+.brand{font:700 1.35rem Bodoni,Georgia,serif;font-variation-settings:"opsz" 14;text-decoration:none;white-space:nowrap}
+nav{display:flex;gap:clamp(12px,2.2vw,30px);font-size:.95rem}
+nav a{text-decoration:none;padding:8px 0}nav a:hover{text-decoration:underline;text-underline-offset:5px}
+@media(max-width:560px){nav a:not(.keep){display:none}}
+
+/* the one button material: a lit brass bell push */
+.btn{font:600 1rem Comm,system-ui,sans-serif;color:#241305;background:linear-gradient(#ffdca4,#f0ac4e);border:0;border-radius:6px;padding:14px 22px;cursor:pointer;text-decoration:none;display:inline-block;box-shadow:inset 0 1px 0 #fff3da,0 4px 0 #7a4a17,0 10px 22px #0007;transition:transform .12s,box-shadow .12s,filter .12s}
+.btn:hover{filter:brightness(1.06)}
+.btn:active,.btn[aria-busy=true]{transform:translateY(3px);box-shadow:inset 0 2px 5px #7a4a1766,0 1px 0 #7a4a17,0 4px 10px #0006}
+.btn:disabled{background:#8f8274;color:#1d150f;box-shadow:0 3px 0 #4d443b;cursor:not-allowed;filter:none}
+.btn.done{background:linear-gradient(#d8efe0,#9fd0b4);box-shadow:inset 0 1px 0 #fff,0 4px 0 #2f6b50}
+
+/* a window: picture layers behind a clear opening in the cabin */
+.stage{position:absolute;left:50%;top:50%;width:max(100%,160svh);aspect-ratio:8/5;transform:translate(-50%,-50%)}
+.stage>picture,.stage>picture img{position:absolute;inset:0;width:100%;height:100%}
+.win{position:absolute;overflow:hidden;background:#26335c;left:38.5%;top:7.5%;width:49%;height:50.5%}
+.run{position:absolute;top:0;bottom:0;left:0;display:flex;height:100%}
+.run img{height:100%;width:auto;max-width:none;flex:none}
+.moving .far .run{animation:run 90s linear infinite}
+.moving .near .run{animation:run 16s linear infinite}
+.win>div{position:absolute;inset:0}
+@keyframes run{to{transform:translateX(-50%)}}
+.lay{opacity:0;transition:opacity .25s linear}
+.lay.base{opacity:1}
+
+.night{position:relative}
+.sticky{position:relative;height:100svh;min-height:620px;overflow:hidden}
+.hero-words{position:absolute;z-index:3;left:clamp(16px,4vw,56px);top:clamp(86px,15vh,150px);width:min(31%,460px)}
+.hero-words h1{font-size:clamp(2.6rem,4.7vw,4.5rem);margin-bottom:18px}
+.hero-words p{color:var(--soft);margin-bottom:26px;max-width:30em}
+.pick{position:absolute;z-index:4;left:clamp(16px,4vw,56px);bottom:26px;display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center}
+.seg{display:flex;align-items:center;gap:8px;border:0}
+.seg legend{float:left;margin-right:10px;color:var(--soft);font-size:.9rem}
+.seg button,.ctl{font:500 .92rem Comm,system-ui,sans-serif;background:transparent;color:var(--milk);border:1px solid #f6efe455;border-radius:4px;padding:9px 13px;cursor:pointer}
+.seg button:hover,.ctl:hover{border-color:var(--lamp)}
+.seg button[aria-pressed=true]{background:var(--milk);color:var(--coal);border-color:var(--milk)}
+.clock{position:absolute;z-index:3;right:clamp(16px,4vw,56px);bottom:22px;font:500 clamp(2rem,4vw,3.6rem)/1 Bodoni,Georgia,serif;text-align:right;text-shadow:0 2px 12px #000a;font-variation-settings:"opsz" 18}
+.clock small{display:block;font:400 .95rem Comm,system-ui,sans-serif;margin-top:4px}
+
+.stops{list-style:none;position:relative;z-index:2;padding:0 clamp(16px,4vw,56px)}
+.stops li{max-width:min(31%,440px);min-height:88svh;display:flex;flex-direction:column;justify-content:center}
+.stops time{font:600 1.15rem Comm,system-ui,sans-serif;color:var(--lamp)}
+.stops h3{margin:6px 0 10px}
+.stops p{color:var(--soft)}
+/* with scripts, the cabin stays while the stops pass over its dark wall */
+.js .sticky{position:sticky;top:0}
+.js .stops{pointer-events:none}.js .stops li>div{pointer-events:auto}
+.no-js .stops li{min-height:0;padding:28px 0}
+.hero-words{transition:opacity .3s,visibility .3s}
+.away .hero-words{opacity:0;visibility:hidden}
+
+.outside{display:grid;grid-template-columns:1fr 1.05fr;background:var(--night);align-items:stretch}
+.outside>picture img{width:100%;height:100%;object-fit:cover}
+.outside>div{padding:clamp(40px,7vw,110px) clamp(16px,5vw,80px);align-self:center}
+.outside h2{margin-bottom:24px}
+.incl{list-style:none;margin-top:18px}
+.incl li{border-top:1px solid #f6efe433;padding:14px 0;display:grid;grid-template-columns:1fr auto;gap:6px 18px}
+.incl b{font-weight:600}.incl span:last-child{color:#c6cbe0;grid-column:1/-1}.incl i{font-style:normal;text-align:right;color:var(--lamp)}
+
+.cabins{background:var(--paper);color:var(--ink);padding:clamp(56px,8vw,120px) clamp(16px,4vw,56px)}
+.cabins>p{max-width:36em;margin:16px 0 34px}
+.cabins .seg legend{color:var(--ink)}
+.cabins .seg button{color:var(--ink);border-color:#111a3355}
+.cabins .seg button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.booker{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:start}
+.when{display:flex;flex-wrap:wrap;gap:16px 34px;margin-bottom:24px;align-items:center}
+.when label{display:flex;gap:10px;align-items:center}
+select{font:500 1rem Comm,system-ui,sans-serif;padding:9px 10px;border:1px solid #111a3355;border-radius:4px;background:#fff;color:var(--ink)}
+.coach{background:#10283a;border-radius:22px;padding:12px;border-bottom:8px solid var(--line)}
+.coach p{color:#dfe7ef;font-size:.85rem;padding:2px 6px 8px}
+.bays{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.bay{background:#efe6d6;border-radius:6px;padding:6px 5px;display:flex;flex-direction:column;gap:5px;min-height:148px}
+.bay>b{font:600 .8rem Comm,system-ui,sans-serif;text-align:center;color:#4a3a28}
+.bed{flex:1;font:500 .8rem/1.2 Comm,system-ui,sans-serif;border:2px solid #7b5a3a;border-radius:5px;background:linear-gradient(90deg,#fffdf8 30%,#d9774a 30%);color:var(--ink);cursor:pointer;padding:3px}
+.bed span{display:inline-block;background:#fffdf8;border-radius:3px;padding:1px 5px}
+.bed:hover:not(:disabled){border-color:var(--ink)}
+.bed[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}.bed[aria-pressed=true] span{background:var(--lamp);color:var(--ink)}
+.bed:disabled{background:repeating-linear-gradient(45deg,#c9bfae 0 5px,#b8ad9b 5px 10px);cursor:not-allowed;border-color:#8d8271}
+.corridor{margin-top:5px;border:1px dashed #dfe7ef77;border-radius:5px;color:#dfe7ef;text-align:center;font-size:.8rem;padding:5px}
+.key{font-size:.85rem;margin-top:12px}
+.view{position:relative;aspect-ratio:3/2;border:12px solid #4a2715;border-radius:30px;overflow:hidden;box-shadow:0 18px 36px #111a3340,inset 0 0 0 3px #c9a25e}
+.view .win{inset:0;width:auto;height:auto;left:0;top:0;right:0;bottom:0}
+.view .win>div{transition:top .5s,bottom .5s}.view.up .win>div{top:0;bottom:-25%}.view.low .win>div{top:-25%;bottom:0}
+.summary{margin-top:22px}
+.summary h3{margin-bottom:6px}
+.price{font:600 3rem/1.1 Bodoni,Georgia,serif;margin:14px 0 2px;min-height:1.1em;font-variation-settings:"opsz" 18}
+.summary .btn{margin-top:16px;min-width:15em;text-align:center}
+.after{font-size:.9rem;margin-top:14px;max-width:30em}
+
+.breakfast{display:grid;grid-template-columns:1.35fr 1fr;background:#e9c9a8;color:#2a1608}
+.breakfast picture img{width:100%;height:100%;object-fit:cover}
+.breakfast>div{padding:clamp(40px,6vw,100px) clamp(16px,5vw,72px);align-self:center}
+.breakfast p{margin-top:18px;max-width:30em}
+.big{font:600 clamp(4rem,9vw,8.5rem)/1 Bodoni,Georgia,serif;margin-top:26px;font-variation-settings:"opsz" 30}
+
+.delays{background:var(--night);padding:clamp(56px,8vw,120px) clamp(16px,4vw,56px)}
+.delays h2{max-width:14em}
+.delays>p{margin:18px 0 30px;max-width:38em;color:#c6cbe0}
+.chart{width:100%;height:clamp(200px,28vw,320px);display:flex;align-items:flex-end;gap:2px;border-bottom:1px solid #f6efe488;padding-top:28px;list-style:none;position:relative}
+.chart li{flex:1;height:100%;display:flex;align-items:flex-end}
+.chart i{display:block;width:100%;background:#8fa6d8;min-height:3px;border-radius:2px 2px 0 0}
+.chart li.over i{background:var(--lamp)}
+.chart li:hover i,.chart li.on i{background:#fff}
+.chart:focus-visible{outline-offset:8px}
+.read{min-height:1.6em;margin-top:12px;font-weight:600}
+table{border-collapse:collapse;margin-top:34px;width:100%;max-width:640px}
+caption{text-align:left;font-weight:600;margin-bottom:8px}
+th,td{text-align:left;border-top:1px solid #f6efe433;padding:11px 8px 11px 0;font-weight:400}
+td{text-align:right;white-space:nowrap}
+
+.ask{padding:clamp(56px,8vw,110px) clamp(16px,4vw,56px);display:grid;grid-template-columns:1fr 1.4fr;gap:40px}
+details{border-top:1px solid #f6efe433;padding:16px 0}summary{cursor:pointer;font-weight:600}details p{color:var(--soft);margin-top:10px;max-width:40em}
+footer{border-top:6px solid var(--line);padding:40px clamp(16px,4vw,56px) 60px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:24px;color:var(--soft);font-size:.92rem}
+
+@media(max-width:1100px) and (min-aspect-ratio:1/1){.hero-words{width:34%}.stops li{max-width:34%}}
+/* upright screens: words on the wall above, the tall picture below */
+@media(max-aspect-ratio:1/1){
+  .sticky{height:100svh;min-height:600px}
+  .stage{width:min(112%,calc(100svh - 316px));aspect-ratio:2/3;top:auto;bottom:36px;transform:translateX(-48.5%)}
+  .stage::after{content:"";position:absolute;inset:0;background:linear-gradient(var(--coal),transparent 20%,transparent 91%,var(--coal)),linear-gradient(90deg,var(--coal),transparent 4%,transparent 96%,var(--coal))}
+  .win{left:4.6%;top:33.2%;width:79.4%;height:35.4%}
+  .hero-words{width:auto;right:16px;top:74px}
+  .hero-words h1{font-size:clamp(2.1rem,8.6vw,4rem);margin-bottom:10px}
+  .hero-words p{font-size:.95rem;margin-bottom:0}
+  .hero-words .btn{display:none}
+  .pick{bottom:12px;gap:8px;right:16px}
+  .seg legend{position:absolute;left:-999px}
+  .clock{bottom:auto;top:84px;right:auto;left:16px;text-align:left;font-size:2.6rem;visibility:hidden}
+  .away .clock{visibility:visible}
+  .stops li{max-width:none;min-height:100svh;justify-content:flex-end;padding-bottom:12vh}
+  .stops li>div{background:var(--coal);padding:18px;border-left:3px solid var(--lamp)}
+  .no-js .stops li{padding:14px 0;min-height:0}
+}
+@media(max-width:860px){
+  .outside,.breakfast,.booker,.ask{grid-template-columns:minmax(0,1fr)}
+  .breakfast picture{aspect-ratio:4/3}
+  .outside>picture{aspect-ratio:4/5}
+}
+@media(max-width:640px){
+  .coach{border-radius:14px;padding:8px}
+  .bays{grid-template-columns:repeat(4,1fr)}
+  .bay{min-height:120px}
+  .chart{gap:1px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body class="no-js">
+<a class="skip" href="#cabins">Skip to the cabins</a>
+<header>
+  <a class="brand" href="#top">Lampwick Line</a>
+  <nav aria-label="Main"><a href="#night">The night</a><a class="keep" href="#cabins">Cabins</a><a href="#delays">Delays</a><a href="#questions">Questions</a></nav>
+</header>
+
+<main id="top">
+<section class="night" id="night">
+  <div class="sticky moving" id="hero">
+    <div class="stage">
+      <div class="win" id="heroWin" role="img" aria-label="The view from the cabin window: a lake and far hills at dusk, sliding past"></div>
+      <picture id="cab-dusk" class="lay base"><source media="(max-aspect-ratio:1/1)" srcset="images/tall-dusk.webp"><img src="images/cabin-dusk.webp" width="1600" height="1000" alt="A sleeper cabin panelled in dark walnut: a made berth with a striped rust blanket, a brass lamp, and tea and a ticket on a small table under the window" fetchpriority="high"></picture>
+      <picture class="lay" id="cab-night"><source media="(max-aspect-ratio:1/1)" data-srcset="images/tall-night.webp"><img data-src="images/cabin-night.webp" width="1600" height="1000" alt=""></picture>
+      <picture class="lay" id="cab-dawn"><source media="(max-aspect-ratio:1/1)" data-srcset="images/tall-dawn.webp"><img data-src="images/cabin-dawn.webp" width="1600" height="1000" alt=""></picture>
+    </div>
+    <div class="hero-words">
+      <h1>Go to bed inland. Wake by the sea.</h1>
+      <p>One sleeper train a night, Vennick Cross 19:40 to Port Ambry 07:35. Berths from £56.</p>
+      <a class="btn" href="#cabins">Choose a berth</a>
+    </div>
+    <div class="clock" aria-live="off"><span id="time">19:40</span><small id="place">Vennick Cross</small></div>
+    <div class="pick">
+      <fieldset class="seg" data-side><legend>Window</legend><button type="button" data-v="sea" aria-pressed="true">Water side</button><button type="button" data-v="hills" aria-pressed="false">Hill side</button></fieldset>
+      <button type="button" class="ctl" id="pause" aria-pressed="false" hidden>Pause the view</button>
+    </div>
+  </div>
+  <ol class="stops" id="stops">
+    <li data-at="135"><div><time>21:55</time><h3>Orle Valley: last call for supper</h3><p>The pantry serves until 22:00. After that the corridor lights go low.</p></div></li>
+    <li data-at="280"><div><time>00:20</time><h3>Stannet Junction: a long, quiet wait</h3><p>The train stands for 25 minutes to change crews. Doors stay shut and nobody will wake you.</p></div></li>
+    <li data-at="425"><div><time>02:45</time><h3>Highmoor Summit: the top of the line</h3><p>The highest point of the route. On a clear night there is nothing but stars.</p></div></li>
+    <li data-at="590"><div><time>05:30</time><h3>Lennow Water: first light</h3><p>Tea comes to the door from 05:45, if you asked for it.</p></div></li>
+    <li data-at="715"><div><time>07:35</time><h3>Port Ambry: the sea, and breakfast</h3><p>You may stay in your cabin until 08:05.</p></div></li>
+  </ol>
+</section>
+
+<section class="outside">
+  <picture><img src="images/side.webp" width="1100" height="1375" loading="lazy" alt="Seen from the platform in the rain: a lit cabin window in the dark blue side of coach A, beaded with water"></picture>
+  <div>
+    <h2>What your fare buys</h2>
+    <p>Everything in this list is in the price. Nothing is added at the door.</p>
+    <ul class="incl">
+      <li><b>A made bed</b><i>Included</i><span>Linen sheets, a wool blanket, two pillows if you ask.</span></li>
+      <li><b>Breakfast</b><i>Included</i><span>Brought to the cabin between 06:15 and 07:00.</span></li>
+      <li><b>A shower</b><i>Included</i><span>Two per coach. Take a ten minute turn from the list by the door.</span></li>
+      <li><b>One bicycle</b><i>£9</i><span>Six spaces on each train. Book it with your berth.</span></li>
+      <li><b>Supper</b><i>From £7</i><span>Soup, bread and cheese from the pantry until 22:00.</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="cabins" id="cabins">
+  <h2>Choose your window</h2>
+  <p>Coach A's cabins look at the water and coach B's look at the hills. Upper berths see more sky. Fares are per booking, one way, and include breakfast.</p>
+  <noscript><p>Fares: upper berth £56, lower berth £68, solo cabin £104, double cabin £176. Friday and Saturday add £14. To book without scripts, telephone 0000 000 000 (sample number).</p></noscript>
+  <div class="booker" id="booker" hidden>
+    <div>
+      <div class="when">
+        <label for="date">Night of <select id="date"></select></label>
+        <fieldset class="seg" id="coach"><legend>Coach</legend><button type="button" data-v="A" aria-pressed="true">A, water</button><button type="button" data-v="B" aria-pressed="false">B, hills</button></fieldset>
+      </div>
+      <div class="coach">
+        <p id="coachName">Coach A, windows face the water</p>
+        <div class="bays" id="bays"></div>
+        <div class="corridor">Corridor, with two showers at the far end</div>
+      </div>
+      <p class="key" id="left"></p>
+    </div>
+    <div>
+      <div class="view low" id="view"><div class="win" id="pickWin" role="img" aria-label="View from the chosen berth"></div></div>
+      <div class="summary" aria-live="polite">
+        <h3 id="chosen">Pick a berth on the plan</h3>
+        <p id="note">Striped berths are already sold on this night.</p>
+        <p class="price" id="price">£56+</p>
+        <p id="priceNote">Breakfast included.</p>
+        <button type="button" class="btn" id="hold" disabled>Hold this berth</button>
+        <p class="after" id="after">Holding keeps it for 20 minutes and costs nothing. You pay on the next step, and may cancel free until 19:40 two days before. This is a sample site: nothing is sent.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="breakfast">
+  <picture><img src="images/tray.webp" width="1600" height="1200" loading="lazy" alt="From above, on a blue wool blanket in low morning sun: a tray with coffee, a boiled egg, butter, jam and a card reading Good morning, Port Ambry 07:35"></picture>
+  <div>
+    <h2>Nobody hurries you off</h2>
+    <p>The train reaches Port Ambry at 07:35. Your cabin is yours for another half hour, with the coffee still coming.</p>
+    <p class="big">08:05</p>
+  </div>
+</section>
+
+<section class="delays" id="delays">
+  <h2>How late we have been</h2>
+  <p id="finding">54 of the last 60 arrivals were within 10 minutes. 3 were late enough for money back, the worst by 74 minutes. Sample record.</p>
+  <ul class="chart" id="chart" tabindex="0" aria-label="Minutes late at Port Ambry on each of the last 60 nights. Use the left and right arrow keys." aria-describedby="read"></ul>
+  <p class="read" id="read" aria-live="polite">Oldest night on the left, last night on the right. Amber bars earned money back.</p>
+  <table>
+    <caption>Money back, paid to your card without asking</caption>
+    <tbody>
+      <tr><th scope="row">Under 30 minutes late</th><td>Nothing</td></tr>
+      <tr><th scope="row">30 to 59 minutes</th><td>25% back</td></tr>
+      <tr><th scope="row">60 to 119 minutes</th><td>50% back</td></tr>
+      <tr><th scope="row">2 hours or more</th><td>All of it</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="ask" id="questions">
+  <h2>Before you book</h2>
+  <div>
+    <details><summary>Can I cancel?</summary><p>Free until 19:40 two days before you travel. After that, half the fare. If we cancel the train, all of it comes back.</p></details>
+    <details><summary>Will the movement keep me awake?</summary><p>It might. The train stands still for 25 minutes at Stannet Junction, and earplugs are in every cabin.</p></details>
+    <details><summary>Can I get aboard without steps?</summary><p>One solo cabin in each coach is level with the platform at both ends, with a wider door and a washroom beside it. Telephone to book it, and staff will meet you.</p></details>
+    <details><summary>Who shares a twin cabin?</summary><p>Another passenger, unless you book both berths. You can ask to share only with a passenger of the same sex, or with anyone.</p></details>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div><p class="brand">Lampwick Line</p><p>A sample site. The railway, places, fares and figures are invented.</p></div>
+  <p>Vennick Cross, platform 9, from 19:10<br>Port Ambry, Harbour Station</p>
+  <p>Telephone 0000 000 000 (sample)<br>Every day, 07:00 to 22:00</p>
+</footer>
+
+<script src="logic.js"></script>
+<script>
+(function () {
+  'use strict';
+  const L = window.Lampwick, $ = (s) => document.querySelector(s), doc = document.documentElement;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.body.className = 'js'; // reduced motion: the light still changes as you scroll, the view does not slide
+  let side = 'sea';
+
+  /* a window: three layers per hour, the far and near ones doubled so they can run for ever */
+  function window_(host, lazy) {
+    const sets = {};
+    for (const hour of ['dusk', 'night', 'dawn']) {
+      const box = document.createElement('div');
+      box.className = 'lay' + (hour === 'dusk' ? ' base' : '');
+      box.dataset.hour = hour;
+      box.innerHTML = ['sky', 'far', 'near'].map((k) => '<div class="' + k + '" style="position:absolute;inset:0"><div class="run">' + '<img alt="" width="1600" height="800">'.repeat(k === 'sky' ? 1 : 2) + '</div></div>').join('');
+      host.append(box);
+      sets[hour] = box;
+    }
+    const load = (hour) => {
+      const box = sets[hour];
+      if (box.dataset.side === side) return;
+      box.dataset.side = side;
+      ['sky', 'far', 'near'].forEach((k) => box.querySelectorAll('.' + k + ' img').forEach((i) => { i.src = 'images/' + side + '-' + hour + '-' + k + '.webp'; }));
+    };
+    const show = (night, dawn) => {
+      sets.night.style.opacity = night; sets.dawn.style.opacity = dawn;
+      load(dawn >= 1 ? 'dawn' : 'dusk');
+      if (night > 0) load('night');
+      if (dawn > 0) load('dawn');
+    };
+    if (!lazy) load('dusk');
+    return { show, load };
+  }
+  const hero = window_($('#heroWin'));
+  const pickView = window_($('#pickWin'), true);
+
+  /* the cabin pictures for night and dawn are fetched when they are first needed */
+  const fetched = {};
+  function cabinPic(hour) {
+    if (fetched[hour]) return; fetched[hour] = true;
+    const p = $('#cab-' + hour), s = p.querySelector('source'), i = p.querySelector('img');
+    s.srcset = s.dataset.srcset; i.src = i.dataset.src;
+  }
+
+  const items = [...document.querySelectorAll('#stops li')], sticky = $('#hero');
+  let state = { night: 0, dawn: 0 };
+  function scrolled() {
+    // minutes after departure: each stop is reached when its words are mid-screen
+    const mid = innerHeight * .55, pts = [[0, 0]];
+    items.forEach((li) => { const r = li.getBoundingClientRect(); pts.push([r.top + scrollY + r.height / 2 - mid, +li.dataset.at]); });
+    let at = L.RUN;
+    for (let i = 1; i < pts.length; i++) if (scrollY < pts[i][0]) {
+      const [y0, a0] = pts[i - 1], [y1, a1] = pts[i];
+      at = a0 + (a1 - a0) * Math.max(0, (scrollY - y0) / (y1 - y0)); break;
+    }
+    state = L.light(at);
+    if (at > 60) cabinPic('night');
+    if (at > 420) cabinPic('dawn');
+    $('#cab-night').style.opacity = state.night;
+    $('#cab-dawn').style.opacity = state.dawn;
+    hero.show(state.night, state.dawn);
+    $('#time').textContent = L.clock(at);
+    $('#place').textContent = at < 1 ? L.STOPS[0].name : at >= L.RUN ? 'Port Ambry' : 'towards ' + L.STOPS.find((s) => s.at >= at).name;
+    sticky.classList.toggle('away', scrollY > innerHeight * .22);
+    $('.pick').style.visibility = scrollY > innerHeight * .22 && matchMedia('(max-aspect-ratio:1/1)').matches ? 'hidden' : '';
+  }
+  let queued = false;
+  addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; scrolled(); }); } }, { passive: true });
+  addEventListener('resize', scrolled);
+
+  document.querySelectorAll('[data-side] button').forEach((b) => b.addEventListener('click', () => {
+    side = b.dataset.v;
+    b.parentNode.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x === b));
+    hero.show(state.night, state.dawn);
+    $('#heroWin').setAttribute('aria-label', 'The view from the cabin window: ' + (side === 'sea' ? 'a lake and far hills' : 'wooded hills and farm lights') + ', sliding past');
+  }));
+  if (!calm) {
+    const p = $('#pause'); p.hidden = false;
+    p.addEventListener('click', () => {
+      const stop = p.getAttribute('aria-pressed') !== 'true';
+      p.setAttribute('aria-pressed', stop); p.textContent = stop ? 'Run the view' : 'Pause the view';
+      document.querySelectorAll('.win .run').forEach((r) => { r.style.animationPlayState = stop ? 'paused' : ''; });
+    });
+  }
+
+  /* booking */
+  const booker = $('#booker'); booker.hidden = false;
+  let coach = 'A', chosen = null, held = false;
+  const dateEl = $('#date'), today = new Date();
+  for (let i = 1; i <= 14; i++) {
+    const d = new Date(Date.UTC(today.getFullYear(), today.getMonth(), today.getDate() + i, 12));
+    dateEl.add(new Option(d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }), d.toISOString().slice(0, 10)));
+  }
+  function preview() {
+    const was = side; side = L.COACHES[coach].side;
+    pickView.show(0, 0);
+    side = was;
+    $('#view').className = 'view ' + (chosen && chosen.type === 'upper' ? 'up' : 'low');
+    $('#pickWin').setAttribute('aria-label', 'View from coach ' + coach + ': ' + L.COACHES[coach].faces + ' at dusk' + (chosen && chosen.type === 'upper' ? ', from the upper berth' : ''));
+  }
+  function draw() {
+    const iso = dateEl.value, all = L.berths(coach);
+    if (chosen && (chosen.coach !== coach || L.taken(iso, chosen.id))) chosen = null;
+    const focus = document.activeElement && document.activeElement.dataset.id;
+    $('#coachName').textContent = 'Coach ' + coach + ', windows face ' + L.COACHES[coach].faces;
+    $('#bays').innerHTML = L.LAYOUT.map((c) => '<div class="bay"><b>' + coach + c.cabin + '</b>' + all.filter((b) => b.cabin === c.cabin).map((b) => {
+      const sold = L.taken(iso, b.id), t = L.TYPES[b.type];
+      return '<button type="button" class="bed" data-id="' + b.id + '" aria-pressed="' + (!!chosen && chosen.id === b.id) + '"' + (sold ? ' disabled' : '') + ' aria-label="Cabin ' + coach + c.cabin + ', ' + t.name + ', ' + (sold ? 'sold' : '£' + L.fare(b.type, iso)) + '"><span>' + { upper: 'Up', lower: 'Low', solo: 'Solo', double: 'Two' }[b.type] + '</span></button>';
+    }).join('') + '</div>').join('');
+    if (focus) { const f = $('[data-id="' + focus + '"]'); if (f) f.focus(); }
+    const free = all.filter((b) => !L.taken(iso, b.id)).length;
+    $('#left').textContent = free + ' of ' + all.length + ' berths free in this coach on this night (sample). Striped berths are sold.';
+    const hold = $('#hold'); hold.classList.remove('done'); held = false; hold.removeAttribute('aria-busy');
+    hold.textContent = 'Hold this berth'; hold.disabled = !chosen;
+    if (chosen) {
+      const t = L.TYPES[chosen.type];
+      $('#chosen').textContent = t.name + ', cabin ' + coach + chosen.cabin;
+      $('#note').textContent = t.note;
+      $('#price').textContent = '£' + L.fare(chosen.type, iso);
+      $('#priceNote').textContent = (L.isWeekend(iso) ? 'Includes £' + L.WEEKEND + ' for a Friday or Saturday. ' : '') + 'Breakfast included.';
+    } else {
+      $('#chosen').textContent = 'Pick a berth on the plan';
+      $('#note').textContent = 'The window above follows your choice.';
+      $('#price').textContent = 'from £' + L.fare('upper', iso);
+      $('#priceNote').textContent = 'Breakfast included.';
+    }
+    preview();
+  }
+  $('#bays').addEventListener('click', (e) => {
+    const b = e.target.closest('.bed'); if (!b) return;
+    chosen = L.berths(coach).find((x) => x.id === b.dataset.id); draw();
+  });
+  dateEl.addEventListener('change', draw);
+  $('#coach').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
+    coach = b.dataset.v; b.parentNode.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x === b)); draw();
+  }));
+  $('#hold').addEventListener('click', () => {
+    const h = $('#hold'); if (held || h.getAttribute('aria-busy')) return;
+    h.setAttribute('aria-busy', 'true'); h.textContent = 'Holding your berth';
+    const key = chosen.id + dateEl.value;
+    setTimeout(() => {
+      if (!chosen || chosen.id + dateEl.value !== key) return;
+      h.removeAttribute('aria-busy'); h.classList.add('done'); held = true; h.textContent = 'Held for 20 minutes';
+    }, 900);
+  });
+  // nothing below the fold is fetched until it is near
+  new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { o.disconnect(); draw(); } }, { rootMargin: '600px' }).observe($('#cabins'));
+
+  /* the arrival record */
+  const chart = $('#chart'), top = Math.max(...L.LATE);
+  chart.innerHTML = L.LATE.map((m) => '<li class="' + (L.refund(m) ? 'over' : '') + '"><i style="height:' + (m / top * 100) + '%"></i></li>').join('');
+  const r = L.record();
+  $('#finding').textContent = r.withinTen + ' of the last ' + r.nights + ' arrivals were within 10 minutes. ' + r.refunded + ' were late enough for money back, the worst by ' + r.worst + ' minutes. Sample record.';
+  let at = L.LATE.length - 1;
+  function read(i) {
+    at = Math.max(0, Math.min(L.LATE.length - 1, i));
+    chart.querySelectorAll('li').forEach((li, k) => li.classList.toggle('on', k === at));
+    const ago = L.LATE.length - at, m = L.LATE[at];
+    $('#read').textContent = (ago === 1 ? 'Last night' : ago + ' nights ago') + ': ' + (m ? m + ' minutes late' : 'on time') + (L.refund(m) ? ', ' + L.refund(m) + '% returned' : '') + '.';
+  }
+  chart.addEventListener('pointermove', (e) => { const li = e.target.closest('li'); if (li) read([...chart.children].indexOf(li)); });
+  chart.addEventListener('keydown', (e) => {
+    const step = { ArrowLeft: at - 1, ArrowRight: at + 1, Home: 0, End: L.LATE.length - 1 }[e.key];
+    if (step === undefined) return; e.preventDefault(); read(step);
+  });
+  scrolled();
+})();
+</script>
+</body>
+</html>
