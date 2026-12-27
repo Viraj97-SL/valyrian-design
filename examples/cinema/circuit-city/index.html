@@ -273,7 +273,7 @@ function size(){
 const near=i=>{for(let d=0;d<N;d++){if(set.ok[i-d])return i-d;if(set.ok[i+d])return i+d}return -1};
 function draw(i){
  const im=set.img[i],k=Math.max(W/im.width,H/im.height),w=im.width*k,h=im.height*k;
- cx.drawImage(im,(W-w)*(tall.matches?.5:.64),(H-h)*(tall.matches?.8:.5),w,h);
+ cx.drawImage(im,(W-w)*(tall.matches?.5:.25),(H-h)*(tall.matches?.8:.5),w,h);
 }
 /* the one live thing: sparks above the melt, a little dust elsewhere. Both part around the pointer. */
 const G=Array.from({length:innerWidth<700?46:90},()=>({x:Math.random(),y:Math.random(),z:Math.random()}));
