@@ -816,7 +816,8 @@ def leek(x, y, rz, z=0.0, L=0.15, r=0.016, seed=0):
         base = np.array((0.66, 0.55, 0.22)) * (1 - t) + np.array((0.16, 0.23, 0.035)) * t
         stripe = 0.84 + 0.3 * noise.noise(Vector((math.cos(q) * 7, math.sin(q) * 7, seed)))
         base = base * stripe * (0.8 + 0.35 * smooth(noise.noise(Vector((math.cos(q) * 16, math.sin(q) * 16, seed))) + 0.5))
-        burn = fbm(px, math.cos(q) * 0.02, math.sin(q) * 0.02 + seed, 42) + 0.25 * math.sin(px * 190 + seed)
+        # patches of different sizes, heavier where the leek lay longest; no repeating stripes
+        burn = 1.25 * fbm(px, math.cos(q) * 0.012, math.sin(q) * 0.012 + seed, 31) + 0.22 * fbm(px * 0.5, q * 0.004, seed * 3.1, 75, 2) - 0.02
         burn += 0.20 * fbm(px, q * 0.012, seed + 4, 190, 2) + 0.16 * max(0, math.sin(q))
         brown = smooth((burn + 0.34) * 2.2)
         black = smooth((burn - 0.06) * 3.6)
@@ -1302,8 +1303,11 @@ def scorch(o):
     for i, v in enumerate(o.data.vertices):
         p = v.co
         k = smooth((fbm(p.x, p.y, o.location.x, 55) - 0.02) * 2.6)
-        bar = smooth(1 - abs(((p.x + p.y * 0.3) % 0.019) - 0.0095) / 0.0035)
-        k = max(k * 0.75, bar * 0.92)
+        # a few broken bar marks, uneven in width and strength
+        u = p.x + p.y * 0.3 + 0.0022 * fbm(p.x, p.y, 4.0, 90, 2)
+        bar = smooth(1 - abs((u % 0.027) - 0.0135) / (0.0032 + 0.0022 * noise.noise(Vector((p.x * 120, p.y * 120, 2)))))
+        bar *= smooth(0.55 + 1.6 * fbm(p.x, p.y, o.location.y + 7, 60, 2))
+        k = max(k * 0.85, bar * 0.85)
         vals[i, :3] = vals[i, :3] * (1 - k) + np.array((0.045, 0.014, 0.002)) * k
     att.data.foreach_set("color", vals.ravel())
 
