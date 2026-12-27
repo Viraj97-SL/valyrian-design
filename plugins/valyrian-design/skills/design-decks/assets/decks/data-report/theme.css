@@ -1,0 +1,7 @@
+.stage{--display:'VC Instrument Serif';--text:'VC Archivo';--weight:400}
+.night{--bg:#0f1322;--ink:#f3ebd8;--muted:#a7afc6}
+h1{font-size:132px;line-height:.96;letter-spacing:-.01em}
+h2{font-size:84px;letter-spacing:0}
+.coral{color:#ff9f80}
+.figure{font-family:var(--display);font-size:220px;line-height:1}
+.key i{display:inline-block;width:26px;height:26px;border-radius:50%;margin:0 6px 0 2px;vertical-align:-3px}

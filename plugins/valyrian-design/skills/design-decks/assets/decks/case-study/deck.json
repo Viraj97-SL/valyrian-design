@@ -1,0 +1,4 @@
+{ "title": "Every answer comes with its line: a case study (sample)", "fonts": {
+  "Deck Sans": { "file": "schibstedgrotesk", "weight": "400 900" },
+  "Deck Serif": { "file": "crimsonpro", "weight": "200 900" },
+  "Deck Mono": { "file": "jetbrainsmono", "weight": "100 800" } } }
