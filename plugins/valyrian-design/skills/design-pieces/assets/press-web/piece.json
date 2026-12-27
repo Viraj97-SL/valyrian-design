@@ -1,0 +1,46 @@
+{
+  "id": "press-web",
+  "title": "Press web",
+  "category": "Marquee",
+  "job": "News and notices",
+  "what": "Your notices printed on newsprint that runs over steel rollers. The words bend with the paper, and the same news sits underneath as a real list of links.",
+  "touch": "Drag the paper, scroll the page, or tab through the list to bring a notice onto the press.",
+  "stage": true,
+  "edge": true,
+  "tech": "WebGL2 paper on a belt path of circles and tangents, steel and end caps shaded per pixel, pages drawn on canvas at twice size, a real HTML list",
+  "tags": [
+    "marquee",
+    "news",
+    "notices",
+    "newsprint",
+    "press",
+    "rollers",
+    "list",
+    "accessible"
+  ],
+  "files": [
+    "drive.js",
+    "marquee.js",
+    "stage-option.js",
+    "press-web.js",
+    "gl.js",
+    "newsreader.woff2",
+    "newsreader-OFL.txt"
+  ],
+  "size_kb": 207,
+  "sample": {
+    "items": [
+      {
+        "kicker": "Ferry",
+        "title": "Early boat returns for spring",
+        "text": "A sample notice from a town that does not exist."
+      },
+      {
+        "kicker": "Library",
+        "title": "Late opening on Thursdays",
+        "text": "A sample notice. Put your own news here."
+      }
+    ]
+  },
+  "prompt": "Build a news marquee that looks like newsprint running through a printing press. It takes an array of notices with kicker, title, text and link.\n\nOBJECT. A web of warm grey newsprint rides over large steel rollers and under small ones, seen from the front and well above, about 58 degrees down. Behind the rollers is a dark side frame with a steel rail. Each roller has a machined end face with five holes and a brass boss. The press casts a soft shadow on the floor. A daylight room by default, a dim lamp-lit one as an option.\n\nGEOMETRY. Build the paper path as a belt: circles joined by their common tangents, one period sampled by arc length and repeated. Place notices by arc length, so they never stretch, and project with a simple pinhole camera. Light the paper from its own slope. Shade the steel by reflecting the view in the cylinder normal against a few softbox strips, with fine machining rings. Each roller turns by paper passed divided by radius.\n\nTYPE. Draw each notice on a canvas at more than twice the pixel size it is shown at: masthead, red kicker, a heavy serif headline that shrinks to fit, then one or two columns. Break very long words with a hyphen. Use mipmaps and anisotropic filtering.\n\nUnder the press put the same notices as a visible HTML list with the same links; focusing an entry runs the web to that notice, and clicking the paper follows its link.\n\nMOTION. One animation loop. The row drifts slowly, follows the direction of page scroll with a gentle push, can be dragged and thrown with inertia, and comes to rest with an item centred. It stops on hover and on keyboard focus; a real pause button, styled as part of the object, stops everything. Stop the loop off screen and in hidden tabs. CONTENT AND ACCESS. The items are a real list in reading order, with links that Tab can reach; focusing one brings it to the middle, and left and right arrows step through. Make enough hidden copies that the loop has no visible join, at any number of items from one upward. With reduced motion, or without WebGL, show every item still, wrapped in rows. Offer pause, play, next, previous, setItems and destroy, and cap the pixel ratio at 2."
+}

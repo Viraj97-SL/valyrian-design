@@ -1,0 +1,40 @@
+{
+  "id": "woven-ribbon",
+  "title": "Woven ribbon",
+  "category": "Marquee",
+  "job": "Strip between sections",
+  "what": "A woven label tape with a stitched edge that carries your services or client names between two sections, held by a brass keeper with a horn button.",
+  "touch": "Drag the tape or scroll the page. The button on the brass keeper pauses it.",
+  "stage": true,
+  "edge": true,
+  "tech": "One small woven tile over HTML lettering, CSS stitches and brass, no canvas, movement in whole device pixels",
+  "tags": [
+    "marquee",
+    "strip",
+    "ticker",
+    "services",
+    "software",
+    "clients",
+    "textile",
+    "accessible"
+  ],
+  "files": [
+    "drive.js",
+    "marquee.js",
+    "stage-option.js",
+    "woven-ribbon.js",
+    "weave.webp",
+    "instrumentsans.woff2",
+    "instrumentsans-OFL.txt"
+  ],
+  "size_kb": 128,
+  "sample": {
+    "items": [
+      "Data pipelines",
+      "Security reviews",
+      "On-call support",
+      "Migration planning"
+    ]
+  },
+  "prompt": "Build a quiet, small marquee, 64 to 120 pixels high, to sit between two sections of a software or professional-services page. It looks like a woven garment label tape. It takes words, or a one-colour logo, with optional small text and link.\n\nOBJECT. A flat tape in one colour the client chooses, with a plain weave you can just see, a rounded selvedge with light along the top and shade along the bottom, two rows of running stitch, and a soft shadow on the page. Between items sits a small woven diamond. At the right end the tape passes under a brushed brass keeper that carries a dark horn button: the pause control.\n\nHOW. No canvas and no WebGL. Bake a 256 pixel tile of crossing threads once, grey around the middle so that soft-light blending keeps any colour true. Put it on the tape, and again, softly, over the lettering so the words look woven. Lettering is live HTML in a clear grotesque; pick dark or pale thread by contrast and refuse a thread colour under 4.5 to 1. Move items, weave and stitches together by whole device pixels so nothing shimmers or blurs.\n\nMOTION. One animation loop. The row drifts slowly, follows the direction of page scroll with a gentle push, can be dragged and thrown with inertia, and comes to rest with an item centred. It stops on hover and on keyboard focus; a real pause button, styled as part of the object, stops everything. Stop the loop off screen and in hidden tabs. CONTENT AND ACCESS. The items are a real list in reading order, with links that Tab can reach; focusing one brings it to the middle, and left and right arrows step through. Make enough hidden copies that the loop has no visible join, at any number of items from one upward. With reduced motion, or without WebGL, show every item still, wrapped in rows. Offer pause, play, next, previous, setItems and destroy, a colour for the page round the tape, and an edge option that fades the ends."
+}
