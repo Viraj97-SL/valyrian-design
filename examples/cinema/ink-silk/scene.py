@@ -469,6 +469,10 @@ water=mesh('water',np.zeros((NR*NC,3)),grid_faces(NR,NC,True),WM.m)
 def ripple(r,f):
     t=f-22.
     z=np.zeros_like(r)
+    if f<24:
+        # the last faint rings of an earlier drip, so the drop's mirror image breaks up as it would on water
+        d=np.hypot(RR*np.cos(AA)-.012,RR*np.sin(AA)+.075)
+        z=.000085*np.sin(2*math.pi*(d/.0085-f*.055))*np.exp(-(d/.11)**2)*(1-smooth((f-18)/6.))
     if t<=0: return z
     for (delay,amp,c,sig,lam,x) in ((0,.0042,.0095,.016,.017,0),(5,.0024,.0075,.012,.012,1.2),(10,.0013,.006,.010,.010,.5)):
         tt=t-delay
@@ -689,7 +693,6 @@ def setup(f):
     k=step(f,22,34); BD.t.nodes['GLOWIN'].outputs[0].default_value=.06*(1-k)+.05*k
     BD.t.nodes['DENS'].outputs[0].default_value=140*(1-.45*k)
     show(rod,f<40); show(film,f<40)
-    for o_ in (bead,rod,film): o_.visible_glossy=f>=22
     for p in PANES: show(p,f<52)
     cf=step(f,27,34); show(CARD,cf<1); CG.t.nodes['CFADE'].outputs[0].default_value=cf
     # water
