@@ -940,4 +940,6 @@ print('tiles',len(tiles),'blocks a die',len(BLOCKS),'lamps a die',len(lamps))
 for f in frames:
     fp=os.path.abspath(f'{OUT}/f{f:03d}.png')
     if (arg('frames','0')=='all' or '--skip' in argv) and os.path.exists(fp): continue
-    t0=time.time(); setup(pchip(f,STORY)); sc.render.filepath=fp; bpy.ops.render.render(write_still=True); print('frame',f,round(time.time()-t0,1),flush=True)
+    t0=time.time(); setup(pchip(f,STORY))
+    # film frames 73 to 89: the room lamps are out and the city's are not yet all lit, so hold the brightness
+    sc.view_settings.exposure+=float(np.interp(f,[72,74,76,78,80,82,84,86,88,90],[0,.15,1.0,1.5,1.2,.95,.6,.35,.15,0])); sc.render.filepath=fp; bpy.ops.render.render(write_still=True); print('frame',f,round(time.time()-t0,1),flush=True)
