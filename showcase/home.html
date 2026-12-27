@@ -26,7 +26,7 @@ p{margin:0}
 .site{display:block;text-decoration:none;grid-column:span 6}.site:nth-of-type(3n+1){grid-column:1/-1}.site img{display:block;width:100%;height:auto}
 .site b{display:block;font-size:clamp(1.7rem,2.6vw,2.6rem);margin:1.1rem 0 .6rem}.site span{display:block;color:var(--ash);max-width:40rem}.site:hover b{text-decoration:underline;text-decoration-thickness:1px}
 @media (max-width:700px){.site:nth-of-type(n){grid-column:1/-1}}
-.pieces{padding:0 var(--edge) 6rem}
+.pieces{padding:0 var(--edge) 6rem}.charts h2{margin-bottom:2.5rem}
 .kinds{display:flex;flex-wrap:wrap;gap:.5rem;margin:1.75rem 0 2.5rem}
 button{font:inherit;color:inherit;background:none;border:1px solid var(--line);border-radius:99px;min-height:44px;padding:0 1.15rem;cursor:pointer}
 button[aria-pressed=true]{background:var(--bone);color:var(--ink);border-color:var(--bone)}
@@ -81,7 +81,7 @@ document.addEventListener('click', async (e) => {
     return;
   }
   for (const o of b.parentElement.children) o.setAttribute('aria-pressed', o === b);
-  for (const li of document.querySelectorAll('li')) li.hidden = b.textContent !== 'All' && li.dataset.kind !== b.textContent;
+  for (const li of document.querySelectorAll('li[data-kind]')) li.hidden = b.textContent !== 'All' && li.dataset.kind !== b.textContent;
 });
 </script>
 </body>
