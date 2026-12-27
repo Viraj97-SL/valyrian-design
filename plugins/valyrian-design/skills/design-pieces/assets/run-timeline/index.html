@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A run, step by step</title>
+<style>
+html,body{margin:0;min-height:100%;background:#bcc6c6}
+#stage{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+p.note{margin:0;padding:8px 16px 14px;text-align:center;font:12px system-ui,sans-serif;color:#263033}
+</style>
+</head>
+<body>
+<main id="stage" data-piece></main>
+<p class="note">A recorded sample: every step, figure and name is invented.</p>
+<script type="module">
+import { mount } from './run-timeline.js';
+const span = (id, parent, name, kind, start, end, more = {}, status = 'ok') => ({ id, parent, name, kind, start: start * 1000, end: end * 1000, status: status === 'ok' ? 'ok' : 'error', error: status === 'ok' ? undefined : status, attributes: more });
+const spans = [
+  span('plan', null, 'Plan the work', 'model', 0, 1.8, { cost_usd: .004, tokens_in: 1210, tokens_out: 260, input: 'Draft the quarterly supplier report.', output: '1. Gather figures\n2. Analyse spend\n3. Draft, then check totals' }),
+  span('gather', null, 'Gather figures', 'step', 1.8, 13.6),
+  span('invoices', 'gather', 'Search invoices', 'tool', 1.8, 2.5, { cost_usd: 0, input: '{ "quarter": "Q1" }', output: '214 invoices' }),
+  span('contracts', 'gather', 'Read supplier contracts', 'retrieval', 1.8, 4.2, { cost_usd: .002, output: '9 contracts' }),
+  span('rates1', 'gather', 'Get exchange rates', 'tool', 1.8, 11.8, { cost_usd: 0 }, 'Timed out after 10 s'),
+  span('rates2', 'gather', 'Get exchange rates', 'tool', 12.8, 13.6, { cost_usd: 0, output: '4 rates' }),
+  span('analyse', null, 'Analyse spend by supplier', 'model', 13.6, 27.7, { cost_usd: .118, tokens_in: 22410, tokens_out: 3120, input: '214 invoices, 9 contracts, 4 rates', output: '“Spend rose with two suppliers. The largest change is packaging, where…”' }),
+  span('draft', null, 'Draft the report', 'model', 27.7, 36.9, { cost_usd: .081, tokens_in: 9800, tokens_out: 2650 }),
+  span('check', null, 'Check totals against source', 'model', 36.9, 38.4, { cost_usd: .009, tokens_in: 2240, tokens_out: 180, output: 'All totals match the invoices.' }),
+];
+const stage = document.getElementById('stage');
+stage.piece = mount(stage, { title: 'Draft the quarterly supplier report', subtitle: 'Recorded sample run', spans, at: 21000 });
+</script>
+</body>
+</html>

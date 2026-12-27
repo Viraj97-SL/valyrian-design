@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sources you can check</title>
+<style>
+html,body{margin:0;min-height:100%;background:#cfc7b6}
+#stage{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+p.note{margin:0;padding:8px 16px 14px;text-align:center;font:12px system-ui,sans-serif;color:#3f382c}
+</style>
+</head>
+<body>
+<main id="stage" data-piece></main>
+<p class="note">A recorded sample: the question, the answer and every document are invented.</p>
+<script type="module">
+import { mount } from './checked-sources.js';
+const lease = `## 8. Ending the lease early
+
+8.1 When the tenant may end it
+
+The tenant may end this lease at any time after the first eighteen months by giving the landlord not less than six months’ notice in writing.
+
+8.2 How notice is given
+
+Notice must be delivered by hand or sent by recorded post to the address in clause 1. Notice takes effect on the day it arrives.
+
+8.3 What it costs
+
+Where the tenant ends the lease under clause 8.1, the tenant shall pay a sum equal to one month’s rent, due on the date the notice is given. No further charge applies if the unit is returned in the condition described in clause 11.
+
+8.4 Handing back
+
+The tenant returns all keys by noon on the last day. Fittings added by the tenant are removed unless the landlord agrees in writing that they may stay.
+
+8.5 Meters
+
+Both sides read the meters together on the last day and each keeps a copy of the figures.`;
+const rules = `## House rules
+
+The loading door is kept shut between 6 pm and 8 am.
+
+Solvent finishes are used only in the booth at the back of the shared hall.`;
+const stage = document.getElementById('stage');
+stage.piece = mount(stage, {
+  question: 'Can we leave the Unit 4 studio before the lease ends?',
+  documents: [{ id: 'lease', title: 'Studio lease', name: 'unit-4-lease.txt · sample document', text: lease }, { id: 'rules', title: 'House rules', name: 'house-rules.txt · sample document', text: rules }],
+  claims: [
+    { text: 'Yes, once 18 months have passed, by giving six months’ written notice.', citations: [{ document: 'lease', quote: 'at any time after the first eighteen months by giving the landlord not less than six months\' notice in writing', label: 'Lease, clause 8.1' }] },
+    { text: 'Leaving early costs a break fee of one month’s rent, paid with the notice.', citations: [{ document: 'lease', quote: 'the tenant shall pay a sum equal to one month’s rent, due on the date the notice is given', label: 'Lease, clause 8.3' }] },
+    { text: 'You can send the notice by email.', citations: [{ document: 'lease', quote: 'Notice may be delivered by hand, by email or sent by recorded post to the address in clause 1.' }] },
+    { text: 'The deposit is returned within 30 days of leaving.', citations: [] },
+  ],
+  selected: 1,
+});
+</script>
+</body>
+</html>

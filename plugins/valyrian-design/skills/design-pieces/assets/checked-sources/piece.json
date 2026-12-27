@@ -1,0 +1,61 @@
+{
+  "id": "checked-sources",
+  "title": "Checked sources",
+  "category": "AI",
+  "job": "An answer with citations a reader can check",
+  "what": "An answer broken into claims beside the documents it came from. Each quoted passage is looked up in the real text, so a claim shows as found, different from the document, or not found, and a red thread pinned in brass runs from the claim to the words.",
+  "touch": "Choose a claim or press the up and down arrows. Scroll the document and the thread follows, then says which way the passage went.",
+  "tech": "Plain DOM in a shadow root, an SVG thread, text matching with a word-level diff, two baked brass pins, no libraries",
+  "tags": [
+    "ai",
+    "citations",
+    "sources",
+    "rag",
+    "grounding",
+    "chat",
+    "verification",
+    "accessible"
+  ],
+  "size_kb": 342,
+  "sample": {
+    "claims": [
+      {
+        "text": "Leaving early costs one month’s rent.",
+        "citations": [
+          {
+            "document": "lease",
+            "quote": "the tenant shall pay a sum equal to one month’s rent"
+          }
+        ]
+      },
+      {
+        "text": "The deposit is returned within 30 days.",
+        "citations": []
+      }
+    ],
+    "documents": [
+      {
+        "id": "lease",
+        "title": "Studio lease",
+        "text": "Where the tenant ends the lease early, the tenant shall pay a sum equal to one month’s rent."
+      }
+    ]
+  },
+  "files": [
+    "checked-sources.js",
+    "match.js",
+    "ai-kit.js",
+    "pin.webp",
+    "sourceserif4.woff2",
+    "sourceserif4-OFL.txt",
+    "instrumentsans.woff2",
+    "instrumentsans-OFL.txt"
+  ],
+  "data": {
+    "claims": "[{ text, citations: [{ document: id or index, quote, start?, label? }] }]. Claude's citations work as they are (cited_text, document_index, start_char_index).",
+    "documents": "[{ id?, title, name?, page?, text }]. Plain text, paragraphs split by blank lines. PDF files are not read.",
+    "events": "checked-sources:select { index, status, claim, citations }, checked-sources:checked { results }",
+    "api": "mount(el, data) returns { update(data), select(i), results(), destroy() }"
+  },
+  "prompt": "Build an answer whose claims can be checked against their sources. It takes plain data from any model provider: claims, each with the quotes the model says support it, and the documents as plain text. No sparkles, gradients or chat mascots: two sheets of paper on a pale stone surface lit softly from the upper left. Left, the question and the answer as a numbered list of claims in a serif at 18px. Right, the document with tabs for each source, in a pane that scrolls on its own.\n\nTHE CHECK IS REAL. Do not trust the model's quote or offsets. Normalise both texts (runs of white space to one space, curly quotes to straight ones, every dash to a hyphen, keep a map back to original offsets) and search for the quote. If found, report exact, with the character range and how many times it appears. If not, search word by word with an edit distance that may start and end anywhere in the document; at 70 per cent alike or more report close and show the difference, struck words only in the quote and marked words only in the document. Otherwise absent. A claim with no quote says not found in the sources. A claim takes the worst status of its quotes. Always add: a match shows the words are there, whether they support the claim is for the reader to judge. PDF is out of scope.\n\nTHE ONE PHYSICAL IDEA. A red two-strand thread with a soft shadow runs from the chosen claim to the highlighted words, held by two small brass pins. It follows scrolling and resizing. When the passage scrolls out of the pane the thread and pins vanish and a small button says the passage is above or below and brings it back.\n\nSTATES AND ACCESS. Status is shown by words and an icon, never colour alone. Claims are buttons with a roving tab stop, arrows move, Enter goes to the passage, Escape returns. Announce the claim and its status in a polite live region. On a box narrower than 760px the document moves under the chosen claim. Respect reduced motion. Render all model text as text, never as HTML."
+}

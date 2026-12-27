@@ -1,0 +1,69 @@
+{
+  "id": "run-timeline",
+  "title": "Run timeline",
+  "category": "AI",
+  "job": "An agent's run, to scale in time and cost",
+  "what": "Every call of an agent's run drawn to scale, with parallel branches, a failed step and its retry on one row, the money spent so far, and a runner with a brass wheel to replay it. It says how much longer the failure made the run.",
+  "touch": "Drag the brass wheel or press the arrow keys, Space to replay. Switch width to cost. Open and close groups. On a phone it starts with the three longest steps.",
+  "tech": "Plain DOM in a shadow root, only the rows in view are drawn, an adapter for OpenTelemetry-style spans, one animation loop while replaying, one baked brass wheel, no libraries",
+  "tags": [
+    "ai",
+    "agent",
+    "trace",
+    "timeline",
+    "observability",
+    "opentelemetry",
+    "cost",
+    "debugging",
+    "accessible"
+  ],
+  "size_kb": 134,
+  "sample": {
+    "spans": [
+      {
+        "id": "a",
+        "name": "Plan",
+        "kind": "model",
+        "start": 0,
+        "end": 1800,
+        "attributes": {
+          "cost_usd": 0.004
+        }
+      },
+      {
+        "id": "b",
+        "name": "Search",
+        "kind": "tool",
+        "start": 1800,
+        "end": 2500
+      },
+      {
+        "id": "c",
+        "name": "Answer",
+        "kind": "model",
+        "start": 2500,
+        "end": 9000,
+        "attributes": {
+          "cost_usd": 0.05
+        }
+      }
+    ]
+  },
+  "files": [
+    "run-timeline.js",
+    "spans.js",
+    "ai-kit.js",
+    "knob.webp",
+    "geist.woff2",
+    "geist-OFL.txt",
+    "geistmono.woff2",
+    "geistmono-OFL.txt"
+  ],
+  "data": {
+    "spans": "Plain: { id, parent?, name, start, end?, kind?: model|tool|retrieval|agent|step, status?: ok|error|running, error?, attributes? }. OpenTelemetry style: { spanId, parentSpanId?, name, startTimeUnixNano, endTimeUnixNano, status: { code, message }, attributes: [{ key, value }] }, or an OTLP/JSON export.",
+    "attributes": "cost: cost_usd, gen_ai.usage.cost or llm.cost.total (no agreed name exists). tokens: gen_ai.usage.input_tokens and output_tokens, or llm.token_count.prompt and completion. text: input, output, input.value, output.value. kind: openinference.span.kind or gen_ai.operation.name. retry_of: the id of the attempt this one repeats; otherwise a same-named sibling that starts after a failed one is taken as its retry.",
+    "events": "run-timeline:seek { time }, run-timeline:select { id }",
+    "api": "mount(el, data) returns { update(data), seek(ms), play(), pause(), setMode('time'|'cost'), select(id), destroy() }"
+  },
+  "prompt": "Build a timeline of one AI agent run that a developer can read in five seconds. It takes spans in a plain shape or in OpenTelemetry style and works with any provider, with 5 or 500 steps. One pale sheet on a cool grey stage lit softly from the upper left. No chat mascots, no glow, no gradients.\n\nHEADER. Title, then three figures: how long it took, what it cost, how many tokens, in a sans face with tabular figures. A switch: width by time, or by cost. Under it one plain sentence naming the retried step that made the run longest and by how much. Compute it honestly: the time the retries added, less what parallel steps would have taken anyway, and say about, because it is inferred from timing.\n\nROWS. Name, bar, time, cost. A ruler with ticks above. Parallel steps are separate rows under a group drawn as a bracket. A retry is one row: the failed attempt hatched red, a dotted wait, then the second try. Colour says kind, and each row also has its name and figures. A money line under the rows steps up as calls finish, solid to the runner and dashed after it. In cost mode, calls lie end to end and width is money.\n\nTHE ONE PHYSICAL IDEA. A runner like a slide rule's: a clear strip with a red hairline and a knurled brass wheel, dragged along the ruler. Bars after it are pale: they have not happened yet. It is a slider: arrows move it, Page Up and Down jump between steps, Space replays the run in about ten seconds with one animation loop, none when still. With reduced motion it moves step by step.\n\nSCALE. Draw only rows in view. In long runs fold groups except those holding a failure, and fold eight or more same-named calls in a row into one. On a narrow box show the finding and the three longest steps, with a button for the rest. A panel describes the step under the runner: kind, when, how long, cost, tokens, error, input and output as text only."
+}
