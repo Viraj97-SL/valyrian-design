@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Keyfold | 14 Larkspur Row, a sample home</title>
+<meta name="description" content="A two-bedroom sample flat you explore by its floor plan. Fictional agency and data.">
+<style>
+@font-face{font-family:Gloock;src:url(fonts/gloock.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Onest;src:url(fonts/onest.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{--indigo:#2f2a6b;--coral:#ff6f59;--paper:#f7f7ff;--lilac:#b8b8ff;--ink:#1c1b29}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font:400 17px/1.55 Onest,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:Gloock,Georgia,serif;font-weight:400;line-height:1.04}
+h1{font-size:clamp(3.1rem,7.4vw,7rem);letter-spacing:-.015em}
+h2{font-size:clamp(2.2rem,4.6vw,4rem);margin-bottom:.35em}
+h3{font-size:1.45rem}
+img{display:block;max-width:100%;height:auto}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--coral);outline-offset:3px}
+.wrap{max-width:1312px;margin:0 auto;padding:0 clamp(18px,4vw,48px)}
+header{display:flex;justify-content:space-between;align-items:center;padding-top:20px;gap:12px}
+.brand{font:1.6rem Gloock,serif;text-decoration:none;color:var(--indigo)}
+nav{display:flex;gap:clamp(12px,2.6vw,34px);font-size:.95rem}nav a{text-decoration:none;white-space:nowrap}
+button,.btn{font:600 .95rem Onest,sans-serif;border:2px solid var(--ink);background:var(--paper);color:var(--ink);border-radius:6px;padding:10px 16px;box-shadow:0 4px 0 var(--ink);cursor:pointer;text-decoration:none;display:inline-block}
+button:hover,.btn:hover{transform:translateY(-1px);box-shadow:0 5px 0 var(--ink)}
+button:active,.btn:active,button[aria-pressed=true]{transform:translateY(4px);box-shadow:0 0 0 var(--ink)}
+button[aria-pressed=true]{background:var(--indigo);color:var(--paper)}
+button:disabled{opacity:.45;box-shadow:none;cursor:not-allowed}
+.btn.go,button.go{background:var(--coral)}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+select{font:600 1rem Onest;padding:8px 12px;border-radius:6px;margin:8px 0}
+.c-tax span{max-width:60ch}
+
+.hero{position:relative;padding-block:34px 70px}
+.hero .top{display:grid;grid-template-columns:1fr minmax(0,400px);gap:32px;align-items:end}
+.price{font:clamp(2rem,3.4vw,2.9rem) Gloock,serif;color:var(--indigo)}
+.model{position:relative;max-width:min(1080px,118vh);margin:18px auto 0}
+.model img{width:100%}
+.model svg{position:absolute;inset:0;width:100%;height:100%}
+.model polygon{fill:transparent;stroke:transparent;stroke-width:.45;cursor:pointer;vector-effect:non-scaling-stroke}
+.model a:hover polygon,.model a:focus-visible polygon{fill:rgba(184,184,255,.34);stroke:var(--indigo)}
+.tag{position:absolute;transform:translate(-50%,-50%);background:var(--paper);border:2px solid var(--ink);border-radius:5px;padding:2px 9px;font:600 .82rem Onest;pointer-events:none;white-space:nowrap}
+.sun{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;margin-top:6px}
+
+.walk{background:var(--indigo);color:var(--paper);padding:88px 0}
+.split{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:40px;align-items:start}
+.plan{background:var(--paper);border-radius:10px;padding:14px;color:var(--ink)}
+.plan svg{width:100%;height:auto;display:block}
+.plan .r{fill:#fff;cursor:pointer}.plan .r:hover{fill:#e4e4ff}.plan .r.on{fill:var(--coral)}
+.plan text{font:600 24px Onest;pointer-events:none;text-anchor:middle;fill:var(--ink)}
+.walk button{border-color:var(--paper);box-shadow:0 4px 0 var(--paper);background:var(--indigo);color:var(--paper)}
+.walk button[aria-pressed=true]{background:var(--lilac);color:var(--ink);box-shadow:none}
+.view img{width:100%;border-radius:10px;aspect-ratio:4/3;object-fit:cover}
+.view .bar{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;margin:18px 0 16px}
+.size{font:clamp(1.5rem,2.6vw,2.2rem) Gloock,serif}
+.fit{margin-top:18px;border-top:2px solid var(--lilac);padding-top:14px}
+
+section.pad{padding-block:96px}
+.bento{display:grid;grid-template-columns:repeat(6,1fr);grid-auto-rows:150px;gap:14px}
+.cell{border-radius:12px;padding:20px;background:#fff;border:2px solid var(--ink);display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+.cell b{font:400 2.4rem/1 Gloock,serif}
+.c-energy{grid-column:span 3;grid-row:span 2;background:var(--lilac)}
+.c-pic{grid-column:span 3;grid-row:span 2;padding:0}.c-pic img{width:100%;height:100%;object-fit:cover}
+.c-lease{grid-column:span 2;background:var(--indigo);color:var(--paper)}
+.c-noise,.c-net{grid-column:span 2}
+.c-tax{grid-column:span 6;background:var(--coral);flex-direction:row;align-items:center;gap:16px}
+.energy{display:grid;gap:5px}.energy i{font-style:normal;font-weight:700;background:#fff;padding:3px 10px;border-radius:0 20px 20px 0;border:2px solid var(--ink);font-size:.8rem}
+.energy i.on{background:var(--indigo);color:#fff}
+
+.money{background:#fff}
+.calc{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:56px}
+label{display:block;font-weight:600;margin-bottom:16px}
+input[type=range]{width:100%;accent-color:var(--indigo)}
+output{float:right;font-weight:700}
+.monthly{font:clamp(3rem,7vw,6rem)/1 Gloock,serif;color:var(--indigo)}
+.chart{width:100%;height:auto;display:block}
+.chart text{font:14px Onest;fill:var(--ink)}
+.note{font-size:.85rem;margin-top:10px}
+
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 30px}
+.homes{display:grid;grid-template-columns:repeat(12,1fr);gap:18px}
+.home{grid-column:span 4;border-top:3px solid var(--ink);padding-top:14px}
+.home:first-child{grid-column:span 8;grid-row:span 2}
+.home svg{display:block;width:100%;height:220px;background:#fff;border-radius:8px}
+.home:first-child svg{height:520px}.home h3{margin:12px 0 2px}
+
+.rail{background:var(--coral);padding:26px 0 30px;overflow:hidden}
+.rail .pole{height:14px;background:#b08a52;border-block:2px solid var(--ink)}
+.keys{display:flex;width:max-content;animation:run 60s linear infinite}
+.rail.stop .keys{animation-play-state:paused}
+@keyframes run{to{transform:translateX(-50%)}}
+.key{width:230px;display:flex;flex-direction:column;align-items:center;margin-top:-6px}
+.key svg{width:46px;height:96px}
+.key span{background:var(--paper);border:2px solid var(--ink);border-radius:4px;padding:6px 10px;font-size:.85rem;text-align:center;margin-top:-4px}
+.rail .wrap{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;gap:12px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.keys{animation:none;flex-wrap:wrap;width:auto;justify-content:center}.key.dup,.rail button{display:none}}
+
+.book{background:var(--ink);color:var(--paper)}
+.book .calc{align-items:start}
+.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0 26px}
+.book button{border-color:var(--paper);box-shadow:0 4px 0 var(--paper);background:var(--ink);color:var(--paper)}
+.book button[aria-pressed=true]{background:var(--lilac);color:var(--ink);box-shadow:none}
+.book button.go{background:var(--coral);color:var(--ink)}
+.book s{opacity:.7}
+footer{padding-block:56px;font-size:.92rem}
+footer .homes>div{grid-column:span 4}
+
+@media(max-width:900px){
+ .hero .top,.split,.calc{grid-template-columns:minmax(0,1fr);gap:28px}
+ .bento{grid-template-columns:repeat(2,1fr)}
+ .c-energy,.c-pic,.c-tax{grid-column:span 2}.c-lease{grid-column:span 2}.c-noise,.c-net{grid-column:span 1}
+ .home,.home:first-child,footer .homes>div{grid-column:span 12}.home:first-child svg{height:220px}
+ section.pad,.walk{padding-block:64px}
+ header nav a:nth-child(-n+2){display:none}
+ .tag{font-size:.62rem;padding:0 4px;border-width:1px}
+}
+</style>
+</head>
+<body>
+<header class="wrap"><a class="brand" href="#">Keyfold</a><nav aria-label="Sections"><a href="#walk">Rooms</a><a href="#costs">Costs</a><a href="#homes">Other homes</a><a href="#viewing">Book a viewing</a></nav></header>
+<main>
+<section class="hero wrap">
+ <div class="top">
+  <h1>Walk in by<br>the floor plan.</h1>
+  <div><p class="price">£385,000</p><p>14 Larkspur Row, flat 2. Two bedrooms, 63 m² (683 sq ft). Lift the roof, then pick a room. Sample listing.</p><p style="margin-top:16px"><a class="btn go" href="#viewing">Book a free viewing</a></p></div>
+ </div>
+ <div class="model" id="model">
+  <img id="dh" src="images/dollhouse-1000.webp" width="1600" height="1200" alt="The whole flat from above with the roof off: living room and kitchen on the left, two bedrooms on the right, sun falling through the south windows.">
+  <svg viewBox="0 0 100 100" preserveAspectRatio="none" id="hot" aria-label="Rooms in the model"></svg>
+ </div>
+ <div class="sun" role="group" aria-label="Sunlight through the day"><span>Sun at</span><button aria-pressed="false">07:30</button><button aria-pressed="true">10:00</button><button aria-pressed="false">12:30</button><button aria-pressed="false">15:30</button><button aria-pressed="false">18:30</button></div>
+</section>
+
+<section class="walk" id="walk"><div class="wrap split">
+ <div>
+  <h2>Stand in the doorway.</h2>
+  <div class="plan" id="plan"></div>
+  <form class="fit" onsubmit="return false"><label for="bed">Will my bed fit? Width in cm</label><select id="bed"><option>90</option><option>135</option><option>150</option><option selected>160</option><option>180</option></select><p id="fit" aria-live="polite"></p></form>
+ </div>
+ <div class="view">
+  <img id="pic" src="images/living-am.webp" width="1300" height="975" alt="">
+  <div class="bar">
+   <div class="row" role="group" aria-label="Time of day"><button data-t="am" aria-pressed="true">Morning</button><button data-t="pm" aria-pressed="false">Evening</button></div>
+   <div class="row" role="group" aria-label="Furniture"><button aria-pressed="true">Furnished</button><button aria-pressed="false">Empty</button></div>
+  </div>
+  <p class="size" id="size" aria-live="polite"></p><p id="blurb"></p>
+ </div>
+</div></section>
+
+<section class="pad wrap">
+ <h2>The facts, biggest first.</h2>
+ <div class="bento">
+  <div class="cell c-energy"><h3>Energy rating C (sample)</h3><div class="energy"><i style="width:30%">A</i><i style="width:40%">B</i><i class="on" style="width:52%">C: this flat</i><i style="width:62%">D</i><i style="width:72%">E</i></div></div>
+  <div class="cell c-pic"><img src="images/bedroom-pm.webp" width="1300" height="975" alt="The main bedroom at sunset with both bedside lamps lit."></div>
+  <div class="cell c-lease"><b>118 years</b><span>left on the lease</span></div>
+  <div class="cell c-noise"><b>48 dB</b><span>street noise by day</span></div>
+  <div class="cell c-net"><b>900 Mb</b><span>broadband available</span></div>
+  <div class="cell c-tax"><b>Band C</b><span>council tax. All figures on this page are invented sample data.</span></div>
+ </div>
+</section>
+
+<section class="pad money" id="costs"><div class="wrap calc">
+ <div><h2>Per month.</h2>
+  <label>Deposit <output id="o1"></output><input id="dep" type="range" min="19000" max="190000" step="1000" value="58000"></label>
+  <label>Interest rate <output id="o2"></output><input id="rate" type="range" min="1" max="9" step=".1" value="4.6"></label>
+  <label>Term <output id="o3"></output><input id="term" type="range" min="10" max="35" value="25"></label>
+  <label>Service charge a month <output id="o4"></output><input id="svc" type="range" min="0" max="300" step="5" value="135"></label>
+ </div>
+ <div><p class="monthly" id="monthly" aria-live="polite"></p><p id="split"></p><svg class="chart" id="chart" viewBox="0 0 700 300" role="img" aria-label="Interest against capital repaid each year"></svg><p class="note">A sample illustration, not financial advice or an offer. It leaves out fees, tax and insurance.</p></div>
+</div></section>
+
+<section class="pad wrap">
+ <h2>Larkspur Row is mid-priced for the area.</h2>
+ <svg class="chart" viewBox="0 0 900 250" role="img" aria-label="Sample price per square metre by street" id="streets"></svg>
+</section>
+
+<section class="pad wrap" id="homes">
+ <h2>Other homes, by their plans.</h2>
+ <div class="filters" role="group" aria-label="Filter homes"><button aria-pressed="true">All</button><button aria-pressed="false">1 bedroom</button><button aria-pressed="false">2 bedrooms</button><button aria-pressed="false">Under £400,000</button><button aria-pressed="false">Outside space</button></div>
+ <div class="homes" id="cards"></div>
+</section>
+
+<section class="rail" id="rail" aria-label="Newly listed homes">
+ <div class="wrap"><h3>Keys just in</h3><button id="pause" aria-pressed="false">Pause</button></div>
+ <div class="pole" aria-hidden="true"></div>
+ <div class="keys" id="keys"></div>
+</section>
+
+<section class="pad book" id="viewing"><div class="wrap calc">
+ <div><h2>See it in person.</h2><p>Pick a time. We confirm by email the same working day. Viewing is free, takes about 20 minutes, and you can move or cancel it up to two hours before.</p></div>
+ <div><h3>Saturday 9 January (sample)</h3>
+  <div class="slots"><button disabled><s>09:30</s> taken</button><button aria-pressed="false">10:15</button><button aria-pressed="true">11:00</button><button aria-pressed="false">11:45</button><button disabled><s>13:00</s> taken</button><button aria-pressed="false">14:15</button></div>
+  <button class="go">Confirm 11:00</button></div>
+</div></section>
+</main>
+<footer class="wrap"><div class="homes"><div><p class="brand">Keyfold</p><p>A fictional estate agency, made as a design sample. Homes, prices and figures are invented.</p></div><div><h3>Office</h3><p>3 Larkspur Row<br>Monday to Saturday, 9 to 5:30<br>Sample details</p></div><div><h3>Selling?</h3><p>A first valuation visit is free. Fees are agreed in writing before we list.</p></div></div></footer>
+
+<script type="module">
+const P=await (await fetch('images/plan.json')).json();
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const gbp=n=>'£'+Math.round(n).toLocaleString('en-GB');
+const BLURB={living:'South and west windows. The sofa wall takes the evening sun.',bedroom:'Windows south and east, so it wakes early.',kitchen:'Table for three under a west and a north window.',study:'A day bed and a desk under the east window.',bath:'North light through frosted glass.',hall:'A runner, a bench and four doors off one square.'};
+let room='living',time='am';
+function show(){
+ const r=P.rooms[room],w=r.x1-r.x0,d=r.y1-r.y0,f=n=>(n*3.28084).toFixed(1);
+ if(room!=='hall'){const i=$('#pic');i.src=`images/${room}-${time}.webp`;i.onerror=()=>{i.onerror=null;i.src=`images/${room}-am.webp`};i.alt=`${r.name} seen from its doorway, ${time==='am'?'morning':'evening'} light.`}
+ $('#size').textContent=`${r.name}: ${w.toFixed(1)} × ${d.toFixed(1)} m (${f(w)} × ${f(d)} ft)`;
+ $('#blurb').textContent=BLURB[room];
+ $$('.plan .r').forEach(e=>e.classList.toggle('on',e.dataset.r===room));
+ const bw=$('#bed').value/100, L=2, side=(Math.max(w,d)>=L+.6&&Math.min(w,d)>=bw+1.0);
+ $('#fit').textContent=side?`Yes. A ${bw*100} × 200 cm bed fits in the ${r.name.toLowerCase()} with ${Math.round((Math.min(w,d)-bw)*50)} cm each side if centred.`:`Not comfortably in the ${r.name.toLowerCase()}: allow 50 cm each side and 60 cm at the foot.`;
+}
+const S=100,H=720;
+$('#plan').innerHTML=`<svg viewBox="-35 -35 990 790" aria-label="Floor plan. Choose a room.">
+<rect x="-28" y="-28" width="976" height="776" fill="#1c1b29"/><rect x="0" y="0" width="920" height="720" fill="#2f2a6b"/>
+${Object.entries(P.rooms).map(([k,r])=>`<rect class="r" tabindex="0" role="button" aria-label="${r.name}" data-r="${k}" x="${r.x0*S}" y="${H-r.y1*S}" width="${(r.x1-r.x0)*S}" height="${(r.y1-r.y0)*S}"/><text x="${(r.x0+r.x1)*50}" y="${H-(r.y0+r.y1)*50+8}">${r.name.replace('Second bedroom','Bedroom 2').replace('Main bedroom','Bedroom 1')}</text>`).join('')}
+${P.doors.map(([a,c,s,e])=>a==='x'?`<rect x="${s*S}" y="${H-c*S-7}" width="${(e-s)*S}" height="14" fill="#fff"/>`:`<rect x="${c*S-7}" y="${H-e*S}" width="14" height="${(e-s)*S}" fill="#fff"/>`).join('')}
+${P.windows.map(([s,u,w])=>{const a=(u-w/2)*S,l=w*S;return s==='S'?`<rect x="${a}" y="${H+4}" width="${l}" height="18" fill="#b8b8ff"/>`:s==='N'?`<rect x="${a}" y="-22" width="${l}" height="18" fill="#b8b8ff"/>`:s==='W'?`<rect x="-22" y="${H-a-l}" width="18" height="${l}" fill="#b8b8ff"/>`:`<rect x="924" y="${H-a-l}" width="18" height="${l}" fill="#b8b8ff"/>`}).join('')}</svg>`;
+const pick=k=>{room=k;show()};
+$$('.plan .r').forEach(e=>{e.onclick=()=>pick(e.dataset.r);e.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();pick(e.dataset.r)}}});
+$('#hot').innerHTML=Object.entries(P.hot).map(([k,p])=>`<a href="#walk" data-r="${k}" aria-label="${P.rooms[k].name}"><polygon points="${p.join(' ')}"/></a>`).join('');
+$$('#hot a').forEach(a=>a.addEventListener('click',()=>pick(a.dataset.r)));
+Object.entries(P.hot).forEach(([k,p])=>{const t=document.createElement('span');t.className='tag';t.textContent=P.rooms[k].name.replace('Second bedroom','Bedroom 2').replace('Main bedroom','Bedroom 1');t.style.left=p.reduce((a,q)=>a+q[0],0)/4+'%';t.style.top=p.reduce((a,q)=>a+q[1],0)/4+'%';$('#model').append(t)});
+$$('[data-t]').forEach(b=>b.onclick=()=>{time=b.dataset.t;$$('[data-t]').forEach(x=>x.setAttribute('aria-pressed',x===b));show()});
+$('#bed').onchange=show;show();
+
+function calc(){
+ const price=385000,dep=+$('#dep').value,rate=+$('#rate').value,n=$('#term').value*12,svc=+$('#svc').value,loan=price-dep,r=rate/1200;
+ const m=loan*r/(1-(1+r)**-n);
+ $('#o1').textContent=gbp(dep);$('#o2').textContent=rate.toFixed(1)+'%';$('#o3').textContent=n/12+' years';$('#o4').textContent=gbp(svc);
+ $('#monthly').textContent=gbp(m+svc);$('#split').textContent=`${gbp(m)} mortgage plus ${gbp(svc)} service charge, on a ${gbp(loan)} loan.`;
+ let bal=loan,ys=[];for(let y=0;y<n/12;y++){let i=0,c=0;for(let k=0;k<12;k++){const a=bal*r;i+=a;c+=m-a;bal-=m-a}ys.push([i,c])}
+ const top=m*12,bw=650/ys.length;
+ $('#chart').innerHTML=ys.map(([i,c],y)=>{const hi=i/top*240,hc=c/top*240,x=40+y*bw;return `<rect x="${x}" y="${260-hi}" width="${bw-3}" height="${hi}" fill="#ff6f59"/><rect x="${x}" y="${260-hi-hc}" width="${bw-3}" height="${hc-1}" fill="#2f2a6b"/>`}).join('')+`<text x="40" y="282">Year 1</text><text x="690" y="282" text-anchor="end">Year ${n/12}</text><text x="40" y="14">Dark: capital repaid. Coral: interest.</text>`;
+}
+$$('input[type=range]').forEach(i=>i.oninput=calc);calc();
+
+const streets=[['Heron Walk',7150],['Cobble Street',6600],['Larkspur Row',6110],['Mill Terrace',5720],['Station Road',5050]];
+$('#streets').innerHTML=streets.map(([s,v],i)=>{const y=i*48+12,w=v/7150*620;return `<text x="0" y="${y+22}">${s}</text><rect x="150" y="${y+6}" width="${w}" height="24" fill="${i===2?'#ff6f59':'#b8b8ff'}"/>${i===2?`<circle cx="${150+w}" cy="${y+18}" r="11" fill="#1c1b29"/>`:''}<text x="${170+w}" y="${y+23}">${gbp(v)} per m²${i===2?' (this home)':''}</text>`}).join('');
+
+const homes=[['22 Heron Walk','£465,000 · 2 bed · 71 m² · balcony',[[0,0,60,55],[60,0,40,30],[60,30,40,25],[0,55,35,35],[35,55,30,35],[65,55,35,35]]],['5 Mill Terrace','£298,000 · 1 bed · 48 m²',[[0,0,55,90],[55,0,45,50],[55,50,45,40]]],['9 Cobble Street','£342,000 · 1 bed · 55 m² · yard',[[0,0,100,40],[0,40,40,50],[40,40,60,50]]],['31 Station Road','£379,000 · 2 bed · 74 m²',[[0,0,45,45],[45,0,55,45],[0,45,30,45],[30,45,30,45],[60,45,40,45]]]];
+$('#cards').innerHTML=homes.map(([n,d,p])=>`<article class="home"><svg viewBox="-6 -6 112 102" aria-hidden="true">${p.map(([x,y,w,h],i)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${i?'#fff':'#b8b8ff'}" stroke="#2f2a6b" stroke-width="1.6"/>`).join('')}</svg><h3>${n}</h3><p>${d}</p><button aria-pressed="false">Compare</button></article>`).join('');
+const key=(t,dup)=>`<div class="key${dup?' dup':''}"${dup?' aria-hidden="true"':''}><svg viewBox="0 0 46 96" aria-hidden="true"><g fill="none" stroke="#1c1b29" stroke-width="6"><circle cx="23" cy="20" r="15"/><path d="M23 35v55M23 70h13M23 84h10"/></g></svg><span>${t}</span></div>`;
+const tags=homes.map(h=>`<b>${h[0]}</b><br>${h[1].split(' · ').slice(0,2).join(' · ')}`).concat('<b>2 Orchard Yard</b><br>£415,000 · 2 bed');
+$('#keys').innerHTML=tags.map(t=>key(t)).join('')+tags.map(t=>key(t,1)).join('');
+$('#pause').onclick=e=>{const on=$('#rail').classList.toggle('stop');e.target.setAttribute('aria-pressed',on);e.target.textContent=on?'Play':'Pause'};
+</script>
+</body></html>
