@@ -1,6 +1,7 @@
 # A light film grade and WebP: clear cool shadows, pale gold highlights, a soft vignette. Needs pillow, numpy and ffmpeg.
-#   python grade.py raw/d frames/d 80      the number is the best quality to try; it steps down until the set is under 5 MB
-import sys, os, glob, subprocess
+#   python grade.py raw/d frames/d         light grain clean-up, then each picture takes the best quality that fits its
+#                                          share of the budget, so that the set stays under 5 MB
+import sys, os, glob, io
 import numpy as np
 from PIL import Image, ImageFilter
 from concurrent.futures import ProcessPoolExecutor
@@ -19,17 +20,40 @@ def grade(f):
     a *= (1 - .11 * np.clip(r, 0, 1) ** 1.6)[..., None]
     return Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype(np.uint8))
 
+def soften(im):
+    """settle the render grain on flat paper and water, and leave every edge as it is"""
+    a = np.asarray(im, np.float32)
+    b = np.asarray(im.filter(ImageFilter.GaussianBlur(.9)), np.float32)
+    d = np.abs(a - b).max(axis=2, keepdims=True)
+    k = np.clip((14 - d) / 10, 0, 1) * .7                          # only where the picture is nearly flat
+    return Image.fromarray((a + (b - a) * k + .5).astype(np.uint8))
+
+def webp(im, q):
+    buf = io.BytesIO(); im.save(buf, 'WEBP', quality=q, method=6); return buf.getvalue()
+
+def share(i):
+    """how much of the budget a picture deserves: the pen and the wash more, the calm sea less"""
+    return 1.2 if i <= 14 else 1.15 if 46 <= i <= 75 else .85 if i >= 76 else 1.0
+
 def one(job):
-    f, o, q = job; im = grade(f)
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{im.width}x{im.height}', '-i', '-', '-c:v', 'libwebp', '-preset', 'photo',
-                    '-quality', str(q), '-compression_level', '6', o], input=im.tobytes(), check=True)
+    """the best quality that fits this picture's target"""
+    f, o, target = job; im = soften(grade(f)); lo, hi = 20, 88; best = webp(im, lo); q = lo
+    while lo <= hi:
+        mid = (lo + hi) // 2; data = webp(im, mid)
+        if len(data) <= target: best, q, lo = data, mid, mid + 1
+        else: hi = mid - 1
+    open(o, 'wb').write(best); return len(best), q
 
 if __name__ == '__main__':
-    A, B, Q = sys.argv[1], sys.argv[2], int(sys.argv[3]); os.makedirs(B, exist_ok=True); BUDGET = 4_900_000
-    jobs = [(f, f'{B}/{os.path.basename(f)[:-4]}.webp') for f in sorted(glob.glob(A + '/*.png'))]
+    A, B = sys.argv[1], sys.argv[2]; os.makedirs(B, exist_ok=True); BUDGET = 4_950_000; N = 120
+    files = sorted(glob.glob(A + '/f*.png'))
+    index = [int(os.path.basename(f)[1:4]) for f in files]
+    unit = 4_850_000 / sum(share(i) for i in range(N))            # bytes for a share of one, over the whole film
     with ProcessPoolExecutor(4) as p:
-        while True:                                              # lower the quality until the set fits the budget
-            list(p.map(one, [(f, o, Q) for f, o in jobs])); size = sum(os.path.getsize(o) for _, o in jobs)
-            print(f'quality {Q}: {size / 1e6:.2f} MB')
-            if size <= BUDGET or Q <= 30: break
-            Q -= 4
+        for attempt in range(4):
+            jobs = [(f, f'{B}/f{i:03d}.webp', int(unit * share(i))) for f, i in zip(files, index)]
+            out = list(p.map(one, jobs)); size = sum(n for n, _ in out); qs = [q for _, q in out]
+            full = size * sum(share(i) for i in range(N)) / sum(share(i) for i in index)
+            print(f'{len(files)} pictures: {size / 1e6:.2f} MB, quality {min(qs)} to {max(qs)}; all 120 would be {full / 1e6:.2f} MB')
+            if full <= BUDGET: break
+            unit *= 4_850_000 / full
