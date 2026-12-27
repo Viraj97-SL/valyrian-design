@@ -57,6 +57,7 @@ KB is the piece's own files. Pieces marked three.js share one more file of about
 | `hourglass` | Input | Set and run a timer | 123 | yes |  |
 | `quill-ink` | Input | Signature | 109 | yes |  |
 | `rune-dial` | Input | Code entry | 55 | yes |  |
+| `safe-dial` | Input | PIN entry or a protected section | 560 |  |  |
 | `studio-fader` | Input | One value on a scale | 244 | yes |  |
 | `candle-timer` | Loader | Progress or a slow countdown | 180 |  |  |
 | `clay-loader` | Loader | Progress or an endless wait | 99 |  | yes |
