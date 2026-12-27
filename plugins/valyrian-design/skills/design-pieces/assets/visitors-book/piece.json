@@ -1,0 +1,36 @@
+{
+ "id": "visitors-book",
+ "title": "Visitors' book",
+ "category": "Call to action",
+ "job": "Asking for an email address",
+ "what": "An open guest book under a reading lamp, leather bound, with a satin ribbon in the gutter and a fountain pen across the corner. You sign your email on the next ruled line, and the wet blue ink dries once it is taken.",
+ "touch": "Write your address on the ruled line and press the ink stamp, or Enter. The line is added to the book only when your callback succeeds.",
+ "tech": "Path-traced pages, table, ribbon and pen, nine-slice pages that grow with the words, a real email field, one page on a phone, no library",
+ "tags": [
+  "call to action",
+  "newsletter",
+  "signup",
+  "email",
+  "book",
+  "paper",
+  "ink",
+  "form"
+ ],
+ "files": [
+  "visitors-book.js",
+  "cta-kit.js",
+  "table.webp",
+  "page-l.webp",
+  "page-r.webp",
+  "ribbon.webp",
+  "pen.webp",
+  "ebgaramond.woff2",
+  "ebgaramond-OFL.txt",
+  "caveat.woff2",
+  "caveat-OFL.txt",
+  "dmsans.woff2",
+  "dmsans-OFL.txt"
+ ],
+ "size_kb": 391,
+ "prompt": "Build the last section of a website as a call to action: an open visitors' book on a dark oak table, where signing the next ruled line joins the client's mailing list.\n\nPICTURE. A flat-lay product photograph seen straight down. Light is one warm reading lamp close on the upper left (colour about 1.0, 0.8, 0.56) with a dim cool fill from the right, so the table falls into shade and the paper is the brightest thing. No window shadows. The book has a brown pebbled leather cover, two thick page blocks with visible leaf edges, and pages that rise in a clear curve out of the gutter and shade darkly into it. A red satin ribbon with real thickness, a sheen and a notched end lies in the gutter. A black lacquer fountain pen with brass bands lies across the lower right corner. Path trace each part once (table, left page, right page, ribbon, pen) with transparent backgrounds and soft contact shadows, and export WebP.\n\nLAYOUT. All words are live HTML. Each page is a nine-slice border image so it grows with long text. Left page: headline, reason, then the doubt answered (cost, how to leave, what happens to the address) above a thin rule. Right page: a list of guests on ruled blue lines, then the email field sitting on the next line, then a button drawn as a blue ink stamp. Guests are never invented: with none supplied, the first line says it is yours. Show at most six and count the rest. Below 860 px show one page only, as a designed single sheet, not two squeezed pages.\n\nBEHAVIOUR. States: idle, busy, done, error, closed, announced through a status region. The client supplies onSign({ email }), which may return a promise. Never claim to have sent anything without it. On success the address is written into the list in bright wet blue with a small highlight that dries to dark navy over about three seconds. On failure the words stay on the line and the message says so. Pressing twice sends once. Focus outlines are visible, targets are at least 44 px, text is at least 4.5 to 1 against the paper behind it. Under reduced motion the ink is dry at once. Provide destroy()."
+}

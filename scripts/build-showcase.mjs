@@ -21,7 +21,7 @@ export function catalog() {
     return { id: f.slice(0, -5), skill, path, ...meta, category: SAME[meta.category] ?? meta.category };
   })).sort((a, b) => rank(a.category) - rank(b.category) || a.title.localeCompare(b.title));
 }
-const PIECE_ORDER = ['Button', '3D', 'Navigation', 'Card', 'Input', 'Loader', 'Text', 'Background'];
+const PIECE_ORDER = ['Button', '3D', 'Navigation', 'Card', 'Input', 'Loader', 'Text', 'Background', 'Call to action', 'Marquee', 'Bento', 'Content', 'Feedback'];
 const pieceRank = (c) => (PIECE_ORDER.includes(c) ? PIECE_ORDER.indexOf(c) : PIECE_ORDER.length);
 export function pieces() {
   const dir = `${SKILLS}/design-pieces/assets`;

@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visitors' book</title>
+<style>html,body{margin:0;background:#3a2416}#stage>.cta{min-height:100vh;display:grid;align-content:center}</style>
+</head>
+<body>
+<main id="stage"></main>
+<script type="module">
+  import { mount } from './visitors-book.js';
+  // Sample guest house. No guests are invented: pass `guests` only with real people who agreed. ?fail shows the error.
+  const q = new URLSearchParams(location.search);
+  const book = mount(document.getElementById('stage'), {
+    reason: 'One letter on the first Sunday of the month: what is in bloom, and which rooms are free.',
+    labels: { done: 'Demo only: nothing was sent. On your site this is where the signature is confirmed.' },
+    onSign: () => new Promise((done, fail) => setTimeout(() => (q.has('fail') ? fail(new Error()) : done()), 900)),
+  });
+  if (q.has('test')) window.__piece = book;
+</script>
+</body>
+</html>

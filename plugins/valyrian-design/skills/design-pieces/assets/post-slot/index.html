@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Post slot</title>
+<style>html,body{margin:0;background:#8e3a20}#stage>.cta{min-height:100vh;display:grid;align-content:center}</style>
+</head>
+<body>
+<main id="stage"></main>
+<script type="module">
+  import { mount } from './post-slot.js';
+  // Sample firm. The demo stands in for your server; ?fail shows the card coming back.
+  const q = new URLSearchParams(location.search);
+  const slot = mount(document.getElementById('stage'), {
+    reason: 'Tick what you need and tell us where you are. A written quote comes back within two working days.',
+    doubt: 'Quotes are free and hold for 30 days. Saying no costs nothing. Sample firm.',
+    choices: ['Sash windows', 'Doors and frames', 'Outside walls'],
+    labels: { done: 'Demo only: nothing was sent. On your site this is where the card is confirmed.' },
+    onSend: () => new Promise((done, fail) => setTimeout(() => (q.has('fail') ? fail(new Error()) : done()), 1200)),
+  });
+  if (q.has('test')) window.__piece = slot;
+</script>
+</body>
+</html>

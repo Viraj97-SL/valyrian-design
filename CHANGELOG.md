@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Five calls to action, a new kind of piece: a visitors' book to sign, a shop door whose sign follows the real opening hours, a key cabinet, a ticket for a waiting list and a reply card to post
 - Whole site: a dashboard for a cold store, where a miniature of the building is the chart, with linked ECharts charts, replay, alarms, light and dark
 - Charts install with one command, `add calibration`, and the MCP server lists and returns them. Each copy brings only the code, fonts and licences that chart needs
 - `design-charts`: a new skill with 21 finished charts. Eleven judge AI and machine learning models, with tested statistics and a guide for beginners. Ten use Apache ECharts 6, in seven looks, and load only the parts they need

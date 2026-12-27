@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { catalog, pieces } from '../scripts/build-showcase.mjs';
@@ -25,4 +25,13 @@ test('one version number everywhere', () => {
   assert.ok(read('packages/mcp-server/server.mjs').includes(`version: '${version}'`), 'server.mjs');
   assert.ok(read('integrations/spec-kit/extension.yml').includes(`version: "${version}"`), 'extension.yml');
   assert.ok(read('CHANGELOG.md').includes(`## ${version}\n`), 'CHANGELOG.md');
+});
+
+test('files shared by copying are the same in every piece that has them', () => {
+  const dir = 'plugins/valyrian-design/skills/design-pieces/assets/';
+  for (const name of ['stage-option.js', 'cta-kit.js']) {
+    const texts = readdirSync(root + dir).filter((d) => existsSync(`${root}${dir}${d}/${name}`)).map((d) => read(`${dir}${d}/${name}`));
+    assert.ok(texts.length > 1, name);
+    assert.equal(new Set(texts).size, 1, `${name} differs between pieces`);
+  }
 });

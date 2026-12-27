@@ -1,0 +1,41 @@
+{
+ "id": "post-slot",
+ "title": "Post slot",
+ "category": "Call to action",
+ "job": "Asking for a quote",
+ "what": "A terracotta painted door in low evening sun with a brass letter plate and a reply card in its mouth. Fill the card in, post it, and the flap lifts and takes it. If the send fails it comes back with your words.",
+ "touch": "Tick the jobs, write where you are and your email, then press Post the card.",
+ "tech": "Path-traced door, panel, letter plate, flap and card stock, a native form, the card clipped at the mouth of the slot as it goes in, no library",
+ "tags": [
+  "call to action",
+  "quote",
+  "contact",
+  "form",
+  "letter",
+  "brass",
+  "door"
+ ],
+ "files": [
+  "post-slot.js",
+  "cta-kit.js",
+  "door.webp",
+  "panel.webp",
+  "plate.webp",
+  "flap.webp",
+  "card.webp",
+  "besley.woff2",
+  "besley-OFL.txt",
+  "caveat.woff2",
+  "caveat-OFL.txt",
+  "dmsans.woff2",
+  "dmsans-OFL.txt"
+ ],
+ "size_kb": 277,
+ "sample": {
+  "choices": [
+   "Repairs",
+   "Something new"
+  ]
+ },
+ "prompt": "Build the last section of a tradesperson's website as a call to action: a reply card posted through the letter plate of a painted front door.\n\nPICTURE. A straight-on photograph in low evening sun from one side, warm and raking, with no window frame shadows. A terracotta red painted door with visible brush grain, stiles and rails; a raised moulded panel carries the headline; a polished brass letter plate with a dark slot and two slotted screws; a hinged brass flap; a sheet of cream laid card. Path trace the door, panel, plate, flap and card stock separately with transparent backgrounds where needed, and export WebP. The panel is a nine-slice so it grows with long words.\n\nWORDS. All live HTML. On the panel: headline, reason, and the doubt answered (price, how long a quote holds, no obligation). The card is a real form: a legend and checkboxes for the jobs (1 to 12), a town or postcode field, an email field, written in a blue hand-lettered face on ruled lines, and a submit button drawn as a red ink stamp. The top of the card sits under the plate.\n\nBEHAVIOUR. The client supplies onSend({ jobs, place, email }). Check the fields first and focus the first missing one. On posting, the flap tips up in about 350 ms with a little overshoot, the card slides up behind a clip at the slot so it goes in and does not fade, and the callback runs meanwhile. Keep the card inside only if it resolves; then close the flap, say so, and offer another card. If it rejects, slide the card back out with every tick and word kept, and say so. With no callback, say nothing was sent. A second press while busy does nothing.\n\nCONTROL. States idle, busy, done, error, closed, announced. Visible focus, 44 px targets, text at least 4.5 to 1 against the darkest pixels behind it, no text under 14 px. Under reduced motion the card goes at once. Below 880 px stack panel above plate and card. Provide post(), reset() and destroy()."
+}
