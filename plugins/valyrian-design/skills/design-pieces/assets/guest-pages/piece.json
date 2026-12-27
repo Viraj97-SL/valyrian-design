@@ -1,0 +1,14 @@
+{
+  "id": "guest-pages",
+  "title": "Guest pages",
+  "category": "Content",
+  "job": "Real quotations, with their source",
+  "what": "An open bound book on blue linen. Each page holds one quotation with a name, a date and where it came from. With none to show it says so: no letters yet.",
+  "touch": "Press Next or Previous, use the arrow keys, or swipe. The page lifts and turns over at the spine.",
+  "tech": "A path-traced blank book with live text on its pages, a 3D page turn with Web Animations, no library",
+  "tags": ["testimonials", "quotes", "book", "proof", "reviews", "empty state", "content"],
+  "files": ["letters.js", "guest-pages.js", "book.webp", "literata.woff2", "literata-OFL.txt"],
+  "size_kb": 236,
+  "sample": {"letters": [{"quote": "Sample quotation. Replace it with words someone really wrote.", "name": "A. Sample", "date": "2026-05-14", "source": "Email"}]},
+  "prompt": "Build a testimonials section that looks like a photograph of an open bound book seen from above on blue-grey linen: oxblood cloth boards, a stack of page edges, two cream pages that dip into the gutter, and a mustard ribbon down the spine. Render the book once, blank, on transparency with its soft shadow. All words are live HTML placed on the two pages.\n\nHONESTY. A quotation is printed only when it has its words, a name, a date and a source. Anything missing means the entry is left out and reported in the console. Never write sample praise into a real site. With no entries the book reads No letters yet, says why, and may offer a link to write one.\n\nTYPE. A sturdy book serif. The quotation is large with an oxblood opening mark, then a short rule, the name in blue-black bold, the role, the date written out and the source, linked when there is an address. A long letter is set smaller down to about 12 pixels and then the page scrolls.\n\nTURNING. Next lifts the right page and turns it over the spine in 700 ms with a slight skew at the top of the arc, carrying the old words on its front and the next on its back. Previous does the reverse. On a narrow screen show one page at a time. No turning motion when the visitor asks for reduced motion.\n\nACCESS. Real Previous and Next buttons that stay focusable at the ends, arrow keys and swipe, a polite status that says which letters are showing, blockquote and figcaption semantics, visible focus, and plain figure elements that read correctly without JavaScript."
+}

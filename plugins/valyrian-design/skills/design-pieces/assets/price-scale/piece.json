@@ -1,0 +1,14 @@
+{
+  "id": "price-scale",
+  "title": "Price scale",
+  "category": "Content",
+  "job": "Usage pricing",
+  "what": "An enamel counter scale with brass weights, and beside it a printer that types the exact bill. Put usage on the pan and the needle swings, the pan sinks and the receipt prints line by line, tier by tier.",
+  "touch": "Drag a weight onto the pan or off it, press a spare weight, use minus and plus, or type the number. Arrow keys in the field step the amount.",
+  "tech": "Path-traced photographs in layers, live HTML receipt and dial, spring needle and pan, money in exact integer arithmetic, no library",
+  "tags": ["pricing", "usage", "calculator", "receipt", "scale", "brass", "content"],
+  "files": ["price.js", "price-scale.js", "bg.webp", "pan.webp", "weight.webp", "weight-small.webp", "besley.woff2", "besley-OFL.txt", "dmmono.woff2", "dmmono-OFL.txt"],
+  "size_kb": 144,
+  "sample": {"rules": {"currency": "GBP", "base": "12.00", "included": 10000, "per": 1000, "tiers": [{"price": "0.80"}]}},
+  "prompt": "Build a usage price calculator that looks like a photograph of a shop counter: a cream enamel scale with a brass pan and brass cylinder weights on pale stone against a deep teal wall, and a small enamel receipt printer beside it. Render the scene once in a path tracer as separate layers from one camera: the static background, the pan alone on transparency, and one large and one small weight. Everything with words or numbers is live HTML on top: the dial face with its ticks and needle (map it onto the tilted face with a matrix3d homography), the labels on the weights, the receipt and the controls.\n\nMONEY. Keep the price rules in a separate module with no DOM. Prices are decimal strings turned into BigInt millionths, never floats. Support a base charge, an included allowance, a price per block, graduated or volume tiers, pro rata or started blocks, and a minimum charge. Round each line half up to the currency's minor unit and make the total the sum of the lines. Refuse bad rules. Unit test the tier edges.\n\nBEHAVIOUR. The amount can be set by dragging weights onto the pan or off it, by pressing a spare weight, by plain minus and plus buttons, or by typing. New weights drop in. The needle and pan share one spring, stiffness 110 and damping 9, in a single animation loop that stops when settled. The receipt rises from the slot with a torn top edge and types only the lines that changed, one after another. On a narrow screen the scale comes first and the receipt below it.\n\nACCESS. Real buttons and a labelled text field with a numeric keyboard, a real table for the receipt, one polite announcement of the total after input settles, visible focus, and no motion when the visitor asks for reduced motion."
+}

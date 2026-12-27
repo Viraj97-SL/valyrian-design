@@ -1,0 +1,14 @@
+{
+  "id": "card-index",
+  "title": "Card index",
+  "category": "Content",
+  "job": "Questions and answers",
+  "what": "Questions stand as ruled cards in a polished wooden box with brass fittings. Choose one and it rises out to be read while the cards in front are pushed over and fall back.",
+  "touch": "Click a card, or type in the search box. Arrow keys move through the cards, Enter opens one, Escape puts it back. Every card has its own link.",
+  "tech": "Plain details elements enhanced in place, a path-traced box in two layers with live cards between them, Web Animations, no library",
+  "tags": ["faq", "questions", "answers", "search", "cards", "details", "content"],
+  "files": ["search.js", "card-index.js", "scene.webp", "front.webp", "besley.woff2", "besley-OFL.txt", "ebgaramond.woff2", "ebgaramond-OFL.txt"],
+  "size_kb": 288,
+  "sample": {"items": [{"question": "Where do you deliver?", "answer": "Sample answer. Replace it with your own.", "tab": "Delivery"}]},
+  "prompt": "Build a questions and answers section that looks like a card index in a polished cherry wood box with a brass label holder. Render the box in a path tracer from the front and a little above, standing on a limed oak table before a plaster wall, lit by a low sun through a window so that bars of light and shadow cross them, in a frame more than twice as wide as the box so the scene reaches the edges of the page. Render the front wall alone as a second layer. Cards are real HTML between the two layers, so they stand in the box and the front wall covers their feet.\n\nPROGRESSIVE. The author writes ordinary details elements with a summary for the question. Without JavaScript they stay plain details. The script moves the same elements into the box and can put them back exactly.\n\nCARDS. Closed cards show their question on a strip of warm card with a soft shadow above it, set slightly narrower the further back they are. The first card of each subject carries a manila tab, at three staggered places. The open card stands above the box at full reading width with a red rule under the question and faint blue lines under the answer, and grows with the answer.\n\nMOTION. The chosen card travels from its place to the top and overshoots by a little, over 620 ms. The cards in front of it tip towards the reader to about 48 degrees, rock back 7 degrees and settle, 34 ms apart. No motion when the visitor asks for reduced motion.\n\nSEARCH AND LINKS. A labelled search field removes cards that do not match every word, ignoring case and accents, and says how many remain. The address carries the card's id, and opening such a link opens that card. The browser's find in page must still lift the card it finds.\n\nACCESS. Summaries are the focus targets, arrows move between them, Escape closes, the open card has a close button, focus is visible on paper, and nothing relies on colour alone."
+}

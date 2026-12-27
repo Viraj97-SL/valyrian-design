@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tracing compare</title>
+<style>
+  html, body { margin: 0; min-height: 100%; background: #23282b; }
+  main { display: flow-root; min-height: 100vh; }
+</style>
+</head>
+<body>
+<main></main>
+<script type="module">
+  import { mount } from './tracing-compare.js';
+  // Sample data: two made-up care plans.
+  mount(document.querySelector('main'), {
+    title: 'Care plans (sample)', names: ['Basic', 'Full'],
+    rows: [
+      { label: 'Visits each year', a: '2', b: '6' },
+      { label: 'Reply time', a: 'Same day', b: 'Same day' },
+      { label: 'Parts included', a: 'No', b: 'Yes' },
+      { label: 'Call-out charge', a: '£45', b: 'None' },
+      { label: 'Cancel any time', a: 'Yes', b: 'Yes' },
+      { label: 'Price a month', a: '£14', b: '£32' },
+    ],
+  });
+</script>
+</body>
+</html>

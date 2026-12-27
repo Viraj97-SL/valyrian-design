@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Card index</title>
+<style>
+  html { background: #c3b6a4; }
+  body { margin: 0; min-height: 100vh; box-sizing: border-box; font: 1.05rem/1.5 Georgia, serif; color: #201a14; }
+  /* without JavaScript the questions are plain details on paper */
+  main > details { max-width: 36rem; margin: .5rem auto; padding: .8rem 1rem; background: #f4ecd9; border-radius: .35rem; }
+  main > details > summary { cursor: pointer; font-weight: bold; }
+</style>
+</head>
+<body>
+<!-- Sample questions and answers. Replace them with your own. -->
+<main>
+  <details id="how-long" data-tab="Orders"><summary>How long does an order take?</summary><p>Made-to-order pieces leave the workshop in four to six weeks. Stock pieces leave within two working days.</p></details>
+  <details id="change-order" data-tab="Orders"><summary>Can I change my order after paying?</summary><p>Yes, until we start cutting. Write to us with your order number and we will confirm the change and any difference in price.</p></details>
+  <details id="where" data-tab="Delivery"><summary>Where do you deliver?</summary><p>To addresses in the United Kingdom. Ask us before ordering if you need it sent further.</p></details>
+  <details id="cost" data-tab="Delivery"><summary>What does delivery cost?</summary><p>Small pieces cost £6. Furniture costs £40, carried into the room you choose.</p></details>
+  <details id="made-to-order" data-tab="Returns"><summary>Can I return a made-to-order piece?</summary><p>Yes, if it arrives damaged or differs from what you approved. Tell us within 14 days and we will collect it.</p></details>
+  <details id="refund" data-tab="Returns"><summary>When is my refund paid?</summary><p>Within five working days of the piece reaching us, to the card you paid with.</p></details>
+  <details id="deposit" data-tab="Payment"><summary>Do you take a deposit?</summary><p>For made-to-order work we take half when you order and half before delivery.</p></details>
+  <details id="oil" data-tab="Care"><summary>How do I look after oiled wood?</summary><p>Wipe with a barely damp cloth. Once a year, rub in a thin coat of the oil we send with the piece and buff off what is left.</p></details>
+  <details id="visit" data-tab="Visits"><summary>Can I visit the workshop?</summary><p>Yes, on the first Saturday of the month. Please book, as the floor is small.</p></details>
+</main>
+<script type="module">
+  import { mount } from './card-index.js';
+  mount(document.querySelector('main'), { open: 'made-to-order' });
+</script>
+</body>
+</html>
