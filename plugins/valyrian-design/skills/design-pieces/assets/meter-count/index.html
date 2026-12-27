@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meter count</title>
+<style>
+  html, body { margin: 0; min-height: 100%; background: #c49a55; }
+  main { display: grid; min-height: 100vh; min-height: 100dvh; }
+</style>
+</head>
+<body>
+<main></main>
+<script type="module">
+  import { mount } from './meter-count.js';
+  // Sample data. Replace it with a reading you can point to.
+  mount(document.querySelector('main'), {
+    value: 48215, previous: 47930,
+    unit: 'Litres', label: 'rainwater reused', since: 'since January 2026',
+    source: { name: 'Site meter log', date: '2026-11-30' }, note: 'Sample figure',
+  });
+</script>
+</body>
+</html>

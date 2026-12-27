@@ -1,0 +1,38 @@
+{
+  "id": "slip-undo",
+  "title": "Slip undo",
+  "category": "Feedback",
+  "job": "Undo after a delete",
+  "what": "A slip of paper says what was deleted while a beech sand timer runs beside it on an oak table. On a real page it is a 360 pixel slip at the corner with a 48 pixel timer.",
+  "touch": "Press Undo. Give me more time turns the timer over. The clock stops while the pointer rests on it, while focus is inside and while the tab is hidden.",
+  "stage": true,
+  "edge": true,
+  "tech": "13 Blender renders of the timer crossfaded as the sand runs, live HTML slip, popover toast, plain JavaScript countdown",
+  "tags": [
+    "feedback",
+    "toast",
+    "undo",
+    "notification",
+    "delete",
+    "timer",
+    "sand",
+    "accessible"
+  ],
+  "files": [
+    "stage-option.js",
+    "slip-undo.js",
+    "undo-timer.js",
+    "timer.webp",
+    "timer-small.webp","shadow.webp",
+    "table.webp",
+    "grain.webp",
+    "besley.woff2",
+    "besley-OFL.txt",
+    "page.html"
+  ],
+  "size_kb": 419,
+  "sample": {
+    "message": "Sample item deleted"
+  },
+  "prompt": "Build an undo notice that gives everyone time to use it. It is a slip of paper beside a sand timer. It has two forms: a toast about 360 px wide at the bottom corner of a real page with a 48 px timer, and a scene that fills a section.\n\nBEHAVIOUR. The page deletes softly and calls show with the words, onUndo and onExpire. The change becomes final only in onExpire. Default time 20 seconds. Stop the clock while a pointer rests on the slip, while focus is inside it, while the tab is hidden, and (scene only) while it is scrolled out of view. A button, Give me more time, adds another full turn, as often as asked. Close keeps the delete. A new slip first finishes the old one. If onUndo rejects, keep the slip, say nothing is lost yet and offer Try again, with the clock stopped. Put the timing in a module with no DOM and test it.\n\nPICTURE. Render a turned beech sand timer with three posts, two discs, a brass ring and thin clear glass, on a transparent background with its shadow caught. Render 13 stages from full to empty: upper sand is a funnel that sinks, lower sand a heap on a flat foot with the volume kept equal, and a thin stream between. Crossfade neighbouring stages. Render a small copy for the toast and an oak table strip for the scene.\n\nSLIP. Live text in a slab serif: what happened, how long there is, a dark Undo button, a plain link button for more time, a round close button, a perforation line, and a torn foot. When the clock is stopped, say so.\n\nACCESS. A status region that exists before it speaks announces the message once; buttons are at least 44 px; do not steal focus; give focus back when the slip leaves. Use popover=manual so the toast sits in the top layer, above sticky headers. Reduced motion: no turn, no falling grains, and the sand steps from picture to picture."
+}

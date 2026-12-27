@@ -1,11 +1,13 @@
 """Bakes slip-undo's sand timer, 13 stages of sand. SCENE_DIR=<work folder> python slip-undo-bake.py"""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from blib import *
+import numpy as np
 ASSET = os.path.abspath(os.path.join(os.path.dirname(__file__), '../../../../../plugins/valyrian-design/skills/design-pieces/assets/slip-undo'))
 os.makedirs(ASSET, exist_ok=True)
 N, W, H = 13, 360, 480
 ONLY = [int(a) for a in sys.argv[1:] if a.isdigit()]
 TABLE = '--table' in sys.argv
+PACK = '--pack' in sys.argv
 
 
 def bulb_r(z):
@@ -36,7 +38,6 @@ def solve(z0, v):
 def scene(p):
     sc = reset()
     sc.render.film_transparent = True
-    sc.cycles.film_transparent_glass = True
     sc.cycles.samples = 16 if DRAFT else 80
     sc.render.resolution_x, sc.render.resolution_y = W, H
     sc.render.image_settings.color_mode = 'RGBA'
@@ -53,7 +54,15 @@ def scene(p):
         pr = [(.11, .3), (.16, .42), (.095, .6), (.125, 1.4), (.17, 2.2), (.125, 3.0), (.095, 3.8), (.16, 3.98), (.11, 4.1)]
         lathe(pr, beech, seg=32, loc=(1.08 * math.cos(a), 1.08 * math.sin(a), 0))
     zs = [.34 + i * 3.72 / 120 for i in range(121)]
-    g = M('glass', (1, 1, 1), .0, IOR=1.1, Transmission_Weight=1.0)
+    # thin glass: straight through, with a mirror that grows towards the edges. No bending, so the alpha is exact.
+    g = M('glass')
+    clear, shine, mix, facing = g.n('BsdfTransparent'), g.n('BsdfGlossy'), g.n('MixShader'), g.n('LayerWeight')
+    shine.inputs['Roughness'].default_value = .03
+    facing.inputs['Blend'].default_value = .18
+    g.l(g.ramp(facing.outputs['Facing'], [(.0, (.025,) * 3), (.55, (.07,) * 3), (.97, (.6,) * 3)]), mix.inputs[0])
+    g.l(clear.outputs[0], mix.inputs[1])
+    g.l(shine.outputs[0], mix.inputs[2])
+    g.l(mix.outputs[0], g.t.nodes['Material Output'].inputs[0])
     glass = lathe([(bulb_r(z), z) for z in zs], g.m)
     glass.visible_shadow = False
     sand = M('sand', '#a23b20', .9)
@@ -91,17 +100,36 @@ def scene(p):
     bpy.context.scene.camera.data.sensor_height = 36
 
 
-frames = []
-for i in range(N):
-    if TABLE or (ONLY and i not in ONLY):
-        continue
+def passes(i):
     scene(i / (N - 1))
+    sc = bpy.context.scene
+    objs = [o for o in sc.collection.objects if o.type in ('MESH', 'CURVE')]
+    catcher = next(o for o in objs if o.is_shadow_catcher)
+    catcher.hide_render = True
     render(f'sand{i:02d}')
+    if i == N // 2:
+        # the shadow stands still on its own, so the timer can turn over above it
+        catcher.hide_render = False
+        for o in objs:
+            if o is not catcher:
+                o.visible_camera = False
+        render('floor')
+        d = np.array(Image.open(OUT + 'floor.png').convert('RGBA'), float)
+        veil = np.median(d[-12:, :24, 3])
+        out = np.zeros_like(d)
+        # capped and softened: the floor under the foot is only seen while the timer is in the air
+        out[..., 3] = np.minimum(np.clip(d[..., 3] - veil - 3, 0, 255) * .78, 105)
+        from PIL import ImageFilter
+        Image.fromarray(out.astype(np.uint8), 'RGBA').filter(ImageFilter.GaussianBlur(2.5)).save(f'{ASSET}/shadow.webp', quality=80, method=6)
+
+
+for i in range(N):
+    if not (TABLE or PACK or (ONLY and i not in ONLY)):
+        passes(i)
 if not ONLY and not TABLE:
     big = Image.new('RGBA', (W * N, H))
     for i in range(N):
         im = Image.open(f'{OUT}sand{i:02d}.png').convert('RGBA')
-        im.putalpha(im.getchannel('A').point(lambda v: v if v > 250 else int(v * .75)))
         big.paste(im, (i * W, 0))
     big.save(f'{ASSET}/timer.webp', quality=80, method=6, alpha_quality=75)
     big.resize((108 * N, 144), Image.LANCZOS).save(f'{ASSET}/timer-small.webp', quality=88, method=6)
@@ -109,20 +137,33 @@ if not ONLY and not TABLE:
         print(n, os.path.getsize(f'{ASSET}/{n}.webp') // 1024, 'KB')
 
 # the oak table, seen by the same camera at the same scale, only wider
-if not ONLY:
+if not ONLY and not PACK:
     scene(0)
     for o in list(bpy.context.scene.collection.objects):
         if o.type in ('MESH', 'CURVE'):
             o.hide_render = not o.is_shadow_catcher
             if o.is_shadow_catcher:
                 bpy.data.objects.remove(o)
-    box((60, 23, .4), wood('oak', '#a78659', '#cdb084', (.3, 5, 5), .5, .12), .06, loc=(0, -9, -.2))
+    box((60, 23, .4), wood('oak', '#a78659', '#cdb084', (.3, 5, 5), .85, 0), .06, loc=(0, -9, -.2))
     sc = bpy.context.scene
-    sc.render.resolution_x = 1800
+    sc.render.resolution_x, sc.render.resolution_y = 1800, 900
+    cam = sc.camera.data
+    cam.sensor_height, cam.shift_y = 36 * 900 / H, -(900 - H) / 2 / 900
     # the frames' camera keeps its vertical sensor, so one scene unit stays the same number of pixels
     render('table')
     im = Image.open(OUT + 'table.png').convert('RGBA')
     top = im.getbbox()[1]
-    im = im.crop((0, top, 1800, H))
-    im.save(f'{ASSET}/table.webp', quality=74, method=6)
+    im = im.crop((0, top + 3, 1800, top + 303)).convert('RGB')
+    # one stray glint where a lamp shows in the oak: lay clean grain over it, softly
+    from PIL import ImageFilter
+    soft = Image.new('L', (380, 150), 0)
+    soft.paste(255, (50, 35, 330, 115))
+    im.paste(im.crop((880, 130, 1260, 280)), (1330, 130), soft.filter(ImageFilter.GaussianBlur(18)))
+    # fade the foot into the flat colour that carries on below (the same colour is in the stylesheet)
+    foot = im.crop((300, 270, 1500, 300)).resize((1, 1), Image.BOX).getpixel((0, 0))
+    mask = Image.new('L', im.size, 0)
+    mask.paste(Image.linear_gradient('L').resize((1800, 120)), (0, 180))
+    im.paste(Image.new('RGB', im.size, foot), (0, 0), mask)
+    print('table foot', '#%02x%02x%02x' % foot)
+    im.save(f'{ASSET}/table.webp', quality=76, method=6)
     print('table', im.size, 'top', top, os.path.getsize(f'{ASSET}/table.webp') // 1024, 'KB')

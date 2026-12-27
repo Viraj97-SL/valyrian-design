@@ -1,0 +1,50 @@
+{
+  "id": "meter-count",
+  "title": "Meter count",
+  "category": "Content",
+  "job": "One true number with its source",
+  "what": "A brass water meter on two copper pipes against a limewashed wall. One number stands on its drums, and a card tied to a nail beside it says where the number comes from and when it was read.",
+  "touch": "Nothing to press. When it comes into view the drums roll from the last published reading to the new one. The source can be a link.",
+  "stage": true,
+  "edge": true,
+  "tech": "Blender renders of brass, copper, glass and drum shading under live HTML; counter-style carry in plain JavaScript",
+  "tags": [
+    "content",
+    "statistic",
+    "number",
+    "counter",
+    "meter",
+    "proof",
+    "source",
+    "brass"
+  ],
+  "files": [
+    "stage-option.js",
+    "meter-count.js",
+    "meter-logic.js",
+    "meter.webp",
+    "frame.webp",
+    "drum.webp",
+    "glint.webp",
+    "nail.webp",
+    "grain.webp",
+    "archivo.woff2",
+    "archivo-OFL.txt",
+    "besley.woff2",
+    "besley-OFL.txt"
+  ],
+  "sample": {
+    "value": 48215,
+    "previous": 47930,
+    "unit": "Litres",
+    "label": "rainwater reused",
+    "since": "since January 2026",
+    "source": {
+      "name": "Sample meter log",
+      "date": "2026-11-30"
+    },
+    "note": "Sample figure"
+  },
+  "prompt": "Build a section that shows one number and can prove it, as a water meter on a wall. Never a row of three statistics.\n\nRULES FIRST. The number is shown only with a source name and the date it was read (YYYY-MM-DD, a real calendar day). Without both, show nothing and write the reason to the console. A new reading needs its own source. The drums roll from the last known value (given by the page, or remembered for this visitor) to the true one. Never roll up from zero for effect. With no earlier value, stand still on the true one. Keep these rules in a module with no DOM and test it.\n\nPICTURE. Render the hardware once: a round brass body with a rolled bezel and eight screws, a blank white enamel dial with 100 fine ticks, copper pipes through brass unions, low sun from the upper left, transparent background with the shadow caught, so it sits on any wall colour. Render separately a brass window frame (stretch it as a nine-slice for any number of drums), one white drum lit from above (multiply it over the digits), the glint on a domed glass (screen it), and a nail with twine. The wall is a CSS colour with a small seamless plaster grain in soft light.\n\nWORDS. All live HTML: unit above the drums, label and period below, long words shrinking to stay on the dial. Beside it, a paper card hung from the nail: Where this comes from, Source (a link if given), Read (the date in full), and an optional note. On a phone the card sits under the meter.\n\nDRUMS. Digits lie on a cylinder: angle 36 degrees apart, offset sin(angle) times radius, height cos(angle). Carry like a real counter: a drum turns only while all drums to its right pass from 9 to 0. Decimal places are red drums. Ease in and out, 0.9 to 2.8 seconds by the size of the change.\n\nACCESS. The number, unit and label are one sentence for screen readers; drums are hidden from them. Reduced motion shows the true number at once. One animation loop, stopped off screen and in a hidden tab.",
+  "size_kb": 341
+}
