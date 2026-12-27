@@ -20,9 +20,12 @@ Scrolling plays these films. They were modelled, lit and rendered in code, and t
 
 ## Whole sites
 
-Built the same way. In this one you drag the brass gate, and the precision and recall are counted again from the beads:
+Complete websites built the same way. In each one, a visitor can do something real.
 
-[![An engineer's portfolio as a workbench of instruments, with a sorting tray, a balance and a card index](showcase/sites/engineer-portfolio.webp)](plugins/valyrian-design/skills/design-templates/assets/sites/engineer-portfolio)
+| [![A speaker that comes apart as you scroll](showcase/sites/hardware-launch.webp)](plugins/valyrian-design/skills/design-templates/assets/sites/hardware-launch)<br>Scroll, and it comes apart. Every part is priced as a spare | [![A hotel room at dawn with an arched window on the sea](showcase/sites/small-hotel.webp)](plugins/valyrian-design/skills/design-templates/assets/sites/small-hotel)<br>One room from dawn to lamplight, then a calendar to book it |
+|---|---|
+| [![A watch with an orange dial and a tan strap](showcase/sites/independent-watchmaker.webp)](plugins/valyrian-design/skills/design-templates/assets/sites/independent-watchmaker)<br>One watch, layer by layer, then built to order | [![A candlelit table with pears, bread and wine](showcase/sites/restaurant-table.webp)](plugins/valyrian-design/skills/design-templates/assets/sites/restaurant-table)<br>One table through one evening. Pick yours on the plan |
+| [![A workbench with a sorting tray, a balance and a card index](showcase/sites/engineer-portfolio.webp)](plugins/valyrian-design/skills/design-templates/assets/sites/engineer-portfolio)<br>Drag the gate, and precision and recall are counted again | [![A contract with a brass marker around one sentence](showcase/sites/ai-software.webp)](plugins/valyrian-design/skills/design-templates/assets/sites/ai-software)<br>Ask the contract a question, and see the sentence behind the answer |
 
 ## Pieces
 
