@@ -22,7 +22,7 @@ W,H,SPP=arg('w',960),arg('h',540),arg('spp',16); OUT=arg('out','look'); N=120; T
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc=bpy.context.scene; sc.render.engine='CYCLES'; C=sc.cycles; C.device='CPU'; C.samples=SPP
-C.use_adaptive_sampling=True; C.adaptive_threshold=arg('thr',.03); C.adaptive_min_samples=arg('mins',6)
+C.use_adaptive_sampling=True; C.seed=7; C.use_animated_seed=False; C.adaptive_threshold=arg('thr',.03); C.adaptive_min_samples=arg('mins',6)
 C.use_denoising=True; C.denoiser='OPENIMAGEDENOISE'; C.max_bounces=9; C.diffuse_bounces=2; C.glossy_bounces=4
 C.transmission_bounces=9; C.transparent_max_bounces=16; C.caustics_reflective=C.caustics_refractive=False; C.sample_clamp_indirect=4
 sc.render.resolution_x,sc.render.resolution_y=W,H; sc.render.use_persistent_data=bool(arg('keep',0))           # kept data would keep the first light map too
@@ -390,12 +390,13 @@ def glass_material():
     core=g.math('SUBTRACT',1.,lw.outputs['Facing'],clamp=True)           # looking into the middle is looking through the most glass
     soft=g.math('MULTIPLY',g.math('SUBTRACT',g.noise(o,.16,0,.3),.5),.22)
     key=g.math('MULTIPLY',g.math('ADD',core,soft),g.math('ADD',.55,g.math('MULTIPLY',h,.45)),clamp=True)
-    g.put('Base Color',g.mix(g.fit(h,.45,1.),g.mix(g.fit(h,0.,.45),(.985,.99,.985),(1.,.56,.09)),(.24,.045,.0)))
-    g.set(Roughness=.012,IOR=1.52); g.put('Transmission Weight',g.fit(h,.1,1.,1.,.16))
-    g.put('Emission Color',g.ramp(g.math('MULTIPLY',key,key),[(0.,(.06,.0,.0)),(.14,(.30,.008,.0)),(.36,(.85,.10,.0)),(.60,(1.0,.27,.0)),(.82,(1.0,.47,.008)),(1.,(1.0,.70,.07))]))
+    g.put('Base Color',g.ramp(h,[(0.,(.985,.99,.985)),(.12,(1.,.952,.82)),(.28,(.962,.80,.47)),(.50,(.90,.60,.17)),(.66,(.62,.22,.012)),(1.,(.24,.045,.0))]))
+    g.set(Roughness=.012,IOR=1.52); g.put('Transmission Weight',g.fit(h,.48,.80,1.,.16))
+    hot=g.ramp(g.math('MULTIPLY',key,key),[(0.,(.06,.0,.0)),(.14,(.30,.008,.0)),(.36,(.85,.10,.0)),(.60,(1.0,.27,.0)),(.82,(1.0,.47,.008)),(1.,(1.0,.70,.07))])
+    g.put('Emission Color',g.mix(g.fit(h,.30,.66),g.mix(g.fit(core,0.,1.),(.55,.20,.004),(1.,.56,.035)),hot))       # as it cools the glow is amber, never red
     seen=g.n('LightPath').outputs['Is Camera Ray']                        # the glow is counted once, at the skin the eye meets
     glow=g.math('ADD',.16,g.math('ADD',g.math('MULTIPLY',g.math('POWER',core,3.),1.0),g.math('MULTIPLY',g.math('POWER',core,9.),4.5)))
-    g.put('Emission Strength',g.math('MULTIPLY',seen,g.math('MULTIPLY',g.math('POWER',h,1.7),glow)))
+    g.put('Emission Strength',g.math('MULTIPLY',seen,g.math('MULTIPLY',g.math('POWER',h,2.2),glow)))
     return g.m
 GLASS=glass_material()
 bottle=ob('bottle',bpy.data.meshes.new('b'),tuple(BOT))
@@ -439,10 +440,11 @@ late=R.uniform(0,1,NF)<.22; T0=np.where(late,R.uniform(.44,.53,NF),T0); DUR=np.w
 FS=.080*R.lognormal(0,.33,NF); FA=R.uniform(0,6.28,(NF,3)); FW=R.normal(0,30,(NF,3)); FK=R.integers(0,len(LIB),NF); FJ=R.normal(0,1,(NF,3)); FT=R.uniform(0,1,NF)
 GLIB=[grain_shape(2,200+i) for i in range(len(LIB))]; GF=ico(2)[1]
 def flight_material():
-    g=G('flying'); tone=g.attr('tone'); h=g.attr('heat')
+    g=G('flying'); tone=g.attr('tone'); h=g.attr('heat'); dull=g.attr('dull')
     col=g.ramp(tone,[(.0,(.24,.10,.045)),(.2,(.66,.36,.13)),(.55,(.80,.53,.24)),(.8,(.90,.70,.44)),(.9,(.72,.36,.24)),(1.,(.95,.88,.74))])
-    g.put('Base Color',col); g.set(Roughness=.34,IOR=1.54)
-    g.put('Emission Color',g.ramp(h,[(.0,(1.,.55,.18)),(.2,(.8,.09,.0)),(.6,(1.,.12,.0)),(1.,(1.,.36,.0))])); g.put('Emission Strength',g.math('ADD',g.fit(tone,.3,1.,.03,.22),g.math('MULTIPLY',h,.85)))
+    g.put('Base Color',g.mix(dull,col,g.mix(1.,col,(.52,.36,.24),'MULTIPLY'))); g.set(Roughness=.42,IOR=1.54)
+    g.put('Emission Color',g.ramp(h,[(.0,(1.,.50,.14)),(.12,(.55,.05,.0)),(.45,(1.,.19,.0)),(.75,(1.,.42,.004)),(1.,(1.,.62,.13))]))
+    g.put('Emission Strength',g.math('ADD',g.math('MULTIPLY',g.math('SUBTRACT',1.,dull),g.fit(tone,.3,1.,.03,.22)),g.math('MULTIPLY',g.math('POWER',h,1.7),1.5)))
     return g.m
 FLM=flight_material()
 flying=ob('flying',bpy.data.meshes.new('f'))
@@ -472,7 +474,7 @@ def set_veil(p):
     P=np.stack([q[:,0]-t*(5+5*VH[k])+np.sin(q[:,1]*.9+u*5)*.5*u, q[:,1]+t*(2.5+3*VA[k]), VZ[k]+.05+np.sin(np.pi*u)**.8*(.35+2.4*VH[k])],1)
     V,F=ico(1); s=VS[k]*np.sin(np.pi*np.clip(u*.92+.04,0,1))**.5
     W_=V[None]*s[:,None,None]*np.array((2.6,1.,.8))+P[:,None]
-    swap(veil,mesh('v',W_.reshape(-1,3),(F[None]+np.arange(len(P))[:,None,None]*len(V)).reshape(-1,3),FLM,tone=np.repeat(.55+.45*VA[k],len(V)),heat=np.zeros(len(P)*len(V))))
+    swap(veil,mesh('v',W_.reshape(-1,3),(F[None]+np.arange(len(P))[:,None,None]*len(V)).reshape(-1,3),FLM,tone=np.repeat(.55+.45*VA[k],len(V)),heat=np.zeros(len(P)*len(V)),dull=np.full(len(P)*len(V),step(p,.42,.54))))
 def set_flight(p):
     u=np.clip((p-T0)/DUR,0,1)
     k=(u<.995)&(p>.30)
@@ -482,19 +484,19 @@ def set_flight(p):
     P=path(S,uu,FJ[idx],FT[idx])
     moving=uu>0
     A=FA[idx]+FW[idx]*(uu*DUR[idx])[:,None]
-    near_=nsmooth((7.-np.linalg.norm(P-GC,axis=1))/4.5)*moving
+    R_=2.35*got_at(p)**(1/2.4) if p<.6 else 2.6
+    near_=nsmooth(1-(np.linalg.norm(P-GC,axis=1)-R_)/7.)*moving*step(p,.40,.46)
     s=FS[idx]*(1-.55*near_)
     LV=np.array(GLIB)[FK[idx]]; V=np.einsum('nij,nkj->nki',eul(A),LV)*s[:,None,None]+P[:,None]; m=LV.shape[1]
     # a little drawn out along the way they are going, as a camera would see them
-    d=(path(S,np.clip(uu+.012,0,1),FJ[idx],FT[idx])-P); d[~moving]=0; V=V+d[:,None]*(((V-P[:,None])*d[:,None]).sum(-1)/(np.linalg.norm(d,axis=1)**2+1e-6)[:,None])[...,None]*(.8+1.4*near_)[:,None,None]
+    d=(path(S,np.clip(uu+.012,0,1),FJ[idx],FT[idx])-P); d[~moving]=0; V=V+d[:,None]*(((V-P[:,None])*d[:,None]).sum(-1)/(np.linalg.norm(d,axis=1)**2+1e-6)[:,None])[...,None]*(.8+1.0*near_)[:,None,None]
     heat=near_*nsmooth((p-.38)/.08)
     # what has reached the glass is part of it
-    R_=2.35*got_at(p)**(1/2.4) if p<.6 else 2.6
     keep=np.linalg.norm(P-GC,axis=1)>R_*1.02
     V=V[keep]; idx=idx[keep]; heat=heat[keep]
     if not len(idx): flying.hide_render=True; return
-    swap(flying,mesh('f',V.reshape(-1,3),(GF[None]+np.arange(len(idx))[:,None,None]*m).reshape(-1,3),FLM,sharp=40,tone=np.repeat(FT[idx],m),heat=np.repeat(heat,m)))
-gl=bpy.data.lights.new('glow','POINT'); gl.color=(1.,.31,.0); gl.shadow_soft_size=1.8; GLOW=ob('glow',gl,tuple(GC))
+    swap(flying,mesh('f',V.reshape(-1,3),(GF[None]+np.arange(len(idx))[:,None,None]*m).reshape(-1,3),FLM,sharp=40,tone=np.repeat(FT[idx],m),heat=np.repeat(heat,m),dull=np.full(len(idx)*m,step(p,.42,.54))))
+gl=bpy.data.lights.new('glow','POINT'); gl.color=(1.,.40,.015); gl.shadow_soft_size=1.8; GLOW=ob('glow',gl,tuple(GC))
 GLOW.visible_camera=GLOW.visible_transmission=GLOW.visible_glossy=False      # it only lights the ground: seen through the glass it would be a white disc
 # the hot glass lights the sand and stone under it, so it must not be shut inside its own shadow
 blk=bpy.data.collections.new('not the glass')
@@ -576,8 +578,8 @@ KD=[(0.00, hx,hy,HZ,     2.6, 13,-22, -.17, 0.00, .085, 90),
     (0.55, bx,by,8.2,     42,  9,  5, -.19, 0.00, .28, 68),
     (0.68, bx,by,6.6,     50, 10, -6, -.18, 0.00, .28, 70),
     (0.82, bx,by,5.6,     68, 13,-11, -.17, 0.00, .26, 60),
-    (0.90, bx,by,5.6,     64, 12, -5, -.18, 0.00, .28, 64),
-    (1.00, bx-.3,by,4.2,  60, 12.5,3, -.19, 0.00, .34, 70)]
+    (0.90, bx,by,5.4,     61, 12, -5, -.18, 0.00, .28, 64),
+    (1.00, bx-.3,by,4.5,  53, 12.5,3, -.19, 0.00, .34, 70)]
 KM=[(0.00, hx,hy,HZ,     3.0, 14,-22, 0.0, -.11, .085, 90),
     (0.14, hx,hy,HZ,     3.8, 16,-13, 0.0, -.11, .085, 90),
     (0.25, hx+.6,hy+1.5,HZ+.1,  13, 19, -4, 0.0, -.09, .16, 70),
@@ -585,9 +587,9 @@ KM=[(0.00, hx,hy,HZ,     3.0, 14,-22, 0.0, -.11, .085, 90),
     (0.45, .2,-2.5,6.2,   52, 13,  7, 0.0, -.04, .25, 62),
     (0.55, bx-1,by,8.2,   48,  9,  5, 0.0, -.05, .28, 68),
     (0.68, bx-.8,by,6.8,  54, 10, -6, 0.0, -.05, .28, 68),
-    (0.82, bx,by,5.6,     66, 13,-11, 0.0, -.01, .26, 60),
-    (0.90, bx,by,5.6,     60, 12, -5, 0.0, -.01, .28, 64),
-    (1.00, bx,by,4.3,     52, 12,  3, 0.0, -.02, .34, 70)]
+    (0.82, bx,by,5.6,     66, 13,-11, 0.0, -.06, .26, 60),
+    (0.90, bx,by,5.6,     60, 12, -5, 0.0, -.08, .28, 64),
+    (1.00, bx,by,4.3,     52, 12,  3, 0.0, -.11, .34, 70)]
 cd=bpy.data.cameras.new('cam'); cam=ob('cam',cd); sc.camera=cam; cd.dof.use_dof=True; cd.dof.aperture_blades=9; cd.clip_end=6000; cd.clip_start=.05
 def keyed(K,p):
     """a smooth curve through the keys that never overshoots"""
@@ -623,20 +625,20 @@ def setup(p):
     m=float(np.clip(keyshape([(0,0),(.55,0),(.615,.85),(.665,1.55),(.72,2.3),(.785,3.),(1,3.)],np.array(p)),0,3))
     u=min(1,max(0,(p-.585)/.232)); heat=1-(u*.6+smooth(u)*.4)        # one long even cooling
     spin=(1-step(p,.56,.80))**1.4*-3.4
-    cav=step(p,.66,.79)
+    cav=step(p,.615,.70)                                                   # blown while it is still too bright to see into
     if not bottle.hide_render:
         me=body(m,heat,spin,cav,p); me.materials.append(GLASS); swap(bottle,me)
         k=got**(1/2.4) if m==0 else 1.
         c=Vector((0,0,8.6)); bottle.scale=(k,)*3; bottle.location=tuple(Vector(BOT)+c*(1-k))
     GLASS.node_tree.nodes['heat'].outputs[0].default_value=heat
     GLOW.data.energy=max(.001,13000*got*heat**1.3); GLOW.location=(bx-.5,by-2.5,keyshape([(0,4.4),(1,3.0),(2,2.6),(3,2.6)],np.array(m)))
-    HI.data.energy=max(.001,650*got*heat); HI.location=(-9+16*step(p,.55,.82),-12,17)
+    HI.data.energy=max(.001,650*got*max(heat,.55*step(p,.66,.72)*(1-step(p,.80,.88)))); HI.location=(-9+16*step(p,.55,.82),-12,17)
     lv=step(p,.805,.915); level=lerp(LO+.2,FULL,lv); liquid.hide_render=lv<=0
     if lv>0: swap(liquid,liquid_mesh(level))
     c=step(p,.785,.845); collar.hide_render=p<.785; collar.location=(bx,by,(1-c)**1.5*10)
     shell.hide_render=p<.79
     if not shell.hide_render and len(shell.data.vertices)==0: me=body(3.,0.,0.,0.,0.); me.materials.append(BLOCK); swap(shell,me)
-    sc.view_settings.exposure=arg('ex',0.)-.75*got*smooth(heat*1.4)          # the eye closes down for the bright thing, and its own light shows on the ground
+    sc.view_settings.exposure=arg('ex',0.)-.75*got*smooth(heat*1.4-.15)          # the eye closes down for the bright thing, and its own light shows on the ground
     bottle.visible_shadow=p<.79; liquid.visible_shadow=False
     on=step(p,.79,.845)
     if on>0:
@@ -659,7 +661,7 @@ os.makedirs(OUT,exist_ok=True)
 if '--track' in argv:                                                                         # where the first grain is on screen
     from bpy_extras.object_utils import world_to_camera_view as wcv
     for f in frames():
-        p=f/(N-1); camera(p); bpy.context.view_layer.update(); v=wcv(sc,cam,Vector(hero_at(p)[:3])); print('AT',f,round(v.x,2),round(1-v.y,2))
+        p=f/(N-1); camera(p); bpy.context.view_layer.update(); v=wcv(sc,cam,Vector(hero_at(p)[:3])); t_=wcv(sc,cam,Vector((BOT[0],BOT[1],10.4))); b_=wcv(sc,cam,Vector((BOT[0],BOT[1],0))); l_=wcv(sc,cam,Vector((BOT[0]-3.5,BOT[1],4))); print('AT',f,'grain',round(v.x,2),round(1-v.y,2),'bottle top',round(1-t_.y,2),'base',round(1-b_.y,2),'left',round(l_.x,2))
     sys.exit()
 for f in frames():
     fn=f'{OUT}/f{f:03d}.png'
