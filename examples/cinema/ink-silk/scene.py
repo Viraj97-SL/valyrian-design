@@ -272,7 +272,7 @@ TWIST=key([(22,.2),(38,.8),(46,1.5),(60,1.15),(72,1.35),(84,1.7)])   # half turn
 FOLD=key([(22,0),(30,.012),(40,.035),(50,.055),(62,.034),(74,.038),(86,.05)])
 PHASE=key([(22,0.),(46,1.5),(72,2.6),(100,4.4)])
 
-def ribbon(f):
+def ribbon(f,plain=False):
     spine=SPINE(f); tt=float(PHASE(f))
     vv=v
     C0=catmull(spine,vv); e=1e-3
@@ -280,7 +280,13 @@ def ribbon(f):
     T/=np.linalg.norm(T,axis=1)[:,None]+1e-12
     # a frame that turns slowly along the spine
     S=np.empty_like(T); s0=np.cross(T[0],[0,1.,0]); s0/=np.linalg.norm(s0)+1e-9
-    if s0[0]<0: s0=-s0
+    # which way the width of the ribbon points. It turns over once as the top of the spine rises, and back as it falls,
+    # each time over many frames. The camera asks for the plain choice, which it can follow without turning with it
+    if plain:
+        if s0[0]<0: s0=-s0
+    else:
+        a=math.pi*(step(f,58,72)-step(f,79,93))
+        s0=s0*math.cos(a)+np.cross(T[0],s0)*math.sin(a)
     for i in range(len(T)):                                   # carried along the spine, so it never flips
         s0=s0-T[i]*(s0@T[i]); s0/=np.linalg.norm(s0)+1e-9; S[i]=s0
     N=np.cross(T,S)
@@ -665,10 +671,14 @@ def setup(f):
         cam.sensor_fit='HORIZONTAL'; cam.lens=lens; cam.shift_x=float(SHIFT(f))
     close=step(f,45,53)*(1-step(f,68,92)); quat=None
     if close>0:
-        Rb=ribbon(f); i=int(.52*(NV-1)); j=NU//2
+        Rb=ribbon(f,True); i=int(.52*(NV-1)); j=NU//2
         p=Vector(Rb[i,j]); tv=(Vector(Rb[i+6,j])-Vector(Rb[i-6,j])).normalized(); tu=(Vector(Rb[i,j+12])-Vector(Rb[i,j-12])).normalized()
         nn=tv.cross(tu).normalized()
-        if nn.dot(d)<0: nn=-nn
+        side=d
+        if f<50:                                                  # keep to the side the camera ends up on
+            R5=ribbon(50.,True); n5=(Vector(R5[i+6,j])-Vector(R5[i-6,j])).cross(Vector(R5[i,j+12])-Vector(R5[i,j-12])).normalized()
+            side=n5 if n5.dot(Vector(DIR(50.)).normalized())>=0 else -n5
+        if nn.dot(side)<0: nn=-nn
         d=d.slerp((nn*.8+d*.6).normalized(),close) if hasattr(d,'slerp') else d.lerp((nn*.8+d*.6).normalized(),close).normalized()
         tgt=tgt.lerp(p,close); dist=math.exp(math.log(dist)*(1-close)+math.log(.74)*close); lens+=28*close
     co.location=tgt+d*dist; q=(-d).to_track_quat('-Z','Y')
