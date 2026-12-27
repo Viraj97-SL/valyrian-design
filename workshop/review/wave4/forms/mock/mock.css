@@ -1,0 +1,80 @@
+/* Stage 1 mock-ups only: fixed positions over the Blender backplates. The pieces themselves will be fluid. */
+@font-face{font-family:fig;src:url(/fonts/figtree.woff2);font-weight:300 900}
+@font-face{font-family:gara;src:url(/fonts/ebgaramond.woff2);font-weight:400 800}
+@font-face{font-family:fra;src:url(/fonts/fraunces.woff2);font-weight:100 900}
+@font-face{font-family:atk;src:url(/fonts/atkinsonhyperlegiblenext.woff2);font-weight:200 800}
+@font-face{font-family:mono;src:url(/fonts/dmmono.woff2)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:15px/1.4 fig,sans-serif;color:#22201c}
+#m{position:relative;overflow:hidden;background:no-repeat top left/100% 100%}
+.a{position:absolute}
+h1{font-size:26px;line-height:1.15;font-weight:600}
+.h{color:#55503f;font-size:13.5px}
+.err{color:#9c2414;font-weight:600;font-size:13.5px}
+.lab{font-weight:700;font-size:14px}
+.say{font-size:12.5px;color:#4c473a}
+.in{display:block;width:100%;height:44px;border:1px solid #7d7663;border-radius:6px;background:#fffdf8;padding:0 12px;font:inherit;font-size:16px;line-height:42px;white-space:nowrap;overflow:hidden}
+.in.bad{border:2px solid #9c2414}.in.off{background:#e9e4d8;color:#6a6457;border-style:dashed}.in.ro{background:transparent;border-width:0 0 1px;border-radius:0;padding:0}
+.focus{outline:2.5px solid #1c5bd9;outline-offset:3px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border-radius:8px;font-weight:700;background:#22384a;color:#fbf6ea;box-shadow:0 2px 0 #101c27,2px 5px 8px -3px #0007}
+.btn.q{background:#efe7d3;color:#3a2a14;box-shadow:0 1px 0 #b3a686,1px 3px 6px -3px #0006}
+
+/* diary */
+.month{display:grid;grid-template-columns:repeat(7,var(--c));grid-auto-rows:var(--r);text-align:center}
+.month b{font-size:12px;font-weight:700;color:#5d574a;align-self:end;height:22px}
+.d{display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;isolation:isolate}
+.d i{font:500 var(--n,23px)/1 gara;font-style:normal}.d s{text-decoration:none;font-size:11.5px;color:#4f4a3d;margin-top:3px}
+.d.past{color:#6f695b}.d.past i{text-decoration:line-through;text-decoration-thickness:1px}
+.d.shut::before{content:"";position:absolute;inset:6px 4px;z-index:-1;background:repeating-linear-gradient(-48deg,#0000 0 4px,#4a45382b 4px 5.2px);filter:url(#rough)}
+.d.shut s{font-style:italic}
+.d.in-range::before{content:"";position:absolute;inset:9px 0;background:#b5462633;z-index:-1}
+.d.from::before{left:50%}.d.to::before{right:50%}
+.d.end::after{content:"";position:absolute;width:calc(var(--c) - 6px);aspect-ratio:1;border-radius:50%;background:#8c2f17;z-index:-1;box-shadow:inset 0 2px 3px #0005}
+.d.end,.d.end s{color:#fff8ec}
+.row{display:flex;gap:10px;align-items:center}
+.sum{display:grid;grid-template-columns:1fr auto;gap:6px 12px}
+.sum dd{font-weight:700;text-align:right}
+
+/* upload */
+.slip .name{font-weight:700;font-size:16px}
+.bar{height:8px;border-radius:4px;background:#d8d0bb;box-shadow:inset 0 1px 2px #0004;overflow:hidden}.bar i{display:block;height:100%;background:#1f4d8f}
+.stamp{border:2.5px solid #9c2414;color:#9c2414;border-radius:6px;padding:1px 10px;font-weight:800;rotate:-4deg;font-size:14px}
+.ok{color:#1d5b37;font-weight:700}
+.drop{border:2px dashed #766d55;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center}
+
+/* drawers */
+.holder{display:flex;align-items:center;justify-content:space-between;padding:0 14px;gap:10px}
+.holder small{display:block;font-size:11.5px;font-weight:700;color:#5d574a;line-height:1.2}
+.holder span{font:600 18px/1.2 fra;white-space:nowrap}
+.holder em{font-style:normal;font-size:12px}
+ul{list-style:none}
+.opt{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-bottom:1px solid #d9d0ba;font-size:16px}
+.opt .t{flex:1}.opt.at{background:#22384a;color:#fbf6ea;border-radius:6px}.opt.no{color:#6f695b}
+.opt .x{width:20px;height:20px;border:1.5px solid #665f4d;border-radius:4px;display:grid;place-items:center;background:#fffdf8;color:#22201c;font-weight:800}
+.opt.on .x{background:#22384a;border-color:#22384a;color:#fff}
+.tag{display:flex;align-items:center;justify-content:space-between;background:#f7f1e1;border-radius:4px 14px 14px 4px;padding:0 6px 0 30px;min-height:44px;position:relative;font-weight:700;box-shadow:1px 3px 5px -2px #0007}
+.tag::before{content:"";position:absolute;left:9px;width:11px;height:11px;border-radius:50%;background:#6f5a36;box-shadow:0 0 0 3px #c9a662}
+.tag b{width:40px;text-align:center;font-size:20px;font-weight:400}
+
+/* choices */
+.cx.vb[data-family][data-kind][data-size]{--h:30px!important;width:30px;height:30px;padding:0!important;min-width:30px;font-size:14px;flex:none}
+.cx.rad{clip-path:circle(50%);border-radius:50%}
+.wrap{display:inline-grid;place-items:center;flex:none;width:30px;height:30px;filter:drop-shadow(1px 2px 2px #0006)}
+.sock{width:30px;height:30px;border-radius:7px;background:#e4dcc7;box-shadow:inset 2px 3px 4px #0005,inset -1px -1px 0 #fff,0 0 0 1px #6f6753;flex:none}.sock.rad{border-radius:50%}
+.tick{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;position:relative}
+.dot{width:11px;height:11px;border-radius:50%;background:currentColor;box-shadow:0 1px 2px #0008;position:relative}
+.ch{display:flex;align-items:center;gap:14px;min-height:44px;font-size:16px}.ch .p{margin-left:auto;font-weight:700}
+legend,.leg{font:600 19px/1.3 fra;display:block}
+
+/* code */
+.digit{display:grid;place-items:center;font:600 76px/1 fra;color:#17367a;text-shadow:0 1px 0 #fff}
+.caret{width:6px;height:52px;background:#f3e7cd;border-radius:3px}
+
+/* card */
+.emb{color:#fff3dc;text-shadow:-1px -1px 0 #ffd9b0aa,1px 1px 0 #3a0f06,2px 3px 3px #2a0a0488;font-family:mono}
+.cap{font-size:11px;font-weight:700;color:#ffe9d2}
+
+.sheet{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;padding:28px;background:#d9d2c1!important}
+.sheet>section{background:#fbf7ec;border-radius:12px;padding:20px 22px;box-shadow:0 1px 0 #fff inset,2px 8px 18px -8px #0006;display:flex;flex-direction:column;gap:9px}
+.sheet h2{font-size:16px}
+.cx.vb[data-family=resin]::before{background:var(--paint)!important}
