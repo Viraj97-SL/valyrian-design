@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Seventh film: Risen map, a pen line that becomes hills, then a coast, then a boat at sea, with a route to plan afterwards
 - Films play on the front page as you scroll past them, and load only when they are near
 - The website opens with the project itself: the Harrow film cools as you scroll, and says what is inside and how to install it
 - Sixth film: Ink and silk, one drop of dye that becomes thread, then cloth, then a gown, with a dress to design afterwards. Its `steps.py` finds jumps between neighbouring frames
