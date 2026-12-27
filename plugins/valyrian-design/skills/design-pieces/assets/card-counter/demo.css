@@ -1,0 +1,18 @@
+/* The demo stage only: the card on the counter, the boxes on a paper slip. */
+@font-face{font-family:vf-figtree;src:url(./figtree.woff2) format('woff2');font-weight:300 900;font-display:swap}
+*{box-sizing:border-box}
+html{background:#4a2d1b url(./counter.webp) center/cover fixed}
+body{margin:0;font:16px/1.45 vf-figtree,system-ui,sans-serif;color:#22201c}
+main{overflow:clip;min-height:100vh;display:grid;align-content:center;justify-items:center;padding:32px 16px}
+form{width:min(100%,1040px);display:grid;justify-items:center;gap:8px}
+.cc{grid-template-columns:minmax(0,1fr) minmax(0,440px);align-items:center;justify-items:center;column-gap:72px;row-gap:14px}
+.cc-card{grid-column:1;grid-row:1}
+.cc-state{grid-column:1;grid-row:2;align-self:start}
+.cc-fields{grid-column:2;grid-row:1/span 2;position:relative;isolation:isolate;padding:0}
+.cc-fields::before{content:"";position:absolute;inset:-52px -44px;z-index:-1;border:48px solid transparent;border-image:url(./slip.webp) 96 fill / 48px stretch}
+.cc-fields legend{float:left;width:100%}.cc-warn{clear:both}
+.vf-sum{grid-column:1/-1;width:100%}
+.go{font:inherit;font-weight:700;min-height:48px;padding:0 24px;border:0;border-radius:8px;background:#e9d7ae;color:#2a1a06;box-shadow:0 2px 0 #8a7546,2px 6px 10px -3px rgb(0 0 0/.6);cursor:pointer;margin-top:56px}
+.go:focus-visible{outline:2.5px solid #8fb6ff;outline-offset:3px}
+.out{color:#fbf1dc;font-weight:700;text-align:center;min-height:1.4em;margin:4px 0 0}
+@media (max-width:860px){.cc{grid-template-columns:minmax(0,1fr);row-gap:20px}.cc-card,.cc-state,.cc-fields{grid-column:1;grid-row:auto}.cc-fields{width:min(100%,420px);margin-top:44px}.cc-fields::before{inset:-44px -30px}}

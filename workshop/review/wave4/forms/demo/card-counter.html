@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Card on the counter</title>
+<link rel="stylesheet" href="./card-counter.css">
+<link rel="stylesheet" href="./demo.css">
+</head>
+<body>
+<main>
+  <!-- method="dialog" outside a dialog submits nowhere, with or without JavaScript; the boxes have no names -->
+  <form method="dialog" autocomplete="off">
+    <!--piece-->
+    <button class="go">Check the test card</button>
+    <p class="out" role="status"></p>
+  </form>
+</main>
+<script type="module">
+  import { mount } from './card-counter.js';
+  const form = document.querySelector('form'), piece = mount(form);
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    document.querySelector('.out').textContent = 'That is a test card. Demo only: nothing was sent or kept, and the boxes are empty again.';
+    piece.clear();
+  });
+  if (location.search.includes('test')) window.__piece = piece;
+</script>
+</body>
+</html>

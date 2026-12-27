@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Choice sets</title>
+<link rel="stylesheet" href="./choice-sets.css">
+<link rel="stylesheet" href="./demo.css">
+</head>
+<body>
+<main>
+  <form method="get" action="" class="card">
+    <h1>Wrap it as a present</h1>
+    <p class="note">A sample shop. Nothing is sent and nothing you choose is kept.</p>
+    <!--piece-->
+    <button class="go">Add to the parcel</button>
+    <p class="out" role="status"></p>
+  </form>
+  <section class="card">
+    <h2>Fifteen materials</h2>
+    <p><label for="family">Material of the form</label> <select id="family"></select></p>
+    <div id="grid"></div>
+  </section>
+</main>
+<script type="module">
+  import { mount, html, materials } from './choice-sets.js';
+  const form = document.querySelector('form'), piece = mount(form);
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();   // the demo shows what a real form would post
+    document.querySelector('.out').textContent = `Demo, nothing sent. A real form would post: ${new URLSearchParams(new FormData(form))}`;
+  });
+  const pick = document.getElementById('family'), q = new URLSearchParams(location.search).get('family');
+  for (const [value, label] of Object.entries(materials)) pick.add(new Option(label, value, false, value === 'leather'));
+  pick.addEventListener('change', () => piece.setFamily(pick.value));
+  // one small form per material: a checked box and a chosen radio, 30 px targets
+  const grid = document.getElementById('grid');
+  for (const [family, label] of Object.entries(materials)) {
+    const cell = grid.appendChild(document.createElement('div'));
+    mount(cell, { id: `m-${family}`, family, groups: [{ name: `m-${family}`, legend: label, options: [{ value: 'a', label: '', checked: true }] }, { type: 'radio', name: `r-${family}`, legend: label, options: [{ value: 'a', label: '', checked: true }] }] });
+    cell.querySelectorAll('input').forEach((i) => i.setAttribute('aria-label', `${label} sample ${i.type}`));
+  }
+  if (q in materials) { pick.value = q; piece.setFamily(q); }
+  if (location.search.includes('test')) window.__piece = piece;
+</script>
+</body>
+</html>

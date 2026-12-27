@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Upload folder</title>
+<link rel="stylesheet" href="./upload-folder.css">
+<link rel="stylesheet" href="./demo.css">
+</head>
+<body>
+<main>
+  <!-- method="dialog" outside a dialog submits nowhere: the demo never sends your files. A real form
+       uses method="post" and enctype="multipart/form-data", and the server checks every file again. -->
+  <form method="dialog">
+    <!--piece--><div class="uf" data-accept=".pdf,.png,.jpg,.jpeg" data-max-bytes="10000000" data-max-files="6"><div class="uf-drop"><label class="vf-label" for="drawings">Add your drawings</label><p class="vf-help" id="drawings-help">PDF, PNG, JPG. Up to 10 MB each, 6 files.</p><input class="uf-input" type="file" id="drawings" name="drawings" accept=".pdf,.png,.jpg,.jpeg" multiple aria-describedby="drawings-help" data-err="drawings-err" data-required="Add at least one file."><p class="uf-hint" hidden>Drop files here, or paste them.</p><p class="vf-err" id="drawings-err" hidden></p></div><ul class="uf-list" aria-label="Files added"></ul><p class="uf-count"></p></div><!--/piece-->
+    <p class="note">A demo: the upload is acted out. Your files stay on your device and nothing is kept.</p>
+    <button class="go">Send the drawings</button>
+    <p class="out" role="status"></p>
+  </form>
+</main>
+<script type="module">
+  import { mount } from './upload-folder.js';
+  const failed = new Set();
+  // stands in for your server: progress on a timer, and the second file drops once
+  let count = 0;
+  const upload = (file, { progress, signal }) => new Promise((ok, no) => {
+    const mine = failed.has(file) ? 0 : ++count;
+    let sent = 0;
+    const timer = setInterval(() => {
+      sent += file.size / 14; progress(sent);
+      if (mine === 2 && sent > file.size / 2) { clearInterval(timer); failed.add(file); no(new Error('The connection dropped.')); }
+      else if (sent >= file.size) { clearInterval(timer); ok(file.name); }
+    }, 160);
+    signal.addEventListener('abort', () => clearInterval(timer));
+  });
+  const form = document.querySelector('form'), piece = mount(form, { upload });
+  form.addEventListener('submit', (e) => { e.preventDefault(); document.querySelector('.out').textContent = `Demo, nothing sent. A real form would post: ${new URLSearchParams(new FormData(form))}`; });
+  if (location.search.includes('test')) window.__piece = piece;
+</script>
+</body>
+</html>

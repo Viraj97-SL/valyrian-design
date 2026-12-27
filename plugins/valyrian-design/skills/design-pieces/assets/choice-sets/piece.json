@@ -1,0 +1,86 @@
+{
+  "id": "choice-sets",
+  "title": "Choice sets",
+  "category": "Input",
+  "job": "Choose one or several on an ordinary form",
+  "what": "Checkbox and radio sets whose boxes are made of the fifteen button materials, pressed into a card on a pale ash table. Native inputs underneath, a mixed state for choose all, and errors in words beside the set and in a summary.",
+  "touch": "Tick the extras, then choose all. Send the form empty-handed to see the errors. Change the material.",
+  "tech": "Native checkbox and radio inputs, the button-set material modules, one stylesheet, two baked Blender pictures; no WebGL",
+  "tags": [
+    "checkbox",
+    "radio",
+    "form",
+    "fieldset",
+    "indeterminate",
+    "validation",
+    "accessible"
+  ],
+  "files": [
+    "choice-sets.js",
+    "form.js",
+    "choice-sets.css",
+    "demo.css",
+    "table.webp",
+    "card.webp",
+    "figtree.woff2",
+    "figtree-OFL.txt"
+  ],
+  "size_kb": 0,
+  "sample": {
+    "id": "cs",
+    "family": "leather",
+    "groups": [
+      {
+        "type": "radio",
+        "name": "paper",
+        "legend": "Wrapping paper",
+        "help": "Choose one.",
+        "required": true,
+        "requiredWords": "Choose a wrapping paper.",
+        "options": [
+          {
+            "value": "brown",
+            "label": "Plain brown",
+            "note": "free"
+          },
+          {
+            "value": "marbled",
+            "label": "Marbled",
+            "note": "£3"
+          },
+          {
+            "value": "linen",
+            "label": "Linen wrap",
+            "note": "£6"
+          }
+        ]
+      },
+      {
+        "type": "checkbox",
+        "name": "extra",
+        "legend": "Extras",
+        "all": "All extras",
+        "min": 1,
+        "minWords": "Choose at least one extra.",
+        "options": [
+          {
+            "value": "note",
+            "label": "Gift note, written by hand",
+            "note": "£1",
+            "checked": true
+          },
+          {
+            "value": "price",
+            "label": "Leave the price off the slip"
+          },
+          {
+            "value": "sprig",
+            "label": "Dried flower sprig",
+            "note": "£2"
+          }
+        ]
+      }
+    ]
+  },
+  "prompt": "Build checkbox and radio sets for a real form. Each set is a fieldset with a legend, help text tied with aria-describedby, and an error line. Use native inputs with real names and values, so the form posts without JavaScript and the browser's own required rule works. With JavaScript, lay the input unseen over a 30 px chip made of a real material (stitched leather, glazed ceramic, enamel, stamped tin and so on: a tile texture plus a baked nine-slice of soft window light from the upper left, with a contact shadow). An empty chip is a socket pressed into cream card (inner shadow from the top left, a thin dark ring) and a chosen chip is the material seated in it with a tick or a dot, so the state never depends on colour. Add a choose-all box with the mixed (indeterminate) state, and a minimum-choices rule carried by setCustomValidity, with a note that the server must check it again. On a failed send, put words beside the set and in a summary at the top with links, and focus the summary. Disabled sets use a disabled fieldset; read-only sets disable the boxes and carry the chosen values in hidden inputs. Rows are at least 44 px high, focus is a 2.5 px blue ring, hover brightens, hover on a chosen chip keeps it readable, reduced motion removes the small pop, and forced colours show the plain inputs."
+}

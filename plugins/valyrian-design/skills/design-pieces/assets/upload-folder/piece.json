@@ -1,0 +1,38 @@
+{
+  "id": "upload-folder",
+  "title": "Upload folder",
+  "category": "Input",
+  "job": "Add files to a form, with progress, failure and retry",
+  "what": "A worn kraft folder on a grey-green bench. Files arrive as paper slips with their own progress, are clipped when they are in, and can be cancelled, retried, put in order or taken out.",
+  "touch": "Choose, drop or paste a few files. The second one fails once: try it again.",
+  "tech": "A native file input, a queue with no dependencies, four baked Blender pictures; no WebGL",
+  "tags": [
+    "file upload",
+    "drag and drop",
+    "progress",
+    "retry",
+    "paste",
+    "form",
+    "accessible"
+  ],
+  "files": [
+    "upload-folder.js",
+    "queue.js",
+    "form.js",
+    "upload-folder.css",
+    "demo.css",
+    "bench.webp",
+    "folder.webp",
+    "slip.webp",
+    "clip.webp",
+    "figtree.woff2",
+    "figtree-OFL.txt"
+  ],
+  "size_kb": 0,
+  "sample": {
+    "id": "drawings",
+    "name": "drawings",
+    "label": "Add your drawings"
+  },
+  "prompt": "Build a file upload for a real form. Start from a native file input with a label, help text naming the allowed types and sizes, accept, multiple and required, so it posts with a multipart form without JavaScript. With JavaScript add a Choose files button, drag and drop, and paste; check type, size, count, emptiness and duplicates before anything is sent, say in words why a file was refused, and state clearly that the server must check again. Keep a queue that sends two at a time through an upload(file, { progress, signal }) function you are given, with waiting, sending, done and failed states, cancel, try again, and Move up and Move down buttons that keep focus. Without an upload function, keep the input's own FileList in step so the files go with the form; with one, put each returned value in a hidden input. Announce each result once, never each per cent, and name every button with its file. The look: a thick worn kraft folder with a tab, lying on a grey-green bench in soft window light, a cream paper slip for the drop area and one for each file, a brass wire clip on each finished slip, all baked as still pictures with their own contact shadows. Reduced motion removes the slide as a slip arrives. A demo must act the upload out and say that nothing is sent."
+}

@@ -1,0 +1,37 @@
+{
+  "id": "code-tiles",
+  "title": "Code tiles",
+  "category": "Input",
+  "job": "Sign in with a code sent by email or text",
+  "what": "Porcelain tiles in a walnut rail on a honed stone counter. Each character lands on its own tile, a wrong code shakes the rail once and says why, and underneath it all is one real input.",
+  "touch": "Ask for a code, then type or paste it. Try 000000 to see a refusal.",
+  "tech": "One native input with autocomplete one-time-code, a CSS picture layer, four baked Blender pictures; no WebGL",
+  "tags": [
+    "sign in",
+    "one-time code",
+    "otp",
+    "paste",
+    "autofill",
+    "form",
+    "accessible"
+  ],
+  "files": [
+    "code-tiles.js",
+    "form.js",
+    "code-tiles.css",
+    "demo.css",
+    "counter.webp",
+    "rail.webp",
+    "recess.webp",
+    "tile.webp",
+    "figtree.woff2",
+    "figtree-OFL.txt"
+  ],
+  "size_kb": 0,
+  "sample": {
+    "id": "code",
+    "name": "code",
+    "length": 6
+  },
+  "prompt": "Build a sign-in code field of 4 to 8 characters. Use exactly one native input, with a label, help text, inputmode numeric, autocomplete one-time-code, a pattern and required, so it posts in a plain form without JavaScript and works with paste, autofill from messages, password managers and screen readers. With JavaScript, lay the input unseen over a row of tiles that only draw its value: glazed white porcelain tiles with a 6 px bevel sitting in dark recesses of an oiled walnut rail with two brass pins, on a pale honed limestone counter in soft daylight from the upper left, all baked as still pictures with their own contact shadows. Digits are deep cobalt, about 46 px. Show a caret and a blue ring on the tile where typing will go, and cover a selection with rings. Clean what is pasted: drop spaces and dashes and pick the run of the right length out of a whole sentence. When the last character lands, call a verify function; if it refuses, put its words beside the field and in a summary, shake the rail once (not under reduced motion), and select the code so that typing replaces it. Offer disabled and read-only states. Never store the code or put it in an event, and clear it after use."
+}

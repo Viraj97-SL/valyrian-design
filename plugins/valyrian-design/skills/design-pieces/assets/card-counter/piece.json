@@ -1,0 +1,35 @@
+{
+  "id": "card-counter",
+  "title": "Card on the counter",
+  "category": "Input",
+  "job": "Show a card being filled in beside a payment provider's hosted fields",
+  "what": "DO NOT collect card numbers yourself: real sites use the payment provider's own hosted fields. This is the card drawing that follows their events, a satin card with a gold chip on a walnut shop counter, with demo boxes that accept published test numbers only.",
+  "touch": "Type 4111 1111 1111 1111 and watch the card fill. Try another number to see it refused.",
+  "tech": "One drawing driven by { empty, complete, brand, error } events, native demo inputs with cc-* autocomplete and no names, three baked Blender pictures; no WebGL",
+  "tags": [
+    "payment",
+    "card",
+    "hosted fields",
+    "test mode",
+    "form",
+    "accessible"
+  ],
+  "files": [
+    "card-counter.js",
+    "form.js",
+    "card-counter.css",
+    "demo.css",
+    "counter.webp",
+    "card.webp",
+    "slip.webp",
+    "figtree.woff2",
+    "figtree-OFL.txt",
+    "dmmono.woff2",
+    "dmmono-OFL.txt"
+  ],
+  "size_kb": 0,
+  "sample": {
+    "id": "cc"
+  },
+  "prompt": "Build a payment card drawing for a checkout page. First rule, stated in the code and on the page: a real site never collects card numbers itself; it uses the payment provider's hosted fields, and this drawing only follows their change events, { empty, complete, brand, error }, through one handle(event) function, so it never needs the number. The object is a deep teal satin card with rounded corners, a visible pale core at its edge, a gold chip with fine engraved contact lines, lying on an oiled walnut shop counter under a warm lamp from the upper right, baked as a still picture with its own contact shadow. Lettering is live text, embossed with layered text shadows (light above and left, dark below and right) in a monospaced face, with a soft diagonal sheen. For a demo, add native boxes with autocomplete cc-number, cc-exp, cc-csc and cc-name and no name attributes, which accept published sandbox numbers only: the moment the digits stop matching one, refuse in words, draw nothing and empty the box when it is left. Group digits 4-4-4-4 or 4-6-5 keeping the caret, read pasted spaces and dashes, check the expiry to the end of its month, clear everything when the page is left, and use method dialog so that nothing is ever submitted. The drawing is hidden from screen readers; say complete or refused politely. No brand logos."
+}
