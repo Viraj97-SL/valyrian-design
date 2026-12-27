@@ -1,0 +1,71 @@
+{
+  "id": "fold-menu",
+  "title": "Fold menu",
+  "category": "Navigation",
+  "job": "Big menu for a large site, full-screen menu on phones",
+  "what": "A menu for sixty pages as one folded sheet of paper on a sage wall, a panel to each section, the words leaning with the folds. On a phone the same sheet folds the other way and fills the screen.",
+  "touch": "Choose a section and the sheet unfolds. Tab goes down one panel and on to the next; arrows move within and across; Escape folds it away.",
+  "tech": "HTML and CSS paper with a rendered grain, zigzag clip, Web Animations unfold, native dialog on narrow boxes, no libraries",
+  "tags": [
+    "menu",
+    "mega menu",
+    "navigation",
+    "phone menu",
+    "paper",
+    "accessible"
+  ],
+  "files": [
+    "fold-menu.js",
+    "instrumentsans-OFL.txt",
+    "instrumentsans.woff2",
+    "instrumentserif-OFL.txt",
+    "instrumentserif.woff2",
+    "paper.webp"
+  ],
+  "size_kb": 181,
+  "sample": {
+    "brand": "Sample",
+    "sections": [
+      {
+        "label": "One",
+        "links": [
+          {
+            "label": "First page",
+            "href": "#one"
+          },
+          {
+            "label": "Second page",
+            "href": "#two"
+          }
+        ]
+      },
+      {
+        "label": "Two",
+        "links": [
+          {
+            "label": "First page",
+            "href": "#one"
+          },
+          {
+            "label": "Second page",
+            "href": "#two"
+          }
+        ]
+      },
+      {
+        "label": "Three",
+        "links": [
+          {
+            "label": "First page",
+            "href": "#one"
+          },
+          {
+            "label": "Second page",
+            "href": "#two"
+          }
+        ]
+      }
+    ]
+  },
+  "prompt": "Build a menu for a large site (three to seven sections, lists of different lengths) as one folded sheet of paper. Plain ES module, HTML and CSS, no libraries, one mount(element, options) that returns open, close and destroy.\n\nPAPER. A sage wall (#93a498). The sheet is a row of equal panels. Odd panels catch the light (warm white, #f1ece0 to #ded9ce across), even panels turn away (#d5d1c8 to #c8c5be). Lay a faint grain tile over both. Clip each panel to a parallelogram that rises or falls 16px, so that neighbours meet and the outline zigzags, and give a soft drop shadow to a separate layer behind the words. Lean each panel's words by skewY of atan(16 / width), negative on rising panels, so they stay sharp and follow the paper.\n\nWORDS. Instrument Serif headings at 36px, Instrument Sans links at 15.5px, rows at least 44px with a hairline above. The current page is bold with an ochre underline band.\n\nMOTION. On opening, each panel swings from the one before: translateX(-i x 100%) and rotateY of plus or minus 78 degrees to nothing, 280ms, 18ms apart, under 400ms for seven. Closing is a 120ms fade. With reduced motion, fade only.\n\nPHONE. Below about 168px a panel (never less than 720px) use a native modal dialog that fills the screen: the sections are horizontal strips of 68px, alternately lit and shaded with side edges that zigzag 9px, one open at a time showing its links in two columns, one on very narrow screens.\n\nCONTROL. A nav landmark; section buttons with aria-expanded; DOM order panel by panel; Up, Down, Home, End within a panel, Left and Right across; Escape closes and returns focus; a press outside closes. Dispatch open, close and a cancelable choose event."
+}

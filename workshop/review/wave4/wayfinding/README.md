@@ -1,21 +1,32 @@
-# Wayfinding, stage one: five looks
+# Wayfinding: five working pieces
 
-Each still is a Blender plate (top down, one unit to 100 CSS px) with live HTML text on it. These are looks, not working parts: nothing moves or responds yet. All sample data.
+`fold-menu`, `proof-search`, `time-rule`, `relief-map`, `stitch-contents`, in `design-pieces/assets/`.
+Pictures here: desktop, phone and mid-action for each. `relief-map` is the second look at the map.
 
-1. `1-menu`: 60 pages on one folded sheet. On a phone the same sheet folds the other way and fills the screen.
-2. `2-search`: command search on a card. Typing slips are marked as a proofreader would.
-3. `3-timeline`: a boxwood rule; distance is time. Upright on a phone.
-4. `4-map`: a layered relief model of an invented island, list beside it.
-5. `5-contents`: a thread stitches down the margin as you read; each stretch is as long as its section takes.
+## Checked
+- `tests/wayfinding.test.mjs`: 13 tests (search, dates and tag placement, reading progress, small helpers).
+- In Chromium at 320, 390, 768, 1024 and 1440: no sideways scroll, no console errors, no outside requests,
+  no frames at rest, one animation frame at most while used, `destroy()` leaves nothing behind.
+- Menu: 7 panels with uneven lists, Tab order down then across, unfold 352 ms, Escape returns focus.
+- `make-relief.py`: the sample island and a small contour file both render.
 
-## Folded together
-The big menu and the phone menu are one piece, so the set stays at five.
+## Not checked
+- No screen reader, real phone or touch device. No Safari or Firefox.
+- The `.tsx` wrappers were not type-checked (React types are not installed here).
 
 ## Weak points
-- Phone menu folds read more faintly than the desktop ones.
-- Map coast and contour edges are a little stepped close up; the sea is flat.
-- Stitch thread looks like beads at 100 per cent; the needle is grey and soft.
-- On a phone the timeline has no free room for two events closer than about 17 years. It needs a zoom or grouping.
-- Menu paper is rendered flat for one size. The working piece needs panels that stretch with longer lists.
+- Menu: the paper is two gradients and a grain tile measured off the first render, not a render at each size.
+- Relief: the coast is a little ragged at full size; contour input gives faceted slopes unless the lines are detailed.
+- Stitches are fine at desktop size and very small on a phone.
+- Timeline on a phone cannot be dragged (the page must still scroll); it uses the buttons.
+- The sample article is short, so the contents says "3 min".
 
-Sources in `src/`: `render.py`, `mock.html`, `shoot.cjs`, `finish.py`.
+## Dropped
+- A separate phone menu (folded into the big menu).
+- Stacked card layers for the map (read as moulded plastic).
+
+## Waiting on the lead
+`npm test` has two expected failures: the README piece count and the generated showcase files.
+I was told not to edit either. `check:registry` passes.
+
+`src/`: `bake.py` renders the sprites; `render.py`, `mock.html`, `shoot.cjs`, `finish.py` made the stage one looks.

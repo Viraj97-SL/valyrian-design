@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Relief map</title>
+<style>
+  html, body { margin: 0; min-height: 100%; background: #dfd9ce; }
+  #stage { min-height: 100vh; min-height: 100dvh; display: grid; align-content: center; }
+</style>
+</head>
+<body>
+<main id="stage"></main>
+<script type="module">
+  import { mount } from './relief-map.js';
+  const p = (name, x, y, note, status) => ({ name, x, y, note, status });
+  const m = mount(document.getElementById('stage'), {
+    title: 'Six places on the island', lede: 'Choose a place in the list or on the model. A sample island: not a real map, so do not steer by it.',
+    places: [
+      p('Ferry slip', .50, .66, 'Boats on the hour', 'Open now'),
+      p('North light', .84, .18, 'Climb to the lamp', 'Until 17:00'),
+      p('Saltpan café', .64, .58, 'Soup and bread', 'Until 15:00'),
+      p('Otter hide', .20, .66, 'Bring quiet shoes', 'Always open'),
+      p('Ridge hut', .60, .39, 'Water and a stove', 'Always open'),
+      p('Seal rock', .842, .735, 'Boat trips only', 'Tides matter'),
+    ],
+  });
+  if (new URLSearchParams(location.search).has('test')) window.__piece = m;
+</script>
+</body>
+</html>

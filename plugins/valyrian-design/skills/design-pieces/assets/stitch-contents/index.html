@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stitch contents</title>
+<style>
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  body { margin: 0; min-height: 100vh; background: #bda78d; color: #22211e; font: 19px/1.65 "Loaf Serif", Georgia, serif; }
+  @font-face { font-family: "Loaf Serif"; src: url(sourceserif4.woff2) format("woff2"); font-weight: 300 800; font-display: swap; }
+  .sheet { display: grid; grid-template-columns: 300px minmax(0, 62ch); gap: 90px; justify-content: center; max-width: 1180px; margin: 32px auto; padding: 48px 40px 30vh; background: url(paper.webp), #f6f1e5; box-shadow: 0 14px 30px -8px #0005; }
+  #contents { position: sticky; top: 28px; align-self: start; }
+  h1 { font-size: clamp(30px, 5vw, 46px); line-height: 1.1; margin: 0 0 20px; }
+  h2 { font-size: clamp(22px, 3vw, 27px); line-height: 1.2; margin: 34px 0 12px; scroll-margin-top: 130px; }
+  p { margin: 0 0 16px; }
+  .note { font-size: 15px; color: #4f473a; }
+  @media (max-width: 1060px) { .sheet { grid-template-columns: 250px minmax(0, 1fr); gap: 76px; } }
+  @media (max-width: 760px) {
+    body { background: #f6f1e5; font-size: 17px; }
+    .sheet { display: block; margin: 0; padding: 0 0 30vh; box-shadow: none; }
+    #contents { top: 0; z-index: 2; }
+    #story { padding: 18px 20px 0; }
+  }
+</style>
+</head>
+<body>
+<div class="sheet">
+<div id="contents"></div>
+<article id="story"><h1>A slow loaf</h1><p class="note">A sample article. Test it with your own flour and oven.</p><h2>Why bread needs time</h2><p>Bread is mostly waiting. The baker mixes for a few minutes and shapes for a few more, and the rest of the day belongs to the dough. In that time the flour takes up water, the yeast gives off gas, and the souring bacteria lay down the flavour that a quick loaf never has.</p><p>Hurry it and you can still get something that rises. It will taste of flour and little else, and it will be stale by the next morning.</p><h2>Flour and water</h2><p>Use strong flour, the sort sold for bread. It has more of the proteins that join up into a stretchy net when wet, and that net is what holds the gas.</p><p>Weigh both. For a first loaf take five hundred grams of flour and three hundred and fifty of water. It will feel wet and clumsy, which is right. A stiff dough is easier to handle and gives a closer, drier crumb.</p><p>Mix until no dry flour is left, then cover the bowl and leave it for half an hour before adding anything else. The rest does work that you would otherwise have to do with your arms.</p><h2>The starter</h2><p>A starter is flour and water that has been left to collect its own yeast. Feed it the day before you bake. It is ready when it has doubled, smells sharp and pleasant, and a spoonful floats in a glass of water.</p><p>If it does not float, give it another two hours somewhere warm. A tired starter is the most common reason for a flat loaf, and no amount of care later on will put it right.</p><p>Stir a hundred grams into the rested dough with ten grams of salt. Squeeze it through with wet fingers until it is one mass again.</p><h2>Folding, not kneading</h2><p>A wet dough will not be bullied. Wet your hand, take one edge, stretch it up and lay it over the middle. Turn the bowl and do it again until you have been all the way round.</p><p>Then leave it alone. Half an hour of rest does more than ten minutes of work, because the flour goes on drinking and the strands find each other without you.</p><p>Do this four times. By the last, the dough should feel like one thing, and it should hold a dome for a moment before it slumps.</p><h2>The long cold night</h2><p>Cover the bowl and put it in the fridge. Cold slows the yeast far more than it slows the souring, so the flavour goes on building while the rise waits for you.</p><p>Anything from ten to sixteen hours will do. Past a day the net begins to weaken and the loaf spreads instead of standing.</p><h2>Shaping</h2><p>Turn the dough on to a lightly floured table. Fold it into a parcel, roll it, and drag it towards you so that the skin tightens. Set it seam side up in a floured basket.</p><h2>The oven</h2><p>Heat the oven as high as it goes with a lidded pot inside. Tip the dough into the hot pot, cut it once with a sharp blade and put the lid on.</p><p>The lid keeps the steam in, so the crust stays soft long enough for the loaf to open. After twenty minutes take the lid off and bake until it is deep brown, darker than you think you dare.</p><p>Leave it an hour before cutting. It is still cooking inside.</p><h2>When it goes wrong</h2><p>A dense loaf with a few big holes was under-proved. Give it longer on the table next time. A flat loaf that spread sideways went too far. Shorten the night, or keep the kitchen cooler.</p><p>A pale crust means the oven or the pot was not hot enough. A burnt base means the shelf was too low. Change one thing at a time and write it down.</p><p>Bread forgives more than people say. Even the loaf that goes wrong is usually good toasted.</p></article>
+</div>
+<script type="module">
+  import { mount } from './stitch-contents.js';
+  const c = mount(document.getElementById('contents'), { article: '#story' });
+  if (new URLSearchParams(location.search).has('test')) window.__piece = c;
+</script>
+</body>
+</html>

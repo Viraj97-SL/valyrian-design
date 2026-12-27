@@ -1,0 +1,46 @@
+{
+  "id": "relief-map",
+  "title": "Relief map",
+  "category": "Map",
+  "job": "Map of places without outside tiles, with a list",
+  "what": "An island carved in limewood on a painted sea, lit low from the north west, with enamel-headed pins. The same places are listed beside it, and the chosen pin turns red.",
+  "touch": "Choose a place in the list or on the model. Arrows move down the list. Make your own island from a height map or contour lines with make-relief.py.",
+  "tech": "Blender relief from a height map or contour lines, straight-down camera so pins map exactly, live HTML pins and list",
+  "tags": [
+    "map",
+    "places",
+    "relief",
+    "locations",
+    "wood",
+    "no tiles",
+    "accessible"
+  ],
+  "files": [
+    "figtree-OFL.txt",
+    "figtree.woff2",
+    "make-relief.py",
+    "pin-on.webp",
+    "pin.webp",
+    "relief-map.js",
+    "relief.webp",
+    "youngserif-OFL.txt",
+    "youngserif.woff2"
+  ],
+  "size_kb": 155,
+  "sample": {
+    "title": "Sample",
+    "places": [
+      {
+        "name": "First place",
+        "x": 0.3,
+        "y": 0.65
+      },
+      {
+        "name": "Second place",
+        "x": 0.6,
+        "y": 0.4
+      }
+    ]
+  },
+  "prompt": "Build a map of a few places with no outside tiles: a carved wooden relief seen from straight above, with the places listed beside it.\n\nRELIEF. Write a Blender script that takes a grey height map (black is sea) or a JSON file of contour lines (coast lines closed, other lines and summit points filled between by relaxation) and renders 1600 by 1200 with an orthographic camera looking straight down, so a place at fraction (x, y) of the height map is at (x, y) on the picture. Limewood: continuous slopes, shallow gouge scoops about a hundredth of the board across, dark growth rings that move with the height as in a cut block, roughness 0.46. Sea: a painted board in blue grey with brush grain, darker near the coast. One warm sun 27 degrees up from the north west and a cool sky. Keep sea on every side of the land.\n\nPAGE. A plain ES module, mount(element, {places, image, ratio}). Frame the picture in dark wood. Pins are rendered enamel heads placed by percentage, the chosen one red and lifted 3px. Each has a name tag; a tag that would cover another or a pin shows the place's number instead, and on narrow boxes all show numbers, with the chosen one keeping its place first. Young Serif and Figtree on #dfd9ce.\n\nCONTROL. The list is the keyboard and screen-reader route: buttons with aria-pressed, arrows, Home and End; pins and tags are for pointers and hidden from readers. A link for the chosen place when it has one. Dispatch a choose event. List beside the map from 880px, below it otherwise."
+}
