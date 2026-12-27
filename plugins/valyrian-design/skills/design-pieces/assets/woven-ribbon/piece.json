@@ -7,7 +7,7 @@
   "touch": "Drag the tape or scroll the page. The button on the brass keeper pauses it.",
   "stage": true,
   "edge": true,
-  "tech": "One small woven tile over HTML lettering, CSS stitches and brass, no canvas, movement in whole device pixels",
+  "tech": "WebGL2 weave laid thread by thread, lettering brought up as weft floats from a canvas pattern, HTML text kept clear over it, CSS brass",
   "tags": [
     "marquee",
     "strip",
@@ -23,11 +23,12 @@
     "marquee.js",
     "stage-option.js",
     "woven-ribbon.js",
+    "gl.js",
     "weave.webp",
     "instrumentsans.woff2",
     "instrumentsans-OFL.txt"
   ],
-  "size_kb": 128,
+  "size_kb": 139,
   "sample": {
     "items": [
       "Data pipelines",
@@ -36,5 +37,5 @@
       "Migration planning"
     ]
   },
-  "prompt": "Build a quiet, small marquee, 64 to 120 pixels high, to sit between two sections of a software or professional-services page. It looks like a woven garment label tape. It takes words, or a one-colour logo, with optional small text and link.\n\nOBJECT. A flat tape in one colour the client chooses, with a plain weave you can just see, a rounded selvedge with light along the top and shade along the bottom, two rows of running stitch, and a soft shadow on the page. Between items sits a small woven diamond. At the right end the tape passes under a brushed brass keeper that carries a dark horn button: the pause control.\n\nHOW. No canvas and no WebGL. Bake a 256 pixel tile of crossing threads once, grey around the middle so that soft-light blending keeps any colour true. Put it on the tape, and again, softly, over the lettering so the words look woven. Lettering is live HTML in a clear grotesque; pick dark or pale thread by contrast and refuse a thread colour under 4.5 to 1. Move items, weave and stitches together by whole device pixels so nothing shimmers or blurs.\n\nMOTION. One animation loop. The row drifts slowly, follows the direction of page scroll with a gentle push, can be dragged and thrown with inertia, and comes to rest with an item centred. It stops on hover and on keyboard focus; a real pause button, styled as part of the object, stops everything. Stop the loop off screen and in hidden tabs. CONTENT AND ACCESS. The items are a real list in reading order, with links that Tab can reach; focusing one brings it to the middle, and left and right arrows step through. Make enough hidden copies that the loop has no visible join, at any number of items from one upward. With reduced motion, or without WebGL, show every item still, wrapped in rows. Offer pause, play, next, previous, setItems and destroy, a colour for the page round the tape, and an edge option that fades the ends."
+  "prompt": "Build a quiet, small marquee, 64 to 120 pixels high, to sit between two sections of a software or professional-services page. It looks like a woven garment label tape. It takes words, or a one-colour logo, with optional small text and link.\n\nOBJECT. A jacquard label tape in one colour the client chooses, rippling slightly, with a selvedge edge of turned-back loops, two woven stripes and a soft shadow on the page. Between items sits a small woven diamond. At the right end the tape passes under a brushed brass keeper that carries a dark horn button: the pause control.\n\nHOW. A WebGL2 shader lays a plain weave of 2 to 3 pixel threads, a whole number of device pixels, each thread rounded and lit. Draw each label onto a canvas as a mask; where it is white, bring a weft of the second colour to the face, sampling the mask once per row of weave so the letters are built from threads. Choose dark or pale thread by contrast and refuse a thread colour under 4.5 to 1. Lay the same words over the tape as live, transparent HTML for links and screen readers, and show that text on a still tape without WebGL or with reduced motion. Move the tape by whole device pixels so nothing shimmers.\n\nMOTION. One animation loop. The row drifts slowly, follows the direction of page scroll with a gentle push, can be dragged and thrown with inertia, and comes to rest with an item centred. It stops on hover and on keyboard focus; a real pause button, styled as part of the object, stops everything. Stop the loop off screen and in hidden tabs. CONTENT AND ACCESS. The items are a real list in reading order, with links that Tab can reach; focusing one brings it to the middle, and left and right arrows step through. Make enough hidden copies that the loop has no visible join, at any number of items from one upward. With reduced motion, or without WebGL, show every item still, wrapped in rows. Offer pause, play, next, previous, setItems and destroy, a colour for the page round the tape, and an edge option that fades the ends."
 }

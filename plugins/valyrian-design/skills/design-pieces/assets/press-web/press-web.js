@@ -27,12 +27,13 @@ const CSS = `
 .press-web{font-family:"PW Newsreader",Georgia,serif;text-align:left}
 .press-web canvas{height:var(--stage);bottom:auto}
 .press-web.linked{cursor:pointer}
-.press-web ul{position:static;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr));gap:0 28px;padding:calc(var(--stage) + 6px) 24px 22px}
-.press-web li{position:static;border-top:1px solid color-mix(in srgb,currentColor 30%,transparent);padding:10px 0 12px;line-height:1.35}
+.press-web ul{position:static;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(200px,100%),1fr));gap:0 24px;padding:calc(var(--stage) + 4px) 24px 16px}
+.press-web li{position:static;border-top:1px solid color-mix(in srgb,currentColor 18%,transparent);padding:8px 0 9px;line-height:1.35;opacity:.86}
+.press-web li:hover,.press-web li:focus-within{opacity:1}
 .press-web li[aria-hidden]{display:none}
-.press-web .mq-title{display:block;font-size:17px;font-weight:650;overflow-wrap:break-word;hyphens:auto}
-.press-web .mq-kicker{display:block;font:700 11px/1.4 system-ui,sans-serif;letter-spacing:.09em;text-transform:uppercase}
-.press-web .mq-text{display:block;font-size:14px;overflow-wrap:break-word}
+.press-web .mq-title{display:block;font-size:14px;font-weight:600;overflow-wrap:break-word;hyphens:auto}
+.press-web .mq-kicker{display:block;font:600 10px/1.5 system-ui,sans-serif;letter-spacing:.09em;text-transform:uppercase}
+.press-web .mq-text{display:block;font-size:12.5px;overflow-wrap:break-word}
 .press-web .mq-pause{top:calc(var(--stage) - 56px);bottom:auto;background:radial-gradient(circle at 34% 28%,#fdfdfd,#a9abb0 58%,#5c5f66);color:#15171a;box-shadow:0 0 0 3px rgb(20 20 22/.55),0 5px 10px rgb(0 0 0/.35)}
 .press-web.still canvas{display:none}
 .press-web.still ul{display:block;max-width:40rem;margin:0 auto;padding:20px}
@@ -47,8 +48,17 @@ void main(){
   float boxes = 0.95 * exp(-pow((r.x + 0.45) / 0.13, 2.0)) + 0.55 * exp(-pow((r.x - 0.62) / 0.06, 2.0)) + 0.35 * exp(-pow((r.z - 0.9) / 0.1, 2.0));
   float t = a + turn, grain = hash(vec2(floor(uv.y * 190.0), 3.0)) * 0.09 + 0.035 * sin(t * 3.0 + uv.y * 9.0) + 0.05 * step(0.985, hash(floor(vec2(t * 9.0, uv.y * 22.0))));
   vec3 col = vec3(0.93, 0.95, 0.98) * (room + boxes * mix(0.9, 0.8, night) + grain - 0.06);
-  col *= mix(vec3(1.0), vec3(1.0, 0.92, 0.82), night) * lit;
-  o = vec4(col, 1.0); }`;
+  col *= mix(vec3(1.0), vec3(1.0, 0.92, 0.82), night);
+  // the sheet lies close by, and polished steel shows it, lines of type and all
+  float near = smoothstep(0.35, -0.55, r.z) * smoothstep(0.98, 0.7, abs(uv.y));
+  float type = step(0.55, fract(a * 7.0 + turn * 2.0)) * step(0.35, hash(floor(vec2((a + turn) * 7.0, uv.y * 26.0))));
+  vec3 page = vec3(0.9, 0.85, 0.74) * mix(1.0, 0.55, night) * (1.0 - 0.3 * type);
+  col = mix(col, page * (0.55 + 0.45 * smoothstep(-0.9, 0.1, r.z)), near * 0.72) + vec3(0.9) * pow(max(boxes - 0.45, 0.0), 2.0) * mix(1.0, 0.6, night);
+  o = vec4(col * lit, 1.0); }`;
+// newsprint, with the faint shine that fresh ink has where the light catches it
+const PAGE = HEAD + `uniform sampler2D tex; uniform vec3 warm;
+void main(){ vec4 c = texture(tex, uv); float ink = smoothstep(0.55, 0.15, dot(c.rgb, vec3(0.333)));
+  c.rgb *= warm * lit; c.rgb += vec3(0.07, 0.075, 0.085) * ink * smoothstep(0.9, 1.06, lit); o = c; }`;
 const CAP = HEAD + `uniform float turn, night;
 void main(){
   float d = length(uv); if (d > 1.0) discard;
@@ -157,9 +167,9 @@ function renderer({ canvas, element, still, redraw, lose }, opts) {
       element.style.setProperty('--stage', `${H}px`);
       D = Math.max(900, W * 1.15);
       half = Math.round(H * .34 / sin);
-      ra = Math.round(H * .13); rb = Math.round(H * .045);
+      ra = Math.round(H * .175); rb = Math.round(H * .06);
       period = Math.round(clamp(W * .72, 430, 900));
-      cy = H * .5 + ra * cos * .45;
+      cy = H * .5 + ra * .03;
       path = belt(period, ra, rb);
       origin = 0;                                              // a crest is in the middle of the window
       noticeW = Math.round(clamp(W * .36, 260, 440));
@@ -224,8 +234,14 @@ function renderer({ canvas, element, still, redraw, lose }, opts) {
       crests.forEach(x => roller(x, ra));
       // where on the paper the window's edges are
       const s0 = -reach * path.length / period, s1 = reach * path.length / period;
-      const rows = 10, L = [-.45, -.3, .84];
-      const lightAt = p => clamp(.56 + .5 * Math.max(0, p.nx * L[0] + p.nz * L[2]) - (p.z < -rb * .3 ? .08 : 0), .3, 1.06) * (night ? .82 - Math.min(.35, Math.abs(p.x) / W * .5) : 1.02);
+      const rows = 10, L = [-.62, .78];
+      // light falls off round each roller and towards the ends, and each small roller presses a shade into the sheet
+      const lightAt = p => {
+        const under = ((((p.x - origin - period / 2) % period) + period * 1.5) % period) - period / 2;
+        const shade = .26 * Math.exp(-((under + rb * .9) ** 2) / (rb * rb * 2.2)) + (p.z < 0 ? .1 * Math.min(1, -p.z / ra) : 0);
+        const far = Math.min(1, Math.abs(p.x) / (W * .7)) ** 2;
+        return clamp(.36 + .74 * Math.max(0, p.nx * L[0] + p.nz * L[1]) - shade, .3, 1.1) * (night ? .8 - .42 * far : 1.03 - .2 * far);
+      };
       const strip = (a, b, tex, uOf) => {
         const n = Math.max(1, Math.ceil((b - a) / 7)), out = [];
         let prev = null;
@@ -235,7 +251,7 @@ function renderer({ canvas, element, still, redraw, lose }, opts) {
           if (prev) for (let j = 0; j < rows; j++) out.push(...prev[j], ...col[j], ...prev[j + 1], ...col[j], ...col[j + 1], ...prev[j + 1]);
           prev = col;
         }
-        gl.draw(SHADERS.image, out, { tex, alpha: 1, warm: night ? [1.02, .95, .84] : [1.02, 1, .96] });
+        gl.draw(PAGE, out, { tex, warm: night ? [1.02, .95, .84] : [1.02, 1, .96] });
       };
       // blank paper first, then each notice where it has got to
       this.blank ??= gl.texture(print({}, 64));

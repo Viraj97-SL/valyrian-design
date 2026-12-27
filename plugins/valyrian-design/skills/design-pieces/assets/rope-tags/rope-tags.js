@@ -14,44 +14,33 @@
  * to fit their words, with the grain, a rounded edge and the light worked out per pixel.
  */
 import { marquee, el } from './marquee.js';
-import { painter, sheet, load, SHADERS, HEAD } from './gl.js';
+import { painter, sheet, load, SHADERS } from './gl.js';
 import { colour, hex, ink, fade } from './stage-option.js';
 
 const url = f => new URL(f, import.meta.url).href, clamp = (x, a, b) => Math.min(b, Math.max(a, x));
-const FILES = { rope: url('./rope.webp'), wheel: url('./wheel.webp'), wood: url('./wood.webp'), plaster: url('./plaster.webp'), font: url('./youngserif.woff2') };
-const WALLS = { dark: '#2c3534', light: '#d9d2c2' };
+const FILES = { rope: url('./rope.webp'), wheel: url('./wheel.webp'), boards: url('./boards.webp'), board: url('./board.webp'), plaster: url('./plaster.webp'), font: url('./youngserif.woff2') };
+const WALLS = { dark: '#454a3e', light: '#d9d2c2' };
 const CSS = `
 @font-face{font-family:"RT Young";src:url("${FILES.font}") format("woff2");font-display:swap}
-.rope-tags{font-family:"RT Young",Georgia,serif;color:#210d03}
-.rope-tags .mq-face{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:18px 14px 8px;box-sizing:border-box;line-height:1.12;overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto;mix-blend-mode:multiply}
-.rope-tags .mq-title{display:block;max-width:100%;font-size:var(--title,26px);text-wrap:balance;text-shadow:0 0 1px rgb(40 12 0/.9),0 0 7px rgb(120 56 8/.55)}
-.rope-tags .mq-text{display:block;max-width:100%;font:600 12px/1.3 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#2b1204}
+.rope-tags{font-family:"RT Young",Georgia,serif;color:#2a0f03}
+.rope-tags .mq-face{position:absolute;inset:0;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:5px;padding:18px 14px 8px;box-sizing:border-box;line-height:1.12;overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto;mix-blend-mode:multiply}
+.rope-tags .mq-title{display:block;max-width:100%;font-size:var(--title,26px);text-wrap:balance;-webkit-text-stroke:.6px #120400;
+  text-shadow:0 0 1px #100300,0 0 2.5px rgb(36 10 0/.95),0 0 9px rgb(110 48 4/.75)}
+.rope-tags .mq-text{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;max-width:100%;font:600 12px/1.3 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#2b1204}
 .rope-tags .mq-logo{display:block;width:72%;height:var(--logo,40px);background:#2a1004;-webkit-mask:var(--src) center/contain no-repeat;mask:var(--src) center/contain no-repeat;filter:drop-shadow(0 0 3px rgb(120 56 8/.6))}
 .rope-tags .mq-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .rope-tags li{border-radius:14px}
 .rope-tags .mq-pause{background:radial-gradient(circle at 34% 28%,#f1d08f,#b3843c 62%,#775320);color:#201304;box-shadow:0 1px 0 #ffe7b8 inset,0 5px 10px rgb(0 0 0/.4)}
-.rope-tags.still li{background:linear-gradient(rgb(232 192 138/.55),rgb(214 170 116/.55)),url("${FILES.wood}") center/cover;box-shadow:0 1px 0 rgb(255 225 180/.6) inset,0 -3px 6px rgb(60 25 0/.45) inset,6px 10px 14px rgb(0 0 0/.4)}
+.rope-tags.still li{box-sizing:border-box;border:solid transparent;border-width:0 34px;border-image:url("${FILES.board}") 0 90 fill stretch;filter:drop-shadow(8px 14px 10px rgb(0 0 0/.45))}
 .rope-tags.still .mq-face{position:relative;min-height:inherit;height:100%}
 `;
-// a board cut to any size: rounded or arched, edge rounded over, lit from the upper left
-const BOARD = HEAD + `uniform sampler2D tex; uniform vec2 half_, grain; uniform float shape, radius, tone;
-float cut(vec2 q){ float d = box(q, half_, radius);
-  if (shape == 1.0) { float r = half_.x * 1.25; d = max(box(q, half_, 9.0), length(q - vec2(0.0, -half_.y + r)) - r + min(0.0, -(q.y - (-half_.y + r))) * 1000.0); }
-  if (shape == 2.0) d = box(q, half_, min(half_.x, half_.y) * 0.62);
-  return d; }
-void main(){ float d = cut(uv); if (d > 1.0) discard;
-  vec2 n = vec2(cut(uv + vec2(1.0, 0.0)) - cut(uv - vec2(1.0, 0.0)), cut(uv + vec2(0.0, 1.0)) - cut(uv - vec2(0.0, 1.0)));
-  n = normalize(n + 1e-5);
-  float bevel = 1.0 - smoothstep(0.0, 9.0, -d);
-  vec3 N = normalize(vec3(n * bevel * 1.25, 1.0 - bevel * 0.45));
-  vec3 L = normalize(vec3(-0.55, -0.6, 0.6));
-  vec3 c = texture(tex, grain + uv / vec2(560.0, 280.0)).rgb * (1.0 + tone);
-  float lamp = 0.62 + 0.62 * max(dot(N, L), 0.0);
-  c = mix(c, vec3(0.88, 0.69, 0.46) * (1.0 + tone), 0.52);          // pale oak: the burnt letters must read
-  c *= lamp * vec3(1.06, 0.99, 0.9) * (1.04 - 0.1 * (uv.y / half_.y));
-  c += vec3(1.0, 0.82, 0.55) * pow(max(dot(N, normalize(L + vec3(0.0, 0.0, 1.0))), 0.0), 22.0) * bevel * 0.35;
-  c *= 1.0 - 0.3 * smoothstep(-2.5, 0.0, d) * step(0.0, n.y);
-  float a = clamp(0.5 - d, 0.0, 1.0) * lit; o = vec4(c * a, a); }`;
+// six boards carved and lit in Blender: their pixels in boards.webp, and how much of the top the words keep clear of
+const BOARDS = [
+  { at: [4, 4, 350, 280], head: .14, short: true },  { at: [366, 4, 448, 280], head: 0 },
+  { at: [4, 296, 588, 280], head: 0 },               { at: [4, 588, 784, 280], head: 0 },
+  { at: [4, 880, 378, 280], head: .06, short: true }, { at: [394, 880, 294, 280], head: .12, short: true },
+];
+const SHEET_W = 1100, SHEET_H = 1168;
 
 function renderer({ canvas, element, still, redraw, lose }, opts) {
   const gl = still ? null : painter(canvas);
@@ -60,17 +49,17 @@ function renderer({ canvas, element, still, redraw, lose }, opts) {
   let W = 0, H = 0, dpr = 1, ropeY = 90, R = 40, dead = false, tex = null, turned = 0;
   const lost = e => { e.preventDefault(); if (!dead) lose(); };
   canvas.addEventListener('webglcontextlost', lost);
-  if (gl) Promise.all([load(FILES.rope), load(FILES.wheel), load(FILES.wood)]).then(([rope, wheel, wood]) => {
+  if (gl) Promise.all([load(FILES.rope), load(FILES.wheel), load(FILES.boards)]).then(([rope, wheel, boards]) => {
     if (dead) return;
-    tex = { rope: gl.texture(rope, { repeat: true }), wheel: gl.texture(wheel), wood: gl.texture(wood, { repeat: true }) }; redraw();
+    tex = { rope: gl.texture(rope, { repeat: true }), wheel: gl.texture(wheel), boards: gl.texture(boards) }; redraw();
   }).catch(() => !dead && lose());
 
   return {
     size(w, h) {
       W = w; H = h; dpr = Math.min(2, devicePixelRatio || 1);
-      ropeY = Math.round(h > 480 ? h * .34 : clamp(h * .2, 44, 120)); R = Math.round(clamp(Math.min(h * .1, w * .07), 24, 54));
+      ropeY = Math.round(h > 480 ? h * .34 : clamp(h * .2, 44, 120)); R = Math.round(clamp(Math.min(h * .11, w * .075), 26, 56));
       element.style.backgroundColor = base;
-      element.style.backgroundImage = `radial-gradient(120% 90% at 18% 0%, rgb(255 214 160/.42), rgb(255 255 255/0) 60%), linear-gradient(100deg, rgb(255 255 255/0) 55%, rgb(10 20 50/.35)), url("${FILES.plaster}")`;
+      element.style.backgroundImage = `radial-gradient(120% 90% at 18% 0%, rgb(255 208 140/.8), rgb(255 255 255/0) 72%), linear-gradient(100deg, rgb(255 255 255/0) 55%, rgb(8 14 40/.5)), url("${FILES.plaster}")`;
       element.style.backgroundSize = '100% 100%, 100% 100%, 380px 380px';
       element.style.backgroundBlendMode = 'soft-light, soft-light, soft-light';
       element.style.setProperty('--focus', ink(colour(base)));
@@ -85,7 +74,8 @@ function renderer({ canvas, element, still, redraw, lose }, opts) {
         el('span', 'mq-sr', face, item.title ?? item.alt ?? 'Logo');
       } else if (item.title) el('span', 'mq-title', face, item.title);
       if (item.text) el('span', 'mq-text', face, item.text);
-      const room = still ? 420 : H - ropeY - 70, base_ = clamp(Math.min(H * .068, W * .07), 17, 32);
+      // what is left under the rope once the longest cords have had their share
+      const room = still ? 420 : Math.max(84, H - ropeY - R * 1.8 - 34), base_ = clamp(Math.min(H * .068, W * .07), 17, 32);
       const max = Math.round(Math.min(W * .74, 340)), title = String(item.title ?? '');
       // the board is made to fit its words, not the other way round
       face.style.cssText = `position:static;width:max-content;max-width:${max}px`;
@@ -95,11 +85,15 @@ function renderer({ canvas, element, still, redraw, lose }, opts) {
       face.style.cssText = `position:static;width:${w}px`;
       let size = base_, need = face.scrollHeight;
       while (size > 12 && (need > room || face.scrollWidth > w)) { li.style.setProperty('--title', `${--size}px`); need = face.scrollHeight; }
-      const h = Math.round(clamp(need + 34, Math.min(w * .5, room), Math.max(80, room)));
-      face.style.cssText = '';
+      let h = Math.round(clamp(need + 40, Math.min(w * .42, room), Math.max(84, room)));
+      // the board whose shape is nearest; arched and oval ones only for short names
+      const plain = item.logo || title.length > 16 || item.text;
+      const near = BOARDS.map((b, i) => ({ i, b, d: Math.abs(Math.log(b.at[2] / b.at[3] / (w / h))) })).filter(q => !(q.b.short && plain)).sort((p, q) => p.d - q.d);
+      const fit = near.filter(q => q.d < near[0].d + .45), pick = fit[(card.index * 5 + 2) % fit.length].i;
+      h = Math.round(clamp(h * (1 + BOARDS[pick].head), 84, Math.max(96, room)));
+      face.style.cssText = `padding-top:${Math.round(18 + h * BOARDS[pick].head)}px`;
       card.w = w; li.style.width = `${w}px`; li.style.height = `${h}px`;
-      card.state.h = h; card.state.shape = [0, 1, 0, 2][card.index % 4];
-      if (card.state.shape && (title.length > 18 || item.logo)) card.state.shape = 0;          // curved boards only for short names
+      card.state.h = h; card.state.board = pick;
     },
     draw(cards, { velocity, dt, time, paused, offset }) {
       if (!tex || !gl) return false;
@@ -112,10 +106,10 @@ function renderer({ canvas, element, still, redraw, lose }, opts) {
       // the wheel turns by the rope that has passed: angle = distance / radius
       turned = offset / R;
       const step = Math.PI * 2 / 5, f = Math.floor(((turned % step) + step) % step / step * 12) % 12;
-      const thick = clamp(R * .26, 8, 13), tile = thick * 512 / 48, run = offset % tile;
+      const thick = clamp(R * .34, 11, 18), tile = thick * 512 / 48, run = offset % tile;
       const shade = (cx, cy, hw, hh, radius, blur, strength, angle = 0) => {
         const c = Math.cos(angle), s = Math.sin(angle), pw = hw + blur * 2, ph = hh + blur * 2;
-        gl.draw(SHADERS.shadow, sheet((u, v) => { const x = (u - .5) * 2 * pw, y = (v - .5) * 2 * ph; return [cx + x * c - y * s, cy + x * s + y * c]; }, 1, 1, (u, v) => [(u - .5) * 2 * pw, (v - .5) * 2 * ph]), { half_: [hw, hh], radius, blur, ink: [.02, .015, .03, strength] });
+        gl.draw(SHADERS.shadow, sheet((u, v) => { const x = (u - .5) * 2 * pw, y = (v - .5) * 2 * ph; return [cx + x * c - y * s, cy + x * s + y * c]; }, 1, 1, (u, v) => [(u - .5) * 2 * pw, (v - .5) * 2 * ph]), { half_: [hw, hh], radius, blur, ink: [.012, .008, .016, strength] });
       };
       const wheels = two ? [left, right] : [right];
       const rope = (pts, u0, width, dx = 0, dy = 0) => {
@@ -129,13 +123,15 @@ function renderer({ canvas, element, still, redraw, lose }, opts) {
         return out;
       };
       const main = Array.from({ length: 61 }, (_, i) => { const x = -30 + i / 60 * (W + 60); return [x, line(x)]; });
-      for (const x of wheels) shade(x + 12, line(x) + R + 18, R * .82, R * .82, R * .82, 9, .42);
-      gl.draw(SHADERS.shadow, rope(main, 0, 16, 14, 26).map((v, i) => (i % 5 === 2 ? 0 : i % 5 === 3 ? (v - .5) * 16 : v)), { half_: [1e4, 2], radius: 0, blur: 4, ink: [.02, .015, .03, .45] });
-      for (const x of wheels) {
-        const cy = line(x) + R - thick * .3, fx = (f % 4) / 4, fy = Math.floor(f / 4) / 3;
-        gl.draw(SHADERS.image, sheet((u, v) => [x + (u - .5) * R * 2.08, cy + (v - .5) * R * 2.08, 1.06], 1, 1, (u, v) => [fx + u / 4, fy + v / 3]), { tex: tex.wheel, alpha: 1, warm: [1.04, .99, .92] });
-      }
+      for (const x of wheels) shade(x + 22, line(x) + R * .8 + 38, R * .86, R * .86, R * .86, 10, .5);
+      gl.draw(SHADERS.shadow, rope(main, 0, 20, 18, 42).map((v, i) => (i % 5 === 2 ? 0 : i % 5 === 3 ? (v - .5) * 20 : v)), { half_: [1e4, 3], radius: 0, blur: 5, ink: [.015, .01, .03, .5] });
       gl.draw(SHADERS.image, rope(main, run, thick), { tex: tex.rope, alpha: 1, warm: [1.05, .98, .9] });
+      // the wheels stand in front of the rope: it runs behind the top of each rim
+      for (const x of wheels) {
+        const cy = line(x) + R * .8, fx = (f % 4) / 4, fy = Math.floor(f / 4) / 3;
+        shade(x + 3, cy + 5, R * .9, R * .9, R * .9, 3, .28);
+        gl.draw(SHADERS.image, sheet((u, v) => [x + (u - .5) * R * 2.08, cy + (v - .5) * R * 2.08, 1.08], 1, 1, (u, v) => [fx + u / 4, fy + v / 3]), { tex: tex.wheel, alpha: 1, warm: [1.04, .99, .92] });
+      }
       let moving = false;
       for (const c of cards) {
         const on = c.x < W + 120 && c.x + c.w > -120;
@@ -144,7 +140,7 @@ function renderer({ canvas, element, still, redraw, lose }, opts) {
         if (!on) { c.li.style.transform = `translate(${c.x}px,${H * .4}px)`; continue; }
         const s = c.state, h = s.h, w = c.w, seed = c.index * 2.39 + 1;
         // a pendulum each: longer and heavier boards swing slower
-        const drop = clamp(H * .06, 18, 34) + (c.index * 37 % 3) * 5, k = 2600 / (drop + h * .5);
+        const drop = R * 1.8 + 6 + (c.index * 37 % 3) * 6, k = 2600 / (drop + h * .5);
         s.a ??= .02 * Math.sin(seed * 7); s.va ??= 0;
         if (!paused) {
           const air = .012 * Math.sin(time * (1.1 + (c.index % 3) * .23) + seed) - velocity * .00016;
@@ -154,12 +150,19 @@ function renderer({ canvas, element, still, redraw, lose }, opts) {
         const x1 = c.x + w * .2, x2 = c.x + w * .8, y1 = line(x1), y2 = line(x2), px = (x1 + x2) / 2, py = (y1 + y2) / 2, ang = Math.atan2(y2 - y1, x2 - x1) * .6 + s.a;
         const ca = Math.cos(ang), sa = Math.sin(ang), top = drop;
         const at = (lx, ly) => [px + lx * ca - ly * sa, py + lx * sa + ly * ca];
-        const mid = at(0, top + h / 2), radius = 14;
-        shade(mid[0] + 20, mid[1] + 24, w / 2, h / 2, s.shape === 2 ? Math.min(w, h) * .31 : radius, 9, .5, ang);
-        gl.draw(BOARD, sheet((u, v) => [...at((u - .5) * (w + 4), top - 2 + v * (h + 4)), 1], 1, 1, (u, v) => [(u - .5) * (w + 4), (v - .5) * (h + 4)]),
-          { tex: tex.wood, half_: [w / 2, h / 2], grain: [(seed * .173) % 1, (seed * .371) % 1], shape: s.shape, radius, tone: ((c.index * 7) % 5 - 2) * .055 });
+        const b = BOARDS[s.board], [bx, by, bw, bh] = b.at;
+        // the shadow falls some way off: these boards hang clear of the wall
+        const mid = at(0, top + h / 2), round = s.board === 4 ? h * .42 : h * .16;
+        shade(mid[0] + 26, mid[1] + 20 + h * .22, w / 2 - 5, h / 2 - 4, round, 9, .7, ang);
+        // ends keep their shape; only the middle of the board is stretched to fit the words
+        const end = Math.min(h * .34, w * .4), src = bh * .34;
+        const cols = [[-w / 2, bx], [-w / 2 + end, bx + src], [w / 2 - end, bx + bw - src], [w / 2, bx + bw]];
+        const tone = 1.03 + ((c.index * 7) % 5) * .02;
+        const board = [];
+        for (let i = 0; i < 3; i++) board.push(...sheet((u, v) => [...at(cols[i][0] + u * (cols[i + 1][0] - cols[i][0]), top + v * h), 1.06 - v * .1], 1, 1, (u, v) => [(cols[i][1] + u * (cols[i + 1][1] - cols[i][1])) / SHEET_W, (by + v * bh) / SHEET_H]));
+        gl.draw(SHADERS.image, board, { tex: tex.boards, alpha: 1, warm: [tone * 1.04, tone, tone * .95] });
         for (const side of [-1, 1]) {
-          const lx = side * w * .3, hole = at(lx, top + (s.shape ? 17 : 13)), up = [px + lx * ca, line(px + lx * ca) - thick * .25];
+          const lx = side * w * .3, hole = at(lx, top + 12 + h * b.head * (w > 0 ? 1.1 : 0)), up = [px + lx * ca, line(px + lx * ca) - thick * .25];
           shade(hole[0], hole[1], 5, 5, 5, 1.2, .85);
           gl.draw(SHADERS.image, rope([up, [(up[0] + hole[0]) / 2, (up[1] + hole[1]) / 2], hole], c.index * 31, thick * .55), { tex: tex.rope, alpha: 1, warm: [1.02, .96, .88] });
           gl.draw(SHADERS.image, rope([[up[0] - thick * .45, up[1] - 1], [up[0] + thick * .45, up[1] + 2]], c.index * 13, thick * .75), { tex: tex.rope, alpha: 1, warm: [1.02, .96, .88] });

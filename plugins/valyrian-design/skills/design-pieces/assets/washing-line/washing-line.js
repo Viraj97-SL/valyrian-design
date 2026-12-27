@@ -14,11 +14,11 @@
  * Under reduced motion, or without WebGL, the sheets hang still in rows with every word showing.
  */
 import { marquee, el } from './marquee.js';
-import { painter, sheet, load, SHADERS } from './gl.js';
+import { painter, sheet, load, SHADERS, HEAD } from './gl.js';
 import { colour, hex, ink, fade } from './stage-option.js';
 
 const url = f => new URL(f, import.meta.url).href, clamp = (x, a, b) => Math.min(b, Math.max(a, x));
-const FILES = { peg: url('./peg.webp'), twine: url('./twine.webp'), plaster: url('./plaster.webp'), font: url('./fraunces.woff2') };
+const FILES = { peg: url('./peg.webp'), twine: url('./twine.webp'), plaster: url('./plaster.webp'), dapple: url('./dapple.webp'), font: url('./fraunces.woff2') };
 const PAPER = '#f3eee2';
 const CSS = `
 @font-face{font-family:"WL Fraunces";src:url("${FILES.font}") format("woff2");font-weight:100 900;font-display:swap}
@@ -26,31 +26,27 @@ const CSS = `
 .washing-line .mq-cap{position:absolute;left:0;right:0;bottom:0;padding:8px 12px 14px;box-sizing:border-box;line-height:1.2;overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto}
 .washing-line .mq-title{display:block;font-weight:620;font-size:var(--title,20px);text-wrap:balance}
 .washing-line .mq-text{display:block;margin-top:4px;font-size:13.5px;color:#554a40}
-.washing-line .only .mq-cap{top:0;display:flex;flex-direction:column;justify-content:center}
+.washing-line .only .mq-cap{top:0;display:flex;flex-direction:column;justify-content:safe center}
 .washing-line .mq-pause{background:radial-gradient(circle at 34% 28%,#e3bd86,#a8763f 70%,#7d5228);color:#24140a;box-shadow:0 1px 0 #f0d3a4 inset,0 5px 9px rgb(30 16 4/.35)}
 .washing-line.still li{background:${PAPER};box-shadow:8px 12px 14px rgb(40 26 10/.28)}
 .washing-line.still li img{display:block;position:absolute;object-fit:cover}
 .washing-line.still li::before{content:"";position:absolute;z-index:1;top:-20px;left:calc(50% - 10px);width:20px;height:70px;background:url("${FILES.peg}") center/contain no-repeat}
 `;
 
-/** Leaf shadows from somewhere out of frame, painted once. */
-function dapple() {
-  const c = Object.assign(document.createElement('canvas'), { width: 480, height: 270 }), g = c.getContext('2d');
-  let s = 7; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
-  g.filter = 'blur(3px)'; g.fillStyle = 'rgba(52,62,92,.11)';
-  for (let k = 0; k < 520; k++) {
-    const t = r(), x = 480 - Math.abs(r() - r()) * 260 - t * 60, y = Math.abs(r() - r()) * 190 * (1 - t * .4);
-    g.beginPath(); g.ellipse(x, y, 4 + r() * 9, 2 + r() * 4, r() * 3.14, 0, 6.29); g.fill();
-  }
-  return c.toDataURL();
-}
+// paper against a low sun: its own shade, and a little warm light coming through where it lifts off the wall
+const SHEET = HEAD + `uniform sampler2D tex;
+void main(){ vec4 c = texture(tex, uv); float through = smoothstep(0.45, 1.0, uv.y) * smoothstep(0.95, 1.15, lit);
+  c.rgb *= mix(vec3(0.93, 0.93, 1.0), vec3(1.02, 0.96, 0.88), smoothstep(0.82, 1.04, lit)) * lit;
+  c.rgb += vec3(0.08, 0.04, 0.0) * through * c.a; o = vec4(min(c.rgb, vec3(c.a)), c.a); }`;
 
+/** A wall in the evening: the caller's colour, warm from the left, cooler to the right, leaves overhead. */
 function wall(element, stage) {
-  const c = colour(stage), base = c ? hex(c) : '#d8cbb3';
+  const c = colour(stage), base = c ? hex(c) : '#d6bd97';
   element.style.backgroundColor = base;
-  element.style.backgroundImage = `url(${dapple()}), linear-gradient(115deg, rgb(255 226 180/.34), rgb(255 255 255/0) 45%, rgb(60 70 110/.2)), url("${FILES.plaster}")`;
-  element.style.backgroundSize = '100% 100%, 100% 100%, 420px 420px';
-  element.style.backgroundBlendMode = 'multiply, soft-light, soft-light';
+  element.style.backgroundImage = `url("${FILES.dapple}"), linear-gradient(102deg, rgb(255 180 92/.85), rgb(255 208 140/.35) 34%, rgb(128 128 128/0) 52%, rgb(38 48 104/.62)), radial-gradient(75% 95% at 8% 12%, rgb(255 236 200/.7), rgb(255 236 200/0)), url("${FILES.plaster}")`;
+  element.style.backgroundSize = 'cover, 100% 100%, 100% 100%, 360px 360px';
+  element.style.backgroundPosition = 'right top, 0 0, 0 0, 0 0';
+  element.style.backgroundBlendMode = 'multiply, soft-light, soft-light, soft-light';
   element.style.setProperty('--focus', ink(c ?? colour(base)));
 }
 
@@ -99,8 +95,9 @@ function renderer({ canvas, element, still, redraw, lose }) {
   return {
     size(w, h) {
       W = w; H = h; dpr = Math.min(2, devicePixelRatio || 1);
-      lineY = Math.round(clamp(h * .15, 34, 90));
-      cardH = Math.round(clamp(Math.min(h - lineY - clamp(h * .11, 24, 70), w * 1.3), 130, 560));
+      lineY = Math.round(clamp(h * .16, 40, 96));
+      // room is left under the sheets for their shadows, so nothing is cut off
+      cardH = Math.round(clamp(Math.min((h - lineY - 34) / 1.24, w * 1.2), 120, 480));
       wall(element, this.stage);
       gl?.resize(w, h, dpr);
     },
@@ -120,7 +117,8 @@ function renderer({ canvas, element, still, redraw, lose }) {
         li.style.setProperty('--title', `${size}px`);
         // long words and long captions make the letters smaller, never the paper taller
         const most = item.image ? cardH * .42 : cardH - 24;
-        while (size > 12 && (cap.scrollHeight > most && item.image || cap.scrollWidth > w)) li.style.setProperty('--title', `${--size}px`);
+        const tall = () => (item.image ? cap.scrollHeight : [...cap.children].reduce((n, c) => n + c.offsetHeight + 4, 16));
+        while (size > 12 && (tall() > most || cap.scrollWidth > w)) li.style.setProperty('--title', `${--size}px`);
         const capH = item.image ? Math.min(most, cap.offsetHeight) : 0;
         card.state.w = w; card.state.m = m; card.state.ph = cardH - Math.max(capH, m * 2); card.state.capH = cap.offsetHeight;
         if (!item.image) { cap.style.maxHeight = `${cardH}px`; cap.style.overflow = 'hidden'; }
@@ -154,8 +152,8 @@ function renderer({ canvas, element, still, redraw, lose }) {
         // one breeze crossing the wall, with its gusts
         const gust = paused ? 0 : Math.max(0, Math.sin(time * .9 - c.x * .006) * .6 + Math.sin(time * 2.3 - c.x * .011 + seed) * .4);
         const swayTo = paused ? 0 : .012 * Math.sin(time * 1.3 + seed) + gust * .03 - velocity * .00012;
-        const liftTo = paused ? 0 : .035 + gust * .2 + .025 * Math.sin(time * 3.1 + seed * 2) + Math.min(.12, Math.abs(velocity) * .0002);
-        s.a ??= .01 * Math.sin(seed * 9); s.va ??= 0; s.b ??= .05 + .04 * Math.sin(seed * 5); s.vb ??= 0;
+        const liftTo = paused ? .09 : .1 + gust * .2 + .025 * Math.sin(time * 3.1 + seed * 2) + Math.min(.12, Math.abs(velocity) * .0002);
+        s.a ??= .01 * Math.sin(seed * 9); s.va ??= 0; s.b ??= .11 + .05 * Math.sin(seed * 5); s.vb ??= 0;
         if (!paused) {
           s.va += ((swayTo - s.a) * 16 - s.va * 2.1 + acc * .00035) * dt; s.a += s.va * dt;
           s.vb += ((liftTo - s.b) * 24 - s.vb * 3.4) * dt; s.b += s.vb * dt;
@@ -166,11 +164,13 @@ function renderer({ canvas, element, still, redraw, lose }) {
       // paper shapes: (u across, v down from the pegs) to the screen
       const shape = c => {
         const s = c.state, w = c.w, h = cardH, y0 = line(c.x + w * .14), y1 = line(c.x + w * .86), top = (y0 + y1) / 2 - 9, slope = Math.atan2(y1 - y0, w * .72), a = slope + clamp(s.a, -.16, .16), cx = c.x + w / 2;
-        const ca = Math.cos(a), sa = Math.sin(a), b = clamp(s.b, -.1, .32), curl = c.index % 2 ? 1 : -1;
-        const z = (u, v) => b * v * v + .022 * v * v * (u - .5) * curl * 2 + .012 * Math.sin(u * 3.1 + c.index) * v;
+        const ca = Math.cos(a), sa = Math.sin(a), b = clamp(s.b, -.04, .34), curl = c.index % 2 ? 1 : -1;
+        // one bottom corner curls towards you; the sheet has a soft cockle down its length
+        const corner = (u, v) => Math.max(0, curl * (u - .5) * 2) ** 2 * v ** 5;
+        const z = (u, v) => b * v * v + .2 * corner(u, v) + .02 * Math.sin(u * 4.2 + c.index * 2) * v;
         const at = (u, v) => {
-          const lift = z(u, v), grow = 1 + lift * .16, dx = (u - .5) * w * grow, dy = v * h * (1 - lift * lift * .5) + lift * h * .02;
-          const light = .945 + (2 * b * v) * .22 + Math.cos(u * 3.1 + c.index) * .03 * v + (u - .5) * curl * v * v * .07 - (v < .03 ? .06 : 0);
+          const lift = z(u, v), grow = 1 + lift * .16, dx = (u - .5) * w * grow - corner(u, v) * curl * w * .04, dy = v * h * (1 - lift * lift * .5) + lift * h * .02 - corner(u, v) * h * .045;
+          const light = .93 + (2 * b * v) * .24 + Math.cos(u * 4.2 + c.index * 2) * .055 * v + corner(u, v) * .03 - (u - .5) * .09 - .025 - (v < .03 ? .06 : 0);
           return [cx + dx * ca - dy * sa, top + dx * sa + dy * ca, light];
         };
         return { at, z, top, cx, a, w, h };
@@ -179,8 +179,8 @@ function renderer({ canvas, element, still, redraw, lose }) {
       // shadows first: paper's, thrown down and to the right by a sun high on the left
       shapes.forEach((p, i) => {
         const pad = 26;
-        const v = (u, t) => { const uu = -pad / p.w + u * (1 + 2 * pad / p.w), vv = -pad / p.h + t * (1 + 2 * pad / p.h), cu = clamp(uu, 0, 1), cv = clamp(vv, 0, 1); const [x, y] = p.at(uu, vv); const far = 15 + p.z(cu, cv) * p.h * .45; return [x + far * .75, y + far]; };
-        gl.draw(SHADERS.shadow, sheet(v, 8, 12, (u, t) => [(u - .5) * (p.w + 2 * pad), (t - .5) * (p.h + 2 * pad)]), { half_: [p.w / 2, p.h / 2], radius: 3, blur: 4 + clamp(shown[i].state.b, 0, .3) * 22, ink: [.16, .12, .2, .34] });
+        const v = (u, t) => { const uu = -pad / p.w + u * (1 + 2 * pad / p.w), vv = -pad / p.h + t * (1 + 2 * pad / p.h), cu = clamp(uu, 0, 1), cv = clamp(vv, 0, 1); const [x, y] = p.at(uu, vv); const far = 16 + p.z(cu, cv) * p.h * .5; return [x + far * .7 + cv * p.h * .1, y + far + cv * p.h * .17]; };
+        gl.draw(SHADERS.shadow, sheet(v, 8, 12, (u, t) => [(u - .5) * (p.w + 2 * pad), (t - .5) * (p.h + 2 * pad)]), { half_: [p.w / 2, p.h / 2], radius: 3, blur: 3 + clamp(shown[i].state.b, 0, .3) * 18, ink: [.13, .12, .24, .42] });
       });
       // the twine and its shadow, running along with the sheets
       const tile = 190, run = offset % tile;
@@ -190,14 +190,15 @@ function renderer({ canvas, element, still, redraw, lose }) {
       shapes.forEach((p, i) => {
         const c = shown[i];
         const tex = textures.get(`${c.index}:${c.w}`);
-        if (tex) gl.draw(SHADERS.image, sheet(p.at, 10, 18), { tex, alpha: 1, warm: [1.03, 1, .95] });
+        if (tex) gl.draw(SHEET, sheet(p.at, 14, 22), { tex });
         // pegs grip the line and the top edge
         const pegH = clamp(cardH * .17, 36, 76), pegW = pegH * 128 / 448, both = c.w > 130;
         for (const u of both ? [.14, .86] : [.5]) {
           const x = c.x + u * c.w, y = line(x), tilt = p.a * .5 + Math.sin(c.at * .07 + u * 9) * .07, ct = Math.cos(tilt), st = Math.sin(tilt);
           const peg = (dx, dy) => sheet((i, j) => { const lx = (i - .5) * pegW, ly = (j - .42) * pegH; return [x + lx * ct - ly * st + dx, y + lx * st + ly * ct + dy, 1.02]; });
           gl.draw(SHADERS.shadow, sheet((i, j) => { const lx = (i - .5) * (pegW + 12), ly = (j - .42) * (pegH + 12); return [x + lx * ct - ly * st + 9, y + lx * st + ly * ct + 12]; }, 1, 1, (i, j) => [(i - .5) * (pegW + 12), (j - .5) * (pegH + 12)]), { half_: [pegW * .36, pegH * .46], radius: 4, blur: 4, ink: [.14, .1, .16, .3] });
-          gl.draw(SHADERS.image, peg(0, 0), { tex: assets.peg, alpha: 1, warm: [1.05, .98, .9] });
+          gl.draw(SHADERS.shadow, sheet((i, j) => { const lx = (i - .5) * (pegW + 6), ly = (j - .42) * (pegH + 6); return [x + lx * ct - ly * st + 2.5, y + lx * st + ly * ct + 3]; }, 1, 1, (i, j) => [(i - .5) * (pegW + 6), (j - .5) * (pegH + 6)]), { half_: [pegW * .34, pegH * .47], radius: 3, blur: 1.6, ink: [.1, .06, .08, .42] });
+          gl.draw(SHADERS.image, peg(0, 0), { tex: assets.peg, alpha: 1, warm: [1.08, .97, .86] });
         }
         // the words take the shape of the paper under them
         const capH = c.item.image ? Math.min(c.state.capH, cardH * .42) : cardH, v = 1 - capH / 2 / cardH;
@@ -210,7 +211,7 @@ function renderer({ canvas, element, still, redraw, lose }) {
     },
     destroy() {
       dead = true; canvas.removeEventListener('webglcontextlost', lost); gl?.destroy();
-      element.style.backgroundImage = element.style.backgroundColor = element.style.backgroundSize = element.style.backgroundBlendMode = '';
+      element.style.backgroundImage = element.style.backgroundColor = element.style.backgroundSize = element.style.backgroundPosition = element.style.backgroundBlendMode = '';
     },
   };
 }

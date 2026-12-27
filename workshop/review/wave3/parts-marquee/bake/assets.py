@@ -49,7 +49,7 @@ def twine(name, tones, turns_in_tile=8):
     L, R = 1.0, .048; P = (L * 512 / 560) / turns_in_tile
     for k in range(3):
         pts = [(x, R * .5 * math.cos(x / P * 2 * math.pi + k * 2.094), R * .5 * math.sin(x / P * 2 * math.pi + k * 2.094)) for x in [-.65 + 1.3 * i / 900 for i in range(901)]]
-        tube('s', pts, R * .6, r, 12)
+        tube('s', pts, R * (.53 if name == 'rope' else .6), r, 14)
     ortho(L); sun((-.3, .7, -.65), 3.6, '#ffe4c0', 4); area((1, -2, -1), (0, 0, 0), 2, 1, 14, '#cfdcff'); world('#8c98a8', .7)
     im = shot(name); a = np.asarray(im); rows = np.where(a[:, :, 3].max(1) > 8)[0]; im = im.crop((0, rows[0], 560, rows[-1] + 1))
     save(wrap_x(im, 48).resize((512, 48), Image.LANCZOS), name + '.webp', 88)
@@ -117,9 +117,85 @@ def weave():                           # a plain weave, threads that really cros
     g = np.asarray(shot('weave').convert('L'), np.float32); g = (g - g.mean()) * (34 / g.std()) + 128
     save(Image.fromarray(g.clip(0, 255).astype(np.uint8)), 'weave.webp', 82)
 
+def dapple():                         # leaf shadow as the sun really throws it: sharp near, soft far
+    fresh(960, 540, 48, False, 'Standard'); random.seed(9)
+    wall = M('p', '#ffffff', 1); wall.set('Specular IOR Level', 0)
+    obj('w', [(-4, 0, -3), (4, 0, -3), (4, 0, 3), (-4, 0, 3)], [(0, 1, 2, 3)], wall, smooth=False)
+    ortho(3.2); SD = Vector((-.45, .62, -.62)).normalized(); leaf = M('l', '#203010', .8)
+    for cl in range(70):
+        cx = random.triangular(-.2, 2.0, 1.55); cz = random.gauss(.82, .2) - max(0, cx - 1.1) * random.random() * .7; depth = random.choice((.9, 2.2, 4.5))
+        for k in range(36):
+            hit = Vector((cx + random.gauss(0, .09), 0, cz + random.gauss(0, .07))); q = hit - SD * depth
+            a = random.gauss(-.7, .9); r = random.uniform(.035, .065)
+            pts = [(q.x + math.cos(a) * r * math.cos(t) - math.sin(a) * r * .42 * math.sin(t), q.y, q.z + math.sin(a) * r * math.cos(t) + math.cos(a) * r * .42 * math.sin(t)) for t in [i * .628 for i in range(10)]]
+            o = obj('lf', pts, [tuple(range(10))], leaf, smooth=False); o.visible_camera = False
+    sun((-.45, .62, -.62), 3.0, '#ffe2bc', 1.1); world('#8094c0', .75)
+    im = np.asarray(shot('dapple').convert('RGB'), np.float32)
+    lit = np.percentile(im.reshape(-1, 3), 92, axis=0)                      # white where the sun falls, blue where it does not
+    save(Image.fromarray((im / lit * 255).clip(0, 255).astype(np.uint8)), 'dapple.webp', 78)
+
+BOARDS = [(1.25, 'arch'), (1.6, 'soft'), (2.1, 'notch'), (2.8, 'soft'), (1.35, 'ellipse'), (1.05, 'gable')]
+def outline(a, kind, n=88):
+    w, h = a, 1.0; pts = []
+    for k in range(n):
+        t = 2 * math.pi * (k + .5) / n; c, s = math.cos(t), math.sin(t); e = .2
+        x = w / 2 * math.copysign(abs(c) ** e, c); z = h / 2 * math.copysign(abs(s) ** e, s)
+        if kind == 'ellipse': x = w / 2 * math.copysign(abs(c) ** .62, c); z = h / 2 * math.copysign(abs(s) ** .62, s)
+        if kind == 'arch' and z > 0: z *= .52 + .48 * math.sqrt(max(0, 1 - (1.9 * x / w) ** 2))
+        if kind == 'gable' and s > 0: z = min(z, h / 2 - abs(x) / w * .34)
+        if kind == 'notch': 
+            q = (abs(x) - (w / 2 - .13)) / .13; r = (abs(z) - (h / 2 - .2)) / .2
+            if q > 0 and r > 0: x *= 1 - .045 * min(q, r) * 2; z *= 1 - .12 * min(q, r)
+        x += noise.noise(Vector((c * 3 + a, s * 3, 0))) * .012; z += noise.noise(Vector((c * 3, s * 3 + a, 4))) * .012
+        pts.append((x, z))
+    return pts
+def boards():
+    cells = []
+    for i, (a, kind) in enumerate(BOARDS):
+        H = 280; W_ = int(round(H * a)); fresh(W_ + 8, H + 8, 56)
+        g = M('w', '#b98d57', .5); off = i * 3.7
+        def v(scale, o):
+            mv = g.n('VectorMath', operation='ADD'); g.l(g.coords(scale), mv.inputs[0]); mv.inputs[1].default_value = (o, o * .7, o * 1.3); return mv.outputs[0]
+        rings = g.noise(v((.28, 2, 4.6), off), 1, 2, .42, .35)
+        wv = g.n('Math', operation='FRACT'); mu = g.n('Math', operation='MULTIPLY'); g.l(rings, mu.inputs[0]); mu.inputs[1].default_value = 12; g.l(mu.outputs[0], wv.inputs[0])
+        base = g.ramp(wv.outputs[0], [(.0, '#e2b57c'), (.5, '#f4d3a0'), (.9, '#cc9c66'), (1, '#e2b57c')])
+        base = g.mix(.55, base, g.ramp(g.noise(v((1.1, 8, 26), off * 2), 1, 4, .6), [(.3, '#d3c8bc'), (.62, '#ffffff')]), 'MULTIPLY')
+        pore = g.noise(v((22, 40, 210), off), 1, 3, .6)
+        base = g.mix(.7, base, g.ramp(pore, [(.36, '#b7a99b'), (.47, '#ffffff')]), 'MULTIPLY')
+        g.l(base, g.b.inputs['Base Color'])
+        n1 = g.bump(pore, .5, .006); g.bump(g.noise(g.coords((2.5, 2.5, 7)), 1, 2), .35, .06, n1)
+        endg = M('e', '#8a5a30', .65); endg.l(endg.ramp(endg.noise(endg.coords((14, 14, 14)), 1, 5, .7), [(.35, '#6e421f'), (.65, '#c08a52')]), endg.b.inputs['Base Color']); endg.bump(endg.noise(endg.coords((30, 30, 30)), 1, 3), .7, .012)
+        P = outline(a, kind); n = len(P); cz = 0
+        def ring(inset, y, jit):               # drawn inwards towards the middle, so it can never cross itself
+            out = []
+            for k, (x, z) in enumerate(P):
+                d = inset * (1 + jit * noise.noise(Vector((k * .55 + i * 9, inset * 20, 0))) * 1.6)
+                out.append((x * (1 - 2 * d / a), y, z * (1 - 2 * d)))
+            return out
+        R = [ring(0, .07, 0), ring(0, -.035, 0), ring(.062, -.1, .8)]
+        V = R[0] + R[1] + R[2]
+        side = [(j * n + k, j * n + (k + 1) % n, (j + 1) * n + (k + 1) % n, (j + 1) * n + k) for j in range(2) for k in range(n)]
+        o = obj('side', V, side, endg, smooth=False)            # flat facets: the marks of the chisel on the chamfer
+        o.data.materials.append(g.m)
+        for p_ in list(o.data.polygons)[n:]: p_.material_index = 1
+        obj('face', R[2], [tuple(range(n))], g, smooth=False)
+        ortho((W_ + 8) / H * 1.0 if W_ >= H else (H + 8) / H)
+        lib.sc.camera.data.sensor_fit = 'HORIZONTAL'; lib.sc.camera.data.ortho_scale = (W_ + 8) / H
+        sun((.55, .62, -.55), 3.3, '#ffdfb4', 4); area((2.5, -1.5, -1), (0, 0, 0), 1, 1.5, 12, '#bcd0ff'); world('#a8a4a0', .55)
+        cells.append(shot('board%d' % i))
+    W_ = max(c.width for c in cells); sheet = Image.new('RGBA', (1100, 4 * 292))
+    x = y = 0; rects = []
+    for c in cells:
+        if x + c.width > 1100: x = 0; y += 292
+        sheet.paste(c, (x, y)); rects.append([x + 4, y + 4, c.width - 8, c.height - 8]); x += c.width + 4
+    sheet = sheet.crop((0, 0, 1100, y + 292)); save(sheet, 'boards.webp', 82); print('BOARDS', sheet.size, rects)
+
 if 'peg' in WHAT: peg()
 if 'twine' in WHAT: twine('twine', ['#8d7450', '#c6ac7f'])
 if 'plaster' in WHAT: plaster()
 if 'wheel' in WHAT: wheel()
 if 'wood' in WHAT: wood()
 if 'weave' in WHAT: weave()
+if 'dapple' in WHAT: dapple()
+if 'boards' in WHAT: boards()
+if 'rope' in WHAT: twine('rope', ['#6f552f', '#d3b886'], 6)
