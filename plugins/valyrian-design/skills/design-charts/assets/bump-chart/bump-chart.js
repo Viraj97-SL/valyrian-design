@@ -19,6 +19,12 @@ export function ranks(entities, periods) {
   return out;
 }
 
+/** "tied 6th" when another line holds the same rank in that period. */
+export function placing(ranked, entity, period) {
+  const rank = entity.rank[period];
+  return `${ranked.some((e) => e !== entity && e.rank[period] === rank) ? 'tied ' : ''}${ordinal(rank)}`;
+}
+
 /** The entity that gained most places between its first and last ranked periods. */
 export function biggestClimber(ranked) {
   let best = null;
@@ -102,7 +108,7 @@ function draw(ctx) {
     });
     const first = e.slot.findIndex((v) => v !== null), last = e.slot.findLastIndex((v) => v !== null);
     if (first < 0) continue;
-    const summary = `${e.name}: ${ordinal(e.rank[first])} in ${periods[first]}, ${ordinal(e.rank[last])} in ${periods[last]}`;
+    const summary = `${e.name}: ${placing(ranked, e, first)} in ${periods[first]}, ${placing(ranked, e, last)} in ${periods[last]}`;
     const g = svg('g', { class: 'route', tabindex: 0, role: 'button', 'data-key': `e${ranked.indexOf(e)}`, 'aria-pressed': String(hot), 'aria-label': summary });
     const tone = hot ? 'var(--line)' : 'var(--quiet)';
     g.append(svg('path', { class: 'hit', d, style: 'fill:none;stroke:transparent;stroke-width:18' }),
@@ -111,7 +117,7 @@ function draw(ctx) {
     periods.forEach((period, p) => {
       if (e.slot[p] === null) return;
       const stop = svg('circle', { cx: x(p), cy: y(e.slot[p]), r: hot ? R : R * 0.55, style: `fill:var(--stop);stroke:${hot ? 'var(--ink)' : tone};stroke-width:${hot ? 2.5 : 2}` });
-      const show = () => { reading.textContent = `${e.name}, ${period}: ${ordinal(e.rank[p])} with a ${data.score ?? 'score'} of ${num(e.values[p], 1)}.`; };
+      const show = () => { reading.textContent = `${e.name}, ${period}: ${placing(ranked, e, p)} with a ${data.score ?? 'score'} of ${num(e.values[p], 1)}.`; };
       stop.addEventListener('pointerenter', show);
       stop.addEventListener('pointerdown', show);
       g.append(stop);
@@ -129,7 +135,7 @@ function draw(ctx) {
   plot.append(s, reading);
 
   ctx.table(['Name', ...periods], [...ranked].sort((a, b) => (a.slot[periods.length - 1] ?? 1e9) - (b.slot[periods.length - 1] ?? 1e9))
-    .map((e) => [e.name, ...periods.map((_, p) => (e.rank[p] === null ? 'none' : `${e.rank[p]} (${num(e.values[p], 1)})`))]));
+    .map((e) => [e.name, ...periods.map((_, p) => (e.rank[p] === null ? 'none' : `${placing(ranked, e, p)} (${num(e.values[p], 1)})`))]));
 }
 
 /** mount(element, {data: {periods, entities: [{name, values}]}, theme, highlight: name, error}) */
@@ -141,6 +147,7 @@ export function mount(element, options = {}) {
     fontList: [['Figtree ML', font('figtree.woff2'), { weight: '300 900' }]],
     isEmpty: (d) => !d.periods?.length || !d.entities?.length,
     draw,
+    plain: { fg: ['ink', 'mute', 'line', 'quiet', 'focus'], surface: ['paper', 'stop'] },
   }, options);
   handle.element.style.setProperty('--grain', grain(31, 0.035));
   for (const [t, l, a] of [['15px', '15px', '40deg'], ['15px', 'calc(100% - 29px)', '-20deg'], ['calc(100% - 29px)', '15px', '-70deg'], ['calc(100% - 29px)', 'calc(100% - 29px)', '15deg']]) {

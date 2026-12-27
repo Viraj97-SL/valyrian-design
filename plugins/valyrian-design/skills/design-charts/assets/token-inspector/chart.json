@@ -4,7 +4,7 @@
   "question": "Where was the model unsure, what else might it have written, and where did a head look?",
   "data": "{tokens: [{text, p, alternatives}], heads: [{name, weights[][]}]}",
   "library": "HTML, no library",
-  "size_kb": 5.8,
+  "size_kb": 6.7,
   "when_not": "For long documents (a few hundred tokens at most). Do not present attention weights as the reason for an answer.",
   "prompt": "Show the output tokens with their probabilities, let me open the alternatives, and switch to an attention head.",
   "size_note": "script, minified and gzipped, D3 parts included; fonts and data not counted"

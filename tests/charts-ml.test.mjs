@@ -341,3 +341,40 @@ test('token inspector: perplexity and the least likely token', async () => {
   const { generate } = await load('token-inspector/sample.js');
   for (const head of generate().heads) for (const row of head.weights) close(row.reduce((a, v) => a + v, 0), 1, 0.02);
 });
+
+test('plain mode: any colour is re-inked to reach the ratio on any ground', async () => {
+  const { contrast, ensureContrast } = await load('_ml-shared/ui.js');
+  const r = S.rng(5);
+  const colour = () => [0, 1, 2].map(() => Math.floor(r() * 256));
+  for (let i = 0; i < 500; i++) {
+    const ink = colour(), ground = colour();
+    assert.ok(contrast(ensureContrast(ink, ground), ground) >= 4.5, `${ink} on ${ground}`);
+  }
+  assert.deepEqual(ensureContrast([0, 0, 0], [255, 255, 255]), [0, 0, 0], 'a colour that already passes is left alone');
+  close(contrast([255, 255, 255], [0, 0, 0]), 21);
+});
+
+test('every chart offers the unframed variant, in its script and its React wrapper', () => {
+  for (const id of ['training-loss', 'eval-dumbbell', 'threshold-explorer', 'calibration', 'beeswarm', 'embedding-map', 'bump-chart', 'drift-ridgeline', 'live-stream', 'streamgraph', 'token-inspector']) {
+    assert.match(readFileSync(join(ASSETS, id, `${id}.js`), 'utf8'), /\n {4}plain: \{ fg: \[/, id);
+    assert.match(readFileSync(join(ASSETS, id, `${id}.tsx`), 'utf8'), /frame\?: boolean;/, id);
+  }
+});
+
+test('bump chart says when a rank is shared', async () => {
+  const { ranks, placing } = await load('bump-chart/bump-chart.js');
+  const r = ranks([{ name: 'a', values: [9] }, { name: 'b', values: [5] }, { name: 'c', values: [5] }], 1);
+  assert.deepEqual(r.map((e) => placing(r, e, 0)), ['1st', 'tied 2nd', 'tied 2nd']);
+});
+
+test('beeswarm: above the limit only the histogram is drawn', async () => {
+  const { SWARM_LIMIT, dodge, stacks } = await load('beeswarm/beeswarm.js');
+  assert.equal(SWARM_LIMIT, 5000);
+  const xs = Array.from({ length: 200000 }, (_, i) => i % 300).sort((a, b) => a - b);
+  let started = Date.now();
+  stacks(xs, 0, 300, 36, 1.5, 400);
+  assert.ok(Date.now() - started < 500);
+  started = Date.now();
+  dodge(Array.from({ length: SWARM_LIMIT }, (_, i) => (i * 7919) % 1100).sort((a, b) => a - b), 2);
+  assert.ok(Date.now() - started < 1000, 'the largest swarm laid out one by one stays quick');
+});

@@ -4,7 +4,7 @@
   "question": "Which tasks got better or worse between two versions, and which changes could be chance?",
   "data": "{from, to, tasks[{name, both, oldOnly, newOnly, neither}]}",
   "library": "hand-made SVG and HTML with d3-scale",
-  "size_kb": 20.7,
+  "size_kb": 21.6,
   "when_not": "When the two versions answered different items (the paired interval does not apply), or when the score is not pass or fail.",
   "prompt": "Compare two prompt versions task by task on the same test items, with confidence intervals, and make regressions stand out.",
   "size_note": "script, minified and gzipped, D3 parts included; fonts and data not counted"

@@ -5,6 +5,8 @@ const SVG = 'http://www.w3.org/2000/svg';
 /** el('div', {class: 'x', onclick}, child, 'text') */
 export function el(tag, attrs = {}, ...kids) { return build(document.createElement(tag), attrs, kids); }
 export function svg(tag, attrs = {}, ...kids) { return build(document.createElementNS(SVG, tag), attrs, kids); }
+/** append that leaves out the nothing of a condition that did not hold (plain append writes "null"). */
+export const add = (node, ...kids) => node.append(...kids.filter(Boolean));
 function build(node, attrs, kids) {
   for (const [k, v] of Object.entries(attrs)) {
     if (v === null || v === undefined || v === false) continue;
@@ -21,6 +23,62 @@ export const num = (v, digits = 0) => (Number.isFinite(v)
   : '·');
 export const signed = (v, digits = 0) => (Number.isFinite(v) ? `${v > 0 ? '+' : ''}${num(v, digits)}` : '·');
 export const pct = (v, digits = 0) => (Number.isFinite(v) ? `${num(v * 100, digits)}%` : '·');
+
+// --- colour, for drawing on a background this library did not choose ---
+
+export function luminance([r, g, b]) {
+  const f = (v) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4);
+  return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+}
+export function contrast(a, b) {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+}
+export const mix = (a, b, share) => a.map((v, i) => Math.round(v + (b[i] - v) * share));
+
+/** The colour, moved toward black or white only as far as it takes to reach the ratio on `ground`. */
+export function ensureContrast(colour, ground, ratio = 4.5) {
+  if (contrast(colour, ground) >= ratio) return colour;
+  const end = contrast([0, 0, 0], ground) >= contrast([255, 255, 255], ground) ? [0, 0, 0] : [255, 255, 255];
+  for (let share = 0.05; share < 1; share += 0.05) {
+    const next = mix(colour, end, share);
+    if (contrast(next, ground) >= ratio) return next;
+  }
+  return end;
+}
+
+let probe;
+/** Any CSS colour as [r, g, b, alpha 0 to 1], by painting it. */
+function rgba(css) {
+  probe ??= Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true });
+  probe.clearRect(0, 0, 1, 1);
+  probe.fillStyle = 'transparent';
+  probe.fillStyle = css;
+  probe.fillRect(0, 0, 1, 1);
+  const [r, g, b, a] = probe.getImageData(0, 0, 1, 1).data;
+  return [r, g, b, a / 255];
+}
+
+/** The first solid background behind an element. Pictures and gradients cannot be read: pass `background`. */
+function groundOf(element) {
+  for (let node = element; node; node = node.parentElement) {
+    const c = rgba(getComputedStyle(node).backgroundColor);
+    if (c[3] > 0.5) return c.slice(0, 3);
+  }
+  return getComputedStyle(element).colorScheme === 'dark' ? [18, 18, 18] : [255, 255, 255];
+}
+
+/** Re-inks a chart for a plain ground: text and marks at 4.5:1, surfaces the ground itself. */
+function inkOn(root, ground, { fg = [], surface = [], tint = {} }) {
+  const style = getComputedStyle(root);
+  const read = (name) => rgba(style.getPropertyValue(`--${name}`).trim()).slice(0, 3);
+  const colours = fg.map((name) => [name, ensureContrast(read(name), ground)]);
+  const ink = ensureContrast(read(fg[0]), ground, 7);
+  const set = (name, c) => root.style.setProperty(`--${name}`, `rgb(${c.join(',')})`);
+  for (const [name, c] of colours) set(name, c);
+  for (const name of surface) set(name, ground);
+  for (const [name, share] of Object.entries({ rule: 0.16, hair: 0.55, ...tint })) set(name, mix(ground, ink, share));
+}
 
 const loaded = new Map();
 /** Loads fonts that sit beside a chart: [[family, url, descriptors]]. Falls back quietly. */
@@ -73,6 +131,10 @@ const BASE = `
 .mlc th:first-child,.mlc td:first-child{text-align:left}
 .mlc .state{display:grid;place-content:center;min-height:18rem;text-align:center;gap:.4rem;color:var(--mute);padding:1.5rem}
 .mlc .state strong{color:var(--ink);font-weight:500;font-size:1.25rem}
+.mlc[data-plain]{background:transparent!important;box-shadow:none!important;border:0!important;border-image:none!important;border-radius:0!important;padding:0!important}
+.mlc[data-plain] .screw{display:none}
+.mlc[data-plain] .pressed,.mlc[data-plain] .neat{box-shadow:none;border:0;outline:0;margin:0;padding:0}
+.mlc[data-plain] *{text-shadow:none}
 `;
 
 export function addStyle(id, css) {
@@ -85,7 +147,7 @@ export function addStyle(id, css) {
  * Builds the frame and calls `draw` whenever the data, theme or width changes.
  * draw(ctx) gets {root, plot, width, data, options, theme, reduced, say(finding, sub), table(head, rows), note(text)}.
  */
-export function chart(element, { id, css, fontList = [], label, isEmpty, draw }, options) {
+export function chart(element, { id, css, fontList = [], label, isEmpty, draw, plain }, options) {
   addStyle(`mlc-${id}`, css);
   let opts = { theme: 'auto', ...options };
   const dark = matchMedia('(prefers-color-scheme: dark)');
@@ -102,7 +164,7 @@ export function chart(element, { id, css, fontList = [], label, isEmpty, draw },
   const root = el('figure', { class: `mlc mlc-${id}`, style: 'margin:0' }, head, plot, foot);
   element.replaceChildren(root);
 
-  let width = 0, frame = 0, dead = false;
+  let width = 0, frame = 0, dead = false, inked = [];
   const state = (strong, text, busy) => {
     title.textContent = '';
     sub.textContent = '';
@@ -111,8 +173,18 @@ export function chart(element, { id, css, fontList = [], label, isEmpty, draw },
   };
   function render() {
     if (dead) return;
-    const theme = opts.theme === 'auto' ? (dark.matches ? 'dark' : 'light') : opts.theme;
+    // frame: false draws straight onto the page, so the ground decides between light and dark.
+    for (const name of inked) root.style.removeProperty(name);
+    inked = [];
+    const ground = opts.frame === false ? (opts.background ? rgba(opts.background).slice(0, 3) : groundOf(element)) : null;
+    const theme = ground ? (luminance(ground) < 0.18 ? 'dark' : 'light') : opts.theme === 'auto' ? (dark.matches ? 'dark' : 'light') : opts.theme;
     root.dataset.theme = theme;
+    root.toggleAttribute('data-plain', !!ground);
+    if (ground && plain) {
+      const before = new Set(root.style);
+      inkOn(root, ground, plain);
+      inked = [...root.style].filter((name) => !before.has(name));
+    }
     kicker.textContent = opts.kicker ?? opts.data?.kicker ?? '';
     note.textContent = opts.data?.note ?? '';
     const data = opts.data;

@@ -68,6 +68,9 @@ export function swarmFloor(sortedXs, r) {
   return ((most - 1) * Math.sqrt(3) * r) / 2;
 }
 
+/** Above this many, laying pins out one by one would hold up the page: the histogram is shown instead. */
+export const SWARM_LIMIT = 5000;
+
 /** Stacks dots into equal columns across [x0, x1]. Returns positions, the column counts and the tallest stack. */
 export function stacks(xs, x0, x1, columns, r, floor) {
   const counts = new Array(columns).fill(0);
@@ -90,6 +93,7 @@ const css = `
 .mlc-bee .sub{font-size:.92rem;color:var(--mute)}
 .mlc-bee .tools{display:flex;gap:.35rem;margin:.8rem 0 .2rem}
 .mlc-bee .tools button{font:700 .9rem 'Karla ML',system-ui,sans-serif;color:var(--ink);background:transparent;border:1.5px solid var(--hair);border-radius:99px;padding:.2rem .9rem;min-height:30px;cursor:pointer}
+.mlc-bee .tools button:disabled{opacity:.45;cursor:default}
 .mlc-bee .tools button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
 .mlc-bee canvas{display:block}
 .mlc-bee .stage{position:relative}
@@ -136,7 +140,8 @@ function draw(ctx) {
   if (!values.length) throw new Error('None of the values is a number.');
   const limit = Number.isFinite(data.limit) ? data.limit : null;
   const items = data.items ?? 'cases';
-  const view = options.view ?? 'swarm';
+  const many = values.length > SWARM_LIMIT;
+  const view = many ? 'histogram' : options.view ?? 'swarm';
   const narrow = width < 560;
   ctx.say(swarmFinding(values, { unit, items, limit }), `${num(values.length)} ${items}, one pin each.${limit === null ? '' : ` Red pins are past the ${data.limitLabel ?? 'limit'}.`}`);
 
@@ -154,8 +159,8 @@ function draw(ctx) {
   for (; ; r *= 0.88) {
     const last = r < 1.3;
     piles = stacks(xs, pad, width - pad, columns, r + 0.25, H - axis);
-    if (!last && (piles.tallest >= H - axis - 24 || swarmFloor(xs, r + 0.25) + r >= centre - 24)) continue;
-    swarm = dodge(xs, r + 0.25);
+    if (!last && (piles.tallest >= H - axis - 24 || (!many && swarmFloor(xs, r + 0.25) + r >= centre - 24))) continue;
+    swarm = many ? [] : dodge(xs, r + 0.25);
     const tall = swarm.reduce((a, v) => Math.max(a, Math.abs(v)), 0);
     if (last || tall + r < centre - 24) break;
   }
@@ -165,7 +170,8 @@ function draw(ctx) {
   const inSwarm = squeeze(tall, centre - 24 - r), inPiles = squeeze(piles.tallest, H - axis - 24);
   if (inSwarm < 1) swarm = swarm.map((v) => v * inSwarm);
   if (inPiles < 1) piles.at = piles.at.map((p) => ({ ...p, y: H - axis - (H - axis - p.y) * inPiles }));
-  if ((view === 'swarm' ? inSwarm : inPiles) < 1) ctx.note(`${data.note ? `${data.note} ` : ''}Too many to show one by one at this size: pins overlap here, so read the histogram table for counts.`);
+  if (many) ctx.note(`${data.note ? `${data.note} ` : ''}Above ${num(SWARM_LIMIT)} ${items} only the histogram is drawn.${inPiles < 1 ? ' Its columns are squeezed, so read them for shape.' : ''}`);
+  else if ((view === 'swarm' ? inSwarm : inPiles) < 1) ctx.note(`${data.note ? `${data.note} ` : ''}Too many to show one by one at this size: pins overlap here, so read the histogram table for counts.`);
   const target = view === 'swarm' ? xs.map((px, i) => ({ x: px, y: centre + swarm[i] })) : piles.at;
 
   const stage = el('div', { class: 'stage', tabindex: '0', role: 'group', 'data-key': 'pins', 'aria-label': `${num(values.length)} ${items} from ${amount(values[0], unit)} to ${amount(values[values.length - 1], unit)}. Left and right arrows step through them in order.`, style: `height:${H}px` });
@@ -262,7 +268,7 @@ function draw(ctx) {
 
   stage.append(canvas, s);
   const tools = el('div', { class: 'tools', role: 'group', 'aria-label': 'Arrangement' }, [['swarm', 'Every one'], ['histogram', 'Histogram']].map(([id, name]) =>
-    el('button', { type: 'button', 'data-key': id, 'aria-pressed': String(id === view), onclick: () => root.dispatchEvent(new CustomEvent('view', { detail: id })) }, name)));
+    el('button', { type: 'button', 'data-key': id, 'aria-pressed': String(id === view), disabled: many && id === 'swarm', onclick: () => root.dispatchEvent(new CustomEvent('view', { detail: id })) }, name)));
   plot.append(tools, stage, reading);
 
   const rows = [0, 0.1, 0.25, 0.5, 0.75, 0.9, 0.95, 0.99, 1].map((q) => [q === 0 ? 'Shortest' : q === 1 ? 'Longest' : `${q * 100}th percentile`, amount(quantile(values, q), unit)]);
@@ -280,6 +286,7 @@ export function mount(element, options = {}) {
     fontList: [['Karla ML', font('karla.woff2'), { weight: '200 800' }]],
     isEmpty: (d) => !d.values?.length,
     draw,
+    plain: { fg: ['ink', 'mute', 'calm', 'late', 'focus'], surface: ['paper'] },
   }, options);
   handle.element.style.setProperty('--grain', grain(61, 0.11, 200, 2));
   handle.element.addEventListener('view', (e) => handle.update({ view: e.detail }));

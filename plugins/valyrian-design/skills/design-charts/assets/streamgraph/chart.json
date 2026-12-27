@@ -4,7 +4,7 @@
   "question": "How has the mix changed, and how much is there in total?",
   "data": "{periods[], series: [{name, values[]}]}",
   "library": "hand-made SVG with d3-shape",
-  "size_kb": 21,
+  "size_kb": 21.8,
   "when_not": "When a reader must compare one series between periods exactly, with negative values, or with more than about eight series.",
   "prompt": "Show what people ask our assistant about over two years as a stream, with a switch to shares.",
   "size_note": "script, minified and gzipped, D3 parts included; fonts and data not counted"

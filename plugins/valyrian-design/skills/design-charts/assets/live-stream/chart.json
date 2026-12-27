@@ -4,7 +4,7 @@
   "question": "What is it doing now, what state is it in, and is this reading still current?",
   "data": "{points: [{t, value, state}], now, limit, states, staleAfter}",
   "library": "hand-made SVG with d3-scale",
-  "size_kb": 20.4,
+  "size_kb": 21.3,
   "when_not": "For history over hours or days (use a static line), or when nobody watches it live: send an alert.",
   "prompt": "Show my model server latency live with its state underneath and say clearly when the data goes stale.",
   "size_note": "script, minified and gzipped, D3 parts included; fonts and data not counted"

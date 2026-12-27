@@ -52,6 +52,10 @@ const css = `
 .mlc-tok .bar.chosen{font-weight:700}
 .mlc-tok .bar span:last-child{text-align:right}
 .mlc-tok .facts{font-size:.92rem;line-height:1.6}
+.mlc-tok[data-plain] .galley{background:transparent;box-shadow:0 0 0 1px var(--rule);margin:0}
+.mlc-tok[data-plain] .slug{text-shadow:none;box-shadow:0 0 0 1px var(--edge)}
+.mlc-tok[data-plain] .slug::after{display:none}
+.mlc-tok[data-plain] .slug[aria-pressed=true]{outline-color:var(--ink)}
 .mlc-tok .note{font-size:.82rem;max-width:64em}
 .mlc-tok .foot{margin-top:1rem}
 `;
@@ -122,6 +126,7 @@ export function mount(element, options = {}) {
     fontList: [['Mono ML', font('jetbrainsmono.woff2'), { weight: '100 800' }], ['Onest ML', font('onest.woff2'), { weight: '100 900' }]],
     isEmpty: (d) => !d.tokens?.length,
     draw,
+    plain: { fg: ['ink', 'mute', 'focus'], surface: ['stone'], tint: { slug: 0.07, edge: 0.55 } },
   }, options);
   handle.element.style.setProperty('--grain', grain(83, 0.07, 220, 2));
   handle.element.style.setProperty('--grain2', grain(84, 0.12, 240, 60));

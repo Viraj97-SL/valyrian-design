@@ -6,9 +6,9 @@
 <title>Changing mix</title>
 <style>
 html,body{margin:0;min-height:100%}
-body{background:radial-gradient(130% 100% at 10% 0%,#6e5b50,#46372f 55%,#2b211c);padding:clamp(0px,2.4vw,28px);box-sizing:border-box;min-height:100dvh;display:grid;align-items:center}
+body{background:linear-gradient(112deg,#f8dcc4 0%,#e3a987 55%,#c48063 100%);padding:clamp(0px,2.4vw,28px);box-sizing:border-box;min-height:100dvh;display:grid;align-items:center}
 main{width:min(1144px,100%);margin:0 auto;min-width:0}
-@media (prefers-color-scheme:dark){body{background:radial-gradient(130% 100% at 10% 0%,#2e2521,#171210 60%,#0c0908)}}
+@media (prefers-color-scheme:dark){body{background:linear-gradient(112deg,#63382a,#3c2119 55%,#22120e)}}
 </style>
 </head>
 <body>
@@ -17,7 +17,9 @@ main{width:min(1144px,100%);margin:0 auto;min-width:0}
 import { mount } from './streamgraph.js';
 const theme = new URLSearchParams(location.search).get('theme') || 'auto';
 const stage = document.getElementById('stage');
-const chart = mount(stage, { theme });
+const plain = new URLSearchParams(location.search).get('plain');
+if (plain) document.body.style.background = plain;
+const chart = mount(stage, plain ? { theme, frame: false, background: plain } : { theme });
 try {
   const response = await fetch(new URL('./data.json', location.href));
   if (!response.ok) throw new Error(`data.json answered ${response.status}`);

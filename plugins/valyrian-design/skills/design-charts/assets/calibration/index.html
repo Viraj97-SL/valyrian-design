@@ -17,7 +17,9 @@ main{width:min(1144px,100%);margin:0 auto;min-width:0}
 import { mount } from './calibration.js';
 const theme = new URLSearchParams(location.search).get('theme') || 'auto';
 const stage = document.getElementById('stage');
-const chart = mount(stage, { theme });
+const plain = new URLSearchParams(location.search).get('plain');
+if (plain) document.body.style.background = plain;
+const chart = mount(stage, plain ? { theme, frame: false, background: plain } : { theme });
 try {
   const response = await fetch(new URL('./data.json', location.href));
   if (!response.ok) throw new Error(`data.json answered ${response.status}`);

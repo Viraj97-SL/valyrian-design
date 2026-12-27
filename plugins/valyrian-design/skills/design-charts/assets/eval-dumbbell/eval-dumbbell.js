@@ -1,6 +1,6 @@
 // Evaluation comparison: two versions, task by task, set out like a page of field notes.
 import { scaleLinear } from '../_vendor/d3/d3.js';
-import { chart, el, svg, num, signed, pct, grain } from '../_ml-shared/ui.js';
+import { chart, el, svg, num, signed, pct, grain, add } from '../_ml-shared/ui.js';
 import { pairedComparison } from '../_ml-shared/stats.js';
 
 const font = (f) => new URL(f, import.meta.url).href;
@@ -105,7 +105,7 @@ function draw(ctx) {
     const worse = r.verdict === 'worse';
     const tone = worse ? 'var(--bad)' : r.verdict === 'better' ? 'var(--ink)' : 'var(--mute)';
     const g = svg('g', { class: 'row', tabindex: i === current ? 0 : -1, 'data-key': `r${i}`, role: 'img', 'aria-label': describe(r) });
-    g.append(svg('rect', { class: 'wash', x: 0, y, width, height: rowH, style: worse ? 'fill:var(--wash)' : 'fill:transparent' }),
+    add(g, svg('rect', { class: 'wash', x: 0, y, width, height: rowH, style: worse ? 'fill:var(--wash)' : 'fill:transparent' }),
       worse ? svg('rect', { x: 0, y: y + 1, width: narrow ? width : nameW - 2, height: rowH - 2, style: `fill:url(#${uid}-h)` }) : null,
       svg('line', { x1: 0, x2: width, y1: y + rowH, y2: y + rowH, style: 'stroke:var(--rule)' }),
       svg('text', { class: 'task', x: 8, y: narrow ? y + 18 : mid + 1, style: worse ? 'font-weight:500;paint-order:stroke;stroke:var(--paper);stroke-width:4px' : null }, r.name),
@@ -162,7 +162,7 @@ function draw(ctx) {
     rows.map((r) => [r.name, num(r.n), pct(r.oldAcc, 1), pct(r.newAcc, 1), signed(r.diff * 100, 1), r.lo === null ? 'none' : `${signed(r.lo * 100, 1)} to ${signed(r.hi * 100, 1)}`, r.verdict.replace('-', ' ')]));
 }
 
-/** mount(element, {data, theme: 'auto'|'light'|'dark', B, level, minN, error}) */
+/** mount(element, {data, theme: 'auto'|'light'|'dark', frame: false, background, B, level, minN, error}) */
 export function mount(element, options = {}) {
   const handle = chart(element, {
     id: 'dumb',
@@ -171,6 +171,7 @@ export function mount(element, options = {}) {
     fontList: [['DM Mono ML', font('dmmono.woff2')], ['Caveat ML', font('caveat.woff2'), { weight: '400 700' }]],
     isEmpty: (d) => !d.tasks?.length,
     draw,
+    plain: { fg: ['ink', 'mute', 'bad', 'good', 'focus'], surface: ['paper'] },
   }, options);
   handle.element.style.setProperty('--grain', grain(23, 0.05));
   return handle;

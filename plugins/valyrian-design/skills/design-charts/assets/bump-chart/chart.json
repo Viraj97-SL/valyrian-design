@@ -4,7 +4,7 @@
   "question": "Who overtook whom?",
   "data": "{periods: string[], entities: [{name, values[]}]}",
   "library": "hand-made SVG and HTML",
-  "size_kb": 5.4,
+  "size_kb": 6.3,
   "when_not": "When the size of the gaps matters (draw the scores as lines), or with more than about a dozen entities.",
   "prompt": "Show how the ranking of our models changed month by month and highlight the biggest climber.",
   "size_note": "script, minified and gzipped, D3 parts included; fonts and data not counted"

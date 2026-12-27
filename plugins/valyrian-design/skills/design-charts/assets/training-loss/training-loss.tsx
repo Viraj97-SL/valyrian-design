@@ -13,6 +13,10 @@ export type TrainingLossProps = {
   /** Undefined or null shows the loading state. */
   data?: TrainingLossData | null;
   theme?: 'auto' | 'light' | 'dark';
+  /** false: no material, just the chart on the page's own background, re-inked to 4.5:1. */
+  frame?: boolean;
+  /** That background, when it cannot be read from the page (a picture or gradient). */
+  background?: string;
   /** Shows the error state with this message. */
   error?: string;
   /** Trailing mean, in logged points. */
@@ -32,6 +36,6 @@ export function TrainingLoss({ className, style, ...options }: TrainingLossProps
   useEffect(() => {
     const given = Object.fromEntries(Object.entries(options).filter(([, value]) => value !== undefined));
     api.current?.update({ data: undefined, error: undefined, ...given });
-  }, [options.data, options.theme, options.error, options.smooth, options.height]);
+  }, [options.data, options.theme, options.frame, options.background, options.error, options.smooth, options.height]);
   return <div ref={box} className={className} style={style} />;
 }

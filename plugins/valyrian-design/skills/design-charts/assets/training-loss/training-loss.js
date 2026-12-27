@@ -1,6 +1,6 @@
 // Training loss with seed bands, drawn as an engraved plate.
 import { scaleLinear } from '../_vendor/d3/d3.js';
-import { chart, el, svg, num, signed, grain } from '../_ml-shared/ui.js';
+import { chart, el, svg, num, signed, grain, add } from '../_ml-shared/ui.js';
 import { mean, movingAverage, seedBand, minMaxDecimate } from '../_ml-shared/stats.js';
 
 const comma = (v) => num(v);
@@ -155,7 +155,7 @@ function draw(ctx) {
   for (const ev of data.events ?? []) {
     if (ev.step < xLo || ev.step > xHi) continue;
     const flip = x(ev.step) > width * 0.62;
-    main.append(svg('line', { x1: x(ev.step), x2: x(ev.step), y1: 6, y2: H - 26, style: 'stroke:var(--ink);stroke-width:1;stroke-dasharray:1.5 3' }),
+    add(main, svg('line', { x1: x(ev.step), x2: x(ev.step), y1: 6, y2: H - 26, style: 'stroke:var(--ink);stroke-width:1;stroke-dasharray:1.5 3' }),
       svg('path', { d: `M${x(ev.step) - 4} 4h8l-4 7z`, style: 'fill:var(--ink)' }),
       narrow ? null : svg('text', { class: 'ital halo', x: x(ev.step) + (flip ? -9 : 9), y: 14, 'text-anchor': flip ? 'end' : 'start', style: 'fill:var(--ink)' }, `${ev.label}, step ${comma(ev.step)}`));
     if (narrow) main.append(svg('text', { class: 'ital halo', x: x(ev.step) - 6, y: 16, 'text-anchor': 'end', style: 'fill:var(--ink)' }, 'Restart'));
@@ -269,7 +269,7 @@ function draw(ctx) {
     })]));
 }
 
-/** mount(element, {data, theme: 'auto'|'light'|'dark', smooth: 1|10|50, height, error}) */
+/** mount(element, {data, theme: 'auto'|'light'|'dark', frame: false, background, smooth: 1|10|50, height, error}) */
 export function mount(element, options = {}) {
   const handle = chart(element, {
     id: 'loss',
@@ -278,6 +278,7 @@ export function mount(element, options = {}) {
     fontList: [['EB Garamond ML', font('ebgaramond.woff2'), { weight: '400 800' }], ['EB Garamond ML', font('ebgaramond-italic.woff2'), { weight: '400 800', style: 'italic' }]],
     isEmpty: (d) => !d.steps?.length || !d.runs?.some((r) => r.seeds?.length),
     draw,
+    plain: { fg: ['ink', 'mute', 'hero', 'base', 'focus'], surface: ['paper'] },
   }, options);
   handle.element.style.setProperty('--grain', grain(5, 0.055));
   // The head, plot and foot sit inside the plate mark.

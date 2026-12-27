@@ -62,6 +62,7 @@ const css = `
 .mlc-cal .reading{min-height:3.9em;font-size:.85rem}
 .mlc-cal .note{font-size:.8rem;max-width:64em}
 .mlc-cal .foot{margin-top:.8rem}
+.mlc-cal[data-plain] .gauge{background:transparent;box-shadow:none;border:1px solid var(--rule)}
 @media (max-width:560px){.mlc-cal{padding-top:2rem;padding-bottom:2rem}}
 `;
 
@@ -175,6 +176,7 @@ export function mount(element, options = {}) {
     fontList: [['Chivo ML', font('chivo.woff2'), { weight: '100 900' }]],
     isEmpty: (d) => !d.labels?.length || !d.probs?.length,
     draw,
+    plain: { fg: ['ink', 'mute', 'gap', 'over', 'focus'], surface: ['paper', 'face'], tint: { block: 0.22, 'block-hi': 0.1 } },
   }, options);
   handle.element.style.setProperty('--grain', grain(17, 0.055, 240, 90));
   for (const [t, l, a] of [['9px', '9px', '24deg'], ['9px', 'calc(100% - 22px)', '-61deg'], ['calc(100% - 22px)', '9px', '78deg'], ['calc(100% - 22px)', 'calc(100% - 22px)', '-12deg']]) {

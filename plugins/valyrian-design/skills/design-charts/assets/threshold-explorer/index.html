@@ -17,6 +17,8 @@ main{width:min(1144px,100%);margin:0 auto;min-width:0}
 import { mount } from './threshold-explorer.js';
 const theme = new URLSearchParams(location.search).get('theme') || 'auto';
 const stage = document.getElementById('stage');
+const plain = new URLSearchParams(location.search).get('plain');
+if (plain) document.body.style.background = plain;
 // The bench under the instrument: a little wood grain, drawn here so nothing is downloaded.
 const bench = document.createElement('canvas');
 bench.width = 640; bench.height = 640;
@@ -27,8 +29,8 @@ for (let i = 0, a = 9; i < 2600; i++) {
   g.fillRect(next() * 640 - 100, next() * 640, 60 + next() * 320, 0.6 + next() * 1.8);
 }
 const light = getComputedStyle(document.body).backgroundImage;
-document.body.style.background = `url(${bench.toDataURL()}), ${light}`;
-const chart = mount(stage, { theme });
+if (!plain) document.body.style.background = `url(${bench.toDataURL()}), ${light}`;
+const chart = mount(stage, plain ? { theme, frame: false, background: plain } : { theme });
 try {
   const response = await fetch(new URL('./data.json', location.href));
   if (!response.ok) throw new Error(`data.json answered ${response.status}`);

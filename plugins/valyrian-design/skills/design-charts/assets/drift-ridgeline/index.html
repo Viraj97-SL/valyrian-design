@@ -6,9 +6,9 @@
 <title>Drift by week</title>
 <style>
 html,body{margin:0;min-height:100%}
-body{background:radial-gradient(130% 100% at 10% 0%,#6d7a74,#48544f 55%,#2d3532);padding:clamp(0px,2.4vw,28px);box-sizing:border-box;min-height:100dvh;display:grid;align-items:center}
+body{background:linear-gradient(112deg,#dfe4f7 0%,#aeb9e0 55%,#8591c2 100%);padding:clamp(0px,2.4vw,28px);box-sizing:border-box;min-height:100dvh;display:grid;align-items:center}
 main{width:min(1144px,100%);margin:0 auto;min-width:0}
-@media (prefers-color-scheme:dark){body{background:radial-gradient(130% 100% at 10% 0%,#2f3634,#161a19 60%,#0b0d0c)}}
+@media (prefers-color-scheme:dark){body{background:linear-gradient(112deg,#343b62,#1f2440 55%,#111426)}}
 </style>
 </head>
 <body>
@@ -17,7 +17,9 @@ main{width:min(1144px,100%);margin:0 auto;min-width:0}
 import { mount } from './drift-ridgeline.js';
 const theme = new URLSearchParams(location.search).get('theme') || 'auto';
 const stage = document.getElementById('stage');
-const chart = mount(stage, { theme });
+const plain = new URLSearchParams(location.search).get('plain');
+if (plain) document.body.style.background = plain;
+const chart = mount(stage, plain ? { theme, frame: false, background: plain } : { theme });
 try {
   const response = await fetch(new URL('./data.json', location.href));
   if (!response.ok) throw new Error(`data.json answered ${response.status}`);

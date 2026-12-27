@@ -52,7 +52,7 @@ const css = `
 .mlc-thr[data-theme=light]{--paper:#e9e5da;--face:#f6f3ea;--ink:#1c1d1b;--mute:#585850;--rule:rgba(28,29,27,.11);--hair:rgba(28,29,27,.42);--brass:#74561a;--pos:#a3410c;--neg:#2b6076;--focus:#74561a;--screw:#aaa594;background:var(--grain),linear-gradient(165deg,#f3f0e7,#e4e0d4 60%,#d8d3c5);box-shadow:inset 0 1px 0 #fff,inset 0 -2px 3px rgba(80,70,40,.25),0 0 0 1px #9e988a,0 26px 50px -26px rgba(40,30,10,.6)}
 .mlc-thr .kicker{font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;color:var(--brass)}
 .mlc-thr .finding{font-size:clamp(1.25rem,.95rem + 1.25vw,1.8rem);line-height:1.18;letter-spacing:-.012em;margin:.3rem 0 .35rem;min-height:2.36em}
-.mlc-thr .sub{color:var(--mute);font-size:.9rem;min-height:1.4em;max-width:80em}
+.mlc-thr .sub{color:var(--mute);font-size:.98rem;min-height:1.4em;max-width:80em}
 .mlc-thr .plot{margin-top:.5rem}
 .mlc-thr text{font-family:'Space Mono ML',ui-monospace,monospace;font-size:12.5px;fill:var(--mute)}
 .mlc-thr text.head{font-family:'Instrument Sans ML',system-ui,sans-serif;font-size:13.5px;font-weight:600;fill:var(--ink)}
@@ -66,7 +66,7 @@ const css = `
 .mlc-thr .counts{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;align-content:stretch}
 .mlc-thr .count{display:flex;flex-direction:column;justify-content:center;gap:.15rem;padding:.55rem .7rem;min-width:0}
 .mlc-thr .count b{font:400 clamp(1.5rem,1rem + 1.6vw,2.25rem)/1 'Space Mono ML',ui-monospace,monospace;letter-spacing:-.04em}
-.mlc-thr .count span{font-size:.82rem;color:var(--mute);line-height:1.25}
+.mlc-thr .count span{font-size:.9rem;color:var(--mute);line-height:1.25}
 .mlc-thr .count.pos b{color:var(--pos)}.mlc-thr .count.neg b{color:var(--neg)}
 .mlc-thr .count.wrong{background:repeating-linear-gradient(135deg,var(--rule) 0 1px,transparent 1px 6px),var(--face)}
 .mlc-thr input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;height:34px;margin:0;display:block;cursor:ew-resize}
@@ -74,11 +74,13 @@ const css = `
 .mlc-thr input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(--hair)}
 .mlc-thr input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-12px;border-radius:50%;border:1px solid #4a3812;background:radial-gradient(circle at 50% 50%,#5c4618 0 2px,transparent 3px),repeating-conic-gradient(from 0deg,rgba(255,255,255,.22) 0 6deg,rgba(0,0,0,.14) 6deg 12deg),radial-gradient(circle at 35% 30%,#ffe9b4,#c39a4c 55%,#8a6a2c);box-shadow:0 3px 6px rgba(0,0,0,.5),inset 0 0 0 3px rgba(255,235,190,.35)}
 .mlc-thr input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;border:1px solid #4a3812;background:radial-gradient(circle at 35% 30%,#ffe9b4,#c39a4c 55%,#8a6a2c);box-shadow:0 3px 6px rgba(0,0,0,.5)}
-.mlc-thr .costs{display:flex;flex-wrap:wrap;gap:.4rem 1.2rem;margin-top:.7rem;font-size:.82rem;color:var(--mute);align-items:center}
+.mlc-thr .costs{display:flex;flex-wrap:wrap;gap:.5rem 1.3rem;margin-top:.8rem;font-size:.95rem;color:var(--ink);align-items:center}
 .mlc-thr .costs label{display:flex;align-items:center;gap:.4rem}
-.mlc-thr .costs input{width:5.5rem;min-height:28px;font:400 .85rem 'Space Mono ML',ui-monospace,monospace;color:var(--ink);background:var(--face);border:1px solid var(--hair);border-radius:4px;padding:.1rem .4rem}
-.mlc-thr .note{font-size:.8rem;max-width:64em}
-.mlc-thr .foot{margin-top:.7rem}
+.mlc-thr .costs input{width:5.5rem;min-height:28px;font:400 .95rem 'Space Mono ML',ui-monospace,monospace;color:var(--ink);background:var(--face);border:1px solid var(--hair);border-radius:4px;padding:.1rem .4rem}
+.mlc-thr[data-plain] .dial{background:transparent;box-shadow:none;border:1px solid var(--rule)}
+.mlc-thr[data-plain] .count.wrong{background:repeating-linear-gradient(135deg,var(--rule) 0 1px,transparent 1px 6px)}
+.mlc-thr .note{font-size:.9rem;max-width:64em}
+.mlc-thr .foot{margin-top:.7rem;font-size:.95rem}
 `;
 
 function draw(ctx) {
@@ -263,7 +265,7 @@ function draw(ctx) {
   ctx.table(['Threshold', 'Caught', 'Missed', 'False alarms', 'Passed', 'Recall', 'Precision', 'Cost'], rows);
 }
 
-/** mount(element, {data, theme: 'auto'|'light'|'dark', threshold, costs: {fp, fn}, error}) */
+/** mount(element, {data, theme: 'auto'|'light'|'dark', frame: false, background, threshold, costs: {fp, fn}, error}) */
 export function mount(element, options = {}) {
   const handle = chart(element, {
     id: 'thr',
@@ -272,6 +274,7 @@ export function mount(element, options = {}) {
     fontList: [['Space Mono ML', font('spacemono.woff2')], ['Instrument Sans ML', font('instrumentsans.woff2'), { weight: '400 700' }]],
     isEmpty: (d) => !d.labels?.length || !d.scores?.length,
     draw,
+    plain: { fg: ['ink', 'mute', 'brass', 'pos', 'neg', 'focus'], surface: ['paper', 'face'] },
   }, options);
   handle.element.style.setProperty('--grain', grain(41, 0.035, 200, 40));
   return handle;

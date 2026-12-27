@@ -59,6 +59,8 @@ const css = `
 .mlc-live .reading{min-height:1.5em;font-size:.8rem}
 .mlc-live summary,.mlc-live table{color:var(--caseink)}
 .mlc-live .foot{color:var(--casemute);--rule:rgba(239,232,216,.18);--ink:var(--caseink)}
+.mlc-live[data-plain] .drum{background:transparent;box-shadow:0 0 0 1px var(--rule)}
+.mlc-live[data-plain] .drum::after{display:none}
 .mlc-live .note{font-size:.78rem;max-width:64em}
 `;
 
@@ -169,6 +171,7 @@ export function mount(element, options = {}) {
     fontList: [['Space Mono ML', font('spacemono.woff2')], ['Caveat ML', font('caveat.woff2'), { weight: '400 700' }]],
     isEmpty: (d) => !d.points?.length,
     draw,
+    plain: { fg: ['ink', 'mute', 'caseink', 'casemute', 'pen', 'down', 'slow', 'focus'], surface: ['paper', 'case'], tint: { grid: 0.1, grid2: 0.22, ok: 0.3 } },
   }, { ...options, paused: false, onToggle: !!options.source });
   handle.element.style.setProperty('--grain', grain(51, 0.045, 200, 3));
   handle.element.style.setProperty('--grain2', grain(52, 0.06));

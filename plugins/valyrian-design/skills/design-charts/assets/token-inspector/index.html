@@ -6,9 +6,9 @@
 <title>Token inspector</title>
 <style>
 html,body{margin:0;min-height:100%}
-body{background:radial-gradient(130% 100% at 10% 0%,#9aa0a3,#73797d 55%,#53585c);padding:clamp(0px,2.4vw,28px);box-sizing:border-box;min-height:100dvh;display:grid;align-items:center}
+body{background:linear-gradient(112deg,#f4f2ee 0%,#e3e2dd 50%,#cbcac4 100%);padding:clamp(0px,2.4vw,28px);box-sizing:border-box;min-height:100dvh;display:grid;align-items:center}
 main{width:min(1144px,100%);margin:0 auto;min-width:0}
-@media (prefers-color-scheme:dark){body{background:radial-gradient(130% 100% at 10% 0%,#2d3033,#161819 60%,#0b0c0d)}}
+@media (prefers-color-scheme:dark){body{background:linear-gradient(112deg,#4a4d50,#2b2e30 55%,#181a1b)}}
 </style>
 </head>
 <body>
@@ -17,7 +17,9 @@ main{width:min(1144px,100%);margin:0 auto;min-width:0}
 import { mount } from './token-inspector.js';
 const theme = new URLSearchParams(location.search).get('theme') || 'auto';
 const stage = document.getElementById('stage');
-const chart = mount(stage, { theme });
+const plain = new URLSearchParams(location.search).get('plain');
+if (plain) document.body.style.background = plain;
+const chart = mount(stage, plain ? { theme, frame: false, background: plain } : { theme });
 try {
   const response = await fetch(new URL('./data.json', location.href));
   if (!response.ok) throw new Error(`data.json answered ${response.status}`);

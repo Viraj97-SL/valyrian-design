@@ -1,6 +1,6 @@
 // Drift ridgeline: one layer of cut paper per period, each against the reference.
 import { scaleLinear } from '../_vendor/d3/d3.js';
-import { chart, el, svg, num, pct, grain } from '../_ml-shared/ui.js';
+import { chart, el, svg, num, pct, grain, add } from '../_ml-shared/ui.js';
 import { psi, quantile } from '../_ml-shared/stats.js';
 
 const font = (f) => new URL(f, import.meta.url).href;
@@ -118,7 +118,7 @@ function draw(ctx) {
     const d = `M${left} ${base}${line(shapes[i], base)}L${width - right} ${base}Z`;
     const describe = `${p.label}: ${num(score.n)} values, median ${num(score.median)} ${unit}. ${score.psi === null ? 'Too few for a PSI.' : `PSI ${num(score.psi, 3)}, ${score.level} shift.`}`;
     const g = svg('g', { class: 'layer', tabindex: 0, role: 'img', 'data-key': `p${i}`, 'aria-label': describe });
-    g.append(svg('path', { d, filter: `url(#${uid}-s)`, style: `fill:${tones[score.level]};stroke:var(--edge);stroke-width:1.2` }),
+    add(g, svg('path', { d, filter: `url(#${uid}-s)`, style: `fill:${tones[score.level]};stroke:var(--edge);stroke-width:1.2` }),
       // Large shifts are hatched too, so they stand out in greyscale.
       score.level === 'large' ? svg('path', { d, style: `fill:url(#${uid}-h)` }) : null,
       svg('path', { d: `M${left} ${base}${line(refShape, base)}`, style: 'fill:none;stroke:var(--ref);stroke-width:1.2;stroke-dasharray:4 3;opacity:.85' }),
@@ -153,6 +153,7 @@ export function mount(element, options = {}) {
     fontList: [['Work ML', font('worksans.woff2'), { weight: '100 900' }]],
     isEmpty: (d) => !d.periods?.length,
     draw,
+    plain: { fg: ['ink', 'mute', 'ref', 'focus'], surface: ['paper'], tint: { c0: 0.14, edge: 0.6 } },
   }, options);
   handle.element.style.setProperty('--grain', grain(93, 0.075, 220, 3));
   return handle;

@@ -142,6 +142,7 @@ export function mount(element, options = {}) {
     fontList: [['Newsreader ML', font('newsreader.woff2'), { weight: '200 800' }]],
     isEmpty: (d) => !d.periods?.length || !d.series?.length,
     draw,
+    plain: { fg: ['ink', 'mute', 'd0', 'd1', 'd2', 'd3', 'd4', 'd5', 'focus'], surface: ['paper', 'on'] },
   }, options);
   handle.element.style.setProperty('--grain', grain(71, 0.08, 200, 4));
   handle.element.addEventListener('highlight', (e) => handle.update({ highlight: e.detail }));

@@ -6,9 +6,9 @@
 <title>Live reply time</title>
 <style>
 html,body{margin:0;min-height:100%}
-body{background:radial-gradient(130% 100% at 10% 0%,#c9a67e,#9b7a58 50%,#6b5139);padding:clamp(0px,2.4vw,28px);box-sizing:border-box;min-height:100dvh;display:grid;align-items:center}
+body{background:linear-gradient(112deg,#d6ebe8 0%,#a9cfcc 50%,#7fadac 100%);padding:clamp(0px,2.4vw,28px);box-sizing:border-box;min-height:100dvh;display:grid;align-items:center}
 main{width:min(1144px,100%);margin:0 auto;min-width:0}
-@media (prefers-color-scheme:dark){body{background:radial-gradient(130% 100% at 10% 0%,#4a3828,#241b13 60%,#120d09)}}
+@media (prefers-color-scheme:dark){body{background:linear-gradient(112deg,#2c5557,#17383a 55%,#0c2123)}}
 </style>
 </head>
 <body>
@@ -18,7 +18,9 @@ import { mount } from './live-stream.js';
 import { stream } from './sample.js';
 const theme = new URLSearchParams(location.search).get('theme') || 'auto';
 const stage = document.getElementById('stage');
-const chart = mount(stage, { theme });
+const plain = new URLSearchParams(location.search).get('plain');
+if (plain) document.body.style.background = plain;
+const chart = mount(stage, plain ? { theme, frame: false, background: plain } : { theme });
 try {
   const response = await fetch(new URL('./data.json', location.href));
   if (!response.ok) throw new Error(`data.json answered ${response.status}`);

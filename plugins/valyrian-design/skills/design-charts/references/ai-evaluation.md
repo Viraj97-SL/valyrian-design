@@ -74,6 +74,8 @@ Plain English, for someone doing this for the first time. Each chart below is a 
 
 Each folder has `<id>.js` with `mount(element, {data, theme, ...})`, returning `update` and `destroy`; a React wrapper `<id>.tsx`; `data.json` with invented sample data; and `chart.json`, which says when not to use it. Copy the folder together with `assets/_ml-shared/` (statistics and the frame) and `assets/_vendor/d3/`.
 
+Each chart sits in its own material. Pass `frame: false` for the plain chart on your page's own background: text and marks are re-inked to at least 4.5:1 against it. If the background is a picture or a gradient, also pass `background: '#rrggbb'`.
+
 The statistics are plain functions in `assets/_ml-shared/stats.js`. AUC, average precision and calibration error were checked against scikit-learn, and Wilson intervals against SciPy. Calibration bins include their lower edge, so a value exactly on an edge can land one bin higher than in another library.
 
 Choices made in these charts that are ours, not laws: no verdict under 20 paired items, no calibration headline under 30 items, no PSI under 100 values, and drift colours from 0.1 and 0.25.
