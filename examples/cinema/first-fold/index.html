@@ -35,10 +35,16 @@ h1,h2,h3{font-weight:500;line-height:1.02;letter-spacing:-.025em;text-wrap:balan
 .say:not(.on){visibility:hidden}.say.end:not(.on){visibility:visible;pointer-events:none}
 .say h1,.say h2{font-size:clamp(2rem,3.6vw,3.4rem)}
 /* the last picture leaves a calm sky: the words sit straight on it */
-.say.end{bottom:auto;top:clamp(4.8rem,10svh,7rem);width:min(44rem,52vw);background:none;box-shadow:none;padding:0}
+.say.end{bottom:auto;top:clamp(4.8rem,10svh,7rem);width:min(30rem,36vw);background:none;box-shadow:none;padding:0}
 .say.end::after{display:none}
-.say.end h2{font-size:clamp(2.2rem,3.6vw,3.8rem)}
-.say.end p{max-width:36rem;color:#111513}
+.say.end h2{font-size:clamp(2.2rem,3.8vw,4rem)}
+.say.end p{max-width:26rem}
+/* the film ends at dusk on dark timber, so the last words are white */
+.say.end{color:#fbfaf7;text-shadow:0 1px 14px rgb(8 10 14/.75)}
+.say.end .btn{background:var(--white);border-color:var(--white);color:var(--ink);text-shadow:none}
+.say.end .btn:hover{background:#e3e0d6}
+.say.end .btn.line{background:rgb(14 17 22/.72);color:var(--white)}.say.end .btn.line:hover{background:var(--white);color:var(--ink)}
+.say.end :focus-visible{outline-color:#f0b877}
 .row{display:flex;flex-wrap:wrap;gap:.7rem}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:3rem;padding:0 1.3rem;background:var(--ink);color:var(--white);border:2px solid var(--ink);font:600 1rem Schibsted,system-ui,sans-serif;text-decoration:none;cursor:pointer}
 .btn:hover{background:var(--moss);border-color:var(--moss)}
@@ -108,6 +114,7 @@ footer p{max-width:42rem}
 .calm .stage>canvas,.calm .hint,.calm #again{display:none}
 .calm .say{position:static;opacity:1;visibility:visible;transform:none;width:auto;max-width:44rem;box-shadow:none;background:none;padding:1.4rem var(--edge) 3.5rem;pointer-events:auto}
 .calm .say::after{display:none}
+.calm .say.end{color:var(--ink);text-shadow:none}.calm .say.end .btn{background:var(--ink);border-color:var(--ink);color:var(--white)}
 .calm .stills{display:block;width:100%;height:auto}
 .calm .top{position:static;background:var(--paper)}
 
@@ -128,6 +135,7 @@ calm.addEventListener('change',()=>location.reload());
 .stage>canvas,.hint,#again,.asks,.sheet{display:none!important}
 .say{position:static!important;opacity:1!important;visibility:visible!important;transform:none!important;width:auto!important;background:none!important;box-shadow:none!important;padding:1.4rem var(--edge) 3.5rem!important}
 .say::after{display:none!important}
+.say.end{color:#1d211f!important;text-shadow:none!important}.say.end .btn{background:#1d211f!important;color:#fbfaf7!important}
 .stills{display:block!important;width:100%;height:auto}
 .top{position:static!important}.bench{grid-template-columns:minmax(0,1fr)!important}.plain{display:block!important}
 </style></noscript>
@@ -138,7 +146,7 @@ calm.addEventListener('change',()=>location.reload());
 <main>
 <section class="film" id="film-section" aria-label="A sheet of paper becomes a house">
   <div class="stage">
-    <canvas id="film" role="img" aria-label="A pencil line and a scored fold on white drawing paper beside a steel rule. The sheet folds itself into walls, a long roof and open shutters. The paper model turns into a house of concrete, larch and glass in a meadow with a birch and a narrow pool. Dusk falls and the lamps come on room by room."></canvas>
+    <canvas id="film" role="img" aria-label="A pencil line and a scored fold on white drawing paper beside a steel rule. The sheet folds itself into walls, a long roof and open shutters. The paper model turns into a house of concrete, larch and glass in a meadow with a birch and a narrow pool. Dusk falls, the lamps come on, and the view crosses the pool to the living room window, where a small paper model of the house stands on the table."></canvas>
 
     <picture class="stills"><source media="(max-aspect-ratio:9/10)" srcset="frames/m/f000.webp" width="576" height="1024"><img class="stills" src="frames/d/f000.webp" width="1280" height="720" alt="A pencil line and a scored fold on white drawing paper, beside a steel rule"></picture>
     <div class="say" data-in="-1" data-out=".07"><h1>Every house starts as a line</h1><p>Eaveline is an invented architecture practice. Scroll, and watch the white edge of this first fold. It stays.</p></div>
@@ -146,10 +154,10 @@ calm.addEventListener('change',()=>location.reload());
     <div class="say" data-in=".25" data-out=".41"><h2>Fold it before you build it</h2><p>A paper model shows what a plan hides: where the roof reaches, and which wall gets the light.</p></div>
     <picture class="stills"><source media="(max-aspect-ratio:9/10)" srcset="frames/m/f060.webp" width="576" height="1024"><img class="stills" src="frames/d/f060.webp" width="1280" height="720" alt="Larch, zinc and grass spread across the white model" loading="lazy"></picture>
     <div class="say" data-in=".53" data-out=".66"><h2>Then give it a size</h2><p>The same walls, at the height of a person. Board-marked concrete, larch and glass.</p></div>
-    <picture class="stills"><source media="(max-aspect-ratio:9/10)" srcset="frames/m/f080.webp" width="576" height="1024"><img class="stills" src="frames/d/f080.webp" width="1280" height="720" alt="The finished house in a meadow under a soft grey sky" loading="lazy"></picture>
-    <div class="say" data-in=".73" data-out=".82"><h2>Stand in the grass</h2><p>Nothing has moved. The window you saw cut out of paper is the one you look through.</p></div>
-    <picture class="stills"><source media="(max-aspect-ratio:9/10)" srcset="frames/m/f119.webp" width="576" height="1024"><img class="stills" src="frames/d/f119.webp" width="1280" height="720" alt="The house at dusk with lamps lit, a bookshelf inside and the rooms reflected in a narrow pool" loading="lazy"></picture>
-    <div class="say end" data-in=".93" data-out="2"><h2>A house to come home to</h2><p>Drawn on one sheet first. Tell us the plot, the people and what matters.</p><div class="row"><a class="btn" href="#brief">Write your brief</a><button class="btn line" type="button" id="again">Watch again</button></div></div>
+    <picture class="stills"><source media="(max-aspect-ratio:9/10)" srcset="frames/m/f090.webp" width="576" height="1024"><img class="stills" src="frames/d/f090.webp" width="1280" height="720" alt="The house at dusk, seen across a narrow pool with stepping stones" loading="lazy"></picture>
+    <div class="say" data-in=".73" data-out=".82"><h2>Cross the water</h2><p>Nothing has moved. The window you saw cut out of paper is the one you walk towards.</p></div>
+    <picture class="stills"><source media="(max-aspect-ratio:9/10)" srcset="frames/m/f119.webp" width="576" height="1024"><img class="stills" src="frames/d/f119.webp" width="1280" height="720" alt="Through the lit window: bookshelves, a lamp, and on the table a small white paper model of the same house" loading="lazy"></picture>
+    <div class="say end" data-in=".93" data-out="2"><h2>Back to the paper one</h2><p>Look on the table. Every house here starts small enough to pick up. Tell us the plot, the people and what matters.</p><div class="row"><a class="btn" href="#brief">Write your brief</a><button class="btn line" type="button" id="again">Watch again</button></div></div>
     <p class="hint" aria-hidden="true">Scroll slowly</p>
   </div>
 </section>
@@ -344,7 +352,7 @@ if(!calm.matches){
 const sec=$('#film-section'),cv=$('#film'),cx=cv.getContext('2d'),N=120,root=document.documentElement.style;
 const tall=matchMedia('(max-aspect-ratio:9/10)'),SETS={},beats=[...sec.querySelectorAll('.say')].map(el=>({el,a:+el.dataset.in,b:+el.dataset.out,o:-1}));
 /* scroll to film time: flat where there is something to read, steep between */
-const BEATS=[[0,0],[.07,.035],[.16,.2],[.25,.33],[.41,.38],[.53,.49],[.66,.56],[.73,.66],[.82,.71],[.93,.985],[1,1]];
+const BEATS=[[0,0],[.07,.035],[.16,.2],[.25,.33],[.41,.38],[.53,.49],[.66,.56],[.73,.7],[.82,.75],[.93,.985],[1,1]];
 const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),smooth=t=>{t=clamp(t);return t*t*(3-2*t)};
 const time=p=>{let i=1;while(i<BEATS.length-1&&p>BEATS[i][0])i++;const a=BEATS[i-1],b=BEATS[i];return a[1]+(b[1]-a[1])*clamp((p-a[0])/(b[0]-a[0]))};
 /* the first and last pictures, then every 32nd, 16th, 8th and so on, six at a time */

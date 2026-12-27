@@ -7,7 +7,7 @@ from concurrent.futures import ProcessPoolExecutor
 
 def smooth(t): t=min(1.,max(0.,t)); return t*t*(3-2*t)
 def grade(path):
-    f=int(re.search(r'f(\d+)',os.path.basename(path)).group(1)); dusk=smooth((f-76)/24)
+    f=int(re.search(r'f(\d+)',os.path.basename(path)).group(1)); dusk=smooth((f-72)/24)
     im=Image.open(path).convert('RGB'); w,h=im.size; a=np.asarray(im,np.float32)/255
     lum=a@np.array((.2126,.7152,.0722),np.float32)
     warm=np.clip((a[...,0]-a[...,2])*3,0,1)
@@ -16,7 +16,7 @@ def grade(path):
     halo=sum(np.asarray(src.filter(ImageFilter.GaussianBlur(w*r)),np.float32)*k for r,k in ((.004,.45),(.018,.35)))/255
     a=1-(1-a)*(1-np.clip(halo*dusk,0,1))
     l=(a@np.array((.2126,.7152,.0722),np.float32))[...,None]
-    tint=np.array((.93,1.015,1.01),np.float32); light=np.array((1.02,1.0,.975),np.float32)
+    tint=np.array((.94,.99,1.05),np.float32); light=np.array((1.02,1.0,.975),np.float32)
     k=np.clip((l-.12)/.55,0,1)
     a=a*((1-dusk)*(1+(light-1)*.5*k)+dusk*(tint+(light-tint)*k))
     s=a*a*(3-2*a); a=a+(s-a)*(.10+.06*dusk)

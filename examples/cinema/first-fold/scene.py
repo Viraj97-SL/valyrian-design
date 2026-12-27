@@ -172,7 +172,8 @@ def m_glass(g):
     fr=g.n('Fresnel'); fr.inputs['IOR'].default_value=1.5
     gl=g.n('BsdfGlossy'); gl.inputs['Roughness'].default_value=.015; gl.inputs['Color'].default_value=(.85,.92,.90,1)
     tr=g.n('BsdfTransparent'); tr.inputs[0].default_value=(.93,.96,.95,1)
-    return g.mixs(g.fit(fr.outputs[0],0.,1.,.07,1.),tr.outputs[0],gl.outputs[0])
+    base=g.n('Value'); base.name='SHEEN'; base.outputs[0].default_value=.08
+    return g.mixs(g.fit(fr.outputs[0],0.,1.,base.outputs[0],1.),tr.outputs[0],gl.outputs[0])
 
 CONCRETE=material('concrete',m_concrete,style='course')
 LARCH=material('larch',lambda g:larch(g,True),style='board')
@@ -420,27 +421,32 @@ def books_along_y(x,y0,y1,top,shelves):
 box('rug',-5.2,-2.4,1.0,3.6,.06,.075,RUST,0)
 books_along_y(-1.81,1.5,4.9,2.45,5)
 # sofa against the back wall, facing the window
-for (a,b,c,d,e,f_) in [(-4.7,-2.6,4.2,5.0,.14,.46),(-4.7,-2.6,4.85,5.15,.4,1.02),(-4.68,-3.66,4.15,4.9,.46,.60),(-3.64,-2.62,4.15,4.9,.46,.60),(-4.95,-4.66,4.15,5.15,.14,.72),(-2.64,-2.35,4.15,5.15,.14,.72)]:
+for (a,b,c,d,e,f_) in [(-6.3,-5.5,2.0,4.1,.14,.46),(-6.35,-6.1,2.0,4.1,.4,1.02),(-6.3,-5.45,1.8,2.05,.14,.72),(-6.3,-5.45,4.05,4.3,.14,.72)]:
     box('sofa',a,b,c,d,e,f_,MOSS,.09)
-box('cush',-4.5,-4.0,4.7,4.9,.6,1.0,LINEN,.12); box('cush2',-3.2,-2.75,4.7,4.9,.6,.95,RUST,.12)
-box('art0',-4.3,-3.0,D-T-.09,D-T-.06,1.35,2.15,DARK,.006); box('art0b',-4.24,-3.06,D-T-.10,D-T-.08,1.41,2.09,LINEN,0); box('art0c',-4.0,-3.5,D-T-.105,D-T-.09,1.5,1.9,RUST,0)
-chair(-2.55,1.65,-1,PALE)
-box('dtable',-3.75,-2.95,1.25,2.05,.72,.77,PALE,.012)
-for x in (-3.68,-3.02):
-    for y in (1.32,1.98): box('leg',x-.025,x+.025,y-.025,y+.025,.06,.72,PALE,.004)
-tube('jug',[(-3.4,1.6,.77),(-3.4,1.6,.84),(-3.4,1.6,.97),(-3.4,1.6,1.05),(-3.4,1.6,1.09)],[.075,.105,.085,.048,.062],WHITE,18)
-tube('jughandle',[(-3.33,1.6,1.05),(-3.24,1.6,1.02),(-3.23,1.6,.91),(-3.31,1.6,.87)],[.012,.012,.012,.012],WHITE,8)
-tube('cup2',[(-3.12,1.45,.77),(-3.12,1.45,.86)],[.042,.052],RUST,14)
+box('cush',-6.1,-5.75,2.2,2.7,.55,.95,LINEN,.12)
+bookshelf(-4.55,-2.15,D-T-.07,2.4,5)
+chair(-4.35,1.5,1,PALE); chair(-2.2,1.7,-1,PALE)
+TX,TY,TZ=-3.3,1.25,.82          # where the paper house stands
+box('dtable',-4.05,-2.45,.9,1.75,.76,TZ,PALE,.012)
+for x in (-3.97,-2.53):
+    for y in (.98,1.67): box('leg',x-.03,x+.03,y-.03,y+.03,.06,.76,PALE,.004)
+tube('jug',[(-3.88,1.45,TZ),(-3.88,1.45,TZ+.07),(-3.88,1.45,TZ+.2),(-3.88,1.45,TZ+.28),(-3.88,1.45,TZ+.32)],[.075,.105,.085,.048,.062],MOSS,18)
+tube('jughandle',[(-3.81,1.45,TZ+.28),(-3.72,1.45,TZ+.25),(-3.71,1.45,TZ+.14),(-3.79,1.45,TZ+.1)],[.012,.012,.012,.012],MOSS,8)
+tube('cup2',[(-2.62,1.1,TZ),(-2.62,1.1,TZ+.09)],[.042,.052],RUST,14)
+tube('mpencil',[(-3.02,.98,TZ+.014),(-3.0,.98,TZ+.014),(-2.72,1.04,TZ+.014)],[.002,.014,.014],inside('mpen',(.03,.12,.085),.25,.05),6)
+SP=lamp_mat('shadep')
+tube('pcord',[(-3.95,1.3,1.86),(-3.95,1.3,HW)],[.006,.006],DARK,5); shade('tpend',-3.95,1.3,1.64,.2,.05,.2,SP)
+room(94,SP,[(-3.85,.95,1.55,4.5,.05,WARM2)])
 S0=lamp_mat('shade0')
 tube('tstem',[(-2.1,4.75,.06),(-2.1,4.75,.9)],[.14,.02],DARK,12); shade('tshade',-2.1,4.75,.9,.2,.12,.24,S0)
-room(104,S0,[(-2.1,4.75,1.05,24,.08,WARM)])
+room(93,S0,[(-2.1,4.75,1.05,24,.08,WARM)])
 box('ctable',-4.3,-3.5,2.4,3.1,.34,.40,WOOD,.01)
 for x in (-4.22,-3.58):
     for y in (2.48,3.02): box('leg',x-.02,x+.02,y-.02,y+.02,.06,.34,DARK,.003)
 S1=lamp_mat('shade1')
-tube('flpole',[(-2.55,3.3,.06),(-2.55,3.3,1.55)],[.018,.018],DARK); box('flbase',-2.7,-2.4,3.15,3.45,.06,.09,DARK,.01)
-shade('flshade',-2.55,3.3,1.42,.26,.17,.34,S1)
-room(85,S1,[(-2.55,3.3,1.55,55,.12,WARM),(-4.2,2.2,2.35,30,.5,WARM2)])
+tube('flpole',[(-2.2,3.9,.06),(-2.2,3.9,1.55)],[.018,.018],DARK); box('flbase',-2.35,-2.05,3.75,4.05,.06,.09,DARK,.01)
+shade('flshade',-2.2,3.9,1.42,.26,.17,.34,S1)
+room(94,S1,[(-2.2,3.9,1.55,55,.12,WARM),(-4.2,2.2,2.35,30,.5,WARM2)])
 # hall
 S2=lamp_mat('shade2')
 bm=bmesh.new(); bmesh.ops.create_icosphere(bm,subdivisions=3,radius=.16); me=bpy.data.meshes.new('globe'); bm.to_mesh(me); bm.free(); me.materials.append(S2)
@@ -448,7 +454,7 @@ globe=link(bpy.data.objects.new('globe',me)); globe.location=(-.6,2.2,2.05)
 for p in me.polygons: p.use_smooth=True
 tube('cord',[(-.6,2.2,2.2),(-.6,2.2,HW)],[.008,.008],DARK,5)
 box('bench',-1.6,-.1,4.5,4.95,.40,.48,WOOD,.01); box('coat',-1.45,-1.15,5.1,5.22,.9,1.85,MOSS,.1); box('coat2',-.7,-.42,5.12,5.22,1.0,1.8,RUST,.1); box('rail',-1.6,-.1,5.2,5.27,1.82,1.9,WOOD,.006)
-room(91,S2,[(-.6,2.2,1.85,45,.16,WARM2)])
+room(87,S2,[(-.6,2.2,1.85,45,.16,WARM2)])
 # a stair and a coat on its hook, seen through the open door
 for i in range(9):
     y=2.2+i*.27; z=.06+(i+1)*.19; box('tread',-.62,.17,y,y+.29,z-.05,z,PALE,.006)
@@ -470,7 +476,7 @@ tube('vase',[(1.7,1.9,.83),(1.7,1.9,.98),(1.7,1.9,1.14)],[.08,.10,.04],MOSS,14)
 for k in range(9): tube('stem',[(1.7,1.9,1.1),(1.7+rnd.uniform(-.2,.2),1.9+rnd.uniform(-.1,.1),1.35+rnd.uniform(0,.2))],[.006,.004],DARK,4)
 tube('cord',[(2.15,1.9,1.95),(2.15,1.9,HW)],[.008,.008],DARK,5)
 shade('pend',2.15,1.9,1.68,.29,.07,.27,S3)
-room(97,S3,[(2.15,1.9,1.7,55,.09,WARM),(1.2,3.8,2.3,16,.4,WARM2)])
+room(90,S3,[(2.15,1.9,1.7,55,.09,WARM),(1.2,3.8,2.3,16,.4,WARM2)])
 # bedroom
 S4=lamp_mat('shade4')
 box('bedbase',3.8,5.5,2.3,4.5,.06,.36,WOOD,.02); box('matt',3.84,5.46,2.34,4.46,.36,.56,WHITE,.08); box('quilt',3.8,5.5,2.3,3.7,.50,.62,RUST,.07)
@@ -479,10 +485,23 @@ box('stand',5.85,6.25,1.6,2.05,.06,.75,WOOD,.015); tube('lstem',[(6.05,1.8,.75),
 shade('bshade',6.05,1.8,1.08,.21,.13,.27,S4)
 box('art',6.36,6.39,2.6,3.6,1.35,2.05,DARK,.006); box('art2',6.34,6.37,2.65,3.55,1.4,2.0,MOSS,0)
 books_along_y(6.42,3.9,5.1,1.9,4)
-room(110,S4,[(6.05,1.8,1.25,42,.1,WARM),(4.6,3.0,2.3,14,.4,WARM2)])
+room(84,S4,[(6.05,1.8,1.25,42,.1,WARM),(4.6,3.0,2.3,14,.4,WARM2)])
 
+def paper_house(s,at,turn):
+    m=bpy.data.materials.new('mini'); m.use_nodes=True; t=m.node_tree; t.nodes.clear(); g=G(t)
+    g.l(g.bsdf((.90,.885,.85),.75,Specular_IOR_Level=.3),g.n('OutputMaterial').inputs[0])
+    seen=[]
+    for p in PANELS:
+        a_=p.flat*0
+        seen.append(p)
+    T_=Matrix.Translation(at)@Matrix.Rotation(turn,4,'Z')@Matrix.Scale(s,4)@Matrix.Translation((0,-D/2,0))
+    for p in PANELS:
+        p.pose(60)
+        for o in p.objs:
+            if o.name.split('.')[0] in ('w_front','w_back','w_left','w_right','roof_b','roof_f','lip','hood0','deck','door','shut2a','shut2b','shut3','shutLa','shutLb'):
+                c=o.copy(); c.data=o.data.copy(); c.data.materials.clear(); c.data.materials.append(m); sc.collection.objects.link(c); c.matrix_world=T_@p.M; c.name='mini'
 # the curtain in the large window: pleats, and a breeze at its free edge
-CURT=material('curtain',lambda g:(lambda d,t:g.mixs(.45,d,t))(g.bsdf((.78,.72,.60),.95),(lambda x:(x.inputs['Color'].__setattr__('default_value',(.85,.74,.55,1)),x.outputs[0])[1])(g.n('BsdfTranslucent'))),'clear')
+CURT=material('curtain',lambda g:(lambda d,t:g.mixs(.10,d,t))(g.bsdf((.050,.040,.034),.95,bump=((g.noise(g.obj(),40,3,.6),.3,.008),)),(lambda x:(x.inputs['Color'].__setattr__('default_value',(.20,.11,.06,1)),x.outputs[0])[1])(g.n('BsdfTranslucent'))),'clear')
 CNX,CNZ=60,24
 def curtain_co(f):
     V=[]
@@ -570,6 +589,11 @@ def roof_line(panel,y0,z0,y1,z1,v,seed,w=.034):
     n=Vector((0,y1-y0,z1-z0)).normalized().cross(Vector((1,0,0))); n=-n if n.z>0 else n
     stroke([a,b],w,panel=panel,off=n,seed=seed)
 for v in (.035,.955): roof_line(roofF,YR,HR,YE,ZE,v,7+v)
+for v in (.80,.52): roof_line(roofF,YR,HR,YE,ZE,v,11+v,.022)
+for fx in (.24,.46):
+    x_=lerp(RX0,RX1,fx); off_=Vector((0,YE-YR,ZE-HR)).normalized().cross(Vector((1,0,0))); off_=-off_ if off_.z>0 else off_
+    base_=lambda v,x_=x_:Vector((x_,lerp(YR,YE,v),lerp(HR,ZE,v)+.012-T*1.3*1.12))
+    stroke([base_(.05),base_(.95)],.022,panel=roofF,off=off_,seed=int(fx*90))
 for v in (.05,.95): roof_line(roofB,D+.12,HW-.11,YR,HR,v,3+v)
 # the first line, on the pad beside the eave fold, and the marks an architect leaves
 FLAT_EAVE=None
@@ -578,7 +602,8 @@ def draw_marks(ey):
     stroke([(-9.5,0,.002),(-7.2,0,.002)],.016,seed=33); stroke([(-9.5,D,.002),(-7.2,D,.002)],.016,seed=34)
     for r,s in ((1.05,50),(.86,51),(.12,52)):                 # a tree, as a plan shows one
         stroke([(TREE.x+r*math.cos(q)*(1+.05*mnoise.noise(Vector((q*2,s,0)))),TREE.y+r*math.sin(q)*(1+.05*mnoise.noise(Vector((q*2,s,3)))),.002) for q in np.linspace(.2,6.7,70)],.032 if r>1 else .022,seed=s)
-TREE=Vector((7.6,7.6,0))
+TREE=Vector((9.7,1.6,0))
+paper_house(.066,(TX+.05,TY,TZ),.62)
 # where the eave crease lies while everything is flat
 for p in PANELS: p.pose(0)
 EAVE=lip.M@Vector((0,YE,ZE))
@@ -760,11 +785,11 @@ def m_mist(g):
     edge=g.math('MULTIPLY',g.fit(g.math('ABSOLUTE',x),.5,1.,1.,0.),g.fit(g.math('ABSOLUTE',y),0.,1.,1.,0.))
     k=g.n('Value'); k.name='K'; k.outputs[0].default_value=0
     a=g.math('MULTIPLY',g.math('MULTIPLY',g.fit(n,.46,.72),edge),k.outputs[0])
-    em=g.n('Emission'); em.inputs['Color'].default_value=(.33,.45,.44,1)
+    em=g.n('Emission'); em.inputs['Color'].default_value=(.22,.31,.50,1)
     return g.mixs(a,g.clear(),em.outputs[0])
 MIST=material('mist',m_mist,None)
 mists=[]
-for (cx_,cy_,cz_,sx,sz) in ((-2.2,-4.2,.10,6.5,.28),(-4.0,-5.8,.06,5.5,.22),(12,22,.9,26,1.3),(-18,24,1.0,22,1.5)):
+for (cx_,cy_,cz_,sx,sz) in ((-14,-3,.3,9,.5),(8,-6,.25,8,.4),(-2.2,-4.2,.10,6.5,.28),(-4.0,-5.8,.06,5.5,.22),(12,22,.9,26,1.3),(-18,24,1.0,22,1.5)):
     o=mesh_ob('mist',[(-1,-1,0),(1,-1,0),(1,1,0),(-1,1,0)],[(0,1,2,3)],MIST); o.location=(cx_,cy_,cz_); o.scale=(sx,sz,1); o.rotation_euler=(math.pi/2,0,.55 if cz_>.5 else .45); o.visible_shadow=False; mists.append(o)
 # birches
 def m_bark(g):
@@ -790,7 +815,7 @@ def leaf_cluster(seed,n=26):
     me=bpy.data.meshes.new('lc'); me.from_pydata([tuple(v) for v in V],[],F); me.materials.append(LEAVES[seed%2]); return me
 CLUST=[leaf_cluster(400+i) for i in range(10)]
 TREES=[]
-def birch(base,h,seed,trunkr=.13,nleaf=520,bend=.35):
+def birch(base,h,seed,trunkr=.13,nleaf=520,bend=.35,spread=.23):
     R=random.Random(seed); base=Vector(base)
     empty=link(bpy.data.objects.new('birch',None)); empty.location=base
     coll=sc.collection
@@ -800,7 +825,7 @@ def birch(base,h,seed,trunkr=.13,nleaf=520,bend=.35):
     add(tube('trunk',[trunk_p(i/n) for i in range(n+1)],[trunkr*(1-.9*(i/n)**1.1)+.006+(.04 if i==0 else 0) for i in range(n+1)],BARK,14))
     tips=[]
     for i in range(22):
-        t=lerp(.34,.98,(i+R.random()*.6)/22); p=trunk_p(t); az=i*2.4+R.uniform(-.4,.4); L=h*.23*(1.15-t)+.35; up=R.uniform(.5,1.1)
+        t=lerp(.34,.98,(i+R.random()*.6)/22); p=trunk_p(t); az=i*2.4+R.uniform(-.4,.4); L=h*spread*(1.15-t)+.35; up=R.uniform(.5,1.1)
         pts=[p]; q=p.copy(); d=Vector((math.cos(az),math.sin(az),up)).normalized()
         for k in range(6):
             d=(d+Vector((R.uniform(-.2,.2),R.uniform(-.2,.2),-.20))).normalized(); q=q+d*(L/6); pts.append(q.copy())
@@ -813,13 +838,13 @@ def birch(base,h,seed,trunkr=.13,nleaf=520,bend=.35):
     tips+=[trunk_p(1.0),trunk_p(.95)]*4
     for i in range(nleaf):
         p=R.choice(tips)+Vector((R.uniform(-.1,.1),R.uniform(-.1,.1),R.uniform(-.1,.1)))
-        o=bpy.data.objects.new('lv',R.choice(CLUST)); coll.objects.link(o); o.parent=empty; o.location=p; o.rotation_euler=(R.uniform(-.4,.4),R.uniform(-.4,.4),R.random()*6.28); s=R.uniform(.7,1.15); o.scale=(s,s,s)
+        o=bpy.data.objects.new('lv',R.choice(CLUST)); coll.objects.link(o); o.parent=empty; o.location=p; o.rotation_euler=(R.uniform(-.4,.4),R.uniform(-.4,.4),R.random()*6.28); s=R.uniform(1.0,1.6); o.scale=(s,s,s)
     TREES.append((empty,wipe_d(base+Vector((0,0,1))),base))
     return empty
-birch(TREE,10.4,3,.17,1400)
-birch((9.6,9.2,-.1),6.4,8,.09,420,.25)
-birch((13.5,13.5,-.1),7.8,12,.12,420)
-birch((-13.5,17.0,-.1),7.0,19,.11,360)
+birch((9.7,1.6,-.12),7.8,3,.17,2400,.3,.36)
+birch((11.6,6.0,-.12),9.0,8,.18,2600,.3,.34)
+birch((8.6,9.6,-.12),8.0,12,.15,2000,.35,.34)
+birch((15.5,10.5,-.12),7.0,19,.13,1400,.3,.36)
 # the far edge of the meadow: soft crowns of many small flat leaves
 def crown(seed):
     R=random.Random(seed); V=[];F=[]
@@ -839,8 +864,8 @@ FARM=material('far',m_far,None)
 CROWNS=[crown(500+i) for i in range(6)]
 FAR=[]
 farC=bpy.data.collections.new('far'); sc.collection.children.link(farC)
-for i in range(230):
-    if i<170: ang_=rnd.uniform(-.35,1.85); dist=rnd.uniform(70,120)          # behind the house, seen from the last camera
+for i in range(330):
+    if i<270: ang_=rnd.uniform(-.35,1.85); dist=rnd.uniform(70,120)          # behind the house, seen from the last camera
     else: ang_=rnd.uniform(-2.4,-.35); dist=rnd.uniform(80,150)
     x=-4+math.sin(ang_)*dist; y=math.cos(ang_)*dist
     s=rnd.uniform(.55,1.25)*(1+.45*max(0,mnoise.noise(Vector((ang_*4,0,0)))))
@@ -863,6 +888,8 @@ sky=g.mix(up,rgb('hor',(.6,.64,.62)),rgb('mid',(.5,.56,.58)))
 sky=g.mix(top,sky,rgb('zen',(.38,.45,.50)))
 cl=g.noise(g.scale(tc,(1.,1.,3.6)),1.7,6,.62,.4)
 sky=g.mix(g.math('MULTIPLY',g.fit(cl,.42,.68),g.fit(z,.02,.14)),sky,g.mix(1.,sky,rgb('cloud',(1.3,1.28,1.25)),'MULTIPLY'))
+band=g.math('MULTIPLY',g.fit(z,.045,.17,1.,0.),val('glow',0))
+sky=g.mix(band,sky,(.95,.45,.19))
 room_=g.mix(g.fit(z,.0,.45),(.40,.36,.29),(.62,.62,.62))           # the drawing office, soft and plain
 skyf=g.mix(val('out',0),room_,sky)
 bg=g.n('Background'); g.l(skyf,bg.inputs[0]); g.l(val('str',1),bg.inputs[1]); o_=g.n('OutputWorld'); g.l(bg.outputs[0],o_.inputs[0])
@@ -901,13 +928,37 @@ def spline(f,get):
         return np.where(a*b<=0,0,2*a*b/np.where(a+b==0,1,a+b))        # no overshoot
     u2,u3=u*u,u*u*u
     return (2*u3-3*u2+1)*P[i]+(u3-2*u2+u)*h*slope_(i)+(-2*u3+3*u2)*P[i+1]+(u3-u2)*h*slope_(i+1)
+END=[(66,(-13.0,-13.6,4.0),(-.9,1.6,1.65),44,.17,-.02,.03),
+     (78,(-9.4,-13.6,1.75),(-2.0,1.0,1.55),40,.08,-.01,.05),
+     (90,(-5.6,-10.6,.92),(-3.3,.4,1.30),38,.07,0,.04),
+     (100,(-4.8,-8.6,1.00),(-3.9,.3,1.30),39,.05,0,.02),
+     (110,(-4.55,-6.9,1.5),(-4.1,.4,1.5),40,.035,0,-.04),
+     (119,(-4.42,-5.75,1.74),(-4.14,.5,1.74),40,.03,0,-.078)]
+if TALL:
+    END=[(66,(-24.0,-12.0,6.0),(.4,1.6,1.8),48,.20,0,0),
+         (78,(-12.0,-18.0,2.0),(-1.6,1.0,1.8),42,.08,0,.03),
+         (90,(-5.2,-13.0,1.0),(-3.0,.4,1.5),38,.07,0,.03),
+         (100,(-4.2,-10.4,1.1),(-3.5,.3,1.45),39,.05,0,.02),
+         (110,(-3.8,-8.0,1.3),(-3.6,.4,1.45),40,.035,0,0),
+         (119,(-3.65,-6.4,1.9),(-3.55,.5,1.9),40,.03,0,-.055)]
 def camera(f):
-    pos=Vector(spline(f,lambda k:k[1])); look=Vector(spline(f,lambda k:k[2])); lens=float(spline(f,lambda k:[k[3]])[0]); ap=float(spline(f,lambda k:[k[4]])[0])
+    global KEY
+    def read(keys):
+        global KEY
+        keep=KEY; KEY=keys
+        v=[np.array(spline(f,lambda k,j=j:k[j] if j in (1,2) else [k[j]]),float) for j in range(1,7)]
+        KEY=keep; return v
+    w=step(f,66,76); A=read(KEY) if w<1 else None; B=read(END) if w>0 else None
+    v=A if w==0 else B if w==1 else [a*(1-w)+b*w for a,b in zip(A,B)]
+    pos=Vector(v[0]); look=Vector(v[1]); lens=float(v[2][0]); ap=float(v[3][0])
+    # pulling out from the first fold, the eye stays on the rule so the sheet is never blank
+    hold=math.sin(math.pi*max(0,min(1,(f-10)/8)))
+    look=look.lerp(Vector((-4.2,EAVE.y+.35,0)),.62*hold)
     co.location=pos; co.rotation_euler=(look-pos).to_track_quat('-Z','Y').to_euler(); cam.lens=lens
-    cam.shift_x=float(spline(f,lambda k:[k[5]])[0]); cam.shift_y=float(spline(f,lambda k:[k[6]])[0])
+    cam.shift_x=float(v[4][0]); cam.shift_y=float(v[5][0])
     cam.sensor_fit='VERTICAL' if TALL else 'HORIZONTAL'; cam.sensor_height=36
     foc=(look-pos).length
-    if f>70: foc=lerp(foc,(Vector((-4.5,0,1.6))-pos).length,step(f,70,95))
+    if f>70: foc=lerp(foc,(Vector((TX,TY,TZ+.1))-pos).length,step(f,88,110))
     cam.dof.focus_distance=foc; cam.dof.aperture_fstop=max(.02,lens/1000/ap)
 
 LATER=[]
@@ -922,7 +973,7 @@ def setup(f):
     # the first fold: the eave of the sheet stands up in the first ten frames, crisp, and stays
     lip.M=lip.parent.M@rot(lip.point,'X',math.radians(-63.8)*(1-lerp(.10,1.,fold(f,1,11))))
     for o in lip.objs: o.matrix_world=lip.M
-    R=-10 if f<=45 else lerp(0,31,(f-45)/33) if f<78 else lerp(31,110,step(f,78,90)) if f<90 else 250
+    R=-10 if f<=45 else lerp(0,31,(f-45)/33) if f<=66 else lerp(lerp(0,31,21/33),75,step(f,66,76)) if f<76 else 250
     wipe_R(R)
     for o,panel,d in RISE:
         k=smooth((R-d)/1.6); o.hide_render=k<=.001
@@ -942,9 +993,10 @@ def setup(f):
         for c in e.children: c.hide_render=k<=.002; c['g']=col; c.update_tag()
         e.location=(b.x,b.y,b.z)
     for o,sz in FAR:
-        k=step(f,56,80); o.hide_render=k<=0.001; o.scale=(sz*k,sz*k,sz*k)
-    MIST.node_tree.nodes['K'].outputs[0].default_value=.55*step(f,84,106)
-    for o in mists: o.hide_render=f<84
+        k=step(f,60,73); o.hide_render=k<=0.001; o.scale=(sz*k,sz*k,sz*k)
+    MIST.node_tree.nodes['K'].outputs[0].default_value=.42*step(f,76,92)*(1-.6*step(f,100,116))
+    for o in mists: o.hide_render=f<76
+    GLASS.node_tree.nodes['SHEEN'].outputs[0].default_value=lerp(lerp(.08,.20,step(f,70,86)),.035,step(f,98,118))
     for o,d in LATER: o.hide_render=R<d
     sink=step(f,57,72)          # the pad settles away just behind the front, so the grass can stand
     PLINTH.hide_render=f<60
@@ -952,23 +1004,23 @@ def setup(f):
     for o in DESKPROPS: o.location.z=-.5*step(f,68,84); o.hide_render=f>=84
     curtain.data.vertices.foreach_set('co',np.array(curtain_co(f),np.float32).ravel()); curtain.data.update()
     # evening
-    day=step(f,52,80)          # the office becomes outdoors
-    dusk=step(f,76,100)
+    day=step(f,52,74)          # the office becomes outdoors
+    dusk=step(f,72,96)
     setw('out',day)
-    hor=mixc((.66,.69,.66),(.37,.48,.44),dusk); mid=mixc((.55,.61,.62),(.215,.31,.33),dusk); zen=mixc((.40,.47,.53),(.095,.155,.195),dusk)
-    setw('hor',hor); setw('mid',mid); setw('zen',zen); setw('cloud',mixc((1.3,1.3,1.28),(.70,.76,.78),dusk))
+    hor=mixc((.66,.69,.66),(.25,.34,.54),dusk); mid=mixc((.55,.61,.62),(.085,.17,.40),dusk); zen=mixc((.40,.47,.53),(.022,.055,.19),dusk)
+    setw('hor',hor); setw('mid',mid); setw('zen',zen); setw('cloud',mixc((1.3,1.3,1.28),(.72,.76,.90),dusk)); setw('glow',step(f,76,96))
     strength=lerp(lerp(.50,.95,day),1.05,dusk); setw('str',strength)
     # the desk's far haze is whatever the wall or sky is at eye level, so there is never a hard horizon
     GROUND.node_tree.nodes['HAZE'].inputs['Color'].default_value=(*(c*strength for c in mixc((.40,.36,.29),hor,day)),1)
-    sun.energy=lerp(lerp(5.2,2.1,day),.16,dusk); sun.color=mixc(mixc((1.,.90,.74),(1.,.955,.90),day),(.55,.72,.75),dusk); sun.angle=math.radians(lerp(lerp(1.6,14,day),30,dusk))
-    al.energy=lerp(lerp(900,3200,day),1500,dusk); al.color=mixc((.90,.94,1.),(.55,.74,.76),dusk)
+    sun.energy=lerp(lerp(5.2,2.1,day),.14,dusk); sun.color=mixc(mixc((1.,.90,.74),(1.,.955,.90),day),(.62,.72,.92),dusk); sun.angle=math.radians(lerp(lerp(1.6,14,day),30,dusk))
+    al.energy=lerp(lerp(900,3200,day),1500,dusk); al.color=mixc((.90,.94,1.),(.68,.74,.90),dusk)
     for m in (FARM,):
-        m.node_tree.nodes['AIR'].inputs['Color'].default_value=(*mixc((.40,.47,.45),(.12,.19,.18),dusk),1)
+        m.node_tree.nodes['AIR'].inputs['Color'].default_value=(*mixc((.40,.47,.45),(.085,.13,.24),dusk),1)
     for f_on,ls,mat in ROOMS:
         k=step(f,f_on,f_on+2.5)
         for l,e in ls: l.energy=e*k*3.6
         mat.node_tree.nodes['E'].inputs['Strength'].default_value=2.4*k
-    sc.view_settings.exposure=lerp(lerp(arg('ex',.12),-.12,day),.63,dusk)
+    sc.view_settings.exposure=lerp(lerp(lerp(arg('ex',.12),-.12,day),.55,dusk),.22,step(f,100,119))
     camera(f)
 
 def frames():
