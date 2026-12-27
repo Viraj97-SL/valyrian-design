@@ -117,6 +117,9 @@ Read the rows for the few you are considering. Each folder also has `still.webp`
 | `reading-stack` | Cards of cotton paper that stack as the page is scrolled. Each leaves its heading showing, and the heading takes you back to it. |
 | `taken-apart` | A black fountain pen on an ochre desk that comes apart as the page is scrolled. The camera goes in on the engraved nib, pulls back as the barrel comes off and closes on the ink converter. |
 | `travelling-print` | A wall of prints. Choose one and that same picture travels into its own page; go back and it returns to its place. |
+| `contact-sheet` | Your pictures as film strips on a printed sheet on grey board. Ring the keepers and cross out the rest with a grease pencil, then copy or download the list. |
+| `slide-drawer` | Your pictures as mounted slides in an oak drawer on a window sill. The chosen one rises to the window and the light comes through it. |
+| `turning-slats` | Before and after on a row of wooden prisms in a walnut frame. Pull the brass handle and they turn in a wave, brass edges catching the light. |
 | `ink-colophon` | Five thick strokes of paint drawn down on cards, each in one of your colours. Press a card to copy its code; each says whether black or white words read on it. |
 | `tide-footer` | A harbour wall with an enamel board of highs and lows and a tide staff. The water rises to the height it has at this moment, estimated between the turns you give. |
 | `lost-signpost` | A weathered signpost on a misty heath. Its three boards are the pages closest to the address that was typed; when nothing is close it says so and points to the main pages. |
