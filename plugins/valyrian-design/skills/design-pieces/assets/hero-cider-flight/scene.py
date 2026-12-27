@@ -28,29 +28,110 @@ def glass_mat(name, col, ior, rough=0.0, density=None):
     t.links.new(lp.outputs['Is Shadow Ray'], mx.inputs[0]); t.links.new(g.outputs[0], mx.inputs[1]); t.links.new(tr.outputs[0], mx.inputs[2]); t.links.new(mx.outputs[0], o.inputs['Surface'])
     return m
 glass = glass_mat('glass', (.985, .99, .985), 1.47)
-CIDERS = [('Dry', '#fbeb9c'), ('Orchard', '#f6c85a'), ('Vintage', '#e79a34'), ('Perry', '#f8f3c4')]
+CIDERS = [('Dry', '#f3c824'), ('Orchard', '#eda210'), ('Vintage', '#cc6206'), ('Perry', '#e3d650')]
 BZ = .045
 XS = [(-.342, 0), (-.114, -.012), (.114, -.012), (.342, 0)] if TALL else [(-.405, 0), (-.136, -.025), (.136, -.025), (.405, 0)]
 box('board', (.98, .30, .045) if TALL else (1.18, .34, .045), (0, 0, .0225), ash, .016)
-air = glass_mat('air', (1, 1, 1), 1 / 1.36)
-pearl = glass_mat('pearl', (.99, .97, .9), 1.1)
+def nodes(name):
+    m = bpy.data.materials.new(name); m.use_nodes = True; t = m.node_tree; t.nodes.clear()
+    return m, t, t.nodes.new, t.nodes.new('ShaderNodeOutputMaterial')
+
+def thin_glass(name, shine=1.0):
+    """A thin wall: what is behind it stays where it is, and only its reflections show. A solid
+    refracting wall turns grey above the drink and bends the table into the lower half of it."""
+    m, t, N, out = nodes(name)
+    lw = N('ShaderNodeLayerWeight'); lw.inputs['Blend'].default_value = .22
+    fr = N('ShaderNodeMath'); fr.operation = 'MULTIPLY'; fr.inputs[1].default_value = .55 * shine; t.links.new(lw.outputs['Fresnel'], fr.inputs[0])
+    clear = N('ShaderNodeBsdfTransparent'); clear.inputs[0].default_value = (.975, .985, .98, 1)
+    gloss = N('ShaderNodeBsdfGlossy'); gloss.inputs['Roughness'].default_value = .015
+    mx = N('ShaderNodeMixShader'); t.links.new(fr.outputs[0], mx.inputs[0]); t.links.new(clear.outputs[0], mx.inputs[1]); t.links.new(gloss.outputs[0], mx.inputs[2])
+    t.links.new(mx.outputs[0], out.inputs['Surface']); return m
+
+def drink(name, colour, level):
+    """The cider as one body whose colour is set by depth, not by bending light: deep at the base,
+    paler under the surface, richer where the wall turns away, lit from within on the side away
+    from the sun. A little of the room shows through; shadow rays take on its colour."""
+    m, t, N, out = nodes(name)
+    base = Vector(srgb(colour))
+    tc = N('ShaderNodeTexCoord'); sp = N('ShaderNodeSeparateXYZ'); t.links.new(tc.outputs['Object'], sp.inputs[0])
+    def span(source, lo, hi):
+        r = N('ShaderNodeMapRange'); r.inputs[1].default_value = lo; r.inputs[2].default_value = hi; t.links.new(source, r.inputs[0]); return r.outputs[0]
+    ramp = N('ShaderNodeValToRGB'); e = ramp.color_ramp.elements
+    deep = Vector((base.x * .62, base.y * .48, base.z * .3)); pale = base.lerp(Vector((1, .80, .22)), .2)
+    e[0].position = 0; e[0].color = (*deep, 1); e[1].position = 1; e[1].color = (*pale, 1)
+    mid = ramp.color_ramp.elements.new(.55); mid.color = (*base, 1)
+    t.links.new(span(sp.outputs['Z'], .02, level), ramp.inputs[0])
+    lw = N('ShaderNodeLayerWeight'); lw.inputs['Blend'].default_value = .5
+    edge = N('ShaderNodeMix'); edge.data_type = 'RGBA'; edge.blend_type = 'MULTIPLY'
+    f = N('ShaderNodeMath'); f.operation = 'POWER'; f.inputs[1].default_value = 2.2; t.links.new(lw.outputs['Facing'], f.inputs[0]); t.links.new(f.outputs[0], edge.inputs[0])
+    t.links.new(ramp.outputs[0], edge.inputs[6]); edge.inputs[7].default_value = (.62, .42, .25, 1)
+    glow = N('ShaderNodeMapRange'); glow.inputs[1].default_value = -.07; glow.inputs[2].default_value = .07; glow.inputs[3].default_value = .78; glow.inputs[4].default_value = 1.28
+    t.links.new(sp.outputs['X'], glow.inputs[0])
+    core = N('ShaderNodeMapRange'); core.inputs[1].default_value = .0; core.inputs[2].default_value = .75; core.inputs[3].default_value = 1.14; core.inputs[4].default_value = .9
+    t.links.new(lw.outputs['Facing'], core.inputs[0])
+    power = N('ShaderNodeMath'); power.operation = 'MULTIPLY'; t.links.new(glow.outputs[0], power.inputs[0]); t.links.new(core.outputs[0], power.inputs[1])
+    dim = N('ShaderNodeMath'); dim.operation = 'MULTIPLY'; dim.inputs[1].default_value = .98; t.links.new(power.outputs[0], dim.inputs[0])
+    em = N('ShaderNodeEmission'); t.links.new(edge.outputs[2], em.inputs['Color']); t.links.new(dim.outputs[0], em.inputs['Strength'])
+    through = N('ShaderNodeBsdfTransparent'); through.inputs[0].default_value = (*base, 1)
+    body = N('ShaderNodeMixShader'); body.inputs[0].default_value = .16; t.links.new(em.outputs[0], body.inputs[1]); t.links.new(through.outputs[0], body.inputs[2])
+    lp = N('ShaderNodeLightPath'); shade = N('ShaderNodeBsdfTransparent'); shade.inputs[0].default_value = (*(min(1, c * .93 + .03) for c in base), 1)
+    mx = N('ShaderNodeMixShader'); t.links.new(lp.outputs['Is Shadow Ray'], mx.inputs[0]); t.links.new(body.outputs[0], mx.inputs[1]); t.links.new(shade.outputs[0], mx.inputs[2])
+    t.links.new(mx.outputs[0], out.inputs['Surface']); return m
+
+def glowing(name, colour, strength, see=0.0):
+    m, t, N, out = nodes(name)
+    em = N('ShaderNodeEmission'); em.inputs[0].default_value = (*colour, 1); em.inputs[1].default_value = strength
+    tr = N('ShaderNodeBsdfTransparent'); mx = N('ShaderNodeMixShader'); mx.inputs[0].default_value = see
+    t.links.new(em.outputs[0], mx.inputs[1]); t.links.new(tr.outputs[0], mx.inputs[2]); t.links.new(mx.outputs[0], out.inputs['Surface']); return m
+
+wall_glass = thin_glass('wall')
 def bead(where, r, m):
     return lathe('b', [(0, -r), (r * .75, -r * .65), (r, 0), (r * .75, r * .65), (0, r)], m, where, 10)
+def outer(z):  # radius of the tumbler at height z above its foot
+    for (z0, r0), (z1, r1) in zip(PROFILE, PROFILE[1:]):
+        if z <= z1: return r0 + (r1 - r0) * (z - z0) / (z1 - z0)
+    return PROFILE[-1][1]
+PROFILE = [(.022, .0665), (.08, .0752), (.185, .0912), (.265, .1018)]
 GLASSES = []
 for (name, col), (x, y) in zip(CIDERS, XS):
-    parts = [lathe('glass', [(0, 0), (.06, 0), (.067, .006), (.0755, .08), (.092, .185), (.103, .262), (.1022, .268), (.099, .268), (.097, .261), (.086, .185), (.070, .08), (.062, .028), (.052, .022), (0, .021)], glass, (x, y, BZ), 128)]
     level = .19 + random.uniform(-.006, .006)
-    wall_r = .0857 + (level - .185) * .145
-    # the drink reaches a hair INTO the glass: a gap of air between them would mirror instead of showing through
-    parts.append(lathe('liquid', [(0, .0213), (.0527, .0223), (.0629, .0283), (.0709, .08), (.0869, .185), (wall_r + .0012, level), (0, level + .0004)], glass_mat('l' + name, srgb(col), 1.36), (x, y, BZ), 128))
-    for i in range(170):  # the collar of fine bubbles where the drink meets the glass
-        a = random.uniform(0, 6.283); r = wall_r - .0022 - random.random() ** 4 * .016
-        parts.append(bead((x + r * math.cos(a), y + r * math.sin(a), BZ + level + .0012), .0014 + random.random() ** 2 * .002, pearl))
-    for i in range(46):  # a few clinging to the front wall, rising
-        a = random.uniform(-2.6, -.5); z = .04 + random.random() * (level - .05)
-        r = (.0709 + (z - .08) * .1524 if z > .08 else .056 + (z - .028) * .28) - .003
-        parts.append(bead((x + r * math.cos(a), y + r * math.sin(a), BZ + z), .0009 + random.random() ** 2 * .0016, air))
+    base = Vector(srgb(col))
+    parts = [
+        lathe('glass', [(outer(z), z) for z in (.022, .05, .08, .13, .185, .225, .265)], wall_glass, (x, y, BZ), 128),
+        lathe('lip', [(.1018, .265), (.1024, .2672), (.1016, .269), (.1004, .2674), (.1010, .265)], glass, (x, y, BZ), 128),
+        lathe('foot', [(0, 0), (.06, 0), (.0662, .006), (.0668, .02), (.0655, .022), (0, .022)], thin_glass('foot%s' % name, .45), (x, y, BZ), 128),
+    ]
+    R = lambda z: outer(z) - .0022
+    # light that has come down through the drink pools in the thick base
+    parts.append(lathe('pool', [(.050, .0075), (.060, .0095), (.0635, .012), (.060, .0135), (.050, .0115)], glowing('q' + name, base.lerp(Vector((1, .93, .72)), .55), 1.0, .45), (x, y, BZ), 128))
+    parts.append(lathe('heel', [(.0650, .0052), (.0668, .0068), (.0655, .0084), (.0645, .0068), (.0650, .0052)], glowing('h' + name, Vector((1, .97, .9)), .9, .2), (x, y, BZ), 128))
+    parts.append(lathe('liquid', [(0, .0235), (R(.025) - .003, .0235), (R(.03), .03)] + [(R(z), z) for z in (.055, .08, .12, .16)] + [(R(level), level)], drink('d' + name, col, level), (x, y, BZ), 128))
+    # the surface: a thin bright disc and the lit line where it meets the glass
+    parts.append(lathe('top', [(R(level), level), (R(level) * .6, level + .0004), (0, level + .0006)], glowing('s' + name, base.lerp(Vector((1, .84, .3)), .3), .72, .2), (x, y, BZ), 128))
+    r = R(level)
+    parts.append(lathe('line', [(r - .0004, level - .0016), (r + .0012, level), (r - .0004, level + .0016), (r - .002, level)], glowing('m' + name, base.lerp(Vector((1, .97, .82)), .72), 1.25), (x, y, BZ), 128))
+    pearl = glowing('p' + name, base.lerp(Vector((1, .96, .75)), .7), 1.15, .15)
+    for where, half, see in ((-2.30, .048, .82), (-2.12, .011, .7), (-.62, .015, .8)):  # the window, standing upright in the glass
+        vs = []; zs = [.045 + i * .0105 for i in range(21)]
+        for i, z in enumerate(zs):
+            w = half * min(1, math.sin(math.pi * (i + .5) / len(zs)) * 1.6)
+            vs += [(x + (outer(z) + .0004) * math.cos(where + d), y + (outer(z) + .0004) * math.sin(where + d), BZ + z) for d in (-w, w)]
+        parts.append(mesh('shine', vs, [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(len(zs) - 1)], glowing('g%s%d' % (name, int(half * 1000)), (1, .98, .94), 1.15, see), smooth=True))
+    for i in range(110):  # the collar of fine bubbles
+        a = random.uniform(0, 6.283); rr = r - .001 - random.random() ** 4 * .014
+        parts.append(bead((x + rr * math.cos(a), y + rr * math.sin(a), BZ + level + .0016), .0008 + random.random() ** 2 * .0016, pearl))
+    for stream in range(7):  # strings of bubbles rising along the front wall, broken and uneven, larger higher up
+        a = -2.7 + stream * .39 + random.uniform(-.16, .16); z = .035 + random.random() * .07; top = level - random.random() * .05
+        while z < top - .008:
+            a += random.uniform(-.07, .07); grow = (z - .03) / (level - .03)
+            if random.random() < .82:
+                parts.append(bead((x + (R(z) + .0009) * math.cos(a), y + (R(z) + .0009) * math.sin(a), BZ + z), (.0004 + grow * .0008) * random.uniform(.6, 1.5), pearl))
+            z += (.004 + grow * .007) * random.uniform(.5, 2.4)
+    for i in range(70):  # and a few clinging where they formed
+        a = random.uniform(-2.9, -.25); z = .032 + random.random() ** 2 * (level - .05)
+        parts.append(bead((x + (R(z) + .0008) * math.cos(a), y + (R(z) + .0008) * math.sin(a), BZ + z), .00035 + random.random() ** 3 * .0009, pearl))
     GLASSES.append({'name': name, 'x': x, 'y': y, 'parts': parts})
+
 # apples
 def apple(loc, r, c1, c2, seed, tilt=(0, 0, 0)):
     n = 72; prof = []
