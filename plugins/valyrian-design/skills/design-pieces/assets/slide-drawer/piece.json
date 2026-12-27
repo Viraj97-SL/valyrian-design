@@ -1,0 +1,47 @@
+{
+  "id": "slide-drawer",
+  "title": "Slide drawer",
+  "category": "Gallery",
+  "job": "Picture gallery you search and leaf through",
+  "what": "Your pictures as mounted slides in an oak drawer on a window sill. The chosen one rises to the window and the light comes through it.",
+  "touch": "Pick a slide or a divider, type to find one, or use the arrow keys. Press the raised slide to see it whole.",
+  "stage": true,
+  "tech": "A drawer baked in two halves so that live slides stand between them, a CSS transition for the rise, a warm lifted held slide, dividers, search, a shared full view",
+  "tags": [
+    "gallery",
+    "slides",
+    "drawer",
+    "archive",
+    "search",
+    "photographs",
+    "window",
+    "accessible"
+  ],
+  "files": [
+    "gallery.js",
+    "stage-option.js",
+    "slide-drawer.js",
+    "window.webp",
+    "drawer-back.webp",
+    "drawer-front.webp",
+    "mount.webp"
+  ],
+  "size_kb": 82,
+  "sample": {
+    "items": [
+      {
+        "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='200'%3E%3Crect width='300' height='200' fill='%23a9774f'/%3E%3C/svg%3E",
+        "caption": "Sample picture one"
+      },
+      {
+        "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='300'%3E%3Crect width='200' height='300' fill='%235f7b86'/%3E%3C/svg%3E",
+        "caption": "Sample picture two"
+      },
+      {
+        "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Crect width='300' height='300' fill='%237d8a5c'/%3E%3C/svg%3E",
+        "caption": "Sample picture three"
+      }
+    ]
+  },
+  "prompt": "Build a picture gallery that is a drawer of mounted slides on a window sill. It takes a list of pictures, each with an address, an optional larger file, caption, alternative text, group, width and height, and a title that is lettered on the drawer's label.\n\nOBJECT. Bake in a path tracer: a soft window with sea and sky behind a painted frame and a pale sill; an open oak drawer with finger joints, brass knobs and a brass label holder, rendered twice with the same camera as a back half and a front half; and a square-on ivory card slide mount with a clear window. In the page, stand live slides between the two drawer halves, two columns on a narrow box and three on a wide one, four rows deep, each row a little higher and narrower, their pictures behind the mounts.\n\nTHE HELD SLIDE. The chosen slide leaves its slot and rises, in about 550 ms, to hang in front of the window, small enough that the other slides and the label stay in view. The light comes through it: its picture is lifted by about 14 per cent (an option, 1 for none), its card turns warm, a soft amber bloom surrounds it and the edge of the picture glows. Its caption sits on a strip of warm tape. A press or Enter opens it whole, untouched, in a native dialog that returns it on close; a sideways swipe on it changes slide.\n\nFINDING. The pictures may be hundreds: show one drawer page at a time. Card dividers name the groups, or count in tens when there are none. A search box jumps to the first slide whose words match, Enter goes to the next, and the count says how many were found. Previous and Next buttons, arrows left and right by one, up and down by a row, Page keys by a drawer, Home and End.\n\nACCESS. Every slide is a button labelled with its number and words; one status line announces the choice. With reduced motion the slide changes place at once. Offer select, next, previous, find, open, setItems and destroy, a stage colour and events. No animation loop runs."
+}

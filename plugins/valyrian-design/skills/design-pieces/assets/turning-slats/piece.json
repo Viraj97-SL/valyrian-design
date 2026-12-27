@@ -1,0 +1,39 @@
+{
+  "id": "turning-slats",
+  "title": "Turning slats",
+  "category": "Gallery",
+  "job": "Before and after comparison",
+  "what": "Before and after on a row of wooden prisms in a walnut frame. Pull the brass handle and they turn in a wave, brass edges catching the light.",
+  "touch": "Drag the handle or the picture, click either half, or use the arrow keys. It stops anywhere.",
+  "stage": true,
+  "tech": "CSS 3D prisms with a slice of each picture on two faces, shade and cast shadow only while turning, baked limewash, walnut frame and brass knob, a native range input",
+  "tags": [
+    "gallery",
+    "before and after",
+    "comparison",
+    "slider",
+    "shutter",
+    "slats",
+    "renovation",
+    "accessible"
+  ],
+  "files": [
+    "gallery.js",
+    "stage-option.js",
+    "turning-slats.js",
+    "lime.webp",
+    "frame.webp",
+    "knob.webp"
+  ],
+  "size_kb": 140,
+  "sample": {
+    "items": [
+      {
+        "before": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='300'%3E%3Crect width='400' height='300' fill='%23a9774f'/%3E%3C/svg%3E",
+        "after": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='300'%3E%3Crect width='400' height='300' fill='%235f7b86'/%3E%3C/svg%3E",
+        "caption": "Sample pair"
+      }
+    ]
+  },
+  "prompt": "Build a before and after comparison that is a row of turning wooden slats. It takes one pair or a list of pairs, each with a before and an after picture and a caption; the two pictures may differ in size and in light.\n\nOBJECT. A walnut frame hangs on a limewashed wall in a low raking sun, seen straight on (bake the wall, the frame and a brass knob in a path tracer; cut the frame in nine with border-image). Inside stand 9 to 22 slats, each a true triangular prism in CSS 3D: a slice of the before picture on one face, the same slice of the after picture on the next, bare maple on the third. The face towards you lies exactly on the screen plane, so at rest both pictures are true, flat rectangles with no gaps, no shade and no filter. Both pictures cover the window by the same rule. Small brass pins mark the pivots top and bottom.\n\nMOTION. A position from 0 to 1 sets every slat: the slats turn in a wave from the left, each over a length of half the row, eased a little. While a slat turns it shows a bright brass edge on its corners, stands about nine per cent narrower so that dark shows in the gap, is shaded as a face lit from the front left would be, and casts a soft shadow on its neighbour. A click on the left or right half goes to before or after in up to 1.4 s with one animation loop; a horizontal drag on the picture moves the position with the finger and stops anywhere, while vertical swipes still scroll.\n\nCONTROLS AND ACCESS. Under the frame: a Before button, a native range input with the knob as its thumb and a value text such as 40% After, and an After button. Arrows move by five per cent, Page Up and Down by twenty, Home and End go to the ends. With several pairs add Previous, Next, the caption and the position. A button opens both pictures whole in a native dialog. With reduced motion a change is immediate. Offer set, show, next, previous, open, setItems and destroy, a stage colour for the wall, and a change event."
+}

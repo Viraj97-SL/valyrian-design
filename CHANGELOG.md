@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Three picture galleries, a new kind of piece: a contact sheet to ring and cross with wax pencils and export the list, a drawer of slides you can search and hold to the window, and slats that turn one by one from before to after
 - Six page endings, two new kinds of piece: a signpost and a returned letter for pages that were not found, wet paint for a site that is down, an order rail that teaches with a test order, a footer whose water follows the tide, and a colophon that hands over the site's colours
 - Four parts that move with the scroll, a new kind of piece: a fountain pen that comes apart with a close view of the nib, cards that stack, a picture that opens to the whole window, and a print that travels into its own page. With a guide to movement
 

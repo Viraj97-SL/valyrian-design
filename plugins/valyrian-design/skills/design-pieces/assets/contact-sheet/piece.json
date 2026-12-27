@@ -1,0 +1,46 @@
+{
+  "id": "contact-sheet",
+  "title": "Contact sheet",
+  "category": "Gallery",
+  "job": "Picture gallery for choosing favourites",
+  "what": "Your pictures as film strips on a printed sheet on grey board. Ring the keepers and cross out the rest with a grease pencil, then copy or download the list.",
+  "touch": "Pick a pencil and click a frame; click again to clear. Arrows move, R rings, X crosses, O opens the picture.",
+  "stage": true,
+  "tech": "Plain DOM film strips with whole pictures, grease-pencil strokes drawn on canvas with the grain knocked out, baked bench and pencils, a shared full view in a native dialog",
+  "tags": [
+    "gallery",
+    "contact sheet",
+    "photographs",
+    "proofing",
+    "favourites",
+    "lightbox",
+    "film",
+    "accessible"
+  ],
+  "files": [
+    "gallery.js",
+    "stage-option.js",
+    "contact-sheet.js",
+    "bench.webp",
+    "pencil-red.webp",
+    "pencil-white.webp"
+  ],
+  "size_kb": 72,
+  "sample": {
+    "items": [
+      {
+        "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='200'%3E%3Crect width='300' height='200' fill='%23a9774f'/%3E%3C/svg%3E",
+        "caption": "Sample picture one"
+      },
+      {
+        "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='300'%3E%3Crect width='200' height='300' fill='%235f7b86'/%3E%3C/svg%3E",
+        "caption": "Sample picture two"
+      },
+      {
+        "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Crect width='300' height='300' fill='%237d8a5c'/%3E%3C/svg%3E",
+        "caption": "Sample picture three"
+      }
+    ]
+  },
+  "prompt": "Build a picture gallery that looks and works like a photographer's contact sheet. It takes a list of pictures, each with an address, an optional larger file, caption, alternative text, width and height; any number from three to forty and more, any shape.\n\nOBJECT. A sheet of warm off-white paper with real tooth lies on a plain grey board lit by a low warm sun from the left (bake the bench and the two pencils in a path tracer and save them as small WebP files). On the sheet the pictures sit in film strips: black film, two rows of rounded sprocket holes, yellow frame numbers in the rebate, captions typed on the paper below. Each frame is three by two and shows the whole picture, never cropped, never filtered, never glossed over. Three frames to a strip on a phone, up to six on a wide screen, choosing the count that leaves the fewest blank places. Room for each frame is reserved before pictures load.\n\nMARKS. Below the sheet lie two thin, matt, paper-wrapped china markers, red and white, and a loupe; they are a three-way choice: Ring, Cross, Look. With Ring or Cross chosen, pressing a frame draws that mark with a hand: draw on a canvas over the frame, about 420 ms, a slightly uneven stroke a little wider than the frame, with tiny holes knocked out of it where the wax missed the paper. Pressing again clears it; the other mark replaces it. Show how many are ringed and crossed, announce each change, and offer Copy list and Download list with number, caption and address. If the clipboard is refused, show the list in a selected text box.\n\nFULL VIEW. Look, or the O key, grows the picture from its frame into a native dialog and returns it there on close, with arrows, swipe, pull down to close, Escape, Ring and Cross buttons, the caption and the position.\n\nACCESS. One Tab stop into the frames, arrows move between them, Home and End, R rings, X crosses, Delete clears. Every frame's label says its number, alternative text and mark. With reduced motion, marks and pictures appear at once. Offer marks, setMark, export, open, setItems and destroy, a stage colour in place of the wood, and events for each mark."
+}
