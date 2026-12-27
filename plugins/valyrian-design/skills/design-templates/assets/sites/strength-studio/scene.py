@@ -2,7 +2,7 @@
 
 Run:  python scene.py --shot hero --font big-shoulders-900.ttf --out renders [--w 1800 --h 1150 --spp 160]
 The font is Big Shoulders at weight 900, instanced from fonts/bigshoulders.woff2 with fontTools.
-Shots: hero, hero-phone, macro, bells, disc-red, disc-yellow, disc-grey, disc-white.
+Shots: hero, hero-phone, macro, bells, rack, chalk, spr-* (bar loader parts), disc-red, disc-yellow, disc-grey, disc-white.
 """
 import bpy, bmesh, math, random, sys, os
 from mathutils import Vector, Matrix
@@ -327,12 +327,13 @@ def hero(phone=False):
     crumbs((.13, -.08, .3), (.2, .12, .15), 500, .00035, .0014, chalk, ground=False)
     puff((.04, .14, .24), (.34, .22, .30), 20, 1.3)
     puff((-.22, .08, .12), (.34, .2, .15), 14, 4.2)
+    flag((-1.33, 0, .2), (.66, -.48, .55), .48)        # holds the far plates back behind the headline
     world((.35, .33, .32), .35)
     sun((.66, -.48, .55), 5.0, .9)                      # hard key from the right, a window's edge
     area((-1.0, .9, 1.0), (.0, .1, .25), .25, 26)        # back light through the dust
     area((.2, -1.8, .9), (0, 0, .2), 1.6, 6, (.86, .9, 1))
     if phone:
-        camera((1.30, -1.14, .50), (.10, 0, .36), 58, 2.6, (.09, -.11, .30))
+        camera((1.30, -1.14, .50), (.12, 0, .29), 70, 2.8, (.09, -.11, .30))
     else:
         camera((1.18, -1.04, .44), (.07, 0, .262), 47, 2.8, (.09, -.11, .30), shift=(-.215, .025))
 
@@ -378,6 +379,119 @@ def bells():
     sun((-.55, -.5, .62), 3.6, .7)
     camera((.36, -1.95, .56), (.015, 0, .17), 62, 4.5, (0, -.11, .12))
 
+def flag(point, direction, size, dist=1.5):
+    """A black card off camera that throws a shadow, as a photographer would, to hold one thing back."""
+    d = Vector(direction).normalized()
+    bm = bmesh.new(); bmesh.ops.create_grid(bm, x_segments=1, y_segments=1, size=size)
+    o = mesh('flag', bm, matte('black-card', (0, 0, 0)))
+    o.location = Vector(point) + d * dist
+    o.rotation_euler = d.to_track_quat('Z', 'Y').to_euler()
+    o.visible_camera = o.visible_glossy = o.visible_diffuse = False
+
+def box(name, size, loc, mat, edge=.004):
+    bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1)
+    for v in bm.verts: v.co.x *= size[0]; v.co.y *= size[1]; v.co.z *= size[2]
+    o = mesh(name, bm, mat); o.location = loc; bevel(o, edge); return o
+
+def rack():
+    before = set(sc.collection.objects)
+    barbell(0.0)
+    group = link(bpy.data.objects.new('lift', None)); group.location = (.65, 0, .90)
+    for o in set(sc.collection.objects) - before - {group}:
+        if o.parent is None: o.parent = group
+    frame = paint('frame', lin('#1C1C1E'), chip=.69, chalk=.64, gloss=.42)
+    hook = paint('hook', lin('#D8260F'), chip=.69, chalk=.66)
+    hole = matte('hole', (.001, .001, .001))
+    for side in (-.54, .54):
+        box('upright', (.075, .075, 2.3), (side, .085, 1.15), frame)
+        box('foot', (.09, .75, .06), (side, .2, .03), frame)
+        for i in range(34):
+            o = lathe_x('hole', [(0, .011), (.002, .010), (.002, .0001)], hole, 32, (side, .0465, .32 + i * .056))
+            o.rotation_euler = (0, 0, -math.pi / 2)
+        box('jback', (.085, .02, .2), (side, .038, 1.05), hook)
+        box('jseat', (.085, .09, .02), (side, -.012, 1.10), hook)
+        box('jlip', (.085, .018, .06), (side, -.052, 1.125), hook)
+    box('top', (1.16, .075, .075), (0, .085, 2.3), frame)
+    floor(); backwall(.9, wall(lin('#D79A06')))
+    crumbs((0, -.1), (.35, .15), 500, .0006, .004, matte('chalk', (.82, .8, .75)))
+    world((.4, .38, .36), .35)
+    sun((.7, -.45, .5), 4.6, .9)
+    area((-1.2, -.6, 1.6), (0, 0, 1), .8, 8, (.86, .9, 1))
+    camera((1.62, -1.85, 1.44), (.06, 0, .96), 47, 3.5, (.45, -.1, 1.12))
+
+def rope(centre, turns, r0, gap, mat):
+    n = int(turns * 420)
+    path = []
+    for i in range(n):
+        a = i / n * turns * 2 * math.pi
+        r = r0 + gap * a / (2 * math.pi)
+        path.append(Vector((centre[0] + r * math.cos(a), centre[1] + r * math.sin(a), .022)))
+    # a loose tail leaving the coil
+    end, tangent = path[-1], (path[-1] - path[-2]).normalized()
+    for i in range(1, 260):
+        t = i / 260
+        path.append(end + tangent * (t * .45) + Vector((-t * t * .12, t * t * .05, 0)))
+    for k in range(3):
+        cu = bpy.data.curves.new('rope', 'CURVE'); cu.dimensions = '3D'; cu.bevel_depth = .0105; cu.bevel_resolution = 4; cu.use_fill_caps = True
+        sp = cu.splines.new('POLY'); sp.points.add(len(path) - 1)
+        length = 0
+        for i, p in enumerate(path):
+            if i: length += (p - path[i - 1]).length
+            tg = (path[min(i + 1, len(path) - 1)] - path[max(i - 1, 0)]).normalized()
+            side = tg.cross(Vector((0, 0, 1))).normalized()
+            a = length * 62 + k * 2 * math.pi / 3
+            q = p + side * math.cos(a) * .0088 + Vector((0, 0, math.sin(a) * .0088))
+            sp.points[i].co = (*q, 1)
+        cu.materials.append(mat); link(bpy.data.objects.new('rope', cu))
+
+def chalk_from_above():
+    chalk = matte('chalk', (.83, .81, .76))
+    g = G('rope'); v = g.obj()
+    g.put('Base Color', g.mix(g.step(g.noise(v, 30, 8, .7), .35, .68), lin('#8C744F'), lin('#CBB68C')))
+    g.put('Roughness', .92); g.l(g.bump(g.noise(g.scaled(v, (1, 1, 1)), 420, 4), .0022), g.b.inputs['Normal'])
+    rope((-.25, .03), 4.2, .075, .046, g.m)
+    cm = G('block'); cm.put('Base Color', (.84, .82, .77)); cm.put('Roughness', .95)
+    cm.l(cm.bump(cm.noise(cm.obj(), 70, 8, .75), .006), cm.b.inputs['Normal'])
+    for loc, size, turn in (((.17, .09, .028), (.11, .075, .055), .4), ((.31, -.02, .028), (.11, .075, .055), -.5), ((.20, -.11, .018), (.05, .06, .035), 1.1)):
+        o = box('block', size, loc, cm.m, .009); o.rotation_euler = (0, 0, turn)
+    crumbs((.2, -.04), (.1, .08), 1500, .0006, .006, chalk)
+    crumbs((.22, -.13), (.05, .04), 90, .006, .016, chalk)
+    crumbs((0, 0), (.4, .25), 700, .0004, .002, chalk)
+    floor()
+    world((.4, .4, .42), .3)
+    sun((-.75, .4, .42), 4.4, .8)
+    camera((0, -.34, 1.25), (0, -.01, 0), 62, 3.5, (.18, .02, .04))
+
+PPM = 800   # pixels per metre in every bar-loader sprite
+SPR = {'25': (.225, .058, 'red'), '20': (.225, .048, 'grey'), '15': (.190, .040, 'yellow'), '10': (.160, .036, 'white'),
+       '5': (.120, .030, 'red'), '2.5': (.096, .022, 'grey'), '1.25': (.078, .018, 'yellow')}
+
+def sprite(which):
+    """Parts of the bar loader, seen from 30 degrees off side on, with no perspective so they stack exactly."""
+    st = steel('sleeve', .62, .24); dk = steel('collar', .32, .36)
+    w, h, at = .32, .48, (0, 0, 0)
+    if which == 'bar':
+        w, h, at = .70, .10, (.12, 0, 0)
+        lathe_x('shaft', [(-.30, .0138), (-.02, .0138)], st, 96)
+        bevel(lathe_x('inner', [(-.035, .016), (-.03, .034), (.004, .034), (.008, .030), (.012, .030)], st, 128), .0015)
+        bevel(lathe_x('sleeve', [(.012, .0248), (.395, .0248), (.398, .022), (.399, .014), (.394, .012), (.394, .0001)], st, 128), .001)
+    elif which == 'clamp':
+        lathe_x('stub', [(0, .0249), (.09, .0249)], st, 128)
+        bevel(lathe_x('clamp', [(0, .027), (0, .040), (.008, .046), (.040, .046), (.048, .040), (.048, .027)], dk, 128), .0015)
+    else:
+        R, T, colour = SPR[which]
+        hexc = {'red': '#D8260F', 'yellow': '#FFBC00', 'grey': '#55555A', 'white': '#EDE8DC'}[colour]
+        dark = colour in ('yellow', 'white')
+        lm = paint('lettering', lin('#171717' if dark else '#F1ECE0'), chip=.72, chalk=.8)
+        plate(0, R, T, paint(colour, lin(hexc), chip=.69, chalk=.63), lm, which + ' KG', z=0)
+    world((.45, .45, .47), .55)
+    sun((.15, -.7, .7), 3.6, 4)
+    a = math.radians(30)
+    c = bpy.data.cameras.new('c'); c.type = 'ORTHO'; c.ortho_scale = max(w, h)
+    o = link(bpy.data.objects.new('c', c)); o.location = Vector(at) + Vector((math.sin(a), -math.cos(a), 0)) * 3; aim(o, at); sc.camera = o
+    sc.render.film_transparent = True
+    sc.render.resolution_x, sc.render.resolution_y = round(w * PPM), round(h * PPM)
+
 def disc(colour):
     """One plate seen square on, on a clear ground, for the marquee. The page paints the words on it."""
     R = .225
@@ -391,7 +505,7 @@ def disc(colour):
     o = link(bpy.data.objects.new('c', c)); o.location = (2, 0, 0); aim(o, (0, 0, 0)); sc.camera = o
     sc.render.film_transparent = True
 
-{**{'disc-' + k: (lambda k=k: disc(k)) for k in ('red', 'yellow', 'grey', 'white')}, 'hero': hero, 'hero-phone': lambda: hero(True), 'macro': macro, 'bells': bells}[SHOT]()
+{**{'disc-' + k: (lambda k=k: disc(k)) for k in ('red', 'yellow', 'grey', 'white')}, 'hero': hero, 'rack': rack, 'chalk': chalk_from_above, **{'spr-' + k: (lambda k=k: sprite(k)) for k in ['bar', 'clamp', *SPR]}, 'hero-phone': lambda: hero(True), 'macro': macro, 'bells': bells}[SHOT]()
 os.makedirs(OUT, exist_ok=True)
 sc.render.image_settings.file_format = 'PNG'
 sc.render.filepath = os.path.abspath(f'{OUT}/{SHOT}.png')
