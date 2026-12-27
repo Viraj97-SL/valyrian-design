@@ -1,0 +1,46 @@
+{
+  "id": "tracing-compare",
+  "title": "Tracing compare",
+  "category": "Content",
+  "job": "Compare two options and show only what differs",
+  "what": "Two sheets of tracing paper lie on a lit light table, one for each option. Slide them together and everything that matches falls on itself and turns to pencil, leaving only the differences in blue and red. A plain table underneath says the same.",
+  "touch": "Press Differences only, move the slider, or drag the upper sheet across.",
+  "stage": true,
+  "tech": "DOM and CSS only: multiply blending for the paper, one ResizeObserver, a native range input, a real table",
+  "tags": [
+    "comparison",
+    "table",
+    "plans",
+    "pricing",
+    "paper",
+    "light table",
+    "accessible"
+  ],
+  "files": [
+    "stage-option.js",
+    "tracing-compare.js",
+    "schibstedgrotesk-OFL.txt",
+    "schibstedgrotesk.woff2"
+  ],
+  "size_kb": 75,
+  "sample": {
+    "title": "Plans",
+    "names": [
+      "Basic",
+      "Full"
+    ],
+    "rows": [
+      {
+        "label": "Visits each year",
+        "a": "2",
+        "b": "6"
+      },
+      {
+        "label": "Reply time",
+        "a": "Same day",
+        "b": "Same day"
+      }
+    ]
+  },
+  "prompt": "Build a two-option comparison as two sheets of tracing paper on a light table, in one ES module with no library. Options: a title, two names, and rows of label, first value, second value. All words are set as text, never as markup.\n\nTHE TABLE. An aluminium frame with a soft metal gradient round a warm white panel that is brightest in the middle, in a dim slate room with a faint glow round the frame.\n\nTHE SHEETS. Off-white paper with short fibres drawn once on a canvas, a strip of tape, two registration crosses, a soft shadow, and mix-blend-mode multiply so the lower sheet reads through the upper one. Each sheet has the labels on the left and a value column on the right. Where the values differ, the value cell has two lines: the first option in dark blue on the upper line, the second in dark red on the lower, and each sheet shows only its own while the other line stays invisible but keeps its space. Where they match, both sheets print the same words in the same place. So both sheets have identical geometry.\n\nMOTION. One number from 0 to 1. At 0 the sheets lie side by side, tilted about one degree. At 1 they lie exactly on each other and square. Under 640 px wide the second sheet starts below the first, slides up over it, and the table closes up after it. In the last quarter of the travel, matching rows fade to a pencil grey that still passes 4.5:1 and differing rows gain a short black bar in the margin. Buttons glide in 0.9 s with a slight overshoot.\n\nCONTROL. Above the table: a Side by side button, a native range, a Differences only button. The upper sheet can also be dragged; on a phone only with a mouse or pen, so a finger still scrolls. The sheets are hidden from screen readers. Below them is a real table with row and column headers, matching values merged and marked both, differing values in bold. Announce once how many rows differ. With reduced motion nothing glides. destroy() removes everything."
+}

@@ -1,0 +1,27 @@
+{
+  "id": "cookie-choice",
+  "title": "Cookie choice",
+  "category": "Feedback",
+  "job": "Ask about optional cookies honestly",
+  "what": "A small slip of cream paper with a plain question and two buttons of exactly the same size and weight. It waits in the corner without blocking the page, and hands the answer to your code.",
+  "touch": "Choose either button. Open the line in the middle to read what each cookie is for.",
+  "stage": true,
+  "tech": "DOM and CSS only, a callback for the answer, stores nothing",
+  "tags": [
+    "cookie",
+    "consent",
+    "banner",
+    "notice",
+    "paper",
+    "accessible"
+  ],
+  "files": [
+    "stage-option.js",
+    "cookie-choice.js",
+    "figtree-OFL.txt",
+    "figtree.woff2"
+  ],
+  "size_kb": 40,
+  "sample": {},
+  "prompt": "Build a cookie question as one small slip of paper, in one ES module with no library. It must be honest. Two buttons, Only necessary cookies and Accept optional cookies, have identical size, border, colour and type, side by side or stacked, neither highlighted. Nothing is ticked beforehand. There is no close cross that means yes. The piece stores nothing and sets no cookie: it calls onChoose with all or necessary, and the site saves the answer and loads anything optional only afterwards.\n\nLOOK. About 416 px wide, cream paper with short fibres drawn once on a canvas, a faint light from the upper left, a hairline edge and a soft low shadow. A clear sans face, 15 px text. It rises 18 px and settles when it appears, not with reduced motion.\n\nCONTENT. A short heading, one or two plain sentences saying optional cookies are off unless accepted, an optional link to the full notice (refuse script addresses), and a native details element listing each cookie group with its purpose and whether it is always on or optional.\n\nBEHAVIOUR. It is a labelled region, not a modal: it does not take focus, trap it or cover the page, and can sit fixed in the bottom corner. While the callback runs, mark both buttons busy. If it rejects, keep the question and say the choice could not be saved. On success replace the slip with one line saying what was chosen, then remove it after a few seconds, later if someone is on it. Offer open() for a Cookie settings link: it asks again, moves focus to the slip, and returns focus afterwards. All words are options and are set as text."
+}
