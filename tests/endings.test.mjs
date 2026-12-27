@@ -5,6 +5,8 @@ import { test } from 'node:test';
 import { closest, distance, words } from '../plugins/valyrian-design/skills/design-pieces/assets/lost-signpost/match.js';
 import { back, inWords, moment } from '../plugins/valyrian-design/skills/design-pieces/assets/wet-paint/countdown.js';
 import { estimate } from '../plugins/valyrian-design/skills/design-pieces/assets/tide-footer/tide.js';
+import { status } from '../plugins/valyrian-design/skills/design-pieces/assets/hours-footer/hours.js';
+import { clock, spansOn, structured, week } from '../plugins/valyrian-design/skills/design-pieces/assets/hours-footer/week.js';
 import { total } from '../plugins/valyrian-design/skills/design-pieces/assets/order-rail/total.js';
 import { ratio, textOn } from '../plugins/valyrian-design/skills/design-pieces/assets/ink-colophon/contrast.js';
 
@@ -14,8 +16,9 @@ const at = (iso) => new Date(iso);
 
 test('files shared by copying are the same in every endings piece', () => {
   const same = (name, ids) => assert.equal(new Set(ids.map((id) => read(`${id}/${name}`))).size, 1, name);
-  same('nd.js', ['lost-signpost', 'returned-letter', 'wet-paint', 'tide-footer', 'order-rail', 'ink-colophon']);
+  same('nd.js', ['lost-signpost', 'returned-letter', 'wet-paint', 'tide-footer', 'hours-footer', 'order-rail', 'ink-colophon']);
   same('match.js', ['lost-signpost', 'returned-letter']);
+  same('hours.js', ['door-sign', 'hours-footer']);
 });
 
 const pages = [{ title: 'Prices', path: '/prices', words: ['pricing'] }, { title: 'Autumn menu', path: '/menus/autumn' }, { title: 'Contact', path: '/contact' }, { title: 'Café', path: '/cafe' }];
@@ -79,6 +82,35 @@ test('tide: never guesses outside the turns it was given', () => {
   assert.equal(estimate([], at('2027-01-04T12:00Z')), null);
   assert.equal(estimate([turns[0]], at('2027-01-04T03:12Z')), null);
   assert.ok(estimate([...turns].reverse(), at('2027-01-04T16:40Z')), 'order does not matter');
+});
+
+const shop = { timeZone: 'Europe/London', hours: { tue: [['08:00', '12:00'], ['13:00', '17:00']], fri: [['17:00', '01:00']] }, holidays: ['2027-01-05', { date: '2027-01-12', hours: [['10:00', '11:00']] }] };
+test('hours: two openings, past midnight, holidays', () => {
+  assert.deepEqual(spansOn(shop, Date.UTC(2027, 0, 19)).spans, [[480, 720], [780, 1020]]);
+  assert.deepEqual(spansOn(shop, Date.UTC(2027, 0, 8)).spans, [[1020, 1500]]);
+  assert.deepEqual(spansOn(shop, Date.UTC(2027, 0, 5)), { holiday: true, spans: [] });
+  assert.deepEqual(spansOn(shop, Date.UTC(2027, 0, 12)).spans, [[600, 660]]);
+});
+test('hours: after midnight the thread stays on the night it belongs to', () => {
+  const night = week(shop, at('2027-01-09T00:30Z'));
+  assert.equal(night.rows.find((r) => r.today).key, 'fri');
+  assert.equal(night.minute, 1470);
+  assert.equal(clock(night.minute), '00:30');
+  assert.ok(night.to >= 1500);
+  assert.equal(status(shop, at('2027-01-09T00:30Z')).open, true);
+  assert.equal(week(shop, at('2027-01-09T01:30Z')).rows.find((r) => r.today).key, 'sat');
+});
+test('hours: the shop clock decides, across a clock change, wherever the visitor is', () => {
+  // 07:30 UTC is 08:30 in London in summer: open, although the same UTC time in winter is not.
+  assert.equal(status(shop, at('2027-07-06T07:30Z')).open, true);
+  assert.equal(status(shop, at('2027-01-19T07:30Z')).open, false);
+  assert.equal(week(shop, at('2027-07-06T07:30Z')).minute, 510);
+  assert.equal(week({ ...shop, timeZone: 'Pacific/Auckland' }, at('2027-01-04T23:00Z')).rows.find((r) => r.today).key, 'tue');
+});
+test('hours: structured data says the same as the page', () => {
+  const d = structured({ name: 'x', rules: shop });
+  assert.equal(d.openingHoursSpecification.length, 3);
+  assert.deepEqual(d.specialOpeningHoursSpecification.map((s) => [s.validFrom, s.opens, s.closes]), [['2027-01-05', '00:00', '00:00'], ['2027-01-12', '10:00', '11:00']]);
 });
 
 test('order rail adds up in whole pence', () => {
