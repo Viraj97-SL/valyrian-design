@@ -11,13 +11,15 @@ export interface FoilCardProps {
   front?: string
   back?: string
   /** Linear RGB of the wall behind the card. */
-  stage?: [number, number, number]
+  stage?: string | [number, number, number]
   /** 0.5 halves the texture size for small cards. */
   quality?: number
   turnOnPress?: boolean
   /** Picture used when WebGL is missing. */
   fallback?: string
   onTurn?: (side: CardSide) => void
+  /** 'fade' dissolves the picture into the page, so there is no rectangle. */
+  edge?: 'fade';
   className?: string
   style?: CSSProperties
 }

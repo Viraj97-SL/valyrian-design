@@ -16,6 +16,8 @@ export type StudioFaderProps = {
   onInput?: (name: DeskPart, value: number) => void;
   /** When it has come to rest. */
   onChange?: (name: DeskPart, value: number) => void;
+  /** Any CSS colour in place of the desk, met exactly on screen. */
+  stage?: string;
   className?: string; style?: CSSProperties;
 };
 type Api = { value(n: DeskPart): number; set(n: DeskPart, v: number): void; destroy(): void };

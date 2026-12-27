@@ -22,6 +22,10 @@ export interface BalanceScalesProps {
   onInput?: (v: BalanceValue) => void;
   /** Once, when the hand lets go. */
   onChange?: (v: BalanceValue) => void;
+  /** Any CSS colour for the surface round the object. Lettering turns light or dark to suit it. */
+  stage?: string;
+  /** 'fade' dissolves the picture into the page, so there is no rectangle. */
+  edge?: 'fade';
   className?: string; style?: CSSProperties;
 }
 

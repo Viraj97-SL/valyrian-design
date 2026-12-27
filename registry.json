@@ -172,6 +172,11 @@
           "target": "~/public/valyrian/foil-card/foil-card.js"
         },
         {
+          "path": "plugins/valyrian-design/skills/design-pieces/assets/foil-card/stage-option.js",
+          "type": "registry:file",
+          "target": "~/public/valyrian/foil-card/stage-option.js"
+        },
+        {
           "path": "plugins/valyrian-design/skills/design-pieces/assets/_shared/three-LICENSE.txt",
           "type": "registry:file",
           "target": "~/public/valyrian/_shared/three-LICENSE.txt"
@@ -208,6 +213,11 @@
           "path": "plugins/valyrian-design/skills/design-pieces/assets/hourglass/hourglass.js",
           "type": "registry:file",
           "target": "~/public/valyrian/hourglass/hourglass.js"
+        },
+        {
+          "path": "plugins/valyrian-design/skills/design-pieces/assets/hourglass/stage-option.js",
+          "type": "registry:file",
+          "target": "~/public/valyrian/hourglass/stage-option.js"
         },
         {
           "path": "plugins/valyrian-design/skills/design-pieces/assets/_shared/three-LICENSE.txt",
@@ -431,6 +441,11 @@
           "path": "plugins/valyrian-design/skills/design-pieces/assets/potion/potion.js",
           "type": "registry:file",
           "target": "~/public/valyrian/potion/potion.js"
+        },
+        {
+          "path": "plugins/valyrian-design/skills/design-pieces/assets/potion/stage-option.js",
+          "type": "registry:file",
+          "target": "~/public/valyrian/potion/stage-option.js"
         },
         {
           "path": "plugins/valyrian-design/skills/design-pieces/assets/_shared/three-LICENSE.txt",

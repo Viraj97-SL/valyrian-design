@@ -23,13 +23,17 @@ export interface PotionProps {
   /** Image shown when WebGL is not available. */
   fallback?: string;
   onComplete?: () => void;
+  /** Any CSS colour for the surface round the object. Lettering turns light or dark to suit it. */
+  stage?: string;
+  /** 'fade' dissolves the picture into the page, so there is no rectangle. */
+  edge?: 'fade';
   className?: string;
   style?: CSSProperties;
 }
 
 interface PotionApi { set(value: number): void; indeterminate: boolean; stir(x: number, z?: number): void; destroy(): void }
 
-export function Potion({ value, max, label, color, doneColor, showValue, busyText, doneText, fallback, onComplete, className, style }: PotionProps) {
+export function Potion({ value, max, label, color, doneColor, showValue, busyText, doneText, fallback, onComplete, stage, edge, className, style }: PotionProps) {
   const host = useRef<HTMLDivElement>(null);
   const api = useRef<PotionApi | null>(null);
   const complete = useRef(onComplete);
@@ -37,18 +41,18 @@ export function Potion({ value, max, label, color, doneColor, showValue, busyTex
 
   useEffect(() => {
     const el = host.current!;
-    const given = Object.fromEntries(Object.entries({ max, label, color, doneColor, showValue, busyText, doneText, fallback }).filter(([, v]) => v !== undefined));
+    const given = Object.fromEntries(Object.entries({ max, label, color, doneColor, showValue, busyText, doneText, fallback, stage, edge }).filter(([, v]) => v !== undefined));
     api.current = mount(el, given);
     const done = () => complete.current?.();
     el.addEventListener('complete', done);
     return () => { el.removeEventListener('complete', done); api.current?.destroy(); api.current = null; };
-  }, [max, label, color, doneColor, showValue, busyText, doneText, fallback]);
+  }, [max, label, color, doneColor, showValue, busyText, doneText, fallback, stage, edge]);
 
   // Declared after the mount effect, so a remount gets its value back in the same commit.
   useEffect(() => {
     if (!api.current) return;
     if (value === undefined) api.current.indeterminate = true; else api.current.set(value);
-  }, [value, max, label, color, doneColor, showValue, busyText, doneText, fallback]);
+  }, [value, max, label, color, doneColor, showValue, busyText, doneText, fallback, stage, edge]);
 
   return <div ref={host} className={className} style={{ width: '100%', height: '100%', ...style }} />;
 }

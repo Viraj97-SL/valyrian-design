@@ -22,6 +22,8 @@ export type GlassSearchProps = {
   onSelect?: (item: GlassItem & { index: number }) => void;
   /** Enter with no suggestion chosen. */
   onSubmit?: (value: string) => void;
+  /** Any CSS colour for the sheet the print is mounted on, met exactly on screen. */
+  stage?: string;
   className?: string; style?: CSSProperties;
 };
 

@@ -5,6 +5,8 @@
   "job": "Membership, prize or profile card",
   "what": "A thick cotton fortune card with a window cut into it. Behind the window a moon, a tower and three running tides sit on separate sheets of paper, and the foil sky throws colour only when the angle changes.",
   "touch": "Move over it to tilt it and part the layers. Press, or flick it sideways, to turn it over and read the verse.",
+  "stage": true,
+  "edge": true,
   "tech": "three.js, GLSL height-field artwork pressed into normal maps at load, stencil portal, diffraction grating shader, shadow map, spring physics",
   "tags": [
     "card",

@@ -5,6 +5,8 @@
   "job": "Price and product details",
   "what": "A thick cotton card on a twisted cotton string hangs against sunlit linen, its price pressed so deep that every numeral has a lit wall and a shaded one. Brush it and it swings and twists, showing a flash of painted edge; flick it and it spins round to the details.",
   "touch": "Move the pointer across it to set it swinging. Click it, or drag and let go, to turn it over. Left and right arrow keys turn it too.",
+  "stage": true,
+  "edge": true,
   "tech": "WebGL2 without a library, letterpress relief made from your own text with shadows traced through its depth, a ray-traced card slab, path-traced linen in sun and sky layers, torsion pendulum",
   "tags": [
     "card",
@@ -19,6 +21,7 @@
     "webgl"
   ],
   "files": [
+    "stage-option.js",
     "price-tag.js",
     "sun.webp",
     "sky.webp",
