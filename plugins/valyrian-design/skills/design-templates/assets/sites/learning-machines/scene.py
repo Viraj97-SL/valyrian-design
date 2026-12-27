@@ -1,8 +1,9 @@
 # Source of every picture on this site. Blender 5.3 as a Python module:
-#   python scene.py --shot hero|hero-phone|macro|board|tray --w 1920 --h 1080 --spp 96 --out file.png
+#   python scene.py --shot hero|hero-phone|macro|board|board-up|tray --w 1920 --h 1080 --spp 96 --out file.png [--map hero-map.js]
 # The board layout here must match LAYOUT in board.js, so the page's needles sit on the photographed dials.
 import bpy, bmesh, math, sys, random
 from mathutils import Vector
+from bpy_extras.object_utils import world_to_camera_view
 
 argv = sys.argv[1:]
 def arg(n, d): return type(d)(argv[argv.index('--' + n) + 1]) if '--' + n in argv else d
@@ -186,7 +187,9 @@ def post(x, y):
         a = 2 * math.pi * i / 48
         box('kn', (.014, .022, .09), (x + .272 * math.cos(a), y + .272 * math.sin(a), .41), brass, .003, a + math.pi / 2)
 
-def board(needles, lit):
+def board(needles, lit, T=lambda p: p, small=.42):
+    IN, HID, OUTN = [T(p) for p in globals()['IN']], [T(p) for p in globals()['HID']], T(globals()['OUTN'])
+    DIALS = [T(p) for p in globals()['DIALS']]
     ends = []
     for j, h in enumerate(HID):
         for i, s in enumerate(IN): ends.append((2 * j + i, s, h))
@@ -200,7 +203,7 @@ def board(needles, lit):
     for k, (node) in zip((6, 7, 8, 12), HID + [OUTN]):
         wire([Vector((*DIALS[k], .06)), Vector((*node, .06))], .03)
     for k, (x, y) in enumerate(DIALS):
-        dial(x, y, .42 if k in (6, 7, 8, 12) else .565, TRAINED[k] if needles else None)
+        dial(x, y, small if k in (6, 7, 8, 12) else .565, TRAINED[k] if needles else None)
     for x, y in IN: post(x, y)
     for x, y in HID: lamp(x, y, .42, False)
     lamp(*OUTN, .62, lit)
@@ -279,10 +282,58 @@ sun(SUN, 4.6, (1.0, .90, .76), 1.6)
 area((9, -7, 8), (0, 0, 0), 9, 260, (.82, .90, 1.0))
 area((-3, 11, 5), (0, 0, 0), 2.0, 320, (1.0, .93, .82), 12)
 
+def fit(rect):
+    """Zoom and shift the camera until the whole network fills rect (x0, y0, x1, y1 in output pixels)."""
+    pts = [Vector((x + dx, y + dy, .2)) for x, y in DIALS + HID for dx in (-.6, .6) for dy in (-.6, .6)]
+    pts += [Vector((OUTN[0] + dx, dy, .6)) for dx in (-.8, .8) for dy in (-.8, .8)]
+    pts += [Vector((x + dx, y + dy, .1)) for x, y in IN for dx in (-1.2, .45) for dy in (-.45, .45)]
+    x0, y0, x1, y1 = rect
+    for _ in range(12):
+        bpy.context.view_layer.update()
+        q = [world_to_camera_view(sc, co, p) for p in pts]
+        xs = [v.x * W for v in q]; ys = [(1 - v.y) * H for v in q]
+        cam.lens *= min((x1 - x0) / (max(xs) - min(xs)), (y1 - y0) / (max(ys) - min(ys)))
+        bpy.context.view_layer.update()
+        q = [world_to_camera_view(sc, co, p) for p in pts]
+        xs = [v.x * W for v in q]; ys = [(1 - v.y) * H for v in q]
+        cam.shift_x += ((max(xs) + min(xs)) / 2 - (x0 + x1) / 2) / max(W, H)
+        cam.shift_y += ((y0 + y1) / 2 - (max(ys) + min(ys)) / 2) / max(W, H)
+
+def mapping():
+    """Where each dial face and lamp falls in the picture, so that the page can draw live needles on the photograph."""
+    bpy.context.view_layer.update()
+    def px(p):
+        v = world_to_camera_view(sc, co, Vector(p)); return (v.x * W, (1 - v.y) * H)
+    dials = []
+    for k, (x, y) in enumerate(DIALS):
+        R = .42 if k in (6, 7, 8, 12) else .565
+        z = .265 * R / .52
+        o, ax, ay = px((x, y, z)), px((x + 1, y, z)), px((x, y - 1, z))
+        dials.append([round(v, 4) for v in ((ax[0] - o[0]) / 100, (ax[1] - o[1]) / 100, (ay[0] - o[0]) / 100, (ay[1] - o[1]) / 100)] + [round(o[0], 1), round(o[1], 1)])
+    lamps = []
+    for (x, y), R in [(h, .42) for h in HID] + [(OUTN, .62)]:
+        o = px((x, y, .18 + R * .45)); e = px((x + R * .95, y, .18 + R * .45))
+        r = math.hypot(e[0] - o[0], e[1] - o[1])
+        lamps.append([round(o[0], 1), round(o[1], 1), round(r, 1), round(r * .9, 1)])
+    return {'w': W, 'h': H, 'dials': dials, 'lamps': lamps}
+
 if SHOT in ('hero', 'hero-phone'):
-    board(True, True); window(SUN, 22, (0, 0, 0))
-    if SHOT == 'hero': look((-4.5, -.1, .2), -20, 39, 38, 76, .1, (-1.6, -1.0, .3))
-    else: look((.0, .1, .2), -76, 56, 29, 66, .18, (-1, 0, .2))
+    board(False, False); window(SUN, 22, (0, 0, 0))
+    if SHOT == 'hero':
+        look((-.4, 0, .2), -13, 50, 36, 80, .14, (-1.2, -.8, .3)); fit((860, 140, 1830, 950))
+    else:
+        look((-.3, 0, .2), -82, 60, 36, 80, .3, (-.6, 0, .3)); fit((28, 30, 772, 690))
+    MAP = arg('map', '')
+    if MAP:
+        import json, os
+        head = "/* Written by scene.py --map: where the dials and lamps fall in the two first-screen pictures. */\nglobalThis.HERO = "
+        old = open(MAP).read() if os.path.exists(MAP) else ''
+        both = json.loads(old.split('globalThis.HERO = ')[1].rstrip().rstrip(';')) if 'globalThis.HERO = ' in old else {}
+        both['wide' if SHOT == 'hero' else 'narrow'] = mapping()
+        open(MAP, 'w').write(head + json.dumps(both, separators=(',', ':')) + ';\n')
+elif SHOT == 'board-up':
+    board(False, False, lambda p: (-p[1], p[0]), .47)
+    cam.type = 'ORTHO'; cam.ortho_scale = 11.4; co.location = (0, -.275, 30); co.rotation_euler = (0, 0, 0)
 elif SHOT == 'macro':
     board(True, True); window(SUN, 22, (-6, 3, 0))
     look((-2.55, -1.12, .1), -26, 40, 7.4, 90, .09, (-2.94, -1.02, .25))

@@ -92,5 +92,12 @@
     },
   };
 
-  root.Net = { one, PARAMS, random, beads, start, forward, loss, gradient, step, correct };
+  // Three hand-set units whose lines make a triangle round the middle of the tray: the worked example of lesson 1.
+  // Each unit says about +1 on the inner side of its line and -1 outside; the output asks for more than 2 in total.
+  function fence(steepness = 3, inner = 0.45) {
+    const lines = [90, 210, 330].map((deg) => [-steepness * Math.cos(deg * Math.PI / 180), -steepness * Math.sin(deg * Math.PI / 180)]);
+    return [...lines.flat(), steepness * inner, steepness * inner, steepness * inner, 3, 3, 3, -6];
+  }
+
+  root.Net = { fence, one, PARAMS, random, beads, start, forward, loss, gradient, step, correct };
 })(globalThis);

@@ -28,15 +28,18 @@ header.bar nav a:hover{text-decoration:underline}
 .btn.quiet{background:transparent;color:inherit;box-shadow:inset 0 0 0 2px currentColor}
 
 /* front: first screen */
-.hero{position:relative;background:#155345;color:#f3f7f2;min-height:min(100svh,980px);display:flex;flex-direction:column;overflow:hidden}
-.hero picture{position:absolute;inset:0}
-.hero picture img{width:100%;height:100%;object-fit:cover;object-position:78% 50%}
+.hero{position:relative;background:#155345;color:#f3f7f2;height:clamp(640px,100svh,1080px);display:flex;flex-direction:column;overflow:hidden;container-type:size}
+.stage{position:absolute;right:0;top:50%;transform:translateY(-50%);width:max(100cqw,177.78cqh);aspect-ratio:16/9}
+.stage img,.stage svg{position:absolute;inset:0;width:100%;height:100%}
 .hero header,.hero .words{position:relative}
-.hero .words{margin:auto 0;padding:24px clamp(20px,5vw,72px) 72px;max-width:640px}
+.hero .words{margin:auto 0;padding:8px clamp(20px,5vw,72px) 48px;width:min(600px,42vw)}
 .hero h1{margin-bottom:.35em;text-shadow:0 1px 24px #062a2188}
-.hero p{font-size:1.15rem;max-width:25em;text-shadow:0 1px 12px #062a21cc}
-.hero .row{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px;margin-top:28px}
-.hero .note{font:500 .92rem Madefor,system-ui,sans-serif;margin:0}
+.hero p{text-shadow:0 1px 12px #062a21cc}
+.hero .lead{font-size:1.15rem}
+.hero .row{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px;min-height:48px}
+.hero .row .btn{min-width:8.5em}
+.hero .status{font:500 .95rem/1.45 Madefor,system-ui,sans-serif;min-height:4.4em;margin:14px 0 8px;font-variant-numeric:tabular-nums}
+.hero .note{font:500 .95rem Madefor,system-ui,sans-serif;margin:0}
 section{padding-block:clamp(64px,9vw,140px)}
 .split h2,.beads h2,.join h2{margin-bottom:.6em}
 .split{display:grid;grid-template-columns:5fr 6fr;gap:clamp(28px,6vw,96px);align-items:center}
@@ -73,6 +76,24 @@ footer p{margin:0 0 .6em}
 /* lesson */
 .lesson header.bar{background:var(--deep);color:#eef5f0}
 .col{width:min(720px,100% - 40px);margin-inline:auto}
+.step{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:clamp(28px,4vw,64px);width:min(1180px,100% - 40px);margin-inline:auto;align-items:start}
+.step>.text{max-width:690px}
+.fig{position:sticky;top:20px;margin:0;background:var(--white);border:1px solid var(--line);border-radius:16px;padding:18px;font:400 .92rem/1.45 Madefor,system-ui,sans-serif}
+.fig canvas,.fig svg{display:block;width:100%;height:auto;border-radius:8px}
+.fig label{display:grid;grid-template-columns:7.5em 1fr 3.2em;gap:8px;align-items:center;min-height:44px}
+.fig label output{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+.fig input[type=range]{width:100%;accent-color:var(--green);height:44px;margin:0;min-width:0}
+.fig .checks{display:flex;flex-wrap:wrap;gap:4px 16px}
+.fig .checks label,.fig .radios label{display:inline-flex;gap:8px;min-height:44px;align-items:center}
+.fig input[type=checkbox],.fig input[type=radio]{width:20px;height:20px;accent-color:var(--green)}
+.fig p{margin:10px 0 0;min-height:4.4em}
+.worked{background:#dfe9e4;border-radius:14px;padding:20px 22px;margin:28px 0}
+.worked h3{margin-bottom:10px}
+.worked p{margin:0 0 .5em}
+.worked p:last-child{margin:0}
+.num{font-variant-numeric:tabular-nums}
+b.num{white-space:nowrap}
+pre{background:#0b2a22;color:#e8f3ee;border-radius:14px;padding:20px;overflow-x:auto;font:400 .82rem/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;tab-size:4}
 .lesson section{padding-block:clamp(40px,6vw,88px) 0}
 .lesson h1{font-size:clamp(2.4rem,5.4vw,4.6rem);margin:clamp(40px,7vw,96px) 0 .4em}
 .lesson h2{font-size:clamp(1.7rem,3vw,2.5rem);margin-bottom:.7em}
@@ -91,12 +112,19 @@ var{font-family:Serif4,Georgia,serif;font-style:italic}
 .bench .btn{min-width:9.5em}
 .bench select{font:600 1rem Madefor,system-ui,sans-serif;padding:11px 12px;border-radius:10px;background:#f2f5f2;color:var(--ink);border:0}
 .board{position:relative;border-radius:14px;overflow:hidden;aspect-ratio:16/10;background:#1d6451}
+.board picture{display:contents}
 .board img,.board svg{position:absolute;inset:0;width:100%;height:100%}
-.dial{cursor:ns-resize;touch-action:none;outline:none}
+.dial{cursor:ns-resize;touch-action:pan-y;outline:none}
 .hit{fill:transparent;stroke:transparent;stroke-width:6}
 .dial.on .hit{stroke:#fff}
 .dial:focus-visible .hit{stroke:#ff8a1f;stroke-width:9}
 .needle{fill:#14120f}.needle-shadow{fill:#0006}.pin{fill:#d5ab4e;stroke:#6b521c;stroke-width:1}
+.picker{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
+.picker select{max-width:100%}
+.picker .btn{min-width:4em;min-height:48px}
+.trouble{margin-top:40px;max-width:900px}
+.trouble table{margin:16px 0}
+.trouble .controls{margin:16px 0}
 .under{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:24px;align-items:start}
 .panel{background:#f4f7f4;color:var(--ink);border-radius:14px;padding:20px;min-width:0}
 .panel h3{margin-bottom:12px}
@@ -120,20 +148,55 @@ var{font-family:Serif4,Georgia,serif;font-style:italic}
 .next{padding-bottom:clamp(64px,9vw,120px)}
 noscript p{padding:14px 18px;background:#ffe7b0;color:#2b1d00;border-radius:10px}
 
+@media (max-width:1100px),(max-aspect-ratio:7/5){
+  .hero{height:auto;container-type:normal;background:var(--deep)}
+  .hero header{background:#155345}
+  .stage{position:relative;top:0;transform:none;width:min(100%,78svh);aspect-ratio:800/720;margin-inline:auto}
+  .hero .words{margin:0 auto;padding:22px 20px 40px;width:min(100%,640px)}
+  .hero .row{margin-top:16px}
+  .hero .lead{margin:0}
+  .hero h1{margin-bottom:.3em}
+  .hero .words{display:flex;flex-direction:column}
+  .hero h1{order:0}.hero .row{order:1;margin-top:4px}.hero .status{order:2}.hero .lead{order:3;margin-bottom:1em}.hero .note{order:4}
+}
 @media (max-width:860px){
   body{font-size:17px}
   .split,.close,.beads{grid-template-columns:minmax(0,1fr)}
   .beads>div{padding-inline:20px}
-  .hero{min-height:0}
-  .hero header{order:0}
-  .hero picture{position:relative;order:1;inset:auto}
-  .hero picture img{aspect-ratio:1/.9;object-position:50% 70%}
-  .hero .words{order:2;margin:0;padding:28px 20px 48px;background:var(--deep);max-width:none}
   .close img{min-height:0;aspect-ratio:1}
   .lessons li{grid-template-columns:3rem minmax(0,1fr)}
   .lessons li p,.lessons .state{grid-column:2;justify-self:start;text-align:left}
   .join dl,footer .wrap{grid-template-columns:minmax(0,1fr)}
   .under{grid-template-columns:minmax(0,1fr)}
 }
+@media (max-width:1060px){
+  .step{grid-template-columns:minmax(0,1fr);max-width:720px}
+  .fig{position:static;margin-bottom:8px}
+}
+@media (max-width:700px){
+  .board{aspect-ratio:740/1140;border-radius:0;margin-inline:calc(50% - 50vw);max-width:100vw}
+  .fig label{grid-template-columns:5.5em 1fr 3em}
+}
 @media (max-width:420px){header.bar{flex-wrap:wrap;padding-inline:20px}header.bar nav{width:100%;justify-content:space-between;font-size:.9rem}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+
+.join .after{margin:18px 0 0}
+.bench caption{text-align:left;padding-bottom:8px;font-size:.95rem}
+.fig select{width:100%;grid-column:2/-1;font:600 1rem Madefor,system-ui,sans-serif;padding:10px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink)}
+.quiz fieldset{margin-bottom:36px}
+.quiz legend{font-weight:600}
+.after{margin-top:28px}
+.lesson h2{scroll-margin-top:16px}
+.step{padding-top:clamp(40px,5vw,72px)}
+#check pre{max-width:100%;margin:24px 0}
+@media (max-width:560px){.eq{font-size:1.1rem}.eq span{white-space:normal;margin-inline:6px}.symbols th{width:auto;white-space:normal;min-width:4.2em}}
+.trouble h3{margin-bottom:12px}
+/* A narrow or squarish screen held sideways: words beside the picture, so that the button stays in the first screen. */
+@media (min-width:700px) and (max-width:1100px) and (min-aspect-ratio:1/1), (min-width:1101px) and (max-aspect-ratio:7/5) and (min-aspect-ratio:1/1){
+  .hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:center;background:var(--deep)}
+  .hero header{grid-column:1/-1}
+  .stage{grid-column:2;grid-row:2;width:100%}
+  .hero .words{grid-column:1;grid-row:2;width:auto}
+}
+.bench .wrap>p,.trouble p{max-width:75ch}
+.lessons .state{padding:6px 0;min-height:32px}

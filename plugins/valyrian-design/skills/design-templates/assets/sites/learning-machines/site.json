@@ -1,0 +1,17 @@
+{
+  "id": "learning-machines",
+  "title": "Thirteen Dials",
+  "industry": "Online course",
+  "idea": "The lesson is the hero: a neural network built as thirteen brass dials, which the visitor trains from the first screen on.",
+  "use": "For a course, textbook or explainer where one thing is best understood by watching it work and then taking it apart.",
+  "sections": ["First screen with the live network", "One dial and its loss curve", "Every number on show", "Six lessons", "The first problem", "Price and terms", "Lesson page: problem, four steps with a figure each, the bench, check it in Python, three questions"],
+  "adapt": [
+    "Pick the smallest model of your subject in which every number can be shown at once.",
+    "Replace net.js with that model, and keep a test that compares its sums with a second way of working them out.",
+    "Change the board in scene.py, render the same shot names, and write hero-map.js with the --map option.",
+    "Keep one example running through every step of the theory, and test each number printed for it.",
+    "Count how often the experiment fails and say so on the page.",
+    "Replace every price, time, term and lesson title. All are sample data."
+  ],
+  "prompt": "Build a small website for an online course that teaches one idea from zero, with a front page and one complete lesson. Organise everything round one tiny working model that the visitor can see whole: every number in it is a physical instrument, such as a brass dial with a needle, and the model really runs in the page. Photograph it as an object: render it in Blender on a deep coloured bench in raking window light with soft stripes of shadow, with bevelled metal, ivory faces, twisted cloth cord, glass lamps and a shallow depth of field, and draw the moving needles over the picture in SVG using positions exported from the same camera. The first screen lets the visitor press Train and watch. The front page then offers a single dial with its curve, a close view, an honest list of lessons with the unwritten ones marked, and price, time and refund beside the button. The lesson states a problem a beginner can picture, then builds the theory in steps, each with words first, symbols second and a worked example with numbers third, and a small live figure beside each step. Then the experiment, with step, train, restart and a way to turn any number by hand, and an honest account of how it fails and how often. Give the same model in a few lines of Python and test that the two agree. End with questions that explain every wrong answer. Plain words, no hype, sample data marked, open-licence fonts, no outside requests, works at 320 px with a keyboard and reduced motion."
+}

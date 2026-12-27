@@ -1,4 +1,59 @@
-/* The one-dial machine on the front page. */
+/* The front page: the live network in the first screen, and the one-dial machine. */
+(function () {
+  'use strict';
+  const { Net, Board, HERO } = globalThis;
+  const $ = (id) => document.getElementById(id);
+  const data = Net.beads();
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const narrow = matchMedia($('narrow').media);
+  const middle = [0, 0], edge = [0.8, 0];
+  let seed = 13, params, steps, running = false, board;
+
+  function show() {
+    board.set(params);
+    const near = Net.forward(params, ...middle), far = Net.forward(params, ...edge);
+    board.light([...near.h, near.out]);
+    const right = Net.correct(params, data);
+    const text = `Step ${steps}: ${right} of ${data.length} beads right. The big lamp says a bead in the middle is ${Math.round(near.out * 100)}% blue, and one near the edge ${Math.round(far.out * 100)}%.`;
+    // A screen reader hears the result, not every step on the way.
+    $('hero-status').setAttribute('aria-live', running ? 'off' : 'polite');
+    $('hero-status').textContent = text;
+  }
+  const build = () => { board = Board.draw($('live'), Board.angled(narrow.matches ? HERO.narrow : HERO.wide)); show(); };
+  const done = () => Net.correct(params, data) === data.length && Net.loss(params, data) < 0.05;
+  function halt() {
+    running = false;
+    $('hero-train').textContent = done() ? 'Trained. Start over' : 'Train it';
+    show();
+  }
+  let last = 0;
+  function frame(time) {
+    if (!running) return;
+    if (time - last >= (still.matches ? 600 : 50)) {
+      last = time;
+      const count = still.matches ? 100 : steps < 40 ? 1 : 5;
+      for (let k = 0; k < count && !done(); k++) { params = Net.step(params, data, 1); steps++; }
+      show();
+      if (done() || steps >= 2000) { halt(); return; }
+    }
+    requestAnimationFrame(frame);
+  }
+  const restart = () => { params = Net.start(seed); steps = 0; };
+  $('hero-train').addEventListener('click', () => {
+    if (running) { halt(); return; }
+    if (done() || steps >= 2000) restart();
+    running = true;
+    $('hero-train').textContent = 'Pause';
+    requestAnimationFrame(frame);
+  });
+  $('hero-again').addEventListener('click', () => { seed++; restart(); halt(); });
+  narrow.addEventListener('change', build);
+  restart();
+  build();
+  $('hero-train').hidden = $('hero-again').hidden = false;
+})();
+
+/* The one-dial machine. */
 (function () {
   'use strict';
   const { one } = globalThis.Net;

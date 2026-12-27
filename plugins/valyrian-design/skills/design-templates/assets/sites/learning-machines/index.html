@@ -6,23 +6,32 @@
 <title>Thirteen Dials: learn how a neural network learns</title>
 <meta name="description" content="A course from zero. Train a small neural network in the page and see every number move. Sample site.">
 <link rel="stylesheet" href="style.css">
+<style>@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}</style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to the content</a>
 <div class="hero">
   <header class="bar">
     <a class="name" href="index.html">Thirteen Dials</a>
-    <nav aria-label="Main"><a href="#try">Try one dial</a><a href="#course">The course</a><a href="#price">Price</a><a href="lesson.html">Lesson 1</a></nav>
+    <nav aria-label="Main"><a href="#try">One dial</a><a href="#course">The course</a><a href="#price">Price</a><a href="lesson.html">Lesson 1</a></nav>
   </header>
-  <picture>
-    <source media="(max-width:860px)" srcset="images/hero-phone.webp" width="800" height="1000">
-    <img src="images/hero.webp" srcset="images/hero-s.webp 1100w, images/hero.webp 1920w" sizes="100vw" width="1920" height="1080" fetchpriority="high"
-      alt="A neural network built as a brass instrument on a green bench: two brass posts, rope cords, thirteen dials with black needles and four glass lamps.">
-  </picture>
+  <div class="stage">
+    <picture>
+      <source id="narrow" media="(max-width:1100px), (max-aspect-ratio:7/5)" srcset="images/hero-phone.webp" width="800" height="720">
+      <img src="images/hero.webp" srcset="images/hero-s.webp 1100w, images/hero.webp 1920w" sizes="100vw" width="1920" height="1080" fetchpriority="high"
+        alt="A neural network built as a brass instrument on a green bench: two brass posts, rope cords, thirteen dials and four glass lamps.">
+    </picture>
+    <svg id="live" aria-hidden="true"></svg>
+  </div>
   <div class="words">
     <h1>Watch a machine learn.</h1>
-    <p>A neural network is a few numbers that get nudged until the answers come right. Here are thirteen of them. You will turn them by hand, then let them turn themselves.</p>
-    <div class="row"><a class="btn" href="lesson.html">Start lesson 1</a><p class="note">Free. No account. About 25 minutes.</p></div>
+    <p class="lead">These thirteen dials are a neural network. It has to tell blue beads from red ones by where they lie. Press the button and watch it find out.</p>
+    <div class="row">
+      <button class="btn" id="hero-train" type="button" hidden>Train it</button>
+      <button class="btn quiet" id="hero-again" type="button" hidden>New start</button>
+    </div>
+    <p class="status" id="hero-status" role="status"></p>
+    <p class="note"><a href="lesson.html">Start lesson 1</a>: free, no account, about 35 minutes.</p>
   </div>
 </div>
 <main id="main">
@@ -52,7 +61,7 @@
   <div>
     <h2>Every number on show</h2>
     <p>Large models have so many numbers that nobody can look at them. Ours has thirteen, so you can look at every one.</p>
-    <p>Choose any dial and you see its value, its slope and the next change it will make. Nothing is hidden behind a library call. The sums are the same ones, only fewer.</p>
+    <p>In the lesson, choose any dial and you see its value, its slope and the next change it will make. Nothing is hidden behind a library call. The sums are the same ones, only fewer.</p>
     <p><a href="lesson.html#bench">Go to the bench</a></p>
   </div>
 </section>
@@ -83,12 +92,12 @@
     <h2>Lesson 1 is free</h2>
     <dl>
       <div><dt>What you need</dt><dd>School maths: multiplying, adding and reading a graph. The course explains the rest.</dd></div>
-      <div><dt>Time</dt><dd>About 25 minutes for lesson 1 (sample estimate). Stop and come back whenever you like.</dd></div>
+      <div><dt>Time</dt><dd>About 35 minutes for lesson 1 (sample estimate). Stop and come back whenever you like.</dd></div>
       <div><dt>Price</dt><dd>Lesson 1 costs nothing. Lessons 2 to 6 would be £36, paid once (sample price).</dd></div>
       <div><dt>Changing your mind</dt><dd>A full refund within 30 days, with no questions (sample terms).</dd></div>
     </dl>
     <a class="btn" href="lesson.html">Start lesson 1</a>
-    <p class="ui">It opens straight away. No email, no card.</p>
+    <p class="ui after">It opens straight away. No email, no card.</p>
   </div>
 </section>
 </main>
@@ -100,6 +109,8 @@
   </div>
 </footer>
 <script src="net.js"></script>
+<script src="board.js"></script>
+<script src="hero-map.js"></script>
 <script src="front.js"></script>
 </body>
 </html>
