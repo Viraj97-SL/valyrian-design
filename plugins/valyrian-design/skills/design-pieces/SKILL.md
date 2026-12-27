@@ -23,6 +23,7 @@ KB is the piece's own files. Pieces marked three.js share one more file of about
 | `gold-coin` | Button | Choose between two options | 466 | yes |  |
 | `key-switch` | Button | Main action, developer or hardware product | 257 | yes |  |
 | `lantern` | Button | Light and dark theme switch | 142 | yes |  |
+| `matchbox-toggle` | Button | Showing and hiding a message or offer | 230 |  |  |
 | `obsidian-hold` | Button | Hold to confirm something that cannot be undone | 190 | yes |  |
 | `passport-stamp` | Button | Confirm, check in or collect | 131 |  |  |
 | `wax-seal` | Button | Submit, sign or send | 267 | yes | yes |
@@ -47,6 +48,7 @@ KB is the piece's own files. Pieces marked three.js share one more file of about
 | `keyring` | Navigation | Site menu | 122 | yes |  |
 | `ceramic-card` | Card | Two-sided card | 236 |  | yes |
 | `instant-photo` | Card | Photo card or gallery item | 314 | yes |  |
+| `luggage-tag` | Card | Contact or booking details | 270 |  |  |
 | `price-tag` | Card | Price and product details | 600 |  |  |
 | `sealed-letter` | Card | Invitation or message | 249 | yes |  |
 | `foil-card` | Card | Membership, prize or profile card | 175 | yes |  |
