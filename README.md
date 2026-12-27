@@ -42,6 +42,16 @@ Each one opens with its finding, computed from the data. Eleven are for judging 
 | [![Model rankings drawn like a transport map](plugins/valyrian-design/skills/design-charts/assets/bump-chart/still.webp)](plugins/valyrian-design/skills/design-charts/assets/bump-chart)<br>Who overtook whom | [![A year of releases drawn as leaves and berries](plugins/valyrian-design/skills/design-charts/assets/calendar-heatmap/still.webp)](plugins/valyrian-design/skills/design-charts/assets/calendar-heatmap)<br>Which days are busy |
 | [![Support tickets as islands on a sea chart](plugins/valyrian-design/skills/design-charts/assets/embedding-map/still.webp)](plugins/valyrian-design/skills/design-charts/assets/embedding-map)<br>What people ask about | [![An engraved diagram of where AI spending goes](plugins/valyrian-design/skills/design-charts/assets/token-cost-sankey/still.webp)](plugins/valyrian-design/skills/design-charts/assets/token-cost-sankey)<br>Where the money goes |
 
+## Colour, type and themes
+
+[![The theme studio: a wall of materials, from verdigris copper to pistachio shells, each with its palette](showcase/studio.webp)](plugins/valyrian-design/skills/design-library/studio/theme-studio.html)
+
+Thirty palettes, each taken from a real material. Pick one in the theme studio, change the theme and the typefaces on a working page, and copy the result as CSS, Tailwind v4, shadcn or design tokens. Typefaces are paired on real things:
+
+| ![A gelato menu](plugins/valyrian-design/skills/design-library/assets/pairings/gelato-menu.webp) | ![A ferry ticket](plugins/valyrian-design/skills/design-library/assets/pairings/ferry-ticket.webp) | ![A painted sign for hot chips](plugins/valyrian-design/skills/design-library/assets/pairings/shop-sign.webp) |
+|---|---|---|
+| ![A tin of white tea](plugins/valyrian-design/skills/design-library/assets/pairings/tea-tin.webp) | ![A record sleeve](plugins/valyrian-design/skills/design-library/assets/pairings/record-sleeve.webp) | ![A departure board](plugins/valyrian-design/skills/design-library/assets/pairings/departure-board.webp) |
+
 ## Pieces
 
 Single objects, each a real control:
@@ -80,7 +90,7 @@ Then open the address it prints. It needs Node 22 or later and installs nothing.
 | [**Charts**](plugins/valyrian-design/skills/design-charts/SKILL.md) | 21 finished charts, seven looks for ECharts, a guide to choosing one and a guide to evaluating models |
 | [**Pieces**](plugins/valyrian-design/skills/design-pieces/SKILL.md) | 79 interactive pieces: buttons, navigation, cards, inputs, loaders, text, backgrounds, 3D objects, calls to action and marquees |
 | [**Handbook**](plugins/valyrian-design/skills/design-handbook/references) | Theory from zero, with worked examples, exercises and sources |
-| [**Library**](plugins/valyrian-design/skills/design-library) | 40 original themes with 22 dark companions, 61 open themes such as Catppuccin and daisyUI, 60 palettes, 68 colour ramps, 40 font systems, 57 open-licence font families |
+| [**Library**](plugins/valyrian-design/skills/design-library) | 12 theme directions that change layout as well as colour, 30 palettes from real materials, 25 font pairings on real things, 40 original themes with 22 dark companions, 61 open themes such as Catppuccin and daisyUI, 60 palettes, 68 colour ramps, 40 font systems, 93 open-licence font families |
 | [**Patterns**](plugins/valyrian-design/skills/design-patterns/SKILL.md) | 67 flat page parts, for structure and behaviour: heroes, scrollytelling, WebGL, 3D, type, marquee, navigation, forms, pickers, kanban, chat, maps, charts, dashboards |
 | [**Whole sites**](plugins/valyrian-design/skills/design-templates/references/sites.md) | Complete websites with rendered pictures and one thing a visitor can really do, with the source of the pictures and a prompt for the same quality in another trade |
 | [**Templates**](plugins/valyrian-design/skills/design-templates/SKILL.md) | 31 flat pages, for structure: portfolios, SaaS, AI and API products, apps, dashboards, shops, restaurant, hotel, fashion, law, clinic, property, museum, music, charity, course, blog, wedding, articles, docs, events |

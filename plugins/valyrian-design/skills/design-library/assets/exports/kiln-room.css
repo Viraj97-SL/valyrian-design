@@ -1,0 +1,63 @@
+/* Kiln room: CSS variables. Add data-scheme="dark" to <html> for the dark scheme. Fonts: Kalnia and Petrona, in the design library's fonts/ folder with their licences. */
+:root {
+  color-scheme: light;
+  --background: #c9ddc9;
+  --foreground: #122619;
+  --card: #e4f0e2;
+  --card-foreground: #122619;
+  --popover: #e4f0e2;
+  --popover-foreground: #122619;
+  --primary: #7c2d12;
+  --primary-foreground: #fff3ea;
+  --secondary: #d3e0d2;
+  --secondary-foreground: #122619;
+  --muted: #d3e0d2;
+  --muted-foreground: #33493b;
+  --accent: #d3e0d2;
+  --accent-foreground: #122619;
+  --destructive: #bb1624;
+  --destructive-foreground: #ffffff;
+  --border: #8aab92;
+  --input: #62816a;
+  --ring: #7c2d12;
+  --link: #7c2d12;
+  --chart-1: #6e8e77;
+  --chart-2: #6c6c56;
+  --chart-3: #634d39;
+  --chart-4: #542f1e;
+  --chart-5: #411304;
+  --font-display: "Kalnia", serif;
+  --font-sans: "Petrona", serif;
+  --font-display-weight: 500;
+  --radius: 30px;
+  --duration: 600ms;
+}
+:root[data-scheme="dark"] {
+  color-scheme: dark;
+  --background: #101d16;
+  --foreground: #e3f0e2;
+  --card: #1c3026;
+  --card-foreground: #e3f0e2;
+  --popover: #1c3026;
+  --popover-foreground: #e3f0e2;
+  --primary: #aedbb7;
+  --primary-foreground: #0c1a12;
+  --secondary: #283c31;
+  --secondary-foreground: #e3f0e2;
+  --muted: #283c31;
+  --muted-foreground: #a6c2ac;
+  --accent: #283c31;
+  --accent-foreground: #e3f0e2;
+  --destructive: #fb5c58;
+  --destructive-foreground: #000000;
+  --border: #3d5c4a;
+  --input: #5c7c69;
+  --ring: #f0a57c;
+  --link: #f0a57c;
+  --chart-1: #5f7d69;
+  --chart-2: #91947c;
+  --chart-3: #c0ac92;
+  --chart-4: #ecc6ab;
+  --chart-5: #ffeadf;
+}
+@media (prefers-reduced-motion: reduce) { :root { --duration: 0ms; } }

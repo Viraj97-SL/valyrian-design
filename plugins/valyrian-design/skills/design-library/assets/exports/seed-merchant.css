@@ -1,0 +1,63 @@
+/* Seed merchant: CSS variables. Add data-scheme="dark" to <html> for the dark scheme. Fonts: Zilla Slab and Zilla Slab, in the design library's fonts/ folder with their licences. */
+:root {
+  color-scheme: light;
+  --background: #e9d58a;
+  --foreground: #211b05;
+  --card: #f7eab5;
+  --card-foreground: #211b05;
+  --popover: #f7eab5;
+  --popover-foreground: #211b05;
+  --primary: #5b1647;
+  --primary-foreground: #fdf3cf;
+  --secondary: #e6daa7;
+  --secondary-foreground: #211b05;
+  --muted: #e6daa7;
+  --muted-foreground: #4c400f;
+  --accent: #e6daa7;
+  --accent-foreground: #211b05;
+  --destructive: #b91121;
+  --destructive-foreground: #ffffff;
+  --border: #211b05;
+  --input: #211b05;
+  --ring: #5b1647;
+  --link: #5b1647;
+  --chart-1: #98833c;
+  --chart-2: #816544;
+  --chart-3: #6a4842;
+  --chart-4: #532c3a;
+  --chart-5: #3b122e;
+  --font-display: "Zilla Slab", serif;
+  --font-sans: "Zilla Slab", serif;
+  --font-display-weight: 700;
+  --radius: 0px;
+  --duration: 260ms;
+}
+:root[data-scheme="dark"] {
+  color-scheme: dark;
+  --background: #1d1905;
+  --foreground: #f7eab5;
+  --card: #2b250b;
+  --card-foreground: #f7eab5;
+  --popover: #2b250b;
+  --popover-foreground: #f7eab5;
+  --primary: #e0b93a;
+  --primary-foreground: #1d1600;
+  --secondary: #373115;
+  --secondary-foreground: #f7eab5;
+  --muted: #373115;
+  --muted-foreground: #c9bb75;
+  --accent: #373115;
+  --accent-foreground: #f7eab5;
+  --destructive: #f45552;
+  --destructive-foreground: #000000;
+  --border: #8f7f30;
+  --input: #8f7f30;
+  --ring: #f0c4e2;
+  --link: #f0c4e2;
+  --chart-1: #7e702b;
+  --chart-2: #9e8c67;
+  --chart-3: #bea89a;
+  --chart-4: #e0c6ca;
+  --chart-5: #ffe6f7;
+}
+@media (prefers-reduced-motion: reduce) { :root { --duration: 0ms; } }

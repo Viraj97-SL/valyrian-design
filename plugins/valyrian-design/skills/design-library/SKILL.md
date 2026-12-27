@@ -1,6 +1,6 @@
 ---
 name: design-library
-description: Ready design material for websites and apps, including 40 original colour themes with contrast already checked, 61 open themes such as Catppuccin and daisyUI, 60 palettes, chart ramps, 40 font systems, and open-licence font files with licences. Use this skill whenever the user needs colours, a theme, a palette, dark mode, fonts, typography or design tokens for a site or app, or asks for something more distinctive than default styling.
+description: Ready design material for websites and apps, including 12 theme directions with their own layout, 30 palettes taken from real materials, 40 original colour themes with contrast already checked, 61 open themes such as Catppuccin and daisyUI, 60 palettes, chart ramps, 40 font systems, and open-licence font files with licences. Use this skill whenever the user needs colours, a theme, a palette, dark mode, fonts, typography or design tokens for a site or app, or asks for something more distinctive than default styling.
 license: MIT
 metadata:
   version: "0.7.0"
@@ -13,8 +13,11 @@ metadata:
 | A complete theme of our own (40, with 22 dark companions) | `references/themes.md` to choose, `assets/themes.css` or `assets/themes.json` to use |
 | A known open theme (61, such as daisyUI, Catppuccin, Nord, Dracula) or a chart ramp (68) | `references/open-themes.md`, `assets/open-themes.css` or `.json`, licences in `licenses/` |
 | Only colours (60 palettes) | `references/palettes.md` |
-| Fonts (40 systems, 57 families) | `references/font-pairings.md` to choose, `fonts/` for files, `fonts/fonts.css` for the declarations |
-| To see them | `assets/theme-explorer.html`, `assets/open-themes.html`, `assets/font-pairings.html` and its two sequels |
+| A theme with its own layout and character (12 directions) | `references/directions.md` to choose, `assets/directions.css` with `assets/direction-tokens.css`, ready exports in `assets/exports/` |
+| Colours named after a material (30, each pictured) | `references/material-palettes.md`, `assets/material-palettes.css` |
+| Fonts (93 families) | `references/pairing-pieces.md` (25 pairings on real things) and `references/font-pairings.md` (40 systems) to choose, `fonts/` for files, `fonts/fonts.css` for the declarations |
+| CSS variables, Tailwind v4, shadcn or design tokens | `node scripts/export-theme.mjs <id> --format shadcn` |
+| To see them | `studio/theme-studio.html` (start from a material, change theme and type, copy the result), `assets/theme-explorer.html`, `assets/open-themes.html`, `assets/font-pairings.html` and its two sequels |
 
 These files are long. Search them for a word from the subject, such as "garden" or "night", instead of reading them whole.
 

@@ -8,7 +8,7 @@ The separate `valyrian-react-kit` plugin holds 298 components copied under the M
 
 `design-charts/assets/_vendor/` holds tree-shaken builds of [Apache ECharts](https://github.com/apache/echarts) 6.1.0 (Apache-2.0) with zrender 6.1.0 (BSD-3-Clause), and parts of [D3](https://github.com/d3/d3) (ISC), each with its licence and notice beside it.
 
-`design-library/fonts/` holds 57 font families from [google/fonts](https://github.com/google/fonts), each under the SIL Open Font License 1.1 with its licence file beside it. The files are subsets converted to WOFF2: Latin, plus Sinhala and Tamil for those two families. None of the families included declares a Reserved Font Name. If you copy a font, copy its licence file too.
+`design-library/fonts/` holds 93 font families from [google/fonts](https://github.com/google/fonts), each under the SIL Open Font License 1.1 with its licence file beside it. The files are subsets converted to WOFF2: Latin, plus Sinhala and Tamil for those two families. None of the families included declares a Reserved Font Name. If you copy a font, copy its licence file too.
 
 `examples/` includes fonts from [google/fonts](https://github.com/google/fonts), each under the SIL Open Font License 1.1 with its licence file beside it: Archivo, Big Shoulders, Bodoni Moda, Familjen Grotesk, Figtree, Gloock, Hanken Grotesk, Literata, Sofia Sans, Winky Sans and Ysabeau.
 

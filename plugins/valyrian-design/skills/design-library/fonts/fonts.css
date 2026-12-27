@@ -63,3 +63,42 @@
 @font-face{font-family:"Work Sans";src:url("worksans.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
 @font-face{font-family:"Young Serif";src:url("youngserif.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:"Ysabeau";src:url("ysabeau.woff2") format("woff2");font-weight:1 1000;font-style:normal;font-display:swap}
+/* fetched: written by scripts/fetch-fonts.py, do not edit below this line */
+@font-face{font-family:"Imbue";src:url("imbue.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Kalnia";src:url("kalnia.woff2") format("woff2");font-weight:100 700;font-stretch:100% 125%;font-style:normal;font-display:swap}
+@font-face{font-family:"Redaction";src:url("redaction-400.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Redaction";src:url("redaction-700.woff2") format("woff2");font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:"Libre Caslon Condensed";src:url("librecasloncondensed.woff2") format("woff2");font-weight:400 700;font-style:normal;font-display:swap}
+@font-face{font-family:"Texturina";src:url("texturina.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Geist Serif";src:url("geistserif.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Rozha One";src:url("rozhaone.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Grenze Gotisch";src:url("grenzegotisch.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Jacquard 24";src:url("jacquard24.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Shrikhand";src:url("shrikhand.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Special Gothic Condensed One";src:url("specialgothiccondensedone.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Special Gothic Expanded One";src:url("specialgothicexpandedone.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Special Gothic";src:url("specialgothic.woff2") format("woff2");font-weight:400 700;font-stretch:75% 125%;font-style:normal;font-display:swap}
+@font-face{font-family:"Science Gothic";src:url("sciencegothic.woff2") format("woff2");font-weight:400 900;font-stretch:100% 150%;font-style:normal;font-display:swap}
+@font-face{font-family:"Boldonse";src:url("boldonse.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Dela Gothic One";src:url("delagothicone.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"BBH Bogle";src:url("bbhbogle.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"National Park";src:url("nationalpark.woff2") format("woff2");font-weight:200 800;font-style:normal;font-display:swap}
+@font-face{font-family:"TASA Orbiter";src:url("tasaorbiter.woff2") format("woff2");font-weight:400 800;font-style:normal;font-display:swap}
+@font-face{font-family:"Atkinson Hyperlegible Next";src:url("atkinsonhyperlegiblenext.woff2") format("woff2");font-weight:200 800;font-style:normal;font-display:swap}
+@font-face{font-family:"Zilla Slab";src:url("zillaslab-400.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Zilla Slab";src:url("zillaslab-700.woff2") format("woff2");font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:"Hepta Slab";src:url("heptaslab.woff2") format("woff2");font-weight:700 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Martian Mono";src:url("martianmono.woff2") format("woff2");font-weight:100 800;font-stretch:75% 112.5%;font-style:normal;font-display:swap}
+@font-face{font-family:"Fragment Mono";src:url("fragmentmono.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Doto";src:url("doto.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Jersey 10";src:url("jersey10.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Castoro";src:url("castoro.woff2") format("woff2");font-weight:400 700;font-style:normal;font-display:swap}
+@font-face{font-family:"Wittgenstein";src:url("wittgenstein.woff2") format("woff2");font-weight:400 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Petrona";src:url("petrona.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Momo Signature";src:url("momosignature.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Golos Text";src:url("golostext.woff2") format("woff2");font-weight:400 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Radio Canada";src:url("radiocanada.woff2") format("woff2");font-weight:300 700;font-stretch:75% 100%;font-style:normal;font-display:swap}
+@font-face{font-family:"Libre Franklin";src:url("librefranklin.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Mozilla Text";src:url("mozillatext.woff2") format("woff2");font-weight:200 700;font-style:normal;font-display:swap}
+@font-face{font-family:"Faustina";src:url("faustina.woff2") format("woff2");font-weight:300 800;font-style:normal;font-display:swap}
+@font-face{font-family:"Spline Sans Mono";src:url("splinesansmono.woff2") format("woff2");font-weight:300 700;font-style:normal;font-display:swap}

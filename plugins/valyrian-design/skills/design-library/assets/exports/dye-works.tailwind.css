@@ -1,0 +1,62 @@
+/* Dye works: Tailwind CSS v4. Gives bg-background, text-foreground, font-display and so on. Fonts: Texturina and Castoro, in the design library's fonts/ folder with their licences. */
+@theme {
+  --color-background: oklch(94.60% 0.0124 91.52);
+  --color-foreground: oklch(30.34% 0.0873 269.96);
+  --color-card: oklch(98.17% 0.0095 93.57);
+  --color-card-foreground: oklch(30.34% 0.0873 269.96);
+  --color-popover: oklch(98.17% 0.0095 93.57);
+  --color-popover-foreground: oklch(30.34% 0.0873 269.96);
+  --color-primary: oklch(30.34% 0.0873 269.96);
+  --color-primary-foreground: oklch(98.17% 0.0095 93.57);
+  --color-secondary: oklch(93.35% 0.0027 106.45);
+  --color-secondary-foreground: oklch(30.34% 0.0873 269.96);
+  --color-muted: oklch(93.35% 0.0027 106.45);
+  --color-muted-foreground: oklch(46.27% 0.0662 273.83);
+  --color-accent: oklch(93.35% 0.0027 106.45);
+  --color-accent-foreground: oklch(30.34% 0.0873 269.96);
+  --color-destructive: oklch(53.18% 0.1948 25.02);
+  --color-destructive-foreground: oklch(100.00% 0.0000 0.00);
+  --color-border: oklch(30.34% 0.0873 269.96);
+  --color-input: oklch(30.34% 0.0873 269.96);
+  --color-ring: oklch(49.21% 0.1095 66.01);
+  --color-link: oklch(49.21% 0.1095 66.01);
+  --color-chart-1: oklch(65.35% 0.0528 276.00);
+  --color-chart-2: oklch(55.57% 0.0180 319.45);
+  --color-chart-3: oklch(45.55% 0.0285 44.06);
+  --color-chart-4: oklch(35.87% 0.0526 60.38);
+  --color-chart-5: oklch(26.04% 0.0585 64.88);
+  --font-display: "Texturina", serif;
+  --font-sans: "Castoro", serif;
+  --radius-md: 0px;
+  --default-transition-duration: 800ms;
+}
+@layer base {
+  [data-scheme="dark"] {
+    color-scheme: dark;
+    --color-background: oklch(27.25% 0.0851 270.56);
+    --color-foreground: oklch(94.60% 0.0124 91.52);
+    --color-card: oklch(31.28% 0.0982 270.50);
+    --color-card-foreground: oklch(94.60% 0.0124 91.52);
+    --color-popover: oklch(31.28% 0.0982 270.50);
+    --color-popover-foreground: oklch(94.60% 0.0124 91.52);
+    --color-primary: oklch(76.49% 0.1399 72.95);
+    --color-primary-foreground: oklch(18.17% 0.0374 82.46);
+    --color-secondary: oklch(35.74% 0.0897 270.55);
+    --color-secondary-foreground: oklch(94.60% 0.0124 91.52);
+    --color-muted: oklch(35.74% 0.0897 270.55);
+    --color-muted-foreground: oklch(79.12% 0.0414 277.68);
+    --color-accent: oklch(35.74% 0.0897 270.55);
+    --color-accent-foreground: oklch(94.60% 0.0124 91.52);
+    --color-destructive: oklch(69.66% 0.1914 25.20);
+    --color-destructive-foreground: oklch(0.00% 0.0000 0.00);
+    --color-border: oklch(68.48% 0.0674 274.76);
+    --color-input: oklch(68.48% 0.0674 274.76);
+    --color-ring: oklch(82.70% 0.1209 77.42);
+    --color-link: oklch(82.70% 0.1209 77.42);
+    --color-chart-1: oklch(58.15% 0.0655 274.84);
+    --color-chart-2: oklch(67.41% 0.0194 299.89);
+    --color-chart-3: oklch(76.51% 0.0259 57.56);
+    --color-chart-4: oklch(85.71% 0.0552 72.38);
+    --color-chart-5: oklch(95.08% 0.0433 78.50);
+  }
+}

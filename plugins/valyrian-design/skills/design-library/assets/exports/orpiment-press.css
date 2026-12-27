@@ -1,0 +1,63 @@
+/* Orpiment press: CSS variables. Add data-scheme="dark" to <html> for the dark scheme. Fonts: Hepta Slab and Petrona, in the design library's fonts/ folder with their licences. */
+:root {
+  color-scheme: light;
+  --background: #ffdf45;
+  --foreground: #181400;
+  --card: #fff3b0;
+  --card-foreground: #181400;
+  --popover: #fff3b0;
+  --popover-foreground: #181400;
+  --primary: #181400;
+  --primary-foreground: #ffdf45;
+  --secondary: #ede1a1;
+  --secondary-foreground: #181400;
+  --muted: #ede1a1;
+  --muted-foreground: #4d4400;
+  --accent: #ede1a1;
+  --accent-foreground: #181400;
+  --destructive: #c11f29;
+  --destructive-foreground: #ffffff;
+  --border: #181400;
+  --input: #181400;
+  --ring: #a80019;
+  --link: #a80019;
+  --chart-1: #998b39;
+  --chart-2: #8f662a;
+  --chart-3: #7e421b;
+  --chart-4: #691e0c;
+  --chart-5: #4b0005;
+  --font-display: "Hepta Slab", serif;
+  --font-sans: "Petrona", serif;
+  --font-display-weight: 900;
+  --radius: 0px;
+  --duration: 80ms;
+}
+:root[data-scheme="dark"] {
+  color-scheme: dark;
+  --background: #14120a;
+  --foreground: #fff0a0;
+  --card: #221f10;
+  --card-foreground: #fff0a0;
+  --popover: #221f10;
+  --popover-foreground: #fff0a0;
+  --primary: #ffe14d;
+  --primary-foreground: #181400;
+  --secondary: #2f2b18;
+  --secondary-foreground: #fff0a0;
+  --muted: #2f2b18;
+  --muted-foreground: #cfc377;
+  --accent: #2f2b18;
+  --accent-foreground: #fff0a0;
+  --destructive: #ec4e4c;
+  --destructive-foreground: #000000;
+  --border: #ffe14d;
+  --input: #ffe14d;
+  --ring: #ff8a75;
+  --link: #ff8a75;
+  --chart-1: #756b2b;
+  --chart-2: #a38352;
+  --chart-3: #d19d79;
+  --chart-4: #feb9a0;
+  --chart-5: #ffe9e4;
+}
+@media (prefers-reduced-motion: reduce) { :root { --duration: 0ms; } }

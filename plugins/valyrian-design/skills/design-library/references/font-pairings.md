@@ -1273,7 +1273,7 @@ Take a notice in Sinhala, Tamil and English. If the font stack holds only a Lati
 
 ## Every family
 
-57 families are in `fonts/`. Weights, axes and figures were read from the files themselves. Best size, character and overuse are our judgement (convention).
+93 families are in `fonts/`; the 36 newest are listed with their pairings in [pairing-pieces.md](pairing-pieces.md). This table covers the first 57. Weights, axes and figures were read from the files themselves. Best size, character and overuse are our judgement (convention).
 
 "Equal-width figures" says whether columns of numbers will line up in the file we ship, tested at several weights between 400 and 900 where the family has them. "By default" needs no CSS. "No" means align some other way or use another family.
 

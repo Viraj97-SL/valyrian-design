@@ -1,0 +1,62 @@
+/* Antiquarian case: Tailwind CSS v4. Gives bg-background, text-foreground, font-display and so on. Fonts: Geist Serif and Wittgenstein, in the design library's fonts/ folder with their licences. */
+@theme {
+  --color-background: oklch(91.12% 0.0256 86.87);
+  --color-foreground: oklch(21.86% 0.0082 84.59);
+  --color-card: oklch(96.15% 0.0180 89.36);
+  --color-card-foreground: oklch(21.86% 0.0082 84.59);
+  --color-popover: oklch(96.15% 0.0180 89.36);
+  --color-popover-foreground: oklch(21.86% 0.0082 84.59);
+  --color-primary: oklch(21.86% 0.0082 84.59);
+  --color-primary-foreground: oklch(89.65% 0.0871 92.50);
+  --color-secondary: oklch(91.01% 0.0183 89.36);
+  --color-secondary-foreground: oklch(21.86% 0.0082 84.59);
+  --color-muted: oklch(91.01% 0.0183 89.36);
+  --color-muted-foreground: oklch(43.70% 0.0206 84.57);
+  --color-accent: oklch(91.01% 0.0183 89.36);
+  --color-accent-foreground: oklch(21.86% 0.0082 84.59);
+  --color-destructive: oklch(52.85% 0.1953 24.96);
+  --color-destructive-foreground: oklch(100.00% 0.0000 0.00);
+  --color-border: oklch(59.51% 0.1065 87.09);
+  --color-input: oklch(59.51% 0.1065 87.09);
+  --color-ring: oklch(46.43% 0.0882 86.13);
+  --color-link: oklch(46.43% 0.0882 86.13);
+  --color-chart-1: oklch(63.48% 0.0304 88.80);
+  --color-chart-2: oklch(54.13% 0.0407 87.76);
+  --color-chart-3: oklch(44.71% 0.0492 87.64);
+  --color-chart-4: oklch(35.29% 0.0540 85.51);
+  --color-chart-5: oklch(26.17% 0.0536 85.70);
+  --font-display: "Geist Serif", serif;
+  --font-sans: "Wittgenstein", serif;
+  --radius-md: 2px;
+  --default-transition-duration: 700ms;
+}
+@layer base {
+  [data-scheme="dark"] {
+    color-scheme: dark;
+    --color-background: oklch(18.71% 0.0043 84.59);
+    --color-foreground: oklch(95.58% 0.0086 84.57);
+    --color-card: oklch(23.65% 0.0049 67.59);
+    --color-card-foreground: oklch(95.58% 0.0086 84.57);
+    --color-popover: oklch(23.65% 0.0049 67.59);
+    --color-popover-foreground: oklch(95.58% 0.0086 84.57);
+    --color-primary: oklch(83.01% 0.1188 91.98);
+    --color-primary-foreground: oklch(18.75% 0.0252 93.42);
+    --color-secondary: oklch(28.64% 0.0046 67.64);
+    --color-secondary-foreground: oklch(95.58% 0.0086 84.57);
+    --color-muted: oklch(28.64% 0.0046 67.64);
+    --color-muted-foreground: oklch(74.60% 0.0139 82.40);
+    --color-accent: oklch(28.64% 0.0046 67.64);
+    --color-accent-foreground: oklch(95.58% 0.0086 84.57);
+    --color-destructive: oklch(64.02% 0.1949 25.14);
+    --color-destructive-foreground: oklch(0.00% 0.0000 0.00);
+    --color-border: oklch(65.85% 0.0986 90.16);
+    --color-input: oklch(65.85% 0.0986 90.16);
+    --color-ring: oklch(83.01% 0.1188 91.98);
+    --color-link: oklch(83.01% 0.1188 91.98);
+    --color-chart-1: oklch(52.32% 0.0171 80.65);
+    --color-chart-2: oklch(63.18% 0.0391 89.49);
+    --color-chart-3: oklch(73.68% 0.0556 90.64);
+    --color-chart-4: oklch(84.38% 0.0695 91.81);
+    --color-chart-5: oklch(95.04% 0.0680 91.81);
+  }
+}
