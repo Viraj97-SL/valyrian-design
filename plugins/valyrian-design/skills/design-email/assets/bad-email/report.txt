@@ -1,0 +1,37 @@
+FAIL assets/bad-email
+     email.html:5  css: unsupported or unreliable CSS: flex
+        fix: lay it out with tables and cell padding; for a background use bgcolor
+     email.html:10  css: unsupported or unreliable CSS: background-image
+        fix: lay it out with tables and cell padding; for a background use bgcolor
+     email.html:14  element: <form> does not work in email
+        fix: remove it: link to a web page for anything that needs input, sound or movement
+     email.html:14  element: <button> does not work in email
+        fix: remove it: link to a web page for anything that needs input, sound or movement
+     email.html:1  lang: no lang on <html>
+        fix: add lang="en-GB" (or the right language) to <html>
+     email.html:1  preheader: no preview line
+        fix: add one hidden line at the top of <body>, marked data-preheader, that adds to the subject
+     email.html:9  h1: 2 <h1> headings
+        fix: give the email exactly one <h1>: the thing the reader must know
+     email.html:10  table-role: a table without role="presentation"
+        fix: add role="presentation" to the table
+     email.html:12  alt: banner.webp has no alt text
+        fix: add alt text that says what the picture shows
+     email.html:12  img-size: banner.webp has no width
+        fix: add a width attribute in pixels, so Outlook does not show the file at full size
+     email.html:12  img-src: banner.webp is not https or cid
+        fix: host the picture and use its https address
+     email.html:12  img-format: banner.webp is in a format some mail programs do not draw
+        fix: save it as JPEG, PNG or GIF
+     email.html:13  link: "Buy now" goes nowhere
+        fix: use a full https, mailto or tel address
+     email.txt:1  text: no plain-text version
+        fix: write a plain-text version with the same facts and no tags
+     email.html:11  placeholder: not filled in: {{ name }}
+        fix: fill in the value before building
+     headers.txt:1  reply-to: replies go to no-reply@example.com
+        fix: set replyTo to an address a person reads, not a no-reply one
+     email.html:11  contrast: light: "Ends tonight, {{ name }}" is 2.32:1 (#aaaaaa on #ffffff)
+        fix: darken the text or lighten the ground until the ratio is at least 4.5:1
+     email.html:11  contrast: dark: "Ends tonight, {{ name }}" is 2.32:1 (#aaaaaa on #ffffff)
+        fix: darken the text or lighten the ground until the ratio is at least 4.5:1

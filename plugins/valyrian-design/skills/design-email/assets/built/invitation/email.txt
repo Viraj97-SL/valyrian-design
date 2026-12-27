@@ -1,4 +1,4 @@
-SALTMARSH NOISE
+Saltmarsh Noise
 
 Come early. Watch the tide come in.
 
@@ -7,7 +7,8 @@ before anyone else arrives. Bring someone.
 
 Preview evening: Saturday 10 July, 18:00 to 21:30, at the boardwalk
 gate.
-Admits two. No charge. Reply by 30 June.
+Admits two. No charge. Reply by 30 June. Questions go to a person at
+hello@example.com.
 
 We are coming:
 https://example.com/saltmarsh/reply/yes
@@ -18,7 +19,7 @@ https://example.com/saltmarsh/reply/no
 Add it to your calendar:
 https://example.com/saltmarsh/saltmarsh-preview.ics
 
-THE EVENING
+The evening
 
 18:00  Walk the boardwalks before the fences come down
 19:30  Soup by the Sluice, in an enamel mug you keep

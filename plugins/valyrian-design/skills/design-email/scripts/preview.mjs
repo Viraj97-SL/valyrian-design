@@ -6,7 +6,7 @@ import { execSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { extname, join, normalize } from 'node:path';
-import { ASSETS, SKILL, build, ids } from './build.mjs';
+import { ASSETS, SKILL, build, ids, load } from './build.mjs';
 
 const require = createRequire(import.meta.url);
 let chromium;
@@ -44,6 +44,11 @@ for (const id of args.length ? args : ids()) {
     await page.screenshot({ path, fullPage: true });
     const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     console.log(`${path}${wide > 0 ? `  SIDEWAYS SCROLL ${wide}px` : ''}`);
+    if (v.name === '600' && (await load(id)).printable) {
+      // Chromium's printing, on A4. A mail program's own print command may lay it out differently.
+      const pdf = await page.pdf({ path: join(out, `${id}-print.pdf`), format: 'A4', preferCSSPageSize: false });
+      console.log(`${id}: prints on ${(pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) ?? []).length} page(s) of A4`);
+    }
     await page.close();
   }
 }

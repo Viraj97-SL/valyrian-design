@@ -20,11 +20,11 @@ export function kit(email, assets) {
   const src = (file) => `${assets}${file}`;
 
   /** A paragraph or heading. role: display or body. */
-  function text(value, { tag = 'p', role = 'body', size = 16, line, ink = 'ink', weight, align = 'left', m = '0', cls = '', italic, spacing, upper, raw } = {}) {
+  function text(value, { tag = 'p', role = 'body', size = 16, line, ink = 'ink', weight, align = 'left', m = '0', cls = '', italic, raw } = {}) {
     return `<${tag} class="${[`fg-${ink}`, `f-${role}`, cls].filter(Boolean).join(' ')}" style="${style({
       margin: m, fontFamily: stack(role), fontSize: `${size}px`, lineHeight: `${line ?? Math.round(size * 1.5)}px`, msoLineHeightRule: 'exactly',
       color: colour(ink), fontWeight: weight ?? t.type[role].weight ?? 400, fontStyle: italic ? 'italic' : undefined,
-      letterSpacing: spacing, textTransform: upper ? 'uppercase' : undefined, textAlign: align,
+      textAlign: align,
     })}">${raw ? value : esc(value)}</${tag}>`;
   }
 
@@ -42,9 +42,14 @@ export function kit(email, assets) {
     return `<tr><td class="bg-${bg}${sides === '0' ? '' : ' pad'} ${cls}" bgcolor="${colour(bg)}" align="${align}" style="background-color:${colour(bg)};padding:${pad};text-align:${align};${css}">${inner}</td></tr>`;
   }
 
-  /** A picture. `width` is the size on screen; files are about twice that. */
-  function picture(file, alt, { width = WIDTH, height, bg = 'paper', ink = 'ink', cls = '', radius = 0, size = 15, extra = '' }) {
-    return `<img src="${esc(src(file))}" alt="${esc(alt)}" width="${width}" height="${height}" class="fluid fg-${ink} bg-${bg} ${cls}" style="display:block;border:0;outline:none;width:100%;max-width:${width}px;height:auto;background-color:${colour(bg)};color:${colour(ink)};font-family:${stack('body')};font-size:${size}px;line-height:${Math.round(size * 1.4)}px;border-radius:${radius}px;${extra}">`;
+  /**
+   * A picture. `width` is the size on screen; files are about twice that. No height is set, so with
+   * pictures off the space closes to the alt text. A wide picture's alt text is set as a caption.
+   */
+  function picture(file, alt, { width = WIDTH, bg = 'paper', ink = 'ink', cls = '', radius = 0, size, extra = '' }) {
+    const caption = width >= 400;
+    const px = size ?? (caption ? 28 : 14);
+    return `<img src="${esc(src(file))}" alt="${esc(alt)}" width="${width}" class="fluid fg-${ink} bg-${bg} ${cls}" style="display:block;border:0;outline:none;width:100%;max-width:${width}px;height:auto;background-color:${colour(bg)};color:${colour(ink)};font-family:${stack(caption ? 'display' : 'body')};font-size:${px}px;line-height:${Math.round(px * 1.3)}px;text-align:center;border-radius:${radius}px;${extra}">`;
   }
 
   /** Light picture, swapped for a night one where the mail program follows dark mode. */
@@ -71,6 +76,9 @@ function darkRules(theme) {
   }
   return `@media (prefers-color-scheme:dark){${rules.join('')}.day{display:none!important}.night{display:block!important;max-height:none!important}}\n${outlook.join('')}`;
 }
+
+// A receipt goes on one sheet of paper: white ground, tighter bands, no buttons.
+const PRINT = '@media print{body,table,td{background-color:#ffffff!important}.pad{padding-top:8px!important;padding-bottom:8px!important}.noprint{display:none!important}tr{page-break-inside:avoid}@page{margin:12mm}}\n';
 
 export function renderHtml(email, assets) {
   const k = kit(email, assets);
@@ -110,10 +118,10 @@ a[x-apple-data-detectors]{color:inherit!important;text-decoration:none!important
 .btn-wide a{display:block!important}
 }
 ${darkRules(t)}
-</style>
+${email.printable ? PRINT : ''}</style>
 </head>
 <body class="bg-page" style="margin:0;padding:0;background-color:${k.colour('page')}">
-<div style="display:none;max-height:0;max-width:0;overflow:hidden;opacity:0;mso-hide:all;font-size:1px;line-height:1px;color:${k.colour('page')}">${preheader}</div>
+<div data-preheader style="display:none;max-height:0;max-width:0;overflow:hidden;opacity:0;mso-hide:all;font-size:1px;line-height:1px;color:${k.colour('page')}">${preheader}</div>
 <div role="article" aria-roledescription="email" aria-label="${esc(email.subject)}" lang="en-GB">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="bg-page" bgcolor="${k.colour('page')}" style="background-color:${k.colour('page')}"><tr><td align="center" style="padding:0">
 <!--[if mso]><table role="presentation" width="${WIDTH}" cellpadding="0" cellspacing="0" border="0" align="center"><tr><td><![endif]-->
@@ -171,10 +179,20 @@ export function renderIcs(event) {
   ].map(fold).join('\r\n')}\r\n`;
 }
 
+/**
+ * The headers to give your mail service. A marketing email can be left in one press (RFC 8058);
+ * a service email, such as a code or a receipt, has no unsubscribe header.
+ */
+export function renderHeaders(email) {
+  const lines = [`From: ${email.from}`, `Reply-To: ${email.replyTo}`, `Subject: ${email.subject}`];
+  if (email.kind === 'marketing') lines.push(`List-Unsubscribe: <${email.unsubscribe}>`, 'List-Unsubscribe-Post: List-Unsubscribe=One-Click');
+  return `${lines.join('\n')}\n`;
+}
+
 /** Every file one email needs, by name. */
 export function render(email, assets) {
   const base = assets.endsWith('/') ? assets : `${assets}/`;
-  const files = { 'email.html': renderHtml(email, base), 'email.txt': renderText(email), 'subject.txt': `${email.subject}\n` };
+  const files = { 'email.html': renderHtml(email, base), 'email.txt': renderText(email), 'headers.txt': renderHeaders(email) };
   if (email.calendar) files[email.calendar.file] = renderIcs(email.calendar);
   return files;
 }

@@ -1,0 +1,5 @@
+From: Saltmarsh Noise <hello@example.com>
+Reply-To: hello@example.com
+Subject: You are invited: see the marsh before the gates open
+List-Unsubscribe: <https://example.com/saltmarsh/unsubscribe>
+List-Unsubscribe-Post: List-Unsubscribe=One-Click
