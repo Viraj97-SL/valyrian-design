@@ -1,0 +1,16 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//valyrian-design//design-email//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:ns-2741@example.com
+DTSTAMP:20270302T090000Z
+DTSTART;VALUE=DATE:20270611
+DTEND;VALUE=DATE:20270614
+SUMMARY:Ninesill: three nights by the sea
+LOCATION:Ninesill\, 9 Sea Steps\, Porto Verin
+DESCRIPTION:Room 7\, a tall-window room. Arrive from 15:00. Booking NS-2741
+ . Sample booking.
+END:VEVENT
+END:VCALENDAR

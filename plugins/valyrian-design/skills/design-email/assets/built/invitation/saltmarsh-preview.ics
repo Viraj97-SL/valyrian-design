@@ -1,0 +1,16 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//valyrian-design//design-email//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:preview-2027@example.com
+DTSTAMP:20270601T090000Z
+DTSTART:20270710T180000
+DTEND:20270710T213000
+SUMMARY:Saltmarsh Noise preview evening
+LOCATION:The marsh boardwalk gate
+DESCRIPTION:Admits two. Free shuttle from the station. Bring boots. Sample 
+ event.
+END:VEVENT
+END:VCALENDAR

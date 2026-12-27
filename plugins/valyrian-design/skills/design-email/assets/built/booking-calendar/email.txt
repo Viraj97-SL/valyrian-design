@@ -1,0 +1,44 @@
+NINESILL
+
+The sill is yours.
+
+Hello Alex, we have booked Room 7, a tall-window room, for 3 nights.
+Your booking number is NS-2741.
+
+Arrive: Fri 11 June, from 15:00
+Leave:  Mon 14 June, by 11:00
+
+Add to calendar (the file is also attached):
+https://example.com/ninesill/ninesill-stay.ics
+
+ONE DAY IN YOUR ROOM
+
+06:40  Sun on the pillow
+13:00  Cool indoors
+18:30  Gold on the bed
+21:45  One lamp
+
+THE BILL
+
+3 nights at €190: €570
+Breakfast, 8 to 10.30: included
+Paid today: €0
+To pay at the house: €570
+
+GETTING HERE
+
+Ninesill, 9 Sea Steps, Porto Verin. By bus, stop at Harbour Square, then
+five minutes on foot, including 40 steps. With heavy bags, tell us your
+arrival time and we will meet you there.
+
+Directions and step-free access:
+https://example.com/ninesill/getting-here
+
+To change or cancel, reply to this email. You are getting it because a
+room was booked with this address.
+
+Ninesill is an invented hotel. Every name, date and price here is sample
+data.
+
+Privacy:
+https://example.com/ninesill/privacy
