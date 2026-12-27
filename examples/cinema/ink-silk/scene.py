@@ -655,7 +655,8 @@ SHIFT=key([(0,0),(50,0),(75,-.02),(100,-.13),(119,-.155)])
 TDIST=key([(0,1.0),(46,1.0),(60,1.10),(83,.84),(90,.95),(96,.90),(108,.84),(119,.82)])
 TX=key([(0,0),(83,0),(90,-.18),(96,-.34),(119,-.34)])
 # the tall picture sees further down: it starts framed low enough that the drop's mirror image comes in later
-TSHIFT=key([(0,.23),(7,.215),(12,.12),(17,.04),(22,0)])
+# (by film frame, so that it moves evenly although film time does not)
+def TSHIFT(s): o=float(np.interp(s,[0,10,24],[0,5,19])); return .235*(1-min(1,o/18.)**1.15)
 TRISE=key([(0,0),(60,0),(86,0),(96,-.14),(119,-.19)])
 
 lit=bpy.data.collections.new('lit'); sc.collection.children.link(lit)
