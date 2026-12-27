@@ -1,0 +1,63 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Message box</title><link rel="stylesheet" href="base.css">
+<style>
+:root{--desk:#c6ced1}
+main{justify-content:center;align-items:center;padding:24px}
+.col{width:min(880px,100%);display:flex;flex-direction:column;gap:18px}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.sent{align-self:flex-end;max-width:640px;background:#e9ecec;border-radius:12px 12px 3px 12px;padding:10px 14px;box-shadow:0 1px 1px rgb(30 25 18/.15)}
+.sentbar{align-self:flex-end;display:flex;gap:4px;margin-top:-14px;font-size:13.5px}
+.box{padding:14px 16px 12px}
+.files{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.file{display:grid;grid-template-columns:auto auto;column-gap:10px;align-items:center;border:1px solid #d5d2c9;border-radius:8px;padding:6px 6px 6px 10px;background:#f6f4ee;font-size:13.5px;line-height:1.3}
+.file b{font-weight:600}.file span{grid-column:1;color:#565a62;font-size:12px}.file i{grid-row:1/3;grid-column:2;font-style:normal;width:28px;height:28px;display:grid;place-items:center;color:#565a62;font-size:18px}
+.file.bad{border-color:#a8432f;background:#fbefeb}.file.bad span{color:#8c2f1d}
+.text{font-size:17px;line-height:1.55;min-height:84px;white-space:pre-wrap}
+.caret{display:inline-block;width:2px;height:1.15em;background:#1d2026;vertical-align:-.2em}
+.tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px;padding-top:10px;border-top:1px solid #e3e0d8}
+.cost{margin-left:auto;text-align:right;font-size:13.5px;line-height:1.3}
+.gauge{padding:0}
+.ghead{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;font-size:14px;gap:10px}
+.rule{position:relative;height:56px;background:url(rule.webp) center/100% 100%}
+.track{position:absolute;left:10px;right:10px;top:8px;bottom:8px}
+.ticks{position:absolute;left:0;right:0;bottom:0;height:13px;background:
+ repeating-linear-gradient(90deg,#26282c 0 1px,rgb(255 255 255/.75) 1px 2px,transparent 2px calc(100%/8)),
+ repeating-linear-gradient(90deg,#3a3d42 0 1px,transparent 1px calc(100%/64)) bottom/100% 7px no-repeat}
+.seg{position:absolute;top:0;height:22px;border-radius:2px;box-shadow:0 1px 0 rgb(255 255 255/.35) inset,0 1px 2px rgb(0 0 0/.45);background:var(--c)}
+.reply{background:repeating-linear-gradient(135deg,#f7f5ee 0 4px,#8d9298 4px 6px)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:8px;font-size:13px}
+.legend span{display:flex;align-items:center;gap:6px}.legend i{width:11px;height:11px;border-radius:2px;background:var(--c)}
+.legend .kept i{background:repeating-linear-gradient(135deg,#fff 0 2px,#70757c 2px 4px)}
+.nums{display:flex;justify-content:space-between;padding:3px 6px 0;font:500 11.5px jbm,monospace;color:#3f434a}
+.keys{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:#3f434a;justify-content:center}
+@media(max-width:600px){main{justify-content:flex-end;padding:12px}.col{gap:12px}.text{font-size:16px}.keys{display:none}.cost{width:100%;order:3;text-align:left;margin:0}.send{margin-left:auto}.model{display:none}.file.bad{width:100%;grid-template-columns:1fr auto}}
+</style>
+<main><div class="col">
+<header><strong>Support bot evaluation</strong><span class="sample">SAMPLE DATA</span></header>
+<div class="sent">Recall dropped after we moved from 800 to 300 token chunks. Is that expected?</div>
+<div class="sentbar"><button class="quiet">Edit and send again <kbd>↑</kbd></button><button class="quiet">Copy</button></div>
+<section class="gauge">
+ <div class="ghead"><b>Room in this conversation</b><span class="muted num">about 33,000 of 64,000 tokens used or kept</span></div>
+ <div class="rule"><div class="track"><div class="ticks"></div>
+  <div class="seg" style="--c:#4d6272;left:0;width:28.75%"></div>
+  <div class="seg" style="--c:#b0672a;left:calc(28.75% + 2px);width:calc(16.4% - 2px)"></div>
+  <div class="seg" style="--c:#1d2026;left:calc(45.15% + 2px);width:3px"></div>
+  <div class="seg reply" style="left:calc(45.15% + 7px);width:6.25%"></div>
+ </div></div>
+ <div class="nums" aria-hidden="true"><span>0</span><span>16k</span><span>32k</span><span>48k</span><span>64k</span></div>
+ <div class="legend num"><span style="--c:#4d6272"><i></i>Earlier messages 18,400</span><span style="--c:#b0672a"><i></i>Files 10,500</span><span style="--c:#1d2026"><i></i>Your words 90</span><span class="kept"><i></i>Kept for the answer 4,000</span></div>
+</section>
+<div class="box sheet">
+ <div class="files">
+  <div class="file"><b>eval_retrieval.py</b><span>4 KB · about 1,100 tokens</span><i>×</i></div>
+  <div class="file"><b>support_queries.csv</b><span>38 KB · about 9,400 tokens</span><i>×</i></div>
+  <div class="file bad"><b>call-recording.mov</b><span>Video cannot be read. It will not be sent.</span><i>×</i></div>
+ </div>
+ <div class="text">Here are 200 real questions with the article that answers each one. Change the script so it reports recall at 5 for both chunk sizes, side by side, and list the questions that only the old index gets right.<span class="caret"></span></div>
+ <div class="tools">
+  <button>Attach files <kbd>Ctrl U</kbd></button><button class="quiet model">Sample model, large ▾</button>
+  <div class="cost num"><b>about 29,000 tokens in</b><br><span class="muted">about $0.09, up to $0.15 with the answer</span></div>
+  <button class="primary send">Send <kbd>Enter</kbd></button>
+ </div>
+</div>
+<div class="keys"><span><kbd>Enter</kbd> send</span><span><kbd>Shift Enter</kbd> new line</span><span><kbd>Esc</kbd> stop the answer</span><span><kbd>↑</kbd> in an empty box, edit your last message</span><span>Sample prices</span></div>
+</div></main></html>

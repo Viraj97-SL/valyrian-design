@@ -1,0 +1,51 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Judge two answers</title><link rel="stylesheet" href="base.css">
+<style>
+:root{--desk:#c9c2b2}
+main{align-items:center;justify-content:center;padding:20px 24px;gap:14px}
+.w{width:min(1180px,100%)}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+header h1{font-size:19px;line-height:1.35;max-width:760px}
+header p{font-size:13.5px;color:#3f434a}
+.tabs{display:none}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:18px;min-height:min(520px,58vh)}
+article{padding:14px 22px 18px;overflow:hidden;position:relative;display:flex;flex-direction:column;gap:11px}
+article.on{outline:3px solid #1d2026;outline-offset:2px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid #e3e0d8;padding-bottom:8px;min-height:62px}
+.top b{font-size:18px}.top small{display:block;font-size:12.5px;color:#565a62}
+.tape{width:190px;height:50px;flex:none;background:url(tape.webp) center/100% 100%;display:grid;place-items:center;font:700 13px ahn;color:#1e150a;rotate:-1.6deg}
+article:nth-child(2) .tape{rotate:1.2deg}
+ol,ul{padding-left:20px}li{margin-bottom:5px}
+pre{font-size:12.5px;line-height:1.6;background:#f4f2ec;border:1px solid #dad7ce;border-radius:7px;padding:9px 11px;overflow:hidden}
+.verdict{padding:14px 18px;display:grid;gap:11px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row>label{font-weight:700;width:52px}
+.pick button{flex:1;justify-content:center;min-height:44px}
+button[aria-pressed=true]{background:#1d2026;color:#fbfaf6;border-color:#1d2026;font-weight:700}
+button[aria-pressed=true] kbd{background:transparent;color:#e6e6e2;border-color:#70747c}
+.chip{border-radius:20px;min-height:32px;font-size:14px}
+.note{flex:1;min-width:200px;border:1px solid #c9c6bd;border-radius:7px;padding:7px 11px;background:#fff;font-size:14.5px}
+@media(max-width:700px){main{justify-content:flex-start;padding:10px;gap:10px}.pair{flex:1;min-height:0!important}header h1{font-size:16px}header p,.sample{display:none}
+ .tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px}.tabs button{justify-content:center;min-height:44px}
+ .pair{grid-template-columns:1fr}.pair article:nth-child(2){display:none}article{padding:10px 14px;font-size:14.5px}article.on{outline:0}
+ .tape{width:150px;height:42px}.top{min-height:52px}pre{font-size:11px}
+ .verdict{padding:10px;gap:8px}.pick{display:grid;grid-template-columns:1fr 1fr}.pick button{font-size:14px}.row>label{display:none}.note{min-width:100%}.go{width:100%;justify-content:center;min-height:44px}kbd{display:none}.chip{padding:2px 10px;font-size:13px;min-height:32px}.row{gap:6px}}
+</style>
+<main>
+<header class="w"><div><h1>Which answer would you send to the customer? “I was charged twice this month. What happens now?”</h1><p>Item 14 of 50 · sides are shuffled for every item · names stay covered until your choice is saved</p></div><span class="sample">SAMPLE DATA</span></header>
+<div class="w tabs"><button aria-pressed="true">Answer A</button><button>Answer B</button></div>
+<div class="w pair">
+<article class="sheet on"><div class="top"><div><b>Answer A</b><small>71 words</small></div><div class="tape">name covered</div></div>
+<p>Sorry about that. A second charge is usually a <b>pending hold</b> that your bank drops by itself.</p>
+<ol><li>Open <b>Billing → Payments</b> and check whether both lines say <i>Paid</i>.</li><li>If one says <i>Pending</i>, do nothing. It clears within 5 working days.</li><li>If both say <i>Paid</i>, reply here with the two dates. We will refund one and confirm by email.</li></ol>
+<p>You will not lose access to your plan while we check.</p></article>
+<article class="sheet"><div class="top"><div><b>Answer B</b><small>58 words</small></div><div class="tape">name covered</div></div>
+<p>Thank you for reaching out. Duplicate charges can happen for a number of reasons, including network problems or a repeated click on the payment button.</p>
+<p>Our team will look into your account. Please allow some time for this. If the charge was made in error, a refund will be issued in line with our policy.</p>
+<p>Is there anything else we can help with?</p></article>
+</div>
+<div class="w verdict sheet">
+<div class="row pick"><button aria-pressed="true">A is better <kbd>1</kbd></button><button>About the same <kbd>2</kbd></button><button>Both are poor <kbd>3</kbd></button><button>B is better <kbd>4</kbd></button></div>
+<div class="row"><label>Why</label><button class="chip" aria-pressed="true">Says what to do next</button><button class="chip">Correct</button><button class="chip" aria-pressed="true">Specific</button><button class="chip">Tone</button><button class="chip">Too long</button><button class="chip">Made something up</button></div>
+<div class="row"><div class="note">A gives a check the customer can make now.</div><button class="primary go">Save and peel the names <kbd>Enter</kbd></button></div>
+</div>
+</main></html>

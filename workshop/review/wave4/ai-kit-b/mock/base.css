@@ -1,0 +1,18 @@
+@font-face{font-family:ahn;src:url(atkinsonhyperlegiblenext.woff2);font-weight:200 800}
+@font-face{font-family:jbm;src:url(jetbrainsmono.woff2);font-weight:100 800}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font:15px/1.5 ahn,sans-serif;color:#1b1d21;background:var(--desk);position:relative;overflow:hidden}
+body::before{content:'';position:absolute;inset:0;background:url(grain.webp);background-size:384px;mix-blend-mode:soft-light;opacity:.55;pointer-events:none}
+body::after{content:'';position:absolute;inset:0;background:radial-gradient(120% 90% at 30% 0,rgb(255 255 255/.28),transparent 55%,rgb(30 25 15/.12));pointer-events:none}
+main{position:relative;z-index:1;height:100%;display:flex;flex-direction:column}
+.sheet{background:#fdfcf9;border-radius:6px;box-shadow:0 1px 1px rgb(30 25 18/.18),0 3px 8px rgb(30 25 18/.08),0 22px 44px -18px rgb(30 25 18/.32)}
+button{font:inherit;color:inherit;cursor:pointer;border:1px solid #c9c6bd;background:#fdfcf9;border-radius:7px;min-height:36px;padding:4px 12px;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.primary{background:#1d2026;border-color:#1d2026;color:#fbfaf6;font-weight:700;box-shadow:inset 0 1px 0 rgb(255 255 255/.16),0 2px 0 #000}
+.quiet{border-color:transparent;background:transparent}
+kbd{font:600 11px/1 jbm,monospace;padding:3px 5px;border-radius:4px;border:1px solid #c9c6bd;border-bottom-width:2px;color:#4a4d54;background:#fff}
+.primary kbd{background:transparent;border-color:#70747c;color:#e6e6e2}
+.num{font-variant-numeric:tabular-nums}
+.muted{color:#565a62}
+.sample{font:600 11.5px/1 jbm,monospace;letter-spacing:.04em;color:#4c5058;padding:5px 8px;border:1px dashed #8b8f94;border-radius:4px}
+code,pre{font-family:jbm,monospace;font-variant-ligatures:none}

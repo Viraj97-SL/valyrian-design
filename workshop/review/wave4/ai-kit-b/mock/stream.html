@@ -1,0 +1,53 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Streaming answer</title><link rel="stylesheet" href="base.css">
+<style>
+:root{--desk:#d9cbb4}
+main{align-items:center;padding:0 24px 16px}
+.wrap{width:min(820px,100%);flex:1;min-height:0;display:flex;flex-direction:column}
+.paper{flex:1;min-height:0;margin:0 30px;border-radius:0;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
+.paper::before{content:'';position:absolute;inset:0 0 auto;height:64px;background:linear-gradient(#fdfcf9 25%,rgb(253 252 249/0));z-index:1}
+.paper::after{content:'';position:absolute;inset:auto 0 0;height:30px;background:linear-gradient(transparent,rgb(40 30 15/.2));pointer-events:none}
+.flow{padding:0 56px 34px;font-size:17px;line-height:1.6}
+.flow>*{margin-top:14px}
+h2{font-size:21px;line-height:1.3;margin-top:22px}
+ol{padding-left:22px}
+.q{font-size:15px;background:#eceae3;border-radius:10px 10px 3px 10px;padding:9px 13px;margin-left:auto;width:fit-content;max-width:520px}
+math{font-size:1.08em}math[display=block]{margin:6px 0}
+table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.4;table-layout:fixed}
+th{text-align:left;border-bottom:1.5px solid #1d2026;padding:5px 8px 5px 0}td{border-bottom:1px solid #dedbd2;padding:6px 8px 6px 0}
+th:first-child{width:46%}
+.n{text-align:right;font-variant-numeric:tabular-nums}
+figure{border:1px solid #dad7ce;border-radius:8px;overflow:hidden;background:#f4f2ec}
+figcaption{display:flex;justify-content:space-between;align-items:center;padding:4px 6px 4px 12px;border-bottom:1px solid #dad7ce;font:600 12px jbm,monospace;color:#4a4d54}
+figcaption button{min-height:28px;font:500 13px ahn}
+pre{font-size:13.5px;line-height:1.65;padding:10px 12px;overflow:hidden;color:#1d2026}
+pre .k{color:#8a3d14;font-weight:700}pre .s{color:#245b3c}pre .c{color:#5d6168}
+.caret{display:inline-block;width:8px;height:1.1em;background:#1d2026;vertical-align:-.18em;margin-left:1px}
+.platen{display:flex;height:74px;margin-top:-22px;position:relative;z-index:2;filter:drop-shadow(0 8px 10px rgb(40 30 15/.25))}
+.platen i{background-size:100% 100%}
+.platen .l,.platen .r{width:57px;flex:none}.platen .l{background-image:url(roller-l.webp)}.platen .r{background-image:url(roller-r.webp)}.platen .m{flex:1;background-image:url(roller-m.webp)}
+.bar{display:flex;align-items:center;gap:12px;margin:8px 30px 0;flex-wrap:wrap;font-size:14px}
+.bar .state{font-weight:600}.bar .sp{margin-left:auto}
+@media(max-width:600px){.bar .primary{margin-left:auto}main{padding:0 8px 10px}.paper{margin:0 12px}.flow{padding:0 16px 30px;font-size:16px}h2{font-size:19px}pre{font-size:11.5px;padding:8px;white-space:pre-wrap}table{font-size:13.5px}th:first-child{width:40%}
+ .platen{height:44px;margin-top:-12px}.platen .l,.platen .r{width:34px}.bar{margin:6px 8px 0;gap:8px}.hide{display:none}}
+</style>
+<main><div class="wrap">
+<div class="paper sheet"><div class="flow">
+<p class="muted">Yes, it can happen. A 300 token piece often holds half an answer: the question matches one half and the fix sits in the other. Test it before you change it back.</p>
+<p class="q">Recall dropped after we moved from 800 to 300 token chunks. How do I test it properly?</p>
+<p>Keep the questions and the judgements fixed, and change <b>one thing</b>: the chunking. Score both indexes with recall at <i>k</i>, the share of the passages that matter which reach the top <i>k</i>:</p>
+<math display="block"><mrow><mtext>recall@</mtext><mi>k</mi><mo>=</mo><mfrac><mrow><mo>|</mo><mi>relevant</mi><mo>∩</mo><msub><mi>retrieved</mi><mi>k</mi></msub><mo>|</mo></mrow><mrow><mo>|</mo><mi>relevant</mi><mo>|</mo></mrow></mfrac></mrow></math>
+<h2>What to compare</h2>
+<table><tr><th>Setting</th><th class="n">Chunks</th><th class="n">Recall@5</th><th class="n">ms</th></tr>
+<tr><td>800 tokens, no overlap</td><td class="n">4,120</td><td class="n">0.81</td><td class="n">38</td></tr>
+<tr><td>300 tokens, no overlap</td><td class="n">10,870</td><td class="n">0.69</td><td class="n">44</td></tr>
+<tr><td>300 tokens, 60 overlap</td><td class="n">13,560</td><td class="n">0.7<span class="caret" style="height:1em;width:7px"></span></td><td></td></tr></table>
+<p>Judge by article, not by chunk, or smaller chunks will look worse just because there are more of them:</p>
+<figure><figcaption><span>python</span><button>Copy</button></figcaption><pre><span class="k">def</span> recall_at_k(results, gold, k=<span class="s">5</span>):
+    <span class="c"># score articles, so chunk size cannot skew it</span>
+    hits = [gold[q] <span class="k">in</span> {r.article_id <span class="k">for</span> r <span class="k">in</span> res[:k]}
+            <span class="k">for</span> q, res <span class="k">in</span> results.items()]
+    <span class="k">return</span> sum(hits) / len(<span class="caret"></span></pre></figure>
+</div></div>
+<div class="platen"><i class="l"></i><i class="m"></i><i class="r"></i></div>
+<div class="bar"><span class="state">Writing</span><span class="muted num">262 tokens<span class="hide"> · 4 s</span> · sample</span><button class="sp quiet hide">Copy answer</button><button class="primary">Stop <kbd>Esc</kbd></button></div>
+</div></main></html>
