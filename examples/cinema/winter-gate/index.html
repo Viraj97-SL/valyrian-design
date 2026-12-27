@@ -1,0 +1,231 @@
+<!doctype html>
+<!-- valyrian: {"title":"Winter gate","use":"One snowflake melts on a sealed door, the water wakes the lock, and dawn comes through. Then choose a morning and a team size.","poster":"frames/d/f119.webp"} -->
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hoarlock, a puzzle game that ends at dawn</title>
+<meta name="description" content="Hoarlock is an invented winter puzzle game. Scroll to open its gate, then choose a morning and a team size.">
+<link rel="preload" as="font" href="fonts/gloock.woff2" type="font/woff2" crossorigin>
+<link rel="preload" as="image" href="frames/d/f000.webp" media="(min-aspect-ratio: 9/10)">
+<link rel="preload" as="image" href="frames/m/f000.webp" media="(max-aspect-ratio: 9/10)">
+<style>
+@font-face{font-family:Gloock;src:url(fonts/gloock.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Hanken;src:url(fonts/hankengrotesk.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{--night:#070c16;--slate:#101827;--line:#2c3a52;--snow:#f3f1ec;--mist:#b7c0d1;--dawn:#f0b968;--edge:clamp(1.25rem,4.6vw,5rem);color-scheme:dark}
+*{box-sizing:border-box}
+html{background:var(--night)}
+body{margin:0;color:var(--snow);font:400 clamp(1.0625rem,.4vw + 1rem,1.25rem)/1.5 Hanken,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,dl,dd,figure,fieldset,ul{margin:0;padding:0;border:0}
+h1,h2{font-family:Gloock,Georgia,serif;font-weight:400;letter-spacing:-.015em;line-height:1.02;text-wrap:balance}
+a{color:inherit;text-underline-offset:.25em}
+:focus-visible{outline:3px solid var(--dawn);outline-offset:4px;border-radius:3px}
+.skip{position:fixed;left:-99rem;z-index:9;background:var(--snow);color:var(--night);padding:.8rem 1.2rem}.skip:focus{left:1rem;top:1rem}
+.top{position:absolute;inset:0 0 auto;z-index:4;display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:1rem var(--edge)}
+.top b{font:400 1.35rem Gloock,serif;padding:.35rem .9rem;margin-left:-.9rem;border-radius:99px;background:rgb(7 12 22/.78)}
+.top a{display:inline-flex;align-items:center;min-height:2.9rem;padding:0 1.2rem;border-radius:99px;border:1px solid #6b7b99;background:rgb(7 12 22/.82);text-decoration:none;font-weight:600;white-space:nowrap}
+.top a:hover{background:var(--snow);color:var(--night);border-color:var(--snow)}
+
+/* The film: a tall section with one screen that stays put. How far you have scrolled is the time. */
+.film{position:relative;height:820svh}
+.stage{position:sticky;top:0;height:100svh;overflow:clip;background:var(--night)}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%}
+#air{pointer-events:none}
+/* Night air behind the words. It only appears while there is something to read. */
+.haze{position:absolute;inset:0 auto 0 0;width:58%;background:linear-gradient(to right,rgb(5 9 18/.86),rgb(5 9 18/.76) 62%,transparent);opacity:var(--h,0)}
+.say{position:absolute;left:var(--edge);top:50%;width:min(31rem,38vw);display:grid;gap:1.3rem;opacity:var(--o,0);transform:translate3d(0,calc(-50% + var(--y,0rem)),0);text-shadow:0 0 1.5rem rgb(5 9 18/.9)}
+.say:not(.on){visibility:hidden}.say.end:not(.on){visibility:visible;pointer-events:none}
+.say h1{font-size:clamp(2.8rem,5.6vw,6.4rem)}
+.say h2{font-size:clamp(2.4rem,4.4vw,5rem)}
+.say p{max-width:25rem;color:#e4e6ec}
+.end div{display:flex;flex-wrap:wrap;gap:.7rem}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:3.25rem;padding:0 1.5rem;border-radius:99px;border:2px solid var(--dawn);background:var(--dawn);color:#1c1204;font:700 1.0625rem Hanken,sans-serif;text-decoration:none;cursor:pointer;transition:background-color .2s,color .2s}
+.btn:hover{background:var(--snow);border-color:var(--snow)}
+.btn.line{background:rgb(7 12 22/.8);color:var(--snow);border-color:#8b9ab6}.btn.line:hover{background:var(--snow);color:var(--night)}
+.hint{position:absolute;right:var(--edge);bottom:1.4rem;padding:.35rem .9rem;border-radius:99px;background:rgb(7 12 22/.82);font-size:1rem;opacity:var(--t,1)}
+
+/* After the film */
+.book{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:3rem clamp(2rem,6vw,6rem);align-items:start;padding:clamp(4rem,12vh,8rem) var(--edge);background:var(--night)}
+.book h2{font-size:clamp(2.7rem,5.2vw,5.6rem)}
+.lead{margin:1.3rem 0 2.6rem;max-width:34rem;color:var(--mist)}
+legend{padding:0;margin-bottom:.8rem;font:400 1.5rem Gloock,serif}
+fieldset{min-width:0;margin-bottom:2.4rem}
+.nights{display:grid;grid-template-columns:repeat(auto-fill,minmax(11.5rem,1fr));gap:.7rem}
+.nights label{position:relative;display:block;cursor:pointer}
+.nights input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:inherit}
+.nights span{display:block;height:100%;padding:.9rem 1.1rem;border:1px solid var(--line);border-radius:14px;background:var(--slate)}
+.nights b{display:block;font-size:1.2em}
+.nights small{display:block;font-size:1rem;color:var(--mist)}
+.nights label:hover span{border-color:#8b9ab6}
+.nights :checked+span{background:#f6e7cc;border-color:#f6e7cc;color:#1c1204}.nights :checked+span small{color:#4a3a1c}
+.nights :focus-visible+span{outline:3px solid var(--dawn);outline-offset:3px}
+.nights :disabled{cursor:not-allowed}.nights :disabled+span{border-style:dashed;background:transparent}
+.step{display:inline-flex;align-items:center;border-radius:99px;border:1px solid #6b7b99;background:var(--slate)}
+.step button{width:3.3rem;height:3.3rem;border:0;border-radius:50%;background:none;color:inherit;font:600 1.6rem/1 Hanken,sans-serif;cursor:pointer}
+.step button:hover:not(:disabled){background:var(--snow);color:var(--night)}
+.step button:disabled{color:#66748f;cursor:not-allowed}
+.step output{min-width:7.5rem;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+.card{position:sticky;top:1.5rem;border-radius:22px;background:#f3f1ec;color:#111827;padding:clamp(1.5rem,3vw,2.75rem)}
+.card h3{font:400 clamp(1.9rem,2.8vw,2.6rem)/1.1 Gloock,serif}
+.card dl{margin:1.4rem 0;border-top:1px solid #c5c8cf}
+.card dl div{display:flex;justify-content:space-between;gap:1rem;padding:.75rem 0;border-bottom:1px solid #c5c8cf}
+.card dt{color:#46506a}.card dd{font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.total{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;margin-bottom:1.4rem}
+.total strong{font:400 clamp(2.4rem,4vw,3.4rem) Gloock,serif}
+.card .btn{width:100%;background:#111827;border-color:#111827;color:#f3f1ec}.card .btn:hover{background:#8a4b0b;border-color:#8a4b0b}
+.card :focus-visible{outline-color:#8a4b0b}
+.card ul{margin:1.2rem 0 0;padding-left:1.1rem;color:#3b4459}
+#sent{margin-top:1rem;font-weight:700}#sent:empty{display:none}
+footer{padding:2rem var(--edge) 3rem;color:var(--mist);font-size:1rem;border-top:1px solid var(--line)}
+footer p{max-width:54rem}
+
+@media (max-aspect-ratio:9/10){
+  .haze{inset:auto 0 0;width:auto;height:60svh;background:linear-gradient(to top,rgb(5 9 18/.92),rgb(5 9 18/.80) 60%,transparent)}
+  .say{top:auto;bottom:4.6rem;width:auto;right:var(--edge);gap:.8rem;transform:translate3d(0,var(--y,0rem),0)}
+  .say h1{font-size:clamp(2.5rem,11vw,5rem)}.say h2{font-size:clamp(2.1rem,9.4vw,4.4rem)}
+  .say.end{bottom:1.3rem}.hint{right:50%;translate:50% 0;white-space:nowrap}
+}
+@media (max-aspect-ratio:9/10) and (max-height:700px){.say{bottom:3.9rem}.say p{font-size:1rem}.haze{height:68svh}}
+@media (max-width:860px){.book{grid-template-columns:minmax(0,1fr)}.card{position:static}}
+@media (max-width:360px){.top .long{display:none}.nights{grid-template-columns:minmax(0,1fr)}}
+
+/* Scripts off, or motion turned off: the same story told in still pictures. */
+.stills{display:none}
+.calm .film{height:auto}.calm .stage{position:static;height:auto;overflow:visible}
+.calm .stage>canvas,.calm .haze,.calm .hint,.calm #again{display:none}
+.calm .say{position:static;opacity:1;visibility:visible;transform:none;width:auto;padding:1.8rem var(--edge) 4rem}
+.calm .stills{display:block;width:100%;height:auto}
+.calm .top{position:static}
+</style>
+<script>
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+if(calm.matches)document.documentElement.className='calm';
+calm.addEventListener('change',()=>location.reload());
+</script>
+<noscript><style>
+.film{height:auto!important}.stage{position:static!important;height:auto!important;overflow:visible!important}
+.stage>canvas,.haze,.hint,#again,.book .step,.card .btn{display:none!important}
+.say{position:static!important;opacity:1!important;visibility:visible!important;transform:none!important;width:auto!important;padding:1.8rem var(--edge) 4rem}
+.stills{display:block!important;width:100%;height:auto}
+.top{position:static!important}
+</style></noscript>
+</head>
+<body>
+<a class="skip" href="#book">Skip the film</a>
+<main>
+<section class="film" id="film-section" aria-label="A snowflake opens a sealed gate">
+  <div class="stage">
+    <header class="top"><b>Hoarlock</b><a href="#book">Choose a morning</a></header>
+    <canvas id="film" role="img" aria-label="A snowflake lands on a frozen iron stud and melts. The drop runs along a bronze channel in black stone, and the metal brightens behind it. The rings of a huge round lock turn until they make one snowflake. Two stone doors open and dawn light runs across the snow."></canvas>
+    <canvas id="air" aria-hidden="true"></canvas>
+    <div class="haze" aria-hidden="true"></div>
+    <p class="hint" aria-hidden="true">Scroll to open the gate</p>
+
+    <picture class="stills"><source media="(max-aspect-ratio:9/10)" srcset="frames/m/f000.webp" width="576" height="1024"><img class="stills" src="frames/d/f000.webp" width="1280" height="720" alt="A six-armed snowflake resting on frosted iron"></picture>
+    <div class="say" data-in="-1" data-out=".085"><h1>One flake is enough</h1><p>Hoarlock is a puzzle game on a winter hill. You start in the dark, in front of a door that will not move.</p></div>
+    <picture class="stills"><source media="(max-aspect-ratio:9/10)" srcset="frames/m/f032.webp" width="576" height="1024"><img class="stills" src="frames/d/f032.webp" width="1280" height="720" alt="A bead of water running along a bronze channel, bright metal behind it" loading="lazy"></picture>
+    <div class="say" data-in=".22" data-out=".36"><h2>Follow the water</h2><p>The first clue is small and it moves. Where it has been, the old bronze shines. Where it goes next is up to your team.</p></div>
+    <picture class="stills"><source media="(max-aspect-ratio:9/10)" srcset="frames/m/f064.webp" width="576" height="1024"><img class="stills" src="frames/d/f064.webp" width="1280" height="720" alt="A round stone lock whose inlaid lines make one large snowflake" loading="lazy"></picture>
+    <div class="say" data-in=".545" data-out=".66"><h2>Turn until they agree</h2><p>Four rings, carved all over. Only one setting makes the pattern whole.</p></div>
+    <div class="say" data-in=".765" data-out=".855"><h2>Then the hill lets you through</h2><p>Every game is timed to end as the sky turns.</p></div>
+    <picture class="stills"><source media="(max-aspect-ratio:9/10)" srcset="frames/m/f119.webp" width="576" height="1024"><img class="stills" src="frames/d/f119.webp" width="1280" height="720" alt="The stone doors stand open and dawn light crosses the snow past a small lantern" loading="lazy"></picture>
+    <div class="say end" data-in=".94" data-out="2"><h2>Meet in the dark. Leave at first light.</h2><p>Two hours, two to six players, no experience needed.</p><div><a class="btn" href="#book">Choose a morning</a><button class="btn line" id="again" type="button">Close the gate again</button></div></div>
+  </div>
+</section>
+
+<form class="book" id="book" aria-labelledby="bh">
+  <div>
+    <h2 id="bh">Which morning?</h2>
+    <p class="lead">Sample mornings for this demonstration. The sunrise times, places left and prices are made up.</p>
+    <fieldset><legend>Morning</legend><div class="nights">
+      <label><input type="radio" name="night" value="0" checked data-day="Friday 8 January" data-meet="05:50" data-price="34" data-left="12"><span><b>Fri 8 Jan</b><small>£34 each, 12 places</small></span></label>
+      <label><input type="radio" name="night" value="1" data-day="Saturday 9 January" data-meet="05:50" data-price="39" data-left="4"><span><b>Sat 9 Jan</b><small>£39 each, 4 places</small></span></label>
+      <label><input type="radio" name="night" value="2" disabled data-day="Saturday 16 January" data-meet="05:45" data-price="39" data-left="0"><span><b>Sat 16 Jan</b><small>Full</small></span></label>
+      <label><input type="radio" name="night" value="3" data-day="Sunday 17 January" data-meet="05:45" data-price="34" data-left="9"><span><b>Sun 17 Jan</b><small>£34 each, 9 places</small></span></label>
+      <label><input type="radio" name="night" value="4" data-day="Saturday 6 February" data-meet="05:15" data-price="39" data-left="18"><span><b>Sat 6 Feb</b><small>£39 each, 18 places</small></span></label>
+      <label><input type="radio" name="night" value="5" data-day="Saturday 20 February" data-meet="04:50" data-price="39" data-left="6"><span><b>Sat 20 Feb</b><small>£39 each, 6 places</small></span></label>
+    </div></fieldset>
+    <fieldset><legend>Your team</legend><div class="step"><button type="button" id="less" aria-label="One player fewer">−</button><output id="size" aria-live="polite">4 players</output><button type="button" id="more" aria-label="One player more">+</button></div></fieldset>
+  </div>
+  <div class="card">
+    <div aria-live="polite">
+      <h3 id="day">Friday 8 January</h3>
+      <dl>
+        <div><dt>Meet at the foot of the hill</dt><dd id="meet">05:50</dd></div>
+        <div><dt>Door opens, if you solve it</dt><dd id="open">about 07:50</dd></div>
+        <div><dt>Team</dt><dd id="team">4 players</dd></div>
+        <div><dt>Places left that morning</dt><dd id="left">12</dd></div>
+      </dl>
+      <p class="total"><span>Total, sample price</span><strong id="total">£136</strong></p>
+    </div>
+    <button class="btn" type="submit">Hold these places</button>
+    <p id="sent" role="status"></p>
+    <ul><li>Warm layers, gloves and boots with grip.</li><li>Lanterns are lent at the start.</li><li>Under 16s come with an adult.</li></ul>
+  </div>
+</form>
+</main>
+<footer><p>Hoarlock is an invented game made for this page. Nothing here can be booked. Every picture in the film is a 3D render made with Blender, and the falling snow over it is drawn live. Set in Gloock and Hanken Grotesk.</p></footer>
+
+<script>
+const $=s=>document.querySelector(s),clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),smooth=t=>t*t*(3-2*t);
+/* The booking summary */
+const form=$('#book');let n=4;
+const clock=(t,add)=>{const[h,m]=t.split(':').map(Number),x=h*60+m+add;return String(x/60|0).padStart(2,'0')+':'+String(x%60).padStart(2,'0')};
+function card(){const d=form.querySelector('[name=night]:checked').dataset,left=+d.left,max=Math.min(6,left);n=clamp(n,2,max);
+ $('#day').textContent=d.day;$('#meet').textContent=d.meet;$('#open').textContent='about '+clock(d.meet,120);$('#left').textContent=left;
+ $('#size').textContent=$('#team').textContent=n+' players';$('#total').textContent='£'+n*d.price;$('#less').disabled=n<=2;$('#more').disabled=n>=max;$('#sent').textContent=''}
+form.addEventListener('change',card);
+$('#less').addEventListener('click',()=>{n--;card()});$('#more').addEventListener('click',()=>{n++;card()});
+form.addEventListener('submit',e=>{e.preventDefault();$('#sent').textContent=`This is a demonstration, so nothing was booked. On a real site, ${n} places on ${$('#day').textContent} would now be held for you.`});
+card();
+
+if(!document.documentElement.classList.contains('calm')){
+const N=120,sec=$('#film-section'),cv=$('#film'),ctx=cv.getContext('2d',{alpha:false}),av=$('#air'),ax=av.getContext('2d');
+/* Rest where there is something to read, travel in between: [scroll, film time]. */
+const BEATS=[[0,0],[.075,.035],[.13,.11],[.22,.24],[.36,.30],[.44,.40],[.545,.53],[.66,.57],[.765,.76],[.855,.81],[.955,1],[1,1]];
+const time=p=>{for(let i=1;i<BEATS.length;i++){const[a,x]=BEATS[i-1],[b,y]=BEATS[i];if(p<=b){const u=clamp((p-a)/(b-a));return x+(y-x)*(u*.55+smooth(u)*.45)}}return 1};
+
+/* Frames load coarse to fine, so a fast scroll always finds a neighbour to show. Only one frame is ever drawn. */
+let set,imgs,W,H,run=0,dirty=true;
+function load(){const want=innerWidth/innerHeight<.9?'m':'d';if(want===set)return;set=want;imgs=[];const id=++run,q=[0,N-1];
+ for(let s=32;s>=1;s/=2)for(let i=0;i<N;i+=s)if(!q.includes(i))q.push(i);
+ const next=()=>{if(id!==run||!q.length)return;const i=q.shift(),im=new Image();im.src=`frames/${set}/f${String(i).padStart(3,'0')}.webp`;im.decode().then(()=>{if(id===run){imgs[i]=im;dirty=true}}).catch(()=>{}).finally(next)};
+ for(let k=0;k<6;k++)next()}
+const near=i=>{for(let d=0;d<N;d++){if(imgs[i-d])return imgs[i-d];if(imgs[i+d])return imgs[i+d]}};
+/* On wider-than-film screens keep the foot of the picture, where the light and the lantern are. */
+function draw(im){const s=Math.max(W/im.naturalWidth,H/im.naturalHeight),w=im.naturalWidth*s,h=im.naturalHeight*s;ctx.drawImage(im,(W-w)*(set==='d'?.62:.5),(H-h)*.6,w,h)}
+function size(){const r=Math.min(devicePixelRatio||1,1.75);W=cv.width=av.width=Math.round(cv.clientWidth*r);H=cv.height=av.height=Math.round(cv.clientHeight*r);load();seed();dirty=true}
+
+/* Live snow. It falls, the pointer pushes it aside, and scrolling carries you through it. */
+let C=[];const ptr={x:-1e4,y:-1e4,vx:0,vy:0};
+const dot=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(240,246,255,.95)');g.addColorStop(.4,'rgba(232,240,255,.55)');g.addColorStop(1,'rgba(232,240,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return c})();
+function seed(){C=Array.from({length:Math.round(clamp(W*H/13000,50,150))},()=>({x:Math.random()*W,y:Math.random()*H,vx:0,vy:0,z:.25+Math.random()**3*1.6,a:Math.random()*6.3}))}
+addEventListener('pointermove',e=>{if(!W)return;const r=W/cv.clientWidth,x=e.clientX*r,y=e.clientY*r;if(ptr.x>-1e3){ptr.vx+=(x-ptr.x)*.25;ptr.vy+=(y-ptr.y)*.25}ptr.x=x;ptr.y=y},{passive:true});
+function air(t,dt,vel,now){ax.clearRect(0,0,W,H);const u=Math.sqrt(W*H)/1100,k=.25+.75*smooth(clamp((t-.3)/.3));
+ for(const f of C){const dx=f.x-ptr.x,dy=f.y-ptr.y,q=Math.exp(-(dx*dx+dy*dy)/(2*(120*u)**2));f.vx+=ptr.vx*q*1.8;f.vy+=ptr.vy*q*1.8;f.vx*=1-1.5*dt;f.vy*=1-1.5*dt;
+  f.x+=(f.vx+(Math.sin(now*.0006+f.a)*16+10)*u*f.z)*dt;f.y+=(f.vy+34*u*f.z)*dt-vel*H*2.4*f.z;
+  const g=30*u;if(f.x<-g)f.x+=W+2*g;if(f.x>W+g)f.x-=W+2*g;if(f.y<-g)f.y+=H+2*g;if(f.y>H+g)f.y-=H+2*g;
+  const r=(2.2+3.4*f.z)*u;ax.globalAlpha=k*(f.z>1.2?.3:.62);ax.drawImage(dot,f.x-r,f.y-r,r*2,r*2)}
+ ax.globalAlpha=1;ptr.vx*=.8;ptr.vy*=.8}
+
+const says=[...document.querySelectorAll('.say')].map(el=>({el,a:+el.dataset.in,b:+el.dataset.out}));
+let cur=-1,last=0,shown=-1,vel=0;const haze=$('.haze'),hint=$('.hint');
+function tick(now){requestAnimationFrame(tick);const dt=Math.min(.05,(now-last)/1000);last=now;
+ const box=sec.getBoundingClientRect();if(box.bottom<0||document.hidden)return;
+ const goal=clamp(-box.top/(box.height-innerHeight));if(cur<0)cur=goal;const before=cur;cur+=(goal-cur)*(1-Math.exp(-dt*9));if(Math.abs(goal-cur)<.00004)cur=goal;vel=vel*.8+(cur-before)*.2;
+ const t=time(cur),i=Math.round(t*(N-1));
+ if((dirty||i!==shown)&&W){const im=near(i);if(im){draw(im);shown=i;dirty=false}}
+ let g=0;for(const b of says){const o=Math.min(smooth(clamp((cur-b.a)/.022)),1-smooth(clamp((cur-b.b)/.022)));b.el.classList.toggle('on',o>.01);b.el.style.setProperty('--o',o.toFixed(3));b.el.style.setProperty('--y',((cur>b.b?-1:1)*(1-o)*1.6).toFixed(2)+'rem');g=Math.max(g,o)}
+ haze.style.setProperty('--h',(g*(set==='m'&&cur>.9?.82:1)).toFixed(3));hint.style.setProperty('--t',(1-smooth(clamp((cur-.02)/.03))).toFixed(3));
+ if(W)air(t,dt,vel,now)}
+
+/* Run the film backwards, from dawn to the flake. Any touch, wheel or key stops it. */
+let back=0;const stop=()=>{back++};for(const e of['wheel','touchstart','keydown','pointerdown'])addEventListener(e,stop,{passive:true});
+$('#again').addEventListener('click',()=>{const id=++back,from=scrollY,to=sec.offsetTop,s0=performance.now(),d=11000;const step=now=>{if(id!==back)return;const u=clamp((now-s0)/d);scrollTo(0,from+(to-from)*(u*.35+smooth(u)*.65));if(u<1)requestAnimationFrame(step)};requestAnimationFrame(step)});
+/* Tabbing to the buttons at the end of the film must bring them into view. */
+sec.addEventListener('focusin',e=>{if(e.target.closest('.end')&&cur<.95)scrollTo(0,sec.offsetTop+sec.offsetHeight-innerHeight)});
+addEventListener('resize',size);size();requestAnimationFrame(tick);
+}
+</script>
+</body>
+</html>
