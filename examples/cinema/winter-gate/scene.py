@@ -154,36 +154,36 @@ def stone_look(g,vec,frost=1.,keep=None):
     col=g.mix(rime,col,(.62,.68,.76)); rough=g.math('ADD',g.fit(mid,.3,.7,.42,.72),g.math('MULTIPLY',rime,.2))
     mp=g.n('Mapping'); g.l(vec,mp.inputs[0]); mp.inputs['Rotation'].default_value=(.5,.75,.6)
     chisel=g.noise(mp.outputs[0],9,2,.5,(5.5,1.,1.)); stroke=g.math('ABSOLUTE',g.math('SUBTRACT',chisel,.5))
-    bumps=((big,.55,.14),(mid,.7,.04),(stroke,.4,.022),(pit,.5,.012),(fine,.6,.008),(grain,.4,.0015))
+    bumps=((big,.35,.10),(mid,.55,.03),(stroke,.35,.02),(pit,.12,.003),(fine,.6,.008),(grain,.4,.0015))
     return col,rough,rime,bumps
 def stone(name,frost=1.):
     g=G(name); col,rough,_,bumps=stone_look(g,g.pos(),frost); g.put('Base Color',col); g.put('Roughness',rough); g.bump(*bumps); return g.m
 def ringstone():
-    """the lock face: stone, with old brass hammered into the channels. It takes heat as 'wake' passes 's', then cools to bronze"""
-    g=G('ringstone'); o=g.obj(); gro=g.attr('groove'); keep=g.fit(gro,.0,.06,1.,0.)
+    """the lock face: stone, with one clean inlay of worn bronze. Nothing glows: as 'wake' passes 's' the metal turns bright and takes the light"""
+    g=G('ringstone'); o=g.obj(); gro=g.attr('groove'); ac=g.attr('across'); keep=g.fit(ac,1.0,1.25,0.,1.)
     col,rough,rime,bumps=stone_look(g,o,.8,keep)
-    ink=g.attr('inlay'); s=g.attr('s'); wake=g.value('wake',-1.); wet=g.value('wet',-1.); halo=g.attr('halo')
-    tarn=g.noise(o,13,5,.7); wear=g.noise(o,110,3,.7); loss=g.fit(g.noise(o,21,5,.72),.385,.43)
-    ink=g.math('MULTIPLY',ink,loss)                                                          # gaps where the metal has fallen out
-    brass=g.mix(g.fit(tarn,.40,.64),(.055,.038,.018),(.34,.22,.085)); brass=g.mix(g.fit(wear,.62,.74),brass,(.68,.50,.24))
-    brass=g.mix(g.fit(g.noise(o,8,6,.7),.58,.68),brass,(.035,.075,.062))
-    col=g.mix(g.math('MULTIPLY',gro,.6),col,(.006,.006,.008)); col=g.mix(ink,col,brass)
-    lit=g.fit(g.math('SUBTRACT',wake,s),0.,.16); wetk=g.math('MULTIPLY',g.fit(g.math('SUBTRACT',wet,s),0.,.01),g.fit(s,0.,.01,0.,1.))
-    wetk=g.math('MULTIPLY',wetk,gro)
-    g.put('Base Color',col); g.put('Metallic',ink)
-    r=g.mix(ink,rough,g.fit(tarn,.3,.7,.55,.26)); r=g.mix(wetk,r,(.07,.07,.07)); g.put('Roughness',r)
-    age=g.math('MAXIMUM',g.math('SUBTRACT',wake,s),0.)
-    hot=g.math('POWER',2.718,g.math('MULTIPLY',age,-2.2))
-    heat=g.math('ADD',g.value('ember',.13),g.math('MULTIPLY',hot,.85))
-    blot=g.math('POWER',g.fit(g.noise(o,6.5,5,.68),.34,.70),1.6)
-    core=g.math('MULTIPLY',ink,g.math('ADD',.12,g.math('MULTIPLY',blot,1.7)))
-    spill=g.math('MULTIPLY',halo,g.math('MULTIPLY',.085,g.fit(g.noise(o,30,4,.7),.35,.65,.3,1.4)))
-    power=g.math('MULTIPLY',g.math('MULTIPLY',g.math('ADD',core,g.math('ADD',spill,g.math('MULTIPLY',gro,.02))),heat),lit)
-    g.put('Emission Color',g.mix(g.math('MULTIPLY',hot,g.fit(tarn,.35,.65)),(.95,.31,.06),(1.0,.62,.22)))
-    g.put('Emission Strength',g.math('MULTIPLY',power,g.value('glow',3.0)))
-    smoothk=g.math('SUBTRACT',1.,g.math('MULTIPLY',ink,.75))
-    hammer=g.voro(o,55)
-    g.bump(*[(g.math('MULTIPLY',h,smoothk),k,d_) for h,k,d_ in bumps],(g.math('MULTIPLY',ink,hammer),.5,.008),(wear,.25,.002)); return g
+    ink=g.attr('inlay'); s=g.attr('s'); wake=g.value('wake',-1.); wet=g.value('wet',-1.)
+    q=g.n('SeparateXYZ'); g.l(g.pos(),q.inputs[0]); x,z=q.outputs[0],g.math('SUBTRACT',q.outputs[2],ZC)
+    rr=g.math('SQRT',g.math('ADD',g.math('MULTIPLY',x,x),g.math('MULTIPLY',z,z))); th=g.math('ARCTAN2',z,x)
+    cb=g.n('CombineXYZ'); g.l(g.math('MULTIPLY',th,9.),cb.inputs[0]); g.l(g.math('MULTIPLY',rr,520.),cb.inputs[1]); scratch=g.noise(cb.outputs[0],1.,3,.6)
+    soft=g.noise(o,7,3,.55); mot=g.noise(o,38,6,.72); pits=g.fit(g.noise(o,800,2,.6),.66,.74)
+    lit=g.fit(g.math('SUBTRACT',wake,s),0.,.22)
+    # the light's side of the wheel: a direction that swings round as the rings turn
+    sx=g.value('sheenx',-.5); sz=g.value('sheenz',-.8)
+    side=g.fit(g.math('ADD',g.math('MULTIPLY',x,sx),g.math('MULTIPLY',z,sz)),-2.0,2.0,0.,1.); facing=g.fit(g.math('ABSOLUTE',x),.2,2.5,1.,.12); sm=g.value('seam',0.)
+    side=g.math('ADD',g.math('MULTIPLY',side,g.math('SUBTRACT',1.,sm)),g.math('MULTIPLY',facing,sm))
+    brass=g.mix(g.fit(soft,.35,.65),(.55,.33,.13),(.80,.53,.22))
+    brass=g.mix(g.math('MULTIPLY',g.math('SUBTRACT',1.,side),g.math('SUBTRACT',1.,g.value('near',1.))),brass,(.075,.050,.028))
+    brass=g.mix(lit,g.mix(.42,brass,(.085,.075,.045)),brass)
+    brass=g.mix(g.fit(mot,.46,.64),brass,(.20,.115,.040)); brass=g.mix(g.math('MULTIPLY',pits,.6),brass,(.10,.07,.03))
+    patina=g.fit(ac,.50,.76); brass=g.mix(patina,brass,(.030,.024,.014))
+    col=g.mix(g.fit(gro,0.,.5),col,(.030,.030,.034)); col=g.mix(ink,col,brass)
+    wetk=g.math('MULTIPLY',g.fit(g.math('SUBTRACT',wet,s),0.,.015),g.fit(s,0.,.01,0.,1.)); wetk=g.math('MULTIPLY',wetk,ink)
+    r=g.math('ADD',g.fit(mot,.35,.65,.22,.42),g.fit(scratch,.3,.7,-.04,.04)); r=g.mix(lit,g.math('ADD',r,.24),r); r=g.mix(patina,r,(.55,.55,.55)); r=g.mix(wetk,r,(.07,.07,.07))
+    g.put('Base Color',col); g.put('Metallic',ink); g.put('Roughness',g.mix(ink,rough,r))
+    g.put('Emission Color',(1.0,.50,.14)); g.put('Emission Strength',g.math('MULTIPLY',g.math('MULTIPLY',ink,lit),g.math('MULTIPLY',g.math('MULTIPLY',side,side),g.value('glow',.05))))
+    smoothk=g.math('SUBTRACT',1.,g.fit(ac,1.0,1.3,1.,0.))
+    g.bump(*[(g.math('MULTIPLY',h,smoothk),k,d_) for h,k,d_ in bumps],(g.math('MULTIPLY',scratch,ink),.08,.001),(g.math('MULTIPLY',pits,ink),.18,.0008),(g.math('MULTIPLY',mot,ink),.25,.003),(g.math('MULTIPLY',soft,ink),.2,.004)); return g
 def iron():
     g=G('iron'); o=g.obj(); a=g.noise(o,70,5,.65); b=g.noise(o,500,3,.6)
     col=g.mix(g.fit(a,.4,.65),(.040,.040,.044),(.115,.092,.074))
@@ -220,38 +220,27 @@ PATH=np.array(PATH); PLEN=np.concatenate([[0],np.cumsum(np.linalg.norm(np.diff(P
 def along(s): return np.array((np.interp(s,PLEN,PATH[:,0]),np.interp(s,PLEN,PATH[:,1])))
 S_ARC=PLEN[1]; S_TURN=PLEN[-2]; S_IN=PLEN[-1]; S_CENTRE=S_IN+2.2
 def star_segments():
-    """the snowflake made vast: six ferned arms inside nested hexagons, each piece with its distance along the light's way"""
-    seg=[]; R=np.random.default_rng(6)
-    BR=[(.19,.085),(.31,.19),(.43,.11),(.68,.30),(.82,.37),(.96,.22),(1.25,.34),(1.39,.52),(1.53,.33),(1.83,.38),(1.96,.26),(2.08,.12)]
+    """the snowflake made vast: six thick arms with one level of branches, inside two quiet hexagons"""
+    seg=[]
     for k in range(6):
         a=60*k; inward=(a==120)
         def s_at(r): return S_IN+(2.2-r) if inward else S_CENTRE+r
-        cuts=np.linspace(.08,2.215,20)
-        for r0,r1 in zip(cuts,cuts[1:]): seg.append((pol(r0,a),pol(r1,a),s_at(r0),s_at(r1),.036-.018*r0/2.2+R.uniform(-.003,.003)))
-        for r,L in BR:
+        cuts=np.linspace(.08,2.215,14)
+        for r0,r1 in zip(cuts,cuts[1:]): seg.append((pol(r0,a),pol(r1,a),s_at(r0),s_at(r1),.062-.020*r0/2.2))
+        for r,L,h in ((.27,.19,.040),(.72,.33,.042),(1.29,.47,.044),(1.82,.34,.036)):
             base=pol(r,a)
-            for side in (-1,1):
-                d=pol(1,a+side*60); mid=base+d*L*.55; tip=base+d*L
-                seg.append((base,mid,s_at(r),s_at(r)+L*.55,.019)); seg.append((mid,tip,s_at(r)+L*.55,s_at(r)+L,.012))
-                if L>.2:
-                    for u,l2 in ((.36,.34),(.64,.24)):
-                        q=base+d*L*u; q2=q+pol(L*l2,a); seg.append((q,q2,s_at(r)+L*u,s_at(r)+L*(u+l2),.011))
-        for R_,half in ((.30,.015),(.505,.017),(1.07,.020),(1.665,.020),(2.15,.018)):           # nested hexagons
-            p0,p1=pol(R_,a),pol(R_,a+60); seg.append((p0,p1,s_at(R_),s_at(R_)+.25,half))
-        for r,w in ((.12,.07),(1.11,.0),(2.0,.085)):                                            # hexagonal plates
-            if not w: continue
-            c=pol(r,a)
-            for m in range(6): seg.append((c+pol(w,a+60*m),c+pol(w,a+60*m+60),s_at(r),s_at(r)+w,.010))
+            for side in (-1,1): seg.append((base,base+pol(L,a+side*60),s_at(r),s_at(r)+L,h))
+        for R_,half in ((2.15,.018),): seg.append((pol(R_,a),pol(R_,a+60),s_at(R_),s_at(R_)+.25,half))
     return seg
-STAR=[(a_,b_,s0,s1,h_*1.22) for a_,b_,s0,s1,h_ in star_segments()]
+STAR=star_segments()
 def seg_dist(P,a,b):
     d=b-a; t=np.clip(((P-a)@d)/(d@d),0,1); return np.linalg.norm(P-a-t[:,None]*d,axis=1),t
 def grooves(P,circles,segs,channel=False):
     """for points on the face (x,z from the centre): groove depth 0..1, inlay 0..1 and the light's distance"""
-    n=len(P); depth=np.zeros(n); inlay=np.zeros(n); s=np.full(n,99.)
+    n=len(P); depth=np.zeros(n); inlay=np.zeros(n); s=np.full(n,99.); across=np.full(n,9.)
     def take(d,half,sv,fine=False):
         nonlocal depth,inlay,s
-        dp=np.clip((half-d)/(half*.42),0,1); il=np.clip((half*.40-d)/(half*.10)+.5,0,1)
+        dp=np.clip((half-d)/(half*.24),0,1); il=np.clip((half*.77-d)/(half*.05)+.5,0,1); np.minimum.at(across,np.arange(n),d/half)
         m=(d<half*1.5)&((sv<s)|(depth<=0))&(dp>=depth*.6)
         s=np.where(m,sv,s); depth=np.maximum(depth,dp); inlay=np.maximum(inlay,il)
     for R,half,sfun in circles:
@@ -260,18 +249,18 @@ def grooves(P,circles,segs,channel=False):
     for a,b,s0,s1,half in segs:
         lo=np.minimum(a,b)-.08; hi=np.maximum(a,b)+.08; k=np.nonzero(((P>lo)&(P<hi)).all(1))[0]
         if not len(k): continue
-        d,t=seg_dist(P[k],a,b); dp=np.clip((half-d)/(half*.42),0,1); il=np.clip((half*.40-d)/(half*.10)+.5,0,1); sv=s0+(s1-s0)*t
+        d,t=seg_dist(P[k],a,b); dp=np.clip((half-d)/(half*.24),0,1); il=np.clip((half*.77-d)/(half*.05)+.5,0,1); sv=s0+(s1-s0)*t; across[k]=np.minimum(across[k],d/half)
         near=d<half*1.5; m=near&((sv<s[k])|(depth[k]<=0))&(dp>=depth[k]*.6)
         s[k]=np.where(m,sv,s[k]); depth[k]=np.maximum(depth[k],dp); inlay[k]=np.maximum(inlay[k],il)
     if channel:
         for i in range(len(PATH)-1):
-            half=.019 if i<len(PATH)-2 else .026
+            half=.026 if i<len(PATH)-2 else .040
             lo=np.minimum(PATH[i],PATH[i+1])-.06; hi=np.maximum(PATH[i],PATH[i+1])+.06; k=np.nonzero(((P>lo)&(P<hi)).all(1))[0]
             if not len(k): continue
-            d,t=seg_dist(P[k],PATH[i],PATH[i+1]); dp=np.clip((half-d)/(half*.42),0,1); il=np.clip((half*.40-d)/(half*.12)+.5,0,1); sv=PLEN[i]+(PLEN[i+1]-PLEN[i])*t
+            d,t=seg_dist(P[k],PATH[i],PATH[i+1]); dp=np.clip((half-d)/(half*.24),0,1); il=np.clip((half*.77-d)/(half*.05)+.5,0,1); across[k]=np.minimum(across[k],d/half); sv=PLEN[i]+(PLEN[i+1]-PLEN[i])*t
             m=dp>0
             s[k]=np.where(m,np.where(depth[k]>0,np.minimum(s[k],sv),sv),s[k]); depth[k]=np.maximum(depth[k],dp); inlay[k]=np.maximum(inlay[k],il)
-    return depth,inlay,s
+    return depth,inlay,s,np.minimum(across,1.5)
 def frame_circle(th):
     """the light goes round the outer circle both ways from where the drop meets it"""
     d=(th-START)%360; ccw=S_ARC+2.45*np.radians(d); cw=S_ARC+2.45*np.radians(360-d)
@@ -293,7 +282,7 @@ RINGS=[
  (.565,1.130,.120,[],[]),
  (1.150,1.700,.140,[],[]),
  (1.720,2.200,.105,[],[]),
- (2.215,2.680,.170,[(2.45,.019,frame_circle)],frame_ferns()),
+ (2.215,2.680,.170,[(2.45,.026,frame_circle)],[]),
 ]
 def ring_half(i,side):
     r0,r1,dep,circles,extra=RINGS[i]; t0,t1=(90,270) if side<0 else (-90,90); frame=i==4
@@ -303,26 +292,26 @@ def ring_half(i,side):
         return np.unique(np.concatenate([np.linspace(a,fa,int((fa-a)/coarse)+2),np.linspace(fa,fb,int((fb-fa)/fine)+2),np.linspace(fb,b,int((b-fb)/coarse)+2)]))
     th=axis(math.radians(t0),math.radians(t1),.0036,.00058,math.radians(96),math.radians(123)) if frame else np.linspace(math.radians(t0),math.radians(t1),int(math.pi/.0036))
     ch=.022
-    rr=np.concatenate([[r0],np.linspace(r0+.002,r0+ch,5),axis(r0+ch,r1-ch,.0055,.0016 if frame else None,2.40,2.64)[1:-1],np.linspace(r1-ch,r1-.002,5),[r1]])
+    rr=np.concatenate([[r0],np.linspace(r0+.002,r0+ch,5),axis(r0+ch,r1-ch,.0055,.0016 if frame else None,2.225,2.64)[1:-1],np.linspace(r1-ch,r1-.002,5),[r1]])
     if i==0: rr=rr[5:]; rr=np.concatenate([[.002],rr])
     R,T=np.meshgrid(rr,th,indexing='ij'); P=np.stack([R*np.cos(T),R*np.sin(T)],-1).reshape(-1,2)
     segs=extra+(STAR if i<4 else [])
     if i<4: segs=[q for q in segs if max(np.linalg.norm(q[0]),np.linalg.norm(q[1]))>r0 and min(np.linalg.norm(q[0]),np.linalg.norm(q[1]))<r1]
     if i==4: segs=extra+[(pol(2.2,120),pol(2.30,120),S_IN,S_IN-.1,.026)]
-    d,il,s=grooves(P,circles,segs,channel=frame)
+    d,il,s,ac=grooves(P,circles,segs,channel=frame)
     if i<4: keep=(R.ravel()>r0+ch*1.4)&(R.ravel()<r1-ch*1.4); d*=keep; il*=keep
     r=R.ravel()
     edge=np.minimum((r-r0) if i else 9.,r1-r); cham=np.clip(1-edge/ch,0,1); P3=np.stack([P[:,0],0*r,P[:,1]],1)
     chip=np.clip(vnoise(P3*9.0,51+i)-.18,0,1)*np.clip(1-edge/.075,0,1)*(np.clip((np.abs(np.degrees(np.arctan2(P[:,1],P[:,0]))-START)-6)/6,0,1) if frame else 1.)
     tool=np.abs(vnoise(np.stack([(P[:,0]+P[:,1])*26,0*r,(P[:,0]-P[:,1])*6],1),61+i))
-    lift=dep-chip*.055-tool*.0055*(1-d)-cham**2*.030+fbm(P3*5+i,31+i,3)*.0035+fbm(P3*40,41+i,2)*.0007
+    clean=1-np.clip(d*4,0,1); flat_=1-np.clip((1.3-ac)*3,0,1); lift=dep-chip*.055*flat_-tool*.0028*flat_-cham**2*.030+(fbm(P3*5+i,31+i,3)*.0035+fbm(P3*40,41+i,2)*.0007)*flat_
     if i==0: lift+=.035*np.clip(1-r/.22,0,1)**.6                                        # a boss at the centre
-    y=-lift+d*(.016 if frame else .020)+il*.0
+    y=-lift+d*(.008 if frame else .012)
     V=np.stack([P[:,0],y,P[:,1]],1); n,m=R.shape
-    F=[grid(n,m,flip=False)]; s_=[s]; d_=[d]; il_=[il]; Vs=[V]; nv=len(V)
+    F=[grid(n,m,flip=False)]; s_=[s]; d_=[d]; il_=[il]; ac_=[ac]; Vs=[V]; nv=len(V)
     for row in ([0,n-1] if i else [n-1]):                                               # the side walls, back to the door
         a=V.reshape(n,m,3)[row]; b=a.copy(); b[:,1]=.02; q=np.concatenate([a,b]); Vs.append(q); f=grid(2,m,flip=(row==0))+nv; F.append(f); nv+=len(q)
-        for L in (s_,d_,il_): L.append(np.zeros(2*m))
+        for L in (s_,d_,il_,ac_): L.append(np.zeros(2*m))
     V=np.concatenate(Vs); F=np.concatenate(F)
     halo=np.zeros(len(P))
     for a_,b_,s0,s1,half in (segs):
@@ -335,8 +324,8 @@ def ring_half(i,side):
     # make sure the face looks towards the camera (-y)
     a,b,c=V[F[0][0]],V[F[0][1]],V[F[0][2]]
     if np.cross(b-a,c-a)[1]>0: F=F[:,::-1]
-    me=mesh(f'ring{i}_{side}',V,F,RING.m,halo=halo,inlay=np.concatenate(il_),groove=np.concatenate(d_),s=np.concatenate(s_))
-    me.set_sharp_from_angle(angle=math.radians(40))
+    me=mesh(f'ring{i}_{side}',V,F,RING.m,across=np.concatenate(ac_),halo=halo,inlay=np.concatenate(il_),groove=np.concatenate(d_),s=np.concatenate(s_))
+    me.set_sharp_from_angle(angle=math.radians(52))
     return me
 
 # ---------- doors, portal, cliff ----------
@@ -583,7 +572,13 @@ def lantern(x,y,z):
     T=Matrix.Translation((x,y,z))@Matrix.Scale(1.7,4)@Matrix.Translation((-x,-y,-z))
     for o in set(sc.collection.objects)-before: o.matrix_world=T@o.matrix_world
     l.energy=30
-lantern(-2.55,-5.6,GROUND+.02)
+lantern(-3.5,-5.3,GROUND+.02)
+# the nearest columns catch a thin warm edge, and the trodden snow glitters
+def glints(name,n,x0,x1,y0,y1,col,power,seed):
+    R=np.random.default_rng(seed); y=y0+(y1-y0)*R.random(n); x=R.uniform(x0,x1,n)
+    Q=np.stack([x,y,0*x],1); z=GROUND+.16*fbm(Q*.22,160,3)+.045*fbm(Q*1.3,161,3)+.012*fbm(Q*6,162,2)-.05*np.exp(-((x-.5-.6*fbm(Q*.18,163,2))/.9)**2)*np.clip((-y-2.5)/2,0,1)
+    o=ob(name,scatter(name,np.stack([x,y,z+.006],1),.0022+.0050*R.random(n)**3,glow_flat(name,col,power),1)); o.visible_shadow=o.visible_diffuse=False; return o
+GL=[glints('glintw',520,-3.6,-.4,-13.5,-2.6,(1.0,.72,.40),7.,31),glints('glintc',600,-9,3,-13.5,-4,(.55,.72,1.0),1.6,32)]
 
 # ---------- the flake ----------
 ICE=G('ice'); ICE.set(Base_Color=(.93,.97,1.),Roughness=.025,IOR=1.31,Transmission_Weight=.95,Emission_Color=(.50,.68,1.),Emission_Strength=.035)
@@ -633,6 +628,7 @@ def flake_mesh(m):
     V=np.array(V)
     if m>.45: V[:,1]*=1+(m-.45)*1.8
     me=mesh('flake',V,np.array(F),ICE,False); me.materials.append(RIME); me.polygons.foreach_set('material_index',np.array(M,np.int32)); return me
+trail=ob('trail',bpy.data.meshes.new('trail'))
 flake=ob('flake',flake_mesh(0),(P0.x,FACE_Y-.0006,P0.z))
 pool=ob('pool',bpy.data.meshes.new('pool')); drop=ob('drop',bpy.data.meshes.new('drop'))
 def ball(name,sx,sy,sz,lump,seed,k=5):
@@ -655,10 +651,12 @@ TURN=[(30.,.50,.63),(-37.,.52,.655),(26.,.545,.675),(60.,.50,.60),(0,0,1)]
 def set_lock(p):
     for i,o in RINGOB:
         off,a,b=TURN[i]; o.rotation_euler=(0,math.radians(off*(1-step(p,a,b))),0)
-    ang=math.radians(50)*keyed([(0,0),(.715,0),(.76,.04),(.83,.34),(.92,.86),(.965,1),(1,1)],p)[0]
+    ang=math.radians(59)*keyed([(0,0),(.715,0),(.76,.04),(.83,.34),(.92,.86),(.965,1),(1,1)],p)[0]
     HINGE[-1].rotation_euler=(0,0,ang); HINGE[1].rotation_euler=(0,0,-ang)
-    n=RING.t.nodes; n['wake'].outputs[0].default_value=float(keyed(WAKE,p)[0]); n['wet'].outputs[0].default_value=drop_s(p)+.004 if p>.14 else -1.
-    n['glow'].outputs[0].default_value=lerp(2.0,3.4,step(p,.2,.55))
+    n=RING.t.nodes; sw=math.radians(lerp(225,305,step(p,.42,.70))+40*step(p,.80,1)); n['sheenx'].outputs[0].default_value=math.cos(sw); n['sheenz'].outputs[0].default_value=math.sin(sw)
+    n['seam'].outputs[0].default_value=step(p,.76,.92)
+    n['near'].outputs[0].default_value=1-step(p,.38,.52); n['wake'].outputs[0].default_value=float(keyed(WAKE,p)[0]); n['wet'].outputs[0].default_value=drop_s(p)+.004 if p>.14 else -1.
+    n['glow'].outputs[0].default_value=lerp(.02,.16,step(p,.45,.60))
 # rime the flake has settled into, and the small drops that gather at its tips as it gives way
 R=np.random.default_rng(41); n_=1500; rr=np.abs(R.normal(0,.0095,n_))+.0015; aa=R.uniform(0,6.283,n_)
 FROSTM=G('hoar'); FROSTM.set(Base_Color=(.86,.92,1.),Roughness=.18,IOR=1.31,Transmission_Weight=.7,Emission_Color=(.5,.65,1.),Emission_Strength=.025)
@@ -682,12 +680,18 @@ def set_water(p):
         pool.location=(P0.x,FACE_Y-r*.18,P0.z-.004*step(p,.12,.15))
     s=drop_s(p); on=.128<p<.43; drop.hide_render=not on
     if on:
-        v=(drop_s(p+.008)-drop_s(p-.008))/.016; grow=.35+.65*step(p,.128,.16); r=.0138*grow*(1-.7*step(p,.385,.43))
+        v=(drop_s(p+.008)-drop_s(p-.008))/.016; grow=.35+.65*step(p,.128,.16); r=.0175*grow*(1-.7*step(p,.385,.43))
         a=along(max(0,s)); b=along(s+.008) if s<PLEN[-1]-.01 else along(PLEN[-1]); d=b-along(max(0,s-.008)); d/=np.linalg.norm(d)+1e-9
         st=1+min(1.3,v*.12); old=drop.data; drop.data=ball('drop',r*st,r*.85,r*.92,.022,7); bpy.data.meshes.remove(old)
         y=FACE_Y if s<.035 else -.170+.016-r*.30
-        drop.location=(a[0],lerp(FACE_Y,-.170+.016-r*.34,step(s,.02,.075)),ZC+a[1]); drop.rotation_euler=(0,-math.atan2(d[1],d[0]),0)
+        drop.location=(a[0],lerp(FACE_Y,-.170+.008-r*.40,step(s,.02,.075)),ZC+a[1]); drop.rotation_euler=(0,-math.atan2(d[1],d[0]),0)
     beads.hide_render=p>.3
+    tail=drop_s(p); trail.hide_render=not(.17<p<.52) or tail<.06
+    if not trail.hide_render:
+        ss=np.arange(.04,tail,.004); Q=np.array([along(v) for v in ss]); T=np.gradient(Q,axis=0); T/=np.linalg.norm(T,axis=1)[:,None]+1e-9; Nn=np.stack([-T[:,1],T[:,0]],1)
+        w=(.0032+.0022*np.clip((ss-tail+.10)/.10,0,1))*(1+.45*fbm(np.stack([ss*38,0*ss,0*ss],1),71,3)); w*=np.clip((ss-.03)/.05,0,1)
+        a_=np.linspace(0,math.pi,9); P=np.stack([Q[:,0:1]+Nn[:,0:1]*w[:,None]*np.cos(a_),np.repeat(-.170+.008,len(ss))[:,None]-w[:,None]*.55*np.sin(a_),ZC+Q[:,1:2]+Nn[:,1:2]*w[:,None]*np.cos(a_)],-1).reshape(-1,3)
+        old=trail.data; trail.data=mesh('trail',P,grid(len(ss),9),WATER); bpy.data.meshes.remove(old)
 
 # ---------- falling snow ----------
 R=np.random.default_rng(12); NA=520
@@ -728,13 +732,13 @@ def sun(name,toward,col,power,angle=1.):
 def area(name,loc,target,size,power,col):
     l=bpy.data.lights.new(name,'AREA'); l.shape='DISK'; l.size=size; l.energy=power; l.color=col; o=ob(name,l,loc); o.rotation_euler=(Vector(target)-Vector(loc)).to_track_quat('-Z','Y').to_euler(); o.visible_camera=False; return o
 MOON=sun('moon',(-.80,-.36,.48),(.46,.62,.98),1.1,.6)
-DAWN=sun('dawn',(.13,.95,.27),(1.0,.52,.21),0.,1.2)
+DAWN=sun('dawn',(.13,.95,.27),(1.0,.44,.13),0.,2.6)
 FILL=area('fill',(-9,-10,7),(0,0,4),6,260,(.36,.50,.95))
 RIM=area('rimlight',(7.5,-3.5,8.5),(0,0,4),2.0,110,(.55,.70,1.0))
 MK=area('mkey',(P0.x-.16,FACE_Y-.10,P0.z+.13),P0,.07,.32,(.50,.68,1.0))
 MR=area('mrim',(P0.x+.13,FACE_Y-.035,P0.z-.07),P0,.030,.10,(1.0,.62,.30))
 MS=area('msoft',(P0.x+.14,FACE_Y-.16,P0.z+.10),P0,.14,.14,(.75,.82,1.0))
-RAKE=area('rake',(-6.5,-1.05,7.8),(0,0,ZC),.45,0,(.60,.74,1.0))
+RAKE=area('rake',(-8.5,-1.0,6.6),(0,0,ZC),.30,0,(.60,.74,1.0))
 DF=area('dropkey',(0,0,0),(0,0,1),.22,0,(.55,.70,1.0))
 C1=area('glint',(0,0,0),(0,0,1),.09,0,(.85,.92,1.0))
 C2=area('crescent',(0,0,0),(0,0,1),.05,0,(1.0,.58,.22))
@@ -742,6 +746,14 @@ for o in (C1,C2): o.visible_diffuse=False
 CARDS=[]
 for a_,col_,pw_ in ((20,(.80,.90,1.0),.12),(140,(.70,.84,1.0),.15),(265,(1.0,.62,.30),.08)):
     a_=math.radians(a_); o=area('card',(P0.x+.16*math.cos(a_),FACE_Y-.075,P0.z+.16*math.sin(a_)),P0,.05,pw_,col_); o.visible_diffuse=False; CARDS.append(o)
+MIR=area('mirror',(0,0,0),(0,0,1),1.,0,(1.0,.66,.30)); MIR.visible_diffuse=False
+def set_mirror(p,cam):
+    x,y,z=keyed(KM if TALL else KD,p)[:3]; T=Vector((x,-.17,z)); v=cam-T; D=v.length; m=Vector((-v.x,v.y,-v.z))
+    far=step(p,.40,.56); sw=math.radians(lerp(225,305,step(p,.42,.70))+40*step(p,.80,1))
+    D2=min(D,9.); m.normalize(); at=T+m*D2+Vector((math.cos(sw),0,math.sin(sw)))*D2*lerp(.22,.34,far)
+    MIR.location=at; MIR.rotation_euler=(T-at).to_track_quat('-Z','Y').to_euler(); MIR.data.size=D2*.38
+    k=step(p,.135,.19)*(1-step(p,.74,.90)); MIR.hide_render=k<.01; MIR.data.energy=k*D2*D2*lerp(.8,2.6,far)
+RIMS=[area('warmrim',(sd*6.3,-1.7,5.0),(sd*9.0,.1,3.4),.2,0,(1.0,.55,.20)) for sd in (-1,1)]
 wd=bpy.data.worlds.new('w'); sc.world=wd; wd.use_nodes=True; t=wd.node_tree; t.nodes.clear()
 def wn(k,**kw):
     x=t.nodes.new('ShaderNode'+k)
@@ -762,13 +774,15 @@ def set_light(p):
     d=step(p,.70,.96); near=1-step(p,.34,.46)
     for i,((a,c0),(_,c1)) in enumerate(zip(NIGHT,DAY)): e[i].position=a; e[i].color=(*[lerp(x,y,d) for x,y in zip(c0,c1)],1)
     starw.inputs[1].default_value=(1-d)*.55
-    DAWN.data.energy=95.*keyed([(0,0),(.66,0),(.72,.08),(.80,.40),(.92,.92),(1,1)],p)[0]
+    DAWN.data.energy=120.*keyed([(0,0),(.66,0),(.72,.08),(.80,.40),(.92,.92),(1,1)],p)[0]
     for m in SKYM: m.t.nodes['skyk'].outputs[0].default_value=float(keyed([(0,.04),(.60,.10),(.74,.45),(.92,1.05),(1,1.12)],p)[0])
     MIST.t.nodes['k'].outputs[0].default_value=.55*step(p,.74,.94)
-    RING.t.nodes['ember'].outputs[0].default_value=lerp(.13,.48,step(p,.66,.92))
-    MOON.data.energy=lerp(1.6,.70,d); FILL.data.energy=lerp(260,70,d); RIM.data.energy=lerp(120,60,d)
+    pass
+    for l in RIMS: l.data.energy=34*step(p,.82,.98); l.hide_render=p<.82
+    for o in GL: o.hide_render=p<.84
+    MOON.data.energy=lerp(1.6,.52,d); FILL.data.energy=lerp(260,45,d)*(1-.6*step(p,.45,.55)*(1-step(p,.78,.9))); RIM.data.energy=lerp(120,60,d)
     for l,e_ in ((MK,.30),(MR,.085),(MS,.12)): l.data.energy=e_*near; l.hide_render=near<.01
-    rk=step(p,.36,.50)*(1-.6*step(p,.80,.95)); RAKE.data.energy=520*rk; RAKE.hide_render=rk<.01
+    rk=step(p,.36,.50)*(1-.8*step(p,.82,.96)); RAKE.data.energy=1500*rk; RAKE.hide_render=rk<.01
     for o,e0 in zip(CARDS,(.12,.15,.08)): o.hide_render=p>.2; o.data.energy=e0*(1-.75*step(p,.07,.12))
     s=drop_s(p); a=along(s)
     wpos=Vector((a[0],-.168,ZC+a[1])) if p>.13 else Vector((P0.x,FACE_Y,P0.z))
@@ -781,17 +795,17 @@ def set_light(p):
 # ---------- camera: time, look x y z, distance, side angle, height angle, lens, aperture across (m) ----------
 def drop_at(s): a=along(s); return (float(a[0]),-.165,ZC+float(a[1]))
 def K(p,t,dist,az,el,lens,ap): return (p,t[0],t[1],t[2],math.log(dist),az,el,lens,ap)
-SHIFT_D=[(0,-.13,.055),(.125,-.11,.03),(.19,-.08,0),(.36,-.05,0),(.54,-.16,0),(.72,-.15,0),(.86,-.04,.045),(1,0,.122)]
-SHIFT_M=[(0,0,-.07),(.36,0,-.05),(.54,0,-.10),(.72,0,-.08),(.86,0,.05),(1,0,.14)]
+SHIFT_D=[(0,-.13,.055),(.125,-.11,.03),(.19,-.08,0),(.36,-.05,0),(.54,-.16,0),(.72,-.15,0),(.86,-.04,.045),(1,0,.176)]
+SHIFT_M=[(0,0,-.07),(.36,0,-.05),(.54,0,-.10),(.72,0,-.08),(.86,0,.05),(1,0,.17)]
 F0=(P0.x,FACE_Y,P0.z)
 KD=[K(0,F0,.150,-17,7,70,.0052),K(.06,F0,.142,-13,6,70,.0052),K(.125,(P0.x-.001,FACE_Y,P0.z-.004),.160,-7,5,70,.006),
     K(.19,drop_at(.11),.30,6,8,65,.008),K(.27,drop_at(.53),.52,17,7,60,.012),K(.345,drop_at(1.04),.95,20,3,55,.018),
     K(.44,(-.55,-.15,5.35),3.6,14,-1,50,.028),K(.54,(0,-.1,ZC+.25),9.6,7,-3,48,.03),K(.63,(0,-.1,ZC),11.2,0,-2,48,.03),
-    K(.72,(-.1,0,ZC+.6),15.5,-4,-4,40,.02),K(.86,(-1.4,0,3.0),19.5,-7,-5,30,.016),K(1,(-2.1,0,1.45),17.0,-7,0,24,.034)]
+    K(.72,(-.1,0,ZC+.6),15.5,-4,-4,40,.02),K(.86,(-1.4,0,3.0),19.5,-7,-5,30,.016),K(1,(-2.7,0,.55),16.2,-7,0,22.4,.030)]
 KM=[K(0,F0,.190,-17,7,70,.0052),K(.06,F0,.180,-13,6,70,.0052),K(.125,(P0.x-.001,FACE_Y,P0.z-.005),.205,-7,5,70,.006),
     K(.19,drop_at(.11),.40,6,8,65,.008),K(.27,drop_at(.53),.72,17,7,60,.012),K(.345,drop_at(1.04),1.30,18,3,55,.018),
     K(.44,(-.5,-.15,5.2),5.2,13,-1,50,.028),K(.54,(0,-.1,ZC+.15),14.5,6,-2,45,.03),K(.63,(0,-.1,ZC),15.5,0,-2,45,.03),
-    K(.72,(0,0,ZC+.7),19.,-3,-4,40,.02),K(.86,(-.3,0,3.2),20.,-6,-5,32,.016),K(1,(-.45,0,1.6),19.,-6,0,27,.030)]
+    K(.72,(0,0,ZC+.7),19.,-3,-4,40,.02),K(.86,(-.3,0,3.2),20.,-6,-5,32,.016),K(1,(-.45,0,.7),16.5,-5,0,26,.030)]
 cd=bpy.data.cameras.new('cam'); co=ob('cam',cd); sc.camera=co; cd.dof.use_dof=True; cd.clip_start=.004; cd.clip_end=400
 def camera(p):
     x,y,z,ld,az,el,lens,ap=keyed(KM if TALL else KD,p); d=math.exp(ld); az,el=math.radians(az),math.radians(el)
@@ -805,7 +819,7 @@ c.caustics_reflective=c.caustics_refractive=False; c.sample_clamp_indirect=4; c.
 sc.render.resolution_x,sc.render.resolution_y=W,H; sc.render.use_persistent_data='--keep' in argv
 sc.view_settings.view_transform='AgX'; sc.view_settings.look='AgX - Medium High Contrast'
 def setup(p):
-    set_lock(p); set_water(p); set_light(p); cam=camera(p); set_snow(p,cam)
+    set_lock(p); set_water(p); set_light(p); cam=camera(p); set_snow(p,cam); set_mirror(p,cam)
     sc.view_settings.exposure=float(keyed([(0,.25),(.35,.45),(.55,.55),(.75,.45),(1,.25)],p)[0])+arg('ex',0.)
 def rays_from(p):
     """where the dawn sits on screen, for the light rays added in grade.py"""
