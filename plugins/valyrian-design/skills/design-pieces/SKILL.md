@@ -23,7 +23,7 @@ KB is the piece's own files. Pieces marked three.js share one more file of about
 | `citrus-slice` | Button | Like, vote or count | 266 |  |  |
 | `crystal-key` | Button | Main call to action | 451 | yes |  |
 | `door-knocker` | Button | Call, notify, ask to enter | 386 | yes |  |
-| `dough-button` | Button | Order from a bakery or book a bake | 437 |  |  |
+| `dough-button` | Button | Order from a bakery or book a bake | 436 |  |  |
 | `gold-coin` | Button | Choose between two options | 466 | yes |  |
 | `key-switch` | Button | Main action, developer or hardware product | 257 | yes | yes |
 | `lantern` | Button | Light and dark theme switch | 142 | yes |  |
