@@ -32,7 +32,7 @@ a{color:inherit;text-underline-offset:.25em}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%}
 #air{pointer-events:none}
 /* Night air behind the words. It only appears while there is something to read. */
-.haze{position:absolute;inset:0 auto 0 0;width:58%;background:linear-gradient(to right,rgb(5 9 18/.86),rgb(5 9 18/.76) 62%,transparent);opacity:var(--h,0)}
+.haze{position:absolute;inset:0 auto 0 0;width:54%;background:linear-gradient(to right,rgb(5 9 18/.88),rgb(5 9 18/.74) 56%,transparent);opacity:var(--h,0)}
 .say{position:absolute;left:var(--edge);top:50%;width:min(31rem,38vw);display:grid;gap:1.3rem;opacity:var(--o,0);transform:translate3d(0,calc(-50% + var(--y,0rem)),0);text-shadow:0 0 1.5rem rgb(5 9 18/.9)}
 .say:not(.on){visibility:hidden}.say.end:not(.on){visibility:visible;pointer-events:none}
 .say h1{font-size:clamp(2.8rem,5.6vw,6.4rem)}
@@ -85,9 +85,9 @@ footer p{max-width:54rem}
   .say h1{font-size:clamp(2.5rem,11vw,5rem)}.say h2{font-size:clamp(2.1rem,9.4vw,4.4rem)}
   .say.end{bottom:1.3rem}.hint{right:50%;translate:50% 0;white-space:nowrap}
 }
-@media (max-aspect-ratio:9/10) and (max-height:700px){.say{bottom:3.9rem}.say p{font-size:1rem}.haze{height:68svh}}
+@media (max-aspect-ratio:9/10) and (max-height:700px){.say{bottom:3.9rem}.say p{font-size:1rem}.haze{height:68svh}.haze.last{height:88svh}.say.end{gap:.6rem;bottom:.8rem}.say.end h2{font-size:clamp(1.85rem,8.4vw,3rem)}}
 @media (max-width:860px){.book{grid-template-columns:minmax(0,1fr)}.card{position:static}}
-@media (max-width:360px){.top .long{display:none}.nights{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:360px){.top{padding-inline:1rem;gap:.5rem}.top b{font-size:1.15rem}.top a{padding:0 .8rem;font-size:.95rem}.nights{grid-template-columns:minmax(0,1fr)}}
 
 /* Scripts off, or motion turned off: the same story told in still pictures. */
 .stills{display:none}
@@ -104,7 +104,7 @@ calm.addEventListener('change',()=>location.reload());
 </script>
 <noscript><style>
 .film{height:auto!important}.stage{position:static!important;height:auto!important;overflow:visible!important}
-.stage>canvas,.haze,.hint,#again,.book .step,.card .btn{display:none!important}
+.stage>canvas,.haze,.hint,#again,.book fieldset+fieldset,.card .btn{display:none!important}
 .say{position:static!important;opacity:1!important;visibility:visible!important;transform:none!important;width:auto!important;padding:1.8rem var(--edge) 4rem}
 .stills{display:block!important;width:100%;height:auto}
 .top{position:static!important}
@@ -127,6 +127,7 @@ calm.addEventListener('change',()=>location.reload());
     <div class="say" data-in=".22" data-out=".36"><h2>Follow the water</h2><p>The first clue is small and it moves. Where it has been, the old bronze shines. Where it goes next is up to your team.</p></div>
     <picture class="stills"><source media="(max-aspect-ratio:9/10)" srcset="frames/m/f064.webp" width="576" height="1024"><img class="stills" src="frames/d/f064.webp" width="1280" height="720" alt="A round stone lock whose inlaid lines make one large snowflake" loading="lazy"></picture>
     <div class="say" data-in=".545" data-out=".66"><h2>Turn until they agree</h2><p>Four rings, carved all over. Only one setting makes the pattern whole.</p></div>
+    <picture class="stills"><source media="(max-aspect-ratio:9/10)" srcset="frames/m/f098.webp" width="576" height="1024"><img class="stills" src="frames/d/f098.webp" width="1280" height="720" alt="The doors parting, a line of dawn light between them" loading="lazy"></picture>
     <div class="say" data-in=".765" data-out=".855"><h2>Then the hill lets you through</h2><p>Every game is timed to end as the sky turns.</p></div>
     <picture class="stills"><source media="(max-aspect-ratio:9/10)" srcset="frames/m/f119.webp" width="576" height="1024"><img class="stills" src="frames/d/f119.webp" width="1280" height="720" alt="The stone doors stand open and dawn light crosses the snow past a small lantern" loading="lazy"></picture>
     <div class="say end" data-in=".94" data-out="2"><h2>Meet in the dark. Leave at first light.</h2><p>Two hours, two to six players, no experience needed.</p><div><a class="btn" href="#book">Choose a morning</a><button class="btn line" id="again" type="button">Close the gate again</button></div></div>
@@ -216,7 +217,7 @@ function tick(now){requestAnimationFrame(tick);const dt=Math.min(.05,(now-last)/
  const t=time(cur),i=Math.round(t*(N-1));
  if((dirty||i!==shown)&&W){const im=near(i);if(im){draw(im);shown=i;dirty=false}}
  let g=0;for(const b of says){const o=Math.min(smooth(clamp((cur-b.a)/.022)),1-smooth(clamp((cur-b.b)/.022)));b.el.classList.toggle('on',o>.01);b.el.style.setProperty('--o',o.toFixed(3));b.el.style.setProperty('--y',((cur>b.b?-1:1)*(1-o)*1.6).toFixed(2)+'rem');g=Math.max(g,o)}
- haze.style.setProperty('--h',(g*(set==='m'&&cur>.9?.82:1)).toFixed(3));hint.style.setProperty('--t',(1-smooth(clamp((cur-.02)/.03))).toFixed(3));
+ haze.style.setProperty('--h',(g*(set==='m'&&cur>.9&&innerHeight>=700?.82:1)).toFixed(3));haze.classList.toggle('last',cur>.9);hint.style.setProperty('--t',(1-smooth(clamp((cur-.02)/.03))).toFixed(3));
  if(W)air(t,dt,vel,now)}
 
 /* Run the film backwards, from dawn to the flake. Any touch, wheel or key stops it. */
