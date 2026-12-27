@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Whole site: a restaurant told as one table through one evening, with booking on a plan of the room
 - Whole site: a speaker that comes apart as you scroll, each part priced as a spare
 - A matchbox that slides open on a message, and a leather luggage tag that turns over
 - A combination safe for a PIN or a protected section
