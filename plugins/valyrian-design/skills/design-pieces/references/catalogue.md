@@ -129,6 +129,10 @@ Read the rows for the few you are considering. Each folder also has `still.webp`
 | `sample-book` | Your pictures printed on the pinked leaves of a cloth swatch book with brass screws. Each leaf curls over as it turns and the picture bends with it. |
 | `slide-drawer` | Your pictures as mounted slides in an oak drawer on a window sill. The chosen one rises to the window and the light comes through it. |
 | `turning-slats` | Before and after on a row of wooden prisms in a walnut frame. Pull the brass handle and they turn in a wave, brass edges catching the light. |
+| `hero-ferry-window` | A saloon window in a painted cabin, with the sea, two islands and a lighthouse outside and a mug on the sill. Choose a sailing and the light outside and in slowly changes to that hour, while the boat gently rises and falls. |
+| `hero-joiner-bench` | A beech bench seen from above with a plane, mallet, chisel, try square and folding rule, and a drawing sheet for the words. Pick up a tool: it lifts off its shadow and the sheet shows the work it stands for. |
+| `hero-move-sentence` | A headline you finish: size of home, floor and month are chosen inside a huge sentence. The price, the crew, the stairs and a stack of cardboard boxes answer. |
+| `hero-paint-room` | A whitewashed room in morning sun with six paint cards on an oak shelf. Choose a card and the whole wall repaints, with its colour bouncing on to the shelf and the vase. |
 | `hours-footer` | Opening hours as brass bars on a dark green plaster wall in window light, with a red thread at the time it is now in the shop. Where the thread crosses brass, the door is open. |
 | `ink-colophon` | Five thick strokes of paint drawn down on cards, each in one of your colours. Press a card to copy its code; each says whether black or white words read on it. |
 | `tide-footer` | A harbour wall with an enamel board of highs and lows and a tide staff. The water rises to the height it has at this moment, estimated between the turns you give. |
