@@ -606,8 +606,8 @@ CUT=45.0                    # story time at which the first slice parts from the
 def slice_pose(t):
     """where the slice (and everything on it) is: (offset, tilt towards us)"""
     a=step(t,CUT,52.5)*(1-step(t,53.5,62))
-    if TALL: return Vector((-1.5*a,-5.0*a,7.0*a)), math.radians(30)*a     # on a phone it lifts off upwards
-    return Vector((-9.0*a,-7.0*a,3.2*a)), math.radians(30)*a
+    if TALL: return Vector((-.6*a,-3.0*a,R*math.sin(math.radians(27)*a)+.6*a)), math.radians(27)*a     # on a phone it lifts off upwards
+    return Vector((-6.8*a,-3.0*a,R*math.sin(math.radians(27)*a)+.3*a)), math.radians(27)*a     # lifted, so it never cuts the ingot
 def body(t):
     """the crystal being drawn, then the ingot, the slice, and the ingot dropping away"""
     clear_dyn(); p=t/(N-1)
@@ -809,7 +809,7 @@ KEY=[(0,  (0,0,.36),            5.6,  17,  -8, 85,  .20,  .13, .02),
      (20, (0,0,-2.0),           44,   22,   4, 75,  1.6,  .12, .00),
      (30, (0,0,-4.6),           68,   18,  10, 72, 2.2,   .12, .00),
      (40, (0,0,-7.0),           90,   15,  16, 72, 2.6,   .12, .00),
-     (50, (0,0,-4.5),           84,   25,  14, 70, 2.6,   .11, .00),
+     (50, (0,0,-1.8),           92,   25,  14, 70, 2.6,   .11, .00),
      (60, (0,0,-.3),            62,   47,   4, 65, 2.8,   .11, .02),
      (70, (.1,-.3,0),           20,   47, -14, 58, 1.0,   .08, .02),
      (80, (-.45,.35,0),          8.3, 42, -24, 52,  .45,  .07, .02),
@@ -844,7 +844,7 @@ def setup(f):
     setv('heat',heat); setv('meltz',floor if L<20 else -100)
     # the chip, then the city
     chip=step(f,50,62); copper=step(f,66,78); city=step(f,87,106); riv=step(f,91,103)
-    front=pchip(max(86.,min(112.,f)),[(86,0.),(91,2.5),(96,6.5),(101,15.),(106,38.),(112,110.)])
+    front=pchip(max(86.,min(112.,f)),[(86,0.),(91,3.),(95,9.),(99,24.),(103,55.),(108,90.),(112,110.)])
     appear=lerp(0,R*1.4,step(f,59,73))
     face_o.hide_render=f<CUT; land.hide_render=f<72
     off_,tilt_=slice_pose(f)
@@ -875,7 +875,7 @@ def setup(f):
         po.hide_render=he.hide_render=lit<=0
         po.scale=he.scale=(1,1,max(lit,.001))
     setv('chip',chip); setv('copper',copper); setv('city',city); setv('river',riv)
-    setv('front',front if f>=86 else -3.); setv('bulbs',7.0); setv('haze',step(f,94,110))
+    setv('front',front if f>=86 else -3.); setv('bulbs',7.0); setv('haze',step(f,84,95))
     cr=step(f,96,103)
     for o_ in (lantern,lanternlight):
         o_.hide_render=cr<=0; o_.scale=(cr,cr,cr); o_.location=(0,0,.525)
@@ -906,7 +906,8 @@ def setup(f):
     cam.dof.focus_distance=focus; cam.dof.aperture_fstop=fs
     # studio lights scale with what they have to light
     s=math.exp(float(spline(f,lambda q:math.log({0:1,10:1.2,20:9,30:13,40:15,50:15,60:12,70:6,80:4,90:4,100:5,110:7,119:8}[q[0]]))))
-    dim=1-.97*city
+    glare=1-step(f,81,89.5)
+    dim=(1-.97*city)*glare
     studio=step(f,36,50)*(1-step(f,66,80))                # cool clean light on the ingot and wafer
     mid=Vector((0,0,min(0,look.z)))
     lamp_c=keyed(f,[(30,(1,.72,.44)),(46,(.90,.93,1)),(64,(.90,.93,1)),(80,(1,.70,.42))])
@@ -928,7 +929,9 @@ def setup(f):
     aim(pool_,Vector((-2.4,.6,2.2)),Vector((-.5,.9,0)),55*bp,1.6)
     mo.rotation_euler=(math.radians(62),0,math.radians(-70))
     moon.color=tuple(keyed(f,[(86,(.86,.88,.92)),(104,(.55,.66,1.0))]))
-    moon.energy=.04+.30*city
+    moon.energy=(.04+.30*city)*step(f,88,100)+.04*glare
+    # the eye opens a little while the lamps of the room have gone and those of the city are not yet all on
+    sc.view_settings.exposure=.85*step(f,81,88)*(1-step(f,93,103))
 
 os.makedirs(OUT,exist_ok=True)
 sc.render.image_settings.file_format='PNG'
@@ -936,5 +939,5 @@ frames=range(N) if arg('frames','0')=='all' else [int(x) for x in arg('frames','
 print('tiles',len(tiles),'blocks a die',len(BLOCKS),'lamps a die',len(lamps))
 for f in frames:
     fp=os.path.abspath(f'{OUT}/f{f:03d}.png')
-    if arg('frames','0')=='all' and os.path.exists(fp): continue
+    if (arg('frames','0')=='all' or '--skip' in argv) and os.path.exists(fp): continue
     t0=time.time(); setup(pchip(f,STORY)); sc.render.filepath=fp; bpy.ops.render.render(write_still=True); print('frame',f,round(time.time()-t0,1),flush=True)
