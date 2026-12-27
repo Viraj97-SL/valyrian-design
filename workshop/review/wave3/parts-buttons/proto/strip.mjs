@@ -5,7 +5,7 @@ const {server}=await import('/home/user/valyrian-design/scripts/serve.mjs');
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const base=`http://127.0.0.1:${server.address().port}/plugins/valyrian-design/skills/design-pieces/assets/button-set/`;
 const out=process.argv[2];
-const b=await chromium.launch();const p=await b.newPage({viewport:{width:1180,height:300}});
+const b=await chromium.launch();const p=await b.newPage({viewport:{width:1320,height:300}});
 p.on('pageerror',e=>console.log('ERR',e.message));
 await p.goto(base+'index.html');
 const fams=await p.evaluate(async()=>(await import('./button-set.js')).families);
@@ -15,10 +15,10 @@ for(const f of fams){
   await p.evaluate(async(f)=>{
     const {button}=await import('./button-set.js');
     document.body.innerHTML='';document.body.style.cssText='padding:14px 16px;min-height:0;font-family:Figtree';
-    const st=document.createElement('style');st.textContent=`.g{display:grid;grid-template-columns:100px repeat(8,120px);gap:14px 10px;align-items:center;justify-items:center;font-size:12px}
-    .g .vb{width:112px;padding-inline:8px!important}.vb[data-force=hover]{filter:brightness(1.05) saturate(1.04)}.vb[data-force=focus]{outline:2.5px solid #1c5bd9;outline-offset:3px}
-    .g.photo{background:url(card.webp) center/cover;padding:10px}`;document.head.append(st);
-    const g=document.createElement('div');g.className='g'+(f==='frost'?' photo':'');document.body.append(g);
+    const st=document.createElement('style');st.textContent=`.g{display:grid;grid-template-columns:80px repeat(8,minmax(120px,max-content));gap:14px 10px;align-items:center;justify-items:center;font-size:12px}
+    .g .vb{min-width:112px}.vb[data-force=hover]{filter:brightness(1.05) saturate(1.04)}.vb[data-force=focus]{outline:2.5px solid #1c5bd9;outline-offset:3px}
+    .g.photo{background:url(../perfume-bottle/still.webp) center/cover;padding:10px}`;document.head.append(st);
+    const g=document.createElement('div');g.className='g'+(f==='frost'?' photo':'');if(f==='frost')g.dataset.vbPhoto='';document.body.append(g);
     const states=['rest','hover','press','focus','busy','done','failed','disabled'];
     const cap=t=>{const s=document.createElement('span');s.textContent=t;g.append(s)};
     cap(f);states.forEach(cap);

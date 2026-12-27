@@ -1,5 +1,5 @@
-// Everyday buttons in real materials: one button. Import this file alone for the smallest load. A native <button> or <a>, dressed by one family file:
-// ::before: colour and tile. ::after: baked 9-slice light, so any width works.
+// One button in a real material: a native <button> or <a> and one family file.
+// ::before is colour and tile, ::after a baked 9-slice light, so any width works.
 const FAMILIES = {
 glaze:()=>import('./family-glaze.js'), anod:()=>import('./family-anod.js'), paper:()=>import('./family-paper.js'), leather:()=>import('./family-leather.js'), enamel:()=>import('./family-enamel.js'),
 rubber:()=>import('./family-rubber.js'), felt:()=>import('./family-felt.js'), wood:()=>import('./family-wood.js'), frost:()=>import('./family-frost.js'), tin:()=>import('./family-tin.js'),
@@ -15,7 +15,7 @@ color:var(--vb-primary-ink,var(--pi));font:inherit;font-family:var(--vb-font,inh
 .vb[data-size=sm]{--h:36px;font-size:14px}.vb[data-size=lg]{--h:56px;font-size:18px}
 .vb[data-icon-only]{width:var(--h);padding:0;flex:none}
 .vb::before,.vb::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1}
-.vb::before{background:var(--tile,linear-gradient(#0000,#0000)) 0 0/var(--tile-size,128px),var(--paint,linear-gradient(var(--c),var(--c)));box-shadow:var(--sh);transition:box-shadow var(--back) var(--ease)}
+.vb::before{background:linear-gradient(90deg,#0000 3%,color-mix(in srgb,var(--c) var(--veil,0%),#0000) 13% 87%,#0000 97%),var(--tile,linear-gradient(#0000,#0000)) 0 0/var(--tile-size,128px),var(--paint,linear-gradient(var(--c),var(--c)));box-shadow:var(--sh);transition:box-shadow var(--back) var(--ease)}
 .vb::after{border-image:var(--face,none) 56 fill/calc(var(--h)/2) var(--rep,stretch)}
 .vb-in{display:inline-flex;align-items:center;justify-content:center;gap:.55em;min-width:0;text-shadow:var(--ts,none);transition:opacity .15s}
 .vb svg{width:1.15em;height:1.15em;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -27,32 +27,30 @@ color:var(--vb-primary-ink,var(--pi));font:inherit;font-family:var(--vb-font,inh
 .vb:hover{filter:brightness(1.05) saturate(1.04)}
 .vb:is(:active,[data-press]):not([aria-disabled=true]){transform:translateY(var(--down)) scale(var(--squash));transition-duration:var(--t)}
 .vb:is(:active,[data-press]):not([aria-disabled=true])::before{box-shadow:var(--shp);transition-duration:var(--t)}
+.vb[data-state=failed]{animation:vb-no var(--no,.5s) ease-in-out;outline:2px dashed var(--vb-alert,#b3261e);outline-offset:3px}
 .vb:focus-visible{outline:2.5px solid var(--vb-focus,#1c5bd9);outline-offset:3px}
 .vb[data-state=busy]{cursor:progress}
-.vb[data-state=failed]{animation:vb-no var(--no,.42s) ease-in-out}
 .vb[data-state=done]{animation:vb-yes var(--yes,.45s) var(--ease)}
 .vb:disabled,.vb[data-disabled]{cursor:not-allowed;filter:saturate(.2) contrast(.82);opacity:.62;transform:none}
 .vb:is(:disabled,[data-disabled])::before{box-shadow:var(--shp)}
-.vb[data-kind=quiet]{--ts:none;color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.28em;text-decoration-color:color-mix(in srgb,currentColor 40%,transparent)}
-.vb[data-kind=quiet][data-icon-only]{text-decoration:none}
+.vb[data-kind=quiet]{--ts:none;color:inherit}
+.vb[data-kind=quiet] .vb-in{position:relative}.vb[data-kind=quiet] .vb-in::after{content:"";position:absolute;inset:auto 0 -.5em;height:var(--qh,3px);border-radius:var(--qr,9px);background:var(--q,var(--p));filter:var(--qf,none)}
 .vb[data-kind=quiet]::before{opacity:0;box-shadow:none;transition:opacity .15s}.vb[data-kind=quiet]::after{opacity:0;transition:opacity .15s}
-.vb[data-kind=quiet]:is(:hover,[data-hover]):not([aria-disabled=true])::before{opacity:0;background:currentColor}
-.vb[data-kind=quiet]:is(:hover,[data-hover],:active,[data-press]):not([aria-disabled=true])::before{opacity:.09}
+.vb[data-kind=quiet]:is(:hover,[data-hover],:active,[data-press]):not([aria-disabled=true])::before{opacity:.09;background:currentColor}
 .vb-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @keyframes vb-spin{to{transform:rotate(1turn)}}@keyframes vb-draw{from{stroke-dashoffset:30}}
-@keyframes vb-no{20%{translate:-6px}40%{translate:5px}60%{translate:-3px}80%{translate:2px}}
+@keyframes vb-no{20%{translate:-9px}40%{translate:8px}60%{translate:-5px}80%{translate:3px}}
 @keyframes vb-yes{40%{scale:1.035}}
 @media (prefers-reduced-motion:reduce){.vb,.vb *,.vb::before{animation:none!important;transition:none!important}.vb:is(:active,[data-press]){transform:none!important}}
 @media (forced-colors:active){.vb{border:1px solid ButtonText}.vb[data-kind=quiet]{border-color:transparent}.vb::before,.vb::after{display:none}.vb[aria-pressed=true]{outline:2px solid Highlight}}
 `;
 
-/** Named in button-set.js. */
-export const icons = { check: 'M5 13l4.500 4.500L19 7', close: 'M6 6l12 12M18 6L6 18' };
+export const icons = { check: 'M5 13l4.500 4.500L19 7', retry: 'M19 12a7 7 0 1 1-2.100-5M19 3v5h-5' };
 const NS = 'http://www.w3.org/2000/svg';
 function svg(d, cls) {
   const s = document.createElementNS(NS, 'svg'), p = document.createElementNS(NS, 'path');
-  s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); if (cls) p.setAttribute('class', cls === 'draw' ? cls : '');
-  p.setAttribute('d', icons[d] ?? d); s.append(p); if (cls === 'spin') s.setAttribute('class', cls); return s;
+  s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); if (cls) s.setAttribute('class', cls);
+  p.setAttribute('d', icons[d] ?? d); s.append(p); return s;
 }
 export const el = (tag, cls) => Object.assign(document.createElement(tag), cls ? { className: cls } : {});
 
@@ -96,7 +94,7 @@ export function button(host, options = {}) {
     node.toggleAttribute('data-disabled', !!o.disabled);
     if (o.href && o.disabled) { node.removeAttribute('href'); node.setAttribute('role', 'link'); }
     if (o.pressed != null) node.setAttribute('aria-pressed', String(!!o.pressed));
-    // every wording sits in the same grid cell, so the widest one sets the width and it never jumps
+    // every wording shares one grid cell, so the width never jumps
     const label = el('span', 'vb-label');
     for (const [key, field] of Object.entries(words)) {
       if (!o[field]) continue;
@@ -113,8 +111,7 @@ export function button(host, options = {}) {
     state = next; node.dataset.state = next;
     const own = inner.querySelector(`[data-for="${next}"]`) ? next : 'rest';
     for (const s of inner.querySelectorAll('[data-for]')) s.classList.toggle('on', s.dataset.for === own);
-    mark.replaceChildren(...(next === 'busy' ? [svg('M12 3a9 9 0 1 1-9 9', 'spin')] : next === 'done' ? [svg('check', 'draw')] : next === 'failed' ? [svg('close', 'draw')] : []));
-    // the mark replaces the label unless this state has words of its own
+    mark.replaceChildren(...(next === 'busy' ? [svg('M12 3a9 9 0 1 1-9 9', 'spin')] : next === 'done' ? [svg('check', 'draw')] : next === 'failed' ? [svg('retry')] : []));
     node.toggleAttribute('data-mark', next !== 'rest' && own === 'rest');
     node.toggleAttribute('aria-busy', next === 'busy');
     if (next === 'busy') node.setAttribute('aria-disabled', 'true'); else node.removeAttribute('aria-disabled');
@@ -122,8 +119,9 @@ export function button(host, options = {}) {
   function set(next) {
     if (!(next in words)) return;
     clearTimeout(timer); show(next);
-    if (next !== 'rest') says(node, o[words[next]] || { busy: 'Working', done: 'Done', failed: 'That did not work' }[next]);
-    if ((next === 'done' || next === 'failed') && o.hold) timer = setTimeout(show, o.hold, 'rest');
+    if (next !== 'rest') says(node, o[words[next]] || { busy: 'Working', done: 'Done', failed: 'That did not work. Press to try again' }[next]);
+    // back to rest by itself (a failure stays longer), on Escape, or by pressing again
+    if ((next === 'done' || next === 'failed') && o.hold) timer = setTimeout(show, next === 'done' ? o.hold : Math.max(o.hold, 4000), 'rest');
   }
   const emit = (type, detail) => host.dispatchEvent(new CustomEvent(`button-set:${type}`, { bubbles: true, detail }));
   async function click(e) {
@@ -138,8 +136,7 @@ export function button(host, options = {}) {
       set('busy'); await result; set('done'); emit('done', { label: o.label });
     } catch (error) { set('failed'); emit('fail', { label: o.label, error }); }
   }
-  // Space already counts as :active; Enter does not, so give it the same press
-  const down = (e) => { if (e.key === 'Enter' && !e.repeat) node.dataset.press = ''; }, up = () => delete node.dataset.press;
+  const down = (e) => { if (e.key === 'Enter' && !e.repeat) node.dataset.press = ''; if (e.key === 'Escape' && state === 'failed') set('rest'); }, up = () => delete node.dataset.press;
   node.addEventListener('click', click); node.addEventListener('keydown', down); node.addEventListener('keyup', up); node.addEventListener('blur', up);
   node.append(inner, mark); host.append(node); draw();
   const ready = use(node, o.family);

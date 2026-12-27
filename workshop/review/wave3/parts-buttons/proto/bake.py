@@ -59,26 +59,23 @@ def comp(o,col,m):
 
 nine('anod',14,6,4,.45,.14,2,.9,f0=.3)
 nine('rubber',48,30,18,.07,.4,3,.95)
-nine('wood',18,14,10,.1,.3,1,1.2,extra=lambda d:{'dark':np.exp(-((d-19)/3.4)**2)*.5,'light':np.exp(-((d-24.5)/2)**2)*.28})
+d=sdf(W,H,16); h=blur(np.clip(d/11,0,1)*8,.9)
+ratio,sp=light(normals(h),.12,.3,1.25); o=over(ratio,sp); o[...,3]*=np.clip(d,0,1); save('wood',o)
 nine('paper',10,4,2.6,.02,.5,0,1.5,extra=lambda d:{'dark':np.clip(1-d/2,0,1)*.1})
 nine('felt',26,12,6,0,.5,1.5,.7)
 nine('matt',22,7,4,.10,.3,2,.55,extra=lambda d:{'light':np.clip(1.6-np.abs(d-1),0,1)*np.clip(1.1-(np.mgrid[0:H,0:W][0]/H),0,1)*.30})
 nine('ground',20,9,5,.12,.3,0,.45,extra=lambda d:{'light':np.clip(1-d/9,0,1)*.22+np.clip(1.5-np.abs(d-9),0,1)*.35,'dark':np.clip(1.3-np.abs(d-10.8),0,1)*.10})
 nine('frost',28,7,5,.35,.06,0,.2,extra=lambda d:{'light':np.clip(1.4-np.abs(d-1.2),0,1)*np.linspace(.7,.15,H)[:,None]})
 
-# glazed ceramic: bare clay at the rim, a thin glaze that thins on the shoulder and pools inside it
-d=sdf(W,H,30); wob=mid(3,7)*.55+mid(10,20)*.2
-edge=d+wob
-h=blur(round_bevel(d,18,11),1.2)+blur(mid(2,4),5)*.3
-n=normals(h); ratio,sp=light(n,.55,.015,.75)
+# glazed ceramic: one rounded bevel; the glaze thins towards the very edge until the clay body shows
+d=sdf(W,H,30); edge=d+mid(3,7)*.45
+h=blur(round_bevel(d,16,10),1.6)
+n=normals(h); ratio,sp=light(n,.6,.02,.8)
 o=over(ratio,sp*0)
-o=comp(o,(.93,.90,.82),np.exp(-((edge-8)/2.6)**2)*.34)            # thin glaze lets the body show
-o=comp(o,(.02,.05,.06),np.exp(-((edge-15)/5)**2)*.34+np.clip(mid(2,4)-.5,0,2)*.035*(d>8))  # pooled, and uneven
-clay=np.clip(5.5-edge,0,1); speck=np.clip(mid(30,55)-1.3,0,1)
-lit=np.clip(ratio,.55,1.3)[...,None]; body=np.clip((np.array((.80,.67,.50))*(1-speck[...,None]*.55))*lit+mid(40,70)[...,None]*.025,0,1)
-o[...,:3]=o[...,:3]*(1-clay[...,None])+body*clay[...,None]; o[...,3]=o[...,3]*(1-clay)+clay
-o=comp(o,(.2,.12,.05),np.exp(-((edge-6)/.8)**2)*.3)
-o=comp(o,(1,1,1),sp*(1-clay)*1.3)
+thin=np.clip((7.5-edge)/6.5,0,1)**1.3
+body=np.clip(np.array((.78,.64,.46))*np.clip(ratio,.6,1.3)[...,None]+mid(40,70)[...,None]*.02,0,1)
+o[...,:3]=o[...,:3]*(1-thin[...,None])+body*thin[...,None]; o[...,3]=o[...,3]*(1-thin)+thin
+o=comp(o,(1,1,1),sp*(1-thin)*1.2)
 o[...,3]*=np.clip(d,0,1); save('glaze',o)
 
 # cast resin: deep and clear. Light enters top left and gathers bottom right; one sharp glint

@@ -17,13 +17,15 @@ await create.click({force:true});await p.waitForTimeout(1400);assert.equal(await
 await p.waitForTimeout(1800);assert.equal(await create.getAttribute('data-state'),'rest');
 // failure path with its own words
 const pub=p.locator('[data-slot=save] button').first();await pub.click();await p.waitForTimeout(1700);
-assert.equal(await pub.getAttribute('data-state'),'failed');assert.equal(await widths(),before);assert.match(await pub.innerText(),/Not sent/);
-assert.equal(await p.locator('[data-vb-live]').textContent(),'Not sent');
+assert.equal(await pub.getAttribute('data-state'),'failed');assert.equal(await widths(),before);assert.match(await pub.innerText(),/Try again/);
+assert.equal(await p.locator('[data-vb-live]').textContent(),'Try again');
 // toggles
 await p.getByRole('button',{name:'Week'}).press('Space');
 assert.equal(await p.getByRole('button',{name:'Week'}).getAttribute('aria-pressed'),'true');assert.equal(await p.getByRole('button',{name:'Day'}).getAttribute('aria-pressed'),'false');
 assert.ok(await p.getByRole('button',{name:'Archive'}).isDisabled());
 assert.equal(await p.getByRole('link',{name:'Sign in'}).getAttribute('href'),'#f');
+// a failure: Escape brings it back
+await pub.click();await p.waitForTimeout(1700);await pub.focus();await p.keyboard.press('Escape');assert.equal(await pub.getAttribute('data-state'),'rest');
 // web component, long words, twelve items, destroy
 const r=await p.evaluate(async()=>{const m=await import('./button-set.js');m.define();
   const box=document.createElement('div');box.style.width='280px';document.body.append(box);

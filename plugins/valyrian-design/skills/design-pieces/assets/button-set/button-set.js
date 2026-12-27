@@ -12,7 +12,7 @@ const GROUP = `
 .vb-group{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 .vb-tray{--h:44px;display:inline-flex;flex-wrap:wrap;gap:2px;padding:4px;cursor:default;font-size:inherit;justify-content:flex-start;min-height:0}
 .vb-tray:hover{filter:none}.vb-tray:is(:active){transform:none}
-.vb-tray>.vb{--h:36px;font-size:14px;text-decoration:none}
+.vb-tray>.vb{--h:36px;font-size:14px}.vb-tray>.vb .vb-in::after{display:none}
 .vb-tray>.vb[data-kind=quiet]{color:var(--vb-secondary-ink,var(--si))}
 .vb-tray>.vb[aria-pressed=true]{color:var(--vb-primary-ink,var(--pi))}
 .vb-tray>.vb[aria-pressed=true]::before{opacity:1;background:var(--tile,linear-gradient(#0000,#0000)) 0 0/var(--tile-size,128px),var(--paint-on,linear-gradient(var(--vb-primary,var(--p)),var(--vb-primary,var(--p))));box-shadow:var(--shp)}
