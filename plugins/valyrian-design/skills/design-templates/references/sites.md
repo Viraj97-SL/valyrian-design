@@ -100,6 +100,22 @@ To make it yours:
 - Change the seamless colour in scene.py and the matching CSS colours together
 - Connect the order form to a real shop and remove every sample notice only when the details are real
 
+## `homes-agent`
+
+**Keyfold, a home you walk into by its plan** (Estate agency). The floor plan is the navigation: one flat seen with its roof off, and every room is a door you can step through.
+
+Use it for: A sales or lettings page for one home, or the front page of a small agency that wants each listing to be explored, not just scrolled.
+
+Sections: Roofless model with room picker, three times of day, furnished or empty, and a bed-fit check; Facts grid photographed as objects from the home; Monthly cost calculator with an interest and capital chart and table; Street price comparison; Other homes with filters kept in the URL, no-results state and side-by-side comparison; Newly listed homes as keys on a brass rail, with pause; Viewing booking with taken, chosen, confirmed, moved and cancelled states.
+
+To make it yours:
+
+- Edit ROOMS, WINDOWS and DOORS in scene.py to the real home, move the furniture, and render again: plan, pictures and figures follow
+- Replace the sample price, lease, energy rating, noise, broadband and council tax figures with checked ones
+- Change the sun positions to the home's latitude and state the month
+- Connect the booking form to a real calendar and remove the sample notes
+- Replace the invented agency, streets and listings
+
 ## `independent-watchmaker`
 
 **Penhallow: one watch, taken apart** (Independent watchmaking). The page is one watch taken apart: each section goes a layer deeper, from the finished face to the balance wheel, then the visitor puts it back together.
