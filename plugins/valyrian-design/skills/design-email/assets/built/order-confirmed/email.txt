@@ -1,0 +1,41 @@
+Tallow & Plank
+
+Order TP-1048: your chair has a start date.
+
+Thank you, Sam. We build to order, and the workshop starts yours on
+Monday 8 March. It should reach you in the week of 29 March.
+
+3 March: Ordered (done)
+8 March: We start building
+29 March: Delivery week
+
+See your order:
+https://example.com/tallow-and-plank/orders/TP-1048
+
+Your order
+
+Wedge armchair, Oak, tomato fabric: £640
+74 wide, 80 deep, 86 cm high
+Wedged shelf, Oak: £420
+90 wide, 34 deep, 170 cm high
+Delivery, two people, to your room: £45
+Paid by card: £1,105
+
+Before it comes: try your door
+
+The chair arrives in one piece and is 74 cm wide. Measure the narrowest
+doorway on the way in. If it looks tight, tell us before we start and we
+will work it out together.
+
+Check it against your room:
+https://example.com/tallow-and-plank/will-it-fit
+
+You can cancel free until we start building on Monday 8 March. Returns
+for 30 days after delivery. Reply to this email to reach a person at
+workshop@example.com, weekdays 9 to 5.
+
+Tallow & Plank is an invented shop. Every name, date and price here is
+sample data. 12 Example Yard, Sampletown.
+
+Privacy:
+https://example.com/tallow-and-plank/privacy

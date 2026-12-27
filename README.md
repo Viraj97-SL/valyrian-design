@@ -61,6 +61,12 @@ Thirty palettes, each taken from a real material. Pick one in the theme studio, 
 |---|---|---|
 | ![A tin of white tea](plugins/valyrian-design/skills/design-library/assets/pairings/tea-tin.webp) | ![A record sleeve](plugins/valyrian-design/skills/design-library/assets/pairings/record-sleeve.webp) | ![A departure board](plugins/valyrian-design/skills/design-library/assets/pairings/departure-board.webp) |
 
+## Emails
+
+[![Three emails: a hotel booking, a furniture order and a festival invitation](showcase/emails.webp)](https://viraj97-sl.github.io/valyrian-design/plugins/valyrian-design/skills/design-email/assets/preview.html)
+
+Eight finished emails, each with a phone layout, a dark version, a plain-text version and a checker that says which line to change. Not yet opened in real Gmail, Outlook or Apple Mail.
+
 ## Pieces
 
 Single objects, each a real control:
@@ -103,6 +109,7 @@ Then open the address it prints. It needs Node 22 or later and installs nothing.
 | [**Photo studio**](plugins/valyrian-design/skills/design-studio/SKILL.md) | Product pictures for clients with no photographs: 18 materials, five lighting set-ups and four example scenes, in landscape and phone framing |
 | [**Films**](plugins/valyrian-design/skills/design-cinema/SKILL.md) | How to make a cinematic scroll page: camera, light, material, rendering, compression, with a working engine and Blender scene |
 | [**Charts**](plugins/valyrian-design/skills/design-charts/SKILL.md) | 21 finished charts, seven looks for ECharts, a guide to choosing one and a guide to evaluating models |
+| [**Emails**](plugins/valyrian-design/skills/design-email/SKILL.md) | Eight finished emails, from a sign-in code to an invitation, built from one source, with a checker for size, contrast, links and CSS that mail programs drop |
 | [**Pieces**](plugins/valyrian-design/skills/design-pieces/SKILL.md) | 96 interactive pieces: buttons, navigation, cards, inputs, loaders, text, backgrounds, 3D objects, calls to action and marquees |
 | [**Handbook**](plugins/valyrian-design/skills/design-handbook/references) | Theory from zero, with worked examples, exercises and sources |
 | [**Library**](plugins/valyrian-design/skills/design-library) | 12 theme directions that change layout as well as colour, 30 palettes from real materials, 25 font pairings on real things, 40 original themes with 22 dark companions, 61 open themes such as Catppuccin and daisyUI, 60 palettes, 68 colour ramps, 40 font systems, 93 open-licence font families |

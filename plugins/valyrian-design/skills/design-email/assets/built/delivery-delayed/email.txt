@@ -1,0 +1,24 @@
+Tallow & Plank
+
+Your delivery is two weeks late
+
+Sorry, Sam. The oak for your chair reached us too damp to join. If we
+built with it now, the wedges would work loose as it dried.
+
+New delivery: the week of 12 April. It was the week of 29 March.
+
+Wedge armchair and wedged shelf. Order TP-1048, £1,105 paid.
+
+Happy to wait? Do nothing: we will write again to agree a day.
+
+Cancel and refund £1,105:
+https://example.com/tallow-and-plank/orders/TP-1048/cancel
+
+Questions? Reply and a person at workshop@example.com will answer,
+weekdays 9 to 5.
+
+See your order:
+https://example.com/tallow-and-plank/orders/TP-1048
+
+Tallow & Plank is an invented shop, 12 Example Yard, Sampletown. This is
+sample data.

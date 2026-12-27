@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `design-email`: a new skill with eight finished emails, dark and plain-text versions, calendar files, and a checker that names the line and the fix
 - Search on the front page: describe what you need, and it finds films, websites, pieces and charts, even with a typing mistake
 - Every piece has a button that copies its install command
 

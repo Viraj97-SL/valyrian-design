@@ -1,0 +1,22 @@
+Saltmarsh Noise
+
+Your password was changed
+
+If you did this, there is nothing more to do.
+
+When: 3 June 2027 at 14:12
+With: A phone, in its browser
+Where: Near Anytown (a guess from the network)
+
+If this was not you
+
+Lock the account. That signs out every device and sends you a new link.
+Your tickets stay yours. Then change the password anywhere else you used
+it.
+
+This was not me:
+https://example.com/saltmarsh/lock
+
+We never put a password in an email. Reply to reach a person at
+hello@example.com. Saltmarsh Noise is an invented festival, 1 Sample
+Wharf, Anytown, and this is sample data.

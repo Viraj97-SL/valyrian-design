@@ -1,0 +1,29 @@
+Lowember
+14 Kiln Yard, Sample Town ZZ1 4QF
+
+Your receipt
+
+Friday 5 February 2027
+Table 4, for two
+Receipt LW-0912
+
+1 x Sourdough and cultured butter: £5.50
+1 x Ember leeks, brown butter, hazelnut: £9.00
+1 x Hake on the bone, burnt lemon: £23.00
+1 x Celeriac baked in ash, walnut, sage: £16.00
+1 x Potatoes in dripping: £6.00
+2 x Burnt orange tart: £17.00
+1 x House red, carafe: £24.00
+
+Total: £100.50
+VAT at 20%, already in the total: £16.75
+Paid by card ending 0000, 22:51: £100.50
+
+Something wrong with the bill? Reply to this email: a person at
+table@example.com reads it.
+
+This receipt on the web:
+https://example.com/lowember/receipts/LW-0912
+
+Lowember is an invented restaurant. Every dish, price and number here is
+sample data.

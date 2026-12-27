@@ -1,0 +1,5 @@
+From: Penhallow <workshop@example.com>
+Reply-To: workshop@example.com
+Subject: From the bench: regulating, straps and an open Saturday
+List-Unsubscribe: <https://example.com/penhallow/unsubscribe>
+List-Unsubscribe-Post: List-Unsubscribe=One-Click
