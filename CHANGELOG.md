@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Four parts that move with the scroll, a new kind of piece: a fountain pen that comes apart with a close view of the nib, cards that stack, a picture that opens to the whole window, and a print that travels into its own page. With a guide to movement
+
 ## 0.10.0
 
 A kit for AI products, emails and slide decks. Eight films, 13 whole websites, 108 pieces and 21 charts in all.

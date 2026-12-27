@@ -1,0 +1,28 @@
+{
+  "id": "taken-apart",
+  "title": "Taken apart",
+  "category": "Scroll",
+  "job": "Show what something is made of, a part at a time",
+  "what": "A black fountain pen on an ochre desk that comes apart as the page is scrolled. The camera goes in on the engraved nib, pulls back as the barrel comes off and closes on the ink converter.",
+  "touch": "Scroll. The words change when each part has settled.",
+  "tech": "Blender renders of each part with its own shadow, moved with CSS transforms on scroll, no library",
+  "tags": [
+    "scroll",
+    "pinned",
+    "chapters",
+    "story",
+    "product",
+    "exploded view"
+  ],
+  "files": [
+    "taken-apart.js",
+    "cap.webp",
+    "nib.webp",
+    "converter.webp",
+    "barrel.webp",
+    "literata.woff2",
+    "literata-OFL.txt"
+  ],
+  "size_kb": 427,
+  "prompt": "Build a pinned scroll story that takes a product apart in four chapters, in one ES module with no library. Render each part separately (Blender or photographs on one locked camera), on a transparent ground with its own soft shadow, all from the same long-lens or orthographic view so a part can be slid along one axis and still look true. Render the parts that will be seen close at three or four times the resolution of the rest.\n\nLAYOUT. A tall section; inside it a sticky view one screen high with a warm paper or desk colour lit from the upper left. The object sits above the middle and takes about four fifths of the width. The chapter words sit below it at the left: a count, a large heading and a sentence, 20 px or larger, in a serif.\n\nMOTION. Define one view a chapter: how far each part has moved, which stretch of the frame the camera looks at, and how much of the width it takes. Map scroll to views; spend 85 per cent of each stretch moving with a smoothstep and start the next soon after. Interpolate the zoom on a log scale. Change the words only when the parts have settled. Do not take over the scroll or snap it. On a narrow phone, put the chapter that shows several parts into rows so each stays large.\n\nACCESS. Give screen readers the whole list of chapters in order, whatever the scroll position, and hide the moving words from them. With reduced motion show one still view and the chapters as ordinary text, with no tall section. Send an event when the chapter changes. Draw at most once a frame and remove every listener in destroy."
+}

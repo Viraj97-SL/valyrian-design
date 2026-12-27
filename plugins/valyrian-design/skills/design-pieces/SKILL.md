@@ -139,4 +139,6 @@ To see them, run `npm start` in the repository and open the address it prints. B
 
 ## Make a new one
 
+For anything that moves with scrolling, read `references/movement.md` first: when to move, for how long, and what never to move.
+
 Read `references/making-pieces.md`. Take the object from the client's own world. The pieces here share a world of myth and old instruments, and that will not suit a dentist.

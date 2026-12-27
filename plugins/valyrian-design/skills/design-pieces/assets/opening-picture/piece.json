@@ -1,0 +1,25 @@
+{
+  "id": "opening-picture",
+  "title": "Opening picture",
+  "category": "Scroll",
+  "job": "Let one picture take the whole window",
+  "what": "A mounted print under a headline that opens to the full width of the window as the page is scrolled, never stretched past its own pixels.",
+  "touch": "Scroll.",
+  "tech": "CSS clip-path inset and a paper mount, sized on scroll, no library",
+  "tags": [
+    "scroll",
+    "picture",
+    "full width",
+    "reveal",
+    "hero"
+  ],
+  "files": [
+    "opening-picture.js",
+    "view.webp",
+    "paper.webp",
+    "bricolagegrotesque.woff2",
+    "bricolagegrotesque-OFL.txt"
+  ],
+  "size_kb": 242,
+  "prompt": "Build a picture that opens from a mounted print to the full window as the page scrolls, in one ES module with no library. Options: title, a line under it, the picture and its alternative text, and a short caption.\n\nLOOK. A warm off-white wall. A headline at the top, the print below it at about half the width (four fifths on a phone, in a 4 to 5 shape), with a paper mount and a deep soft shadow.\n\nMOTION. A section three screens tall with a sticky view. Scroll opens the print with a smoothstep: animate a clip-path inset from the print's rectangle to the window, grow the picture underneath so the cover crop changes smoothly, and keep the subject in view while it does. Grow the mount with it until it leaves the screen. Lift the headline and fade it early. Fade the caption in by the middle of the opening, not at the end.\n\nLIMITS. Never draw the picture larger than its natural pixels: if the window is bigger, stop at the natural size, centred. Supply a picture at least 2400 px wide for desktop. Do not take over the scroll.\n\nACCESS. The headline and caption are live text with 4.5 to 1 contrast. With reduced motion show the print at rest with the caption and no tall section. One frame request at a time; remove listeners in destroy."
+}

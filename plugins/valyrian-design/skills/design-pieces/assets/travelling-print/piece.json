@@ -1,0 +1,40 @@
+{
+  "id": "travelling-print",
+  "title": "Travelling print",
+  "category": "Scroll",
+  "job": "Open a picture into its own page and come back to where you were",
+  "what": "A wall of prints. Choose one and that same picture travels into its own page; go back and it returns to its place.",
+  "touch": "Choose a print, then use Back.",
+  "tech": "View Transitions between two real pages, with a one-page version for apps, no library",
+  "tags": [
+    "view transitions",
+    "page change",
+    "gallery",
+    "shared element",
+    "navigation"
+  ],
+  "files": [
+    "travelling-print.js",
+    "travelling-print-pages.js",
+    "travelling-print.css",
+    "index.html",
+    "print.html",
+    "paper.webp",
+    "figtree.woff2",
+    "figtree-OFL.txt",
+    "room.webp",
+    "room-s.webp",
+    "table.webp",
+    "table-s.webp",
+    "watch.webp",
+    "watch-s.webp",
+    "chair.webp",
+    "chair-s.webp",
+    "breakfast.webp",
+    "breakfast-s.webp",
+    "basin.webp",
+    "basin-s.webp"
+  ],
+  "size_kb": 302,
+  "prompt": "Build a picture wall whose chosen picture travels into its own page, using the View Transitions API, with no library, in two forms.\n\nTWO PAGES. The wall and the detail page are real pages with ordinary links, so both work with scripts or transitions missing. In CSS, inside a prefers-reduced-motion: no-preference query, add @view-transition with navigation auto. In a classic script in the head of both pages (pagereveal fires before a module runs), give view-transition-name only to the chosen picture: on pageswap when leaving the wall, on pagereveal when arriving back, and remove it when the transition finishes. On the detail page the frame carries the name from the start, and a link rel=expect blocks rendering until it is parsed.\n\nNOT YET LOADED. The wall uses a small 600 by 400 file. The detail page shows that same cached file as the frame's background at once, so there is something to travel, and fades the large file in when it arrives. Keep the frame's shape fixed. If the large file fails, keep the small one and keep the description.\n\nBACK. Give images width and height so the browser can restore the scroll position. A link labelled Back should call history.back() when the wall is where the visitor came from, and be a plain link otherwise.\n\nONE PAGE. For apps, mount() draws the wall, uses document.startViewTransition for the change, moves focus to the new heading and back to the chosen print, closes on Escape, and changes at once without the API or with reduced motion.\n\nTIMING. The picture 500 ms with cubic-bezier(.65,0,.25,1); the old page fades out in 160 ms and the new one in over 280 ms after it."
+}
