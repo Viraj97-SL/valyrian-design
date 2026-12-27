@@ -126,9 +126,12 @@ KB is the piece's own files. Pieces marked three.js share one more file of about
 | `relief-map` | Map | Map of places without outside tiles, with a list | 155 |  |  |
 | `opening-picture` | Scroll | Let one picture take the whole window | 242 |  |  |
 | `reading-stack` | Scroll | Walk through a few steps while keeping the earlier ones in reach | 130 |  |  |
+| `sounding-line` | Scroll | Travel a single measure from one end to the other | 326 |  |  |
 | `taken-apart` | Scroll | Show what something is made of, a part at a time | 427 |  |  |
 | `travelling-print` | Scroll | Open a picture into its own page and come back to where you were | 302 |  |  |
 | `contact-sheet` | Gallery | Picture gallery for choosing favourites | 72 |  | yes |
+| `light-table` | Gallery | Picture gallery with a magnifying loupe | 64 |  | yes |
+| `sample-book` | Gallery | Picture gallery you leaf through | 131 |  | yes |
 | `slide-drawer` | Gallery | Picture gallery you search and leaf through | 82 |  | yes |
 | `turning-slats` | Gallery | Before and after comparison | 140 |  | yes |
 | `hours-footer` | Footer | A footer that shows whether you are open, by your own clock | 253 |  |  |

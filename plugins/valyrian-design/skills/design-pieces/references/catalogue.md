@@ -115,9 +115,12 @@ Read the rows for the few you are considering. Each folder also has `still.webp`
 | `relief-map` | An island carved in limewood on a painted sea, lit low from the north west, with enamel-headed pins. The same places are listed beside it, and the chosen pin turns red. |
 | `opening-picture` | A mounted print under a headline that opens to the full width of the window as the page is scrolled, never stretched past its own pixels. |
 | `reading-stack` | Cards of cotton paper that stack as the page is scrolled. Each leaves its heading showing, and the heading takes you back to it. |
+| `sounding-line` | A lead weight on a hemp line going down beside a harbour wall. The depth reads next to it, weed thins, an old chain and a crab pot pass, and it lands in a puff of sand with the line gone slack. |
 | `taken-apart` | A black fountain pen on an ochre desk that comes apart as the page is scrolled. The camera goes in on the engraved nib, pulls back as the barrel comes off and closes on the ink converter. |
 | `travelling-print` | A wall of prints. Choose one and that same picture travels into its own page; go back and it returns to its place. |
 | `contact-sheet` | Your pictures as film strips on a printed sheet on grey board. Ring the keepers and cross out the rest with a grease pencil, then copy or download the list. |
+| `light-table` | Your pictures as transparencies on a lit glass in a screwed metal frame. Drag the loupe over them and it magnifies from the large file. |
+| `sample-book` | Your pictures printed on the pinked leaves of a cloth swatch book with brass screws. Each leaf curls over as it turns and the picture bends with it. |
 | `slide-drawer` | Your pictures as mounted slides in an oak drawer on a window sill. The chosen one rises to the window and the light comes through it. |
 | `turning-slats` | Before and after on a row of wooden prisms in a walnut frame. Pull the brass handle and they turn in a wave, brass edges catching the light. |
 | `hours-footer` | Opening hours as brass bars on a dark green plaster wall in window light, with a red thread at the time it is now in the shop. Where the thread crosses brass, the door is open. |
