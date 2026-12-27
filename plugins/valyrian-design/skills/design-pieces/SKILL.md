@@ -23,7 +23,9 @@ KB is the piece's own files. Pieces marked three.js share one more file of about
 | `gold-coin` | Button | Choose between two options | 466 | yes |  |
 | `key-switch` | Button | Main action, developer or hardware product | 257 | yes | yes |
 | `lantern` | Button | Light and dark theme switch | 142 | yes |  |
+| `matchbox-toggle` | Button | Showing and hiding a message or offer | 230 |  |  |
 | `obsidian-hold` | Button | Hold to confirm something that cannot be undone | 190 | yes |  |
+| `passport-stamp` | Button | Confirm, check in or collect | 131 |  |  |
 | `wax-seal` | Button | Submit, sign or send | 267 | yes | yes |
 | `wood-toggle` | Button | Settings, on and off | 69 |  | yes |
 | `zip-reveal` | Button | Reveal an offer or hidden content | 387 |  |  |
@@ -39,21 +41,25 @@ KB is the piece's own files. Pieces marked three.js share one more file of about
 | `book-spines` | Navigation | Site menu or tabs, up to a shelf of books | 152 | yes |  |
 | `drawer-nav` | Navigation | Site navigation, catalogue or archive | 163 |  |  |
 | `moon-phases` | Navigation | Dock or tabs, up to five | 213 |  |  |
+| `sunlit-steps` | Navigation | Steps in a checkout or setup | 268 |  |  |
 | `terrazzo-tabs` | Navigation | Segmented control, tabs | 191 |  | yes |
 | `compass-nav` | Navigation | Section navigation | 181 | yes |  |
 | `grimoire-tabs` | Navigation | Tabs with reading content | 238 | yes |  |
 | `keyring` | Navigation | Site menu | 122 | yes |  |
 | `ceramic-card` | Card | Two-sided card | 236 |  | yes |
 | `instant-photo` | Card | Photo card or gallery item | 314 | yes | yes |
+| `luggage-tag` | Card | Contact or booking details | 270 |  |  |
 | `price-tag` | Card | Price and product details | 600 |  | yes |
 | `sealed-letter` | Card | Invitation or message | 249 | yes |  |
 | `foil-card` | Card | Membership, prize or profile card | 175 | yes | yes |
+| `ticket-tear` | Card | Confirming a booking | 360 |  |  |
 | `balance-scales` | Input | Split between two things | 64 | yes | yes |
 | `film-camera-dial` | Input | Choose one of up to eight options | 360 |  |  |
 | `glass-search` | Input | Search | 169 |  | yes |
 | `hourglass` | Input | Set and run a timer | 123 | yes | yes |
 | `quill-ink` | Input | Signature | 109 | yes |  |
 | `rune-dial` | Input | Code entry | 55 | yes |  |
+| `safe-dial` | Input | PIN entry or a protected section | 560 |  |  |
 | `studio-fader` | Input | One value on a scale | 244 | yes | yes |
 | `candle-timer` | Loader | Progress or a slow countdown | 180 |  |  |
 | `clay-loader` | Loader | Progress or an endless wait | 99 |  | yes |
@@ -61,7 +67,9 @@ KB is the piece's own files. Pieces marked three.js share one more file of about
 | `espresso-pour` | Loader | Progress | 234 |  |  |
 | `frost-thaw` | Loader | Progress that can go back | 621 |  |  |
 | `potion` | Loader | Progress, short waits | 95 | yes | yes |
+| `tea-steep` | Loader | Progress, for a few minutes of waiting | 300 |  |  |
 | `balloon-words` | Text | Celebration heading | 99 |  |  |
+| `embroidered-title` | Text | Crafted heading that sews itself in | 175 |  |  |
 | `gold-leaf` | Text | Heading uncovered by rubbing | 210 |  |  |
 | `letterpress-title` | Text | Heading in any words, for print, craft or events | 235 |  |  |
 | `molten-title` | Text | Opening title with a build-up | 211 |  |  |
@@ -76,6 +84,7 @@ KB is the piece's own files. Pieces marked three.js share one more file of about
 | `rain-window` | Background | Full-screen scene over your own picture | 174 |  |  |
 | `sand-garden` | Background | Pale, calm scene | 91 |  |  |
 | `silk-field` | Background | Quiet moving cloth behind words | 48 |  |  |
+| `water-light` | Background | Calm, bright backdrop for a headline | 319 |  |  |
 | `window-blinds` | Background | Sunlit scene that also sets a value | 295 |  |  |
 <!-- table:end -->
 

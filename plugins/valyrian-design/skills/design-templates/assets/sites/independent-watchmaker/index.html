@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Penhallow | No. 3, taken apart</title>
+<meta name="description" content="A sample site for an invented workshop that makes about forty mechanical watches a year. One watch, taken apart from the dial to the balance wheel.">
+<style>
+@font-face{font-family:"Young Serif";src:url(fonts/youngserif.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Instrument Sans";src:url(fonts/instrumentsans.woff2) format("woff2");font-weight:400 700;font-display:swap}
+:root{--chalk:#d9d2c6;--paper:#e6e0d5;--ink:#1c2529;--soft:#414b4f;--persimmon:#8a2c0c;--line:#8d867a;--edge:clamp(1.15rem,5vw,5rem);color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:4.25rem}
+body{margin:0;background:var(--chalk);color:var(--ink);font:1.0625rem/1.6 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.brand,.price{font-family:"Young Serif",Georgia,serif;font-weight:400;line-height:1.02;letter-spacing:-.015em;text-wrap:balance}
+h1{font-size:clamp(2.7rem,6.6vw,6.75rem);margin:0}
+h2{font-size:clamp(2.3rem,5.4vw,5.25rem);margin:0 0 1.25rem}
+h3{font-size:clamp(1.7rem,2.8vw,2.5rem);margin:0 0 .75rem}
+p{margin:0 0 1rem;max-width:34rem}
+a{color:inherit;text-underline-offset:.25em;text-decoration-thickness:1px}
+img{display:block;max-width:100%;height:auto}
+:focus-visible{outline:3px solid var(--persimmon);outline-offset:3px}
+.skip{position:absolute;left:-99rem}.skip:focus{left:1rem;top:1rem;background:var(--paper);padding:.75rem;z-index:9}
+header{position:sticky;top:0;z-index:5;background:var(--paper);display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:0 var(--edge);border-bottom:1px solid #c2baab}
+.brand{font-size:1.45rem;text-decoration:none;padding:.7rem 0}
+nav{display:flex;gap:clamp(.9rem,2.4vw,2.25rem);font-size:.975rem}
+nav a{padding:.8rem 0;text-decoration:none;border-bottom:3px solid transparent}
+nav a:hover{text-decoration:underline}
+nav a[aria-current]{border-bottom-color:var(--persimmon)}
+
+.hero{position:relative}
+.hero img{width:100%}
+.hero .words{position:absolute;left:var(--edge);top:clamp(1.5rem,5vw,5rem);width:min(42%,40rem)}
+.hero p{margin-top:1.5rem;max-width:23rem}
+
+.face>img,.balance>img,.parts img{width:100%}
+.face .words{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:2rem 4rem;padding:clamp(2.5rem,7vw,7rem) var(--edge)}
+dl{margin:0}
+dl div{display:grid;grid-template-columns:8.5rem 1fr;gap:1rem;padding:.7rem 0;border-top:1px solid var(--line)}
+dt{font-weight:600}dd{margin:0}
+
+.over{background:var(--paper)}
+.over>.intro{padding:clamp(3rem,8vw,7rem) var(--edge) 1rem}
+.step{padding:0 var(--edge) 3rem}
+.step h3{margin-top:1.5rem}
+.shot{position:relative;aspect-ratio:1;container-type:size;overflow:hidden;background:#c4bdb2;margin:0 calc(-1*var(--edge))}
+.shot>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+/* the 4:5 top view always covers its frame, whatever the frame's shape */
+.watch{position:absolute;left:50%;top:50%;width:max(100cqw,80cqh);aspect-ratio:4/5;translate:-50% -50%}
+.watch img{position:absolute;width:100%;height:100%}
+.watch .d{left:26.73%;top:31.36%;width:46.54%;height:37.28%;border-radius:50%}
+.stage{display:none}
+@media(min-width:861px){
+  .step{max-width:44rem;margin:0 auto}
+  .shot{margin:0}
+  .seq.on{--h:min(100svh - 4.25rem,62vw);display:grid;grid-template-columns:min(60%,(100svh - 4.25rem)*1.1) minmax(0,1fr)}
+  .seq.on .stage{display:block;position:sticky;top:calc(4.25rem + (100svh - 4.25rem - var(--h))/2);height:var(--h);align-self:start;overflow:hidden;background:#c4bdb2}
+  .seq.on .stage .shot{position:absolute;inset:0;aspect-ratio:auto;opacity:0;transform:scale(1.05);transition:opacity .5s,transform .9s}
+  .seq.on .stage .shot.now{opacity:1;transform:none}
+  .seq.on .step{min-height:calc(100svh - 4.25rem);max-width:none;margin:0;display:flex;flex-direction:column;justify-content:center;padding:2rem var(--edge) 2rem clamp(1.5rem,4vw,4rem)}
+  .seq.on .step>.shot{display:none}
+  .step h3{font-size:clamp(2.4rem,4.4vw,4.5rem)}
+  .step p{font-size:clamp(1.125rem,1.55vw,1.4rem)}
+}
+
+/* the balance: picture and words share one screen */
+.balance>img{object-fit:cover;object-position:50% 55%}
+@media(min-width:861px){
+  .balance{display:flex;flex-direction:column;height:calc(100svh - 4.25rem);min-height:38rem}
+  .balance>img{flex:1;min-height:0;height:0}
+}
+.balance .words{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:1rem 4rem;align-items:center;padding:clamp(1.75rem,3vw,3rem) var(--edge);background:var(--ink);color:var(--paper)}
+.balance h2{font-size:clamp(2.6rem,5.4vw,5.5rem);margin:0}
+.balance p:last-child{margin:0}
+.balance p{color:#d3ccbf}
+
+.parts{padding:clamp(3rem,8vw,7rem) 0 0;background:#c4ad8c}
+.parts .words{padding:0 var(--edge) 2rem;display:flex;flex-wrap:wrap;gap:1rem 5rem;align-items:end}
+.parts h2{margin:0}
+.parts .words p{margin:0}
+
+.strap{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);background:var(--paper)}
+.strap img{width:100%;height:100%;object-fit:cover}
+.strap>div{padding:clamp(2.5rem,5vw,5rem) var(--edge) clamp(2.5rem,5vw,5rem) clamp(1.5rem,3.5vw,4rem);align-self:center}
+
+.order{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:0 clamp(2rem,6vw,6rem);padding:0 var(--edge);background:#c4bdb0}
+.order .view{position:sticky;top:4.25rem;align-self:start;height:calc(100svh - 4.25rem);margin-left:calc(-1*var(--edge));container-type:size;overflow:hidden}
+.order .view+div{padding:clamp(3.5rem,7vw,7rem) 0}
+fieldset{border:0;padding:0;margin:0 0 1.75rem}
+legend{font-weight:600;padding:0;margin-bottom:.5rem}
+.opt{display:flex;align-items:center;gap:.8rem;min-height:48px;border-top:1px solid var(--line);cursor:pointer}
+.opt input{appearance:none;flex:none;width:1.35rem;height:1.35rem;margin:0;border-radius:50%;background:var(--c,transparent);border:1px solid var(--ink)}
+.opt input:checked{box-shadow:0 0 0 3px #c4bdb0,0 0 0 5px var(--ink)}
+.opt span{flex:1}.opt small{font-size:.95rem;color:var(--soft)}
+.sum{border-top:3px solid var(--ink);padding-top:1.25rem;display:flex;flex-wrap:wrap;gap:1rem 3rem}
+.price{font-size:clamp(2.6rem,5vw,4rem);margin:0;font-variant-numeric:tabular-nums}
+.sum p{margin:0}
+.ask{margin-top:2rem}
+label.f{display:block;font-weight:600;margin-bottom:.35rem}
+input[type=email]{font:inherit;width:100%;max-width:26rem;min-height:48px;padding:0 .8rem;background:#f3efe7;border:1px solid var(--ink);color:var(--ink)}
+input[aria-invalid=true]{border:3px solid var(--persimmon)}
+button{font:inherit;font-weight:600;min-height:48px;padding:0 1.5rem;margin-top:.75rem;background:var(--ink);color:var(--paper);border:0;cursor:pointer}
+button:hover{background:var(--persimmon)}
+.err{color:var(--persimmon);font-weight:600;margin:.5rem 0 0}
+.done{margin-top:1rem;background:var(--paper);padding:1.25rem}
+.done:empty{display:none}
+
+footer{background:var(--ink);color:var(--paper);padding:clamp(3rem,7vw,6rem) var(--edge) 2.5rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:2.5rem}
+footer h2{font-size:1.7rem}
+footer p{color:#d3ccbf}
+footer .note{grid-column:1/-1;max-width:none;border-top:1px solid #5a6468;padding-top:1.25rem;margin:0}
+footer :focus-visible,.balance :focus-visible{outline-color:#f08a5d}
+
+@media(max-width:860px){
+  header{flex-wrap:wrap;gap:0;position:static}
+  html{scroll-padding-top:0}
+  nav{width:100%;justify-content:space-between;gap:.5rem;font-size:.95rem}
+  .hero .words{position:static;width:auto;padding:2rem var(--edge) 1.5rem}
+  .face .words,.balance .words,.strap,.order{grid-template-columns:minmax(0,1fr)}
+  .order .view{top:0;height:min(50svh,100vw);margin:0 calc(-1*var(--edge));z-index:2;background:#c4bdb0}
+  .order .view+div{padding:2.5rem 0 3.5rem}
+}
+@media(max-width:860px) and (max-height:520px){.order .view{position:static;height:30rem}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.seq.on .stage .shot{transition:none;transform:none}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header>
+  <a class="brand" href="#top">Penhallow</a>
+  <nav aria-label="Layers of the watch">
+    <a href="#face">Face</a><a href="#over">Movement</a><a href="#balance">Balance</a><a href="#parts">Parts</a><a href="#order">Order</a>
+  </nav>
+</header>
+<main id="main">
+<div class="hero" id="top">
+  <picture>
+    <source media="(max-width:860px)" srcset="images/hero-phone.webp" width="750" height="938">
+    <img src="images/hero.webp" width="1600" height="1000" fetchpriority="high" alt="The Penhallow No. 3 lying on warm limewashed paper in low sunlight: a persimmon dial, ivory leaf hands, a steel case and a tan leather strap.">
+  </picture>
+  <div class="words">
+    <h1>One watch, taken apart</h1>
+    <p>We make about forty a year in a room above the harbour. This is No. 3. Scroll, and it comes to pieces, <a href="#face">starting with the face</a>.</p>
+  </div>
+</div>
+
+<section class="face" id="face" aria-labelledby="h-face">
+  <img src="images/dial.webp" srcset="images/dial-s.webp 800w, images/dial.webp 1600w" sizes="100vw" width="1600" height="1100" loading="lazy" alt="Close view of the dial: grained persimmon lacquer, polished steel markers and ivory hands throwing sharp shadows, with a ringed small-seconds dial.">
+  <div class="words">
+    <div>
+      <h2 id="h-face">The face</h2>
+      <p>The colour goes on in thin coats over a grained brass disc, so low light picks out every speck. Each marker is polished alone and pinned from behind.</p>
+      <p>The seconds sit in their own sunken dial, turned with fine rings so you can find it without looking for it.</p>
+    </div>
+    <dl>
+      <div><dt>Case</dt><dd>38 mm steel, brushed sides, polished bezel</dd></div>
+      <div><dt>Glass</dt><dd>Domed sapphire</dd></div>
+      <div><dt>Dial</dt><dd>Grained lacquer on brass, applied markers</dd></div>
+      <div><dt>Hands</dt><dd>Cut, filed and finished in the workshop</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="over" id="over" aria-labelledby="h-over">
+  <div class="intro"><h2 id="h-over">Turn it over</h2><p>The movement is the machine inside. Ours is wound by hand. Here it comes apart in the order a watchmaker would take it.</p></div>
+  <div class="seq">
+    <div class="stage" aria-hidden="true"></div>
+    <div class="steps">
+      <article class="step">
+        <div class="shot"><div class="watch" role="img" aria-label="The finished watch seen from above."><img src="images/face-tan.webp" width="900" height="1125" loading="lazy" alt=""><img class="d" src="images/dial-persimmon-leaf.webp" width="400" height="402" loading="lazy" alt=""></div></div>
+        <h3>Closed</h3><p>What you see on the wrist: hours, minutes, small seconds. Everything that drives them is behind the dial.</p>
+      </article>
+      <article class="step">
+        <div class="shot"><img src="images/move0.webp" width="880" height="880" loading="lazy" alt="The back of the watch with the case open: two striped bridges, ruby jewels in gold settings, blued screws, two winding wheels and the balance."></div>
+        <h3>The bridges</h3><p>Bridges are the plates that hold each axle upright. Ours carry Geneva stripes, parallel bands brushed into the metal, and their edges are bevelled and polished by hand, which the trade calls anglage.</p><p>The red stones are jewels: small synthetic rubies used as bearings, to cut friction.</p>
+      </article>
+      <article class="step">
+        <div class="shot"><img src="images/move1.webp" width="880" height="880" loading="lazy" alt="The same movement with the bridges lifted off, showing the brass gear train meshing above a plate covered in small overlapping circles."></div>
+        <h3>The train</h3><p>The barrel holds the mainspring, the coiled strip that stores your winding. A run of wheels and pinions carries that power across the plate.</p><p>The plate underneath is finished with perlage, rows of small overlapping circles.</p>
+      </article>
+      <article class="step">
+        <div class="shot"><img src="images/move2.webp" width="880" height="880" loading="lazy" alt="The wheels removed, leaving the escape wheel, pallet fork and balance wheel on the circled plate."></div>
+        <h3>What keeps time</h3><p>Take the wheels away and three small parts remain: the escape wheel, the pallet fork and the balance. They let the power out one tick at a time.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="balance" id="balance" aria-labelledby="h-bal">
+  <img src="images/balance.webp" srcset="images/balance-s.webp 800w, images/balance.webp 1600w" sizes="100vw" width="1600" height="1000" loading="lazy" alt="Very close view of the gold balance wheel with its blue spiral hairspring, held under a striped steel arm with a ruby at its centre.">
+  <div class="words">
+    <h2 id="h-bal">The bottom of it</h2>
+    <div>
+      <p>The balance is a weighted wheel that swings one way and back again. The hairspring, the fine blue spiral, is what brings it back.</p>
+      <p>Ours is set for 18,000 beats an hour, five every second. A full wind lasts about 46 hours. We regulate each watch over two weeks before it leaves.</p>
+    </div>
+  </div>
+</section>
+
+<section class="parts" id="parts" aria-labelledby="h-parts">
+  <div class="words">
+    <h2 id="h-parts">On the cloth</h2>
+    <p>Case, bezel, dial, hands, plate, bridges, wheels, screws, jewels. Every five years or so it all comes apart again to be cleaned and oiled.</p>
+  </div>
+  <picture>
+    <source media="(max-width:860px)" srcset="images/parts-s.webp" width="750" height="680">
+    <img src="images/parts.webp" width="1600" height="950" loading="lazy" alt="Parts of the watch laid out from above: the case and bezel, the persimmon dial, two hands, the circled main plate, two striped bridges, wheels, rows of blued screws and jewels.">
+  </picture>
+</section>
+
+<section class="strap" aria-labelledby="h-strap">
+  <img src="images/strap.webp" srcset="images/strap-s.webp 800w, images/strap.webp 1400w" sizes="(max-width:860px) 100vw, 60vw" width="1400" height="1050" loading="lazy" alt="Close view of the tan leather strap where it meets the case: grained calf and even cream saddle stitching.">
+  <div>
+    <h2 id="h-strap">And the strap</h2>
+    <p>Cut from one side of calf, edge painted, and saddle stitched by hand with waxed thread.</p>
+    <p>Straps wear out before watches do. A replacement is £110 (sample price) and fits without tools.</p>
+  </div>
+</section>
+
+<section class="order" id="order" aria-labelledby="h-order">
+  <div class="view">
+    <div class="watch" id="cfg" role="img" aria-label="No. 3 with a persimmon dial, ivory leaf hands and a tan calf strap.">
+      <img id="base" src="images/face-tan.webp" width="900" height="1125" loading="lazy" alt="">
+      <img id="top-dial" class="d" src="images/dial-persimmon-leaf.webp" width="400" height="402" loading="lazy" alt="">
+    </div>
+  </div>
+  <div>
+    <h2 id="h-order">Put it back together</h2>
+    <p>Choose a dial, hands and a strap. Prices and dates here are sample data.</p>
+    <noscript><p><strong>With scripts off the picture cannot change. The price shown is for the watch pictured.</strong></p></noscript>
+    <form id="f" novalidate>
+      <fieldset><legend>Dial</legend>
+        <label class="opt"><input type="radio" name="dial" value="persimmon" data-p="0" data-w="0" style="--c:#d8521f" checked><span>Persimmon</span><small>included</small></label>
+        <label class="opt"><input type="radio" name="dial" value="glasswort" data-p="0" data-w="0" style="--c:#4f7a68"><span>Glasswort</span><small>included</small></label>
+        <label class="opt"><input type="radio" name="dial" value="ultramarine" data-p="180" data-w="1" style="--c:#24409a"><span>Ultramarine</span><small>+ £180, one month longer</small></label>
+      </fieldset>
+      <fieldset><legend>Hands</legend>
+        <label class="opt"><input type="radio" name="hands" value="leaf" data-p="0" data-w="0" style="--c:#f3ead6" checked><span>Leaf, ivory lacquer</span><small>included</small></label>
+        <label class="opt"><input type="radio" name="hands" value="moon" data-p="140" data-w="1" style="--c:#b9b8b4"><span>Moon, polished steel</span><small>+ £140, one month longer</small></label>
+        <label class="opt"><input type="radio" name="hands" value="baton" data-p="0" data-w="0" style="--c:#222327"><span>Baton, blackened steel</span><small>included</small></label>
+      </fieldset>
+      <fieldset><legend>Strap</legend>
+        <label class="opt"><input type="radio" name="strap" value="tan" data-p="0" data-w="0" style="--c:#9c5a2c" checked><span>Tan calf</span><small>included</small></label>
+        <label class="opt"><input type="radio" name="strap" value="ink" data-p="0" data-w="0" style="--c:#1d2a44"><span>Ink blue calf</span><small>included</small></label>
+        <label class="opt"><input type="radio" name="strap" value="chalk" data-p="60" data-w="0" style="--c:#b8ab97"><span>Chalk suede</span><small>+ £60</small></label>
+      </fieldset>
+      <div class="sum" role="status">
+        <p class="price" id="price">£3,400</p>
+        <p>Ready about<br><strong id="month">seven months from your deposit</strong></p>
+      </div>
+      <div class="ask">
+        <label class="f" for="email">Your email, to hold a place</label>
+        <input type="email" id="email" autocomplete="email" aria-describedby="err">
+        <p class="err" id="err" hidden>Enter an email address, such as name@example.org.</p>
+        <button type="submit">Hold my place</button>
+        <p class="done" id="done" role="status"></p>
+      </div>
+    </form>
+  </div>
+</section>
+</main>
+<footer>
+  <div><h2>The workshop</h2><p>2 Chandlery Steps<br>Upper floor, above the harbour<br>Visits by appointment</p></div>
+  <div><h2>Hours</h2><p>Tuesday to Friday, 9.00 to 17.00<br>First Saturday of the month, 10.00 to 13.00</p></div>
+  <div><h2>Buying</h2><p>£600 deposit holds your place. Balance on collection. Insured delivery in the UK is included.</p></div>
+  <div><h2>Afterwards</h2><p>Three year guarantee. Service about every five years, £280.<br><a href="mailto:bench@example.org">bench@example.org</a></p></div>
+  <p class="note">Sample site. Penhallow is an invented workshop: the address, prices, dates and specifications are made up, and the pictures are rendered.</p>
+</footer>
+<script>
+(() => {
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  // Order: the picture, price and month follow the choices.
+  const form = $('#f'), base = $('#base'), top_ = $('#top-dial'), money = new Intl.NumberFormat('en-GB', {style:'currency', currency:'GBP', maximumFractionDigits:0});
+  let turn = 0, summary = '';
+  const load = src => new Promise((ok, no) => { const i = new Image(); i.onload = ok; i.onerror = no; i.src = src; });
+  async function update() {
+    const picked = ['dial','hands','strap'].map(n => form.querySelector(`[name=${n}]:checked`));
+    const [d, h, s] = picked.map(i => i.value), names = picked.map(i => i.parentElement.querySelector('span').textContent);
+    $('#price').textContent = money.format(3400 + picked.reduce((a, i) => a + +i.dataset.p, 0));
+    const when = new Date(); when.setDate(1); when.setMonth(when.getMonth() + 7 + picked.reduce((a, i) => a + +i.dataset.w, 0));
+    $('#month').textContent = when.toLocaleDateString('en-GB', {month:'long', year:'numeric'});
+    summary = `${names[0]} dial, ${names[1].toLowerCase()} hands, ${names[2].toLowerCase()} strap`;
+    $('#done').textContent = '';
+    const a = `images/face-${s}.webp`, b = `images/dial-${d}-${h}.webp`, mine = ++turn;
+    try { await Promise.all([load(a), load(b)]); } catch { if (mine === turn) $('#done').textContent = 'That picture did not load. Your choice is still recorded above.'; return; }
+    if (mine !== turn) return;
+    base.src = a; top_.src = b; $('#cfg').setAttribute('aria-label', `No. 3 with ${summary}.`);
+  }
+  form.addEventListener('change', e => { if (e.target.type === 'radio') update(); });
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const m = $('#email'), good = m.value.trim() !== '' && m.checkValidity();
+    m.setAttribute('aria-invalid', !good); $('#err').hidden = good;
+    if (!good) { $('#done').textContent = ''; return m.focus(); }
+    $('#done').textContent = `${summary}, ${$('#price').textContent}, ready about ${$('#month').textContent}. This is a sample site, so nothing was sent and no place is held.`;
+  });
+  update();
+
+  // Movement: one picture stays put and changes as the steps pass.
+  const seq = $('.seq'), stage = $('.stage'), steps = $$('.step');
+  if ('IntersectionObserver' in window) {
+    const shots = steps.map(st => { const c = st.querySelector('.shot').cloneNode(true); c.querySelectorAll('img').forEach(i => i.loading = 'eager'); return stage.appendChild(c); });
+    shots[0].classList.add('now'); seq.classList.add('on');
+    let queued = false;
+    const pick = () => { queued = false; let n = 0; steps.forEach((st, i) => { if (st.getBoundingClientRect().top < innerHeight * .72) n = i; }); shots.forEach((c, i) => c.classList.toggle('now', i === n)); };
+    addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(pick); } }, {passive:true}); pick();
+    // Navigation shows which layer you are on.
+    const links = $$('nav a'), io = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) links.forEach(a => a.getAttribute('href') === '#' + x.target.id ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current')); }), {rootMargin:'-45% 0px -50% 0px'});
+    $$('#top,#face,#over,#balance,#parts,#order').forEach(s => io.observe(s));
+  }
+})();
+</script>
+</body>
+</html>

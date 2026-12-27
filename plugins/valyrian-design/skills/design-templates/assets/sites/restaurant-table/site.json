@@ -1,0 +1,25 @@
+{
+  "id": "restaurant-table",
+  "title": "Lowember: one table, one evening",
+  "industry": "Restaurant",
+  "idea": "One table, seen from above, is laid, filled, eaten from and left with crumbs and candle ends while the light goes from late sun to candlelight.",
+  "use": "A neighbourhood restaurant with a seasonal menu and table bookings.",
+  "sections": [
+    "Hero",
+    "One table, one evening",
+    "The fire",
+    "Seasonal menu with allergens",
+    "Pick your table",
+    "Hours, address, groups and access",
+    "Footer"
+  ],
+  "adapt": [
+    "Name, address, telephone, email and opening hours; remove the sample labels only when the details are real.",
+    "Menu, prices and allergens, checked by whoever runs the kitchen.",
+    "TABLES in index.html and in scene.py must match your room; render the plan again with --shot room.",
+    "Replace the made-up availability with your booking system and confirm on the server.",
+    "Change the four times and captions, and the pictures by editing the states in scene.py.",
+    "Show your own photographs of real food if you have good ones. These renders must not promise a dish you do not serve."
+  ],
+  "prompt": "Build a complete one-page site for [name], an invented neighbourhood [trade] whose visit unfolds over time. Organise the whole page around one idea: the same [table / bench / counter], seen from directly above, through one visit. It is made ready, filled, used and left behind, while the light moves from late sun to lamp or candle. Use sample data and label it as sample.\n\nPictures first, built and lit in Blender with Cycles and AgX: a low-angle hero with shallow focus and a dark upper third for the headline; four straight-down views with an identical camera and object positions, so they cross-fade cleanly; one macro where a material fills the frame; one picture of how the work is done; and an orthographic plan of the room. Use one large soft or low hard key, a cool fill, warm practicals and contact shadows. Glazes need pooled colour and bare rims, cloth needs folds and weave, glass needs a tinted shadow. Remove anything that looks like plastic. Export WebP with a portrait crop for phones, under 1.2 MB in total.\n\nPage order: full-bleed hero with a one-line headline and one button; a scroll sequence with a time stamp and two sentences for each of the four views; how it is made; the full price list as real text with allergens or ingredients; a booking tool; address, hours, large groups and access; footer.\n\nThe booking tool takes date, party size and time, shows which places are free on the rendered plan as real buttons, handles closed days, past dates, large groups and no availability, and ends with a plain summary that says nothing was sent.\n\nOne serif with character for headings, one quiet grotesque for text. Keyboard and screen reader support, visible focus, 4.5:1 contrast, a static layout for reduced motion or no script, no network requests, and no sideways scroll at 320 px. No eyebrow labels, pill badges, rows of three equal cards or invented testimonials."
+}

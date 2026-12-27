@@ -1,0 +1,43 @@
+{
+  "id": "sunlit-steps",
+  "title": "Sunlit steps",
+  "category": "Navigation",
+  "job": "Steps in a checkout or setup",
+  "what": "A shallow staircase of pale limestone with each name cut into it. A bar of sunlight lies on the step you are on and slides to the next; finished steps keep a brass stud.",
+  "touch": "Click a block, or use Back and Next.",
+  "tech": "Raw WebGL2, no library: daylight path traced in Blender on the flight, limestone with fossils and pores baked there too, chipped blocks and a moving shaft of sun worked out per pixel",
+  "tags": [
+    "navigation",
+    "steps",
+    "stepper",
+    "progress",
+    "checkout",
+    "stone",
+    "sunlight",
+    "webgl2"
+  ],
+  "files": [
+    "sunlit-steps.js",
+    "lime.webp",
+    "pits.webp",
+    "sky2.webp",
+    "sky3.webp",
+    "sky4.webp",
+    "sky5.webp",
+    "sky6.webp",
+    "instrumentsans.woff2",
+    "instrumentsans-OFL.txt"
+  ],
+  "size_kb": 268,
+  "sample": {
+    "label": "Order",
+    "steps": [
+      "Basket",
+      "Address",
+      "Payment",
+      "Done"
+    ],
+    "current": 1
+  },
+  "prompt": "Build a step indicator that is a shallow flight of pale limestone blocks seen from above and to one side, with one bar of sunlight lying on the current step. Calm, few elements, photographic. Raw WebGL2, no library, one full-screen shader, over real DOM buttons.\n\nSTONE. In Blender make a tiling limestone, 2 units square at 1024 pixels: fine grain, faint beds, about 1500 cut shells as crescents and rings, pin pores and a few open hollows pressed into the mesh, rendered under an even sky so each hollow holds its own shade, plus a height picture.\n\nGEOMETRY. One block per step, two to six, a unit wide, ascending right, seen with parallel rays from 24 degrees above and 21 to the left. March a distance function per block: arrises worn round, the front nosing most, small spalls knocked from the edges, open joints between blocks.\n\nDAYLIGHT. For each step count, path trace the same flight in Blender on plain clay under a pale sky and one soft window: that plate holds the contact shadows, joints and room bounce. Multiply it onto the stone by screen position.\n\nSUN. Work it out live: a slanted shaft 0.94 of a block wide from the upper left front, soft box shadows, penumbra growing as it falls. The lit tread, riser and floor patch each throw warm light on to the faces that see them, so the bounce moves with the bar.\n\nMARKS. Cut each name shallow into the front face from a canvas mask: a dark stain, the upper wall of the cut in shade, the lower lip catching sun. Show numbers when names would be under about 10 pixels, with the current name above. Finished steps get a brass stud.\n\nMOTION. Moving on slides the bar on a critically damped spring so it never passes the mark, about half a second, and the stud fades in behind it. Draw nothing at rest.\n\nCONTROL. A nav with an ordered list of real buttons over each block, named like Step 2 of 4, Address, done, the current one with aria-current step. A focus ring cut round the stud position. Announce moves, fire an event with index and label, offer Back and Next buttons and an option to allow only visited steps. With reduced motion move at once. Without WebGL2 show flat rising buttons. Pause off screen and when hidden, cap pixels, free everything in destroy()."
+}

@@ -38,7 +38,7 @@ float window(vec3 P){
 void main(){
   vec2 s=gl_FragCoord.xy/uRes; float A=uRes.x/uRes.y; vec2 uv;                       // lay the picture over the box, table at the foot
   if(A>1.6) uv=vec2(s.x,s.y*1.6/A);
-  else { float k=max(1.,.86/A), wide=A*k/1.6; float fx=mix(.5,.745,smoothstep(1.6,.6,A)); fx=clamp(fx,wide*.5,1.-wide*.5); uv=vec2(fx+(s.x-.5)*wide,s.y*k); }
+  else { float k=max(.86/A,mix(1.,1.38,smoothstep(1.28,1.,A))), wide=A*k/1.6; float fx=mix(.5,.745,smoothstep(1.6,.6,A)); fx=clamp(fx,wide*.5,1.-wide*.5); uv=vec2(fx+(s.x-.5)*wide,s.y*k); }
   vec2 tuv=uv; if(tuv.y>.985) tuv.y=.985-.05*(1.-abs(fract((tuv.y-.985)/.1)*2.-1.));      // more wall above, for tall boxes
   vec3 d=F+R*(uv.x*2.-1.)*.36+U*(uv.y*2.-1.)*.225; d=normalize(d);
   vec3 sun=lin(texture(tSun,tuv).rgb), sky=lin(texture(tSky,tuv).rgb); vec3 geo=texture(tGeo,tuv).rgb;
@@ -140,7 +140,9 @@ export function mount(element, options = {}) {
     const pace = pacer(20); let vw = 1, vh = 1, raf = 0, last = 0, seen = true, manual = false, ready = false, live = true, at = calm.matches ? goal : .1, v = 0;
     function size() { const r = pace.ratio(vw, vh); canvas.width = Math.max(1, Math.round(vw * r)); canvas.height = Math.max(1, Math.round(vh * r)); }
     function measure() { vw = Math.max(1, element.clientWidth); vh = Math.max(1, element.clientHeight); size(); }
-    function render() { gl.viewport(0, 0, canvas.width, canvas.height); gl.uniform2f(U.uRes, canvas.width, canvas.height); gl.uniform1f(U.uCss, canvas.width / vw); gl.uniform1f(U.uTop, vw / vh < .86 ? 4.93 + (.86 - vw / vh) * 4.6 : 4.93); gl.uniform1f(U.uOpen, clamp(at, -.02, 1.04)); gl.uniform1f(U.uTilt, clamp(v * .35, -1, 1)); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+    /** How much smaller than the box the picture is laid, as in the shader: the still life stays under the words. */
+    const tall = a => { if (a > 1.6) return 1; const t = clamp((1.28 - a) / .28); return Math.max(.86 / a, 1 + .38 * t * t * (3 - 2 * t)); };
+    function render() { gl.viewport(0, 0, canvas.width, canvas.height); gl.uniform2f(U.uRes, canvas.width, canvas.height); gl.uniform1f(U.uCss, canvas.width / vw); gl.uniform1f(U.uTop, 4.93 + (tall(vw / vh) - 1) * 2.1); gl.uniform1f(U.uOpen, clamp(at, -.02, 1.04)); gl.uniform1f(U.uTilt, clamp(v * .35, -1, 1)); gl.drawArrays(gl.TRIANGLES, 0, 3); }
     function step(dt) {
       if (calm.matches) { at = goal; v = 0; return false; }
       v += ((goal - at) * 110 - v * 13) * dt; at += v * dt;                                     // slats have a little weight: they pass the mark and come back

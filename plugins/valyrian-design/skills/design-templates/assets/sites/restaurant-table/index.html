@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lowember, a neighbourhood restaurant that cooks over fire (sample)</title>
+<meta name="description" content="A sample restaurant site: one table through one evening, the winter menu with prices and allergens, and a room plan for booking.">
+<meta name="theme-color" content="#0c0806">
+<style>
+@font-face{font-family:"Young Serif";src:url(fonts/youngserif.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Karla;src:url(fonts/karla.woff2) format("woff2");font-weight:200 800;font-display:swap}
+:root{--night:#0c0806;--wood:#1b110b;--linen:#ece2cf;--linen2:#e2d5bc;--ink:#231710;--soft:#57463a;--cream:#f3e9d7;--dim:#bfb09b;--ember:#f29a55;--rust:#8a3512;--glaze:#1f4a3b;--edge:clamp(1.15rem,5vw,5.5rem)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--night);color:var(--cream);font:1.0625rem/1.6 Karla,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+h1,h2,h3{font-family:"Young Serif",Georgia,serif;font-weight:400;line-height:1.02;margin:0;text-wrap:balance}
+h2{font-size:clamp(2.4rem,6vw,5.25rem);letter-spacing:-.02em}
+h3{font-size:1.5rem;line-height:1.15}
+p{margin:0}
+img{display:block;max-width:100%;height:auto}
+a{color:inherit;text-underline-offset:.25em;text-decoration-thickness:1px}
+:focus-visible{outline:3px solid var(--ember);outline-offset:3px}
+.paper :focus-visible{outline-color:var(--rust)}
+.skip{position:absolute;left:1rem;top:-5rem;background:var(--cream);color:var(--ink);padding:.7rem 1rem;z-index:30}
+.skip:focus{top:1rem}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* top */
+header{position:absolute;z-index:5;inset:0 0 auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.25rem 1.5rem;padding:1rem var(--edge)}
+.mark{font:400 1.7rem/1 "Young Serif",Georgia,serif;text-decoration:none;padding:.5rem 0}
+header ul{display:flex;gap:clamp(.9rem,3vw,2.5rem);list-style:none;margin:0;padding:0}
+header ul a{display:inline-block;padding:.6rem 0;text-decoration:none}
+header ul a:hover{text-decoration:underline}
+
+/* hero */
+.hero{position:relative;display:grid;min-height:40rem;height:100svh;max-height:72rem;background:#000;isolation:isolate}
+.hero picture,.hero .words{grid-area:1/1;min-height:0}
+.hero img{width:100%;height:100%;object-fit:cover;object-position:50% 100%}
+header::before{content:"";position:absolute;inset:0 0 -1rem;background:linear-gradient(#000d,#0000);z-index:-1}
+.hero .words{z-index:1;align-self:start;padding:clamp(5.5rem,12svh,9rem) var(--edge) 7rem;pointer-events:none;background:radial-gradient(85% 55% at 0 45%,#000c 40%,#0000 100%)}
+.hero h1{font-size:clamp(2.6rem,min(6vw,10svh),7.5rem);max-width:13ch;letter-spacing:-.025em;text-shadow:0 0 .6em #000}
+.hero .lead{display:flex;flex-wrap:wrap;align-items:center;gap:1rem 2.5rem;margin-top:1.25rem}
+.hero .words p{max-width:30rem;text-wrap:pretty;color:var(--cream);text-shadow:0 0 .5em #000,0 0 1em #000}
+.hero .words a{pointer-events:auto}
+.go{display:inline-flex;align-items:center;min-height:48px;padding:0 1.5rem;background:var(--ember);color:#1d0d03;font-weight:700;text-decoration:none;border:0;border-radius:3px;cursor:pointer;font-size:1.0625rem;font-family:inherit;margin-top:1.5rem}
+.hero .go{margin:0}
+.go:hover{background:#ffb479}
+
+/* the evening */
+.evening{background:var(--night)}
+.evening-head{padding:clamp(4rem,10vw,9rem) var(--edge) clamp(2rem,5vw,4rem);display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:1.5rem 4rem}
+.evening-head p{max-width:27rem;color:var(--dim)}
+.moments{list-style:none;margin:0;padding:0 var(--edge) 4rem;display:grid;gap:3.5rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,30rem),1fr))}
+.moments img{width:100%}
+.time{display:block;font:400 clamp(2.6rem,4.5vw,4.25rem)/1 "Young Serif",Georgia,serif;color:var(--ember);margin:1.25rem 0 .6rem;font-variant-numeric:tabular-nums}
+.moments p{color:var(--dim);max-width:30rem;margin-top:.6rem}
+.live .track{height:430vh}
+.live .moments{position:sticky;top:0;height:100svh;min-height:34rem;padding:0;display:grid;gap:0;grid-template-columns:minmax(18rem,28%) 1fr;grid-template-rows:100%;overflow:hidden}
+.live .moments li,.live .moments figure{display:contents}
+.live .moments picture{grid-area:1/2;min-height:0;min-width:0}
+.live .moments img{height:100%;object-fit:cover}
+.live .moments .cap{grid-area:1/1;align-self:center;padding:2rem clamp(1.15rem,3vw,3rem) 2rem var(--edge);opacity:0;transition:opacity .35s}
+.live .moments .cap.on{opacity:1}
+@media (min-width:44.01rem){
+  .live .time{font-size:clamp(3.25rem,6.5vw,7rem);margin:0 0 1rem}
+  .live .cap h3{font-size:clamp(1.75rem,2.6vw,2.75rem)}
+  .live .moments .cap p{font-size:clamp(1.15rem,1.45vw,1.45rem);line-height:1.55;margin-top:1rem}
+}
+.live .moments li:not(:first-child) picture{opacity:0}
+
+/* fire */
+.fire{display:grid;grid-template-columns:1.45fr 1fr;align-items:center;background:#070403}
+.fire img{width:100%;height:100%;object-fit:cover;min-height:28rem}
+.fire div{padding:clamp(3rem,7vw,7rem) var(--edge) clamp(3rem,7vw,7rem) clamp(1.5rem,4vw,4.5rem)}
+.fire p{margin-top:1.4rem;max-width:30rem;color:var(--dim)}
+
+/* menu */
+.paper{background:var(--linen);color:var(--ink)}
+.menu .shot{width:100%;height:clamp(17rem,76svh,46rem);object-fit:cover;object-position:50% 45%}
+.menu .list{padding:clamp(4rem,8vw,7rem) var(--edge);max-width:84rem;margin:auto}
+.menu .courses{columns:2 24rem;column-gap:clamp(2rem,6vw,6rem);margin-top:1rem}
+.menu .course{break-inside:avoid}
+.menu .lede{margin-top:1rem;color:var(--soft);max-width:30rem}
+.menu h3{margin:0;padding:2.6rem 0 .4rem;font-size:2rem;color:var(--glaze)}
+.menu ul{list-style:none;margin:0;padding:0}
+.menu li{display:grid;grid-template-columns:1fr auto;gap:.1rem 1.5rem;padding:1rem 0;border-bottom:1px solid #c9b898}
+.menu li b{font:400 1.25rem/1.3 "Young Serif",Georgia,serif}
+.menu li .price{font-variant-numeric:tabular-nums;text-align:right;font-weight:700}
+.menu li p{grid-column:1/-1;color:var(--soft);font-size:.975rem}
+.menu li small{grid-column:1/-1;font-size:.875rem;color:var(--soft)}
+.menu .note{margin-top:2rem;color:var(--soft);font-size:.95rem;max-width:34rem}
+
+/* booking */
+.book{background:var(--wood);padding:clamp(4rem,9vw,8rem) var(--edge)}
+.book-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:1rem 4rem;margin-bottom:2.5rem}
+.book-head p{max-width:30rem;color:var(--dim)}
+.booker{display:grid;grid-template-columns:minmax(17rem,22rem) 1fr;grid-template-areas:"ask plan" "sum plan";gap:2rem clamp(1.5rem,4vw,4rem);align-items:start}
+.ask{grid-area:ask;display:grid;gap:1.4rem}
+label,legend{font-weight:700;display:block;margin-bottom:.4rem;padding:0}
+input,select{font:inherit;color:var(--cream);background:var(--night);border:1px solid #8b7866;border-radius:3px;min-height:48px;padding:0 .8rem;width:100%;color-scheme:dark}
+fieldset{border:0;margin:0;padding:0}
+.times{display:flex;flex-wrap:wrap;gap:.5rem}
+.times label{font-weight:400;margin:0;position:relative}
+.times input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.times span{display:flex;align-items:center;justify-content:center;min-width:4.6rem;min-height:46px;border:1px solid #8b7866;border-radius:3px;font-variant-numeric:tabular-nums}
+.times input:checked+span{background:var(--cream);color:var(--ink);border-color:var(--cream)}
+.times input:focus-visible+span{outline:3px solid var(--ember);outline-offset:3px}
+.plan{grid-area:plan;margin:0}
+.room{position:relative}
+.room img{width:100%}
+.tbl{position:absolute;translate:-50% -50%;width:clamp(44px,7%,62px);aspect-ratio:1;border-radius:50%;border:2px solid var(--cream);background:#0c0806c4;color:var(--cream);font:700 1.05rem/1 Karla,system-ui,sans-serif;cursor:pointer;padding:0}
+.tbl[aria-disabled=true]{border:2px dashed #a8937e;color:#e0d4bf;background:#0c0806f2;cursor:default}
+.tbl[data-state=taken]{text-decoration:line-through}
+.tbl[aria-pressed=true]{background:var(--ember);border-color:#fff;color:#1d0d03;box-shadow:0 0 0 6px #f29a5555}
+.tbl:focus-visible{outline-offset:5px}
+.key{display:flex;flex-wrap:wrap;gap:.5rem 1.5rem;margin-top:1rem;color:var(--dim);font-size:.95rem;list-style:none;padding:0}
+.key i{display:inline-block;width:1rem;height:1rem;border-radius:50%;border:2px solid var(--cream);margin-right:.5rem;vertical-align:-.15rem}
+.key .k-sel i{background:var(--ember);border-color:#fff}
+.key .k-no i{border:2px dashed #8b7866}
+.sum{grid-area:sum;border-top:1px solid #5d4c3d;padding-top:1.5rem}
+.sum h3{margin-bottom:.6rem}
+.sum p{color:var(--dim)}
+.sum #who{margin-top:1.2rem}
+.sum #done{color:var(--cream);margin-top:1.2rem;border-left:3px solid var(--ember);padding-left:1rem}
+
+/* visit */
+.visit{padding:clamp(4rem,9vw,8rem) var(--edge);display:grid;grid-template-columns:5fr 7fr;gap:3rem clamp(2rem,6vw,7rem)}
+.visit .where{font:400 clamp(1.6rem,3vw,2.4rem)/1.25 "Young Serif",Georgia,serif;font-style:normal;margin-top:2rem;display:block}
+.visit table{border-collapse:collapse;width:100%}
+.visit caption{text-align:left;font:400 2rem/1.2 "Young Serif",Georgia,serif;margin-bottom:.6rem}
+.visit th,.visit td{text-align:left;padding:.75rem 0;border-bottom:1px solid #c9b898;vertical-align:top;font-weight:400}
+.visit td{padding-left:1rem;text-align:right;font-variant-numeric:tabular-nums}
+.visit dl{margin:3rem 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:2rem 3rem}
+.visit dt{font:400 1.4rem/1.2 "Young Serif",Georgia,serif;color:var(--glaze);margin-bottom:.5rem}
+.visit dd{margin:0;color:var(--soft)}
+footer{padding:3rem var(--edge) 4rem;display:flex;flex-wrap:wrap;justify-content:space-between;gap:1.5rem 3rem;color:var(--dim)}
+footer .mark{color:var(--cream)}
+
+@media (max-width:60rem){
+  .fire,.visit{grid-template-columns:minmax(0,1fr)}
+  .fire img{min-height:0;height:auto}
+  .booker{grid-template-columns:minmax(0,1fr);grid-template-areas:"ask" "plan" "sum"}
+  .plan{margin-inline:calc(var(--edge) * -.7)}
+}
+@media (max-width:44rem){
+  .hero{height:auto;max-height:none;min-height:0;grid-template-rows:auto}
+  .hero picture{grid-area:1/1}
+  .hero img{height:auto;aspect-ratio:3/4;-webkit-mask-image:linear-gradient(#0000,#0007 20%,#000 42%);mask-image:linear-gradient(#0000,#0007 20%,#000 42%)}
+  .hero .words{padding-top:6.5rem}
+  .hero h1{font-size:clamp(2.5rem,11.5vw,4rem)}
+  .hero .words p{font-size:1rem}
+  .hero .lead{margin-top:.9rem;gap:1rem}
+  .hero{padding-top:12rem;background:#000}
+  .hero .words{margin-top:-12rem;padding-bottom:0;background:none}
+  header{padding-top:.5rem}
+  .menu .shot{height:auto;aspect-ratio:4/3;object-position:62% 50%}
+  .live .moments{grid-template-columns:minmax(0,1fr);grid-template-rows:62% 38%}
+  .live .moments picture{grid-area:1/1}
+  .live .moments .cap{grid-area:2/1;align-self:start;padding:.5rem var(--edge)}
+  .live .time{margin:.4rem 0;font-size:2.2rem}
+  .live .moments .cap p{font-size:.975rem;line-height:1.45}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.live .moments .cap{transition:none}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header>
+  <a class="mark" href="#top">Lowember</a>
+  <nav aria-label="Main"><ul>
+    <li><a href="#evening">The evening</a></li>
+    <li><a href="#menu">Menu</a></li>
+    <li><a href="#book">Book</a></li>
+    <li><a href="#visit">Visit</a></li>
+  </ul></nav>
+</header>
+
+<main id="main">
+<div class="hero" id="top">
+  <picture>
+    <source media="(max-width:44rem)" srcset="images/hero-tall.webp" width="840" height="1120">
+    <img src="images/hero.webp" srcset="images/hero-960.webp 960w, images/hero.webp 1920w" sizes="100vw" width="1920" height="1200" fetchpriority="high"
+      alt="A linen-covered table in low evening light: a glass of red wine, a pear on a green glazed plate, a cut sourdough loaf, butter, olives and a lit candle.">
+  </picture>
+  <div class="words">
+    <h1>Stay until the candles are stubs.</h1>
+    <div class="lead"><p>A neighbourhood room that cooks over oak embers and rewrites its menu with the season. Wednesday to Sunday.</p>
+    <a class="go" href="#book">Book a table</a></div>
+  </div>
+</div>
+
+<section class="evening" id="evening" aria-labelledby="h-evening">
+  <div class="evening-head">
+    <h2 id="h-evening">One table, one evening</h2>
+    <p>The same table for two from the moment it is laid. We do not turn it over. It is yours until you get up.</p>
+  </div>
+  <div class="track">
+    <ol class="moments">
+      <li><figure>
+        <picture><source media="(max-width:44rem)" srcset="images/laid-tall.webp" width="720" height="960"><img src="images/laid.webp" width="1280" height="960" loading="lazy" alt="From above: two places laid on linen with green plates, rust napkins, a whole loaf, butter, olives and pears in late sun."></picture>
+        <figcaption class="cap on"><span class="time">17:30</span><h3>The table is laid</h3><p>Bread is baked that afternoon. The sun comes in low through the front window, and the candles wait.</p></figcaption>
+      </figure></li>
+      <li><figure>
+        <picture><source media="(max-width:44rem)" srcset="images/filled-tall.webp" width="720" height="960"><img src="images/filled.webp" width="1280" height="960" loading="lazy" alt="The same table in gold light: charred leeks on both plates, red wine poured, bread sliced, candles lit."></picture>
+        <figcaption class="cap"><span class="time">18:45</span><h3>It fills up</h3><p>Leeks straight off the embers, the loaf sliced, a carafe going round. Order a few things and share them.</p></figcaption>
+      </figure></li>
+      <li><figure>
+        <picture><source media="(max-width:44rem)" srcset="images/eaten-tall.webp" width="720" height="960"><img src="images/eaten.webp" width="1280" height="960" loading="lazy" alt="The table at dusk after the meal: knives and forks crossed on sauce-streaked plates, crumpled napkins, olive stones, a wine stain, by candlelight."></picture>
+        <figcaption class="cap"><span class="time">20:50</span><h3>Mostly eaten</h3><p>Plates wiped with the last of the bread. Outside it has turned blue. Nobody is bringing the bill until you ask.</p></figcaption>
+      </figure></li>
+      <li><figure>
+        <picture><source media="(max-width:44rem)" srcset="images/crumbs-tall.webp" width="720" height="960"><img src="images/crumbs.webp" width="1280" height="960" loading="lazy" alt="Late night: the candles burnt down to pools of wax, crumbs across the cloth and the glasses nearly empty."></picture>
+        <figcaption class="cap"><span class="time">22:45</span><h3>Crumbs and candle ends</h3><p>The kitchen has banked the fire. This is the part we like best. Doors close at eleven.</p></figcaption>
+      </figure></li>
+    </ol>
+  </div>
+</section>
+
+<section class="fire" aria-labelledby="h-fire">
+  <img src="images/fire.webp" srcset="images/fire-720.webp 720w, images/fire.webp 1280w" sizes="(min-width:60rem) 60vw, 100vw" width="1280" height="960" loading="lazy" alt="Charred leeks and halved citrus on iron bars over glowing oak embers.">
+  <div>
+    <h2 id="h-fire">No gas, one fire</h2>
+    <p>Everything warm on the menu has been over, under or in the embers. We light oak at two o'clock and cook on it until ten.</p>
+    <p>It is a small hearth, so some dishes run out. We would sooner cross one off than hold it warm.</p>
+  </div>
+</section>
+
+<section class="menu paper" id="menu" aria-labelledby="h-menu">
+  <img class="shot" src="images/macro.webp" srcset="images/macro-720.webp 720w, images/macro.webp 1600w" sizes="100vw" width="1600" height="900" loading="lazy" alt="A speckled cream plate with a wooden-handled knife on a green glazed plate, beside a glass of red wine that casts a ruby light on the linen.">
+  <div class="list">
+    <h2 id="h-menu">Winter menu</h2>
+    <p class="lede">December to February. Sample dishes and prices. Plates are for sharing; two or three each is plenty.</p>
+
+    <div class="courses">
+    <div class="course">
+    <h3>While the fire catches up</h3>
+    <ul>
+      <li><b>Sourdough and cultured butter</b><span class="price">£5.50</span><p>Baked here. Smoked salt.</p><small>Vegetarian. Contains gluten (wheat, rye), milk.</small></li>
+      <li><b>Olives warmed with orange peel</b><span class="price">£4.50</span><small>Vegan. No listed allergens. Stones in.</small></li>
+      <li><b>Ember leeks, brown butter, hazelnut</b><span class="price">£9</span><p>Charred whole, split at the table.</p><small>Vegetarian. Contains milk, tree nuts (hazelnut).</small></li>
+    </ul>
+    </div>
+    <div class="course">
+    <h3>From the hearth</h3>
+    <ul>
+      <li><b>Hake on the bone, burnt lemon</b><span class="price">£23</span><p>With greens and anchovy butter.</p><small>Contains fish, milk.</small></li>
+      <li><b>Pork shoulder, pear, mustard</b><span class="price">£21</span><p>Cooked slowly beside the fire all afternoon.</p><small>Contains mustard, sulphites.</small></li>
+      <li><b>Celeriac baked in ash, walnut, sage</b><span class="price">£16</span><small>Vegan. Contains celery, tree nuts (walnut).</small></li>
+      <li><b>Potatoes in dripping</b><span class="price">£6</span><small>Contains no listed allergens. Cooked in pork fat.</small></li>
+    </ul>
+    </div>
+    <div class="course">
+    <h3>Sweet</h3>
+    <ul>
+      <li><b>Pear baked in the last of the heat, bay cream</b><span class="price">£8.50</span><small>Vegetarian. Contains milk, sulphites.</small></li>
+      <li><b>Burnt orange tart</b><span class="price">£8.50</span><small>Vegetarian. Contains gluten (wheat), eggs, milk.</small></li>
+    </ul>
+    </div>
+    <div class="course">
+    <h3>To drink</h3>
+    <ul>
+      <li><b>House red or white, carafe</b><span class="price">£24</span><p>500 ml. By the glass from £6.50.</p><small>Contains sulphites.</small></li>
+      <li><b>Quince and rosemary soda</b><span class="price">£4</span><small>Vegan. No alcohol. No listed allergens.</small></li>
+    </ul>
+    </div>
+    </div>
+    <p class="note">Tell us about allergies when you book and again when you sit down. One small kitchen means we cannot promise any dish is free of traces.</p>
+  </div>
+</section>
+
+<section class="book" id="book" aria-labelledby="h-book">
+  <div class="book-head">
+    <h2 id="h-book">Pick your table</h2>
+    <p>Choose a day, a party and a time, then a table on the plan. This is a sample: availability is made up and nothing is sent.</p>
+  </div>
+  <noscript><p>The table plan needs JavaScript. To book, telephone 01632 960418 (a sample number).</p></noscript>
+  <form class="booker" id="booker" novalidate hidden>
+    <div class="ask">
+      <div><label for="date">Date</label><input type="date" id="date" required></div>
+      <div><label for="guests">Guests</label>
+        <select id="guests">
+          <option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option value="9">9 or more</option>
+        </select>
+      </div>
+      <fieldset><legend>Time</legend><div class="times" id="times"></div></fieldset>
+    </div>
+    <figure class="plan">
+      <div class="room" id="room" role="group" aria-label="Plan of the dining room. Tables 1 to 8 and the counter by the fire.">
+        <img src="images/room.webp" srcset="images/room-720.webp 720w, images/room.webp 1440w" sizes="(min-width:60rem) 65vw, 100vw" width="1440" height="960" loading="lazy" alt="">
+      </div>
+      <figcaption><ul class="key"><li><i></i>Free</li><li class="k-sel"><i></i>Yours</li><li class="k-no"><i></i>Taken, or the wrong size</li></ul>
+      <p class="sr">The door is at the lower right. The open fire is on the right, behind the counter.</p></figcaption>
+    </figure>
+    <div class="sum">
+      <div role="status"><h3 id="s-title">Your table</h3><p id="s-text"></p></div>
+      <div id="who"><label for="name">Name for the booking</label><input id="name" autocomplete="name" maxlength="60" required aria-describedby="err">
+        <p id="err" role="alert"></p>
+        <button class="go" type="submit">Hold this table</button></div>
+      <p id="done" tabindex="-1" hidden></p>
+    </div>
+  </form>
+</section>
+
+<section class="visit paper" id="visit" aria-labelledby="h-visit">
+  <div>
+    <h2 id="h-visit">Find us</h2>
+    <address class="where">14 Kiln Yard<br>Sample Town<br>ZZ1 4QF</address>
+    <p><br>Telephone <a href="tel:+441632960418">01632 960418</a><br><a href="mailto:table@example.com">table@example.com</a><br>Sample address and contact details.</p>
+  </div>
+  <div>
+    <table>
+      <caption>Opening hours</caption>
+      <tr><th scope="row">Monday and Tuesday</th><td>Closed</td></tr>
+      <tr><th scope="row">Wednesday to Saturday</th><td>17:30 to 23:00<br>Last booking 20:30</td></tr>
+      <tr><th scope="row">Sunday</th><td>12:00 to 17:00<br>Last booking 15:00</td></tr>
+    </table>
+    <dl>
+      <div><dt>Large groups</dt><dd>For 9 to 18 people we set one long table and serve a shared menu at a sample price of £48 a head. Telephone at least a week ahead.</dd></div>
+      <div><dt>Getting in</dt><dd>Step-free from the yard. The door is 90 cm wide. All tables are at standard height and there is room to turn between them.</dd></div>
+      <div><dt>Toilets</dt><dd>One accessible toilet on the ground floor, with a grab rail and baby changing.</dd></div>
+      <div><dt>Noise and light</dt><dd>It gets lively after eight and the light is low. Sunday lunch is quieter. Assistance dogs are welcome.</dd></div>
+    </dl>
+  </div>
+</section>
+</main>
+
+<footer>
+  <a class="mark" href="#top">Lowember</a>
+  <p>An invented restaurant, made as a website example.<br>Every picture was built and lit in 3D.</p>
+  <p><a href="#book">Book a table</a></p>
+</footer>
+
+<script>
+'use strict';
+// The evening: four views of one table, crossfaded by scroll. Without this they sit in a plain grid.
+(() => {
+  const section = document.getElementById('evening');
+  const track = section.querySelector('.track');
+  const shots = [...section.querySelectorAll('.moments picture')];
+  const caps = [...section.querySelectorAll('.cap')];
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  let queued = false;
+  function draw() {
+    queued = false;
+    if (!section.classList.contains('live')) return;
+    const box = track.getBoundingClientRect();
+    const p = Math.min(1, Math.max(0, -box.top / (box.height - innerHeight)));
+    const f = p * 4;
+    for (let i = 1; i < shots.length; i++) {
+      shots[i].style.opacity = Math.min(1, Math.max(0, (f - i + 0.12) / 0.24)).toFixed(3);
+    }
+    const now = Math.min(3, Math.floor(f));
+    caps.forEach((c, i) => c.classList.toggle('on', i === now));
+  }
+  const ask = () => { if (!queued) { queued = true; requestAnimationFrame(draw); } };
+  function mode() {
+    section.classList.toggle('live', !still.matches && innerHeight >= 540);
+    for (const s of shots) {
+      s.style.opacity = '';
+      s.querySelector('img').loading = 'eager';
+    }
+    ask();
+  }
+  // wait until the section is near before fetching its four pictures
+  new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { mode(); o.disconnect(); } }, { rootMargin: '100%' }).observe(section);
+  section.classList.toggle('live', !still.matches && innerHeight >= 540);
+  addEventListener('scroll', ask, { passive: true });
+  addEventListener('resize', mode);
+  still.addEventListener('change', mode);
+})();
+
+// Booking. Sample availability, worked out from the date, time and table so it stays put.
+(() => {
+  // x, y are metres on the floor, as in scene.py (ROOM is 7.2 by 4.8, the picture shows 7.56 by 5.04)
+  const TABLES = [
+    ['1', -2.75, 1.45, 2], ['2', -1.55, 1.45, 2], ['3', -0.35, 1.45, 2],
+    ['4', -2.45, -0.05, 4], ['5', -0.85, -0.05, 4], ['6', 0.75, -0.05, 4],
+    ['7', -2.15, -1.6, 6], ['8', 0.15, -1.6, 8], ['C', 2.05, 0.38, 2],
+  ].map(([id, x, y, seats]) => ({ id, x, y, seats, name: id === 'C' ? 'The counter by the fire' : 'Table ' + id }));
+  const form = document.getElementById('booker');
+  const $ = (id) => document.getElementById(id);
+  const date = $('date'), guests = $('guests'), times = $('times'), room = $('room');
+  let picked = null, choseByHand = false;
+
+  const iso = (d) => [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, '0')).join('-');
+  const parse = (s) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const last = new Date(today); last.setDate(last.getDate() + 90);
+  const first = new Date(today); first.setDate(first.getDate() + 1);
+  while (first.getDay() === 1 || first.getDay() === 2) first.setDate(first.getDate() + 1);
+  date.min = iso(today); date.max = iso(last); date.value = iso(first);
+
+  function taken(key) {
+    let h = 2166136261;
+    for (const c of key) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+    h ^= h >>> 13; h = Math.imul(h, 0x5bd1e995); h ^= h >>> 15;
+    return (h >>> 0) % 100 < 42;
+  }
+  const buttons = TABLES.map((t) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'tbl'; b.textContent = t.id;
+    b.style.left = (t.x / 7.56 + 0.5) * 100 + '%';
+    b.style.top = (0.5 - t.y / 5.04) * 100 + '%';
+    b.addEventListener('click', () => {
+      if (b.getAttribute('aria-disabled') === 'true') {
+        $('s-text').textContent = t.name + (b.dataset.state === 'taken' ? ' is taken at that time.' : ' seats ' + t.seats + ', so it is not offered for your party.');
+        return;
+      }
+      picked = t.id; choseByHand = true; update();
+    });
+    room.append(b);
+    return b;
+  });
+
+  const dayName = () => parse(date.value).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+  const chosenTime = () => times.querySelector('input:checked')?.value;
+
+  function drawTimes() {
+    const sunday = date.value && parse(date.value).getDay() === 0;
+    const list = sunday ? ['12:00', '13:00', '14:00', '15:00'] : ['17:30', '18:15', '19:00', '19:45', '20:30'];
+    const before = chosenTime();
+    const want = list.includes(before) ? before : sunday ? '13:00' : '19:00';
+    times.replaceChildren(...list.map((t) => {
+      const label = document.createElement('label');
+      const input = Object.assign(document.createElement('input'), { type: 'radio', name: 'time', value: t, checked: t === want });
+      const span = Object.assign(document.createElement('span'), { textContent: t });
+      label.append(input, span);
+      return label;
+    }));
+  }
+
+  function problem() {
+    if (!date.value) return 'Choose a date.';
+    if (date.value < date.min) return 'That date has passed. Choose today or later.';
+    if (date.value > date.max) return 'We take bookings up to 90 days ahead.';
+    const day = parse(date.value).getDay();
+    if (day === 1 || day === 2) return 'We are closed on Mondays and Tuesdays. Try Wednesday.';
+    if (guests.value === '9') return 'For 9 or more we set one long table. Telephone 01632 960418 (a sample number) at least a week ahead.';
+    return '';
+  }
+
+  function update() {
+    const stop = problem();
+    const n = Number(guests.value), time = chosenTime();
+    let free = [];
+    TABLES.forEach((t, i) => {
+      // tables of 6 and 8 are kept for parties that need most of them
+      const fits = t.seats >= n && t.seats - n <= 3;
+      const gone = !stop && taken(date.value + time + t.id);
+      const state = stop ? 'off' : !fits ? 'size' : gone ? 'taken' : 'free';
+      if (state === 'free') free.push(t);
+      const b = buttons[i];
+      b.dataset.state = state;
+      b.setAttribute('aria-disabled', state !== 'free');
+      b.setAttribute('aria-label', t.name + ', seats ' + t.seats + ', ' + { off: 'not available', size: 'wrong size for your party', taken: 'taken', free: 'free' }[state]);
+    });
+    if (!free.some((t) => t.id === picked)) { picked = null; choseByHand = false; }
+    if (!choseByHand) picked = [...free].sort((a, b) => a.seats - b.seats)[0]?.id ?? null;
+    TABLES.forEach((t, i) => buttons[i].setAttribute('aria-pressed', t.id === picked));
+    const t = TABLES.find((x) => x.id === picked);
+    $('who').hidden = !t;
+    $('done').hidden = true;
+    $('err').textContent = '';
+    $('s-title').textContent = t ? t.name : guests.value === '9' && date.value ? 'Large group' : 'No table yet';
+    $('s-text').textContent = stop || (t
+      ? `${dayName()} at ${time}, ${n} ${n === 1 ? 'guest' : 'guests'}. ${free.length === 1 ? 'It is the only table' : free.length + ' tables are'} free for you${free.length === 1 ? ' then' : '. Pick another on the plan if you like'}.`
+      : `Nothing for ${n} at ${time} on ${dayName()}. Try another time.`);
+  }
+
+  form.addEventListener('change', (e) => {
+    if (e.target.id === 'name') return;
+    if (e.target === date) drawTimes();
+    update();
+  });
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (problem() || !picked) return update();
+    const name = $('name').value.trim();
+    if (!name) { $('err').textContent = 'Add a name so we know who the table is for.'; $('name').focus(); return; }
+    $('err').textContent = '';
+    const t = TABLES.find((x) => x.id === picked);
+    const n = Number(guests.value);
+    const done = $('done');
+    done.textContent = `${t.name} for ${name}: ${n} ${n === 1 ? 'guest' : 'guests'}, ${dayName()} at ${chosenTime()}. This is a sample site, so nothing has been sent and no table is held.`;
+    done.hidden = false;
+    done.focus();
+  });
+
+  form.hidden = false;
+  drawTimes();
+  update();
+})();
+</script>
+</body>
+</html>

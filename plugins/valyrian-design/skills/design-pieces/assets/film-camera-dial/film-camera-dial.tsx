@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef } from 'react';
+// @ts-ignore plain ES module, no types needed
 import { mount } from './film-camera-dial.js';
 
 export type FilmCameraDialValue = { value: string; index: number };
@@ -20,7 +21,7 @@ export type FilmCameraDialProps = {
 
 export function FilmCameraDial({ label, options, value, accent, sound, onInput, onChange, className, style }: FilmCameraDialProps) {
   const host = useRef<HTMLDivElement>(null);
-  const api = useRef<ReturnType<typeof mount>>();
+  const api = useRef<ReturnType<typeof mount> | null>(null);
   const heard = useRef({ onInput, onChange });
   heard.current = { onInput, onChange };
 

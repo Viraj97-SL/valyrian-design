@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+- Whole site: a restaurant told as one table through one evening, with booking on a plan of the room
+- Whole site: a speaker that comes apart as you scroll, each part priced as a spare
+- A matchbox that slides open on a message, and a leather luggage tag that turns over
+- A combination safe for a PIN or a protected section
+- Whole site: a small hotel, one room through one day, with a calendar that works out the stay
+- Whole site: an independent watchmaker, one watch taken apart layer by layer, then put together to order
+- All React wrappers checked under strict TypeScript with React 19. Four that would have failed are fixed
+- A glass teapot that steeps with progress, and sunlight moving off water on a wall
+- Whole site: an AI product that reads contracts and shows the sentence behind every answer
+- A self-inking desk stamp, and steps in stone lit by one bar of sun
+- Third film: First light, one shot from a green coffee bean to a steaming cup, with a brew calculator and timer
+- `design-upgrade`: a skill for the site that already works and looks AI-made, with a worked example, an inventory script that proves nothing was lost and side-by-side pictures
+- The engineer portfolio has sharper pictures, its own picture for phones and all its content in one file
+- Any words sewn in satin stitch on denim
+- A letterpress ticket you tear along its perforation
 - A beeswax candle that burns down as work gets done
 - Backdrops: a tiled pool with moving light, and low sun through wooden blinds
 - Eight pieces take the page's own colour with `stage`, and melt into it with `edge: 'fade'`: wax seal, wood toggle, terrazzo tabs, marble bars, ceramic card, clay loader, enamel line and paper globe

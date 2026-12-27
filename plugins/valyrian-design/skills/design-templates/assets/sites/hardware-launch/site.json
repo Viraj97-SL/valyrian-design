@@ -1,0 +1,26 @@
+{
+  "id": "hardware-launch",
+  "title": "Oddwell Seven, a speaker that comes apart",
+  "industry": "Consumer hardware",
+  "idea": "Everything you can see is a part you can buy, so the page takes the product apart in front of you and prices each piece.",
+  "use": "A launch page for a physical product whose construction is the selling point.",
+  "sections": [
+    "Hero with four pre-rendered finishes and price",
+    "Exploded view pinned over the hero and driven by scroll, with a priced parts ledger",
+    "Grille close-up, full bleed",
+    "Dial close-up beside its controls",
+    "The product on a desk",
+    "Parts laid out in the order they come off, with repair steps",
+    "Specifications, dimension drawing, box contents, warranty and delivery",
+    "Order form with finish, delivery and running total",
+    "Footer with sample contacts"
+  ],
+  "adapt": [
+    "Replace the parts list, prices and repair steps with the client's own, checked against the real product",
+    "Rebuild the model in scene.py, then re-render: stills, finishes and both sequences (40 wide frames, 30 upright ones)",
+    "Update the label positions in index.html from the ANCHORS and CELLS lines that scene.py prints",
+    "Change the seamless colour in scene.py and the matching CSS colours together",
+    "Connect the order form to a real shop and remove every sample notice only when the details are real"
+  ],
+  "prompt": "Build a one-page launch site for a physical product that a customer can repair: give its name, what it does and every replaceable part with a price. Organise the whole page around one idea: everything you can see is a part you can buy. Make the pictures first, as photoreal path-traced renders in Blender, lit like product photography: one large softbox from the side, a narrow cool strip behind to draw the edge, a faint light on the background, soft contact shadows, bevelled edges, varied roughness. Use one confident seamless colour that is not white or black, and finishes that contrast with it. Render a hero for each finish (wide and upright), a macro where one material fills the frame, a macro of the main control, the product in a real corner of a room with window light, and all parts seen from above in disassembly order with the tool. Also render an exploded view that starts on exactly the hero camera and lights: about 40 wide frames, and 30 upright frames for phones where the parts separate on a steep diagonal and fill the screen. Each part leaves in the order a repairer would remove it, small parts get their own linked light so the backdrop does not change, and print the screen position of each part in the last frame. Page order: full-bleed hero with finish swatches that swap the picture and price; pinned over the hero, a full-bleed canvas where the copy fades and scroll takes the product apart, frames loading coarse to fine, while a numbered ledger of parts and spare prices lights up; full-bleed material close-up; a split section for the control; the room; the flat lay with numbered repair steps; a readable specification table with a dimension drawing, box contents, warranty and delivery; an order form with finish, delivery and a running total; a plain footer. Large type with real contrast in size, one typeface served locally, sections that differ in layout. Works from 320 px, keyboard and screen reader friendly, text at 4.5:1, a still image when motion is reduced or scripts fail, no network requests at runtime. Label all invented details as sample. Keep the whole folder under 3 MB in WebP."
+}

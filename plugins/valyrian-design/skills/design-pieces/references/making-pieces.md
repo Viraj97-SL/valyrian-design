@@ -42,3 +42,14 @@ Use a spring for anything with weight: stiffness decides how fast, damping how l
 ## Files
 
 `index.html` is the stage. `<id>.js` exports `mount(element, options)` and returns `destroy()` and controls. `<id>.tsx` is the React wrapper. `piece.json` describes it and holds the prompt. If the piece cannot start without some values (a required prop), put made-up ones in its `sample` field; the install command prints them. `still.webp` is its best moment.
+
+Type-check the wrappers in a throwaway strict React 19 project outside the repository, with `REPO` set to the repository's path:
+
+```sh
+mkdir tsx-check && cd tsx-check && npm init -y
+npm i typescript@5 react@19 react-dom@19 @types/react@19 @types/react-dom@19
+cp -r "$REPO/plugins/valyrian-design/skills/design-pieces/assets" src
+npx tsc --strict --noEmit --target es2022 --module esnext --moduleResolution bundler --jsx react-jsx --lib es2022,dom,dom.iterable --skipLibCheck src/*/*.tsx
+```
+
+Run the last line again with `--allowJs` added, which is the Next.js default. Put `// @ts-ignore` above the `mount` import: TypeScript reads `./<id>.js` there as the wrapper itself.

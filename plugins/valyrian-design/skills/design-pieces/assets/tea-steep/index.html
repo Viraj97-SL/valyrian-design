@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tea steep</title>
+<style>
+  html, body { height: 100%; margin: 0; background: #b9ad9b; }
+  #stage { height: 100vh; height: 100dvh; }
+</style>
+</head>
+<body>
+<main id="stage"></main>
+<script type="module">
+  import { mount } from './tea-steep.js';
+  const pot = mount(document.getElementById('stage'), { label: 'Steeping', done: 'Ready', value: 0.3 });
+  if (location.search === '?test') window.__piece = pot;
+  else {
+    // stand-in progress: one per cent every 0.2 s, a rest at the end, then again
+    let p = 30;
+    const next = () => {
+      p = p >= 100 ? 0 : p + 1;
+      pot.set(p / 100);
+      setTimeout(next, p >= 100 ? 8000 : 200);
+    };
+    setTimeout(next, 1500);
+  }
+</script>
+</body>
+</html>

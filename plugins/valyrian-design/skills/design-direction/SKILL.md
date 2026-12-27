@@ -20,7 +20,7 @@ Work through the gates below. Each one writes a file, so the decisions survive i
 | New site, product UI or full redesign | All gates |
 | One page or screen, no brand yet | All gates, kept short: brief and references in half a page, samples showing only the first screen, storyboard as a list |
 | One new page in an existing design | Read the existing `DESIGN.md` or styles, then gates 1 and 6. Keep the established look |
-| An existing page "looks generic" or "needs to look better" | Run `design-review` first and fix its findings in the current look. Start the gates only if the verdict is **rethink**, or the user wants a new direction |
+| An existing page "looks generic" or "needs to look better" | Use `design-upgrade`, which keeps the content, forms and addresses. Start the gates only if the user wants a new idea or structure |
 | User already gave a firm visual direction | Follow it exactly. Record it as the decision at gate 4, skip 2 and 3 |
 | User says to skip the process | Skip it. Write a five-line brief, in chat or as a comment if nobody is reading, name the direction you chose and why, and build |
 | User says "decide for me" or "don't wait" | That is not skipping. Run every gate and make the choice at gate 4 yourself |

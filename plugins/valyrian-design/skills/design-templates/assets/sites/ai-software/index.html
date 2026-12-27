@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lineproof: every answer comes with its line</title>
+<meta name="description" content="Lineproof reads long contracts and shows the exact sentence each answer came from. A sample site for an invented product.">
+<style>
+@font-face{font-family:"Schibsted";src:url(fonts/schibstedgrotesk.woff2) format("woff2");font-weight:400 900;font-display:swap}
+@font-face{font-family:"Crimson";src:url(fonts/crimsonpro.woff2) format("woff2");font-weight:200 900;font-display:swap}
+:root{--blue:#173a9e;--deep:#0f2670;--paper:#fbfaf6;--white:#fff;--ink:#141821;--soft:#4a5061;--rule:#c9cbd3;--mark:#ffe14a;--brass:#d9b25c;--edge:clamp(1.1rem,5vw,5rem)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:1.0625rem/1.6 Schibsted,system-ui,sans-serif}
+img{display:block;width:100%;height:auto}
+a{color:inherit;text-underline-offset:.22em}
+h1,h2,h3{margin:0;line-height:1.02;letter-spacing:-.035em;text-wrap:balance}
+h1{font-size:clamp(2.8rem,7.4vw,7.5rem);font-weight:800}
+h2{font-size:clamp(2.2rem,5.2vw,4.8rem);font-weight:780}
+h3{font-size:1.35rem;letter-spacing:-.015em;line-height:1.2}
+p{margin:0}
+:focus-visible{outline:3px solid #c2410c;outline-offset:3px}
+.blue :focus-visible,.blue:focus-visible,.hero :focus-visible{outline-color:var(--mark)}
+.blue{background:var(--blue);color:var(--white)}
+.skip{position:absolute;left:1rem;top:-5rem;background:var(--white);color:var(--ink);padding:.6rem 1rem;z-index:20}.skip:focus{top:1rem}
+
+nav{position:absolute;z-index:5;inset:0 0 auto;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.25rem 2rem;padding:1.1rem var(--edge);color:var(--white)}
+.word{font-weight:850;font-size:1.5rem;letter-spacing:-.04em;text-decoration:none;border-bottom:4px solid var(--mark);line-height:1.15}
+nav ul{display:flex;flex-wrap:wrap;gap:0 1.6rem;list-style:none;margin:0;padding:0}
+nav ul a{display:inline-block;padding:.65rem 0;text-decoration:none;font-weight:600;font-size:.95rem}
+nav ul a:hover{text-decoration:underline}
+
+.hero{position:relative;background:var(--blue);color:var(--white);min-height:min(100svh,58rem);display:flex;align-items:flex-start;overflow:hidden}
+.hero picture img{position:absolute;inset:0;height:100%;object-fit:cover;object-position:62% 20%}
+.hero div{position:relative;padding:clamp(5rem,12vh,10rem) var(--edge) 2rem;max-width:min(100%,58rem)}
+.hero h1{max-width:13ch;font-size:clamp(2.8rem,min(7.4vw,12vh),6.9rem)}
+.hero p{max-width:23rem;margin-top:clamp(.8rem,2vh,1.4rem);font-size:1.2rem;line-height:1.5}
+.hero p a{display:inline-block;padding:.5rem 0;font-weight:700}
+
+.try{padding:clamp(4rem,9vw,8rem) var(--edge)}
+.try>header{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));gap:1.5rem 4rem;align-items:end;margin-bottom:clamp(2rem,4vw,3.5rem)}
+.try>header p{max-width:32rem;color:var(--soft)}
+.bench{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(1.5rem,4vw,4rem);align-items:start}
+.ask{list-style:none;margin:0;padding:0;border-top:1px solid var(--ink)}
+.ask button{display:block;width:100%;text-align:left;font:600 1.15rem/1.35 Schibsted,system-ui,sans-serif;color:var(--ink);background:none;border:0;border-bottom:1px solid var(--rule);padding:.95rem .5rem;min-height:44px;cursor:pointer}
+.ask button:hover{background:#eeede7}
+.ask button[aria-pressed=true]{background:var(--ink);color:var(--white)}
+.bench>div:first-child{position:sticky;top:1.5rem}
+.answer{margin-top:2rem;min-height:13rem}
+.answer .a{font:500 clamp(1.5rem,2.4vw,2.1rem)/1.28 Crimson,Georgia,serif}
+.answer .cite{margin-top:1rem;font-weight:700}
+.answer .why{margin-top:.6rem;color:var(--soft)}
+.answer.none .a{border-left:4px solid #c2410c;padding-left:1rem}
+.proof figure{margin:0}
+.proof picture,.proof img{aspect-ratio:4/3;background:var(--blue)}
+.proof figcaption{font-size:.9rem;color:var(--soft);padding:.6rem 0 1.2rem}
+.doc{background:var(--white);border:1px solid var(--rule);box-shadow:0 1px 0 #fff,0 3px 0 var(--rule),0 4px 0 #fff,0 7px 0 var(--rule),0 18px 30px -12px rgb(20 24 33/.28)}
+.doc>p{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.25rem 1rem;padding:.7rem 1.25rem;border-bottom:1px solid var(--rule);font-size:.85rem;font-weight:700}
+#text{height:22rem;overflow-y:auto;overflow-x:hidden;position:relative;padding:0 clamp(1.25rem,4vw,3rem) 2rem;font:1.2rem/1.5 Crimson,Georgia,serif;overscroll-behavior:contain}
+#text h3{font:700 1.3rem/1.3 Crimson,Georgia,serif;letter-spacing:0;margin:2rem 0 .8rem}
+#text h4{font:600 .8rem/1 Schibsted,system-ui,sans-serif;color:var(--soft);margin:2rem 0 -1rem;border-top:1px solid var(--rule);padding-top:.8rem}
+#text .cl{display:grid;grid-template-columns:3rem 1fr;gap:.25rem;margin-bottom:.9rem}
+#text .cl>b{font-weight:700}
+mark{background:var(--mark);color:inherit;box-decoration-break:clone;-webkit-box-decoration-break:clone;padding:.05em .1em}
+mark.near{background:none;outline:2px dashed #c2410c;outline-offset:1px}
+
+.light{position:relative;background:#0e1f5c;color:var(--white);height:260vh}
+.light .stick{position:sticky;top:0;height:100svh;display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);align-items:center;overflow:hidden}
+.sheet{position:relative;height:100%}
+.sheet img{position:absolute;inset:0;height:100%;object-fit:cover}
+#lit{opacity:var(--lit,1)}
+.light .words{padding:2rem var(--edge)}
+.light .words p{margin-top:1.4rem;max-width:30rem;font-size:1.15rem}
+.light .words .state{font-weight:700;border-top:1px solid rgb(255 255 255/.5);padding-top:1rem}
+
+.how>picture img{max-height:52rem;object-fit:cover}
+.steps{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:2rem clamp(2rem,5vw,6rem);padding:clamp(3rem,7vw,6rem) var(--edge) clamp(4rem,8vw,7rem)}
+.how ol{list-style:none;margin:0;padding:0;counter-reset:s;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:3rem}
+.how li{counter-increment:s;border-top:1px solid var(--ink);padding:1.2rem 0 2.4rem}
+.how li::before{content:counter(s);display:block;font:300 3.4rem/1 Crimson,Georgia,serif;margin-bottom:.8rem}
+.how li h3{font:600 clamp(1.5rem,2.3vw,2.1rem)/1.15 Crimson,Georgia,serif;letter-spacing:-.01em;margin-bottom:.6rem}
+.how li p{max-width:30rem}
+
+.edge{position:relative;background:var(--blue);color:var(--white)}
+.edge img{min-height:26rem;object-fit:cover}
+.edge div{position:absolute;inset:0 0 auto;padding:clamp(2rem,4.5vw,4.5rem) var(--edge)}
+.edge h2{max-width:22ch}
+
+.limits{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center}
+.limits picture img{height:100%;object-fit:cover;min-height:24rem}
+.limits>picture{align-self:stretch}
+.limits div{padding:clamp(3rem,7vw,7rem) var(--edge)}
+.limits ul{list-style:none;padding:0;margin:2rem 0 0}
+.limits li{border-top:1px solid var(--rule);padding:1.1rem 0}
+.limits li b{display:block;font-size:1.25rem}
+
+.safe{padding:clamp(4rem,9vw,8rem) var(--edge)}
+.safe>p{max-width:34rem;margin-top:1.2rem}
+.safe dl{margin:clamp(2.5rem,5vw,4rem) 0 0;columns:2 26rem;column-gap:5rem}
+.safe dl div{break-inside:avoid;border-top:1px solid rgb(255 255 255/.55);padding:1.2rem 0 2rem}
+.safe dt{font:600 clamp(1.5rem,2.3vw,1.9rem)/1.2 Crimson,Georgia,serif;margin-bottom:.6rem}
+.safe dd{margin:0}
+
+.price{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);background:var(--paper)}
+.price>picture img{height:100%;object-fit:cover}
+.price>div{padding:clamp(3rem,6vw,6rem) var(--edge)}
+.price table{width:100%;border-collapse:collapse;margin-top:2.5rem;text-align:left}
+.price th,.price td{padding:1.4rem 0;border-top:1px solid var(--ink);vertical-align:top}
+.price th{font-size:clamp(1.5rem,2.4vw,2rem);letter-spacing:-.02em;padding-right:1.5rem}
+.price th small{display:block;font-size:1rem;font-weight:400;letter-spacing:0;color:var(--soft);margin-top:.3rem}
+.price td{text-align:right;font:400 clamp(2rem,3.8vw,3.4rem)/1 Crimson,Georgia,serif;white-space:nowrap}
+.price caption{text-align:left;font-weight:600;color:var(--soft);padding-bottom:.8rem}
+.price div>p{margin-top:1.5rem;color:var(--soft);max-width:36rem}
+
+.contact{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);border-top:1px solid var(--rule)}
+.contact>picture img{height:100%;object-fit:cover}
+.contact>div{padding:clamp(3rem,7vw,6rem) var(--edge)}
+form{display:grid;gap:1.1rem;margin-top:2rem;max-width:30rem}
+label{display:grid;gap:.3rem;font-weight:700;font-size:.95rem}
+input,textarea{font:inherit;color:var(--ink);background:var(--white);border:1px solid #6d7180;padding:.7rem .8rem;min-height:48px;width:100%}
+[aria-invalid=true]{border:2px solid #b3261e}
+.err{color:#b3261e;font-weight:600;font-size:.9rem}
+form button{font:700 1.05rem Schibsted,system-ui,sans-serif;background:var(--ink);color:var(--white);border:0;min-height:52px;cursor:pointer}
+form button:hover{background:var(--blue)}
+#sent{font-weight:700;min-height:1.6em}
+
+footer{background:var(--deep);color:var(--white);padding:3.5rem var(--edge);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:2rem}
+footer a{display:inline-block;padding:.35rem 0}
+
+@media (max-width:860px),(max-aspect-ratio:7/5){
+.hero{flex-direction:column;align-items:stretch;min-height:0}
+.hero div{order:-1;padding-bottom:0;max-width:none}
+.hero picture img{position:static;height:auto;aspect-ratio:4/5;max-height:90svh;object-fit:cover;object-position:50% 70%;-webkit-mask-image:linear-gradient(transparent,#000 22%);mask-image:linear-gradient(transparent,#000 22%)}
+}
+@media (max-width:860px){
+.bench{grid-template-columns:minmax(0,1fr)}.bench>div:first-child{position:static}
+.light{height:230vh}
+.light .stick{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+.light .words{padding:1.5rem var(--edge) 2rem}
+.light .words h2{font-size:2rem}.light .words p{font-size:1rem;margin-top:.8rem}
+.limits,.contact,.price,.steps{grid-template-columns:minmax(0,1fr)}
+.edge img{aspect-ratio:3/4}.edge h2{max-width:11ch}
+}
+@media (max-width:560px){
+nav ul{gap:0 1rem}nav ul a{font-size:.85rem}
+.how ol{grid-template-columns:minmax(0,1fr)}
+.price tr{display:block;border-top:1px solid var(--ink);padding:1rem 0}.price th,.price td{display:block;border:0;padding:.3rem 0;text-align:left}
+#text .cl{grid-template-columns:2.4rem 1fr}
+}
+@media (max-height:480px){.light{height:auto}.light .stick{position:static;height:auto;min-height:30rem}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.light{height:auto}.light .stick{position:static;height:auto;min-height:100svh}.sheet{min-height:60svh}}
+</style>
+</head>
+<body>
+<a class="skip" href="#try">Skip to the sample contract</a>
+<nav aria-label="Main">
+<a class="word" href="#top">Lineproof</a>
+<ul><li><a href="#try">Try it</a></li><li><a href="#how">How it works</a></li><li><a href="#security">Security</a></li><li><a href="#price">Pricing</a></li><li><a href="#contact">Contact</a></li></ul>
+</nav>
+<main id="top">
+<header class="hero">
+<picture>
+<source media="(max-width:860px),(max-aspect-ratio:7/5)" srcset="images/hero-phone-s.webp 800w, images/hero-phone.webp 1280w" sizes="100vw" width="1280" height="1600">
+<img src="images/hero.webp" width="2000" height="1250" alt="A thick stack of printed contract pages on a blue surface in low sunlight. One sheet lies drawn out, with a brass marker framing a single highlighted sentence." fetchpriority="high">
+</picture>
+<div>
+<h1>Every answer comes with its line.</h1>
+<p>Lineproof reads long contracts and puts its finger on the sentence each answer came from. <a href="#try">Ask a sample contract &#8595;</a></p>
+</div>
+</header>
+
+<section class="try" id="try" aria-labelledby="try-h">
+<header>
+<h2 id="try-h">Ask it something awkward.</h2>
+<p>A sample cold storage agreement between two invented firms, shown in extract. The answers were written in advance for this page. No model runs here.</p>
+</header>
+<noscript><p>Turn on JavaScript to pick a question. Example: can we end the agreement early? Yes, with 90 days' written notice after the first year (clause 14.2, page 41).</p></noscript>
+<div class="bench">
+<div>
+<ul class="ask" id="ask" aria-label="Sample questions"></ul>
+<div class="answer" id="answer" aria-live="polite"></div>
+</div>
+<div class="proof">
+<figure>
+<picture><img id="shot" src="images/q1.webp" srcset="images/q1-s.webp 800w, images/q1.webp 1600w" sizes="(max-width:860px) 100vw, 55vw" width="1600" height="1200" loading="lazy" alt=""></picture>
+<figcaption id="cap">The line, on paper. Rendered picture of the sample page.</figcaption>
+</figure>
+<div class="doc">
+<p><span>Cold Chain Services Agreement (sample)</span><span id="where">Page 41 of 212</span></p>
+<div id="text" tabindex="0" role="region" aria-label="Contract extract"></div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="light" aria-labelledby="light-h">
+<div class="stick">
+<div class="sheet">
+<picture><source media="(max-width:860px)" srcset="images/sheet-off-s.webp"><img src="images/sheet-off.webp" width="1360" height="1600" loading="lazy" alt="A printed page of the contract hung from a brass clip in soft room light."></picture>
+<picture><source media="(max-width:860px)" srcset="images/sheet-lit-s.webp"><img id="lit" src="images/sheet-lit.webp" width="1360" height="1600" loading="lazy" alt="The same page with sun behind it. A table printed on the back, headed Schedule 7, unrecovered investment, shows through reversed."></picture>
+</div>
+<div class="words">
+<h2 id="light-h">Both sides of every page.</h2>
+<p>Clause 14.3 says leaving early has a price. The figures are in a schedule, printed on the back of another page. Lineproof reads footnotes, schedules and both sides before it answers.</p>
+<p class="state" id="state">Daylight behind the page: Schedule 7 shows through, back to front.</p>
+</div>
+</div>
+</section>
+
+<section class="how" id="how" aria-labelledby="how-h">
+<picture>
+<source media="(max-width:860px)" srcset="images/spread-s.webp" width="900" height="600">
+<img src="images/spread.webp" width="1800" height="1170" loading="lazy" alt="Many contract pages laid out in rows seen from above, with a brass marker on one sentence of one page.">
+</picture>
+<div class="steps">
+<h2 id="how-h">How it works</h2>
+<ol>
+<li><h3>You add the contract</h3><p>A PDF or Word file, scanned or born digital. Scans are read as text first, and pages that read badly are flagged for you to check.</p></li>
+<li><h3>It splits it into sentences</h3><p>Every sentence keeps its address: page, clause and position. That address travels with it, so an answer can never float free of the document.</p></li>
+<li><h3>You ask in plain English</h3><p>Lineproof finds the sentences that bear on your question and writes a short answer from those sentences only.</p></li>
+<li><h3>You check the line</h3><p>Each answer opens the page with the sentence marked. If no sentence answers the question, it says so and shows you the closest ones it found.</p></li>
+</ol>
+</div>
+</section>
+
+<section class="edge" aria-labelledby="edge-h">
+<picture>
+<source media="(max-width:860px)" srcset="images/edge-s.webp" width="750" height="1000">
+<img src="images/edge.webp" width="2000" height="860" loading="lazy" alt="Close view of the edges of a stack of pages, with fibres and uneven sheets catching the sun.">
+</picture>
+<div><h2 id="edge-h">212 pages. One of them says no.</h2></div>
+</section>
+
+<section class="limits" aria-labelledby="lim-h">
+<picture>
+<source media="(max-width:860px)" srcset="images/loupe-s.webp" width="800" height="700">
+<img src="images/loupe.webp" width="1480" height="1600" loading="lazy" alt="A brass reading glass over a printed clause, the words enlarged through the lens.">
+</picture>
+<div>
+<h2 id="lim-h">What it will not do</h2>
+<ul>
+<li><b>It will not give legal advice.</b>It tells you what the contract says. Whether that is a good deal is for you and your solicitor.</li>
+<li><b>It will not guess.</b>A question the pages cannot answer gets that reply, not a likely-sounding one.</li>
+<li><b>It will not replace reading.</b>It can miss things or misread a poor scan. Check the marked line, and the clauses around it, before you act.</li>
+</ul>
+</div>
+</section>
+
+<section class="safe blue" id="security" aria-labelledby="sec-h">
+<h2 id="sec-h">Security, answered plainly</h2>
+<p>Sample answers for an invented product. A real one must replace each with what is true, and show the evidence.</p>
+<dl>
+<div><dt>Where is our contract kept?</dt><dd>In a UK data centre, encrypted in transit and at rest. You can ask for the named hosting provider and the list of sub-processors before you sign.</dd></div>
+<div><dt>Is it used to train models?</dt><dd>No. Your files and questions are not used to train any model, ours or a supplier’s, and that sentence is in our terms.</dd></div>
+<div><dt>Who can open it?</dt><dd>The people you invite. Our staff cannot, unless you grant access for a support case, and you can see the log of when they did.</dd></div>
+<div><dt>What happens when we delete?</dt><dd>The file, its text and its index go at once. Backups expire within 30 days.</dd></div>
+<div><dt>Can the document trick the tool?</dt><dd>Text inside a contract is treated as material to read, never as an instruction. No safeguard of this kind is perfect, which is one more reason every answer shows its source.</dd></div>
+<div><dt>Are you certified?</dt><dd>This sample claims no certification. Ask any supplier for the report itself, not a badge.</dd></div>
+</dl>
+</section>
+
+<section class="price" id="price" aria-labelledby="price-h">
+<picture>
+<source media="(max-width:860px)" srcset="images/plans-s.webp" width="800" height="700">
+<img src="images/plans.webp" width="1360" height="1600" loading="lazy" alt="Three stacks of contract pages, small, middling and tall, standing for the three plans.">
+</picture>
+<div>
+<h2 id="price-h">Priced by the page</h2>
+<table>
+<caption>Price a month, by pages read</caption>
+<tbody>
+<tr><th scope="row">Desk<small>Up to 1,000 pages, about five contracts this long. 3 people.</small></th><td>&#163;60</td></tr>
+<tr><th scope="row">Office<small>Up to 8,000 pages. 15 people, shared library and audit log.</small></th><td>&#163;340</td></tr>
+<tr><th scope="row">Firm<small>Pages agreed with you. No limit on people, single sign-on and your own retention rules.</small></th><td>Quote</td></tr>
+</tbody>
+</table>
+<p>Sample prices, excluding VAT. Asking questions costs nothing extra once a page has been read. Cancel monthly and take your files with you.</p>
+</div>
+</section>
+
+<section class="contact" id="contact" aria-labelledby="con-h">
+<picture>
+<source media="(max-width:860px)" srcset="images/desk-s.webp" width="800" height="600">
+<img src="images/desk.webp" width="1600" height="1480" loading="lazy" alt="The corner of the stack with a brass bar marker resting on the top page, seen in sunlight.">
+</picture>
+<div>
+<h2 id="con-h">Bring your worst one.</h2>
+<p style="margin-top:1rem">Ask for a half-hour walkthrough on a contract you know well, so you can judge the answers yourself.</p>
+<form id="form" novalidate>
+<label for="name">Your name<input id="name" name="name" autocomplete="name" required></label>
+<label for="email">Work email<input id="email" name="email" type="email" autocomplete="email" required></label>
+<label for="msg">What do you need to find in your contracts? (optional)<textarea id="msg" rows="3"></textarea></label>
+<button>Ask for a walkthrough</button>
+<p id="sent" role="status"></p>
+</form>
+</div>
+</section>
+</main>
+<footer>
+<div><a class="word" href="#top">Lineproof</a><p>A sample site. Lineproof, the firms in the contract and the prices are invented.</p></div>
+<div><a href="#try">Try the sample</a><br><a href="#security">Security</a><br><a href="#price">Pricing</a></div>
+<div><p>Sales and support (sample): Monday to Friday, 9:00 to 17:30 UK time.<br>hello@example.com</p></div>
+</footer>
+
+<script type="application/json" id="contract">
+{"parties":"Northmoor Bakeries Ltd and Calder Cold Chain Ltd","title":"Cold Chain Services Agreement","total":212,
+"pages":[
+{"n":3,"heading":"2. Term","clauses":[
+["2.1",["This Agreement begins on 1 April 2026 (the Commencement Date).","It binds the parties and their permitted successors from that date."]],
+["2.2",["The initial term is three years from the Commencement Date."]],
+["2.3",["At the end of the initial term this Agreement renews for further periods of two years unless either party gives at least six months’ written notice before the current period ends."]],
+["2.4",["Notice given by email alone is not valid for the purposes of clause 2.3.","It must be delivered by hand or sent by recorded post to the registered office."]],
+["2.5",["Orders accepted before the end of the term shall be performed on the terms of this Agreement."]],
+["2.6",["No renewal changes the Charges except as set out in clause 6."]]]},
+{"n":17,"heading":"6. Charges and payment","clauses":[
+["6.1",["The Customer shall pay the Charges set out in Schedule 3 for storage, handling and delivery."]],
+["6.2",["The Supplier shall invoice monthly in arrears.","Each invoice shall list pallets stored, pallet movements and delivery runs."]],
+["6.3",["Undisputed invoices are payable within 30 days of receipt."]],
+["6.4",["The Supplier may increase the Charges once in each contract year by the change in the Consumer Prices Index, capped at 4 per cent, on 60 days’ written notice."]],
+["6.5",["A fuel surcharge may be applied only as calculated in Schedule 3, Part B."]],
+["6.6",["The Customer may withhold a disputed sum, provided it gives reasons in writing before the due date."]]]},
+{"n":33,"heading":"11. Loss of or damage to Goods","clauses":[
+["11.1",["Risk in the Goods passes to the Supplier when they are received at the Depot and returns to the Customer on signed delivery."]],
+["11.2",["The Supplier shall keep temperature records for every storage chamber and vehicle and retain them for twelve months."]],
+["11.3",["The Supplier is liable for Goods spoiled by a failure to keep the required temperature, up to 250,000 pounds for any one event."]],
+["11.4",["The Supplier is not liable where the Goods were already outside the required temperature on receipt."]],
+["11.5",["The Customer must notify any claim in writing within seven days of delivery or of the date delivery was due."]],
+["11.6",["Each party shall take reasonable steps to limit its loss."]]]},
+{"n":41,"heading":"14. Termination","clauses":[
+["14.1",["Either party may terminate this Agreement at once by written notice if the other commits a material breach and fails to remedy it within 30 days of being asked to."]],
+["14.2",["After the first contract year the Customer may terminate this Agreement for any reason by giving not less than 90 days’ written notice."]],
+["14.3",["If the Customer terminates under clause 14.2 before the end of the initial term, it shall pay the Supplier’s unrecovered investment as set out in Schedule 7."]],
+["14.4",["Termination does not affect rights and duties that arose before it."]],
+["14.5",["On termination the Supplier shall release the Goods on payment of all undisputed sums."]],
+["14.6",["Clauses 9, 11 and 17 survive termination."]]]},
+{"n":88,"heading":"Schedule 2. Service levels","clauses":[
+["S2.1",["Chilled Goods shall be held and carried at between 2 and 5 degrees Celsius."]],
+["S2.2",["Frozen Goods shall be held and carried at minus 18 degrees Celsius or colder."]],
+["S2.3",["The Supplier shall deliver at least 98 per cent of runs within the agreed window, measured each calendar month."]],
+["S2.4",["The Supplier shall report performance against this Schedule by the tenth working day of the following month."]],
+["S2.5",["Three missed monthly targets in any twelve months are a material breach."]],
+["S2.6",["Delivery runs on public holidays are made only where agreed in writing."]]]}],
+"questions":[
+{"q":"Can we end it early?","page":41,"mark":["14.2"],"a":"Yes. After the first year you can end it for any reason on 90 days’ written notice.","cite":"Clause 14.2, page 41","why":"Read the next sentence too: ending before year three means paying the supplier’s unrecovered investment (14.3)."},
+{"q":"How much can they raise the price?","page":17,"mark":["6.4"],"a":"By inflation (CPI), never more than 4 per cent, once a year, with 60 days’ notice.","cite":"Clause 6.4, page 17","why":"A fuel surcharge is separate and is set out in Schedule 3, Part B."},
+{"q":"Who pays if stock spoils?","page":33,"mark":["11.3"],"a":"The supplier, if it failed to hold the temperature, up to \u00a3250,000 for each event.","cite":"Clause 11.3, page 33","why":"You must claim in writing within seven days (11.5)."},
+{"q":"Does it renew on its own?","page":3,"mark":["2.3"],"a":"Yes, for two years at a time, unless notice is given at least six months before the period ends.","cite":"Clause 2.3, page 3","why":"An email is not enough (2.4)."},
+{"q":"Did they keep to temperature last month?","page":88,"near":["S2.1","S2.4"],"a":"The contract cannot tell you. It sets the temperature and requires a monthly report, but it does not record what happened.","cite":"No sentence answers this. Closest: Schedule 2, page 88","why":"Ask the supplier for last month’s report under S2.4, or the temperature records under clause 11.2."}
+]}
+</script>
+<script>
+(()=>{
+const C=JSON.parse(document.getElementById('contract').textContent),$=i=>document.getElementById(i);
+const el=(t,txt,cls)=>{const e=document.createElement(t);if(txt)e.textContent=txt;if(cls)e.className=cls;return e};
+const text=$('text'),ask=$('ask'),ans=$('answer'),shot=$('shot');
+for(const p of C.pages){
+  text.append(el('h4','Page '+p.n),el('h3',p.heading));
+  for(const [id,ss] of p.clauses){
+    const d=el('div','','cl');d.id='c'+id;const body=el('span');
+    ss.forEach(s=>body.append(el('span',s),' '));d.append(el('b',id),body);text.append(d);
+  }
+}
+const buttons=C.questions.map((q,i)=>{
+  const li=el('li'),b=el('button',q.q);b.type='button';b.addEventListener('click',()=>pick(i,true));li.append(b);ask.append(li);return b;
+});
+function pick(i,move){
+  const q=C.questions[i];
+  buttons.forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
+  ans.className='answer'+(q.near?' none':'');
+  ans.replaceChildren(el('p',q.a,'a'),el('p',q.cite,'cite'),el('p',q.why,'why'));
+  for(const m of text.querySelectorAll('mark'))m.replaceWith(...m.childNodes);
+  for(const id of q.mark||q.near){
+    for(const s of $('c'+id).lastChild.querySelectorAll('span')){
+      const m=el('mark','',q.near?'near':'');m.append(...s.childNodes);s.append(m);
+    }
+  }
+  const first=$('c'+(q.mark||q.near)[0]);
+  text.scrollTo({top:first.offsetTop-90,behavior:move&&!matchMedia('(prefers-reduced-motion:reduce)').matches?'smooth':'auto'});
+  $('where').textContent='Page '+q.page+' of '+C.total;
+  shot.srcset=`images/q${i+1}-s.webp 800w, images/q${i+1}.webp 1600w`;shot.src=`images/q${i+1}.webp`;
+  shot.alt=q.near?'A contract page with the brass marker lying to one side: no sentence is marked.':'A contract page with a brass marker around '+q.cite+', highlighted.';
+  $('cap').textContent=q.near?'Nothing to mark. The marker stays off the page.':'The line, on paper. Rendered picture of the sample page.';
+}
+pick(0,false);
+
+/* One scroll moment: daylight comes up behind the page. Without it the lit picture simply shows. */
+const sec=document.querySelector('.light'),lit=$('lit'),still=matchMedia('(prefers-reduced-motion:reduce)');
+let queued=false;
+function light(){
+  queued=false;const r=sec.getBoundingClientRect(),run=r.height-innerHeight;
+  const p=still.matches||run<100?1:Math.min(1,Math.max(0,(-r.top/run-.12)/.6));
+  lit.style.setProperty('--lit',p.toFixed(3));
+  const say=p<.5?'Room light: you see one side. Keep scrolling.':'Daylight behind the page: Schedule 7 shows through, back to front.';
+  if($('state').textContent!==say)$('state').textContent=say;
+}
+const ask2=()=>{if(!queued){queued=true;requestAnimationFrame(light)}};
+addEventListener('scroll',ask2,{passive:true});addEventListener('resize',ask2);still.addEventListener('change',ask2);light();
+
+const form=$('form');
+form.addEventListener('submit',e=>{
+  e.preventDefault();$('sent').textContent='';let bad=null;
+  for(const [id,msg] of [['name','Enter your name.'],['email','Enter an email address, like name@example.com.']]){
+    const f=$(id),ok=f.value.trim()&&f.validity.valid;
+    document.getElementById(id+'-err')?.remove();
+    f.setAttribute('aria-invalid',!ok);f.removeAttribute('aria-describedby');
+    if(!ok){const s=el('span',msg,'err');s.id=id+'-err';f.after(s);f.setAttribute('aria-describedby',s.id);bad=bad||f}
+  }
+  if(bad)return bad.focus();
+  form.reset();$('sent').textContent='Thank you. This is a sample site, so nothing was sent.';
+});
+})();
+</script>
+</body>
+</html>

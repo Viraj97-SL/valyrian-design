@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Matchbox toggle</title>
+<style>
+  html, body { height: 100%; margin: 0; background: #948a7b; }
+  #stage { height: 100vh; height: 100dvh; }
+</style>
+</head>
+<body>
+<main id="stage"></main>
+<script type="module">
+  import { mount } from './matchbox-toggle.js';
+  const box = mount(document.getElementById('stage'), { title: 'Supper club', subtitle: 'Safety matches', message: 'Your table is held until eight.', footer: 'Sample offer' });
+  if (location.search === '?test') window.__piece = box;
+</script>
+</body>
+</html>
