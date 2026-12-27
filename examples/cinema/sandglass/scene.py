@@ -1,8 +1,8 @@
 # Sand to glass. One Blender scene, every shape made in code: a grain, a dune, a stream of grains, a gather, a bottle.
 # Needs: pip install bpy numpy (Blender 5.3 as a module). Run it from this folder. The first run near the end follows the sun
 # through the bottle and keeps the result in ./cache (about a minute).
-#   python scene.py --frames all --out raw/d --w 1280 --h 720 --spp 16        the film, 120 pictures. Finished ones are skipped
-#   python scene.py --frames all --out raw/m --w 576 --h 1024 --spp 16        the film again, framed for phones
+#   python scene.py --frames all --out raw/d --w 1280 --h 720 --spp 8 --thr .08   the film, 120 pictures. Finished ones are skipped
+#   python scene.py --frames all --out raw/m --w 576 --h 1024 --spp 8 --thr .08   the film again, framed for phones
 #   python scene.py --frames 0,30,60,89,119 --out raw/look --w 960 --h 540    look development
 # Then: python grade.py raw/d frames/d 80       a print grade (teal shadows, gold light) and WebP (needs pillow and ffmpeg)
 # Units are centimetres. z is up. The camera looks mostly along +y. p runs from 0 to 1 through the film.
@@ -22,10 +22,10 @@ W,H,SPP=arg('w',960),arg('h',540),arg('spp',16); OUT=arg('out','look'); N=120; T
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc=bpy.context.scene; sc.render.engine='CYCLES'; C=sc.cycles; C.device='CPU'; C.samples=SPP
-C.use_adaptive_sampling=True; C.adaptive_threshold=arg('thr',.03); C.adaptive_min_samples=8
-C.use_denoising=True; C.denoiser='OPENIMAGEDENOISE'; C.max_bounces=12; C.diffuse_bounces=2; C.glossy_bounces=4
-C.transmission_bounces=12; C.transparent_max_bounces=16; C.caustics_reflective=C.caustics_refractive=False; C.sample_clamp_indirect=4
-sc.render.resolution_x,sc.render.resolution_y=W,H; sc.render.use_persistent_data=False
+C.use_adaptive_sampling=True; C.adaptive_threshold=arg('thr',.03); C.adaptive_min_samples=arg('mins',6)
+C.use_denoising=True; C.denoiser='OPENIMAGEDENOISE'; C.max_bounces=9; C.diffuse_bounces=2; C.glossy_bounces=4
+C.transmission_bounces=9; C.transparent_max_bounces=16; C.caustics_reflective=C.caustics_refractive=False; C.sample_clamp_indirect=4
+sc.render.resolution_x,sc.render.resolution_y=W,H; sc.render.use_persistent_data=bool(arg('keep',1))
 sc.view_settings.view_transform=arg('vt','AgX'); sc.view_settings.look=arg('look','AgX - Medium High Contrast'); sc.view_settings.exposure=arg('ex',0.)
 
 # ---------- small helpers ----------
@@ -282,7 +282,8 @@ def stone():
     # the light that comes through the bottle, worked out by caustic() and laid on the stone
     ti=g.n('TexImage'); ti.extension='CLIP'; ti.interpolation='Cubic'; mp=g.n('Mapping'); g.l(g.pos(),mp.inputs[0])
     mp.inputs['Location'].default_value=(.5-(BOT[0]-CO[0])/CA,.5-(BOT[1]-CO[1])/CA,0); mp.inputs['Scale'].default_value=(1/CA,1/CA,1); g.l(mp.outputs[0],ti.inputs[0])
-    g.put('Emission Color',g.mix(1.,col,ti.outputs[0],'MULTIPLY')); g.put('Emission Strength',0.)
+    top=g.n('SeparateXYZ'); g.l(g.n('NewGeometry').outputs['True Normal'],top.inputs[0])      # it falls on the top of the slab, not down its face
+    g.put('Emission Color',g.mix(1.,g.mix(1.,col,ti.outputs[0],'MULTIPLY'),g.mix(g.fit(top.outputs[2],.75,.97),(0,0,0),(1,1,1)),'MULTIPLY')); g.put('Emission Strength',0.)
     return ob('stone',mesh('stone',V,F,g.m,sharp=50)),g,ti
 STONE,STG,STI=stone()
 
@@ -410,25 +411,26 @@ collar=ob('collar',lathe('collar',[(.87,8.62),(1.0,8.65),(1.04,8.72),(1.04,8.82)
 def stopper_material():
     g=G('stopper'); o=g.obj()
     g.put('Base Color',g.ramp(g.noise(o,1.6,4,.6,.5),[(.35,(1.,.66,.30)),(.65,(1.,.86,.62))])); g.put('Roughness',g.fit(g.noise(o,3.5,4,.65),.35,.7,.04,.22)); g.set(IOR=1.53,Transmission_Weight=1.)
+    g.put('Emission Color',(1.,.45,.08)); g.put('Emission Strength',g.math('MULTIPLY',g.fit(g.noise(o,1.8,5,.65,1.2),.48,.72),.22))
     g.bump((g.noise(o,2.6,4,.6),.25,.12),(g.noise(o,14,3,.6),.12,.02)); return g.m
 SV=grain_shape(5,7,cuts=16,lo=.58,hi=.82)
 stopper=ob('stopper',mesh('stopper',SV,ico(5)[1],stopper_material(),sharp=24))
-SS=1.62; SZ=9.82-float(SV[:,2].min())*SS*.9
+SS=1.86; SZ=9.82-float(SV[:,2].min())*SS*.9
 
 # ---------- the grains that fly ----------
-NF=arg('fly',5200)
+NF=arg('fly',9000)
 R=np.random.default_rng(11)
 ang=R.uniform(0,6.283,NF); rad=np.sqrt(R.uniform(0,1,NF))*19
 S0=np.stack([BOT[0]-3+np.cos(ang)*rad*1.15,BOT[1]-11+np.sin(ang)*rad*.62],1); S0=S0[stone_mask(*S0.T)<.02]; NF=len(S0)
 S0z=height(S0[:,0],S0[:,1])+.05
-near=np.hypot(*(S0-HERO).T); T0=.335+np.clip(near/34,0,1)*.11+R.uniform(0,.035,NF); DUR=R.uniform(.10,.16,NF)
-FS=.075*R.lognormal(0,.33,NF); FA=R.uniform(0,6.28,(NF,3)); FW=R.normal(0,30,(NF,3)); FK=R.integers(0,len(LIB),NF); FJ=R.normal(0,1,(NF,3)); FT=R.uniform(0,1,NF)
+near=np.hypot(*(S0-HERO).T); T0=.255+np.clip(near/34,0,1)*.15+R.uniform(0,.05,NF); DUR=R.uniform(.13,.21,NF)
+FS=.092*R.lognormal(0,.33,NF); FA=R.uniform(0,6.28,(NF,3)); FW=R.normal(0,30,(NF,3)); FK=R.integers(0,len(LIB),NF); FJ=R.normal(0,1,(NF,3)); FT=R.uniform(0,1,NF)
 GLIB=[grain_shape(2,200+i) for i in range(len(LIB))]; GF=ico(2)[1]
 def flight_material():
     g=G('flying'); tone=g.attr('tone'); h=g.attr('heat')
     col=g.ramp(tone,[(.0,(.24,.10,.045)),(.2,(.66,.36,.13)),(.55,(.80,.53,.24)),(.8,(.90,.70,.44)),(.9,(.72,.36,.24)),(1.,(.95,.88,.74))])
     g.put('Base Color',col); g.set(Roughness=.34,IOR=1.54)
-    g.put('Emission Color',g.ramp(h,[(.2,(.4,.02,.0)),(.6,(.9,.11,.004)),(1.,(1.,.34,.03))])); g.put('Emission Strength',g.math('MULTIPLY',g.math('POWER',h,2.),.9))
+    g.put('Emission Color',g.ramp(h,[(.0,(1.,.55,.18)),(.2,(.4,.02,.0)),(.6,(.9,.11,.004)),(1.,(1.,.34,.03))])); g.put('Emission Strength',g.math('ADD',g.fit(tone,.3,1.,.03,.22),g.math('MULTIPLY',g.math('POWER',h,2.),.9)))
     return g.m
 FLM=flight_material()
 flying=ob('flying',bpy.data.meshes.new('f'))
@@ -441,8 +443,8 @@ def path(S,u,j,t):
     rel=S-GC; r0=np.hypot(rel[:,0],rel[:,1]); a0=np.arctan2(rel[:,1],rel[:,0])
     e=u*u*(3-2*u)
     r=r0*(1-e)**1.35+1.1*np.sin(np.pi*u)**.8*(.55+.5*t)
-    a=a0+e*3.9+.5*u
-    z=S[:,2]+(GC[2]-S[:,2])*(u**2.1)+np.sin(np.pi*u)*(1.2+2.4*t)
+    a=a0-e*2.5-.4*u
+    z=S[:,2]+(GC[2]-S[:,2])*(u**1.7)+np.sin(np.pi*u)*(1.4+3.2*t)
     P=np.stack([GC[0]+r*np.cos(a),GC[1]+r*np.sin(a),z],1)
     return P+j*(.35*np.sin(np.pi*u))[:,None]
 def set_flight(p):
@@ -509,8 +511,8 @@ def soften(a,s):
     r=int(3*s)+1; k=np.exp(-np.arange(-r,r+1)**2/(2*s*s)); k/=k.sum(); f=lambda v:np.convolve(v,k,'same')
     return np.apply_along_axis(f,1,np.apply_along_axis(f,0,a))
 def lay_caustic(level,strength):
-    a=caustic(level); a=soften(np.minimum(a,12.),1.6)*arg('caus',2.3); a=a/(1+.22*a)
-    a=a*np.array(SUNC)*np.array((1.,.80,.40))*(SUNP*SUND.z/math.pi)
+    a=caustic(level); a=soften(np.minimum(a,12.),1.6)*arg('caus',1.5); a=a/(1+.22*a)
+    a=a*np.array(SUNC)*np.array((1.,.66,.22))*(SUNP*SUND.z/math.pi)
     cimg.pixels.foreach_set(np.concatenate([a,np.ones((MAP,MAP,1))],-1).astype(np.float32).ravel()); cimg.update()
     STG.b.inputs['Emission Strength'].default_value=strength
 
@@ -519,8 +521,8 @@ hx,hy=float(HERO[0]),float(HERO[1]); bx,by=float(BOT[0]),float(BOT[1])
 KD=[(0.00, hx,hy,HZ,     2.6, 13,-22, -.17, 0.00, .085, 90),
     (0.14, hx,hy,HZ,     3.3, 15,-13, -.17, 0.00, .085, 90),
     (0.25, hx+.6,hy+1.5,HZ+.1,  12, 17, -4, -.15, 0.00, .16, 70),
-    (0.34, -.6,-5.5,1.0,  34, 17,  4, -.14, 0.00, .25, 62),
-    (0.45, 1.5,-.5,4.6,   46, 12,  8, -.17, 0.00, .25, 62),
+    (0.34, -2.4,-7.5,2.4,  31, 16,  2, -.12, 0.00, .25, 62),
+    (0.45, .6,-1.5,5.4,   44, 12,  7, -.16, 0.00, .25, 62),
     (0.55, bx,by,8.0,     40,  8,  5, -.19, 0.00, .28, 68),
     (0.68, bx,by,6.4,     47,  9, -4, -.18, 0.00, .28, 72),
     (0.80, bx,by,4.9,     52,  8, -8, -.18, 0.00, .26, 62),
@@ -529,13 +531,13 @@ KD=[(0.00, hx,hy,HZ,     2.6, 13,-22, -.17, 0.00, .085, 90),
 KM=[(0.00, hx,hy,HZ,     3.0, 14,-22, 0.0, -.11, .085, 90),
     (0.14, hx,hy,HZ,     3.8, 16,-13, 0.0, -.11, .085, 90),
     (0.25, hx+.6,hy+1.5,HZ+.1,  13, 19, -4, 0.0, -.09, .16, 70),
-    (0.34, -.4,-5.5,1.2,  38, 19,  4, 0.0, -.06, .25, 62),
-    (0.45, 2.0,-.5,5.0,   52, 13,  8, 0.0, -.05, .25, 62),
+    (0.34, -2.2,-7.5,2.6,  36, 18,  2, 0.0, -.06, .25, 62),
+    (0.45, 1.0,-1.5,5.6,   50, 13,  7, 0.0, -.05, .25, 62),
     (0.55, bx,by,8.0,     46,  8,  5, 0.0, -.06, .28, 68),
     (0.68, bx,by,6.4,     56,  9, -4, 0.0, -.08, .28, 72),
-    (0.80, bx,by,4.9,     64,  9, -8, 0.0, -.01, .26, 64),
-    (0.90, bx,by,4.9,     68,  8, -5, 0.0, -.01, .28, 60),
-    (1.00, bx,by,4.9,     70,  8,  0, 0.0, -.01, .28, 60)]
+    (0.80, bx,by,4.9,     60,  9, -8, 0.0, -.01, .26, 64),
+    (0.90, bx,by,5.0,     60,  8, -5, 0.0, -.01, .28, 60),
+    (1.00, bx,by,5.0,     61,  8,  0, 0.0, -.01, .28, 60)]
 cd=bpy.data.cameras.new('cam'); cam=ob('cam',cd); sc.camera=cam; cd.dof.use_dof=True; cd.dof.aperture_blades=9; cd.clip_end=6000; cd.clip_start=.05
 def keyed(K,p):
     """a smooth curve through the keys that never overshoots"""
@@ -554,7 +556,7 @@ def camera(p):
 def setup(p):
     camera(p)
     # the first grain lies, then lifts and leads the others
-    u=max(0,min(1,(p-.305)/.17)); home=np.array((hx,hy,HZ))
+    u=max(0,min(1,(p-.262)/.215)); home=np.array((hx,hy,HZ))
     P=path(home[None],np.array([u]),np.zeros((1,3)),np.array([.9]))[0]
     hero.location=tuple(P); hero.rotation_euler=(.35+u*7,-.2+u*4,.6+p*1.1+u*5); hs=HR*(1-.5*step(u,.82,1.)); hero.scale=(hs,)*3; hero.hide_render=u>=.995
     JEW.node_tree.nodes['heat'].outputs[0].default_value=step(u,.45,.95)*4
