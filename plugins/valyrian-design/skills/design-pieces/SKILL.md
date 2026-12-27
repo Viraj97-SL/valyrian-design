@@ -53,6 +53,8 @@ KB is the piece's own files. Pieces marked three.js share one more file of about
 | `book-spines` | Navigation | Site menu or tabs, up to a shelf of books | 152 | yes |  |
 | `drawer-nav` | Navigation | Site navigation, catalogue or archive | 163 |  |  |
 | `moon-phases` | Navigation | Dock or tabs, up to five | 213 |  |  |
+| `fold-menu` | Navigation | Big menu for a large site, full-screen menu on phones | 181 |  |  |
+| `stitch-contents` | Navigation | Table of contents with reading progress | 340 |  |  |
 | `sunlit-steps` | Navigation | Steps in a checkout or setup | 268 |  |  |
 | `terrazzo-tabs` | Navigation | Segmented control, tabs | 191 |  | yes |
 | `compass-nav` | Navigation | Section navigation | 181 | yes |  |
@@ -69,6 +71,7 @@ KB is the piece's own files. Pieces marked three.js share one more file of about
 | `film-camera-dial` | Input | Choose one of up to eight options | 360 |  |  |
 | `glass-search` | Input | Search | 169 |  | yes |
 | `hourglass` | Input | Set and run a timer | 123 | yes | yes |
+| `proof-search` | Input | Command search that forgives typing mistakes | 325 |  |  |
 | `quill-ink` | Input | Signature | 109 | yes |  |
 | `rune-dial` | Input | Code entry | 55 | yes |  |
 | `safe-dial` | Input | PIN entry or a protected section | 560 |  |  |
@@ -115,10 +118,12 @@ KB is the piece's own files. Pieces marked three.js share one more file of about
 | `guest-pages` | Content | Real quotations, with their source | 236 |  |  |
 | `meter-count` | Content | One true number with its source | 341 |  | yes |
 | `price-scale` | Content | Usage pricing | 144 |  |  |
+| `time-rule` | Content | Timeline drawn to scale, with zoom | 215 |  |  |
 | `tracing-compare` | Content | Compare two options and show only what differs | 75 |  | yes |
 | `cookie-choice` | Feedback | Ask about optional cookies honestly | 40 |  | yes |
 | `slip-undo` | Feedback | Undo after a delete | 450 |  | yes |
 | `stack-sheet` | Feedback | Confirm or read something in a dialog | 182 |  | yes |
+| `relief-map` | Map | Map of places without outside tiles, with a list | 155 |  |  |
 <!-- table:end -->
 
 ## Use a piece
