@@ -18,6 +18,7 @@ Start here. Each is a complete site built around pictures that look photographed
 | `ai-software` | AI software: contract reading | Every answer comes with its line: the software is shown as real paper, with a brass marker round the sentence each answer came from. |
 | `cold-store-dashboard` | Operations software | The warehouse seen from above is the chart: every room of a photoreal cutaway miniature is lit by its own temperature, and clicking a room makes every chart follow it. |
 | `engineer-portfolio` | Personal portfolio, AI and machine learning engineering | Each project is an instrument on a workbench in morning light, and one of them works: you move the gate on a sorting tray and the errors are counted again from the beads. |
+| `furniture-shop` | Furniture shop | Will it fit? Every piece is checked against the visitor's own room and doorway, to scale. |
 | `hardware-launch` | Consumer hardware | Everything you can see is a part you can buy, so the page takes the product apart in front of you and prices each piece. |
 | `independent-watchmaker` | Independent watchmaking | The page is one watch taken apart: each section goes a layer deeper, from the finished face to the balance wheel, then the visitor puts it back together. |
 | `restaurant-table` | Restaurant | One table, seen from above, is laid, filled, eaten from and left with crumbs and candle ends while the light goes from late sun to candlelight. |

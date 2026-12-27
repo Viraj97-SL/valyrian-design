@@ -53,6 +53,22 @@ To make it yours:
 - Step 7. Read the page at 390 and 1440 px and print it. Card lines longer than about 40 characters are shrunk to fit; keep five or fewer. The counter takes five digits. If your name or sentence is long, wide screens put the words above the picture by themselves.
 - Remove every 'sample' label only when the content is real and yours to publish.
 
+## `furniture-shop`
+
+**Tallow & Plank** (Furniture shop). Will it fit? Every piece is checked against the visitor's own room and doorway, to scale.
+
+Use it for: A small maker or shop that sells a few large items and loses sales, or gets returns, because people cannot tell whether a piece will fit.
+
+Sections: Hero: the pieces on a floor chalked with a measuring grid; Room planner: room and doorway sizes in cm or inches, drag or keyboard, chalk floor plan and a doorway drawing; Product page with wood and fabric variants; Comparison table; Dimension drawing; Measuring-tape marquee with pause; Bento grid of joint, seam, finish, weight and spare parts; Basket with empty, added and removed states; Footer with visits, delivery and contact.
+
+To make it yours:
+
+- Replace the pieces in scene.py, render them, run python scene.py --shot dims and paste the sizes and outlines into PIECES in fit.js
+- Prices, weights, delivery, returns, lead time, addresses and contact details are all samples
+- Set the default room and doorway to sizes common where you sell
+- Change the wood and fabric lists in scene.py, index.html and app.js together
+- Connect the basket to a real checkout; it places no order as it stands
+
 ## `hardware-launch`
 
 **Oddwell Seven, a speaker that comes apart** (Consumer hardware). Everything you can see is a part you can buy, so the page takes the product apart in front of you and prices each piece.
