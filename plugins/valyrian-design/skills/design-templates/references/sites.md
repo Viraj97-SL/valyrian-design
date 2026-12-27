@@ -17,6 +17,22 @@ To make it yours:
 - Connect the contact form to a real endpoint. It sends nothing as shipped.
 - Change the blue surface and brass for your own colour and object, but keep white paper and one marker colour.
 
+## `cold-store-dashboard`
+
+**Hoarfrost, a cold store seen from above** (Operations software). The warehouse seen from above is the chart: every room of a photoreal cutaway miniature is lit by its own temperature, and clicking a room makes every chart follow it.
+
+Use it for: A monitoring screen for a place with rooms, zones or machines that someone has to keep within limits.
+
+Sections: A finding in one sentence that follows the clock; Cutaway miniature relit per room, with 48-hour replay and an alarm limit slider; Alarm queue with acknowledge, note and undo, and the chosen room's readings; Heat map of every room by hour, and a beeswarm of readings per room; Temperature line with limit band and annotated events, beside the plant room; Energy against outside temperature, and a Sankey of where it went; Sortable rooms table and a close view of frost; On a phone: model as room picker, one room at a time, the action needed now.
+
+To make it yours:
+
+- Replace sim.js with the client's readings in the same shape, and remove every sample notice only when the figures are real
+- Rebuild the building in scene.py, then render model, lights, plant, frost and panel, and run --pack
+- Set each room's set point and the margin that raises an alarm with the client, not from this sample
+- Connect acknowledge and notes to a server with named users; here they are kept in the browser only
+- To rebuild the chart library: npm i echarts@6 esbuild, then esbuild vendor/echarts-entry.js --bundle --minify --format=esm --outfile=vendor/echarts.min.js
+
 ## `engineer-portfolio`
 
 **The workbench: an engineer's portfolio** (Personal portfolio, AI and machine learning engineering). Each project is an instrument on a workbench in morning light, and one of them works: you move the gate on a sorting tray and the errors are counted again from the beads.
