@@ -29,6 +29,7 @@ Start here. Each is a complete site built around pictures that look photographed
 | `night-train` | Rail travel | The night itself is the page: one cabin window runs from dusk to dawn as you scroll, and the berth you choose changes what it shows. |
 | `restaurant-table` | Restaurant | One table, seen from above, is laid, filled, eaten from and left with crumbs and candle ends while the light goes from late sun to candlelight. |
 | `small-hotel` | Hotel and hospitality | One room, one day: the same window and bed at dawn, midday, late afternoon and by lamp-light, with what a guest could do in each. |
+| `small-museum` | Small museum | The whole museum is one lamp: turn it, open it, and read it for a glance, a minute or ten minutes, ending in a ray you can drag through the glass. |
 | `strength-studio` | Fitness and wellbeing | The week's timetable is the home page, under one picture you can feel the weight of. |
 <!-- sites:end -->
 

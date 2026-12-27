@@ -233,6 +233,23 @@ To make it yours:
 - Replace the address, telephone, email, access facts, hours and cancellation terms with checked ones.
 - Change the four hour colours to match the new pictures, then check text contrast again.
 
+## `small-museum`
+
+**Skerrow Lamp House: one lamp, as long as you like** (Small museum). The whole museum is one lamp: turn it, open it, and read it for a glance, a minute or ten minutes, ending in a ray you can drag through the glass.
+
+Use it for: For a small museum, gallery or visitor attraction built around one exhibit, with timed entry.
+
+Sections: The lamp; Turn it and read it at three depths, with a ray drawing; Close up; Access and floor plan; What is on; Timed tickets; Footer.
+
+To make it yours:
+
+- Replace the lamp with your object and re-render the turning frames from one camera. A step of 5 degrees over one repeat of its symmetry is enough.
+- Write the three readings: what is seen at once, how to look, and why it works.
+- Replace optics.js with a drawing that explains your object, and test its sums.
+- Set opening days, times, prices and capacity in visit.js and connect real availability.
+- Redraw the floor plan to scale and replace every access detail with measured ones.
+- Replace the name, address, events and hours. All are sample data.
+
 ## `strength-studio`
 
 **Plumb Iron: a strength studio run from its timetable** (Fitness and wellbeing). The week's timetable is the home page, under one picture you can feel the weight of.
