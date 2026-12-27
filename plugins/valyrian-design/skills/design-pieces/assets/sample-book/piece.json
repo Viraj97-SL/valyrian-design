@@ -1,0 +1,46 @@
+{
+  "id": "sample-book",
+  "title": "Sample book",
+  "category": "Gallery",
+  "job": "Picture gallery you leaf through",
+  "what": "Your pictures printed on the pinked leaves of a cloth swatch book with brass screws. Each leaf curls over as it turns and the picture bends with it.",
+  "touch": "Drag a page across, or use Previous, Next and the arrow keys. Click a picture to see it whole.",
+  "stage": true,
+  "tech": "Crisp DOM pages at rest; both faces of a turning leaf drawn from the same layout and bent live on a canvas in 56 strips, baked plaster, cover and screws",
+  "tags": [
+    "gallery",
+    "book",
+    "page turn",
+    "swatches",
+    "lookbook",
+    "portfolio",
+    "photographs",
+    "accessible"
+  ],
+  "files": [
+    "gallery.js",
+    "stage-option.js",
+    "sample-book.js",
+    "plaster.webp",
+    "cover.webp",
+    "screw.webp"
+  ],
+  "size_kb": 70,
+  "sample": {
+    "items": [
+      {
+        "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='200'%3E%3Crect width='300' height='200' fill='%23a9774f'/%3E%3C/svg%3E",
+        "caption": "Sample picture one"
+      },
+      {
+        "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='300'%3E%3Crect width='200' height='300' fill='%235f7b86'/%3E%3C/svg%3E",
+        "caption": "Sample picture two"
+      },
+      {
+        "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Crect width='300' height='300' fill='%237d8a5c'/%3E%3C/svg%3E",
+        "caption": "Sample picture three"
+      }
+    ]
+  },
+  "prompt": "Build a picture gallery that is a book of cloth samples you leaf through. It takes a list of pictures, each with an address, an optional larger file, caption, alternative text, width and height; any number, any shape.\n\nOBJECT. A swatch book lies on warm plaster lit by a low sun. A dark green linen cover shows round the leaves, a linen strip with two slotted brass screws clamps them along the binding, and the leaves below show their coloured pinked edges. Bake the plaster, cover board and screw in a path tracer and save them as small WebP files. Each leaf is cream cloth with a very fine, very faint, even weave, cut with pinking shears on every edge but the bound one. The picture is printed whole on it, keeping its own shape, with nothing laid over it; below are the caption, wrapped to two lines at most, and the page number. Two pages show in a box 700 px wide or more, one in a narrower box.\n\nTURNING. At rest a page is ordinary elements. To turn, draw both faces of the leaf once, from the same layout, and bend them live on a canvas in about 56 vertical strips: the angle of each strip trails behind the hand, more towards the free edge, so the leaf curls; give each strip its own perspective scale, draw from the lowest to the highest, lay a darkened copy of the face over it in proportion to how far it stands up, and throw a soft shadow on the page below. A drag carries the leaf with the finger and it completes past four tenths or on a flick, otherwise it falls back; buttons and arrow keys take about 700 ms with ease in and out. Vertical swipes still scroll the page. Fetch the next pictures ahead.\n\nFULL VIEW. A press on a picture grows it into a native dialog and returns it to its page, with arrows, swipe, Escape; the book follows along underneath.\n\nACCESS. Each picture is a button labelled with its alternative text and page. Left and right arrows, Page Up and Down, Home and End turn. A status line says which pages are open. With reduced motion pages change at once. Offer next, previous, go, open, setItems and destroy, a stage colour for the table and an event on every turn. No animation loop runs at rest."
+}
