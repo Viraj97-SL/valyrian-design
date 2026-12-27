@@ -64,6 +64,17 @@ function html(items) {
     .replace('{{groups}}', [...groups].map(([g, list]) => `<section id="${slug(g)}"><h2>${esc(g)}</h2><ul>${list.map(card).join('\n')}</ul></section>`).join('\n'));
 }
 
+// What the search box on the front page looks through: [kind, title, address, picture, what it is for, words].
+function finder(list, reels, whole, plots) {
+  const words = (...w) => [...new Set(w.flat().filter(Boolean).join(' ').toLowerCase().match(/[a-z0-9]{2,}/g))].join(' ');
+  return [
+    ...reels.map((f) => ['Film', f.title, `${f.path}/index.html`, `${f.path}/${f.poster}`, f.use, words(f.title, f.use, 'film scroll cinema')]),
+    ...whole.map((s) => ['Website', s.title, `${s.path}/index.html`, `showcase/sites/${s.id}.webp`, s.industry, words(s.title, s.industry, s.idea, s.use, s.sections, 'site website')]),
+    ...list.map((p) => [p.category, p.title, `${p.path}/index.html`, `${p.path}/still.webp`, p.job, words(p.title, p.category, p.job, p.what, p.tags)]),
+    ...plots.map((c) => ['Chart', c.title, `${c.path}/index.html`, `${c.path}/still.webp`, c.question, words(c.title, c.question, c.library, 'chart graph data')]),
+  ];
+}
+
 function home(list, reels, whole, plots, pages) {
   const kinds = ['All', ...new Set(list.map((p) => p.category))];
   return readFileSync(`${root}showcase/home.html`, 'utf8')
@@ -73,8 +84,9 @@ function home(list, reels, whole, plots, pages) {
     .replace('{{films}}', reels.map((f) => `<a class="film" href="${f.path}/index.html"><span class="pic" data-film="${f.id}"><img src="${f.path}/${f.poster}" alt="" width="1280" height="720" loading="lazy"></span><b>${esc(f.title)}</b><span>${esc(f.use)}</span></a>`).join('\n'))
     .replace('{{sites}}', whole.map((s) => `<a class="site" href="${s.path}/index.html"><img src="showcase/sites/${s.id}.webp" alt="" width="1440" height="900" loading="lazy"><b>${esc(s.title)}</b><span>${esc(s.idea)}</span></a>`).join('\n'))
     .replaceAll('{{plots}}', plots.length)
+    .replace('{{index}}', () => JSON.stringify(finder(list, reels, whole, plots)).replaceAll('<', '\\u003c'))
     .replace('{{charts}}', plots.map((c) => `<li><a href="${c.path}/index.html"><img src="${c.path}/still.webp" alt="" width="1200" height="900" loading="lazy"><b>${esc(c.title)}</b></a><p>${esc(c.question)}</p></li>`).join('\n'))
-    .replace('{{list}}', list.map((p) => `<li data-kind="${esc(p.category)}"><a href="${p.path}/index.html"><img src="${p.path}/still.webp" alt="" width="1200" height="900" loading="lazy"><b>${esc(p.title)}</b></a><p>${esc(p.what)}</p><p class="do">${esc(p.touch)}</p><button type="button" data-prompt="${p.path}/piece.json">Copy the prompt</button></li>`).join('\n'));
+    .replace('{{list}}', list.map((p) => `<li data-kind="${esc(p.category)}"><a href="${p.path}/index.html"><img src="${p.path}/still.webp" alt="" width="1200" height="900" loading="lazy"><b>${esc(p.title)}</b></a><p>${esc(p.what)}</p><p class="do">${esc(p.touch)}</p><div class="take"><button type="button" data-prompt="${p.path}/piece.json">Copy the prompt</button><button type="button" data-add="${p.id}">Copy the install command</button></div></li>`).join('\n'));
 }
 
 export function outputs() {

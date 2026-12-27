@@ -49,7 +49,7 @@ p{margin:0}
 .b1::before,.b4::before{content:"";position:absolute;inset:55% 0 0;background:linear-gradient(transparent,rgb(7 5 4/.72));z-index:-1}
 .say{display:grid;gap:1.4rem}
 @media (min-aspect-ratio:9/10){.b4 h2{max-width:none}}
-@media (max-aspect-ratio:9/10){.b1{background-image:url("examples/cinema/harrow/frames/m/f000.webp")}.b2{background-image:url("examples/cinema/harrow/frames/m/f050.webp")}.b3{background-image:url("examples/cinema/harrow/frames/m/f096.webp")}.b4{background-image:url("examples/cinema/harrow/frames/m/f119.webp")}.js .stage{background-image:url("examples/cinema/harrow/frames/m/f000.webp")}.bar nav a:nth-child(-n+3){display:none}.beat h1{font-size:clamp(2.9rem,13.4vw,7rem)}.b1 .say{justify-self:start}.b2 p{max-width:none}.cmd{grid-template-columns:1fr;padding:1rem}.cmd button{justify-self:start}.cmd code{font-size:.85rem}
+@media (max-aspect-ratio:9/10){.b1{background-image:url("examples/cinema/harrow/frames/m/f000.webp")}.b2{background-image:url("examples/cinema/harrow/frames/m/f050.webp")}.b3{background-image:url("examples/cinema/harrow/frames/m/f096.webp")}.b4{background-image:url("examples/cinema/harrow/frames/m/f119.webp")}.js .stage{background-image:url("examples/cinema/harrow/frames/m/f000.webp")}.bar nav a:nth-child(n+2):nth-child(-n+4){display:none}.beat h1{font-size:clamp(2.9rem,13.4vw,7rem)}.b1 .say{justify-self:start}.b2 p{max-width:none}.cmd{grid-template-columns:1fr;padding:1rem}.cmd button{justify-self:start}.cmd code{font-size:.85rem}
 .b2,.b3,.b4{align-content:end;padding-bottom:max(2.2rem,5svh)}.b2::before,.b3::before{content:"";position:absolute;inset:38% 0 0;background:linear-gradient(transparent,rgb(7 8 11/.93) 45%);z-index:-1}.b4::before{inset:35% 0 0;background:linear-gradient(transparent,rgb(7 8 11/.95) 50%)}.count a{padding:.35rem 0}.b3 h2{font-size:2.2rem}}
 @media (max-aspect-ratio:9/10) and (max-height:700px){.b1::before{inset:26% 0 0;background:linear-gradient(transparent,rgb(7 5 4/.9) 32%)}}
 @media (max-height:600px){.beat{gap:.8rem}.count a{padding:.15rem 0}.count b{font-size:1.5rem}.beat h1,.beat h2{font-size:clamp(2rem,6vw,3.4rem)}}
@@ -60,6 +60,11 @@ p{margin:0}
 .site{display:block;text-decoration:none;grid-column:span 6}.site:nth-of-type(3n+1){grid-column:1/-1}.site img{display:block;width:100%;height:auto}
 .site b{display:block;font-size:clamp(1.7rem,2.6vw,2.6rem);margin:1.1rem 0 .6rem}.site span{display:block;color:var(--ash);max-width:40rem}.site:hover b{text-decoration:underline;text-decoration-thickness:1px}
 @media (max-width:700px){.site:nth-of-type(n){grid-column:1/-1}}
+.find{padding:clamp(3.5rem,8vw,6.5rem) var(--edge) 0;max-width:100rem}.find label{display:block;font:470 clamp(2.2rem,5vw,4.75rem)/1 "Bodoni Moda",Didot,serif;letter-spacing:-.025em;margin-bottom:1.6rem}
+.find input{width:100%;font:inherit;font-size:clamp(1.2rem,2vw,1.6rem);color:inherit;background:none;border:0;border-bottom:2px solid var(--bone);border-radius:0;padding:.7rem 0;outline-offset:8px}.find input::placeholder{color:#8f8a81}
+.find .try{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1rem}.find p{color:var(--ash);margin-top:1rem;min-height:1.6em}
+#hits{grid-template-columns:repeat(auto-fill,minmax(min(46%,14rem),1fr));gap:2rem 1.25rem;margin-top:.8rem}#hits b{font-size:1.35rem;margin:.75rem 0 .3rem}#hits span{color:var(--ash);font-size:.95rem;display:block}#hits img{aspect-ratio:4/3;object-fit:cover}
+.take{display:flex;flex-wrap:wrap;gap:.5rem}
 .pieces{padding:0 var(--edge) 6rem}.charts h2{margin-bottom:2.5rem}
 .kinds{display:flex;flex-wrap:wrap;gap:.5rem;margin:1.75rem 0 2.5rem}
 button{font:inherit;color:inherit;background:none;border:1px solid var(--line);border-radius:99px;min-height:44px;padding:0 1.15rem;cursor:pointer}
@@ -76,7 +81,7 @@ footer a{padding:.5rem 0}
 <body>
 <a class="skip" href="#films">Skip the introduction</a>
 <header class="reel"><div class="stage">
-<div class="bar"><a href="#top">valyrian-design</a><nav aria-label="Main"><a href="#films">Films</a><a href="#s">Websites</a><a href="#p">Pieces</a><a href="https://github.com/Viraj97-SL/valyrian-design">GitHub</a></nav></div>
+<div class="bar"><a href="#top">valyrian-design</a><nav aria-label="Main"><a href="#find">Search</a><a href="#films">Films</a><a href="#s">Websites</a><a href="#p">Pieces</a><a href="https://github.com/Viraj97-SL/valyrian-design">GitHub</a></nav></div>
 <canvas id="reel" aria-hidden="true"></canvas>
 <section class="beat b1" data-in="-1" data-out=".13"><h1>Give Claude<br>an eye<br>for design</h1><div class="say"><p>valyrian-design is a free plugin. It gives Claude finished films, websites and parts to build with, and the design knowledge to use them well.</p><div class="go"><a class="btn" href="https://github.com/Viraj97-SL/valyrian-design">Get it on GitHub</a><a class="btn line" href="#films">See the films</a></div></div></section>
 <section class="beat b2" data-in=".25" data-out=".45"><h2>Made in code, down to the grain</h2><p>This sword is from one of the films. A script models it, lights it and renders every frame, and you can read the script and change it.</p></section>
@@ -84,6 +89,13 @@ footer a{padding:.5rem 0}
 <section class="beat b4" data-in=".9" data-out="2"><h2>Put it in Claude Code</h2><div class="cmd"><code id="cmd">/plugin install valyrian-design --marketplace Viraj97-SL/valyrian-design</code><button type="button" id="copycmd">Copy</button></div><p class="small">Then ask for the page you want. Free under the MIT licence.</p></section>
 </div></header>
 <main>
+<section class="find" id="find" aria-label="Find a part">
+<label for="q">What do you need?</label>
+<input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="pricing, loading, sign up, compare" aria-describedby="found">
+<div class="try" role="group" aria-label="Examples"><button type="button" data-q="pricing">pricing</button><button type="button" data-q="booking">booking</button><button type="button" data-q="loading">loading</button><button type="button" data-q="dark mode">dark mode</button><button type="button" data-q="questions">questions</button><button type="button" data-q="model accuracy">model accuracy</button></div>
+<p id="found" role="status"></p>
+<ul id="hits"></ul>
+</section>
 <section class="films" id="films" aria-label="Films">
 {{films}}
 </section>
@@ -132,6 +144,22 @@ const wake=()=>{raf||=requestAnimationFrame(frame)};
 const size=()=>{const r=Math.min(devicePixelRatio||1,1.75);cv.width=cv.clientWidth*r;cv.height=cv.clientHeight*r;shown=-1;load();wake()};
 addEventListener('scroll',wake,{passive:true});addEventListener('resize',size);at=target();size();
 }}
+// Search: at least half the words must match the start of a word, or be one slip away from one. Titles and jobs count most.
+{const ALL={{index}};const q=document.querySelector('#q'),hits=document.querySelector('#hits'),found=document.querySelector('#found');
+const SAME={faq:'questions',modal:'dialog',toast:'undo',spinner:'loading',loader:'loading',signup:'email',newsletter:'email',theme:'dark',carousel:'gallery',slider:'scale',stats:'number',testimonials:'quotations',reviews:'quotations',cta:'action',logo:'partner',shop:'product',gym:'fitness',property:'homes',llm:'model',ai:'model',graph:'chart',calendar:'booking',accuracy:'calibration'};
+const near=(a,b)=>{if(Math.abs(a.length-b.length)>1||a.length<5)return false;let i=0;while(i<a.length&&a[i]===b[i])i++;return a.slice(i+1)===b.slice(i+1)||a.slice(i)===b.slice(i+1)||a.slice(i+1)===b.slice(i)||(a[i]===b[i+1]&&a[i+1]===b[i]&&a.slice(i+2)===b.slice(i+2))};
+const stem=(w)=>w.length>4?w.replace(/(ings?|ers?|ed|es|s|e|y|ies)$/,''):w;
+const score=(r,w)=>{const at=(s,x)=>s.toLowerCase().split(/[^a-z0-9]+/).some((y)=>y.startsWith(x));let best=0;
+ for(const [x,k] of [[w,1],[stem(w),.7],[SAME[w],.8],[SAME[w]&&stem(SAME[w]),.6]])if(x)best=Math.max(best,k*(at(r[1],x)?9:at(`${r[0]} ${r[4]}`,x)?7:at(r[5],x)?3:0));
+ return best||(r[5].split(' ').some((y)=>near(w,y))?1:0)};
+const run=()=>{const w=q.value.toLowerCase().match(/[a-z0-9]+/g)?.filter((x)=>x.length>1)||[];hits.replaceChildren();if(!w.length){found.textContent='';return}
+ let out=ALL.map((r)=>{const s=w.map((x)=>score(r,x));const hit=s.filter(Boolean).length;return[hit*2>=w.length&&hit?s.reduce((a,b)=>a+b)*hit/w.length:0,r]}).filter((x)=>x[0]).sort((a,b)=>b[0]-a[0]);const n=out.length;out=out.slice(0,12);
+ found.textContent=n?`${n} ${n===1?'thing':'things'} found${n>12?', the best 12 shown':''}`:`Nothing for \u201c${q.value.trim()}\u201d. Try a job, such as price, wait or sign.`;
+ for(const [,r] of out){const li=document.createElement('li'),a=document.createElement('a'),im=document.createElement('img'),b=document.createElement('b'),s=document.createElement('span');a.href=r[2];im.src=r[3];im.alt='';im.width=1200;im.height=900;im.loading='lazy';b.textContent=r[1];s.textContent=`${r[0]}. ${r[4]}`;a.append(im,b,s);li.append(a);hits.append(li)}};
+let wait;q.addEventListener('input',()=>{clearTimeout(wait);wait=setTimeout(run,90)});
+document.querySelector('.try').onclick=(e)=>{if(e.target.dataset.q){q.value=e.target.dataset.q;run();q.focus({preventScroll:true})}};
+addEventListener('keydown',(e)=>{if(e.key==='/'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();q.scrollIntoView({block:'center'});q.focus({preventScroll:true})}});
+}
 // Each film plays as its card passes. It loads only when the card is near: every second frame, or on phones one small sheet of the same 60.
 if(document.documentElement.classList.contains('js')&&!navigator.connection?.saveData){
 const N=60,small=innerWidth<700,live=new Set();let raf=0;
@@ -163,6 +191,12 @@ document.addEventListener('click', async (e) => {
       b.textContent = document.querySelector('#said').textContent = 'Prompt copied';
       setTimeout(() => { b.textContent = 'Copy the prompt'; }, 2000);
     } catch { location.href = b.dataset.prompt; }
+    return;
+  }
+  if (b.dataset.add) {
+    const line = `npx github:Viraj97-SL/valyrian-design add ${b.dataset.add}`;
+    try { await navigator.clipboard.writeText(line); b.textContent = document.querySelector('#said').textContent = 'Command copied'; } catch { b.textContent = line; return; }
+    setTimeout(() => { b.textContent = 'Copy the install command'; }, 2000);
     return;
   }
   if (!b.closest('.kinds')) return;

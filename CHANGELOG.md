@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Search on the front page: describe what you need, and it finds films, websites, pieces and charts, even with a typing mistake
+- Every piece has a button that copies its install command
+
 ## 0.9.0
 
 Three new films and a public website. Eight films, 12 whole websites, 96 pieces and 21 charts in all, live at https://viraj97-sl.github.io/valyrian-design/
