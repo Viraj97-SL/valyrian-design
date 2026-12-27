@@ -421,7 +421,7 @@ def build_craft(coll, cm):
     XA, XB, RP = -.405, -.185, .034                      # nozzle end, lip, largest radius
     def centre(sg, x): return (x, sg * .076, .070)
     def anchor(sg, x):
-        u = (x + .60) / 1.2; q = skin(u, math.radians(36))
+        u = (-.31 + .60) / 1.2; q = skin(u, math.radians(36))
         return (q[0], sg * q[1], q[2])
     def lathe(name, material, prof, sg, seg=72, start=.55):
         part = Part(name, material, start, .97, grow=True)
@@ -467,14 +467,6 @@ def build_craft(coll, cm):
             return {'a': (px, .0012 * (1 - v) * math.sin(math.pi * u), base + top * h * v), 'anchor': (px, 0., base), 'delay': 0.}
         fin2.grid(8, 6, fn)
         parts.append(fin2)
-    wires = Part('wicks', black, .7, 1.0, grow=True)
-    for sg in (1, -1):
-        for s0 in (.80, .86, .92, .97):
-            def fn(u, v, sg=sg, s0=s0):
-                q = wing_a(sg, s0, 1., 1); a = v * 2 * math.pi
-                return {'a': (q[0] - .030 * u, q[1] + .00055 * math.cos(a), q[2] + .00055 * math.sin(a)), 'anchor': q, 'delay': 0.}
-            wires.grid(3, 6, fn)
-    parts.append(wires)
     for p in parts: p.build(coll)
     return parts
 
@@ -664,7 +656,7 @@ CAM_TALL = [
     (0.840, -68, 18, 3.60, .00, .00, .00, 55, -22),
     (1.000, -74, 10, 3.90, .00, .00, .00, 58, -16)]
 # where on screen the craft sits: shift of the lens (negative x puts it to the right)
-SHIFT = [(0, 0., .02), (.34, 0., 0.), (.67, -.04, 0.), (.84, -.13, -.01), (1, -.215, -.005)]
+SHIFT = [(0, 0., .02), (.34, 0., 0.), (.67, -.04, 0.), (.84, -.07, -.01), (1, -.215, -.005)]
 SHIFT_TALL = [(0, 0., 0.), (.67, 0., -.04), (1, 0., -.04)]
 # the craft's own attitude: p, pitch (nose up), roll (right bank)
 ATT = [(0, 0, -15), (.075, 0, -15), (.14, 9, -3), (.25, 13, 8), (.35, 16, -10), (.50, 8, 6), (.67, 3, -10), (.84, 3, 27), (1, 3, 36)]
