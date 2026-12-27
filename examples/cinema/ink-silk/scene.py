@@ -105,15 +105,15 @@ def cloth_mat():
         t=g.n('TexNoise'); g.l(mp.outputs[0],t.inputs['Vector']); t.inputs['Scale'].default_value=1; t.inputs['Detail'].default_value=detail; return t.outputs[0]
     streak=noise(260,6)                                        # slubs: the warp is never quite even
     b=g.n('BsdfPrincipled'); g.b=b
-    g.set(Anisotropic=.82,Sheen_Weight=.55,Sheen_Roughness=.38,Specular_IOR_Level=.5)
+    g.set(Anisotropic=.85,Sheen_Weight=.5,Sheen_Roughness=.5,Specular_IOR_Level=.28,Coat_Weight=0)
     deep=tuple(c*.19 for c in SILK[:2])+(SILK[2]*1.3+.001,1); bright=(min(1,SILK[0]*1.5),SILK[1]*2.2,SILK[2],1)
     tone=rgb(fold,deep,bright)                                 # wine in the folds, vermilion on the crests
     tone=rgb(g.math('MULTIPLY',g.math('POWER',face,2.0),.75,clamp=True),tone,deep)
-    tone=rgb(g.math('MULTIPLY',g.math('SUBTRACT',streak,.5),.45,clamp=True),tone,bright)
+    tone=rgb(g.math('MULTIPLY',g.math('SUBTRACT',streak,.5),.22,clamp=True),tone,bright)
     g.l(tone,b.inputs['Base Color'])
-    g.l(g.math('MULTIPLY_ADD',streak,.10,.33),b.inputs['Roughness'])
+    g.l(g.math('MULTIPLY_ADD',streak,.12,.39),b.inputs['Roughness'])
     st=DYE[1] if DYE else (1,.30,.16)
-    b.inputs['Sheen Tint'].default_value=(*st,1); b.inputs['Specular Tint'].default_value=(*(DYE[1] if DYE else (1,.56,.40)),1)
+    b.inputs['Sheen Tint'].default_value=(*st,1); b.inputs['Specular Tint'].default_value=(*(DYE[1] if DYE else (1,.34,.20)),1)
     tan=g.n('Tangent',direction_type='UV_MAP',uv_map='uv'); g.l(tan.outputs[0],b.inputs['Tangent'])
     # satin weave: fine warp floats, a finer weft under them
     warp=g.math('SINE',g.math('MULTIPLY',g.math('MULTIPLY_ADD',noise(140,60),.0022,uu),2*math.pi*2100)); weft=g.math('SINE',g.math('MULTIPLY',g.math('MULTIPLY_ADD',noise(60,140),.0018,vv),2*math.pi*1700))
@@ -156,7 +156,7 @@ cloth=mesh('cloth',np.zeros((NU*NV,3)),grid_faces(NV,NU),CL.m)
 uvl=cloth.data.uv_layers.new(name='uv')
 lv=np.empty(len(cloth.data.loops),np.int32); cloth.data.loops.foreach_get('vertex_index',lv)
 uvl.data.foreach_set('uv',np.stack([U.ravel()[lv],V.ravel()[lv]],1).astype(np.float32).ravel())
-thick=cloth.modifiers.new('thick','SOLIDIFY'); thick.thickness=.0013; thick.offset=0
+thick=cloth.modifiers.new('thick','SOLIDIFY'); thick.thickness=.0007; thick.offset=0
 # a rolled hem at both ends of the cloth, and the stitches that hold it
 def hem_mat():
     g=G('hem'); g.set(Base_Color=(SILK[0]*.8,SILK[1],SILK[2],1),Roughness=.5,Sheen_Weight=.4); return g.m
@@ -168,7 +168,7 @@ def curve(name,bevel,mat,splines):
         sp=cu.splines.new('POLY'); sp.points.add(n-1); sp.use_cyclic_u=cyc
     cu.materials.append(mat); return link(name,cu)
 HM=hem_mat()
-HEMS=[curve('hem0',.0024,HM,[(NU,False)]),curve('hem1',.0028,HM,[(NU,False)])]
+HEMS=[curve('hem0',.0016,HM,[(NU,False)]),curve('hem1',.0008,HM,[(NU,False)])]
 NST=(NU-1)
 STITCH=curve('stitch',.00045,stitch_mat(),[(2,False)]*(2*NST))
 def put(sp,P):
@@ -214,12 +214,38 @@ def columns():
     P[...,0]*=f; P[...,1]*=f
     return P
 DRESS=columns()
+def train_folds():
+    # What lies on the floor is laid by hand: the drop leaves it as a crumpled plate. From the knee down the cloth
+    # swings out into soft folds that lean over one another, with a thin edge that lifts here and there.
+    from scipy.ndimage import uniform_filter1d
+    i0=int(.66*(NV-1)); P=DRESS.copy()
+    Q=DRESS[i0,:NU-1]; r0=uniform_filter1d(np.hypot(Q[:,0],Q[:,1]),31,mode='wrap'); z0=uniform_filter1d(Q[:,2],31,mode='wrap')
+    r0=np.append(r0,r0[0]); z0=np.append(z0,z0[0])
+    th0=np.append(theta(),theta()[0])
+    t=np.clip((V-V[i0,0])/(1-V[i0,0]),0,1); T=np.ones((NV,1))*th0[None,:]
+    d=np.angle(np.exp(1j*(T+.70*math.pi)))
+    ext=.07+.66*np.exp(-(d/.80)**2)+.018*np.sin(7*T+1)+.012*np.sin(13*T)
+    ph=d*15+2.6*t+1.4*np.sin(3*d+.5)
+    ridge=((1+np.sin(ph))/2)**2.2
+    env=np.sin(math.pi*np.clip(t*.93,0,1))**.8
+    big=nsmooth((ext-.12)/.25)                                        # the folds are deepest where there is most cloth
+    r=r0[None,:]+ext*t**.85*(1+env*.05*np.sin(5*d+3*t))
+    th=T+env*(.050+.025*big)*np.cos(ph)/np.maximum(r,.3)*.6
+    z=.016+np.maximum(z0[None,:]-.016,0)*(1-nsmooth(t/.55))
+    z=z+env*(.040+.085*big)*ridge*(.65+.35*np.sin(4*d+5*t+1))
+    z=z+.034*nsmooth((t-.72)/.28)*np.clip(np.sin(9*d+2.1),0,1)
+    r=r*(1+nsmooth((t-.7)/.3)*(.035*np.sin(11*d+.7)+.018*np.sin(23*d)))      # the edge leaves the floor in places
+    A=np.stack([r*np.cos(th),r*np.sin(th),z],-1)
+    w=nsmooth((V-V[i0,0])/.12)[...,None]
+    return P*(1-w)+A*w
+DRESS=train_folds()
 DRESS=creases()
 def fold_depth(P,view):
     from scipy.ndimage import uniform_filter
     Ps=np.stack([uniform_filter(P[...,k],size=(17,23),mode=('nearest','wrap')) for k in range(3)],-1)
     n=normals(P); n=np.where((((view-P)*n).sum(2)<0)[...,None],-n,n)
-    return np.clip(.62+((P-Ps)*n).sum(2)/.014,0,1)
+    from scipy.ndimage import gaussian_filter
+    return np.clip(.62+gaussian_filter(((P-Ps)*n).sum(2),(2.5,2.5),mode=('nearest','wrap'))/.018,0,1)
 
 def catmull(pts,t):
     n=len(pts)-1; x=np.clip(t,0,1)*n; i=np.minimum(x.astype(int),n-1); s=(x-i)[:,None]
@@ -520,11 +546,23 @@ g=G('sweep'); g.set(Roughness=.92,Specular_IOR_Level=.15); SWEEP=g.m
 geo=g.n('NewGeometry'); sp=g.n('SeparateXYZ'); g.l(geo.outputs['Position'],sp.inputs[0])
 right=g.math('MULTIPLY',g.math('SUBTRACT',sp.outputs['X'],-.9),1/2.6,clamp=True)
 dk=g.math('MULTIPLY',g.math('MULTIPLY',right,right),g.math('MULTIPLY_ADD',right,-2,3))
-mx=g.n('Mix',data_type='RGBA'); g.l(g.math('MULTIPLY',dk,g.value('DARK',0.)),mx.inputs[0]); mx.inputs[6].default_value=(.80,.785,.76,1); mx.inputs[7].default_value=(.43,.405,.385,1); g.l(mx.outputs[2],g.b.inputs['Base Color'])
+mx=g.n('Mix',data_type='RGBA'); g.l(g.math('MULTIPLY',dk,g.value('DARK',0.)),mx.inputs[0]); mx.inputs[6].default_value=(.80,.785,.76,1); mx.inputs[7].default_value=(.60,.575,.55,1)
+sheet=g.math('ADD',sp.outputs['Y'],sp.outputs['Z'])                                   # distance along the floor and up the wall
+across=g.math('SUBTRACT',sp.outputs['X'],g.math('MULTIPLY',sheet,.42))                # every upright bar leans the same way
+soft=g.math('MULTIPLY_ADD',g.math('MULTIPLY',g.math('ADD',sheet,2),1/9,clamp=True),.07,.012)
+def inside(t,a,b): return g.math('MULTIPLY',g.math('DIVIDE',g.math('SUBTRACT',t,a),soft,clamp=True),g.math('DIVIDE',g.math('SUBTRACT',b,t),soft,clamp=True))
+win=g.math('MULTIPLY',inside(across,-3.35,-.72),inside(sheet,-.55,6.6))
+def bar(t,c,w): return g.math('DIVIDE',g.math('SUBTRACT',g.math('ADD',w,soft),g.math('ABSOLUTE',g.math('SUBTRACT',t,c))),soft,clamp=True)
+bars=g.math('MAXIMUM',bar(across,-2.03,.05),g.math('MAXIMUM',bar(sheet,1.55,.06),bar(sheet,3.9,.07)))
+lit_=g.math('MULTIPLY',win,g.math('SUBTRACT',1,bars))
+shade=g.math('SUBTRACT',1,g.math('MULTIPLY',g.math('MULTIPLY',g.math('SUBTRACT',1,lit_),.13),g.value('PANE',0.)))
+tint=g.n('CombineColor')
+for i,c_ in enumerate((1.0,.995,.99)): g.l(g.math('MULTIPLY',shade,c_),tint.inputs[i])
+mu=g.n('Mix',data_type='RGBA',blend_type='MULTIPLY'); mu.inputs[0].default_value=1; g.l(mx.outputs[2],mu.inputs[6]); g.l(tint.outputs[0],mu.inputs[7]); g.l(mu.outputs[2],g.b.inputs['Base Color'])
 SW=g
-prof=[(-30.,0.),(5.0,0.)]+[(5.0+2.5*math.sin(a),2.5*(1-math.cos(a))) for a in np.linspace(0,math.pi/2,24)[1:]]+[(7.5,16.)]
+prof=[(-300.,0.),(13.,0.)]+[(13.+6.*math.sin(a),6.*(1-math.cos(a))) for a in np.linspace(0,math.pi/2,24)[1:]]+[(19.,30.)]
 V_=[]
-for y,z in prof: V_+=[(-20,y,z),(20,y,z)]
+for y,z in prof: V_+=[(-300,y,z),(300,y,z)]
 sweep=mesh('sweep',V_,[(2*i,2*i+1,2*i+3,2*i+2) for i in range(len(prof)-1)],SWEEP)
 wd=bpy.data.worlds.new('w'); sc.world=wd; wd.use_nodes=True; t=wd.node_tree; t.nodes.clear()
 o=t.nodes.new('ShaderNodeOutputWorld'); bg=t.nodes.new('ShaderNodeBackground'); t.links.new(bg.outputs[0],o.inputs[0])
@@ -539,7 +577,7 @@ t.links.new(rp.outputs[0],bg.inputs[0]); bg.inputs[1].default_value=.55
 def area(name,loc,target,sx,sy,power,col):
     l=bpy.data.lights.new(name,'AREA'); l.shape='RECTANGLE'; l.size=sx; l.size_y=sy; l.energy=power; l.color=col
     o=link(name,l); o.location=loc; o.rotation_euler=(Vector(target)-Vector(loc)).to_track_quat('-Z','Y').to_euler(); o.visible_camera=False; o.visible_transmission=False; return o
-sun=bpy.data.lights.new('sun','SUN'); sun.energy=3.6; sun.angle=math.radians(6); sun.color=(1,.95,.88)
+sun=bpy.data.lights.new('sun','SUN'); sun.energy=3.2; sun.angle=math.radians(13); sun.color=(1,.95,.88)
 so=link('sun',sun)
 def aim(o,d): o.rotation_euler=Vector(d).to_track_quat('Z','Y').to_euler()
 aim(so,(-.90,-.28,.34))
@@ -549,24 +587,6 @@ area('strip',(-1.7,-.9,1.3),(0,0,.9),.12,2.0,13,(1,.97,.93))
 g=G('flag',False); em=g.n('Emission'); em.inputs[0].default_value=(.05,.045,.045,1); g.l(em.outputs[0],g.out.inputs[0])
 flag=mesh('flag',[(1.25,-1.6,0),(1.9,-.1,0),(1.9,-.1,2.1),(1.25,-1.6,2.1)],[(0,1,2,3)],g.m,False)
 flag.visible_camera=False; flag.visible_shadow=False; flag.visible_transmission=False
-def gobo():
-    # a tall window of many panes between the sun and the room: only the shadows of its frame are ever seen
-    g=G('gobo',False); d=g.n('BsdfDiffuse'); d.inputs['Color'].default_value=(0,0,0,1); tr=g.n('BsdfTransparent')
-    sd=Vector((-.90,-.28,.34)).normalized(); c=Vector((.1,0,.75))+sd*3.2
-    rt=Vector((0,0,1)).cross(sd).normalized(); up=sd.cross(rt).normalized()
-    geo=g.n('NewGeometry')
-    def along(axis):
-        x=g.n('VectorMath',operation='DOT_PRODUCT'); g.l(geo.outputs['Position'],x.inputs[0]); x.inputs[1].default_value=axis
-        return g.math('SUBTRACT',x.outputs['Value'],c.dot(axis))
-    def bars(t,first,period,half):
-        k=g.math('FRACT',g.math('DIVIDE',g.math('SUBTRACT',t,first-period/2),period))
-        return g.math('LESS_THAN',g.math('ABSOLUTE',g.math('SUBTRACT',k,.5)),half/period)
-    mask=g.math('MAXIMUM',bars(along(rt),-.95,2.7,.11),bars(along(up),-1.02,2.35,.08))
-    g.l(g.mix(g.math('MULTIPLY',mask,g.value('GOBO',0.)),tr.outputs[0],d.outputs[0]),g.out.inputs[0])
-    q=[c+rt*x+up*y for x,y in ((-12,-7),(12,-7),(12,7),(-12,7))]
-    o=mesh('gobo',q,[(0,1,2,3)],g.m,False); o.visible_camera=False; o.visible_diffuse=False; o.visible_glossy=False; o.visible_transmission=False
-    return [o],g
-GOBO,GG=gobo()
 # the window itself: seen only in reflections and through glass
 def window():
     g=G('pane',False); em=g.n('Emission'); em.inputs[0].default_value=(1,.985,.96,1); em.inputs[1].default_value=16.; g.l(em.outputs[0],g.out.inputs[0])
@@ -636,7 +656,7 @@ def setup(f):
         cam.shift_x=0
     else:
         cam.sensor_fit='HORIZONTAL'; cam.lens=lens; cam.shift_x=float(SHIFT(f))
-    close=step(f,45,53)*(1-step(f,66,83)); quat=None
+    close=step(f,45,53)*(1-step(f,68,92)); quat=None
     if close>0:
         Rb=ribbon(f); i=int(.52*(NV-1)); j=NU//2
         p=Vector(Rb[i,j]); tv=(Vector(Rb[i+6,j])-Vector(Rb[i-6,j])).normalized(); tu=(Vector(Rb[i,j+12])-Vector(Rb[i,j-12])).normalized()
@@ -648,7 +668,8 @@ def setup(f):
     if close>0:                                                  # roll so that the lower end of the ribbon is on the left
         right=q@Vector((1,0,0)); up=q@Vector((0,1,0))
         roll=math.atan2(-tv.dot(up),-tv.dot(right))
-        q=q@Matrix.Rotation(roll*close,3,'Z').to_quaternion()
+        turn=step(f,45,53)*(1-step(f,64,81))          # level again before the stand comes into view
+        q=q@Matrix.Rotation(roll*turn,3,'Z').to_quaternion()
     co.rotation_euler=q.to_euler()
     cam.dof.focus_distance=dist-(.006 if f<20 else 0); cam.dof.aperture_fstop=math.exp(float(FST(f)))
     # cloth
@@ -665,18 +686,18 @@ def setup(f):
     k=step(f,22,34); BD.t.nodes['GLOWIN'].outputs[0].default_value=.06*(1-k)+.05*k
     BD.t.nodes['DENS'].outputs[0].default_value=140*(1-.45*k)
     show(rod,f<40); show(film,f<40)
+    for o_ in (bead,rod,film): o_.visible_glossy=f>=22
     for p in PANES: show(p,f<52)
     cf=step(f,27,34); show(CARD,cf<1); CG.t.nodes['CFADE'].outputs[0].default_value=cf
     # water
-    P,lift=water_points(f); setco(water,P); wf=step(f,69,84); WM.t.nodes['WFADE'].outputs[0].default_value=wf; show(water,wf<.999)
+    P,lift=water_points(f); setco(water,P); wf=step(f,64,74); WM.t.nodes['WFADE'].outputs[0].default_value=wf; show(water,wf<.999)
     cp,con=crown_points(f); show(crown,con)
     if con: setco(crown,cp)
     spray(f); bubbles(f)
-    up=step(f,68,90)
+    up=step(f,76,92)
     for o,z0 in zip(STAND,STANDZ): show(o,up>0); o.location.z=z0-1.75*(1-up)
     show(sweep,True); show(flag,f>=50)
-    k=step(f,78,104); SW.t.nodes['DARK'].outputs[0].default_value=k; GG.t.nodes['GOBO'].outputs[0].default_value=.8*k
-    for o in GOBO: show(o,k>0)
+    k=step(f,78,104); SW.t.nodes['DARK'].outputs[0].default_value=k; SW.t.nodes['PANE'].outputs[0].default_value=k
 
 def note_bead(path,f):
     # where the bead is in the picture, for the glint added in grade.py
@@ -684,6 +705,15 @@ def note_bead(path,f):
     q=world_to_camera_view(sc,co,bead.location); r=world_to_camera_view(sc,co,bead.location+co.matrix_world.to_3x3()@Vector((.027,0,0)))
     json.dump({'x':q.x,'y':1-q.y,'r':abs(r.x-q.x),'glint':step(f,103,117)},open(path,'w'))
 
+def scene_time(f): return float(np.interp(f,[0,5,19,24,30,119],[0,10,24,27,30,119]))
+CROSS=(25,29)
+def eye_height(z):
+    # keep looking at the same point, with the eye just over or just under the water
+    tgt=co.location+(co.matrix_world.to_3x3()@Vector((0,0,-1)))*cam.dof.focus_distance
+    bpy.context.view_layer.update()
+    tgt=co.location+(co.rotation_euler.to_matrix()@Vector((0,0,-1)))*cam.dof.focus_distance
+    pos=Vector((co.location.x,co.location.y,z)); d=tgt-pos
+    co.location=pos; co.rotation_euler=d.to_track_quat('-Z','Y').to_euler(); cam.dof.focus_distance=d.length
 def by_hand():
     a=[float(x) for x in arg('cam','').split(',')]
     tgt=Vector(a[:3]); off=Vector(a[3:6]); co.location=tgt+off; co.rotation_euler=(-off).to_track_quat('-Z','Y').to_euler()
@@ -697,8 +727,12 @@ os.makedirs(OUT,exist_ok=True)
 for f in frames():
     fp=os.path.abspath(f'{OUT}/f{f:03d}.png')
     if os.path.exists(fp) and arg('frames','0')=='all': continue
-    t0=time.time(); setup(f)
+    t0=time.time(); t=scene_time(f); setup(t)
     if arg('cam',''): by_hand()
+    cross=CROSS[0]<=f<=CROSS[1] and not arg('cam','')
+    if cross: eye_height(ZW+.050)
     sc.render.filepath=fp; bpy.ops.render.render(write_still=True)
-    note_bead(fp[:-4]+'.json',f)
+    if cross:                                                     # the same moment from under the surface; grade.py joins the two
+        setup(t); eye_height(ZW-.045); sc.render.filepath=fp[:-4]+'_under.png'; bpy.ops.render.render(write_still=True)
+    note_bead(fp[:-4]+'.json',t)
     print('frame',f,round(time.time()-t0,1),'s',flush=True)

@@ -10,12 +10,12 @@ def nsmooth(t): t=np.clip(t,0,1); return t*t*(3-2*t)
 def wrap(a): return np.angle(np.exp(1j*a))
 
 # torso form: height, half width (x), half depth (y)
-TZ=np.array([.84,.90,.96,1.02,1.08,1.15,1.22,1.29,1.35,1.41,1.45,1.48,1.50,1.53,1.60])
-TA=np.array([.150,.165,.160,.132,.112,.124,.142,.150,.162,.176,.160,.108,.062,.042,.040])
-TB=np.array([.105,.122,.118,.098,.086,.098,.120,.112,.100,.086,.072,.056,.046,.040,.038])
+TZ=np.array([.74,.79,.84,.90,.96,1.02,1.08,1.15,1.22,1.29,1.35,1.41,1.45,1.48,1.50,1.53,1.60])
+TA=np.array([.118,.150,.160,.165,.160,.132,.112,.124,.142,.150,.162,.176,.160,.108,.062,.042,.040])
+TB=np.array([.088,.110,.118,.122,.118,.098,.086,.098,.120,.112,.100,.086,.072,.056,.046,.040,.038])
 def torso_r(th,z):
     from scipy.interpolate import PchipInterpolator as P
-    a=P(TZ,TA)(np.clip(z,.84,1.6)); b=P(TZ,TB)(np.clip(z,.84,1.6))
+    a=P(TZ,TA)(np.clip(z,.74,1.6)); b=P(TZ,TB)(np.clip(z,.74,1.6))
     return 1/np.sqrt((np.cos(th)/a)**2+(np.sin(th)/b)**2)
 
 SEAM=math.pi/2           # the seam is at the back
@@ -61,12 +61,12 @@ def start_shape():
     return P,T,V,pin
 
 def build_form(seg=96):
-    z=np.linspace(.84,1.585,90); th=np.linspace(0,2*math.pi,seg,endpoint=False)
+    z=np.linspace(.74,1.585,100); th=np.linspace(0,2*math.pi,seg,endpoint=False)
     V=[]
     for zz in z:
         r=torso_r(th,np.full_like(th,zz))
         k=1.0
-        if zz<.855: k=.8+.2*(zz-.84)/.015
+        if zz<.77: k=.55+.45*math.sin((zz-.74)/.03*math.pi/2)
         V+= [(k*a*math.cos(t),k*a*math.sin(t),zz) for a,t in zip(r,th)]
     F=[]
     for i in range(len(z)-1):
