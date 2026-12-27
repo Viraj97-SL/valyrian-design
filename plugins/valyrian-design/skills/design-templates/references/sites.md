@@ -53,3 +53,19 @@ To make it yours:
 - Set the base price and base lead time in the update function.
 - Connect the form to your own booking or email service; the sample sends nothing.
 - Replace every price, specification, address and hour. All are sample data.
+
+## `small-hotel`
+
+**Ninesill: a nine-room hotel by the sea** (Hotel and hospitality). One room, one day: the same window and bed at dawn, midday, late afternoon and by lamp-light, with what a guest could do in each.
+
+Use it for: A small hotel, guesthouse or retreat where the rooms and the light are the reason to come.
+
+Sections: The day (four hours of one room); Choose a room and dates, with a total; The bedside lamp; Room details; The walls; Breakfast; Getting here, access, arrival and cancelling; Footer.
+
+To make it yours:
+
+- Render or photograph one viewpoint at four hours. Lock the camera so only the light changes.
+- Replace the room list, rates, weekend supplement and town tax in the ROOMS and TYPES tables.
+- Replace the invented availability function with the real booking system's answer, and take prices and totals from the server.
+- Replace the address, telephone, email, access facts, hours and cancellation terms with checked ones.
+- Change the four hour colours to match the new pictures, then check text contrast again.

@@ -18,6 +18,7 @@ Start here. Each is a complete site built around pictures that look photographed
 | `ai-software` | AI software: contract reading | Every answer comes with its line: the software is shown as real paper, with a brass marker round the sentence each answer came from. |
 | `engineer-portfolio` | Personal portfolio, AI and machine learning engineering | Each project is an instrument on a workbench in morning light, and one of them works: you move the gate on a sorting tray and the errors are counted again from the beads. |
 | `independent-watchmaker` | Independent watchmaking | The page is one watch taken apart: each section goes a layer deeper, from the finished face to the balance wheel, then the visitor puts it back together. |
+| `small-hotel` | Hotel and hospitality | One room, one day: the same window and bed at dawn, midday, late afternoon and by lamp-light, with what a guest could do in each. |
 <!-- sites:end -->
 
 The words, prices and people in them are samples. Render or photograph new pictures for a real client (`design-cinema` explains how), because the pictures are what makes them work.
