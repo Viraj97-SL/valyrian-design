@@ -131,6 +131,7 @@ KB is the piece's own files. Pieces marked three.js share one more file of about
 | `contact-sheet` | Gallery | Picture gallery for choosing favourites | 72 |  | yes |
 | `slide-drawer` | Gallery | Picture gallery you search and leaf through | 82 |  | yes |
 | `turning-slats` | Gallery | Before and after comparison | 140 |  | yes |
+| `hours-footer` | Footer | A footer that shows whether you are open, by your own clock | 253 |  |  |
 | `ink-colophon` | Footer | A colophon that hands over the site colours and says what can be read on them | 95 |  |  |
 | `tide-footer` | Footer | A footer for a place that lives by the tide: the water stands at its height now | 164 |  |  |
 | `lost-signpost` | Empty state | A 404 page that guesses which page was meant | 204 |  |  |
