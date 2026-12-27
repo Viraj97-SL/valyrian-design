@@ -1,0 +1,69 @@
+{
+ "from": 1800,
+ "to": 2000,
+ "events": [
+  {
+   "y": 1804,
+   "side": "up",
+   "rise": 190,
+   "title": "The harbour wall is finished",
+   "note": "Stone from the north quarry"
+  },
+  {
+   "y": 1824,
+   "side": "down",
+   "rise": 70,
+   "title": "First ferry",
+   "note": "Two crossings a day"
+  },
+  {
+   "y": 1847,
+   "side": "up",
+   "rise": 90,
+   "title": "The lamp house is lit",
+   "note": "Oil, trimmed by hand"
+  },
+  {
+   "y": 1866,
+   "side": "down",
+   "rise": 196,
+   "title": "Fish market opens",
+   "note": "Every weekday at six"
+  },
+  {
+   "y": 1889,
+   "side": "up",
+   "rise": 190,
+   "title": "The railway arrives",
+   "note": "Goods first, then people"
+  },
+  {
+   "y": 1918,
+   "side": "down",
+   "rise": 70,
+   "title": "A school for both villages",
+   "note": "Forty-one pupils"
+  },
+  {
+   "y": 1942,
+   "side": "up",
+   "rise": 90,
+   "title": "The great flood",
+   "note": "The low street is rebuilt"
+  },
+  {
+   "y": 1968,
+   "side": "down",
+   "rise": 196,
+   "title": "The last working boat",
+   "note": "Kept in the net loft"
+  },
+  {
+   "y": 1992,
+   "side": "up",
+   "rise": 190,
+   "title": "The museum opens",
+   "note": "In the old lamp house"
+  }
+ ]
+}

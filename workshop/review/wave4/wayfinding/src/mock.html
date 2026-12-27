@@ -1,0 +1,80 @@
+<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wayfinding, stage one looks</title>
+<style>
+@font-face{font-family:is;src:url(/plugins/valyrian-design/skills/design-library/fonts/instrumentsans.woff2);font-weight:400 700}@font-face{font-family:ise;src:url(/plugins/valyrian-design/skills/design-library/fonts/instrumentserif.woff2)}
+@font-face{font-family:lit;src:url(/plugins/valyrian-design/skills/design-library/fonts/literata.woff2);font-weight:300 800}@font-face{font-family:jb;src:url(/plugins/valyrian-design/skills/design-library/fonts/jetbrainsmono.woff2);font-weight:300 800}
+@font-face{font-family:zs;src:url(/plugins/valyrian-design/skills/design-library/fonts/zillaslab-400.woff2)}@font-face{font-family:zs;src:url(/plugins/valyrian-design/skills/design-library/fonts/zillaslab-700.woff2);font-weight:700}
+@font-face{font-family:fig;src:url(/plugins/valyrian-design/skills/design-library/fonts/figtree.woff2);font-weight:300 900}@font-face{font-family:ys;src:url(/plugins/valyrian-design/skills/design-library/fonts/youngserif.woff2)}
+@font-face{font-family:ss;src:url(/plugins/valyrian-design/skills/design-library/fonts/sourceserif4.woff2);font-weight:300 800}@font-face{font-family:hk;src:url(/plugins/valyrian-design/skills/design-library/fonts/hankengrotesk.woff2);font-weight:300 800}
+*{box-sizing:border-box;margin:0;padding:0}body{overflow:hidden;color:#22211e;-webkit-font-smoothing:antialiased}
+#s{position:relative;width:100vw;height:100vh;background-size:100% 100%}
+.a{position:absolute}ul,ol{list-style:none}.k{font:500 12px jb;border:1px solid currentColor;border-radius:4px;padding:1px 6px;opacity:.85}
+</style><div id="s"></div><script type="module">
+const q=new URLSearchParams(location.search),s=q.get('s'),d=q.get('f')==='d',P=q.get('p');
+const S=document.getElementById('s');S.style.backgroundImage=`url(${P}/${s}-${d?'d':'m'}.png)`;
+const at=(x,y,w,html,style='')=>S.insertAdjacentHTML('beforeend',`<div class="a" style="left:${x}px;top:${y}px;${w?`width:${w}px;`:''}${style}">${html}</div>`);
+const SITE=[['Borrow','Books and more, free with a card',['Join the library','Renew a loan','Reserve a title','Fees and charges','E-books','Audiobooks','Large print','Home delivery','Lost card','Films and music','Newspapers','Request a purchase']],
+['Visit','Two buildings, open six days',['Opening hours','Getting here','Step-free access','Book a room','Study desks','Printing and copying','Café','Cloakroom','Lost property','Quiet hours','Assistance dogs','Visit as a group']],
+['Learn','Courses, clubs and help',['Computer help','Language circle','Family history','Job seekers','Reading groups','Writing club','Local archive','Maps collection','Talks','Exam space','Databases','Teachers']],
+['Children','For babies to teenagers',['Rhyme time','Story hour','Homework club','Summer reading','Teen shelf','School visits','Young volunteers','Sensory morning','Craft table','Code club','Board games','Parents’ guide']],
+['About','Who runs it and how',['Contact us','Staff and roles','Volunteer','Give books','Friends group','Annual report','Policies','Privacy','Complaints','Work here','News','History of the building']]];
+if(s==='menu'){
+ const brand=(x,y,fs)=>at(x,y,0,'Alderbank Library <span style="font:500 11px is;letter-spacing:.08em;text-transform:uppercase;opacity:.75">sample</span>',`font:${fs}px/1 ise;white-space:nowrap`);
+ if(d){brand(52,30,30);at(380,34,0,SITE.map((x,i)=>`<span style="margin-right:34px;font-weight:600;${i==1?'border-bottom:2px solid;padding-bottom:6px':''}">${x[0]}</span>`).join(''),'font:16px is');
+  at(1116,26,284,'<span style="float:right" class="k">/</span>Search all 60 pages','font:15px is;background:#f4efe3;border-radius:8px;padding:11px 14px;box-shadow:0 1px 3px #0003');
+  SITE.forEach((c,i)=>at(40+272*i+28,142,220,`<h2 style="font:36px/1 ise">${c[0]}</h2><p style="font:13px/1.35 is;margin:8px 0 14px;color:#4c493f;height:36px">${c[1]}</p><ul style="font:500 15.5px/1 is">${c[2].map((p,j)=>`<li style="padding:12.5px 0;border-top:1px solid #0000001c">${i==1&&j==0?'<b style="background:linear-gradient(transparent 62%,#e9c46a 62%)">'+p+'</b>':p}</li>`).join('')}</ul>`,`transform:skewY(${i%2?3:-3}deg);transform-origin:center`));
+  at(52,786,0,'<b>Open today until 19:00</b> at both buildings (sample hours)','font:15px is;color:#17231b');at(1100,786,300,'<span class="k">Esc</span> folds the menu away','font:14px is;text-align:right;color:#17231b');
+ }else{brand(20,26,27);at(306,20,66,'Close','font:600 15px is;text-align:center;background:#f4efe3;border-radius:8px;padding:12px 0;box-shadow:0 1px 3px #0003');
+  const head=(y,n,o)=>at(34,y,322,`<span style="font:32px/1 ise">${n}</span><span style="float:right;font:500 14px/32px is">${o?'close −':'12 pages +'}</span>`);
+  head(92,'Borrow');head(158,'Visit',1);
+  at(34,208,322,`<ul style="font:500 15.5px/1.2 is;display:grid;grid-template-columns:1fr 1fr;column-gap:16px">${SITE[1][2].map((p,j)=>`<li style="height:68px;display:flex;align-items:center;border-top:1px solid #0000001c">${j?p:'<b style="background:linear-gradient(transparent 62%,#e9c46a 62%)">'+p+'</b>'}</li>`).join('')}</ul>`);
+  head(656,'Learn');head(720,'Children');head(784,'About');}
+}
+if(s==='search'){
+ const x=d?400:34,w=d?640:322,y=d?136:88;
+ const m=t=>t.replace(/\[(.+?)\]/g,'<b style="background:linear-gradient(transparent 58%,#f2cf5b 58%);font-weight:700">$1</b>');
+ at(x,y,w,`<div style="font:600 12px jb;letter-spacing:.08em;text-transform:uppercase;color:#5d584c">Search 60 pages</div>`);
+ at(x,y+30,w,`<div style="font:400 ${d?44:29}px/1.3 jb;letter-spacing:-.01em;border-bottom:2px solid #22211e;padding-bottom:${d?14:10}px;white-space:nowrap">op<span class="del">n</span>ening ho<span class="ins"></span>rs<span style="display:inline-block;width:2px;height:1em;background:#22211e;vertical-align:-.12em;margin-left:2px"></span></div>`);
+ const st=document.createElement('style');st.textContent=`.del,.ins{position:relative;color:#a8261a}.del:after{content:'';position:absolute;left:8%;right:8%;top:52%;border-top:3.5px solid #22211e;transform:rotate(-58deg);left:-4%;right:-4%}.ins:after{content:'u';position:absolute;left:-.32em;top:-.72em;font:italic 600 .62em lit}.ins:before{content:'‸';position:absolute;left:-.3em;top:.42em}`;document.head.append(st);
+ at(x,y+(d?118:96),w,`Showing <b>opening hours</b>. <span style="color:#a8261a">2 slips mended: one extra “n”, one missing “u”.</span>`,`font:${d?16:14}px/1.45 lit`);
+ const R=[['[Opening hours]','Visit','Both buildings, holidays and late evenings'],['Quiet [hours]','Visit','Low light and no events, Wednesday mornings'],['[Opening] a card','Borrow · Join the library','What to bring the first time'],['Home delivery [hours]','Borrow','When the van calls']];
+ at(x,y+(d?178:164),w,`<ol>${R.map((r,i)=>`<li style="padding:${d?'18px 16px':'15px 10px'};margin:0 ${d?-16:-10}px;border-radius:8px;${i?'border-top:1px solid #0000001a':'background:#22211e;color:#f6f2e8'}"><div style="font:500 ${d?22:19}px/1.25 lit">${i?m(r[0]):r[0].replace(/[\[\]]/g,'')}${i?'':'<span class="k" style="float:right">Enter</span>'}</div><div style="font:${d?14:13}px/1.45 lit;margin-top:5px;opacity:.85">${r[1]} <span style="opacity:.6">/</span> ${r[2]}</div></li>`).join('')}</ol>`);
+ at(x,d?720:642,w,d?'<span class="k">↑</span> <span class="k">↓</span> move &nbsp; <span class="k">Enter</span> open &nbsp; <span class="k">Esc</span> close <span style="float:right">Sample pages</span>':'Tap a page to open it. Sample pages.','font:13px lit;color:#4c483f');
+}
+if(s==='rule'){
+ const T=await(await fetch('timeline.json')).json(),f=y=>(y-T.from)/(T.to-T.from);
+ let g='';
+ if(d){const a=80,b=1360;for(let y=1800;y<=2000;y+=2){const x=a+f(y)*(b-a),h=y%50==0?30:y%10==0?20:10;g+=`<path d="M${x} 421v${h}M${x} 535v${-h*.55}" stroke="#2a1a08" stroke-width="${y%50?1:1.8}"/>`;if(y%20==0)g+=`<text x="${x}" y="486" font-size="19" font-weight="700" text-anchor="${y==1800?'start':y==2000?'end':'middle'}" fill="#2a1a08">${y}</text>`;}
+  S.insertAdjacentHTML('beforeend',`<svg class="a" width="1440" height="900" style="left:0;top:0;font-family:zs">${g}</svg>`);
+  at(54,40,700,'<h1 style="font:700 40px/1.1 zs">Two hundred years of a harbour</h1><p style="font:17px/1.5 zs;opacity:.85;margin-top:8px">Drawn to scale: the space between two tags is the time between them. Sample history.</p>','color:#f3ead8');
+  at(1100,48,286,'<span style="background:#f3ead8;color:#20241f;border-radius:6px;padding:9px 14px;display:inline-block">200 years</span><span style="padding:9px 14px;display:inline-block">50 years</span><span style="padding:9px 14px;display:inline-block">10 years</span>','font:700 15px zs;color:#f3ead8;text-align:right');
+  for(const e of T.events){const x=a+f(e.y)*(b-a),up=e.side=='up',end=up?420-e.rise:536+e.rise,cx=Math.min(Math.max(x-96,24),1440-216);
+   at(cx,up?end-74:end+2,192,`<b style="font-size:19px">${e.y}</b><div style="font-size:14px;line-height:1.2">${e.title}</div><div style="font-size:12px;color:#5b5446">${e.note}</div>`,'font-family:zs;height:72px;padding:5px 9px')}
+  at(54,852,1330,'Drag the rule to move along it. Arrow keys step from one event to the next.','font:15px zs;color:#f3ead8;opacity:.85');
+ }else{const a=96,b=800;for(let y=1800;y<=2000;y+=5){const py=a+f(y)*(b-a),w=y%50==0?20:y%10==0?14:8;g+=`<path d="M21 ${py}h${w}" stroke="#2a1a08" stroke-width="${y%50?1:1.8}"/>`;if(y%50==0)g+=`<text transform="translate(58 ${py}) rotate(-90)" font-size="13" font-weight="700" text-anchor="${y==1800?'end':y==2000?'start':'middle'}" fill="#2a1a08">${y}</text>`}
+  S.insertAdjacentHTML('beforeend',`<svg class="a" width="390" height="844" style="left:0;top:0;font-family:zs">${g}</svg>`);
+  at(20,18,350,'<h1 style="font:700 23px/1.15 zs">Two hundred years of a harbour</h1><p style="font:13px zs;opacity:.85">Drawn to scale. Sample history.</p>','color:#f3ead8');
+  for(const e of T.events){const py=a+f(e.y)*(b-a);at(100,py-28,270,`<b style="font-size:17px;float:left;width:48px;line-height:46px">${e.y}</b><div style="margin-left:54px"><div style="font-size:14px;line-height:1.3">${e.title}</div><div style="font-size:12px;color:#5b5446">${e.note}</div></div>`,'font-family:zs;height:56px;padding:5px 9px')}}
+}
+if(s==='map'){
+ const pins=await(await fetch(`${P}/map-${d?'d':'m'}.png.json`)).json();
+ const N=[['Ferry slip','Boats on the hour','Open now'],['North light','Climb 96 steps','Until 17:00'],['Saltpan café','Soup and bread','Until 15:00'],['Otter hide','Bring quiet shoes','Always open'],['Ridge hut','Water and a stove','Always open'],['South beach','No lifeguard','Tides matter']];
+ pins.forEach((p,i)=>at(p[0]+(d?14:10),p[1]-(d?13:10),0,d?N[i][0]:String(i+1),`font:700 ${d?14:11}px/1 fig;background:${i?'#fbf8f1':'#22211e'};color:${i?'#22211e':'#fff'};padding:${d?'6px 9px':'3px 5px'};border-radius:5px;box-shadow:0 2px 5px #0005;white-space:nowrap`));
+ const row=(n,i)=>`<li style="display:flex;gap:14px;padding:${d?'15px 14px':'10px 10px'};border-radius:10px;${i?'border-top:1px solid #0000001a':'background:#22211e;color:#fbf8f1'}"><b style="font:${d?22:18}px ys;width:18px">${i+1}</b><div style="flex:1"><div style="font:${d?20:17}px/1.25 ys">${n[0]}</div><div style="font:${d?14:13}px/1.5 fig;opacity:.85">${n[1]}</div></div><div style="font:600 13px/2 fig">${n[2]}</div></li>`;
+ if(d){at(980,82,420,'<h1 style="font:36px/1.1 ys">Six places on the island</h1><p style="font:15px/1.5 fig;margin:10px 0 18px;color:#4c483f">Choose a place in the list or on the model. Sample island: not a real map, so do not steer by it.</p><ul>'+N.map(row).join('')+'</ul>');}
+ else{at(12,18,366,'<h1 style="font:24px/1.2 ys">Six places on the island</h1><p style="font:12px fig;color:#4c483f">A sample island, not a real map.</p>');at(8,452,374,'<ul>'+N.slice(0,6).map(row).join('')+'</ul>');}
+}
+if(s==='stitch'){
+ const C=[['Why bread needs time',2],['Flour and water',4],['The starter',5],['Folding, not kneading',3],['The long cold night',4],['Shaping',2],['The oven',3],['When it goes wrong',4]];
+ const body=`<h1 style="font:600 ${d?44:28}px/1.1 ss;margin-bottom:14px">A slow loaf</h1>`;
+ const p=t=>`<p style="margin:0 0 14px">${t}</p>`,h=t=>`<h2 style="font:600 ${d?25:21}px/1.2 ss;margin:${d?24:18}px 0 10px">${t}</h2>`;
+ const text=h('Folding, not kneading')+p('A wet dough will not be bullied. Wet your hand, take one edge, stretch it up and lay it over the middle. Turn the bowl and do it again until you have been all the way round.')+p('Then leave it alone. Half an hour of rest does more than ten minutes of work, because the flour goes on drinking and the strands find each other without you.')+p('Do this four times. By the last, the dough should feel like one thing, and it should hold a dome for a moment before it slumps.')+h('The long cold night')+p('Cover the bowl and put it in the fridge. Cold slows the yeast far more than it slows the souring, so the flavour goes on building while the rise waits for you.');
+ if(d){at(220,96,276,'<div style="font:700 12px hk;letter-spacing:.1em;text-transform:uppercase;color:#5d5444">Contents · 27 min read</div>','text-align:right');
+  let y=150;for(let i=0;i<C.length;i++){const [n,m]=C[i],hh=m/27*690,now=y<=457&&y+hh>457,done=y+hh<=457;at(220,y-3,276,`<div style="font:${now?800:done?500:400} 16px/1.25 hk;color:${now?'#8c1d13':'#22211e'}">${n}</div><div style="font:12px hk;color:#655c4c">${now?'you are here, 1 min left':done?'read':m+' min'}</div>`,'text-align:right');y+=hh}
+  at(650,92,590,body+`<div style="font:19px/1.62 ss">${text}</div>`);
+  at(220,852,276,'12 minutes left','font:700 15px hk;text-align:right');
+ }else{at(18,18,354,'<div style="float:right;font:600 14px hk;border:1.5px solid;border-radius:8px;padding:8px 12px">Contents</div><div style="font:800 16px/1.3 hk;color:#8c1d13">Folding, not kneading</div><div style="font:13px hk;color:#5d5444">12 min left of 27</div>');
+  at(22,134,346,body+`<div style="font:17px/1.6 ss">${text}</div>`)}
+}
+await document.fonts.ready;window.ready=1;
+</script></html>
