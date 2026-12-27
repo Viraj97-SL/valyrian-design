@@ -4,6 +4,7 @@
 #   python scene.py --frames all --out raw/d --w 1280 --h 720
 #   python scene.py --frames all --out raw/m --w 576 --h 1024
 #   python grade.py raw/d frames/d
+# (render.sh runs both renders and carries on after a stop)
 # Units are metres (the drop is drawn large). z is up. The camera looks along +y. f is the film frame, 0 to 119.
 import bpy, math, sys, os, time, json
 import numpy as np
@@ -112,6 +113,8 @@ def cloth_mat():
     tone=rgb(g.math('MULTIPLY',g.math('SUBTRACT',streak,.5),.22,clamp=True),tone,bright)
     g.l(tone,b.inputs['Base Color'])
     g.l(g.math('MULTIPLY_ADD',streak,.12,.39),b.inputs['Roughness'])
+    hp=g.n('NewGeometry'); hs=g.n('SeparateXYZ'); g.l(hp.outputs['Position'],hs.inputs[0])
+    g.l(g.math('MULTIPLY_ADD',g.math('MULTIPLY',g.math('SUBTRACT',hs.outputs['Z'],.05),4,clamp=True),.50,.35),b.inputs['Anisotropic'])
     st=DYE[1] if DYE else (1,.30,.16)
     b.inputs['Sheen Tint'].default_value=(*st,1); b.inputs['Specular Tint'].default_value=(*(DYE[1] if DYE else (1,.34,.20)),1)
     tan=g.n('Tangent',direction_type='UV_MAP',uv_map='uv'); g.l(tan.outputs[0],b.inputs['Tangent'])
@@ -639,9 +642,9 @@ DIST=key([(k[0],math.log(np.linalg.norm(k[2]))) for k in CAM]); LENS=key([(k[0],
 cam=bpy.data.cameras.new('c'); co=link('cam',cam); sc.camera=co; cam.sensor_width=36; cam.dof.use_dof=True; cam.clip_start=.01; cam.clip_end=200
 SHIFT=key([(0,0),(50,0),(75,-.02),(100,-.13),(119,-.155)])
 # tall pictures: the same path, framed again (distance, lens, height of the look point)
-TDIST=key([(0,1.0),(46,1.0),(60,1.10),(88,.82),(119,.70)])
-TX=key([(0,0),(75,0),(119,.17)])
-TRISE=key([(0,0),(60,0),(90,.04),(119,.10)])
+TDIST=key([(0,1.0),(46,1.0),(60,1.10),(83,.84),(90,.95),(96,.90),(108,.84),(119,.82)])
+TX=key([(0,0),(83,0),(90,-.18),(96,-.34),(119,-.34)])
+TRISE=key([(0,0),(60,0),(86,0),(96,-.14),(119,-.19)])
 
 lit=bpy.data.collections.new('lit'); sc.collection.children.link(lit)
 for o in list(sc.collection.objects):
@@ -726,7 +729,7 @@ def frames():
 os.makedirs(OUT,exist_ok=True)
 for f in frames():
     fp=os.path.abspath(f'{OUT}/f{f:03d}.png')
-    if os.path.exists(fp) and arg('frames','0')=='all': continue
+    if '--skip' in argv and os.path.exists(fp) and os.path.exists(fp[:-4]+'.json') and (not CROSS[0]<=f<=CROSS[1] or os.path.exists(fp[:-4]+'_under.png')): continue
     t0=time.time(); t=scene_time(f); setup(t)
     if arg('cam',''): by_hand()
     cross=CROSS[0]<=f<=CROSS[1] and not arg('cam','')
