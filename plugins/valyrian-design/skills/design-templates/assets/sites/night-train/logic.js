@@ -21,9 +21,17 @@
     return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
   };
 
-  // How much of the night and dawn pictures to lay over the dusk one, at minute `at`.
+  // At minute `at`, how much of each later picture lies over the one before it.
+  // The window has dusk, night, dawn and morning. The cabin also dims to a reading light, then to moonlight.
   const ramp = (x, a, b) => Math.max(0, Math.min(1, (x - a) / (b - a)));
-  const light = (at) => ({ night: ramp(at, 150, 270), dawn: ramp(at, 500, 590) });
+  const light = (at) => ({
+    night: ramp(at, 150, 265),
+    late: ramp(at, 140, 200), // after 22:00 only the reading light
+    moon: ramp(at, 340, 420), // by 02:45 that is off too
+    dawn: ramp(at, 500, 585),
+    morning: ramp(at, 645, 712), // the sea and the sun
+    rain: Math.min(ramp(at, 215, 265), 1 - ramp(at, 330, 385)),
+  });
 
   const TYPES = {
     lower: { name: 'Lower berth', price: 68, sleeps: 1, note: 'Shared twin cabin. The window is beside your pillow.' },
@@ -77,7 +85,9 @@
     worst: Math.max(...late),
   });
 
-  const api = { DEPART, RUN, STOPS, TYPES, WEEKEND, COACHES, LAYOUT, LATE, BANDS, clock, light, berths, taken, isWeekend, fare, refund, record };
+  const STEP_FREE = 7; // the cabin that is level with the platform, in both coaches
+
+  const api = { STEP_FREE, DEPART, RUN, STOPS, TYPES, WEEKEND, COACHES, LAYOUT, LATE, BANDS, clock, light, berths, taken, isWeekend, fare, refund, record };
   if (typeof module === 'object' && module && module.exports) module.exports = api;
   else root.Lampwick = api;
 })(this);

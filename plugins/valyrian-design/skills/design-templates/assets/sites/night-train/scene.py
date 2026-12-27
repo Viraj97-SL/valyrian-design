@@ -3,7 +3,7 @@
   python scene.py --shot cabin --hour dusk --w 1600 --h 1000 --spp 96 --out /tmp/renders
 
 Shots: cabin cabin_tall (PNG, the window left clear), side tray, views (the land outside, no Blender render)
-Hours: dusk night dawn
+Cabin hours: dusk late moon dawn morning. The land is painted for dusk, night, dawn and morning.
   python scene.py --shot pack --out /tmp/renders     turns the renders in --out into images/*.webp
 Needs bpy 5.3, numpy and pillow. One scene unit is one metre.
 """
@@ -23,7 +23,7 @@ from PIL import Image, ImageDraw, ImageFilter
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--shot", required=True)
-ap.add_argument("--hour", default="dusk", choices=["dusk", "night", "dawn"])
+ap.add_argument("--hour", default="dusk", choices=["dusk", "late", "moon", "dawn", "morning"])
 ap.add_argument("--w", type=int, default=800)
 ap.add_argument("--h", type=int, default=500)
 ap.add_argument("--spp", type=int, default=48)
@@ -82,86 +82,254 @@ def vgrad(h, stops):
 
 HOURS = {
     "dusk": dict(sky=[(0, "#1b2850"), (.32, "#48568a"), (.48, "#b9788a"), (.57, "#f3a068"), (.63, "#ffd08a"), (1, "#ffd08a")],
-                 cloud="#5a4a72", lit="#ffb27a", haze="#c98d86", land="#1a1c2e", water=0.82, sun=(0.63, "#ffdca0", 1.0), stars=0.0),
+                 cloud="#5a4a72", lit="#ffb27a", haze="#b98590", land="#161a2b", water=.86, sun=(.63, .575, "#ffd9a0", 1.0, False),
+                 stars=False, rim="#ff9f6b", glow="#ffc478", lamps=1.0, green="#232a33"),
     "night": dict(sky=[(0, "#050a1c"), (.4, "#10204a"), (.6, "#2b4478"), (1, "#2b4478")],
-                  cloud="#0b1430", lit="#52689a", haze="#24375f", land="#050912", water=0.7, sun=None, stars=1.0),
-    "dawn": dict(sky=[(0, "#6f93c2"), (.3, "#a9c0da"), (.47, "#efd0cb"), (.57, "#ffd9b8"), (.63, "#fff0d2"), (1, "#fff0d2")],
-                 cloud="#9d97b8", lit="#ffd2bc", haze="#d9ccd2", land="#2f3d52", water=0.92, sun=(0.3, "#fff3d8", 0.8), stars=0.0),
+                  cloud="#0b1430", lit="#52689a", haze="#223a66", land="#040810", water=.74, sun=None,
+                  stars=True, rim="#8fb0e8", glow="#b9d0ff", lamps=1.0, green="#07101a"),
+    "dawn": dict(sky=[(0, "#5f86bc"), (.3, "#9db8d8"), (.47, "#e9c9cc"), (.57, "#ffd2b0"), (.63, "#ffeacc"), (1, "#ffeacc")],
+                 cloud="#8b86ab", lit="#ffc4ae", haze="#cfc3d0", land="#2b3a4e", water=.93, sun=(.30, .59, "#fff0d0", .7, False),
+                 stars=False, rim="#ffd0b0", glow="#fff0d8", lamps=.35, green="#34465a"),
+    "morning": dict(sky=[(0, "#3f7cc0"), (.3, "#7fb0dd"), (.48, "#cfe0e8"), (.57, "#ffe6bd"), (.62, "#fff0cf"), (1, "#fff0cf")],
+                    cloud="#9fb4d0", lit="#fff2d6", haze="#b9ccdc", land="#2c4652", water=.86, sun=(.56, .505, "#fff6da", 1.0, True),
+                    stars=False, rim="#ffdf9a", glow="#fff3c8", lamps=0.0, green="#4a6444"),
 }
 HZ = 0.60  # horizon, from the top of the view
+LAYERS = ("sky", "far", "mid", "near")
 
 
 def view_layers(side, hour, w=2400, h=1200):
-    """Returns [sky(RGB), far(RGBA), near(RGBA)] as float arrays. Every layer tiles left to right."""
+    """Sky (RGB) and three RGBA layers, each further forward and passing faster. All tile left to right."""
     k = HOURS[hour]
     hy = int(h * HZ)
     yy = np.arange(h)[:, None] * np.ones((1, w))
     xx = np.ones((h, 1)) * np.arange(w)[None, :]
+    wrapx = lambda px: np.minimum(np.abs(xx - px), w - np.abs(xx - px))
     sky = np.repeat(vgrad(h, k["sky"])[:, None, :], w, 1)
 
-    # thin long cloud banks, lit from below
+    # cloud banks, lit from below
     c = fbm2(w, h, 6, 26, 3, 5)
-    c2 = fbm2(w, h, 14, 90, 9, 4)
-    band = np.clip((c * .75 + c2 * .25 - .47) * 4.2, 0, 1)
-    band *= np.clip((hy - yy) / (h * .10), 0, 1) * np.clip((yy - h * .06) / (h * .2), 0, 1)
+    c2 = fbm2(w, h, 16, 100, 9, 4)
+    band = np.clip((c * .72 + c2 * .28 - .47) * 4.0, 0, 1)
+    band *= np.clip((hy - yy) / (h * .10), 0, 1) * np.clip((yy - h * .04) / (h * .2), 0, 1)
     under = np.clip((yy - h * .2) / (hy - h * .2), 0, 1)
     ccol = rgb(k["cloud"]) * (1 - under[..., None] ** 1.5) + rgb(k["lit"]) * under[..., None] ** 1.5
-    sky = sky * (1 - band[..., None] * .82) + ccol * band[..., None] * .82
+    op = .5 if hour == "morning" else .82
+    sky = sky * (1 - band[..., None] * op) + ccol * band[..., None] * op
     if k["sun"]:
-        px, col, amp = k["sun"]
-        d = np.minimum(np.abs(xx - px * w), w - np.abs(xx - px * w))
-        g = np.exp(-((d / (w * .11)) ** 2 + ((yy - hy + h * .03) / (h * .09)) ** 2))
+        px, py, col, amp, disc = k["sun"]
+        d = wrapx(px * w)
+        g = np.exp(-((d / (w * .12)) ** 2 + ((yy - py * h) / (h * .085)) ** 2))
         sky = sky + (rgb(col) - sky) * (g * .85 * amp)[..., None]
+        if disc:
+            r = np.hypot(d, yy - py * h)
+            m = np.clip(h * .026 - r + .5, 0, 1)[..., None]
+            sky = sky * (1 - m) + np.array([1, .98, .9]) * m
+            sky += (np.exp(-(r / (h * .09)) ** 2) * .35)[..., None] * rgb(col)
+    MOON = (w * .34, h * .30)
     if k["stars"]:
         rs = np.random.default_rng(5)
         st = np.zeros((h, w))
-        n = 1500
+        n = 1700
         sx, sy = rs.integers(0, w - 2, n), (rs.random(n) ** 1.3 * hy * .9).astype(int)
-        br = rs.random(n) ** 4
-        for x, y, b in zip(sx, sy, br):
+        for x, y, b in zip(sx, sy, rs.random(n) ** 4):
             st[y, x] = .25 + b * .75
             if b > .6:
                 st[y:y + 2, x:x + 2] = b
-        sky = sky + st[..., None] * np.array([.85, .9, 1.0])
-        mx, my, mr = w * .34, h * .30, h * .019
-        d = np.hypot(xx - mx, yy - my)
-        moon = np.clip(mr - d + .5, 0, 1) * (.66 + .3 * fbm2(w, h, 90, 45, 31, 3))
-        sky = sky * (1 - np.clip(mr - d + .5, 0, 1)[..., None]) + moon[..., None] * np.array([1, .97, .9])
-        sky += (np.exp(-(d / (mr * 4)) ** 2) * .16)[..., None] * np.array([.7, .8, 1.0])
+        sky = sky + st[..., None] * np.array([.85, .9, 1.0]) * (1 - band[..., None])
+        mr = h * .019
+        d = np.hypot(xx - MOON[0], yy - MOON[1])
+        m = np.clip(mr - d + .5, 0, 1)
+        moon = m * (.62 + .36 * fbm2(w, h, 90, 45, 31, 3))
+        sky = sky * (1 - m[..., None]) + moon[..., None] * np.array([1, .97, .9])
+        sky += (np.exp(-(d / (mr * 4.5)) ** 2) * .17)[..., None] * np.array([.7, .8, 1.0])
 
     def blank():
-        return np.zeros((h, w, 3)), np.zeros((h, w))
+        return [np.zeros((h, w, 3)), np.zeros((h, w))]
 
     def put(layer, mask, colour):
         col, a = layer
         col[:] = col * (1 - mask[..., None]) + colour * mask[..., None]
         a[:] = a + mask * (1 - a)
 
-    def ridge(layer, base, amp, cells, seed, haze, tree=0.0, tree_h=0.0):
-        top = base - amp * (fbm1(w, cells, seed) - .25) * 1.6
-        if tree:
-            rs = np.random.default_rng(seed + 99)
-            x = np.arange(w)
-            clump = fbm1(w, 9, seed + 5, 3)
-            for cx in range(0, w, max(2, int(tree_h * .22))):
-                if clump[cx] < 1 - tree:
-                    continue
-                cx2 = cx + rs.integers(-3, 4)
-                th = tree_h * (.45 + rs.random() * .75)
-                d = np.minimum(np.abs(x - cx2), w - np.abs(x - cx2))
-                saw = 1 + .8 * (fbm1(w, 420, seed + 7, 3) - .5) + .18 * np.sin(x * 1.3 + cx)
-                t = top[cx2 % w] - th + d * saw * 4.2
-                top = np.minimum(top, t)
+    def draw(fn, ss=2):
+        """An anti-aliased mask of whatever fn draws, repeated one tile either side."""
+        im = Image.new("L", (w * ss, h * ss), 0)
+        d = ImageDraw.Draw(im)
+        for ox in (-w, 0, w):
+            fn(d, lambda pts, ox=ox: [((x + ox) * ss, y * ss) for x, y in pts])
+        return np.asarray(im.resize((w, h), Image.BOX), float) / 255
+
+    def mix(a, b, t):
+        return rgb(a) * (1 - t) + rgb(b) * t
+
+    def mist(layer, top, haze, depth=.13, patches=True, seed=0):
+        """haze lying at the foot of a layer, thicker in patches"""
+        col, a = layer
+        t = np.clip((yy - top[None, :]) / (h * depth), 0, 1) ** 1.2 * haze
+        if patches:
+            p = fbm2(w, h, 7, 44, 70 + seed, 4)
+            t = np.clip(t * (.45 + 1.3 * p), 0, .92)
+        col[:] = col * (1 - t[..., None]) + rgb(k["haze"]) * t[..., None]
+
+    def hill(layer, base, amp, cells, seed, haze, colour="land", relief=.22):
+        top = base - amp * (fbm1(w, cells, seed, 6, .46) - .32) * 2.0
         m = np.clip(yy - top[None, :] + .5, 0, 1)
-        col = rgb(k["land"]) * (1 - haze) + rgb(k["haze"]) * haze
-        tex = fbm2(w, h, 60, 40, seed + 40, 4)
-        col = col[None, None, :] * (.86 + .28 * tex[..., None])
-        mist = np.clip((yy - top[None, :]) / (h * .14), 0, 1) ** 1.3 * haze * .75
-        col = col * (1 - mist[..., None]) + rgb(k["haze"]) * mist[..., None]
+        col = mix(k[colour], k["haze"], haze)
+        # spurs and gullies: a noise field sheared down the slope, lit from one side
+        n = fbm2(w, h, 34, 22, seed + 40, 5)
+        shear = ((yy - top[None, :]).clip(0) * .55).astype(int)
+        n = n[np.arange(h)[:, None], (np.arange(w)[None, :] + shear) % w]
+        shade = np.clip((n - np.roll(n, 9, 1)) * 5.5, -1, 1)
+        shade *= np.clip((yy - top[None, :]) / 18, 0, 1)
+        col = col[None, None, :] * (1 + (shade * relief * (1 - haze * .7))[..., None])
+        near_sun = np.exp(-(wrapx(k["sun"][0] * w) / (w * .2)) ** 2) if k["sun"] else .25
+        rim = np.clip(1 - (yy - top[None, :]) / 7, 0, 1) * (.18 + .5 * near_sun) * (1 - haze * .5)
+        col = col + (rgb(k["rim"]) - col) * rim[..., None] * .55
         put(layer, m, col)
+        mist(layer, top, haze * .9 + .08, seed=seed)
         return top
 
-    def lamps(layer, pts, col, r, halo):
+    def conifer(d, T, rs, x, base, th):
+        tiers = int(rs.integers(6, 11))
+        lean = rs.normal(0, th * .025)
+        l, r = [], []
+        for i in range(1, tiers + 1):
+            t = i / tiers
+            y = base - th + th * .9 * t
+            half = th * (.035 + .2 * t ** .85) * rs.uniform(.6, 1.35)
+            cx = x + lean * (1 - t)
+            l += [(cx - half, y + th * .02 * rs.uniform(0, 1.6)), (cx - half * .45, y - th * .012)]
+            half2 = half * rs.uniform(.75, 1.2)
+            r += [(cx + half2, y + th * .02 * rs.uniform(0, 1.6)), (cx + half2 * .45, y - th * .012)]
+        d.polygon(T([(x + lean, base - th)] + l + [(x - th * .02, base), (x + th * .02, base)] + r[::-1]), fill=255)
+
+    def broadleaf(d, T, rs, x, base, th):
+        cx, cy, rx, ry = x, base - th * .62, th * rs.uniform(.28, .46), th * rs.uniform(.3, .4)
+        d.polygon(T([(x - th * .025, base), (x - th * .012, cy), (x + th * .012, cy), (x + th * .025, base)]), fill=255)
+        for _ in range(int(60 + th * .9)):
+            a, q = rs.uniform(0, math.tau), rs.random() ** .45
+            px, py = cx + math.cos(a) * rx * q, cy + math.sin(a) * ry * q
+            r = th * rs.uniform(.022, .07)
+            (p0, p1) = T([(px - r, py - r), (px + r, py + r)])
+            d.ellipse([p0, p1], fill=255)
+
+    def wood(layer, ground, seed, th, cover, haze, pine=.6, colour="land"):
+        """copses along the line `ground` (an array of y), every tree a little different"""
+        clump = fbm1(w, 11, seed + 5, 3)
+
+        def fn(d, T):
+            rs = np.random.default_rng(seed + 99)
+            x = 0.0
+            while x < w:
+                v = clump[int(x) % w]
+                if v > 1 - cover:
+                    size = th * rs.uniform(.4, 1.0) * min(1.25, .55 + (v - (1 - cover)) * 4)
+                    (conifer if rs.random() < pine else broadleaf)(d, T, rs, x, ground[int(x) % w] + 6, size)
+                x += th * rs.uniform(.08, .3)
+        m = draw(fn)
+        col = mix(k[colour], k["haze"], haze)
+        leaf = fbm2(w, h, 260, 130, seed + 8, 3)
+        put(layer, m, col[None, None, :] * (.72 + .56 * leaf[..., None]))
+
+    def houses(layer, spots, haze, seed, lit=.7, sunny=False):
+        rs = np.random.default_rng(seed)
+        plan = []
+        for x, y, s in spots:
+            plan.append((x, y, s * rs.uniform(.8, 1.25), s * rs.uniform(1.2, 2.1), rs.random(), rs.random()))
+
+        def part(which):
+            def fn(d, T):
+                for x, y, s, wd, a, b in plan:
+                    if which == "wall":
+                        d.polygon(T([(x - wd / 2, y), (x - wd / 2, y - s), (x + wd / 2, y - s), (x + wd / 2, y)]), fill=255)
+                    elif which == "roof":
+                        d.polygon(T([(x - wd / 2 - s * .12, y - s), (x - wd * .24, y - s * 1.62), (x + wd * .24, y - s * 1.62), (x + wd / 2 + s * .12, y - s)]), fill=255)
+                        d.polygon(T([(x + wd * .1, y - s * 1.5), (x + wd * .1, y - s * 1.9), (x + wd * .19, y - s * 1.9), (x + wd * .19, y - s * 1.5)]), fill=255)
+                    else:
+                        for j, q in enumerate((-.28, .04, .3)):
+                            if (a * 13 + j * 7 * b) % 1 < lit:
+                                d.polygon(T([(x + q * wd - s * .1, y - s * .3), (x + q * wd - s * .1, y - s * .68), (x + q * wd + s * .1, y - s * .68), (x + q * wd + s * .1, y - s * .3)]), fill=255)
+            return fn
+        wall = mix("#d9d2c4" if sunny else k["land"], k["haze"], haze)
+        roof = mix("#8d4a39" if sunny else k["land"], k["haze"], haze)
+        put(layer, draw(part("wall"), 3), wall)
+        put(layer, draw(part("roof"), 3), roof * (1 if sunny else .8))
+        win = draw(part("win"), 3)
+        if k["lamps"]:
+            glow = np.asarray(Image.fromarray((win * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(7)), float) / 255
+            put(layer, np.clip(win * k["lamps"], 0, 1), rgb("#ffcf86"))
+            put(layer, np.clip(glow * 2.2 * k["lamps"], 0, .5), rgb("#ff9f4a"))
+        elif not sunny:
+            put(layer, win, roof * .6)
+        else:
+            put(layer, win, rgb("#3c4a5c"))
+
+    def water(layer, seed, glint=None, calm=1.0):
+        """everything above the horizon mirrored in ripples, with a path of light under the sun or moon"""
+        col, a = layer
+        whole = sky * (1 - a[..., None]) + col * a[..., None]
+        depth = h - hy
+        rows = np.arange(depth)
+        src = np.clip(hy - 1 - (rows * 1.05).astype(int), 0, hy - 1)
+        refl = whole[src]
+        rip = fbm2(w, depth, 18, 150, seed, 4) - .5
+        shift = (rip * (6 + rows[:, None] * .55 * calm)).astype(int)
+        cols = (np.arange(w)[None, :] + shift) % w
+        refl = refl[rows[:, None], cols]
+        vr = np.clip(rows[:, None] / depth, 0, 1)
+        # waves: short and crowded far off, long and slow near by
+        warp = (np.sqrt(rows + 4.0) * 9)[:, None]
+        n = fbm2(w, depth, 40, 60, seed + 1, 4)
+        wave = fbm2(w, 1400, 11, 340, seed + 2, 3)[warp.astype(int).clip(0, 1399), np.arange(w)[None, :]] - .5 + (n - .5) * .5
+        refl = refl * (k["water"] - .30 * vr[..., None]) * (1 + wave[..., None] * (.25 + vr[..., None] * (1.05 - calm * .55)))
+        deep = rgb("#123a55") if hour == "morning" else rgb(k["land"])
+        t = (.08 + .34 * vr[..., None]) if hour == "morning" else .1
+        refl = refl * (1 - t) + deep * t
+        if glint:
+            px, colour, amp = glint
+            d = wrapx(px * w)[hy:]
+            width = w * (.012 + .07 * vr)
+            fine = fbm2(w, depth, 190, 260, seed + 4, 3)
+            spark = np.clip((fine * .6 + (wave + .5) * .4 - .56) * 9, 0, 1)
+            g = np.exp(-(d / width) ** 2) * spark * amp * (1 - vr * .55)
+            g += np.exp(-(d / (width * 1.6)) ** 2) * .16 * amp * (1 - vr)
+            refl = refl + (rgb(colour) - refl) * np.clip(g, 0, 1)[..., None]
+        line = np.exp(-(rows[:, None] / 3.0) ** 2) * .35
+        refl = refl + (rgb(k["haze"]) - refl) * line[..., None]
+        col[hy:] = refl
+        a[hy:] = 1
+
+    def poles(layer):
+        pole = rgb(k["land"]) * .75
+        for i in range(3):
+            x = (i + .35) * w / 3
+            m = (np.abs(xx - x) < 4.5) & (yy > h * .40)
+            for arm in (.425, .455):
+                m |= (np.abs(xx - x) < 40) & (np.abs(yy - h * arm) < 3)
+            put(layer, m.astype(float), pole)
+        u = ((np.arange(w) - .35 * w / 3) % (w / 3)) / (w / 3)
+        for off, sag in ((.425, .035), (.455, .042)):
+            for dx in (-34, 34):
+                wy = h * off - 6 + h * sag * 4 * u * (1 - u) + dx * .02
+                put(layer, np.clip(1.4 - np.abs(yy - wy[None, :]), 0, 1) * .8, pole)
+
+    def bank(layer, base, amp, seed, bushes):
+        """the lineside: a rough bank, grass and bushes, going by fast"""
+        top = base - amp * (fbm1(w, 13, seed, 6, .55) - .4) * 2
+        put(layer, np.clip(yy - top[None, :] + .5, 0, 1), rgb(k["land"]) * (.8 + .4 * fbm2(w, h, 200, 120, seed, 3))[..., None])
+
+        def grass(d, T):
+            rs = np.random.default_rng(seed + 3)
+            for _ in range(2200):
+                x = rs.uniform(0, w)
+                y = top[int(x)] + rs.uniform(1, 8)
+                lean = rs.normal(3, 4)
+                d.line(T([(x, y), (x + lean, y - rs.uniform(5, 26))]), fill=255, width=2)
+        put(layer, draw(grass) * .9, rgb(k["land"]))
+        wood(layer, top, seed + 11, h * .055, bushes, .02, pine=.12)
+
+    def lamp_dots(layer, pts, r, halo, colour="#ffc978"):
         light = np.zeros((h, w))
         for x, y, s in pts:
             for ox in (-w, 0, w):
@@ -170,63 +338,129 @@ def view_layers(side, hour, w=2400, h=1200):
                 if x1 <= x0 or y1 <= y0:
                     continue
                 d = np.hypot(xx[y0:y1, x0:x1] - x - ox, yy[y0:y1, x0:x1] - y)
-                light[y0:y1, x0:x1] += s * (np.clip(r - d + .5, 0, 1) + .28 * np.exp(-(d / halo) ** 2))
-        put(layer, np.clip(light, 0, 1), rgb(col))
+                light[y0:y1, x0:x1] += s * (np.clip(r - d + .5, 0, 1) + .3 * np.exp(-(d / halo) ** 2))
+        put(layer, np.clip(light, 0, 1), rgb(colour))
 
     rs = np.random.default_rng(21 if side == "sea" else 42)
-    far, near = blank(), blank()
-    if side == "sea":
-        ridge(far, hy - h * .015, h * .085, 7, 4, .78)
-        t = ridge(far, hy + h * .002, h * .055, 4, 8, .5)
+    far, mid, near = blank(), blank(), blank()
+    if side == "sea" and hour != "morning":  # a long water with hills on the other side
+        hill(far, hy - h * .025, h * .07, 4, 4, .74)
+        hill(far, hy - h * .004, h * .042, 5, 8, .46)
+        wood(far, np.full(w, hy - 2.0), 14, h * .022, .42, .34)
+        houses(far, [(rs.uniform(0, w), hy - 2, rs.uniform(7, 10)) for _ in range(16)], .25, 3)
         far[1][hy:] = 0
-        # the water: the sky and headlands mirrored, broken by ripples
-        col, a = far
-        whole = sky * (1 - a[..., None]) + col * a[..., None]
-        depth = h - hy
-        rows = np.arange(depth)
-        src = np.clip(hy - 1 - (rows * .95).astype(int), 0, hy - 1)
-        refl = whole[src]
-        rip = fbm2(w, depth, 16, 150, 12, 4) - .5
-        shift = (rip * (8 + rows[:, None] * .5)).astype(int)
-        cols = (np.arange(w)[None, :] + shift) % w
-        refl = refl[rows[:, None], cols]
-        vr = np.clip(rows[:, None] / depth, 0, 1)
-        rip2 = fbm2(w, depth, 30, 110, 17, 3) - .5
-        refl = refl * (k["water"] - .34 * vr[..., None]) * (1 + rip2[..., None] * (.25 + vr[..., None] * .9))
-        refl = refl * .9 + rgb(k["land"]) * .1
-        col[hy:] = refl
-        a[hy:] = 1
-        lights = [(rs.random() * w, hy - 3 - rs.random() * 14, .5 + rs.random() * .5) for _ in range(26 if hour != "dawn" else 9)]
-        lamps(far, lights, "#ffc978", 2.2, 7)
-        for x, y, s in lights[::2]:  # their long broken reflections
-            for i in range(26):
-                yyy = hy + 6 + i * 6 + rs.integers(-2, 3)
-                if rs.random() < .7:
-                    lamps(far, [(x + rs.normal(0, 3 + i * .3), yyy, s * (1 - i / 28) * .5)], "#ffc978", 1.6, 2.5)
-        # the shore beside the line
-        ridge(near, h * .968, h * .035, 22, 33, .0, tree=.28, tree_h=h * .024)
-    else:
-        ridge(far, hy - h * .08, h * .20, 5, 51, .72)
-        ridge(far, hy - h * .005, h * .15, 4, 57, .46)
-        ridge(far, hy + h * .075, h * .07, 6, 61, .22, tree=.4, tree_h=h * .022)
-        ridge(far, hy + h * .19, h * .06, 4, 66, .08, tree=.22, tree_h=h * .03)
-        pts = [(rs.random() * w, hy + h * (.08 + rs.random() * .08), .6 + rs.random() * .4) for _ in range(14 if hour != "dawn" else 5)]
-        lamps(far, pts, "#ffbf70", 2.6, 9)
-        ridge(near, h * .965, h * .045, 7, 71, .0, tree=.32, tree_h=h * .04)
+        glint = (k["sun"][0], k["sun"][2], .9 if hour == "dusk" else .5) if k["sun"] else (MOON[0] / w, "#cfe0ff", .75)
+        water(far, 12, glint, .8)
+        # a wooded point that reaches into the water, and a boathouse
+        d = wrapx(w * .18)[0] / (w * .15)
+        foot = hy + h * .112
+        pt = np.where(d < 1, foot - h * .036 * np.clip(1 - d ** 2, 0, 1) - (fbm1(w, 60, 24) - .5) * 14 * (d < .9), h * 2)
+        shape = np.clip(yy - pt[None, :] + .5, 0, 1) * np.clip(foot - yy + .5, 0, 1)
+        put(mid, shape, mix(k["land"], k["haze"], .08) * (.8 + .4 * fbm2(w, h, 200, 100, 26, 3))[..., None])
+        wood(mid, np.minimum(pt, h * 2), 24, h * .08, .7, .08)
+        rows = np.arange(h)
+        for i in range(1, 40):  # their shadow on the water, broken up
+            y = int(foot) + i * 2
+            src = np.roll(shape[int(foot) - i * 2], int(rs.integers(-5, 6)))
+            mid[0][y:y + 2] = np.where((src > mid[1][y])[..., None], rgb(k["land"]), mid[0][y:y + 2])
+            mid[1][y:y + 2] = np.maximum(mid[1][y:y + 2], src * .5 * (1 - i / 40))
+        houses(mid, [(w * .265, hy + h * .09, 17)], .08, 8, lit=1)
+        if k["lamps"] > .5:
+            for i in range(20):  # its light lying on the water
+                lamp_dots(mid, [(w * .265 + rs.normal(0, 2 + i * .3), hy + h * .118 + i * 6, .55 * (1 - i / 22))], 1.6, 2.5)
+        bank(near, h * .935, h * .03, 33, .34)
+        poles(near)
+    elif side == "sea":  # the open sea at Port Ambry
+        water(far, 61, (k["sun"][0], "#fff2c4", 1.25), 1.0)
+        head = np.where(wrapx(w * .9)[0] < w * .2, hy - h * .05 * np.clip(1 - (wrapx(w * .9)[0] / (w * .2)) ** 2, 0, 1) - fbm1(w, 40, 9) * 14 + 6, h * 2)
+        put(far, np.clip(yy - head[None, :] + .5, 0, 1) * np.clip(hy + 2 - yy, 0, 1), mix(k["land"], k["haze"], .55))
 
-    # telegraph poles and their wires
-    pole = rgb(k["land"]) * .75
-    for i in range(3):
-        x = (i + .35) * w / 3
-        m = (np.abs(xx - x) < 4.5) & (yy > h * .40)
-        for arm in (.425, .455):
-            m |= (np.abs(xx - x) < 40) & (np.abs(yy - h * arm) < 3)
-        put(near, m.astype(float), pole)
-    u = ((np.arange(w) - .35 * w / 3) % (w / 3)) / (w / 3)
-    for off, sag in ((.425, .035), (.455, .042)):
-        for dx in (-34, 34):
-            wy = h * off - 6 + h * sag * 4 * u * (1 - u) + dx * .02
-            put(near, np.clip(1.4 - np.abs(yy - wy[None, :]), 0, 1) * .8, pole)
+        BY = hy + h * .085
+        def stones(d, T):
+            q = np.random.default_rng(5)
+            x = w * .03
+            while x < w * .40:
+                for row in range(3):
+                    cx, cy, r = x + q.uniform(-8, 8), BY + row * 9 + q.uniform(-3, 3), q.uniform(9, 17)
+                    d.polygon(T([(cx + r * q.uniform(.7, 1.3) * math.cos(a), cy + r * .6 * q.uniform(.7, 1.2) * math.sin(a)) for a in np.linspace(0, math.tau, 8)[:-1]]), fill=255)
+                x += q.uniform(10, 18)
+        sm = draw(stones)
+        tex = fbm2(w, h, 130, 70, 44, 4)
+        put(mid, sm, rgb("#3d4750") * (.55 + 1.0 * tex[..., None]))
+        put(mid, np.clip(sm - np.roll(sm, 5, 0), 0, 1) * .8, rgb("#e9d3a4"))
+        lx = w * .40
+
+        def tower(part):
+            def fn(d, T):
+                top, bot = BY - h * .13, BY - 2
+                half = lambda t: 16 - 6 * t
+                if part == "white":
+                    d.polygon(T([(lx - 16, bot), (lx - 10, top), (lx + 10, top), (lx + 16, bot)]), fill=255)
+                elif part == "red":
+                    for t0, t1 in ((.18, .36), (.56, .74)):
+                        d.polygon(T([(lx - half(t0), bot + (top - bot) * t0), (lx - half(t1), bot + (top - bot) * t1), (lx + half(t1), bot + (top - bot) * t1), (lx + half(t0), bot + (top - bot) * t0)]), fill=255)
+                    d.polygon(T([(lx - 11, top - 20), (lx, top - 33), (lx + 11, top - 20)]), fill=255)
+                else:
+                    d.polygon(T([(lx - 13, top), (lx - 13, top - 3), (lx + 13, top - 3), (lx + 13, top)]), fill=255)
+                    d.polygon(T([(lx - 8, top - 3), (lx - 8, top - 20), (lx + 8, top - 20), (lx + 8, top - 3)]), fill=255)
+            return fn
+        put(mid, draw(tower("white"), 3), rgb("#e8e2d4") * (.7 + .45 * np.clip((xx - lx + 14) / 28, 0, 1))[..., None])
+        put(mid, draw(tower("red"), 3), rgb("#a83a26"))
+        put(mid, draw(tower("iron"), 3), rgb("#24303a"))
+
+        def gulls(d, T):
+            for gx, gy, s, tilt in ((.52, .30, 34, .1), (.57, .355, 22, -.18), (.615, .27, 16, .05), (.47, .41, 13, -.05), (.78, .34, 26, .16), (.21, .22, 18, -.1)):
+                x, y = gx * w, gy * h
+                up = lambda u: -s * .42 * math.sin(min(abs(u), .55) / .55 * math.pi / 2) + s * .34 * max(0, abs(u) - .55) / .45
+                top = [(x + u * s, y + up(u) + u * s * tilt) for u in np.linspace(-1, 1, 41)]
+                bot = [(px, py + s * .13 * max(0, 1 - abs((px - x) / s)) ** .7 + .5) for px, py in top[::-1]]
+                d.polygon(T(top + bot), fill=255)
+                p0, p1 = T([(x - s * .11, y - s * .03), (x + s * .11, y + s * .2)])
+                d.ellipse([p0, p1], fill=255)
+        put(mid, draw(gulls, 3), rgb("#2b3a4a"))
+
+        # the sea wall and its posts, close to the line
+        wall = h * .945
+        put(near, np.clip(yy - wall + .5, 0, 1), rgb("#4a4a48") * (.6 + .8 * fbm2(w, h, 150, 90, 71, 4))[..., None])
+        put(near, np.clip(1 - np.abs(yy - wall - 3) / 4, 0, 1), rgb("#e4cfa4"))
+
+        def posts(d, T):
+            for i in range(12):
+                x = (i + .5) * w / 12
+                d.polygon(T([(x - 7, wall), (x - 6, h * .885), (x, h * .878), (x + 6, h * .885), (x + 7, wall)]), fill=255)
+            d.line(T([(-10, h * .905), (w + 10, h * .905)]), fill=255, width=8)
+        put(near, draw(posts), rgb("#1c2a33"))
+    elif hour != "morning":  # hills, farms and woods
+        hill(far, hy - h * .09, h * .13, 3, 51, .74)
+        hill(far, hy - h * .025, h * .10, 4, 57, .52, relief=.3)
+        g = hill(far, hy + h * .05, h * .055, 4, 61, .28, relief=.3)
+        wood(far, g, 62, h * .045, .42, .26)
+        g2 = hill(mid, hy + h * .175, h * .055, 3, 66, .12, "green")
+        wood(mid, g2, 67, h * .085, .36, .1, pine=.45)
+        spots = [(x, g2[int(x)] + 16, rs.uniform(13, 19)) for x in (w * .07, w * .1, w * .43, w * .71, w * .735, w * .9)]
+        houses(mid, spots, .06, 4)
+        mist(mid, g2 + h * .03, .3, .09, seed=5)
+        bank(near, h * .925, h * .045, 71, .3)
+        poles(near)
+    else:  # the town of Port Ambry climbing its hill, with the sea beyond
+        water(far, 66, (k["sun"][0], "#fff2c4", 1.1), 1.0)
+        ridge_x = np.clip((np.abs(((np.arange(w) / w + .2) % 1) - .5) - .08) / .30, 0, 1)
+        ridge_x = ridge_x * ridge_x * (3 - 2 * ridge_x)
+        top = hy - h * .10 * ridge_x - (fbm1(w, 9, 81, 6, .55) - .4) * h * .16 * ridge_x + (1 - ridge_x) * h * .03
+        foot = hy + h * .45 * ridge_x ** 1.6  # the headland thins to a point on the water
+        put(far, np.clip(yy - top[None, :] + .5, 0, 1) * np.clip(foot[None, :] - yy + .5, 0, 1), mix("#566b50", k["haze"], .4) * (.75 + .5 * fbm2(w, h, 60, 40, 82, 5))[..., None])
+        wood(far, np.where(ridge_x > .15, top, h * 2.0), 83, h * .03, .48, .35, colour="green")
+        for row in (.04, .085):
+            wood(far, np.where(ridge_x > .35, top + h * row, h * 2.0), 84 + int(row * 100), h * .032, .4, .28, pine=.3, colour="green")
+        for row, (dy, s, hz) in enumerate(((.02, 11, .35), (.055, 13, .28), (.095, 16, .2), (.14, 20, .12))):
+            spots = [(x, top[int(x)] + h * dy + rs.uniform(-8, 8), s * rs.uniform(.85, 1.2)) for x in np.arange(0, w, s * 4.2) + rs.uniform(-s * 2, s * 2, len(np.arange(0, w, s * 4.2))) if 0 <= x < w and ridge_x[int(x)] > .25 + row * .05 and top[int(x)] + h * dy < hy + h * .12]
+            houses(mid if row > 1 else far, spots, hz, 90 + row, sunny=True)
+        g2 = h * .84 - fbm1(w, 5, 88, 5) * h * .09
+        put(mid, np.clip(yy - g2[None, :] + .5, 0, 1), rgb("#3d5340") * (.7 + .6 * fbm2(w, h, 90, 60, 89, 5))[..., None])
+        wood(mid, g2, 91, h * .075, .45, .08, pine=.3, colour="green")
+        houses(mid, [(x, g2[int(x)] + 34, 24) for x in (w * .12, w * .2, w * .55, w * .81)], .0, 95, sunny=True)
+        bank(near, h * .935, h * .03, 73, .28)
+        poles(near)
 
     def soften(img, r):
         im = Image.fromarray((np.clip(img, 0, 1) * 255 + .5).astype(np.uint8))
@@ -236,13 +470,46 @@ def view_layers(side, hour, w=2400, h=1200):
         arr = np.asarray(Image.fromarray(arr).filter(ImageFilter.GaussianBlur(r)), float) / 255
         return arr[:, pad:-pad]
 
-    gr = np.random.default_rng(2).normal(0, .007, (h, w, 1))
+    gr = np.random.default_rng(2).normal(0, .009, (h, w, 1))
     out = [soften(sky, 1.2) + gr]
-    for (col, a), r in ((far, 1.5), (near, 3.2)):
+    for (col, a), r in ((far, 1.1), (mid, 1.3), (near, 3.4)):
         pre = soften(col * a[..., None], r)
         al = soften(np.repeat(a[..., None], 3, 2), r)[..., 0]
         out.append(np.dstack([pre / np.maximum(al, 1e-3)[..., None] + gr, al]))
     return [np.clip(x, 0, 1) for x in out]
+
+
+def rain(w=1200, h=780):
+    """drops and runs on the outside of the pane: each a small lens, dark above and bright below"""
+    rs = np.random.default_rng(17)
+    col, a = np.zeros((h, w, 3)), np.zeros((h, w))
+
+    def drop(x, y, r, stretch=1.0, strength=1.0):
+        x0, x1, y0, y1 = int(max(0, x - r - 2)), int(min(w, x + r + 3)), int(max(0, y - r * stretch - 2)), int(min(h, y + r * stretch + 3))
+        if x1 <= x0 or y1 <= y0:
+            return
+        gy, gx = np.mgrid[y0:y1, x0:x1]
+        u, v = (gx - x) / r, (gy - y) / (r * stretch)
+        d = np.hypot(u, v)
+        m = np.clip((1 - d) * r + .5, 0, 1)
+        light = np.clip(v * 1.2 - .1, 0, 1) * np.clip(1.15 - d, 0, 1) * 2.2 + np.exp(-(((u + .25) ** 2 + (v + .4) ** 2) / .02))
+        c = np.array([.05, .08, .16]) + np.clip(light, 0, 1)[..., None] * np.array([.72, .8, .95])
+        al = m * (.3 + .55 * np.clip(d ** 2 + light, 0, 1)) * strength
+        col[y0:y1, x0:x1] = col[y0:y1, x0:x1] * (1 - al[..., None]) + c * al[..., None]
+        a[y0:y1, x0:x1] += al * (1 - a[y0:y1, x0:x1])
+
+    for _ in range(1700):
+        drop(rs.uniform(0, w), rs.uniform(0, h), .6 + 1.5 * rs.random() ** 2, 1.1, .5)
+    for _ in range(120):
+        drop(rs.uniform(0, w), rs.uniform(0, h), rs.uniform(2.5, 6.5), rs.uniform(1, 1.3), .75)
+    for _ in range(26):
+        x, y = rs.uniform(0, w), rs.uniform(-100, h * .7)
+        for i in range(int(rs.uniform(14, 55))):
+            x += rs.normal(0, .9)
+            y += 3
+            drop(x, y, 1.3, 2.4, .3)
+        drop(x, y + 8, rs.uniform(5, 8), 1.4)
+    return np.dstack([col / np.maximum(a, 1e-3)[..., None], a])
 
 
 def to_img(a):
@@ -251,13 +518,11 @@ def to_img(a):
 
 if A.shot == "views":
     for side in ("sea", "hills"):
-        for hour in ("dusk", "night", "dawn"):
-            s, f, n = view_layers(side, hour)
-            to_img(s).save(f"{A.out}/{side}_{hour}_sky.png")
-            to_img(f).save(f"{A.out}/{side}_{hour}_far.png")
-            to_img(n).save(f"{A.out}/{side}_{hour}_near.png")
+        for hour in HOURS:
+            for name_, layer in zip(LAYERS, view_layers(side, hour)):
+                to_img(layer).save(f"{A.out}/{side}_{hour}_{name_}.png")
+    to_img(rain()).save(f"{A.out}/rain.png")
     sys.exit(0)
-
 
 if A.shot == "pack":
     dest = os.path.join(os.path.dirname(os.path.abspath(__file__)), "images")
@@ -269,12 +534,19 @@ if A.shot == "pack":
             im = im.resize((width, round(im.height * width / im.width)), Image.LANCZOS)
         im.save(f"{dest}/{name}.webp", "WEBP", quality=q, method=6, alpha_quality=90)
 
-    for hour in ("dusk", "night", "dawn"):
+    for hour in ("dusk", "late", "moon", "dawn", "morning"):
         pack(f"cabin_{hour}", f"cabin-{hour}", 1600, 76)
         pack(f"cabin_tall_{hour}", f"tall-{hour}", 800, 74)
+    for hour in HOURS:
         for side_ in ("sea", "hills"):
-            for layer, q in (("sky", 74), ("far", 74), ("near", 70)):
+            for layer, q in zip(LAYERS, (72, 72, 70, 66)):
                 pack(f"{side_}_{hour}_{layer}", f"{side_}-{hour}-{layer}", 1400, q)
+    pack("rain", "rain", 1200, 60)
+    # one still picture for visitors without scripts
+    still = Image.open(f"{A.out}/sea_dusk_sky.png").convert("RGBA")
+    for layer in LAYERS[1:]:
+        still.alpha_composite(Image.open(f"{A.out}/sea_dusk_{layer}.png").convert("RGBA"))
+    still.convert("RGB").resize((1100, 550), Image.LANCZOS).save(f"{dest}/still.webp", "WEBP", quality=70, method=6)
     pack("side", "side", 1100, 74)
     pack("tray", "tray", 1400, 74)
     sys.exit(0)
@@ -592,6 +864,18 @@ def render(path, transparent=False, exposure=0.0):
 
 
 # ====================================================== the cabin
+# What lights the cabin at each hour. lamp: the reading lamp by the pillow (watts). sun: (direction it travels, colour, strength).
+CABIN = {
+    "dusk": dict(lamp=9, shade=4.0, sill=("#f1a57c", 9), sky=("#7d8fd0", 8), fill=("#ffd2a8", 9), ceil=7, bounce=3, exposure=.05),
+    "late": dict(lamp=4.5, shade=2.4, sill=("#4a68b0", 1.6), sky=("#6d86c8", 4), fill=("#9fb2dd", 4), ceil=0, bounce=.6, exposure=.25),
+    "moon": dict(lamp=0, shade=0, sill=("#5578c0", 1.6), sky=("#6d86c8", 4), fill=("#8fa4dd", 7), ceil=0, bounce=0, exposure=.7,
+                 sun=((.56, -.28, -.56), "#a9c4ff", 2.4)),
+    "dawn": dict(lamp=0, shade=0, sill=("#ffdcc0", 20), sky=("#c4d6f0", 20), fill=("#e4e6f0", 14), ceil=3, bounce=3, exposure=0),
+    "morning": dict(lamp=0, shade=0, sill=("#fff0d8", 12), sky=("#cfe0fa", 10), fill=("#ffe9cc", 7), ceil=1.5, bounce=5, exposure=0,
+                    sun=((.50, -.86, -.56), "#ffb864", 22), bars=True),
+}
+
+
 def cabin(tall=False):
     walnut = wood("walnut", "#2a150c", "#4a2715", "#6b3b1f", 2.2)
     walnut_x = wood("walnutx", "#2a150c", "#4a2715", "#6b3b1f", 2.2, "x")
@@ -751,11 +1035,12 @@ def cabin(tall=False):
     lathe("rose", [(0, 0), (.05, 0), (.046, .012), (.02, .02), (0, .022)], (lx, 0, lz), brass, 48, (math.pi / 2, 0, 0))
     tube("arm", [(lx, -.01, lz), (lx, -.09, lz + .03), (lx - .005, -.15, lz + .10), (lx - .01, -.19, lz + .11)], .008, brass)
     shade_at = (lx - .012, -.20, lz + .105)
-    opal = M("opal", "#fff1d6", .35, Transmission_Weight=.25, Emission_Color=(*lin("#ffc27a"), 1), Emission_Strength={"dusk": 4.0, "night": 3.0, "dawn": .5}[H]).m
+    opal = M("opal", "#fff1d6", .35, Transmission_Weight=.25, Emission_Color=(*lin("#ffc27a"), 1), Emission_Strength=CABIN[H]["shade"]).m
     lathe("shade", [(0, .012), (.030, .008), (.052, -.025), (.072, -.078), (.076, -.092)], shade_at, opal, 64)
     lathe("cap", [(0, .032), (.018, .028), (.033, .006), (.030, .002)], shade_at, brass, 48)
     lathe("rim", [(.0755, -.092), (.079, -.096), (.0745, -.099)], shade_at, brass, 64)
-    lp = {"dusk": 9.0, "night": 8.0, "dawn": 1.2}[H]
+    c = CABIN[H]
+    lp = c["lamp"]
     point((shade_at[0], shade_at[1] - .01, shade_at[2] - .085), lp, "#ffb25c", .03)
     point((shade_at[0], shade_at[1] - .03, shade_at[2] + .08), lp * .12, "#ffb25c", .03)
 
@@ -774,12 +1059,22 @@ def cabin(tall=False):
     box("behind", (3.6, .04, 2.7), (0, -3.1, 1.2), walnut, 0)
 
     world("#101014", .05)
-    sky = {"dusk": ("#f1a57c", 9.0, "#7d8fd0", 8.0), "night": ("#4a68b0", 2.0, "#6d86c8", 5.0), "dawn": ("#ffdcc0", 22.0, "#c4d6f0", 18.0)}[H]
-    area("sill", (WX, .30, WZ - .12), (WX, -1.0, .55), WW * .9, sky[1], sky[0], 140, size_y=.5)
-    area("skyl", (WX - .3, .34, WZ + .5), (WX + .1, -.9, .5), WW, sky[3], sky[2], 130, size_y=.4)
-    area("softfill", (-1.1, -2.6, 2.1), (.2, -.2, .9), 1.4, {"dusk": 9, "night": 4, "dawn": 16}[H], {"dusk": "#ffd2a8", "night": "#9fb2dd", "dawn": "#f4eee8"}[H])
-    area("bounce", (-1.45, -1.5, .5), (0, -.4, .6), .7, {"dusk": 3, "night": 1.5, "dawn": 6}[H], "#e8a070")
-    area("ceil", (-.55, -.55, 2.34), (-.55, -.4, 0), .5, {"dusk": 7, "night": 3, "dawn": 6}[H], "#ffc78e", 120)
+    area("sill", (WX, .30, WZ - .12), (WX, -1.0, .55), WW * .9, c["sill"][1], c["sill"][0], 140, size_y=.5)
+    area("skyl", (WX - .3, .34, WZ + .5), (WX + .1, -.9, .5), WW, c["sky"][1], c["sky"][0], 130, size_y=.4)
+    area("softfill", (-1.1, -2.6, 2.1), (.2, -.2, .9), 1.4, c["fill"][1], c["fill"][0])
+    area("bounce", (-1.45, -1.5, .5), (0, -.4, .6), .7, c["bounce"], "#e8a070")
+    area("ceil", (-.55, -.55, 2.34), (-.55, -.4, 0), .5, c["ceil"], "#ffc78e", 120)
+    if "sun" in c:  # comes in through the window and nowhere else
+        direction, colour, strength = c["sun"]
+        li = bpy.data.lights.new("sun", "SUN")
+        li.energy, li.color, li.angle = strength, lin(colour), math.radians(.6)
+        o = bpy.data.objects.new("sun", li)
+        COL.objects.link(o)
+        o.rotation_euler = Vector(direction).to_track_quat("-Z", "Y").to_euler()
+    if c.get("bars"):  # outside the pane, unseen: the window's glazing bars laid across the bed as shadows
+        for dx in (-.36, -.04, .28):
+            g = box("bar", (.085, .01, 1.4), (WX + dx, .22, WZ + .05), gap, 0, (0, math.radians(14), 0))
+            g.visible_camera = False
 
     if tall:
         cam = camera((-.10, -2.20, 1.42), (.22, 0, 1.06), 33, 2.8, (-.05, -.2, .9), (-.055, .11))
@@ -823,10 +1118,15 @@ def side():
 
     def pillow(u, v):
         a, b = u * 2 - 1, v * 2 - 1
-        puff = max(0, 1 - abs(a) ** 2.4) ** .62 * max(0, 1 - abs(b) ** 2.4) ** .62
-        crease = .014 * (1 - abs(fbm3((a * 1.6, b * .7, 4), 2.2))) * abs(a)
-        return (.19 + a * .29 * (1 - .14 * b * b), .52 - .10 * puff - crease * puff, 1.345 + b * .15 * (1 - .24 * a * a) + .014 * a)
-    surface("pillow", 60, 40, pillow, linen)
+        puff = (max(0, 1 - a * a) * max(0, 1 - b * b)) ** .46
+        dent = .035 * math.exp(-((a * 1.6) ** 2 + (b * 2.2 - .3) ** 2))
+        folds = .011 * (1 - abs(fbm3((a * 2.2, b * 1.1, 4), 1.6))) * (a * a + .4 * b * b) + .004 * fbm3((a * 3, b * 3, 1), 2.5)
+        # the seams bow inwards between four soft corners
+        x = .19 + a * .31 * (1 - .13 * (1 - a * a * 0) * (1 - b * b) * abs(a))
+        z = 1.345 + b * .165 * (1 - .2 * (1 - a * a)) + .016 * a + .006 * math.sin(a * 5)
+        return (x, .53 - .10 * puff + dent * puff - folds * puff ** .3, z)
+    surface("pillow", 90, 60, pillow, linen)
+    tube("seam", [pillow(u, v) for u, v in [(i / 30, 0) for i in range(30)] + [(1, i / 20) for i in range(20)] + [(1 - i / 30, 1) for i in range(30)] + [(0, 1 - i / 20) for i in range(20)]], .003, linen, True)
     box("bed", (1.45, .52, .13), (.0, .42, 1.09), linen, .06, seg=6)
     box("throw", (.95, .54, .045), (.16, .40, 1.175), cloth("wool", "#a8451f", .95, .5, 300, .8, .003), .022)
     box("throwline", (.955, .545, .008), (.16, .40, 1.172), linen, .003)
@@ -995,7 +1295,7 @@ if A.shot.startswith("cabin"):
     rect = [min(p.x for p in pts), 1 - max(p.y for p in pts), max(p.x for p in pts), 1 - min(p.y for p in pts)]
     json.dump([round(v, 4) for v in rect], open(f"{A.out}/{A.shot}.json", "w"))
     print("WINDOW", rect)
-    render(f"{A.out}/{name}.png", True, {"dusk": .05, "night": -.1, "dawn": .1}[H])
+    render(f"{A.out}/{name}.png", True, CABIN[H]["exposure"])
 elif A.shot == "side":
     side()
     render(f"{A.out}/side.png")

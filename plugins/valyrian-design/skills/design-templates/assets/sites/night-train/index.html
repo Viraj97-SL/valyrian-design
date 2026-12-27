@@ -14,14 +14,14 @@ html{scroll-behavior:smooth;background:var(--coal)}
 body{font:400 17px/1.55 Comm,system-ui,sans-serif;color:var(--milk);overflow-x:clip}
 h1,h2,h3{font-family:Bodoni,Georgia,serif;font-weight:600;line-height:1.04;hyphens:manual;text-wrap:balance;font-variation-settings:"opsz" 20}
 h2{font-size:clamp(2.1rem,4.6vw,4rem)}
-h3{font-size:clamp(1.5rem,2.2vw,2rem)}
+h3{font-size:clamp(1.5rem,2.2vw,2rem);font-variation-settings:"opsz" 11}
 a{color:inherit}
 img{display:block;max-width:100%}
 :focus-visible{outline:3px solid var(--lamp);outline-offset:3px}
 .skip{position:absolute;left:-999px}.skip:focus{left:12px;top:12px;z-index:30;background:var(--lamp);color:var(--coal);padding:8px 12px}
 
 header{position:absolute;z-index:10;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px clamp(16px,4vw,56px)}
-.brand{font:700 1.35rem Bodoni,Georgia,serif;font-variation-settings:"opsz" 14;text-decoration:none;white-space:nowrap}
+.brand{font:700 1.35rem Bodoni,Georgia,serif;font-variation-settings:"opsz" 11;text-decoration:none;white-space:nowrap}
 nav{display:flex;gap:clamp(12px,2.2vw,30px);font-size:.95rem}
 nav a{text-decoration:none;padding:8px 0}nav a:hover{text-decoration:underline;text-underline-offset:5px}
 @media(max-width:560px){nav a:not(.keep){display:none}}
@@ -39,8 +39,13 @@ nav a{text-decoration:none;padding:8px 0}nav a:hover{text-decoration:underline;t
 .win{position:absolute;overflow:hidden;background:#26335c;left:38.5%;top:7.5%;width:49%;height:50.5%}
 .run{position:absolute;top:0;bottom:0;left:0;display:flex;height:100%}
 .run img{height:100%;width:auto;max-width:none;flex:none}
-.moving .far .run{animation:run 90s linear infinite}
-.moving .near .run{animation:run 16s linear infinite}
+.moving .far .run{animation:run 150s linear infinite}
+.moving .mid .run{animation:run 55s linear infinite}
+.moving .near .run{animation:run 13s linear infinite}
+.paused .run{animation-play-state:paused!important}
+.win noscript img{width:100%;height:100%;object-fit:cover}
+.rain{opacity:0;background:url(images/rain.webp) center/cover;pointer-events:none}
+.rain.off{background:none}
 .win>div{position:absolute;inset:0}
 @keyframes run{to{transform:translateX(-50%)}}
 .lay{opacity:0;transition:opacity .25s linear}
@@ -49,15 +54,16 @@ nav a{text-decoration:none;padding:8px 0}nav a:hover{text-decoration:underline;t
 .night{position:relative}
 .sticky{position:relative;height:100svh;min-height:620px;overflow:hidden}
 .hero-words{position:absolute;z-index:3;left:clamp(16px,4vw,56px);top:clamp(86px,15vh,150px);width:min(31%,460px)}
-.hero-words h1{font-size:clamp(2.6rem,4.7vw,4.5rem);margin-bottom:18px}
+.hero-words h1{font-size:clamp(2.2rem,3.75vw,4rem);margin-bottom:18px;line-height:1.12}
+.hero-words h1 span{display:block;white-space:nowrap}
 .hero-words p{color:var(--soft);margin-bottom:26px;max-width:30em}
 .pick{position:absolute;z-index:4;left:clamp(16px,4vw,56px);bottom:26px;display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center}
 .seg{display:flex;align-items:center;gap:8px;border:0}
 .seg legend{float:left;margin-right:10px;color:var(--soft);font-size:.9rem}
-.seg button,.ctl{font:500 .92rem Comm,system-ui,sans-serif;background:transparent;color:var(--milk);border:1px solid #f6efe455;border-radius:4px;padding:9px 13px;cursor:pointer}
+.seg button,.ctl{min-height:44px;font:500 .92rem Comm,system-ui,sans-serif;background:transparent;color:var(--milk);border:1px solid #f6efe455;border-radius:4px;padding:9px 13px;cursor:pointer}
 .seg button:hover,.ctl:hover{border-color:var(--lamp)}
 .seg button[aria-pressed=true]{background:var(--milk);color:var(--coal);border-color:var(--milk)}
-.clock{position:absolute;z-index:3;right:clamp(16px,4vw,56px);bottom:22px;font:500 clamp(2rem,4vw,3.6rem)/1 Bodoni,Georgia,serif;text-align:right;text-shadow:0 2px 12px #000a;font-variation-settings:"opsz" 18}
+.clock{position:absolute;z-index:3;right:clamp(16px,4vw,56px);bottom:22px;font:500 clamp(2rem,4vw,3.6rem)/1 Bodoni,Georgia,serif;text-align:right;text-shadow:0 2px 12px #000a;font-variation-settings:"opsz" 11}
 .clock small{display:block;font:400 .95rem Comm,system-ui,sans-serif;margin-top:4px}
 
 .stops{list-style:none;position:relative;z-index:2;padding:0 clamp(16px,4vw,56px)}
@@ -70,6 +76,7 @@ nav a{text-decoration:none;padding:8px 0}nav a:hover{text-decoration:underline;t
 .js .stops{pointer-events:none}.js .stops li>div{pointer-events:auto}
 .no-js .stops li{min-height:0;padding:28px 0}
 .hero-words{transition:opacity .3s,visibility .3s}
+.card{display:none}
 .away .hero-words{opacity:0;visibility:hidden}
 
 .outside{display:grid;grid-template-columns:1fr 1.05fr;background:var(--night);align-items:stretch}
@@ -83,28 +90,30 @@ nav a{text-decoration:none;padding:8px 0}nav a:hover{text-decoration:underline;t
 .cabins{background:var(--paper);color:var(--ink);padding:clamp(56px,8vw,120px) clamp(16px,4vw,56px)}
 .cabins>p{max-width:36em;margin:16px 0 34px}
 .cabins .seg legend{color:var(--ink)}
+.cabins :focus-visible{outline-color:#8a3d0a}
 .cabins .seg button{color:var(--ink);border-color:#111a3355}
 .cabins .seg button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
-.booker{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:start}
 .when{display:flex;flex-wrap:wrap;gap:16px 34px;margin-bottom:24px;align-items:center}
 .when label{display:flex;gap:10px;align-items:center}
-select{font:500 1rem Comm,system-ui,sans-serif;padding:9px 10px;border:1px solid #111a3355;border-radius:4px;background:#fff;color:var(--ink)}
-.coach{background:#10283a;border-radius:22px;padding:12px;border-bottom:8px solid var(--line)}
-.coach p{color:#dfe7ef;font-size:.85rem;padding:2px 6px 8px}
-.bays{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
-.bay{background:#efe6d6;border-radius:6px;padding:6px 5px;display:flex;flex-direction:column;gap:5px;min-height:148px}
-.bay>b{font:600 .8rem Comm,system-ui,sans-serif;text-align:center;color:#4a3a28}
-.bed{flex:1;font:500 .8rem/1.2 Comm,system-ui,sans-serif;border:2px solid #7b5a3a;border-radius:5px;background:linear-gradient(90deg,#fffdf8 30%,#d9774a 30%);color:var(--ink);cursor:pointer;padding:3px}
-.bed span{display:inline-block;background:#fffdf8;border-radius:3px;padding:1px 5px}
-.bed:hover:not(:disabled){border-color:var(--ink)}
-.bed[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}.bed[aria-pressed=true] span{background:var(--lamp);color:var(--ink)}
-.bed:disabled{background:repeating-linear-gradient(45deg,#c9bfae 0 5px,#b8ad9b 5px 10px);cursor:not-allowed;border-color:#8d8271}
-.corridor{margin-top:5px;border:1px dashed #dfe7ef77;border-radius:5px;color:#dfe7ef;text-align:center;font-size:.8rem;padding:5px}
-.key{font-size:.85rem;margin-top:12px}
-.view{position:relative;aspect-ratio:3/2;border:12px solid #4a2715;border-radius:30px;overflow:hidden;box-shadow:0 18px 36px #111a3340,inset 0 0 0 3px #c9a25e}
+select{min-height:44px;font:500 1rem Comm,system-ui,sans-serif;padding:9px 10px;border:1px solid #111a3355;border-radius:4px;background:#fff;color:var(--ink)}
+.coach{background:#10283a;border-radius:26px;padding:clamp(8px,1.6vw,20px);border-bottom:10px solid var(--line)}
+.coach p{color:#dfe7ef;font-size:.95rem;padding:2px 6px 10px}
+.bays{display:grid;grid-template-columns:repeat(7,1fr);gap:clamp(4px,.7vw,10px)}
+.bay{background:#efe6d6;border-radius:8px;padding:8px 6px;display:flex;flex-direction:column;gap:8px;min-height:250px}
+.bay>b{font:600 .95rem Comm,system-ui,sans-serif;text-align:center;color:#4a3a28}
+.bed{flex:1;min-height:56px;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:500 .85rem/1.2 Comm,system-ui,sans-serif;border:2px solid #7b5a3a;border-radius:7px;background:linear-gradient(#fffdf8 0 9px,#f6c9a8 9px);color:var(--ink);cursor:pointer;padding:12px 2px 6px;text-align:center}
+.bed b{font-weight:700;font-size:.95rem}
+.bed:hover:not(:disabled){border-color:var(--ink);background:linear-gradient(#fffdf8 0 9px,#ffdcc2 9px)}
+.bed[aria-pressed=true],.bed[aria-pressed=true]:hover{background:var(--ink);border-color:var(--lamp);color:#fff;box-shadow:inset 0 0 0 2px var(--lamp)}
+.bed:disabled{background:repeating-linear-gradient(45deg,#d8d0c2 0 6px,#cbc2b2 6px 12px);cursor:not-allowed;border-color:#8d8271;color:#2e261c}
+.stepfree{font:600 .72rem/1.2 Comm,system-ui,sans-serif;text-align:center;color:#12324a;border:2px solid #12324a;border-radius:5px;padding:3px 1px;background:#cfe3f2}
+.corridor{margin-top:8px;border:1px dashed #dfe7ef77;border-radius:6px;color:#dfe7ef;text-align:center;font-size:.9rem;padding:9px}
+.key{font-size:.95rem;margin-top:12px}
+.chosen{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);margin-top:44px;align-items:start}
+.view{position:relative;aspect-ratio:8/5;border:14px solid #4a2715;border-radius:34px;overflow:hidden;box-shadow:0 18px 36px #111a3340,inset 0 0 0 3px #c9a25e}
 .view .win{inset:0;width:auto;height:auto;left:0;top:0;right:0;bottom:0}
-.view .win>div{transition:top .5s,bottom .5s}.view.up .win>div{top:0;bottom:-25%}.view.low .win>div{top:-25%;bottom:0}
-.summary{margin-top:22px}
+.view .win>div{transition:top .5s,bottom .5s,opacity .4s}.view.up .win>div{top:0;bottom:-22%}.view.low .win>div{top:-22%;bottom:0}
+.wake{margin-top:14px}
 .summary h3{margin-bottom:6px}
 .price{font:600 3rem/1.1 Bodoni,Georgia,serif;margin:14px 0 2px;min-height:1.1em;font-variation-settings:"opsz" 18}
 .summary .btn{margin-top:16px;min-width:15em;text-align:center}
@@ -148,24 +157,30 @@ footer{border-top:6px solid var(--line);padding:40px clamp(16px,4vw,56px) 60px;d
   .hero-words .btn{display:none}
   .pick{bottom:12px;gap:8px;right:16px}
   .seg legend{position:absolute;left:-999px}
-  .clock{bottom:auto;top:84px;right:auto;left:16px;text-align:left;font-size:2.6rem;visibility:hidden}
+  .clock{bottom:auto;top:16px;right:auto;left:16px;text-align:left;font-size:2.4rem;visibility:hidden}
   .away .clock{visibility:visible}
-  .stops li{max-width:none;min-height:100svh;justify-content:flex-end;padding-bottom:12vh}
-  .stops li>div{background:var(--coal);padding:18px;border-left:3px solid var(--lamp)}
+  /* one fixed card under the window; the list only paces the scroll */
+  .js .stops li{max-width:none;min-height:80svh}
+  .js .stops li>div{opacity:0;pointer-events:none}
+  .js .away .card{display:block;position:absolute;z-index:4;left:12px;right:12px;bottom:12px;max-width:520px;margin:auto;background:var(--coal);border-left:3px solid var(--lamp);padding:12px 14px;font-size:.92rem;line-height:1.45}
+  .card time{font:600 1rem Comm,system-ui,sans-serif;color:var(--lamp)}
+  .card h3{margin:2px 0 4px;font-size:1.25rem}
+  .card p{color:var(--soft)}
   .no-js .stops li{padding:14px 0;min-height:0}
 }
 @media(max-width:860px){
-  .outside,.breakfast,.booker,.ask{grid-template-columns:minmax(0,1fr)}
+  .outside,.breakfast,.chosen,.ask{grid-template-columns:minmax(0,1fr)}
   .breakfast picture{aspect-ratio:4/3}
   .outside>picture{aspect-ratio:4/5}
 }
-@media(max-width:640px){
-  .coach{border-radius:14px;padding:8px}
+@media(max-width:760px){
+  .coach{border-radius:14px}
   .bays{grid-template-columns:repeat(4,1fr)}
-  .bay{min-height:120px}
+  .bay{min-height:172px;padding:6px 3px}
+  .bed{font-size:.8rem}
   .chart{gap:1px}
 }
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}.no-js .run{animation:none!important}}
 </style>
 </head>
 <body class="no-js">
@@ -179,21 +194,24 @@ footer{border-top:6px solid var(--line);padding:40px clamp(16px,4vw,56px) 60px;d
 <section class="night" id="night">
   <div class="sticky moving" id="hero">
     <div class="stage">
-      <div class="win" id="heroWin" role="img" aria-label="The view from the cabin window: a lake and far hills at dusk, sliding past"></div>
+      <div class="win" id="heroWin" role="img" aria-label="The view from the cabin window: a long water and far hills at dusk"><noscript><img src="images/still.webp" alt="" width="1100" height="550"></noscript></div>
       <picture id="cab-dusk" class="lay base"><source media="(max-aspect-ratio:1/1)" srcset="images/tall-dusk.webp"><img src="images/cabin-dusk.webp" width="1600" height="1000" alt="A sleeper cabin panelled in dark walnut: a made berth with a striped rust blanket, a brass lamp, and tea and a ticket on a small table under the window" fetchpriority="high"></picture>
-      <picture class="lay" id="cab-night"><source media="(max-aspect-ratio:1/1)" data-srcset="images/tall-night.webp"><img data-src="images/cabin-night.webp" width="1600" height="1000" alt=""></picture>
+      <picture class="lay" id="cab-late"><source media="(max-aspect-ratio:1/1)" data-srcset="images/tall-late.webp"><img data-src="images/cabin-late.webp" width="1600" height="1000" alt=""></picture>
+      <picture class="lay" id="cab-moon"><source media="(max-aspect-ratio:1/1)" data-srcset="images/tall-moon.webp"><img data-src="images/cabin-moon.webp" width="1600" height="1000" alt=""></picture>
       <picture class="lay" id="cab-dawn"><source media="(max-aspect-ratio:1/1)" data-srcset="images/tall-dawn.webp"><img data-src="images/cabin-dawn.webp" width="1600" height="1000" alt=""></picture>
+      <picture class="lay" id="cab-morning"><source media="(max-aspect-ratio:1/1)" data-srcset="images/tall-morning.webp"><img data-src="images/cabin-morning.webp" width="1600" height="1000" alt=""></picture>
     </div>
     <div class="hero-words">
-      <h1>Go to bed inland. Wake by the sea.</h1>
+      <h1><span>Go to bed inland.</span> <span>Wake by the sea.</span></h1>
       <p>One sleeper train a night, Vennick Cross 19:40 to Port Ambry 07:35. Berths from £56.</p>
       <a class="btn" href="#cabins">Choose a berth</a>
     </div>
     <div class="clock" aria-live="off"><span id="time">19:40</span><small id="place">Vennick Cross</small></div>
     <div class="pick">
       <fieldset class="seg" data-side><legend>Window</legend><button type="button" data-v="sea" aria-pressed="true">Water side</button><button type="button" data-v="hills" aria-pressed="false">Hill side</button></fieldset>
-      <button type="button" class="ctl" id="pause" aria-pressed="false" hidden>Pause the view</button>
+      <button type="button" class="ctl" id="pause" hidden>Pause the view</button>
     </div>
+    <div class="card" id="card" aria-hidden="true"></div>
   </div>
   <ol class="stops" id="stops">
     <li data-at="135"><div><time>21:55</time><h3>Orle Valley: last call for supper</h3><p>The pantry serves until 22:00. After that the corridor lights go low.</p></div></li>
@@ -223,25 +241,26 @@ footer{border-top:6px solid var(--line);padding:40px clamp(16px,4vw,56px) 60px;d
   <h2>Choose your window</h2>
   <p>Coach A's cabins look at the water and coach B's look at the hills. Upper berths see more sky. Fares are per booking, one way, and include breakfast.</p>
   <noscript><p>Fares: upper berth £56, lower berth £68, solo cabin £104, double cabin £176. Friday and Saturday add £14. To book without scripts, telephone 0000 000 000 (sample number).</p></noscript>
-  <div class="booker" id="booker" hidden>
-    <div>
-      <div class="when">
-        <label for="date">Night of <select id="date"></select></label>
-        <fieldset class="seg" id="coach"><legend>Coach</legend><button type="button" data-v="A" aria-pressed="true">A, water</button><button type="button" data-v="B" aria-pressed="false">B, hills</button></fieldset>
-      </div>
-      <div class="coach">
-        <p id="coachName">Coach A, windows face the water</p>
-        <div class="bays" id="bays"></div>
-        <div class="corridor">Corridor, with two showers at the far end</div>
-      </div>
-      <p class="key" id="left"></p>
+  <div id="booker" hidden>
+    <div class="when">
+      <label for="date">Night of <select id="date"></select></label>
+      <fieldset class="seg" id="coach"><legend>Coach</legend><button type="button" data-v="A" aria-pressed="true">A, water</button><button type="button" data-v="B" aria-pressed="false">B, hills</button></fieldset>
     </div>
-    <div>
-      <div class="view low" id="view"><div class="win" id="pickWin" role="img" aria-label="View from the chosen berth"></div></div>
+    <div class="coach">
+      <p id="coachName">Coach A, windows face the water</p>
+      <div class="bays" id="bays" role="group" aria-label="Carriage plan"></div>
+      <div class="corridor">Corridor, with two showers at the far end</div>
+    </div>
+    <p class="key" id="left"></p>
+    <div class="chosen">
+      <div>
+        <div class="view low" id="view"><div class="win" id="pickWin" role="img" aria-label="View from the chosen berth"></div></div>
+        <fieldset class="seg wake" id="wake"><legend>Show it at</legend><button type="button" data-v="0" aria-pressed="true">19:40, leaving</button><button type="button" data-v="1" aria-pressed="false">07:35, arriving</button></fieldset>
+      </div>
       <div class="summary" aria-live="polite">
         <h3 id="chosen">Pick a berth on the plan</h3>
-        <p id="note">Striped berths are already sold on this night.</p>
-        <p class="price" id="price">£56+</p>
+        <p id="note">The window follows your choice.</p>
+        <p class="price" id="price">from £56</p>
         <p id="priceNote">Breakfast included.</p>
         <button type="button" class="btn" id="hold" disabled>Hold this berth</button>
         <p class="after" id="after">Holding keeps it for 20 minutes and costs nothing. You pay on the next step, and may cancel free until 19:40 two days before. This is a sample site: nothing is sent.</p>
@@ -280,7 +299,7 @@ footer{border-top:6px solid var(--line);padding:40px clamp(16px,4vw,56px) 60px;d
   <div>
     <details><summary>Can I cancel?</summary><p>Free until 19:40 two days before you travel. After that, half the fare. If we cancel the train, all of it comes back.</p></details>
     <details><summary>Will the movement keep me awake?</summary><p>It might. The train stands still for 25 minutes at Stannet Junction, and earplugs are in every cabin.</p></details>
-    <details><summary>Can I get aboard without steps?</summary><p>One solo cabin in each coach is level with the platform at both ends, with a wider door and a washroom beside it. Telephone to book it, and staff will meet you.</p></details>
+    <details><summary>Can I get aboard without steps?</summary><p>Cabin 7 in each coach, marked step-free on the plan, is level with the platform at both ends, with a wider door and a washroom beside it. Telephone to book it, and staff will meet you.</p></details>
     <details><summary>Who shares a twin cabin?</summary><p>Another passenger, unless you book both berths. You can ask to share only with a passenger of the same sex, or with anyone.</p></details>
   </div>
 </section>
@@ -302,13 +321,13 @@ footer{border-top:6px solid var(--line);padding:40px clamp(16px,4vw,56px) 60px;d
   let side = 'sea';
 
   /* a window: three layers per hour, the far and near ones doubled so they can run for ever */
+  const HOURS = ['dusk', 'night', 'dawn', 'morning'];
   function window_(host, lazy) {
     const sets = {};
-    for (const hour of ['dusk', 'night', 'dawn']) {
+    for (const hour of HOURS) {
       const box = document.createElement('div');
       box.className = 'lay' + (hour === 'dusk' ? ' base' : '');
-      box.dataset.hour = hour;
-      box.innerHTML = ['sky', 'far', 'near'].map((k) => '<div class="' + k + '" style="position:absolute;inset:0"><div class="run">' + '<img alt="" width="1600" height="800">'.repeat(k === 'sky' ? 1 : 2) + '</div></div>').join('');
+      box.innerHTML = ['sky', 'far', 'mid', 'near'].map((k) => '<div class="' + k + '" style="position:absolute;inset:0"><div class="run">' + '<img alt="" width="1400" height="700">'.repeat(k === 'sky' ? 1 : 2) + '</div></div>').join('');
       host.append(box);
       sets[hour] = box;
     }
@@ -316,72 +335,78 @@ footer{border-top:6px solid var(--line);padding:40px clamp(16px,4vw,56px) 60px;d
       const box = sets[hour];
       if (box.dataset.side === side) return;
       box.dataset.side = side;
-      ['sky', 'far', 'near'].forEach((k) => box.querySelectorAll('.' + k + ' img').forEach((i) => { i.src = 'images/' + side + '-' + hour + '-' + k + '.webp'; }));
+      ['sky', 'far', 'mid', 'near'].forEach((k) => box.querySelectorAll('.' + k + ' img').forEach((i) => { i.src = 'images/' + side + '-' + hour + '-' + k + '.webp'; }));
     };
-    const show = (night, dawn) => {
-      sets.night.style.opacity = night; sets.dawn.style.opacity = dawn;
-      load(dawn >= 1 ? 'dawn' : 'dusk');
-      if (night > 0) load('night');
-      if (dawn > 0) load('dawn');
+    const show = (w) => {
+      // only fetch what can be seen
+      const seen = { dusk: w.night < 1, night: w.night > 0 && w.dawn < 1, dawn: w.dawn > 0 && w.morning < 1, morning: w.morning > 0 };
+      HOURS.forEach((h) => { if (seen[h]) load(h); if (h !== 'dusk') sets[h].style.opacity = w[h]; });
     };
     if (!lazy) load('dusk');
-    return { show, load };
+    return { show };
   }
   const hero = window_($('#heroWin'));
   const pickView = window_($('#pickWin'), true);
 
-  /* the cabin pictures for night and dawn are fetched when they are first needed */
+  /* the cabin pictures for later hours are fetched when they are first needed */
   const fetched = {};
   function cabinPic(hour) {
     if (fetched[hour]) return; fetched[hour] = true;
     const p = $('#cab-' + hour), s = p.querySelector('source'), i = p.querySelector('img');
     s.srcset = s.dataset.srcset; i.src = i.dataset.src;
   }
+  const rain = document.createElement('div');
+  rain.className = 'rain off';
+  $('#heroWin').append(rain);
 
-  const items = [...document.querySelectorAll('#stops li')], sticky = $('#hero');
-  let state = { night: 0, dawn: 0 };
+  const items = [...document.querySelectorAll('#stops li')], sticky = $('#hero'), card = $('#card');
+  const upright = matchMedia('(max-aspect-ratio:1/1)');
+  let state = L.light(0), shown = -1;
   function scrolled() {
-    // minutes after departure: each stop is reached when its words are mid-screen
+    // minutes after departure: each stop is reached when its item is mid-screen
     const mid = innerHeight * .55, pts = [[0, 0]];
     items.forEach((li) => { const r = li.getBoundingClientRect(); pts.push([r.top + scrollY + r.height / 2 - mid, +li.dataset.at]); });
-    let at = L.RUN;
+    let at = L.RUN, next = items.length - 1;
     for (let i = 1; i < pts.length; i++) if (scrollY < pts[i][0]) {
       const [y0, a0] = pts[i - 1], [y1, a1] = pts[i];
-      at = a0 + (a1 - a0) * Math.max(0, (scrollY - y0) / (y1 - y0)); break;
+      at = a0 + (a1 - a0) * Math.max(0, (scrollY - y0) / (y1 - y0));
+      next = scrollY - y0 > (y1 - y0) / 2 || i === 1 ? i - 1 : i - 2;
+      break;
     }
     state = L.light(at);
-    if (at > 60) cabinPic('night');
-    if (at > 420) cabinPic('dawn');
-    $('#cab-night').style.opacity = state.night;
-    $('#cab-dawn').style.opacity = state.dawn;
-    hero.show(state.night, state.dawn);
+    for (const h of ['late', 'moon', 'dawn', 'morning']) {
+      if (state[h] > 0) cabinPic(h);
+      $('#cab-' + h).style.opacity = state[h];
+    }
+    hero.show(state);
+    rain.classList.toggle('off', !state.rain);
+    rain.style.opacity = state.rain;
+    if (next !== shown) { shown = next; card.innerHTML = items[next].firstElementChild.innerHTML; }
     $('#time').textContent = L.clock(at);
     $('#place').textContent = at < 1 ? L.STOPS[0].name : at >= L.RUN ? 'Port Ambry' : 'towards ' + L.STOPS.find((s) => s.at >= at).name;
     sticky.classList.toggle('away', scrollY > innerHeight * .22);
-    $('.pick').style.visibility = scrollY > innerHeight * .22 && matchMedia('(max-aspect-ratio:1/1)').matches ? 'hidden' : '';
+    $('.pick').style.visibility = upright.matches && scrollY > innerHeight * .22 ? 'hidden' : '';
   }
   let queued = false;
   addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; scrolled(); }); } }, { passive: true });
   addEventListener('resize', scrolled);
 
+  const views = { sea: 'a long water and far hills, and at Port Ambry the open sea', hills: 'wooded hills and farms, and at Port Ambry the town above its harbour' };
   document.querySelectorAll('[data-side] button').forEach((b) => b.addEventListener('click', () => {
     side = b.dataset.v;
     b.parentNode.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x === b));
-    hero.show(state.night, state.dawn);
-    $('#heroWin').setAttribute('aria-label', 'The view from the cabin window: ' + (side === 'sea' ? 'a lake and far hills' : 'wooded hills and farm lights') + ', sliding past');
+    hero.show(state);
+    $('#heroWin').setAttribute('aria-label', 'The view from the cabin window: ' + views[side]);
   }));
-  if (!calm) {
-    const p = $('#pause'); p.hidden = false;
-    p.addEventListener('click', () => {
-      const stop = p.getAttribute('aria-pressed') !== 'true';
-      p.setAttribute('aria-pressed', stop); p.textContent = stop ? 'Run the view' : 'Pause the view';
-      document.querySelectorAll('.win .run').forEach((r) => { r.style.animationPlayState = stop ? 'paused' : ''; });
-    });
-  }
+  /* the view starts still for anyone who has asked for less motion, and can be run by hand */
+  const pause = $('#pause'); pause.hidden = false;
+  function still(on) { sticky.classList.toggle('paused', on); pause.textContent = on ? 'Run the view' : 'Pause the view'; }
+  still(calm);
+  pause.addEventListener('click', () => still(!sticky.classList.contains('paused')));
 
   /* booking */
   const booker = $('#booker'); booker.hidden = false;
-  let coach = 'A', chosen = null, held = false;
+  let coach = 'A', chosen = null, held = false, wake = 0;
   const dateEl = $('#date'), today = new Date();
   for (let i = 1; i <= 14; i++) {
     const d = new Date(Date.UTC(today.getFullYear(), today.getMonth(), today.getDate() + i, 12));
@@ -389,10 +414,11 @@ footer{border-top:6px solid var(--line);padding:40px clamp(16px,4vw,56px) 60px;d
   }
   function preview() {
     const was = side; side = L.COACHES[coach].side;
-    pickView.show(0, 0);
+    pickView.show({ night: 0, dawn: 0, morning: wake });
     side = was;
-    $('#view').className = 'view ' + (chosen && chosen.type === 'upper' ? 'up' : 'low');
-    $('#pickWin').setAttribute('aria-label', 'View from coach ' + coach + ': ' + L.COACHES[coach].faces + ' at dusk' + (chosen && chosen.type === 'upper' ? ', from the upper berth' : ''));
+    const up = chosen && chosen.type === 'upper';
+    $('#view').className = 'view ' + (up ? 'up' : 'low');
+    $('#pickWin').setAttribute('aria-label', 'View from coach ' + coach + ' at ' + (wake ? '07:35' : '19:40') + ': ' + L.COACHES[coach].faces + (up ? ', from the upper berth' : ''));
   }
   function draw() {
     const iso = dateEl.value, all = L.berths(coach);
@@ -400,12 +426,13 @@ footer{border-top:6px solid var(--line);padding:40px clamp(16px,4vw,56px) 60px;d
     const focus = document.activeElement && document.activeElement.dataset.id;
     $('#coachName').textContent = 'Coach ' + coach + ', windows face ' + L.COACHES[coach].faces;
     $('#bays').innerHTML = L.LAYOUT.map((c) => '<div class="bay"><b>' + coach + c.cabin + '</b>' + all.filter((b) => b.cabin === c.cabin).map((b) => {
-      const sold = L.taken(iso, b.id), t = L.TYPES[b.type];
-      return '<button type="button" class="bed" data-id="' + b.id + '" aria-pressed="' + (!!chosen && chosen.id === b.id) + '"' + (sold ? ' disabled' : '') + ' aria-label="Cabin ' + coach + c.cabin + ', ' + t.name + ', ' + (sold ? 'sold' : '£' + L.fare(b.type, iso)) + '"><span>' + { upper: 'Up', lower: 'Low', solo: 'Solo', double: 'Two' }[b.type] + '</span></button>';
-    }).join('') + '</div>').join('');
+      const sold = L.taken(iso, b.id), t = L.TYPES[b.type], on = !!chosen && chosen.id === b.id;
+      const word = { upper: 'Upper', lower: 'Lower', solo: 'Solo', double: 'Double' }[b.type];
+      return '<button type="button" class="bed" data-id="' + b.id + '" aria-pressed="' + on + '"' + (sold ? ' disabled' : '') + ' aria-label="Cabin ' + coach + c.cabin + ', ' + t.name + ', ' + (sold ? 'sold' : '£' + L.fare(b.type, iso) + (on ? ', chosen' : ', free')) + '"><span>' + word + '</span><b>' + (sold ? 'Sold' : on ? 'Yours' : '£' + L.fare(b.type, iso)) + '</b></button>';
+    }).join('') + (c.cabin === L.STEP_FREE ? '<span class="stepfree">Step-free</span>' : '') + '</div>').join('');
     if (focus) { const f = $('[data-id="' + focus + '"]'); if (f) f.focus(); }
     const free = all.filter((b) => !L.taken(iso, b.id)).length;
-    $('#left').textContent = free + ' of ' + all.length + ' berths free in this coach on this night (sample). Striped berths are sold.';
+    $('#left').textContent = free + ' of ' + all.length + ' berths free in this coach on this night (sample).';
     const hold = $('#hold'); hold.classList.remove('done'); held = false; hold.removeAttribute('aria-busy');
     hold.textContent = 'Hold this berth'; hold.disabled = !chosen;
     if (chosen) {
@@ -416,7 +443,7 @@ footer{border-top:6px solid var(--line);padding:40px clamp(16px,4vw,56px) 60px;d
       $('#priceNote').textContent = (L.isWeekend(iso) ? 'Includes £' + L.WEEKEND + ' for a Friday or Saturday. ' : '') + 'Breakfast included.';
     } else {
       $('#chosen').textContent = 'Pick a berth on the plan';
-      $('#note').textContent = 'The window above follows your choice.';
+      $('#note').textContent = 'The window follows your choice.';
       $('#price').textContent = 'from £' + L.fare('upper', iso);
       $('#priceNote').textContent = 'Breakfast included.';
     }
@@ -439,6 +466,9 @@ footer{border-top:6px solid var(--line);padding:40px clamp(16px,4vw,56px) 60px;d
       h.removeAttribute('aria-busy'); h.classList.add('done'); held = true; h.textContent = 'Held for 20 minutes';
     }, 900);
   });
+  $('#wake').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
+    wake = +b.dataset.v; b.parentNode.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x === b)); preview();
+  }));
   // nothing below the fold is fetched until it is near
   new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { o.disconnect(); draw(); } }, { rootMargin: '600px' }).observe($('#cabins'));
 

@@ -23,6 +23,19 @@ test('each stop shows the light it names', () => {
   }
 });
 
+test('the cabin light follows the clock, and only one hour has rain', () => {
+  const at = (hhmm) => { const [h, m] = hhmm.split(':').map(Number); return (h * 60 + m - L.DEPART + 1440) % 1440; };
+  assert.deepEqual(L.light(at('19:40')), { night: 0, late: 0, moon: 0, dawn: 0, morning: 0, rain: 0 });
+  assert.equal(L.light(at('00:20')).late, 1);
+  assert.equal(L.light(at('00:20')).rain, 1);
+  assert.equal(L.light(at('02:45')).moon, 1);
+  assert.equal(L.light(at('02:45')).rain, 0);
+  assert.equal(L.light(at('07:35')).morning, 1);
+  for (let t = 1; t <= L.RUN; t++) for (const k of ['night', 'late', 'moon', 'dawn', 'morning']) {
+    assert.ok(L.light(t)[k] >= L.light(t - 1)[k], `${k} never goes back, minute ${t}`);
+  }
+});
+
 test('every berth has its own id and a fare for every day of the week', () => {
   const all = [...L.berths('A'), ...L.berths('B')];
   assert.equal(new Set(all.map((b) => b.id)).size, all.length);
