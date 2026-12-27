@@ -1,0 +1,13 @@
+/* Where each object rests, for the demo pages only. */
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: clamp(10px, 2.2vw, 32px); box-sizing: border-box; }
+main { width: min(100%, 1180px); }
+body.demo--latency-heatmap { background: radial-gradient(90% 80% at 20% 0%, rgb(255 214 160 / .16), transparent 60%), #2a1a11 url('textures/night-wood.webp'); }
+body.demo--token-cost-sankey { background: radial-gradient(90% 80% at 20% 0%, rgb(255 236 200 / .2), transparent 60%), #2f4038 url('textures/ink-cloth.webp') 0 0 / 256px; }
+body.demo--scrubbable-line { background: radial-gradient(90% 80% at 18% 0%, rgb(255 248 225 / .55), transparent 65%), #b9b2a4 url('textures/enamel-wall.webp'); }
+body.demo--calendar-heatmap { background: radial-gradient(90% 80% at 18% 0%, rgb(255 250 225 / .42), transparent 65%), #8fa184 url('textures/plate-linen.webp') 0 0 / 256px; }
+body.demo--broken-axis-bars { background: radial-gradient(80% 90% at 50% 40%, #ffffff, #dbe8ee 70%, #c4d6df); }
+body.demo--treemap-sunburst { background: #e6e0d0; }
+body.demo--confusion-matrix, body.demo--model-picker { background: #eef0f5; }
+body.demo--handoff-chord { background: radial-gradient(90% 80% at 20% 0%, rgb(255 214 160 / .16), transparent 60%), #2a1a11 url('textures/night-wood.webp'); }
+body.demo--candlestick-brush { background: radial-gradient(90% 80% at 20% 0%, rgb(255 236 200 / .2), transparent 60%), #2f4038 url('textures/ink-cloth.webp') 0 0 / 256px; }

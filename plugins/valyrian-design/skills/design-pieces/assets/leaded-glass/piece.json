@@ -1,0 +1,53 @@
+{
+  "id": "leaded-glass",
+  "title": "Leaded glass",
+  "category": "Bento",
+  "job": "Features or services shown by importance",
+  "what": "A leaded window of work: hand-rolled panes with a garden behind them, amber and sea-green borders, words on fired enamel labels, and coloured light thrown down the wall as one sun follows your pointer.",
+  "touch": "Move across the window to move the sun: the glass brightens where it passes and the colour on the wall leans the other way.",
+  "stage": true,
+  "edge": true,
+  "tech": "WebGL2 height-field relief with traced sun shadow, order-keeping treemap layout, spring physics, live HTML list, no libraries",
+  "tags": [
+    "bento",
+    "features",
+    "studio",
+    "craft",
+    "stained glass",
+    "window",
+    "light",
+    "webgl",
+    "accessible"
+  ],
+  "files": [
+    "bento-core.js",
+    "fraunces-OFL.txt",
+    "fraunces.woff2",
+    "layout.js",
+    "leaded-glass.js",
+    "stage-option.js"
+  ],
+  "size_kb": 198,
+  "sample": {
+    "label": "Sample",
+    "cells": [
+      {
+        "weight": 3,
+        "heading": "One"
+      },
+      {
+        "weight": 2,
+        "heading": "Two"
+      },
+      {
+        "weight": 1,
+        "heading": "Three"
+      },
+      {
+        "weight": 1,
+        "heading": "Four"
+      }
+    ]
+  },
+  "prompt": "Build a bento grid as a leaded glass window in an oak frame on a limewashed wall.\n\nTHE GRID. Cells come from data: 1 to 12, each with a weight of 1 to 4, a heading, text, an optional large number, picture and own element. One pure layout function fills the rectangle: cut the list in two between cell k-1 and k, side by side or stacked, choose the k and direction that give the best shapes, and recurse. That can never leave a hole and keeps reading order. Below 560 px use a designed phone layout instead: weights 3 and 4 take the full width, neighbouring 1s and 2s sit side by side. Measure the words first and stretch the grid until every cell holds its own.\n\nDRAWING. Raw WebGL2, no libraries. Pass one writes the relief as a height field in CSS pixels, from rounded-rectangle distances, into an R16F texture. Pass two walks it for parallax, traces a soft sun shadow, samples occlusion and shades with a softbox environment, ACES and fine grain. Redraw only the cells that moved; stop the loop at rest and off screen; cap pixel ratio at 2.\n\nCONTROL. A real list in reading order with live HTML words. A cell is a link with an href, a button when it has an action, and plain text otherwise. Stretch the link over the whole cell, draw a clear focus ring round the cell, dispatch a select event, offer destroy. With reduced motion things change at once. Without WebGL2 show a plain CSS grid with the same words and pictures.\n\nOBJECT. Each cell is a pane with a border of coloured glass up to 24 px wide, cut into lengths, held by rounded lead came. The middle panes are clear with a slow wobble that bends a blurred garden painted in a canvas. Coloured pieces have a sharper hammered face and streaks. Words sit on glossy white enamel labels with a fine blue rule.\n\nLIGHT. One sun behind the glass follows the pointer (spring 30/9). Below the window, project the glass onto the wall, sheared and stretched downwards, nine samples that widen with distance: clear glass gives dim light, colour gives strong light. Skip the relief pass when only the sun moves."
+}

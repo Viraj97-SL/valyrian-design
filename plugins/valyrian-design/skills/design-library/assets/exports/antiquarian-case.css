@@ -1,0 +1,63 @@
+/* Antiquarian case: CSS variables. Add data-scheme="dark" to <html> for the dark scheme. Fonts: Geist Serif and Wittgenstein, in the design library's fonts/ folder with their licences. */
+:root {
+  color-scheme: light;
+  --background: #e9e1cf;
+  --foreground: #1c1a16;
+  --card: #f7f2e5;
+  --card-foreground: #1c1a16;
+  --popover: #f7f2e5;
+  --popover-foreground: #1c1a16;
+  --primary: #1c1a16;
+  --primary-foreground: #f1dc9a;
+  --secondary: #e6e1d4;
+  --secondary-foreground: #1c1a16;
+  --muted: #e6e1d4;
+  --muted-foreground: #575145;
+  --accent: #e6e1d4;
+  --accent-foreground: #1c1a16;
+  --destructive: #c3212a;
+  --destructive-foreground: #ffffff;
+  --border: #9a7a26;
+  --input: #9a7a26;
+  --ring: #6f5510;
+  --link: #6f5510;
+  --chart-1: #928a76;
+  --chart-2: #796e54;
+  --chart-3: #605334;
+  --chart-4: #483917;
+  --chart-5: #302200;
+  --font-display: "Geist Serif", serif;
+  --font-sans: "Wittgenstein", serif;
+  --font-display-weight: 400;
+  --radius: 2px;
+  --duration: 700ms;
+}
+:root[data-scheme="dark"] {
+  color-scheme: dark;
+  --background: #141311;
+  --foreground: #f3f0ea;
+  --card: #201e1c;
+  --card-foreground: #f3f0ea;
+  --popover: #201e1c;
+  --popover-foreground: #f3f0ea;
+  --primary: #e3c567;
+  --primary-foreground: #171306;
+  --secondary: #2c2a28;
+  --secondary-foreground: #f3f0ea;
+  --muted: #2c2a28;
+  --muted-foreground: #b1aca3;
+  --accent: #2c2a28;
+  --accent-foreground: #f3f0ea;
+  --destructive: #eb4d4b;
+  --destructive-foreground: #000000;
+  --border: #a98f45;
+  --input: #a98f45;
+  --ring: #e3c567;
+  --link: #e3c567;
+  --chart-1: #6f695f;
+  --chart-2: #93896f;
+  --chart-3: #b7a982;
+  --chart-4: #dccb98;
+  --chart-5: #ffeebb;
+}
+@media (prefers-reduced-motion: reduce) { :root { --duration: 0ms; } }

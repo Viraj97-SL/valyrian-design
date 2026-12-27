@@ -1,0 +1,48 @@
+{
+ "id": "key-cabinet",
+ "title": "Key cabinet",
+ "category": "Call to action",
+ "job": "Showing what is left and taking a booking",
+ "what": "A walnut key cabinet on a plaster wall, a brass hook for every room and an old key on each free one. Take a key and it flies down to the button, which books that room.",
+ "touch": "Pick a key, by pointer or with the arrow keys, then press the brass plate to book it. One room, eight or twenty-four fit the same cabinet.",
+ "tech": "Path-traced joinery as a nine-slice, rendered keys, hooks and fobs, native radio group, a FLIP flight from hook to button, no library",
+ "tags": [
+  "call to action",
+  "booking",
+  "availability",
+  "rooms",
+  "keys",
+  "brass",
+  "cabinet"
+ ],
+ "files": [
+  "key-cabinet.js",
+  "cta-kit.js",
+  "wall.webp",
+  "frame.webp",
+  "felt.webp",
+  "leaf.webp",
+  "hook.webp",
+  "key-0.webp",
+  "key-1.webp",
+  "key-2.webp",
+  "key-3.webp",
+  "button.webp",
+  "youngserif.woff2",
+  "youngserif-OFL.txt",
+  "dmsans.woff2",
+  "dmsans-OFL.txt"
+ ],
+ "size_kb": 246,
+ "sample": {
+  "rooms": [
+   {
+    "number": 1,
+    "name": "Garden room",
+    "price": "£95 a night.",
+    "free": true
+   }
+  ]
+ },
+ "prompt": "Build the last section of a guest house website as a call to action: a key cabinet that shows which rooms are free and books the one whose key you take.\n\nPICTURE. Straight-on product photograph. One hard, low window light from the left rakes across pale lime plaster; the slatted shadow of a blind falls only on the far right of the wall, never near words. A walnut cabinet with cornice and sill, open door leaves with brass knobs and hinges, a deep green felt back, brass cup hooks. Keys are old brass or steel with three bow shapes, each with an ivory disc fob in a brass rim hanging beside the shank on a cord, never across it. Path trace the wall, frame, felt tile, door leaf, hook, four keys and a brass nameplate button separately with transparent backgrounds and shadows, and export WebP.\n\nLAYOUT. The frame is a nine-slice so it holds 1 to 24 hooks: two columns for one room, three on a phone, four to six on a desktop. Room numbers, the headline with its count, the room's name, detail and price are live HTML. Desktop: words left, cabinet right, the chosen key and the button under the words. Phone: headline, cabinet, then chosen key and button. Hide the door leaves when narrow.\n\nBEHAVIOUR. rooms: [{ number, name, detail, price, free }]. Headlines for many, one and none left; with none, say how to hear when one comes free. Each hook is a real radio button labelled with number, name and price, or taken; arrows move between free rooms. Choosing a key animates that same key from its hook to the slot beside the button over about 650 ms, lifting and tilting on the way, and returns the previous one. The button reads Book room N and calls onBook(room). States idle, busy, done, error, closed, announced. Never claim a booking without the callback resolving; on failure the key stays chosen. After success the hook is empty and the count falls.\n\nQUALITY. 44 px targets, visible focus on wood, felt and brass, text 4.5 to 1 on the darkest pixel behind it, at least 14 px, reduced motion moves the key at once, destroy() removes everything."
+}

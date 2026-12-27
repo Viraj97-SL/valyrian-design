@@ -1,0 +1,399 @@
+<!doctype html>
+<!-- valyrian: {"title":"First fold","use":"Scroll as a sheet of drawing paper folds into a house, then write a first brief: plot, people, floors and what matters, with a plan and a sample cost range.","poster":"frames/d/f119.webp"} -->
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eaveline, houses worked out on paper first</title>
+<meta name="description" content="Scroll as one sheet of paper folds into a house, then write a first brief for your own. An invented architecture practice. All figures are sample data.">
+<link rel="preload" as="font" href="fonts/schibstedgrotesk.woff2" type="font/woff2" crossorigin>
+<link rel="preload" as="image" href="frames/d/f000.webp" media="(min-aspect-ratio: 9/10)">
+<link rel="preload" as="image" href="frames/m/f000.webp" media="(max-aspect-ratio: 9/10)">
+<style>
+@font-face{font-family:Schibsted;src:url(fonts/schibstedgrotesk.woff2) format("woff2");font-weight:400 900;font-display:swap}
+:root{--paper:#f1efe9;--white:#fbfaf7;--ink:#1d211f;--soft:#4c5450;--rule:#c9c6bc;--moss:#263a33;--larch:#8a4a1f;--edge:clamp(1rem,4.6vw,5rem)}
+*{box-sizing:border-box}
+html{background:var(--paper)}
+body{margin:0;color:var(--ink);background:var(--paper);font:400 clamp(1.0625rem,.3vw + .98rem,1.1875rem)/1.55 Schibsted,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,ul,ol,dl,dd,fieldset,figure,table{margin:0;padding:0;border:0}
+h1,h2,h3{font-weight:500;line-height:1.02;letter-spacing:-.025em;text-wrap:balance}
+:focus-visible{outline:3px solid var(--larch);outline-offset:3px}
+.skip{position:fixed;left:-99rem;z-index:9;background:var(--ink);color:var(--white);padding:.8rem 1.2rem}.skip:focus{left:1rem;top:1rem}
+.top{position:absolute;inset:0 0 auto;z-index:4;display:flex;justify-content:space-between;align-items:center;gap:.75rem;padding:1rem var(--edge)}
+.top b,.top a{background:var(--white);box-shadow:0 2px 10px rgb(20 26 23/.22);min-height:2.9rem;display:inline-flex;align-items:center;padding:0 1rem;white-space:nowrap}
+.top b{font-weight:700;font-size:1.2rem;letter-spacing:-.01em}
+.top a{color:var(--ink);text-decoration:none;font-weight:600;font-size:1rem}
+.top a:hover{background:var(--ink);color:var(--white)}
+
+/* The film: a tall section with one screen that stays put. How far you have scrolled is the time. */
+.film{position:relative;height:820svh}
+.stage{position:sticky;top:0;height:100svh;overflow:clip;background:#8f928d}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%}
+.say{position:absolute;left:var(--edge);bottom:clamp(1rem,7svh,4.5rem);width:min(27rem,calc(100% - 2*var(--edge)));display:grid;gap:.8rem;justify-items:start;background:var(--white);padding:clamp(1.1rem,2.4vw,2rem);box-shadow:0 14px 34px rgb(20 26 23/.28);opacity:var(--o,0);transform:translate3d(0,var(--y,0),0)}
+/* the folded corner */
+.say::after{content:"";position:absolute;right:0;top:0;border:solid transparent;border-width:0 1.4rem 1.4rem 0;border-right-color:#8f928d;border-bottom-color:#d9d6cc}
+.say:not(.on){visibility:hidden}.say.end:not(.on){visibility:visible;pointer-events:none}
+.say h1,.say h2{font-size:clamp(2rem,3.6vw,3.4rem)}
+/* the last picture leaves a calm sky: the words sit straight on it */
+.say.end{bottom:auto;top:clamp(4.8rem,10svh,7rem);width:min(30rem,36vw);background:none;box-shadow:none;padding:0}
+.say.end::after{display:none}
+.say.end h2{font-size:clamp(2.2rem,3.8vw,4rem)}
+.say.end p{max-width:26rem}
+/* the film ends at dusk on dark timber, so the last words are white */
+.say.end{color:#fbfaf7;text-shadow:0 1px 14px rgb(8 10 14/.75)}
+.say.end .btn{background:var(--white);border-color:var(--white);color:var(--ink);text-shadow:none}
+.say.end .btn:hover{background:#e3e0d6}
+.say.end .btn.line{background:rgb(14 17 22/.72);color:var(--white)}.say.end .btn.line:hover{background:var(--white);color:var(--ink)}
+.say.end :focus-visible{outline-color:#f0b877}
+.row{display:flex;flex-wrap:wrap;gap:.7rem}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:3rem;padding:0 1.3rem;background:var(--ink);color:var(--white);border:2px solid var(--ink);font:600 1rem Schibsted,system-ui,sans-serif;text-decoration:none;cursor:pointer}
+.btn:hover{background:var(--moss);border-color:var(--moss)}
+.btn.line{background:var(--white);color:var(--ink)}.btn.line:hover{background:#e3e0d6;border-color:var(--ink)}
+.hint{position:absolute;right:var(--edge);bottom:1rem;font-size:.875rem;background:var(--white);padding:.35rem .8rem;opacity:var(--h,1)}
+
+/* After the film */
+.brief{padding:clamp(3.5rem,10vh,7rem) var(--edge)}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:1rem 4rem;margin-bottom:clamp(2rem,5vh,3.5rem)}
+.head h2,.how h2{font-size:clamp(2.4rem,5vw,4.6rem)}
+.head p{max-width:30rem;color:var(--soft)}
+.bench{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(2rem,4vw,4rem);align-items:start}
+.asks{display:grid;gap:2rem}
+fieldset{min-width:0}
+legend{padding:0;margin-bottom:.7rem;font-weight:700;font-size:1.25rem}
+legend small{font-weight:400;font-size:1rem;color:var(--soft)}
+.picks{display:grid;gap:.5rem}
+.plots,.floors{grid-template-columns:repeat(3,minmax(0,1fr))}.floors{grid-template-columns:repeat(2,minmax(0,1fr))}
+.people{grid-template-columns:repeat(6,minmax(0,1fr))}
+.wants{grid-template-columns:repeat(2,minmax(0,1fr))}
+.picks label{position:relative;display:flex;align-items:center;justify-content:center;text-align:center;min-height:3.25rem;padding:.5rem .6rem;background:var(--white);border:1px solid #7d7a70;cursor:pointer;font-weight:600;font-size:1rem;line-height:1.2}
+.picks label:hover{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.picks input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:inherit}
+.picks label:has(:checked){background:var(--ink);border-color:var(--ink);color:var(--white)}
+.picks label:has(:focus-visible){outline:3px solid var(--larch);outline-offset:3px}
+.said{min-height:1.6em;font-size:1rem;margin-top:.5rem;color:var(--larch);font-weight:600}
+.sheet{background:var(--white);padding:clamp(1rem,2.4vw,2rem);box-shadow:0 18px 40px rgb(20 26 23/.14);display:grid;gap:1.2rem;min-width:0}
+.sheet h3{font-size:clamp(1.6rem,2.6vw,2.2rem)}
+.stamp{font-size:.875rem;font-weight:700;border:2px solid var(--larch);color:var(--larch);padding:.15rem .6rem;justify-self:start}
+.totals{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:1rem;border-block:1px solid var(--rule);padding:.9rem 0}
+.totals dt{font-size:.875rem;color:var(--soft)}
+.totals dd{font-weight:600;font-size:clamp(1.25rem,2.2vw,1.7rem);line-height:1.25}
+#plan{min-width:0;display:grid;gap:1rem}
+#plan svg{display:block;max-width:100%;margin-inline:auto;overflow:visible;font-family:Schibsted,system-ui,sans-serif}
+#plan figcaption{font-weight:700;font-size:1rem;margin-bottom:.4rem}
+table{width:100%;border-collapse:collapse;font-size:1rem}
+th,td{text-align:left;padding:.35rem .5rem .35rem 0;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-size:.875rem;color:var(--soft);font-weight:600}
+td:last-child,th:last-child{text-align:right;padding-right:0;font-variant-numeric:tabular-nums;white-space:nowrap}
+td:first-child{width:2.4rem;font-variant-numeric:tabular-nums}
+#notes{padding-left:1.1rem;font-size:1rem;display:grid;gap:.3rem}
+.fine{font-size:.875rem;color:var(--soft)}
+#fallback{width:100%;min-height:9rem;font:400 .875rem/1.45 ui-monospace,monospace}
+.how{background:var(--moss);color:var(--paper);padding:clamp(3.5rem,10vh,7rem) var(--edge)}
+.how h2{margin-bottom:2.2rem}
+.how ol{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2rem}
+.how li{border-top:2px solid var(--paper);padding-top:1rem;display:grid;gap:.6rem;align-content:start}
+.how h3{font-size:1.5rem}
+footer{padding:2rem var(--edge) 2.5rem;color:var(--soft);font-size:1rem}
+footer p{max-width:42rem}
+.plain{display:none}
+
+@media (max-aspect-ratio:9/10){
+  .say{width:auto;right:var(--edge);bottom:clamp(.75rem,2svh,2rem)}
+  .say h1,.say h2,.say.end h2{font-size:clamp(1.9rem,8vw,3.4rem)}
+  .say.end{top:auto;bottom:clamp(.75rem,2svh,2rem);width:auto;right:var(--edge)}
+  .hint{display:none}
+}
+@media (max-width:900px){.bench,.how ol{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:560px){.plots{grid-template-columns:minmax(0,1fr)}.people{grid-template-columns:repeat(3,minmax(0,1fr))}.totals{grid-template-columns:minmax(0,1fr)}}
+@media (min-width:1280px),(min-width:620px) and (max-width:900px){.wants{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:359px){.top b{font-size:1rem;padding:0 .7rem}.top a{padding:0 .7rem;font-size:.9375rem}}
+
+/* Scripts off, or motion turned off: the same story in still pictures. */
+.stills{display:none}
+.calm .film{height:auto}.calm .stage{position:static;height:auto;overflow:visible;background:var(--paper)}
+.calm .stage>canvas,.calm .hint,.calm #again{display:none}
+.calm .say{position:static;opacity:1;visibility:visible;transform:none;width:auto;max-width:44rem;box-shadow:none;background:none;padding:1.4rem var(--edge) 3.5rem;pointer-events:auto}
+.calm .say::after{display:none}
+.calm .say.end{color:var(--ink);text-shadow:none}.calm .say.end .btn{background:var(--ink);border-color:var(--ink);color:var(--white)}
+.calm .stills{display:block;width:100%;height:auto}
+.calm .top{position:static;background:var(--paper)}
+
+@media print{
+  .top,.film,.how,.asks,.head,footer,.skip,.acts,#fallback,.sheet .said{display:none!important}
+  body,.sheet{background:#fff;box-shadow:none;padding:0;font-size:11pt}
+  .brief{padding:0}.bench{display:block}
+  #plan figure,tr{break-inside:avoid}
+  @page{margin:12mm}
+  .sheet{gap:.55rem}.totals{padding:.4rem 0}th,td{padding-block:.12rem}#notes{gap:.1rem;font-size:10pt}
+}
+</style>
+<script>
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+if(calm.matches)document.documentElement.className='calm';
+calm.addEventListener('change',()=>location.reload());
+</script>
+<noscript><style>
+.film{height:auto!important}.stage{position:static!important;height:auto!important;overflow:visible!important;background:var(--paper)!important}
+.stage>canvas,.hint,#again,.asks,.sheet{display:none!important}
+.say{position:static!important;opacity:1!important;visibility:visible!important;transform:none!important;width:auto!important;background:none!important;box-shadow:none!important;padding:1.4rem var(--edge) 3.5rem!important}
+.say::after{display:none!important}
+.say.end{color:#1d211f!important;text-shadow:none!important}.say.end .btn{background:#1d211f!important;color:#fbfaf7!important}
+.stills{display:block!important;width:100%;height:auto}
+.top{position:static!important}.bench{grid-template-columns:minmax(0,1fr)!important}.plain{display:block!important}
+</style></noscript>
+</head>
+<body>
+<a class="skip" href="#brief">Skip the film</a>
+<header class="top"><b>Eaveline</b><a href="#brief">Write a brief</a></header>
+<main>
+<section class="film" id="film-section" aria-label="A sheet of paper becomes a house">
+  <div class="stage">
+    <canvas id="film" role="img" aria-label="A pencil line and a scored fold on white drawing paper beside a steel rule. The sheet folds itself into walls, a long roof and open shutters. The paper model turns into a house of concrete, larch and glass in a meadow with a birch and a narrow pool. Dusk falls, the lamps come on, and the view crosses the pool to the living room window, where a small paper model of the house stands on the table."></canvas>
+
+    <picture class="stills"><source media="(max-aspect-ratio:9/10)" srcset="frames/m/f000.webp" width="576" height="1024"><img class="stills" src="frames/d/f000.webp" width="1280" height="720" alt="A pencil line and a scored fold on white drawing paper, beside a steel rule"></picture>
+    <div class="say" data-in="-1" data-out=".07"><h1>Every house starts as a line</h1><p>Eaveline is an invented architecture practice. Scroll, and watch the white edge of this first fold. It stays.</p></div>
+    <picture class="stills"><source media="(max-aspect-ratio:9/10)" srcset="frames/m/f040.webp" width="576" height="1024"><img class="stills" src="frames/d/f040.webp" width="1280" height="720" alt="The sheet has folded into a white paper model of a long house" loading="lazy"></picture>
+    <div class="say" data-in=".25" data-out=".41"><h2>Fold it before you build it</h2><p>A paper model shows what a plan hides: where the roof reaches, and which wall gets the light.</p></div>
+    <picture class="stills"><source media="(max-aspect-ratio:9/10)" srcset="frames/m/f060.webp" width="576" height="1024"><img class="stills" src="frames/d/f060.webp" width="1280" height="720" alt="Larch, zinc and grass spread across the white model" loading="lazy"></picture>
+    <div class="say" data-in=".53" data-out=".66"><h2>Then give it a size</h2><p>The same walls, at the height of a person. Board-marked concrete, larch and glass.</p></div>
+    <picture class="stills"><source media="(max-aspect-ratio:9/10)" srcset="frames/m/f090.webp" width="576" height="1024"><img class="stills" src="frames/d/f090.webp" width="1280" height="720" alt="The house at dusk, seen across a narrow pool with stepping stones" loading="lazy"></picture>
+    <div class="say" data-in=".73" data-out=".82"><h2>Cross the water</h2><p>Nothing has moved. The window you saw cut out of paper is the one you walk towards.</p></div>
+    <picture class="stills"><source media="(max-aspect-ratio:9/10)" srcset="frames/m/f119.webp" width="576" height="1024"><img class="stills" src="frames/d/f119.webp" width="1280" height="720" alt="Through the lit window: bookshelves, a lamp, and on the table a small white paper model of the same house" loading="lazy"></picture>
+    <div class="say end" data-in=".93" data-out="2"><h2>Back to the paper one</h2><p>Look on the table. Every house here starts small enough to pick up. Tell us the plot, the people and what matters.</p><div class="row"><a class="btn" href="#brief">Write your brief</a><button class="btn line" type="button" id="again">Watch again</button></div></div>
+    <p class="hint" aria-hidden="true">Scroll slowly</p>
+  </div>
+</section>
+
+<section class="brief" id="brief" aria-labelledby="brief-h">
+  <div class="head"><h2 id="brief-h">Your first brief</h2><p>Four questions give you a rough plan to argue with. Every area and price here is sample data for a demonstration, not a quotation or advice.</p></div>
+  <div class="bench">
+    <form class="asks" id="asks">
+      <fieldset><legend>The plot</legend><div class="picks plots">
+        <label><input type="radio" name="plot" value="flat" checked>Flat</label>
+        <label><input type="radio" name="plot" value="slope">On a slope</label>
+        <label><input type="radio" name="plot" value="narrow">Narrow, in town</label>
+      </div></fieldset>
+      <fieldset><legend>People who will live there</legend><div class="picks people">
+        <label><input type="radio" name="people" value="1">1</label><label><input type="radio" name="people" value="2" checked>2</label><label><input type="radio" name="people" value="3">3</label><label><input type="radio" name="people" value="4">4</label><label><input type="radio" name="people" value="5">5</label><label><input type="radio" name="people" value="6">6</label>
+      </div></fieldset>
+      <fieldset><legend>Floors</legend><div class="picks floors">
+        <label><input type="radio" name="floors" value="1" checked>One</label>
+        <label><input type="radio" name="floors" value="2">Two</label>
+      </div></fieldset>
+      <fieldset aria-describedby="limit"><legend>What matters <small>(up to three)</small></legend><div class="picks wants">
+        <label><input type="checkbox" name="want" value="light" checked>Light</label>
+        <label><input type="checkbox" name="want" value="quiet">Quiet</label>
+        <label><input type="checkbox" name="want" value="workshop">A workshop</label>
+        <label><input type="checkbox" name="want" value="garden" checked>A garden room</label>
+        <label><input type="checkbox" name="want" value="study">A study</label>
+        <label><input type="checkbox" name="want" value="storage">Storage</label>
+        <label><input type="checkbox" name="want" value="access">Level access</label>
+        <label><input type="checkbox" name="want" value="boots">A boot room</label>
+      </div><p class="said" id="limit" role="status"></p></fieldset>
+    </form>
+    <article class="sheet" aria-labelledby="sheet-h">
+      <p class="stamp">Sample data</p>
+      <h3 id="sheet-h">A home for 2</h3>
+      <dl class="totals">
+        <div><dt>Floor area inside</dt><dd id="area" aria-live="polite"></dd></div>
+        <div><dt>Sample build cost range</dt><dd id="cost" aria-live="polite"></dd></div>
+      </dl>
+      <div id="plan"></div>
+      <table><thead><tr><th scope="col">No.</th><th scope="col">Room</th><th scope="col">Floor</th><th scope="col">Area</th></tr></thead><tbody id="rooms"></tbody></table>
+      <ul id="notes"></ul>
+      <p class="fine">Sample data from an invented practice. The plan is a diagram of rooms and sizes, not a design. Costs leave out land, fees, tax and ground works.</p>
+      <div class="row acts"><button class="btn" type="button" id="print">Print the brief</button><button class="btn line" type="button" id="copy">Copy as text</button></div>
+      <p class="said" id="copied" role="status"></p>
+      <textarea id="fallback" aria-label="The brief as text" readonly hidden></textarea>
+    </article>
+    <p class="plain">The brief builder needs scripts. With them on, you choose a plot, the number of people, one or two floors and up to three things that matter, and get a plan with areas and a sample cost range.</p>
+  </div>
+</section>
+
+<section class="how" aria-labelledby="how-h">
+  <h2 id="how-h">How we would work</h2>
+  <ol>
+    <li><h3>Line</h3><p>We walk the plot with you and draw what is already there: sun, slope, neighbours, the tree worth keeping.</p></li>
+    <li><h3>Fold</h3><p>We make card models you can turn in your hands. Changes are cheap while the walls are paper.</p></li>
+    <li><h3>Build</h3><p>We draw the chosen model properly and stay with it on site until the lamps are on.</p></li>
+  </ol>
+</section>
+</main>
+<footer><p>Eaveline is an invented practice made for this demonstration. It offers no services. Nothing you choose here is sent or stored. Every picture was rendered in Blender from the scene file beside this page.</p></footer>
+
+<script id="planner">
+'use strict';
+/* Pure functions: the rooms, their sizes and where they sit. Sample figures, made up for this demonstration. */
+const PLANNER=(()=>{
+const DEPTH={flat:7.2,slope:6.2,narrow:5};
+const NAMES={flat:'flat plot',slope:'sloping plot',narrow:'narrow town plot'};
+const WANTS={light:'light',quiet:'quiet',workshop:'a workshop',garden:'a garden room',study:'a study',storage:'storage',access:'level access',boots:'a boot room'};
+function rooms(o){
+ const n=o.people,two=o.floors===2,has=w=>o.wants.includes(w),R=[],add=(name,area,floor)=>R.push({name,area,floor:two?floor:0});
+ add('Entrance',has('access')?7:5,0);
+ if(has('boots'))add('Boot room',5,0);
+ add('Kitchen and dining',Math.round(14+1.5*n),0);
+ add('Living room',18+2*n+(has('light')?3:0),0);
+ if(has('garden'))add('Garden room',12,0);
+ if(has('workshop'))add('Workshop',14,0);
+ add('Utility',4,0);
+ if(two){R.push({name:'Stair',area:5,floor:0},{name:'Stair and landing',area:6,floor:1})}
+ const beds=[1,1,2,3,3,4][n-1];
+ let upstairs=beds;
+ if(two&&has('access')){add('Bedroom, ground floor',14,0);upstairs--}
+ for(let i=0;i<upstairs;i++)add(i===0&&!(two&&has('access'))?'Main bedroom':'Bedroom '+(i+1+(two&&has('access')?1:0)),i===0?(n>1?14:11):11,1);
+ if(has('access')){add('Shower room, step free',7,0);if(two)add('Bathroom',5,1)}
+ else{add('Bathroom',n>2?6:5,1);if(two||n>=4)add('Shower room',4,0)}
+ if(has('study'))add('Study',8,1);
+ if(has('storage'))add('Store',6,1);
+ return R.map((r,i)=>({...r,id:i+1}));
+}
+/* Columns across the depth of the house. The rooms keep their order, and the split with the squarest rooms wins. */
+function columns(list,depth){
+ const bad=(from,to)=>{
+  const c=list.slice(from,to),w=c.reduce((s,r)=>s+r.area,0)/depth;
+  return c.reduce((s,r)=>{const h=r.area/w,side=Math.min(w,h),shape=Math.max(w/h,h/w);return s+(shape-1)**2+(side<1.7?(1.7-side)*40:0)},0);
+ };
+ const best=[{cost:0}];
+ for(let to=1;to<=list.length;to++){best[to]={cost:Infinity};for(let from=Math.max(0,to-4);from<to;from++){const cost=best[from].cost+bad(from,to);if(cost<best[to].cost)best[to]={cost,from}}}
+ const cuts=[];for(let to=list.length;to>0;to=best[to].from)cuts.unshift([best[to].from,to]);
+ let x=0;const cells=[];
+ for(const [from,to] of cuts){
+  const c=list.slice(from,to),w=c.reduce((s,r)=>s+r.area,0)/depth;let y=0;
+  for(const r of c){const h=r.area/w;cells.push({...r,x,y,w,h});y+=h}
+  x+=w;
+ }
+ return {length:x,depth,cells};
+}
+function brief(o){
+ const R=rooms(o),area=R.reduce((s,r)=>s+r.area,0),has=w=>o.wants.includes(w);
+ const rate=[2400,3100],k=({flat:1,slope:1.15,narrow:1.1})[o.plot]*(o.floors===2?.96:1);
+ const round=v=>Math.round(v/5000)*5000,cost=rate.map(v=>round(v*area*k));
+ const notes=[];
+ if(o.plot==='slope')notes.push('Set the long side along the slope, so less ground has to move.');
+ if(o.plot==='narrow')notes.push('Bring light down from above in the middle, where side walls may not take windows.');
+ if(o.plot==='flat')notes.push('A long low plan lets most rooms face the sun.');
+ if(has('light'))notes.push('Larger glazing on the sunny side, with the roof reaching out to shade it in summer.');
+ if(has('quiet'))notes.push('Keep bedrooms at the far end from the kitchen, with a solid wall between.');
+ if(has('workshop'))notes.push('Give the workshop its own outside door and a floor you can spill things on.');
+ if(has('garden'))notes.push('The garden room should open on two sides.');
+ if(has('access'))notes.push(o.floors===2?'A bedroom and shower room on the ground floor, with no steps at any door.':'No steps at any door, and room to turn in the hall and shower.');
+ if(has('boots'))notes.push('Wet coats and boots stop at the second door.');
+ if(o.plot==='narrow'&&o.floors===1&&area>110)notes.push('One floor this size needs a long plot. Compare it with two floors.');
+ const floors=[];for(let f=0;f<o.floors;f++)floors.push(columns(R.filter(r=>r.floor===f),DEPTH[o.plot]));
+ return {rooms:R,area,cost,notes,floors,title:`A home for ${o.people} on a ${NAMES[o.plot]}`};
+}
+const money=v=>'£'+v.toLocaleString('en-GB');
+const floorName=(f,n)=>n===1?'One floor':f?'First floor':'Ground floor';
+function text(o){
+ const b=brief(o);
+ return [`First brief (SAMPLE DATA, not a quotation)`,b.title,`Floors: ${o.floors}. What matters: ${o.wants.map(w=>WANTS[w]).join(', ')||'not chosen'}.`,
+  `Floor area inside: about ${b.area} m²`,`Sample build cost range: ${money(b.cost[0])} to ${money(b.cost[1])}`,'',
+  ...b.rooms.map(r=>`${r.id}. ${r.name}, ${r.area} m², ${floorName(r.floor,o.floors).toLowerCase()}`),'',...b.notes.map(n=>'- '+n)].join('\n');
+}
+return {brief,text,money,floorName};
+})();
+</script>
+<script>
+'use strict';
+const $=s=>document.querySelector(s);
+/* ---------- the brief ---------- */
+const form=$('#asks');
+const choices=()=>{const f=new FormData(form);return{plot:f.get('plot'),people:+f.get('people'),floors:+f.get('floors'),wants:f.getAll('want')}};
+const NS='http://www.w3.org/2000/svg';
+function el(tag,at,parent){const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);parent.appendChild(e);return e}
+const measure=document.createElement('canvas').getContext('2d');measure.font='600 13px Schibsted,system-ui,sans-serif';
+function drawFloor(floor,name,box,longest){
+ const fig=document.createElement('figure'),cap=document.createElement('figcaption');cap.textContent=name;fig.appendChild(cap);
+ /* turn the plan upright on narrow sheets and narrow plots, so names stay readable */
+ const up=box<560||floor.depth<=5;
+ const s=up?Math.min((box-40)/floor.depth,56):Math.min((box-40)/longest,56);
+ const W=(up?floor.depth:floor.length)*s,H=(up?floor.length:floor.depth)*s;
+ const svg=el('svg',{width:W+32,height:H+34,viewBox:`-28 -6 ${W+32} ${H+34}`,role:'img','aria-label':`${name} plan, ${floor.length.toFixed(1)} by ${floor.depth} metres: ${floor.cells.map(c=>c.name+' '+c.area+' square metres').join(', ')}`},fig);
+ for(const c of floor.cells){
+  const x=(up?c.y:c.x)*s,y=(up?c.x:c.y)*s,w=(up?c.h:c.w)*s,h=(up?c.w:c.h)*s;
+  el('rect',{x,y,width:w,height:h,fill:/Stair/.test(c.name)?'#e6e3da':'#fbfaf7',stroke:'#1d211f','stroke-width':2},svg);
+  if(/Stair/.test(c.name))for(let t=8;t<w-4;t+=9)el('line',{x1:x+t,x2:x+t,y1:y+4,y2:y+h-4,stroke:'#8b887d'},svg);
+  const label=(t,dy,weight)=>{const e=el('text',{x:x+w/2,y:y+h/2+dy,'text-anchor':'middle','font-size':13,'font-weight':weight,fill:'#1d211f'},svg);e.textContent=t};
+  if(h>40&&measure.measureText(c.name).width<w-8){label(c.name,-3,600);label(c.area+' m²',13,400)}else label(String(c.id),5,700);
+ }
+ el('rect',{x:0,y:0,width:W,height:H,fill:'none',stroke:'#1d211f','stroke-width':5},svg);
+ const dim=(t,x,y,turn)=>{const e=el('text',{x,y,'text-anchor':'middle','font-size':13,fill:'#4c5450'},svg);if(turn)e.setAttribute('transform',`rotate(-90 ${x} ${y})`);e.textContent=t};
+ dim((up?floor.depth:floor.length).toFixed(1)+' m',W/2,H+20);
+ dim((up?floor.length:floor.depth).toFixed(1)+' m',-12,H/2,true);
+ return fig;
+}
+function update(){
+ const o=choices(),b=PLANNER.brief(o),plan=$('#plan');
+ $('#sheet-h').textContent=b.title;
+ $('#area').textContent=`about ${b.area} m²`;
+ $('#cost').textContent=`${PLANNER.money(b.cost[0])} to ${PLANNER.money(b.cost[1])}`;
+ const box=plan.clientWidth||320,longest=Math.max(...b.floors.map(f=>f.length));
+ plan.replaceChildren(...b.floors.map((f,i)=>drawFloor(f,PLANNER.floorName(i,o.floors),box,longest)));
+ $('#rooms').replaceChildren(...b.rooms.map(r=>{const tr=document.createElement('tr');for(const v of[r.id,r.name,o.floors===1?'Only':r.floor?'First':'Ground',r.area+' m²']){const td=document.createElement('td');td.textContent=v;tr.appendChild(td)}return tr}));
+ $('#notes').replaceChildren(...b.notes.map(n=>{const li=document.createElement('li');li.textContent=n;return li}));
+ $('#copied').textContent='';$('#fallback').hidden=true;
+}
+form.addEventListener('change',e=>{
+ $('#limit').textContent='';
+ if(e.target.name==='want'&&form.querySelectorAll('[name=want]:checked').length>3){e.target.checked=false;$('#limit').textContent='Three is the limit. Untick one first.';return}
+ update();
+});
+form.addEventListener('submit',e=>e.preventDefault());
+$('#print').addEventListener('click',()=>print());
+$('#copy').addEventListener('click',async()=>{
+ const t=PLANNER.text(choices());
+ try{await navigator.clipboard.writeText(t);$('#copied').textContent='Copied. It is marked as sample data.'}
+ catch{const a=$('#fallback');a.hidden=false;a.value=t;a.focus();a.select();$('#copied').textContent='Select all and copy the text below.'}
+});
+let lastW=0;new ResizeObserver(()=>{const w=$('#plan').clientWidth;if(w&&w!==lastW){lastW=w;update()}}).observe($('#plan'));
+update();document.fonts.ready.then(update);
+
+/* ---------- the film ---------- */
+if(!calm.matches){
+const sec=$('#film-section'),cv=$('#film'),cx=cv.getContext('2d'),N=120,root=document.documentElement.style;
+const tall=matchMedia('(max-aspect-ratio:9/10)'),SETS={},beats=[...sec.querySelectorAll('.say')].map(el=>({el,a:+el.dataset.in,b:+el.dataset.out,o:-1}));
+/* scroll to film time: flat where there is something to read, steep between */
+const BEATS=[[0,0],[.07,.035],[.16,.2],[.25,.33],[.41,.38],[.53,.49],[.66,.56],[.73,.7],[.82,.75],[.93,.985],[1,1]];
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),smooth=t=>{t=clamp(t);return t*t*(3-2*t)};
+const time=p=>{let i=1;while(i<BEATS.length-1&&p>BEATS[i][0])i++;const a=BEATS[i-1],b=BEATS[i];return a[1]+(b[1]-a[1])*clamp((p-a[0])/(b[0]-a[0]))};
+/* the first and last pictures, then every 32nd, 16th, 8th and so on, six at a time */
+function load(dir){
+ if(SETS[dir])return SETS[dir];
+ const S=SETS[dir]={img:[],ok:[]},order=[0,N-1];for(let s=32;s>=1;s/=2)for(let i=0;i<N;i+=s)if(!order.includes(i))order.push(i);
+ let n=0;const next=()=>{if(n>=order.length)return;const i=order[n++],im=new Image();S.img[i]=im;im.onload=()=>{S.ok[i]=true;dirty=true;next()};im.onerror=next;im.src=`frames/${dir}/f${String(i).padStart(3,'0')}.webp`};
+ for(let k=0;k<6;k++)next();return S;
+}
+let W=0,H=0,set,cur=0,shown=-1,dirty=true,last=0,seen=true,running=false;
+function size(){
+ const r=Math.min(devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;
+ cv.width=W*r;cv.height=H*r;cx.setTransform(r,0,0,r,0,0);
+ set=load(tall.matches?'m':'d');dirty=true;
+}
+const near=i=>{for(let d=0;d<N;d++){if(set.ok[i-d])return i-d;if(set.ok[i+d])return i+d}return -1};
+function draw(i){
+ const im=set.img[i],k=Math.max(W/im.width,H/im.height),w=im.width*k,h=im.height*k;
+ cx.drawImage(im,(W-w)*(tall.matches?.5:.6),(H-h)*.5,w,h);
+}
+function tick(now){
+ if(!seen){running=false;return}
+ const dt=Math.min(.05,(now-last)/1000||.016);last=now;
+ const box=sec.getBoundingClientRect(),want=clamp(-box.top/(box.height-H));
+ cur+=(want-cur)*(1-Math.exp(-dt*9));if(Math.abs(want-cur)<.0004)cur=want;
+ const i=Math.round(time(cur)*(N-1));
+ if(dirty||i!==shown){const a=near(i);if(a>=0){draw(a);shown=a===i?i:-1;dirty=false}}
+ for(const b of beats){const o=Math.min(smooth((cur-b.a)/.025),1-smooth((cur-b.b)/.025));
+  if(o!==b.o){b.o=o;b.el.classList.toggle('on',o>.01);b.el.style.setProperty('--o',o.toFixed(3));b.el.style.setProperty('--y',((1-o)*(cur>b.b?-1:1)).toFixed(2)+'rem')}}
+ root.setProperty('--h',(1-smooth(cur/.04)).toFixed(3));
+ requestAnimationFrame(tick);
+}
+function start(){if(!running&&seen){running=true;last=performance.now();requestAnimationFrame(tick)}}
+new IntersectionObserver(e=>{seen=e[0].isIntersecting;start()}).observe(sec);
+/* Tabbing into a button at the end of the film must bring it into view. */
+sec.addEventListener('focusin',()=>{if(cur<.95)scrollTo(0,sec.offsetTop+sec.offsetHeight-innerHeight)});
+$('#again').addEventListener('click',()=>scrollTo({top:0,behavior:'smooth'}));
+addEventListener('resize',size);size();start();
+}
+</script>
+</body>
+</html>

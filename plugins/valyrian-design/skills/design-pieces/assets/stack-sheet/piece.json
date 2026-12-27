@@ -1,0 +1,30 @@
+{
+  "id": "stack-sheet",
+  "title": "Stack sheet",
+  "category": "Feedback",
+  "job": "Confirm or read something in a dialog",
+  "what": "A small stack of cream paper with one button printed on the top sheet. Press it and that sheet lifts off the pile, comes to the middle of the screen with a long soft shadow, and goes back where it came from when you are done.",
+  "touch": "Press the button on the pile. Escape, the cross, or a click outside puts the sheet back.",
+  "stage": true,
+  "tech": "Native dialog with showModal, Web Animations from the pile to the centre, no library",
+  "tags": [
+    "dialog",
+    "modal",
+    "confirm",
+    "sheet",
+    "paper",
+    "focus",
+    "accessible"
+  ],
+  "files": [
+    "stage-option.js",
+    "stack-sheet.js",
+    "newsreader-OFL.txt",
+    "newsreader.woff2"
+  ],
+  "size_kb": 182,
+  "sample": {
+    "title": "Are you sure?"
+  },
+  "prompt": "Build a confirm dialog that is the top sheet of a stack of paper, in one ES module with no library. Options: trigger words, a note for the top of the pile, title, body as text or paragraphs, confirm, cancel and close words, a danger flag, dismissable, and an onConfirm callback that may return a promise.\n\nLOOK. Three sheets under a fourth, each turned one or two degrees, a little darker the lower it lies, the lowest casting a wide soft shadow. Cream paper with short fibres drawn once on a canvas and a faint light from the upper left. A serif text face. A dashed tear line above the buttons. Primary button ink black, danger button deep red.\n\nMOTION. On open, animate the dialog card from the rectangle of the pile to the centre in 460 ms, rising slightly past its place with a one degree turn and then settling. On close, play it back to the pile in 300 ms. With reduced motion only fade.\n\nBEHAVIOUR. Use a native dialog with showModal so the rest of the page is inert. Name it with the heading and describe it with the body. Focus the heading on open, or the cancel button when the action is dangerous. Keep Tab and Shift Tab inside. Escape, the cross and the cancel button close it; so does a click outside, only if the press also began outside and the action is not dangerous. Put focus back on whatever opened it and restore page scrolling. While onConfirm runs, show busy words, ignore further presses and refuse to close. If it rejects, stay open and say so in an alert. A long body scrolls inside the sheet, can be focused for keyboard scrolling, and the buttons stay in view; on narrow phones they stack. Send open and close events, the latter with confirm or cancel."
+}

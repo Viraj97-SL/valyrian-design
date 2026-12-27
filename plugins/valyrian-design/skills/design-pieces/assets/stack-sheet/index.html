@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stack sheet</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #7d8a7c; }
+  main { height: 100vh; height: 100dvh; }
+</style>
+</head>
+<body>
+<main></main>
+<script type="module">
+  import { mount } from './stack-sheet.js';
+  // Sample words. The demo only waits; it saves nothing.
+  mount(document.querySelector('main'), {
+    note: 'Your booking for Saturday (sample). You can still cancel it.',
+    trigger: 'Cancel booking', title: 'Cancel this booking?', danger: true,
+    body: ['Saturday 14 June, 10:00, two places.', 'The deposit of £20 is returned to the card you paid with. This cannot be undone.'],
+    confirmLabel: 'Cancel the booking', cancelLabel: 'Keep it',
+    onConfirm: () => new Promise(done => setTimeout(done, 700)),
+  });
+</script>
+</body>
+</html>

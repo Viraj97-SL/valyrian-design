@@ -1,0 +1,54 @@
+/* Antiquarian case: shadcn/ui variables. Paste into your globals.css in place of its :root and .dark blocks. Fonts: Geist Serif and Wittgenstein, in the design library's fonts/ folder with their licences. */
+:root {
+  --background: oklch(91.12% 0.0256 86.87);
+  --foreground: oklch(21.86% 0.0082 84.59);
+  --card: oklch(96.15% 0.0180 89.36);
+  --card-foreground: oklch(21.86% 0.0082 84.59);
+  --popover: oklch(96.15% 0.0180 89.36);
+  --popover-foreground: oklch(21.86% 0.0082 84.59);
+  --primary: oklch(21.86% 0.0082 84.59);
+  --primary-foreground: oklch(89.65% 0.0871 92.50);
+  --secondary: oklch(91.01% 0.0183 89.36);
+  --secondary-foreground: oklch(21.86% 0.0082 84.59);
+  --muted: oklch(91.01% 0.0183 89.36);
+  --muted-foreground: oklch(43.70% 0.0206 84.57);
+  --accent: oklch(91.01% 0.0183 89.36);
+  --accent-foreground: oklch(21.86% 0.0082 84.59);
+  --destructive: oklch(52.85% 0.1953 24.96);
+  --destructive-foreground: oklch(100.00% 0.0000 0.00);
+  --border: oklch(59.51% 0.1065 87.09);
+  --input: oklch(59.51% 0.1065 87.09);
+  --ring: oklch(46.43% 0.0882 86.13);
+  --chart-1: oklch(63.48% 0.0304 88.80);
+  --chart-2: oklch(54.13% 0.0407 87.76);
+  --chart-3: oklch(44.71% 0.0492 87.64);
+  --chart-4: oklch(35.29% 0.0540 85.51);
+  --chart-5: oklch(26.17% 0.0536 85.70);
+  --radius: 2px;
+}
+.dark {
+  --background: oklch(18.71% 0.0043 84.59);
+  --foreground: oklch(95.58% 0.0086 84.57);
+  --card: oklch(23.65% 0.0049 67.59);
+  --card-foreground: oklch(95.58% 0.0086 84.57);
+  --popover: oklch(23.65% 0.0049 67.59);
+  --popover-foreground: oklch(95.58% 0.0086 84.57);
+  --primary: oklch(83.01% 0.1188 91.98);
+  --primary-foreground: oklch(18.75% 0.0252 93.42);
+  --secondary: oklch(28.64% 0.0046 67.64);
+  --secondary-foreground: oklch(95.58% 0.0086 84.57);
+  --muted: oklch(28.64% 0.0046 67.64);
+  --muted-foreground: oklch(74.60% 0.0139 82.40);
+  --accent: oklch(28.64% 0.0046 67.64);
+  --accent-foreground: oklch(95.58% 0.0086 84.57);
+  --destructive: oklch(64.02% 0.1949 25.14);
+  --destructive-foreground: oklch(0.00% 0.0000 0.00);
+  --border: oklch(65.85% 0.0986 90.16);
+  --input: oklch(65.85% 0.0986 90.16);
+  --ring: oklch(83.01% 0.1188 91.98);
+  --chart-1: oklch(52.32% 0.0171 80.65);
+  --chart-2: oklch(63.18% 0.0391 89.49);
+  --chart-3: oklch(73.68% 0.0556 90.64);
+  --chart-4: oklch(84.38% 0.0695 91.81);
+  --chart-5: oklch(95.04% 0.0680 91.81);
+}

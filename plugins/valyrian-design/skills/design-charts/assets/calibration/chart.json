@@ -1,0 +1,11 @@
+{
+  "id": "calibration",
+  "title": "Calibration with score histogram",
+  "question": "When the model says it is sure, is it right that often?",
+  "data": "{labels: 0|1[], probs: number[0..1]}",
+  "library": "hand-made SVG and HTML with d3-scale",
+  "size_kb": 22.2,
+  "when_not": "When the scores are not probabilities, or with a few dozen items: the bins are then mostly noise. Calibration says nothing about whether the model can tell right from wrong.",
+  "prompt": "Draw a reliability diagram for my model confidence with a histogram of the scores and the expected calibration error.",
+  "size_note": "script, minified and gzipped, D3 parts included; fonts and data not counted"
+}

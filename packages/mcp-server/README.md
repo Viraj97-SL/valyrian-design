@@ -9,7 +9,9 @@ For tools that support MCP but cannot read skills. If yours can use the plugin, 
 | `get_rule` | One rule with evidence, source and exceptions |
 | `list_pieces` | Pieces, filtered by category or tag, with their file names |
 | `get_piece_file` | One source file of a piece, from an exact list |
-| `suggest` | Pieces, themes and templates for a trade and a task, with reasons from their descriptions |
+| `list_charts` | Charts with the question each answers, data shape and file names |
+| `get_chart_file` | One source file of a chart, from an exact list |
+| `suggest` | Pieces, charts, themes and templates for a trade and a task, with reasons from their descriptions |
 
 It also offers four prompts: `build_page`, `add_piece`, `apply_theme` and `review_page`.
 

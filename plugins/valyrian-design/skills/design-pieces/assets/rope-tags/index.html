@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rope tags</title>
+<style>
+html,body{margin:0;height:100%;background:#454a3e}
+#stage{width:100%;height:100vh;height:100dvh}
+</style>
+</head>
+<body>
+<main id="stage" data-piece></main>
+<script type="module">
+import { mount } from './rope-tags.js';
+const stage = document.getElementById('stage');
+const q = new URLSearchParams(location.search);
+const items = [
+  { title: 'Corner Bakery' },
+  { title: 'The Print Room' },
+  { title: 'Möbelwerkstätte Nord', text: 'Sample name' },
+  { title: 'Hill Farm', logo: './sample-sun.svg' },
+  { title: 'Allotment Co-op' },
+  { title: 'North Quay Roasters' },
+];
+stage.piece = mount(stage, { items, height: innerHeight, wall: q.get('wall') ?? 'dark', stage: q.get('stage'), edge: q.get('edge') });
+</script>
+</body>
+</html>

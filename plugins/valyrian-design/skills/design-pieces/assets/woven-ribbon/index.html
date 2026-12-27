@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Woven ribbon</title>
+<style>
+html,body{margin:0;min-height:100%;background:#e6e1d8}
+body{min-height:100vh;display:flex;flex-direction:column;justify-content:center;gap:40px}
+</style>
+</head>
+<body>
+<div id="a" data-piece></div>
+<div id="b"></div>
+<div id="c"></div>
+<script type="module">
+import { mount } from './woven-ribbon.js';
+const q = new URLSearchParams(location.search);
+const items = ['Data pipelines', 'Security reviews', { title: 'Model evaluation', text: 'sample service' }, { title: 'On-call support', href: '#support' }, 'Migration planning', 'Accessibility audits'];
+const a = document.getElementById('a');
+a.piece = mount(a, { items, stage: q.get('stage'), edge: q.get('edge') });
+mount(document.getElementById('b'), { items, ribbon: '#d9ccb2', height: 64 });
+mount(document.getElementById('c'), { items, ribbon: '#7a2e24', height: 120, speed: 22 });
+</script>
+</body>
+</html>

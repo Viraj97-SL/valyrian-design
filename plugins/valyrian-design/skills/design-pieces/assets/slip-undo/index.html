@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slip undo</title>
+<style>
+  html, body { margin: 0; min-height: 100%; background: #d6a795; }
+  main { display: grid; min-height: 100vh; min-height: 100dvh; }
+</style>
+</head>
+<body>
+<main></main>
+<script type="module">
+  import { mount } from './slip-undo.js';
+  const main = document.querySelector('main');
+  // Sample words. The demo lays a new slip down a moment after each one closes.
+  const slip = mount(main, { variant: 'scene', message: 'Autumn menu deleted', detail: 'You can bring it back for {seconds} seconds.', undoneMessage: 'Autumn menu is back.' });
+  main.addEventListener('slip-undo:close', () => setTimeout(() => slip.show(), 2500));
+</script>
+</body>
+</html>

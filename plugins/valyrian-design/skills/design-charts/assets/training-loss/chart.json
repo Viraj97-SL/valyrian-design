@@ -1,0 +1,11 @@
+{
+  "id": "training-loss",
+  "title": "Training loss with seed bands",
+  "question": "Which run is ahead, and is the lead bigger than the difference between seeds?",
+  "data": "{steps[], runs[{name, role: hero|baseline, seeds[][]}], events[{step, label}]}",
+  "library": "hand-made SVG and HTML with d3-scale",
+  "size_kb": 22.8,
+  "when_not": "When there is one seed and one run: a plain line says the same with less. Not for more than two runs: use small multiples.",
+  "prompt": "Show the validation loss of my new run against the baseline, with a band over seeds, the learning-rate restart marked, and a panel of the gap between them.",
+  "size_note": "script, minified and gzipped, D3 parts included; fonts and data not counted"
+}

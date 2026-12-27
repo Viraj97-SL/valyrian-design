@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cookie choice</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #9aa7ad; }
+  main { height: 100vh; height: 100dvh; }
+</style>
+</head>
+<body>
+<main></main>
+<script type="module">
+  import { mount } from './cookie-choice.js';
+  // Sample words. This demo stores nothing and sets no cookies.
+  mount(document.querySelector('main'), {
+    stage: '#9aa7ad',
+    details: [
+      { name: 'Session', purpose: 'Keeps your basket while you shop.' },
+      { name: 'Visit counting', purpose: 'Tells us which pages are read, so we can improve them.', optional: true },
+    ],
+    onChoose: () => {},
+  });
+</script>
+</body>
+</html>

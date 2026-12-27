@@ -1,0 +1,63 @@
+/* Harbour noticeboard: CSS variables. Add data-scheme="dark" to <html> for the dark scheme. Fonts: Special Gothic Condensed One and Golos Text, in the design library's fonts/ folder with their licences. */
+:root {
+  color-scheme: light;
+  --background: #dce3e6;
+  --foreground: #10232f;
+  --card: #f4f7f8;
+  --card-foreground: #10232f;
+  --popover: #f4f7f8;
+  --popover-foreground: #10232f;
+  --primary: #10232f;
+  --primary-foreground: #f4f7f8;
+  --secondary: #e2e6e8;
+  --secondary-foreground: #10232f;
+  --muted: #e2e6e8;
+  --muted-foreground: #465c69;
+  --accent: #e2e6e8;
+  --accent-foreground: #10232f;
+  --destructive: #c3212a;
+  --destructive-foreground: #ffffff;
+  --border: #10232f;
+  --input: #10232f;
+  --ring: #b23a0a;
+  --link: #b23a0a;
+  --chart-1: #79919e;
+  --chart-2: #7a6d6d;
+  --chart-3: #714b41;
+  --chart-4: #602919;
+  --chart-5: #450e00;
+  --font-display: "Special Gothic Condensed One", sans-serif;
+  --font-sans: "Golos Text", sans-serif;
+  --font-display-weight: 400;
+  --radius: 0px;
+  --duration: 200ms;
+}
+:root[data-scheme="dark"] {
+  color-scheme: dark;
+  --background: #0e1b23;
+  --foreground: #e8f0f3;
+  --card: #162832;
+  --card-foreground: #e8f0f3;
+  --popover: #162832;
+  --popover-foreground: #e8f0f3;
+  --primary: #ff8a4c;
+  --primary-foreground: #1c0d04;
+  --secondary: #23343e;
+  --secondary-foreground: #e8f0f3;
+  --muted: #23343e;
+  --muted-foreground: #9fb4bf;
+  --accent: #23343e;
+  --accent-foreground: #e8f0f3;
+  --destructive: #f45552;
+  --destructive-foreground: #000000;
+  --border: #8fa6b2;
+  --input: #8fa6b2;
+  --ring: #ff9a63;
+  --link: #ff9a63;
+  --chart-1: #5a7481;
+  --chart-2: #918c8a;
+  --chart-3: #c4a596;
+  --chart-4: #f5c0a5;
+  --chart-5: #ffeadf;
+}
+@media (prefers-reduced-motion: reduce) { :root { --duration: 0ms; } }

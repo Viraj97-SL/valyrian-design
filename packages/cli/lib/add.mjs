@@ -1,10 +1,11 @@
 // Works out every file an "add" would write, before anything is written.
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
+import { chartFiles, worlds, worldsIn } from './charts.mjs';
 import { LIBRARY, PIECES, read } from './catalog.mjs';
 import { isInside, posix, safeTarget, UserError } from './project.mjs';
 import { themeCss, themeFonts } from './themes.mjs';
-import { flavour, snippet, wrapper } from './wrappers.mjs';
+import { chartSnippet, chartWrapper, flavour, snippet, wrapper } from './wrappers.mjs';
 
 export const runtimeFile = (piece, file) => readFileSync(piece.dir + file);
 
@@ -23,8 +24,21 @@ export function places(project, { cwd, to }) {
 
 const fontLicence = (file) => `${path.basename(file).replace(/(-italic|-latin-ext)?\.woff2$/, '')}-OFL.txt`;
 
-export function planAdd(items, names, { project, cwd, to, flag }) {
+/** The worlds of a stylesheet that an earlier add wrote and nobody has edited since; otherwise null. */
+function installedWorlds(chart, file) {
+  if (!existsSync(file)) return null;
+  const css = readFileSync(file, 'utf8').replaceAll('\r\n', '\n');
+  const held = worldsIn(css);
+  if (!held) return null;
+  const again = chartFiles(chart, { world: held[0], also: held }).get('_themes/worlds.css');
+  return again?.toString() === css ? held : null;
+}
+
+export function planAdd(items, names, { project, cwd, to, flag, theme }) {
   const files = new Map(), notes = [], snippets = [];
+  // Files we wrote ourselves and may widen without --force.
+  const ours = new Set();
+  const shown = new Set();
   const put = (file, data) => files.set(file, Buffer.isBuffer(data) ? data : Buffer.from(data));
   const copy = (from, file) => put(file, readFileSync(from));
   const at = places(project, { cwd, to });
@@ -42,8 +56,23 @@ export function planAdd(items, names, { project, cwd, to, flag }) {
 
   for (const name of names) {
     const item = typeof name === 'object' ? name : items(name);
-    if (!item) throw new UserError(`No piece, site, template, pattern or theme called "${name}". Try: valyrian-design search <words>`);
-    if (item.kind === 'piece') {
+    if (!item) throw new UserError(`No piece, chart, site, template, pattern or theme called "${name}". Try: valyrian-design search <words>`);
+    if (item.kind === 'chart') {
+      const dir = path.join(at.served, 'charts');
+      if (theme && !item.themed) notes.push(`${item.id} is drawn by hand in its own material, so --theme does not apply to it.`);
+      if (theme && item.themed && !worlds(item.assets).includes(theme)) throw new UserError(`No world "${theme}". There are: ${worlds(item.assets).join(', ')}`);
+      const css = path.join(dir, '_themes', 'worlds.css');
+      const world = (item.themed && theme) || item.world;
+      if (item.themed) shown.add(world);
+      const held = item.themed ? installedWorlds(item, css) : null;
+      if (held) ours.add(css);
+      for (const [f, data] of chartFiles(item, { world, also: [...shown, ...(held ?? [])] })) put(path.join(dir, f), data);
+      const own = { ...ctx, flavour: kindOfWrapper };
+      if (kindOfWrapper.startsWith('react')) for (const [file, text] of Object.entries(chartWrapper(item, own))) put(path.join(project.root, at.components, file), text);
+      else if (kindOfWrapper !== 'html') notes.push(`Charts have a React component only. In ${project.framework}, call mount() as in the plain HTML lines.`);
+      const look = item.themed && world !== item.world ? `\nTo use the ${world} world, pass theme: '${world}' to mount.` : '';
+      snippets.push({ id: item.id, text: chartSnippet(item, own, exists) + look });
+    } else if (item.kind === 'piece') {
       for (const f of item.files) put(path.join(at.served, item.id, f), runtimeFile(item, f));
       if (usesShared(item)) for (const f of readdirSync(`${PIECES}_shared`, { withFileTypes: true }).filter((d) => d.isFile()).map((d) => d.name)) copy(`${PIECES}_shared/${f}`, path.join(at.served, '_shared', f));
       for (const [file, text] of Object.entries(wrapper(item, ctx))) put(path.join(project.root, at.components, file), text);
@@ -66,5 +95,5 @@ export function planAdd(items, names, { project, cwd, to, flag }) {
       snippets.push({ id: item.id, text: `A whole page, to open and then make your own: ${at.base}/pages/${item.id}/index.html\nIts words and figures are samples. Replace them.` });
     }
   }
-  return { files, notes, snippets, at, flavour: kindOfWrapper };
+  return { files, notes, snippets, at, ours, flavour: kindOfWrapper };
 }

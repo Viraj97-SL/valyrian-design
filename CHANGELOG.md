@@ -1,5 +1,35 @@
 # Changelog
 
+## 0.9.0
+
+Three new films and a public website. Eight films, 12 whole websites, 96 pieces and 21 charts in all, live at https://viraj97-sl.github.io/valyrian-design/
+
+- Eighth film: First fold, a sheet of paper that folds into a house, with a first brief and floor plan to write afterwards
+- Seventh film: Risen map, a pen line that becomes hills, then a coast, then a boat at sea, with a route to plan afterwards
+- Films play on the front page as you scroll past them, and load only when they are near
+- The website opens with the project itself: the Harrow film cools as you scroll, and says what is inside and how to install it
+- Sixth film: Ink and silk, one drop of dye that becomes thread, then cloth, then a gown, with a dress to design afterwards. Its `steps.py` finds jumps between neighbouring frames
+- Whole site: homes for sale where you walk in by the floor plan, see each room by morning, noon and evening light, furnished or empty, and work out what a month costs
+- The dough button takes a smoother thumbprint
+
+## 0.8.0
+
+The everyday parts of a website. Five more whole sites, 26 new pieces, a new charts skill and a theme studio. 96 pieces, 11 whole websites, 21 charts and five films in all.
+
+- Four buttons that tell a small story: a carabiner that clips your bag on, a carbon slip that copies the code, dough that takes your thumb, and a rope that opens the way
+- Eight everyday parts: a card drawer of questions with search, a guest book of reviews, a brass scale that prices by weight and prints the bill, two plans compared as tracings, a meter that says where its number comes from, an undo slip with an hourglass, a confirmation sheet and a fair cookie choice
+- Whole site: a developer API you can try, where a sorting machine carries your messy address and the reply, the errors and the rate limit are all real states
+- Whole site: a music festival whose poster is the interface. Pick acts and it finds clashes, suggests swaps, counts the walk, knows when the tide covers the path, and works offline
+- A button set in 15 materials, from stitched leather to cast resin, with every state drawn, and four bento grids: a printer's type case, a chocolate box, milled aluminium and leaded glass
+- Whole site: a furniture shop that answers one question, will it fit, with a room planner and a doorway that is really calculated
+- The theme studio: start from one of 30 materials, change theme and typefaces on a working page, and copy CSS, Tailwind v4, shadcn or W3C design tokens. With 12 theme directions that change layout, density and movement as well as colour, 36 new typefaces and 25 pairings shown on menus, tickets, signs and labels
+- Whole site: a strength studio whose timetable is the home page, with booking, waiting lists, a membership calculator and a bar you can load
+- Four marquees: prints on a washing line, partner names on wooden boards along a rope, notices on a printing press, and a slim woven ribbon that fits between two sections
+- Five calls to action, a new kind of piece: a visitors' book to sign, a shop door whose sign follows the real opening hours, a key cabinet, a ticket for a waiting list and a reply card to post
+- Whole site: a dashboard for a cold store, where a miniature of the building is the chart, with linked ECharts charts, replay, alarms, light and dark
+- Charts install with one command, `add calibration`, and the MCP server lists and returns them. Each copy brings only the code, fonts and licences that chart needs
+- `design-charts`: a new skill with 21 finished charts. Eleven judge AI and machine learning models, with tested statistics and a guide for beginners. Ten use Apache ECharts 6, in seven looks, and load only the parts they need
+
 ## 0.7.0
 
 Two new scroll films, each one unbroken shot in which one thing becomes another. Five films in all.

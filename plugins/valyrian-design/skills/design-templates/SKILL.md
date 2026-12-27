@@ -3,7 +3,7 @@ name: design-templates
 description: Complete example websites and app screens as single HTML files, from navigation to footer, covering portfolios, SaaS, AI and API product pages, agency, luxury hotel, restaurant, architecture, fashion, law, clinic and property sites, museum, music, charity, course, blog and invitation pages, dashboards, analytics and CRM apps, shops, magazine articles, data stories, documentation and events. Use this skill when the user wants a whole page or site quickly, asks for a template or starting point, or needs to see how sections, states and phone layouts fit together.
 license: MIT
 metadata:
-  version: "0.7.0"
+  version: "0.9.0"
 ---
 
 # Templates
@@ -16,11 +16,17 @@ Start here. Each is a complete site built around pictures that look photographed
 | Folder in `assets/sites/` | Trade | Idea |
 |---|---|---|
 | `ai-software` | AI software: contract reading | Every answer comes with its line: the software is shown as real paper, with a brass marker round the sentence each answer came from. |
+| `cold-store-dashboard` | Operations software | The warehouse seen from above is the chart: every room of a photoreal cutaway miniature is lit by its own temperature, and clicking a room makes every chart follow it. |
+| `developer-api` | Developer tool: address cleaning and parcel routing (sample) | One request is followed down a miniature sorting machine: a crumpled handwritten label goes in and drops into a numbered pigeon-hole as a clean one. |
 | `engineer-portfolio` | Personal portfolio, AI and machine learning engineering | Each project is an instrument on a workbench in morning light, and one of them works: you move the gate on a sorting tray and the errors are counted again from the beads. |
+| `furniture-shop` | Furniture shop | Will it fit? Every piece is checked against the visitor's own room and doorway, to scale. |
 | `hardware-launch` | Consumer hardware | Everything you can see is a part you can buy, so the page takes the product apart in front of you and prices each piece. |
+| `homes-agent` | Estate agency | The floor plan is the navigation: one flat seen with its roof off, and every room is a door you can step through. |
 | `independent-watchmaker` | Independent watchmaking | The page is one watch taken apart: each section goes a layer deeper, from the finished face to the balance wheel, then the visitor puts it back together. |
+| `music-festival` | Music festival | The line-up is the interface: paint over the acts you want, and the page builds your two days, finds the clashes and tells you which path the tide has taken. |
 | `restaurant-table` | Restaurant | One table, seen from above, is laid, filled, eaten from and left with crumbs and candle ends while the light goes from late sun to candlelight. |
 | `small-hotel` | Hotel and hospitality | One room, one day: the same window and bed at dawn, midday, late afternoon and by lamp-light, with what a guest could do in each. |
+| `strength-studio` | Fitness and wellbeing | The week's timetable is the home page, under one picture you can feel the weight of. |
 <!-- sites:end -->
 
 The words, prices and people in them are samples. Render or photograph new pictures for a real client (`design-studio` makes them), because the pictures are what makes them work.

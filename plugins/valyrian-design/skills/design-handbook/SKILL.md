@@ -3,7 +3,7 @@ name: design-handbook
 description: A taught reference on interface and web design, with theory, worked examples, code and exercises. Covers how people see, layout, colour and 60:30:10, typography, UX psychology, navigation, forms, accessibility, responsive design, performance, interface writing, motion and scrollytelling, charts, premium and luxury design, case studies of real sites, trends and design process. Use this skill when the user asks why a design works or fails, wants to learn or be taught a design topic, asks for best practice, or when a design decision needs deeper reasoning than a quick rule.
 license: MIT
 metadata:
-  version: "0.7.0"
+  version: "0.9.0"
 ---
 
 # Design handbook
@@ -22,7 +22,7 @@ Seventeen chapters. Each opens with "In short", which holds the decisions and nu
 | Phones, images, speed | `references/08-responsive-and-performance.md` |
 | Headlines, buttons, tone | `references/09-words-and-content.md` |
 | Animation, scroll, scrollytelling | `references/10-motion-and-scroll.md` |
-| Charts, dashboards, data stories | `references/11-charts-and-data.md` |
+| Charts, dashboards, data stories | `references/11-charts-and-data.md`. Finished charts are in the `design-charts` skill |
 | Making something feel premium | `references/12-premium-and-luxury.md` |
 | Real sites worth studying | `references/13-case-studies.md` |
 | What is current, what is tired | `references/14-trends.md` |

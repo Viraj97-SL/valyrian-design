@@ -1,0 +1,63 @@
+/* Stone chambers: CSS variables. Add data-scheme="dark" to <html> for the dark scheme. Fonts: Libre Caslon Condensed and Faustina, in the design library's fonts/ folder with their licences. */
+:root {
+  color-scheme: light;
+  --background: #e4e1d8;
+  --foreground: #1f2328;
+  --card: #f6f4ee;
+  --card-foreground: #1f2328;
+  --popover: #f6f4ee;
+  --popover-foreground: #1f2328;
+  --primary: #1f2328;
+  --primary-foreground: #f6f4ee;
+  --secondary: #e5e4df;
+  --secondary-foreground: #1f2328;
+  --muted: #e5e4df;
+  --muted-foreground: #4c5258;
+  --accent: #e5e4df;
+  --accent-foreground: #1f2328;
+  --destructive: #c11f29;
+  --destructive-foreground: #ffffff;
+  --border: #8d8a80;
+  --input: #838077;
+  --ring: #00604a;
+  --link: #00604a;
+  --chart-1: #888d8a;
+  --chart-2: #63756d;
+  --chart-3: #405c52;
+  --chart-4: #1e4438;
+  --chart-5: #002c20;
+  --font-display: "Libre Caslon Condensed", serif;
+  --font-sans: "Faustina", serif;
+  --font-display-weight: 700;
+  --radius: 0px;
+  --duration: 150ms;
+}
+:root[data-scheme="dark"] {
+  color-scheme: dark;
+  --background: #17191b;
+  --foreground: #e9e6dc;
+  --card: #212427;
+  --card-foreground: #e9e6dc;
+  --popover: #212427;
+  --popover-foreground: #e9e6dc;
+  --primary: #e9e6dc;
+  --primary-foreground: #17191b;
+  --secondary: #2d2f32;
+  --secondary-foreground: #e9e6dc;
+  --muted: #2d2f32;
+  --muted-foreground: #aaa89f;
+  --accent: #2d2f32;
+  --accent-foreground: #e9e6dc;
+  --destructive: #f15250;
+  --destructive-foreground: #000000;
+  --border: #55595a;
+  --input: #6a6f70;
+  --ring: #6fc3a4;
+  --link: #6fc3a4;
+  --chart-1: #6b706d;
+  --chart-2: #7e9289;
+  --chart-3: #93b5a7;
+  --chart-4: #acd9c6;
+  --chart-5: #c7fce7;
+}
+@media (prefers-reduced-motion: reduce) { :root { --duration: 0ms; } }

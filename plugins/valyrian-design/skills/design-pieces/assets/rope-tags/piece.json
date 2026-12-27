@@ -1,0 +1,45 @@
+{
+  "id": "rope-tags",
+  "title": "Rope tags",
+  "category": "Marquee",
+  "job": "Client and partner names",
+  "what": "Names burnt into wooden tags that hang from a rope running over brass pulleys. A warmer answer to the row of grey logos, and it takes a one-colour SVG logo too.",
+  "touch": "Drag the rope and watch the tags swing out of step, or tab to a name. The brass button pauses it.",
+  "stage": true,
+  "edge": true,
+  "tech": "Six boards baked in Blender and stretched in the middle to fit, baked rope and twelve views of the pulley, pendulum per tag, HTML lettering burnt into the grain",
+  "tags": [
+    "marquee",
+    "logos",
+    "clients",
+    "partners",
+    "wood",
+    "rope",
+    "pulley",
+    "accessible"
+  ],
+  "files": [
+    "drive.js",
+    "marquee.js",
+    "stage-option.js",
+    "rope-tags.js",
+    "gl.js",
+    "rope.webp",
+    "wheel.webp",
+    "boards.webp",
+    "board.webp",
+    "plaster.webp",
+    "youngserif.woff2",
+    "youngserif-OFL.txt"
+  ],
+  "size_kb": 352,
+  "sample": {
+    "items": [
+      "Corner Bakery",
+      "The Print Room",
+      "Hill Farm",
+      "Allotment Co-op"
+    ]
+  },
+  "prompt": "Build a marquee of client names as wooden tags hung on a rope over brass pulleys, lit like product photography. It takes names, or a one-colour SVG logo per item, with optional small text and link.\n\nOBJECT. A thick three-strand rope with a deep lay sags between two five-spoke brass pulleys that stand in front of it, and leaves the frame beyond them; one pulley on narrow screens. Each tag is a carved board hung by two cords with knots, well clear of the wall. In a path tracer bake six boards with chisel-faceted chamfers and open oak grain (plank, long plank, notched, arched, oval, gabled) into one picture, plus the rope and twelve views of the wheel across one spoke spacing.\n\nBOARDS. Choose the board whose shape is nearest the size the words need, keep its two ends as baked and stretch only the middle; arched, oval and gabled ones only for short names. Lettering is HTML in a sturdy serif, dark burnt brown with a darker edge and a scorch glow, blended by multiply so the grain shows through. A logo is a CSS mask filled with the same burn. Text must keep 4.5 to 1 against the wood. Cast a soft shadow well below and to the right of each board.\n\nPHYSICS. Each tag is its own pendulum, with its own drop and period, driven by drag acceleration and a little air, so they never swing together. The rope texture travels with the row and each pulley turns by distance divided by radius. Walls in dark slate or pale limewash, or any colour given.\n\nMOTION. One animation loop. The row drifts slowly, follows the direction of page scroll with a gentle push, can be dragged and thrown with inertia, and comes to rest with an item centred. It stops on hover and on keyboard focus; a real pause button, styled as part of the object, stops everything. Stop the loop off screen and in hidden tabs. CONTENT AND ACCESS. The items are a real list in reading order, with links that Tab can reach; focusing one brings it to the middle, and left and right arrows step through. Make enough hidden copies that the loop has no visible join, at any number of items from one upward. With reduced motion, or without WebGL, show every item still, wrapped in rows. Offer pause, play, next, previous, setItems and destroy, and cap the pixel ratio at 2."
+}

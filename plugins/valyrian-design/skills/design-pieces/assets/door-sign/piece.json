@@ -1,0 +1,45 @@
+{
+ "id": "door-sign",
+ "title": "Door sign",
+ "category": "Call to action",
+ "job": "Asking people to ring, or to write when you are shut",
+ "what": "A blue shop door in open shade with an enamel sign on a brass chain. It turns by your real opening hours, the lamp inside goes out at closing time, and the button changes from ringing the shop to leaving a note.",
+ "touch": "Nudge the sign and it swings. While open, press to call; while shut, write a note and send it. Set your hours, time zone and bank holidays.",
+ "tech": "Path-traced door, lamp, sign and plaster, opening hours worked out with Intl in the shop's time zone (tested across clock changes and holidays), damped pendulum, no library",
+ "tags": [
+  "call to action",
+  "opening hours",
+  "shop",
+  "contact",
+  "sign",
+  "time zone",
+  "form"
+ ],
+ "files": [
+  "door-sign.js",
+  "cta-kit.js",
+  "hours.js",
+  "wall.webp",
+  "door-open.webp",
+  "door-closed.webp",
+  "sign.webp",
+  "button.webp",
+  "fraunces.woff2",
+  "fraunces-OFL.txt",
+  "dmsans.woff2",
+  "dmsans-OFL.txt"
+ ],
+ "size_kb": 324,
+ "sample": {
+  "timeZone": "Europe/London",
+  "hours": {
+   "mon": [
+    [
+     "09:00",
+     "17:30"
+    ]
+   ]
+  }
+ },
+ "prompt": "Build the last section of a shop's website as a call to action driven by its real opening hours.\n\nPICTURE. A straight-on photograph in open shade: soft sky light, no hard sun. A painted powder-blue door with a glazed panel, architrave, brass push plate and pull handle, a stone step, an olive in a terracotta pot, against pale lime plaster. Behind clear glass, a dim shop with shelves of jars and a small brass pendant lamp. Hanging on a brass chain from a hook on the glass, a cream enamel sign framed in brass. Path trace the door twice, lamp lit and lamp out, with transparent backgrounds, plus the sign and the wall, and export WebP. The words on the sign are live HTML.\n\nHOURS. A pure module with no page or timers: status({ timeZone, hours, holidays }, now) returns open, closesAt and opensAt. Hours are spans per weekday in the shop's clock; a close at or before the open runs past midnight; spans that touch are one; holidays are dates that close the shop or give other hours, supplied by the client and never assumed. Use Intl.DateTimeFormat to turn wall time into instants: a time skipped by the spring change moves to the jump, a repeated autumn time takes the earlier for opening and the later for closing. Unit test midnight, both clock changes, a holiday, a shop that never opens, and a visitor in another zone.\n\nBEHAVIOUR. Open: the sign reads OPEN with the closing time, the lamp is lit, the button is a tel link. Shut: the sign reads CLOSED with the next opening, the lamp is out, and a note form (note, contact) replaces the button. A half-written note is never taken away when the shop opens. If the visitor's clock differs, give the time on theirs too. At the change the sign turns over, showing the new face half way round, and swings as a weight on a chain: a damped pendulum, stiffness 38, damping 1.5. One animation loop that rests. Set a timer for the next change and look again when the tab returns.\n\nCONTROL. The client supplies onNote({ note, contact }). States idle, busy, done, error, closed, announced. Never claim a note was sent without the callback resolving; on failure keep the words. Visible focus, 4.5 to 1 text, reduced motion swaps without swinging, stacked layout below 860 px with words first."
+}

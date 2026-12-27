@@ -10,15 +10,25 @@ npx github:Viraj97-SL/valyrian-design add wax-seal
 
 | Command | Does |
 |---|---|
-| `list [--category <name>] [--json]` | Everything, or one category such as `Button`, `Loader`, `Theme` or `template` |
+| `list [--category <name>] [--json]` | Everything, or one category such as `Button`, `Loader`, `Chart`, `Theme` or `template` |
 | `search <words...>` | Finds by name, tag or use |
 | `info <id>` | What it is and which files it copies |
 | `add <id...>` | Copies it in and prints what to paste |
 | `prompt <id>` | The prompt that describes how a piece was made |
 | `theme <id> [--format css\|tailwind4\|json\|figma-tokens]` | Prints one of our themes |
-| `doctor` | Checks that files, fonts and three.js paths resolve |
+| `doctor` | Checks that files, fonts, chart imports and three.js paths resolve |
 
 `add` takes `--to <dir>`, `--react`, `--vue`, `--svelte`, `--html`, `--dry-run` and `--force`.
+
+## Charts
+
+`add latency-heatmap` copies that chart and only what it reaches into `valyrian/charts/` (under `public/` where your project has one): its folder without the demo page and picture, the shared code it imports, the fonts with their licences, the textures of its world and, for ECharts charts, one entry file with the chunks it needs. Serve them as files; do not import them through a bundler, which would break their relative paths.
+
+- React projects also get a component, such as `components/valyrian/LatencyHeatmap.tsx`. It loads the served chart.
+- Other projects get plain HTML lines that call `mount()`.
+- `--theme <world>` copies another look for an ECharts chart. Adding a second chart widens `_themes/worlds.css`; if you have edited that file, `add` stops unless you pass `--force`.
+
+Tried in an empty Vite React TypeScript project (Vite 8.4, React 19.3) with `latency-heatmap` and `calibration`: build, development server and 390 px, no console errors. Other frameworks were not tried with charts.
 
 ## With the shadcn command
 

@@ -4,7 +4,7 @@ description: Makes cinematic scroll-film websites, where scrolling plays photore
 license: MIT
 compatibility: The page engine is plain JavaScript. Rendering uses Blender 5.3 as a Python module (pip install bpy, Python 3.13) or any video turned into frames with ffmpeg.
 metadata:
-  version: "0.7.0"
+  version: "0.9.0"
 ---
 
 # Scroll films
@@ -43,6 +43,6 @@ People call a site cinematic when three things are true: it shows something that
 | `assets/scene-example.py` | The Blender scene behind it, with commands at the top |
 | `assets/post.py` | Glow and WebP compression |
 
-A second full example, [The last move](https://github.com/Viraj97-SL/valyrian-design/tree/main/examples/cinema/last-move), has a longer camera path, a separate story for phones and its own scene. [First light](https://github.com/Viraj97-SL/valyrian-design/tree/main/examples/cinema/first-light) shows the bright, daylight version of the same method, one object turning into the next, and a page that goes on usefully after the film. [Winter gate](https://github.com/Viraj97-SL/valyrian-design/tree/main/examples/cinema/winter-gate) is the dark one: metal that catches light instead of glowing, a camera that travels from a snowflake to a landscape, and a portrait version framed again for phones. [Sandglass](https://github.com/Viraj97-SL/valyrian-design/tree/main/examples/cinema/sandglass) is the one to study for glass, liquid and one shape becoming another.
+A second full example, [The last move](https://github.com/Viraj97-SL/valyrian-design/tree/main/examples/cinema/last-move), has a longer camera path, a separate story for phones and its own scene. [First light](https://github.com/Viraj97-SL/valyrian-design/tree/main/examples/cinema/first-light) shows the bright, daylight version of the same method, one object turning into the next, and a page that goes on usefully after the film. [Winter gate](https://github.com/Viraj97-SL/valyrian-design/tree/main/examples/cinema/winter-gate) is the dark one: metal that catches light instead of glowing, a camera that travels from a snowflake to a landscape, and a portrait version framed again for phones. [Sandglass](https://github.com/Viraj97-SL/valyrian-design/tree/main/examples/cinema/sandglass) is the one to study for glass, liquid and one shape becoming another. [Ink and silk](https://github.com/Viraj97-SL/valyrian-design/tree/main/examples/cinema/ink-silk) is the one for cloth and for a bright, almost empty set, and its `steps.py` finds jumps between neighbouring frames. [Risen map](https://github.com/Viraj97-SL/valyrian-design/tree/main/examples/cinema/risen-map) is the one for landscape, water and a drawing that turns into the place it shows. [First fold](https://github.com/Viraj97-SL/valyrian-design/tree/main/examples/cinema/first-fold) is the one for buildings, folding, a change of scale and a story that ends where it began.
 
 For a still product picture, use `design-studio`. For a single 3D object or control inside a normal page, use `design-pieces`.

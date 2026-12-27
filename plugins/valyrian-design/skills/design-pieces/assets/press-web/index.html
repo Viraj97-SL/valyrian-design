@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Press web</title>
+<style>
+html,body{margin:0;min-height:100%;background:#d5d0c6}
+</style>
+</head>
+<body>
+<main id="stage" data-piece></main>
+<script type="module">
+import { mount } from './press-web.js';
+const stage = document.getElementById('stage');
+const q = new URLSearchParams(location.search), light = q.get('light') ?? 'day';
+if (light === 'night') document.body.style.background = '#1d1a19';
+// sample notices from a town that does not exist
+const items = [
+  { kicker: 'Ferry', title: 'Early boat returns for spring', text: 'From the first Monday of April the 7.10 runs again from Wendlemere slip. Bicycles travel on the open deck as before.', href: '#ferry' },
+  { kicker: 'Market', title: 'Saturday stalls move to Cooper Yard', text: 'While the square is relaid, traders set up behind the old cooperage. Follow the painted boards from the church steps.', href: '#market' },
+  { kicker: 'Library', title: 'Late opening on Thursdays', text: 'The reading room now stays open until eight. The back table is free for anyone who needs a quiet hour.', href: '#library' },
+  { kicker: 'Allotments', title: 'Two plots on Sallow Lane are free', text: 'Write your name in the book at the seed shed. Water butts and a shared barrow come with both plots.', href: '#plots' },
+  { kicker: 'Hall', title: 'Mending evening, bring a chair', text: 'Loose joints, torn hems and tired lamps welcome. Tea from six, tools until nine.', href: '#mending' },
+];
+stage.piece = mount(stage, { items, masthead: 'The Wendlemere Post · sample', light, stage: q.get('stage'), edge: q.get('edge') });
+</script>
+</body>
+</html>

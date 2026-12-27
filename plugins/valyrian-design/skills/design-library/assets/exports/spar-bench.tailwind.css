@@ -1,0 +1,62 @@
+/* Spar bench: Tailwind CSS v4. Gives bg-background, text-foreground, font-display and so on. Fonts: Golos Text and Golos Text, in the design library's fonts/ folder with their licences. */
+@theme {
+  --color-background: oklch(95.78% 0.0045 179.73);
+  --color-foreground: oklch(23.73% 0.0148 181.37);
+  --color-card: oklch(100.00% 0.0000 0.00);
+  --color-card-foreground: oklch(23.73% 0.0148 181.37);
+  --color-popover: oklch(100.00% 0.0000 0.00);
+  --color-popover-foreground: oklch(23.73% 0.0148 181.37);
+  --color-primary: oklch(23.73% 0.0148 181.37);
+  --color-primary-foreground: oklch(100.00% 0.0000 0.00);
+  --color-secondary: oklch(94.53% 0.0011 197.14);
+  --color-secondary-foreground: oklch(23.73% 0.0148 181.37);
+  --color-muted: oklch(94.53% 0.0011 197.14);
+  --color-muted-foreground: oklch(45.66% 0.0204 182.78);
+  --color-accent: oklch(94.53% 0.0011 197.14);
+  --color-accent-foreground: oklch(23.73% 0.0148 181.37);
+  --color-destructive: oklch(53.18% 0.1948 25.02);
+  --color-destructive-foreground: oklch(100.00% 0.0000 0.00);
+  --color-border: oklch(87.91% 0.0125 177.98);
+  --color-input: oklch(63.46% 0.0120 182.66);
+  --color-ring: oklch(49.05% 0.1989 359.95);
+  --color-link: oklch(49.05% 0.1989 359.95);
+  --color-chart-1: oklch(66.03% 0.0319 185.83);
+  --color-chart-2: oklch(56.05% 0.0242 355.80);
+  --color-chart-3: oklch(45.90% 0.0689 358.70);
+  --color-chart-4: oklch(36.04% 0.1039 359.93);
+  --color-chart-5: oklch(26.02% 0.1055 359.93);
+  --font-display: "Golos Text", sans-serif;
+  --font-sans: "Golos Text", sans-serif;
+  --radius-md: 8px;
+  --default-transition-duration: 120ms;
+}
+@layer base {
+  [data-scheme="dark"] {
+    color-scheme: dark;
+    --color-background: oklch(19.71% 0.0107 185.66);
+    --color-foreground: oklch(94.25% 0.0089 179.59);
+    --color-card: oklch(23.82% 0.0135 180.02);
+    --color-card-foreground: oklch(94.25% 0.0089 179.59);
+    --color-popover: oklch(23.82% 0.0135 180.02);
+    --color-popover-foreground: oklch(94.25% 0.0089 179.59);
+    --color-primary: oklch(94.25% 0.0089 179.59);
+    --color-primary-foreground: oklch(19.71% 0.0107 185.66);
+    --color-secondary: oklch(28.79% 0.0130 180.38);
+    --color-secondary-foreground: oklch(94.25% 0.0089 179.59);
+    --color-muted: oklch(28.79% 0.0130 180.38);
+    --color-muted-foreground: oklch(74.13% 0.0219 181.64);
+    --color-accent: oklch(28.79% 0.0130 180.38);
+    --color-accent-foreground: oklch(94.25% 0.0089 179.59);
+    --color-destructive: oklch(64.31% 0.1948 25.09);
+    --color-destructive-foreground: oklch(0.00% 0.0000 0.00);
+    --color-border: oklch(33.10% 0.0192 180.51);
+    --color-input: oklch(52.37% 0.0202 178.72);
+    --color-ring: oklch(75.01% 0.1728 354.22);
+    --color-link: oklch(75.01% 0.1728 354.22);
+    --color-chart-1: oklch(52.22% 0.0326 182.40);
+    --color-chart-2: oklch(62.95% 0.0176 341.65);
+    --color-chart-3: oklch(73.55% 0.0574 352.19);
+    --color-chart-4: oklch(84.41% 0.0893 353.78);
+    --color-chart-5: oklch(94.90% 0.0276 351.94);
+  }
+}

@@ -1,0 +1,63 @@
+/* Trail head: CSS variables. Add data-scheme="dark" to <html> for the dark scheme. Fonts: National Park and National Park, in the design library's fonts/ folder with their licences. */
+:root {
+  color-scheme: light;
+  --background: #eadfce;
+  --foreground: #2c1d12;
+  --card: #f7f0e4;
+  --card-foreground: #2c1d12;
+  --popover: #f7f0e4;
+  --popover-foreground: #2c1d12;
+  --primary: #3f5a14;
+  --primary-foreground: #f7f0e4;
+  --secondary: #e7dfd3;
+  --secondary-foreground: #2c1d12;
+  --muted: #e7dfd3;
+  --muted-foreground: #604a39;
+  --accent: #e7dfd3;
+  --accent-foreground: #2c1d12;
+  --destructive: #c11f29;
+  --destructive-foreground: #ffffff;
+  --border: #6b4a34;
+  --input: #6b4a34;
+  --ring: #6b4a12;
+  --link: #6b4a12;
+  --chart-1: #9b8671;
+  --chart-2: #806a52;
+  --chart-3: #665035;
+  --chart-4: #4c371a;
+  --chart-5: #332001;
+  --font-display: "National Park", sans-serif;
+  --font-sans: "National Park", sans-serif;
+  --font-display-weight: 800;
+  --radius: 16px;
+  --duration: 500ms;
+}
+:root[data-scheme="dark"] {
+  color-scheme: dark;
+  --background: #2c1e14;
+  --foreground: #fbf3e9;
+  --card: #3d2a1c;
+  --card-foreground: #fbf3e9;
+  --popover: #3d2a1c;
+  --popover-foreground: #fbf3e9;
+  --primary: #bfe36b;
+  --primary-foreground: #172000;
+  --secondary: #493628;
+  --secondary-foreground: #fbf3e9;
+  --muted: #493628;
+  --muted-foreground: #d9c0a9;
+  --accent: #493628;
+  --accent-foreground: #fbf3e9;
+  --destructive: #fe5f5b;
+  --destructive-foreground: #000000;
+  --border: #c9a98c;
+  --input: #c9a98c;
+  --ring: #bfe36b;
+  --link: #bfe36b;
+  --chart-1: #8e735d;
+  --chart-2: #a1956d;
+  --chart-3: #b4b780;
+  --chart-4: #cad896;
+  --chart-5: #e1fab0;
+}
+@media (prefers-reduced-motion: reduce) { :root { --duration: 0ms; } }

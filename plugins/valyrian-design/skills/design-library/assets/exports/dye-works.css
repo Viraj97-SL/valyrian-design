@@ -1,0 +1,63 @@
+/* Dye works: CSS variables. Add data-scheme="dark" to <html> for the dark scheme. Fonts: Texturina and Castoro, in the design library's fonts/ folder with their licences. */
+:root {
+  color-scheme: light;
+  --background: #f0ede4;
+  --foreground: #1e2a5a;
+  --card: #fbf9f2;
+  --card-foreground: #1e2a5a;
+  --popover: #fbf9f2;
+  --popover-foreground: #1e2a5a;
+  --primary: #1e2a5a;
+  --primary-foreground: #fbf9f2;
+  --secondary: #e9e9e7;
+  --secondary-foreground: #1e2a5a;
+  --muted: #e9e9e7;
+  --muted-foreground: #4d567e;
+  --accent: #e9e9e7;
+  --accent-foreground: #1e2a5a;
+  --destructive: #c4232b;
+  --destructive-foreground: #ffffff;
+  --border: #1e2a5a;
+  --input: #1e2a5a;
+  --ring: #8a5200;
+  --link: #8a5200;
+  --chart-1: #878eb1;
+  --chart-2: #78707a;
+  --chart-3: #65524a;
+  --chart-4: #51361f;
+  --chart-5: #371d00;
+  --font-display: "Texturina", serif;
+  --font-sans: "Castoro", serif;
+  --font-display-weight: 800;
+  --radius: 0px;
+  --duration: 800ms;
+}
+:root[data-scheme="dark"] {
+  color-scheme: dark;
+  --background: #182250;
+  --foreground: #f0ede4;
+  --card: #1f2b62;
+  --card-foreground: #f0ede4;
+  --popover: #1f2b62;
+  --popover-foreground: #f0ede4;
+  --primary: #e8a33d;
+  --primary-foreground: #1a1000;
+  --secondary: #2b386b;
+  --secondary-foreground: #f0ede4;
+  --muted: #2b386b;
+  --muted-foreground: #b4b9d6;
+  --accent: #2b386b;
+  --accent-foreground: #f0ede4;
+  --destructive: #fe625d;
+  --destructive-foreground: #000000;
+  --border: #8d97c4;
+  --input: #8d97c4;
+  --ring: #f2bc66;
+  --link: #f2bc66;
+  --chart-1: #6f78a2;
+  --chart-2: #9894a1;
+  --chart-3: #c0afa3;
+  --chart-4: #e7cba9;
+  --chart-5: #ffeccf;
+}
+@media (prefers-reduced-motion: reduce) { :root { --duration: 0ms; } }

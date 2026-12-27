@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slip undo on a page</title>
+<style>
+  body { margin: 0; background: #f7f5f0; color: #1c1d21; font: 16px/1.5 system-ui, sans-serif; }
+  main { max-width: 620px; margin: 0 auto; padding: 48px 20px 220px; }
+  h1 { font-size: 28px; margin: 0 0 4px; } .lede { margin: 0 0 24px; color: #4c4e55; }
+  ul { list-style: none; margin: 0; padding: 0; border-top: 1px solid #d9d4c8; }
+  li { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 14px 0; border-bottom: 1px solid #d9d4c8; }
+  li[hidden] { display: none; }
+  li b { display: block; } li small { color: #55575e; font-size: 14px; }
+  li button { font: inherit; min-height: 44px; padding: 0 16px; border: 1px solid #8a857a; border-radius: 8px; background: #fff; color: inherit; cursor: pointer; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Menus</h1>
+  <p class="lede">A sample page. Delete a menu to see the slip.</p>
+  <ul tabindex="-1"></ul>
+</main>
+<script type="module">
+  import { mount } from './slip-undo.js';
+  const list = document.querySelector('ul'), slip = mount(document.body);
+  for (const [name, when] of [['Autumn menu', 'Edited 12 October'], ['Winter menu', 'Edited 3 December'], ['Set lunch', 'Edited 9 December'], ['Sunday menu', 'Edited 20 December']]) {
+    const row = document.createElement('li');
+    row.innerHTML = '<span><b></b><small></small></span><button type="button">Delete</button>';
+    row.querySelector('b').textContent = name; row.querySelector('small').textContent = when;
+    const del = row.querySelector('button');
+    del.setAttribute('aria-label', `Delete ${name}`);
+    del.addEventListener('click', () => {
+      // delete softly, and make it final only when the sand has run out
+      row.hidden = true;
+      // the button that had focus is gone: hand focus to the next one, or the list
+      (list.querySelector('li:not([hidden]) button') ?? list).focus();
+      slip.show({ message: `${name} deleted`, detail: 'You can bring it back for {seconds} seconds.', undoneMessage: `${name} is back.`,
+        onUndo: () => { row.hidden = false; del.focus(); }, onExpire: () => row.remove() });
+    });
+    list.append(row);
+  }
+</script>
+</body>
+</html>

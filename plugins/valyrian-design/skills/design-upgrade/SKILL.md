@@ -4,7 +4,7 @@ description: Upgrades a website that already exists and works but looks generic 
 license: MIT
 compatibility: The inventory script needs Node 20 or later. Before and after pictures need Playwright with Chromium. Rendered pictures are optional and use Blender as a Python module.
 metadata:
-  version: "0.7.0"
+  version: "0.9.0"
 ---
 
 # Design upgrade

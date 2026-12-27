@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carabiner</title>
+<style>
+  @font-face { font-family: "Figtree"; src: url(figtree.woff2); font-weight: 400 800; }
+  html, body { height: 100%; margin: 0; background: #1f3032; }
+  #stage { height: 100vh; height: 100dvh; }
+</style>
+</head>
+<body>
+<main id="stage"></main>
+<script type="module">
+  import { mount } from './carabiner.js';
+  // the wait stands in for your own request: nothing is sent from this page
+  const wait = () => new Promise((r) => setTimeout(r, 1200));
+  const piece = mount(document.getElementById('stage'), { action: wait });
+  if (location.search === '?test') window.__piece = piece;
+</script>
+</body>
+</html>

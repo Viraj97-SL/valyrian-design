@@ -2,19 +2,25 @@
 
 **Scroll films and tactile 3D pieces for websites, and the design knowledge to use them well, as a Claude plugin.**
 
+### [See it all live](https://viraj97-sl.github.io/valyrian-design/)
+
+Every film, website, piece and chart runs there in your browser. Click any film or website picture below to open it.
+
 **From the left side to the right side.** The same bike shop, with the same services, prices and booking form, taken through the [upgrade skill](plugins/valyrian-design/skills/design-upgrade/SKILL.md), which also checks that nothing was lost.
 
-[![Before: a purple gradient page with emoji cards. After: a wheel on a truing stand and a plain price list](showcase/before-after.webp)](examples/upgrade)
+[![Before: a purple gradient page with emoji cards. After: a wheel on a truing stand and a plain price list](showcase/before-after.webp)](https://viraj97-sl.github.io/valyrian-design/examples/upgrade/after/)
 
 We wrote the "before" page for this example, to be as typical as possible, and the shop and its pictures are invented. A fair test on sites we did not write is still to come.
 
 ## Films
 
-[![Winter gate, a snowflake that melts on a sealed door, wakes its bronze lock and opens it onto the dawn as you scroll](showcase/winter-gate.webp)](examples/cinema/winter-gate)
+[![Winter gate, a snowflake that melts on a sealed door, wakes its bronze lock and opens it onto the dawn as you scroll](showcase/winter-gate.webp)](https://viraj97-sl.github.io/valyrian-design/examples/cinema/winter-gate/)
 
-| [![First light, a green coffee bean that roasts, breaks into grounds and ends as a steaming cup as you scroll](showcase/first-light.webp)](examples/cinema/first-light) | [![The last move, a marble chess game that ends in checkmate as you scroll](showcase/last-move.webp)](examples/cinema/last-move) |
+| [![First light, a green coffee bean that roasts, breaks into grounds and ends as a steaming cup as you scroll](showcase/first-light.webp)](https://viraj97-sl.github.io/valyrian-design/examples/cinema/first-light/) | [![The last move, a marble chess game that ends in checkmate as you scroll](showcase/last-move.webp)](https://viraj97-sl.github.io/valyrian-design/examples/cinema/last-move/) |
 |---|---|
-| [![Harrow, a sword cooling from white heat to finished steel as you scroll](showcase/harrow.webp)](examples/cinema/harrow) | [![Sandglass, a grain of desert sand and a gust of wind that become molten glass and then a perfume bottle as you scroll](showcase/sandglass.webp)](examples/cinema/sandglass) |
+| [![Harrow, a sword cooling from white heat to finished steel as you scroll](showcase/harrow.webp)](https://viraj97-sl.github.io/valyrian-design/examples/cinema/harrow/) | [![Sandglass, a grain of desert sand and a gust of wind that become molten glass and then a perfume bottle as you scroll](showcase/sandglass.webp)](https://viraj97-sl.github.io/valyrian-design/examples/cinema/sandglass/) |
+| [![Ink and silk, a drop of red dye that opens in water, draws out into threads, weaves itself into silk and is draped as a gown as you scroll](showcase/ink-silk.webp)](https://viraj97-sl.github.io/valyrian-design/examples/cinema/ink-silk/) | [![Risen map, a pen line on old paper that rises into hills, floods with watercolour and becomes a real coast with a boat sailing off the page as you scroll](showcase/risen-map.webp)](https://viraj97-sl.github.io/valyrian-design/examples/cinema/risen-map/) |
+| [![First fold, a sheet of drawing paper that folds into a model house, takes on timber, zinc and grass, and leads to a lit window at dusk as you scroll](showcase/first-fold.webp)](https://viraj97-sl.github.io/valyrian-design/examples/cinema/first-fold/) | |
 
 Scrolling plays these films. They were modelled, lit and rendered in code, and the [scenes, the page engine and the method](plugins/valyrian-design/skills/design-cinema/SKILL.md) are here.
 
@@ -22,16 +28,38 @@ Scrolling plays these films. They were modelled, lit and rendered in code, and t
 
 Complete websites built the same way. In each one, a visitor can do something real.
 
-| [![A speaker that comes apart as you scroll](showcase/sites/hardware-launch.webp)](plugins/valyrian-design/skills/design-templates/assets/sites/hardware-launch)<br>Scroll, and it comes apart. Every part is priced as a spare | [![A hotel room at dawn with an arched window on the sea](showcase/sites/small-hotel.webp)](plugins/valyrian-design/skills/design-templates/assets/sites/small-hotel)<br>One room from dawn to lamplight, then a calendar to book it |
+| [![A speaker that comes apart as you scroll](showcase/sites/hardware-launch.webp)](https://viraj97-sl.github.io/valyrian-design/plugins/valyrian-design/skills/design-templates/assets/sites/hardware-launch/)<br>Scroll, and it comes apart. Every part is priced as a spare | [![A hotel room at dawn with an arched window on the sea](showcase/sites/small-hotel.webp)](https://viraj97-sl.github.io/valyrian-design/plugins/valyrian-design/skills/design-templates/assets/sites/small-hotel/)<br>One room from dawn to lamplight, then a calendar to book it |
 |---|---|
-| [![A watch with an orange dial and a tan strap](showcase/sites/independent-watchmaker.webp)](plugins/valyrian-design/skills/design-templates/assets/sites/independent-watchmaker)<br>One watch, layer by layer, then built to order | [![A candlelit table with pears, bread and wine](showcase/sites/restaurant-table.webp)](plugins/valyrian-design/skills/design-templates/assets/sites/restaurant-table)<br>One table through one evening. Pick yours on the plan |
-| [![A workbench with a sorting tray, a balance and a card index](showcase/sites/engineer-portfolio.webp)](plugins/valyrian-design/skills/design-templates/assets/sites/engineer-portfolio)<br>Drag the gate, and precision and recall are counted again | [![A contract with a brass marker around one sentence](showcase/sites/ai-software.webp)](plugins/valyrian-design/skills/design-templates/assets/sites/ai-software)<br>Ask the contract a question, and see the sentence behind the answer |
+| [![A watch with an orange dial and a tan strap](showcase/sites/independent-watchmaker.webp)](https://viraj97-sl.github.io/valyrian-design/plugins/valyrian-design/skills/design-templates/assets/sites/independent-watchmaker/)<br>One watch, layer by layer, then built to order | [![A candlelit table with pears, bread and wine](showcase/sites/restaurant-table.webp)](https://viraj97-sl.github.io/valyrian-design/plugins/valyrian-design/skills/design-templates/assets/sites/restaurant-table/)<br>One table through one evening. Pick yours on the plan |
+| [![A workbench with a sorting tray, a balance and a card index](showcase/sites/engineer-portfolio.webp)](https://viraj97-sl.github.io/valyrian-design/plugins/valyrian-design/skills/design-templates/assets/sites/engineer-portfolio/)<br>Drag the gate, and precision and recall are counted again | [![A contract with a brass marker around one sentence](showcase/sites/ai-software.webp)](https://viraj97-sl.github.io/valyrian-design/plugins/valyrian-design/skills/design-templates/assets/sites/ai-software/)<br>Ask the contract a question, and see the sentence behind the answer |
+| [![A tomato red armchair in a sunlit room marked out in chalk](showcase/sites/furniture-shop.webp)](https://viraj97-sl.github.io/valyrian-design/plugins/valyrian-design/skills/design-templates/assets/sites/furniture-shop/)<br>Type in your doorway, and it works out if the chair fits | [![A painted festival stage over the marsh at dusk](showcase/sites/music-festival.webp)](https://viraj97-sl.github.io/valyrian-design/plugins/valyrian-design/skills/design-templates/assets/sites/music-festival/)<br>Pick your acts from the poster. It finds the clashes |
+| [![A miniature cold store with its walls cut away](showcase/sites/cold-store-dashboard.webp)](https://viraj97-sl.github.io/valyrian-design/plugins/valyrian-design/skills/design-templates/assets/sites/cold-store-dashboard/)<br>A dashboard where the building is the chart | [![A strength studio whose timetable is the home page](showcase/sites/strength-studio.webp)](https://viraj97-sl.github.io/valyrian-design/plugins/valyrian-design/skills/design-templates/assets/sites/strength-studio/)<br>The timetable is the home page. Book a bar |
+| [![A small yellow machine that sorts address labels](showcase/sites/developer-api.webp)](https://viraj97-sl.github.io/valyrian-design/plugins/valyrian-design/skills/design-templates/assets/sites/developer-api/)<br>An API you can try. The errors are real too | [![A flat seen from above with its roof off](showcase/sites/homes-agent.webp)](https://viraj97-sl.github.io/valyrian-design/plugins/valyrian-design/skills/design-templates/assets/sites/homes-agent/)<br>Walk into a flat from its floor plan, morning to evening |
 
 ## Product pictures
 
 No photographs? The [photo studio](plugins/valyrian-design/skills/design-studio/SKILL.md) builds the product and lights it. This is a render, made by about 60 lines of code:
 
 [![An open tin of loose-leaf tea with its lid, a wooden scoop and spilled leaves on cream paper](showcase/studio-tea.webp)](plugins/valyrian-design/skills/design-studio)
+
+## Charts
+
+Each one opens with its finding, computed from the data. Eleven are for judging AI and machine learning models, with tested statistics and a [plain guide](plugins/valyrian-design/skills/design-charts/references/ai-evaluation.md). Ten are built on Apache ECharts 6. All data is invented.
+
+| [![A comparison of two prompts over twelve tasks, on a page of field notes](plugins/valyrian-design/skills/design-charts/assets/eval-dumbbell/still.webp)](plugins/valyrian-design/skills/design-charts/assets/eval-dumbbell)<br>Which tasks got better or worse | [![A dark instrument with a brass threshold slider](plugins/valyrian-design/skills/design-charts/assets/threshold-explorer/still.webp)](plugins/valyrian-design/skills/design-charts/assets/threshold-explorer)<br>What each kind of mistake costs |
+|---|---|
+| [![Model rankings drawn like a transport map](plugins/valyrian-design/skills/design-charts/assets/bump-chart/still.webp)](plugins/valyrian-design/skills/design-charts/assets/bump-chart)<br>Who overtook whom | [![A year of releases drawn as leaves and berries](plugins/valyrian-design/skills/design-charts/assets/calendar-heatmap/still.webp)](plugins/valyrian-design/skills/design-charts/assets/calendar-heatmap)<br>Which days are busy |
+| [![Support tickets as islands on a sea chart](plugins/valyrian-design/skills/design-charts/assets/embedding-map/still.webp)](plugins/valyrian-design/skills/design-charts/assets/embedding-map)<br>What people ask about | [![An engraved diagram of where AI spending goes](plugins/valyrian-design/skills/design-charts/assets/token-cost-sankey/still.webp)](plugins/valyrian-design/skills/design-charts/assets/token-cost-sankey)<br>Where the money goes |
+
+## Colour, type and themes
+
+[![The theme studio: a wall of materials, from verdigris copper to pistachio shells, each with its palette](showcase/studio.webp)](https://viraj97-sl.github.io/valyrian-design/plugins/valyrian-design/skills/design-library/studio/theme-studio.html)
+
+Thirty palettes, each taken from a real material. Pick one in the theme studio, change the theme and the typefaces on a working page, and copy the result as CSS, Tailwind v4, shadcn or design tokens. Typefaces are paired on real things:
+
+| ![A gelato menu](plugins/valyrian-design/skills/design-library/assets/pairings/gelato-menu.webp) | ![A ferry ticket](plugins/valyrian-design/skills/design-library/assets/pairings/ferry-ticket.webp) | ![A painted sign for hot chips](plugins/valyrian-design/skills/design-library/assets/pairings/shop-sign.webp) |
+|---|---|---|
+| ![A tin of white tea](plugins/valyrian-design/skills/design-library/assets/pairings/tea-tin.webp) | ![A record sleeve](plugins/valyrian-design/skills/design-library/assets/pairings/record-sleeve.webp) | ![A departure board](plugins/valyrian-design/skills/design-library/assets/pairings/departure-board.webp) |
 
 ## Pieces
 
@@ -46,6 +74,12 @@ Single objects, each a real control:
 | [![Foil card](plugins/valyrian-design/skills/design-pieces/assets/foil-card/still.webp)](plugins/valyrian-design/skills/design-pieces/assets/foil-card) | [![Astrolabe](plugins/valyrian-design/skills/design-pieces/assets/astrolabe/still.webp)](plugins/valyrian-design/skills/design-pieces/assets/astrolabe) | [![Mist valley](plugins/valyrian-design/skills/design-pieces/assets/mist-valley/still.webp)](plugins/valyrian-design/skills/design-pieces/assets/mist-valley) |
 | [![Gold coin](plugins/valyrian-design/skills/design-pieces/assets/gold-coin/still.webp)](plugins/valyrian-design/skills/design-pieces/assets/gold-coin) | [![Door knocker](plugins/valyrian-design/skills/design-pieces/assets/door-knocker/still.webp)](plugins/valyrian-design/skills/design-pieces/assets/door-knocker) | [![Crystal button](plugins/valyrian-design/skills/design-pieces/assets/crystal-key/still.webp)](plugins/valyrian-design/skills/design-pieces/assets/crystal-key) |
 | [![Gold leaf](plugins/valyrian-design/skills/design-pieces/assets/gold-leaf/still.webp)](plugins/valyrian-design/skills/design-pieces/assets/gold-leaf) | [![Molten title](plugins/valyrian-design/skills/design-pieces/assets/molten-title/still.webp)](plugins/valyrian-design/skills/design-pieces/assets/molten-title) | [![Night sea](plugins/valyrian-design/skills/design-pieces/assets/night-sea/still.webp)](plugins/valyrian-design/skills/design-pieces/assets/night-sea) |
+
+**For the everyday parts of a site**, from buttons and bento grids to questions and prices:
+
+| [![Buttons in stitched leather and other materials](plugins/valyrian-design/skills/design-pieces/assets/button-set/still.webp)](plugins/valyrian-design/skills/design-pieces/assets/button-set)<br>Buttons in 15 materials | [![A printer's type case as a bento grid](plugins/valyrian-design/skills/design-pieces/assets/type-case/still.webp)](plugins/valyrian-design/skills/design-pieces/assets/type-case)<br>A bento grid in a type case | [![A brass scale that weighs usage and prints a bill](plugins/valyrian-design/skills/design-pieces/assets/price-scale/still.webp)](plugins/valyrian-design/skills/design-pieces/assets/price-scale)<br>Pricing you can weigh |
+|---|---|---|
+| [![A wooden drawer of question cards](plugins/valyrian-design/skills/design-pieces/assets/card-index/still.webp)](plugins/valyrian-design/skills/design-pieces/assets/card-index)<br>Questions in a card drawer | [![A shop door with a sign that follows the opening hours](plugins/valyrian-design/skills/design-pieces/assets/door-sign/still.webp)](plugins/valyrian-design/skills/design-pieces/assets/door-sign)<br>A door that knows the hours | [![Prints pegged to a washing line](plugins/valyrian-design/skills/design-pieces/assets/washing-line/still.webp)](plugins/valyrian-design/skills/design-pieces/assets/washing-line)<br>A marquee on a washing line |
 
 These are still pictures of live 3D. You press, pull, throw or tilt each one, and each is also a real control with a keyboard, a reduced-motion version and a copy-ready prompt.
 
@@ -68,9 +102,10 @@ Then open the address it prints. It needs Node 22 or later and installs nothing.
 | [**Upgrade**](plugins/valyrian-design/skills/design-upgrade/SKILL.md) | Makes a working site look expensive in small, reversible steps, with 16 moves ranked by effect and risk, and a script that reports any link, field, heading or tag that went missing |
 | [**Photo studio**](plugins/valyrian-design/skills/design-studio/SKILL.md) | Product pictures for clients with no photographs: 18 materials, five lighting set-ups and four example scenes, in landscape and phone framing |
 | [**Films**](plugins/valyrian-design/skills/design-cinema/SKILL.md) | How to make a cinematic scroll page: camera, light, material, rendering, compression, with a working engine and Blender scene |
-| [**Pieces**](plugins/valyrian-design/skills/design-pieces/SKILL.md) | 70 interactive pieces: buttons, navigation, cards, inputs, loaders, text, backgrounds and 3D objects |
+| [**Charts**](plugins/valyrian-design/skills/design-charts/SKILL.md) | 21 finished charts, seven looks for ECharts, a guide to choosing one and a guide to evaluating models |
+| [**Pieces**](plugins/valyrian-design/skills/design-pieces/SKILL.md) | 96 interactive pieces: buttons, navigation, cards, inputs, loaders, text, backgrounds, 3D objects, calls to action and marquees |
 | [**Handbook**](plugins/valyrian-design/skills/design-handbook/references) | Theory from zero, with worked examples, exercises and sources |
-| [**Library**](plugins/valyrian-design/skills/design-library) | 40 original themes with 22 dark companions, 61 open themes such as Catppuccin and daisyUI, 60 palettes, 68 colour ramps, 40 font systems, 57 open-licence font families |
+| [**Library**](plugins/valyrian-design/skills/design-library) | 12 theme directions that change layout as well as colour, 30 palettes from real materials, 25 font pairings on real things, 40 original themes with 22 dark companions, 61 open themes such as Catppuccin and daisyUI, 60 palettes, 68 colour ramps, 40 font systems, 93 open-licence font families |
 | [**Patterns**](plugins/valyrian-design/skills/design-patterns/SKILL.md) | 67 flat page parts, for structure and behaviour: heroes, scrollytelling, WebGL, 3D, type, marquee, navigation, forms, pickers, kanban, chat, maps, charts, dashboards |
 | [**Whole sites**](plugins/valyrian-design/skills/design-templates/references/sites.md) | Complete websites with rendered pictures and one thing a visitor can really do, with the source of the pictures and a prompt for the same quality in another trade |
 | [**Templates**](plugins/valyrian-design/skills/design-templates/SKILL.md) | 31 flat pages, for structure: portfolios, SaaS, AI and API products, apps, dashboards, shops, restaurant, hotel, fashion, law, clinic, property, museum, music, charity, course, blog, wedding, articles, docs, events |
@@ -120,11 +155,13 @@ For React and Tailwind projects, add the [component kit](plugins/valyrian-react-
 /plugin install valyrian-react-kit --marketplace Viraj97-SL/valyrian-design
 ```
 
-**One piece, in your own project**, with no plugin. It works out whether you use Next.js, Vite, Vue, Svelte, Astro or plain HTML, copies the files and prints what to paste ([all commands](packages/cli/README.md)):
+**One piece or chart, in your own project**, with no plugin. It works out whether you use Next.js, Vite, Vue, Svelte, Astro or plain HTML, copies the files and prints what to paste ([all commands](packages/cli/README.md)):
 
 ```bash
 npx github:Viraj97-SL/valyrian-design add wax-seal
 ```
+
+Charts work the same way, for example `add calibration`.
 
 **Tools with MCP but no skills**: there is a small read-only [MCP server](packages/mcp-server/README.md).
 

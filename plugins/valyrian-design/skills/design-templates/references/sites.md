@@ -17,6 +17,37 @@ To make it yours:
 - Connect the contact form to a real endpoint. It sends nothing as shipped.
 - Change the blue surface and brass for your own colour and object, but keep white paper and one marker colour.
 
+## `cold-store-dashboard`
+
+**Hoarfrost, a cold store seen from above** (Operations software). The warehouse seen from above is the chart: every room of a photoreal cutaway miniature is lit by its own temperature, and clicking a room makes every chart follow it.
+
+Use it for: A monitoring screen for a place with rooms, zones or machines that someone has to keep within limits.
+
+Sections: A finding in one sentence that follows the clock; Cutaway miniature relit per room, with 48-hour replay and an alarm limit slider; Alarm queue with acknowledge, note and undo, and the chosen room's readings; Heat map of every room by hour, and a beeswarm of readings per room; Temperature line with limit band and annotated events, beside the plant room; Energy against outside temperature, and a Sankey of where it went; Sortable rooms table and a close view of frost; On a phone: model as room picker, one room at a time, the action needed now.
+
+To make it yours:
+
+- Replace sim.js with the client's readings in the same shape, and remove every sample notice only when the figures are real
+- Rebuild the building in scene.py, then render model, lights, plant, frost and panel, and run --pack
+- Set each room's set point and the margin that raises an alarm with the client, not from this sample
+- Connect acknowledge and notes to a server with named users; here they are kept in the browser only
+- To rebuild the chart library: npm i echarts@6 esbuild, then esbuild vendor/echarts-entry.js --bundle --minify --format=esm --outfile=vendor/echarts.min.js
+
+## `developer-api`
+
+**Sortwell, a parcel-address API** (Developer tool: address cleaning and parcel routing (sample)). One request is followed down a miniature sorting machine: a crumpled handwritten label goes in and drops into a numbered pigeon-hole as a clean one.
+
+Use it for: A landing page and first docs page for an API, where the visitor can try a request and see what happens at each step.
+
+Sections: Request and machine; Quickstart with curl, JavaScript and Python; Parcel conveyor; Capabilities with live input and output; Latency distribution; Price calculator; 90 day status; Changelog.
+
+To make it yours:
+
+- Replace the made-up directory and parser in sortwell.js with calls to the real API, on a server that holds the key
+- Replace every sample price, latency figure and status day with measured data
+- Change the label design in site.js and the station names in scene.py to match the product's real steps
+- Re-render the machine with scene.py and run --pack so frames.js matches the pictures
+
 ## `engineer-portfolio`
 
 **The workbench: an engineer's portfolio** (Personal portfolio, AI and machine learning engineering). Each project is an instrument on a workbench in morning light, and one of them works: you move the gate on a sorting tray and the errors are counted again from the beads.
@@ -37,6 +68,22 @@ To make it yours:
 - Step 7. Read the page at 390 and 1440 px and print it. Card lines longer than about 40 characters are shrunk to fit; keep five or fewer. The counter takes five digits. If your name or sentence is long, wide screens put the words above the picture by themselves.
 - Remove every 'sample' label only when the content is real and yours to publish.
 
+## `furniture-shop`
+
+**Tallow & Plank** (Furniture shop). Will it fit? Every piece is checked against the visitor's own room and doorway, to scale.
+
+Use it for: A small maker or shop that sells a few large items and loses sales, or gets returns, because people cannot tell whether a piece will fit.
+
+Sections: Hero: the pieces on a floor chalked with a measuring grid; Room planner: room and doorway sizes in cm or inches, drag or keyboard, chalk floor plan and a doorway drawing; Product page with wood and fabric variants; Comparison table; Dimension drawing; Measuring-tape marquee with pause; Bento grid of joint, seam, finish, weight and spare parts; Basket with empty, added and removed states; Footer with visits, delivery and contact.
+
+To make it yours:
+
+- Replace the pieces in scene.py, render them, run python scene.py --shot dims and paste the sizes and outlines into PIECES in fit.js
+- Prices, weights, delivery, returns, lead time, addresses and contact details are all samples
+- Set the default room and doorway to sizes common where you sell
+- Change the wood and fabric lists in scene.py, index.html and app.js together
+- Connect the basket to a real checkout; it places no order as it stands
+
 ## `hardware-launch`
 
 **Oddwell Seven, a speaker that comes apart** (Consumer hardware). Everything you can see is a part you can buy, so the page takes the product apart in front of you and prices each piece.
@@ -52,6 +99,22 @@ To make it yours:
 - Update the label positions in index.html from the ANCHORS and CELLS lines that scene.py prints
 - Change the seamless colour in scene.py and the matching CSS colours together
 - Connect the order form to a real shop and remove every sample notice only when the details are real
+
+## `homes-agent`
+
+**Keyfold, a home you walk into by its plan** (Estate agency). The floor plan is the navigation: one flat seen with its roof off, and every room is a door you can step through.
+
+Use it for: A sales or lettings page for one home, or the front page of a small agency that wants each listing to be explored, not just scrolled.
+
+Sections: Roofless model with room picker, three times of day, furnished or empty, and a bed-fit check; Facts grid photographed as objects from the home; Monthly cost calculator with an interest and capital chart and table; Street price comparison; Other homes with filters kept in the URL, no-results state and side-by-side comparison; Newly listed homes as keys on a brass rail, with pause; Viewing booking with taken, chosen, confirmed, moved and cancelled states.
+
+To make it yours:
+
+- Edit ROOMS, WINDOWS and DOORS in scene.py to the real home, move the furniture, and render again: plan, pictures and figures follow
+- Replace the sample price, lease, energy rating, noise, broadband and council tax figures with checked ones
+- Change the sun positions to the home's latitude and state the month
+- Connect the booking form to a real calendar and remove the sample notes
+- Replace the invented agency, streets and listings
 
 ## `independent-watchmaker`
 
@@ -69,6 +132,22 @@ To make it yours:
 - Set the base price and base lead time in the update function.
 - Connect the form to your own booking or email service; the sample sends nothing.
 - Replace every price, specification, address and hour. All are sample data.
+
+## `music-festival`
+
+**Saltmarsh Noise: build your own two days** (Music festival). The line-up is the interface: paint over the acts you want, and the page builds your two days, finds the clashes and tells you which path the tide has taken.
+
+Use it for: A small festival, fringe or weekend event with several stages and a visitor who has to choose.
+
+Sections: Hero; Woven wristband marquee; Line-up poster whose names are buttons; Flags marquee; Planner: stages by time, clashes, walking time, swaps, calendar and link; Map with walking times and tide chart; Ticket states with refund and resale; Painted boards marquee; Notice board of practical information; Footer.
+
+To make it yours:
+
+- Festival name, dates, stages and acts in plan.js; check every act name and remove the sample labels only when the details are real.
+- The walking-time table, flood height and tide table in plan.js. The map labels are placed from the positions printed by the map shot.
+- Ticket tiers, prices, refund and resale terms. The buttons are samples and send nothing: connect a real ticket seller.
+- Calendar times assume British Summer Time. Change the offset for another place or season.
+- Re-render the signposts, boards, wristband and hero so that their painted words match. Bump VERSION in sw.js after any change.
 
 ## `restaurant-table`
 
@@ -102,3 +181,19 @@ To make it yours:
 - Replace the invented availability function with the real booking system's answer, and take prices and totals from the server.
 - Replace the address, telephone, email, access facts, hours and cancellation terms with checked ones.
 - Change the four hour colours to match the new pictures, then check text contrast again.
+
+## `strength-studio`
+
+**Plumb Iron: a strength studio run from its timetable** (Fitness and wellbeing). The week's timetable is the home page, under one picture you can feel the weight of.
+
+Use it for: A small gym, strength or movement studio, or any business that sells places in timed classes.
+
+Sections: A loaded bar and the headline; The next seven days, by day and hour, with filters and booking; Classes painted on rolling plates; What it will cost, worked out; A twelve week plan drawn as plate stacks; The iron: pictures and a bar loader; First visit, what to bring and how to cancel; Footer; A bar that names the next beginner class.
+
+To make it yours:
+
+- Replace the class list and the weekly pattern in the C and WEEK tables, and the closed days in CLOSED. Update the noscript week to match.
+- Replace the invented places-left figures and the browser-only booking with the real booking system, and take time, price and capacity from the server.
+- Replace the four options in PLANS with the real prices and terms.
+- Render or photograph the hero with a clear, darker area behind the headline, plus a tall crop with the subject low for phones.
+- Replace the address, hours, email and cancellation window with checked ones, and have a qualified coach approve any training words.

@@ -23,7 +23,7 @@ const boxStyle = (piece) => (ownHeight(piece) ? `height:${ownHeight(piece)}px` :
 
 // How a wrapper finds the runtime files at run time. The bundler must leave this import alone,
 // because each piece loads its own images and fonts from the folder it sits in.
-const baseExpr = (ctx) => (ctx.vite && ctx.base.startsWith('/') && ctx.framework !== 'sveltekit' && ctx.framework !== 'next'
+export const baseExpr = (ctx) => (ctx.vite && ctx.base.startsWith('/') && ctx.framework !== 'sveltekit' && ctx.framework !== 'next'
   ? `\`\${import.meta.env.BASE_URL.replace(/\\/?$/, '/')}${ctx.base.slice(1)}\`` : `'${ctx.base}'`);
 const loadExpr = (piece, base) => `import(/* @vite-ignore */ /* webpackIgnore: true */ /* turbopackIgnore: true */ new URL(\`\${${base}}/${piece.id}/${piece.id}.js\`, window.location.href).href)`;
 const NOTE = (piece) => `Added by valyrian-design: ${piece.title}. The piece itself is in the served valyrian/${piece.id}/ folder.`;
@@ -238,4 +238,89 @@ export function snippet(piece, ctx, exists) {
   }
   const import_ = ctx.framework === 'html' ? `.${ctx.base}` : ctx.base;
   return `${ctx.framework === 'html' ? 'In a page at the top of your project' : 'In any page'} (serve it over http; browsers block modules opened from disk):\n${box}\n<script type="module">\n  import { mount } from '${import_}/${piece.id}/${piece.id}.js';\n  mount(document.getElementById('${piece.id}')${args});\n</script>`;
+}
+
+// --- charts: one loader component for React, and the plain HTML lines ---
+
+const chartNote = (chart) => `Added by valyrian-design: ${chart.title}. The chart itself is in the served valyrian/charts/ folder.`;
+
+/** A React component that loads the served runtime, so no bundler rewrites the chart's own relative paths. */
+export function chartWrapper(chart, ctx) {
+  const name = componentName(chart.id);
+  const ts = ctx.flavour === 'react-ts';
+  const t = (s) => (ts ? s : '');
+  // Themed charts take new data through update(data) and a new look by mounting again.
+  const apply = chart.themed ? 'live.current?.update(latest.current.data);' : 'live.current?.update({ data: latest.current.data, ...latest.current.options });';
+  const code = `'use client';
+// ${chartNote(chart)}
+import { useEffect, useRef${t(', type CSSProperties')} } from 'react';
+${t(`
+type Chart = { update(next: unknown): void; destroy(): void };
+export type ${name}Props = {
+  /** Leave undefined while it loads. The shape is in the chart's chart.json. */
+  data?: unknown;
+  /** Passed to mount(): theme${chart.themed ? ", mode: 'auto' | 'light' | 'dark', frame" : ', frame: false, background'} and the chart's own. */
+  options?: Record<string, unknown>;
+  /** Where the charts folder is served. */
+  base?: string;
+  className?: string;
+  style?: CSSProperties;
+};
+`)}
+export function ${name}({ data, options, base = ${baseExpr({ ...ctx, base: `${ctx.base}/charts` })}, className, style }${t(`: ${name}Props`)}) {
+  const host = useRef${t('<HTMLDivElement>')}(null);
+  const live = useRef${t('<Chart | null>')}(null);
+  const latest = useRef({ data, options });
+  latest.current = { data, options };
+  const look = JSON.stringify(options ?? {});
+
+  useEffect(() => {
+    let gone = false;
+    import(/* @vite-ignore */ /* webpackIgnore: true */ /* turbopackIgnore: true */ new URL(\`\${base}/${chart.id}/${chart.id}.js\`, window.location.href).href)
+      .then(({ mount }) => {
+        if (gone) return;
+        live.current = mount(host.current${t('!')}, { ...latest.current.options });
+        ${apply}
+      })
+      .catch((error) => console.error('${name} could not load from ' + base, error));
+    return () => { gone = true; live.current?.destroy(); live.current = null; };
+  }, [base${chart.themed ? ', look' : ''}]);
+
+  useEffect(() => { ${apply} }, [data${chart.themed ? '' : ', look'}]);
+
+  return <div ref={host} className={className} style={style} />;
+}
+`;
+  return { [`${name}.${ts ? 'tsx' : 'jsx'}`]: code.replaceAll('\\`', '`').replaceAll('\\$', '$') };
+}
+
+export function chartSnippet(chart, ctx, exists) {
+  const name = componentName(chart.id);
+  const url = `${ctx.base}/charts/${chart.id}`;
+  const rel = ctx.inPublic && ctx.base === '' ? '' : ctx.base.startsWith('/') && ctx.framework === 'html' ? '.' : '';
+  const give = chart.themed ? 'chart.update(sample);' : 'chart.update({ data: sample });';
+  const html = `Plain HTML, served over HTTP:
+<div id="${chart.id}"></div>
+<script type="module">
+  import { mount } from '${rel}${url}/${chart.id}.js';
+  const chart = mount(document.getElementById('${chart.id}')${chart.themed ? ", { mode: 'auto' }" : ''}); // shows loading
+  const sample = await (await fetch('${rel}${url}/data.json')).json(); // sample data: send your own in this shape
+  ${give}
+</script>`;
+  if (!ctx.flavour.startsWith('react')) return html;
+  const file = path.join(ctx.root, ctx.components, name);
+  const app = ['src/app/page.tsx', 'app/page.tsx', 'src/App.tsx', 'src/App.jsx', 'pages/index.tsx'].find(exists) ?? 'src/App.jsx';
+  let from = posix(path.relative(path.dirname(path.join(ctx.root, app)), file));
+  if (!from.startsWith('.')) from = `./${from}`;
+  return `React (${app}):
+${ctx.framework === 'next' ? "'use client';\n" : ''}import { useEffect, useState } from 'react';
+import { ${name} } from '${from}';
+
+export default function Demo() {
+  const [data, setData] = useState();
+  useEffect(() => { fetch('${url}/data.json').then((r) => r.json()).then(setData); }, []); // sample data
+  return <${name} data={data} />;
+}
+
+${html}`;
 }

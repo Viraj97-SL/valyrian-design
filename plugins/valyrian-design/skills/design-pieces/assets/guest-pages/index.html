@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guest pages</title>
+<style>
+  html { background: #8fa3b0; }
+  body { margin: 0; min-height: 100vh; display: grid; align-content: center; font: 1.05rem/1.55 Georgia, serif; color: #1d1b22; }
+  main { width: 100%; max-width: min(62rem, calc((100vh - 6rem) * 1.39)); margin: 0 auto; padding: 1rem 0; }
+  @media (max-width: 700px) { main { max-width: 100%; } }
+  /* without JavaScript the letters are plain quotations */
+  main > figure { margin: 1rem; padding: 1rem 1.2rem; background: #e4e1da; }
+  main > figure > blockquote { margin: 0; }
+</style>
+</head>
+<body>
+<!-- Sample letters. Print only what somebody really wrote, and keep the original. -->
+<main>
+  <figure data-date="2026-05-14" data-source="Letter" data-role="Homeowner, sample street"><blockquote><p>They rebuilt our stair in nine days and left the house cleaner than they found it.</p></blockquote><figcaption>A. Sample</figcaption></figure>
+  <figure data-date="2026-09-02" data-source="Email" data-role="Café owner, sample town"><blockquote><p>The estimate matched the bill to the pound. I had not seen that happen before.</p></blockquote><figcaption>R. Example</figcaption></figure>
+  <figure data-date="2026-10-21" data-source="Visitor book" data-role="Visitor"><blockquote><p>I came to look and stayed an hour. Every question got a patient answer, including the ones about price.</p></blockquote><figcaption>M. Placeholder</figcaption></figure>
+  <figure data-date="2026-11-30" data-source="Email" data-role="Sample school"><blockquote><p>The benches arrived when promised. The children have already tested them thoroughly.</p></blockquote><figcaption>The office, Sample School</figcaption></figure>
+</main>
+<script type="module">
+  import { mount } from './guest-pages.js';
+  mount(document.querySelector('main'), { label: 'Sample letters' });
+</script>
+</body>
+</html>

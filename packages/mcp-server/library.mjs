@@ -2,6 +2,7 @@
 // map by id, so no request can reach a path or an address.
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { chartFiles } from '../cli/lib/charts.mjs';
 import { loadCatalog } from '../cli/lib/catalog.mjs';
 import { themeCss } from '../cli/lib/themes.mjs';
 
@@ -39,6 +40,10 @@ export function loadLibrary() {
   for (const s of [...items.values()].filter((i) => i.kind === 'site')) {
     guides.set(`site/${s.id}`, { id: `site/${s.id}`, kind: 'site', title: `${s.title}. ${s.what}`, text: `# ${s.title}\n\n${s.what}\n\nUse it for: ${s.use}\nSource: ${SOURCE.replace('design-pieces/assets', 'design-templates/assets/sites')}/${s.id}\n\n## Add it to a project\n\nnpx github:Viraj97-SL/valyrian-design add ${s.id}\n\n## Make it yours\n\n${s.adapt.map((a) => `- ${a}`).join('\n')}\n\n## Prompt\n\n${s.prompt}` });
   }
+  const charts = [...items.values()].filter((i) => i.kind === 'chart');
+  for (const c of charts) {
+    guides.set(`chart/${c.id}`, { id: `chart/${c.id}`, kind: 'chart', title: `${c.title}. ${c.job}`, text: `# ${c.title}\n\n${c.job}\n\nData: ${c.data}\nNot when: ${c.notWhen}\nCode size: ${c.sizeKb} kB gzip (${c.sizeNote})\nSource: ${SOURCE.replace('design-pieces', 'design-charts')}/${c.id}\n\n## Add it to a project\n\nnpx github:Viraj97-SL/valyrian-design add ${c.id}\n\n## Prompt\n\n${c.prompt}` });
+  }
   for (const i of items.values()) {
     if (i.kind === 'theme') guides.set(`theme/${i.id}`, { id: `theme/${i.id}`, kind: 'theme', title: `${i.title}. ${i.use}`, text: themeCss(i.theme) });
   }
@@ -48,7 +53,9 @@ export function loadLibrary() {
   for (const i of items.values()) {
     if (i.kind === 'piece') files.set(i.id, new Map([...i.files, `${i.id}.tsx`, 'index.html'].filter((f) => existsSync(i.dir + f)).map((f) => [f, i.dir + f])));
   }
-  return { guides, rules, items, files };
+  // The same for charts: everything `add` would copy, named by its path under the charts folder.
+  const chartSources = new Map(charts.map((c) => [c.id, new Map([...chartFiles(c)].map(([name, data]) => [name, data]))]));
+  return { guides, rules, items, files, chartSources };
 }
 
 // Rules are short and guides are long, so each group is ranked on its own.
@@ -57,7 +64,7 @@ export function search({ guides, rules }, query) {
   const score = (title, body) => words.reduce((n, w) => n + (title.toLowerCase().includes(w) ? 5 : 0) + Math.min(body.toLowerCase().split(w).length - 1, 4), 0);
   const best = (list, limit) => list.filter((x) => x.score > 0).sort((a, b) => b.score - a.score || a.id.localeCompare(b.id)).slice(0, limit).map(({ score: _, ...x }) => x);
   return [
-    ...best([...guides.values()].map((g) => ({ id: g.id, kind: g.kind, title: g.title, score: score(`${g.id} ${g.title}`, ['example', 'piece', 'theme', 'site'].includes(g.kind) ? '' : g.text) })), 10),
+    ...best([...guides.values()].map((g) => ({ id: g.id, kind: g.kind, title: g.title, score: score(`${g.id} ${g.title}`, ['example', 'piece', 'chart', 'theme', 'site'].includes(g.kind) ? '' : g.text) })), 10),
     ...best([...rules.values()].map((r) => ({ id: r.id, kind: 'rule', title: r.rule, score: score(`${r.id} ${r.rule}`, '') })), 4),
   ];
 }

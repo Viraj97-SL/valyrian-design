@@ -1,0 +1,27 @@
+{
+  "id": "music-festival",
+  "title": "Saltmarsh Noise: build your own two days",
+  "industry": "Music festival",
+  "idea": "The line-up is the interface: paint over the acts you want, and the page builds your two days, finds the clashes and tells you which path the tide has taken.",
+  "use": "A small festival, fringe or weekend event with several stages and a visitor who has to choose.",
+  "sections": [
+    "Hero",
+    "Woven wristband marquee",
+    "Line-up poster whose names are buttons",
+    "Flags marquee",
+    "Planner: stages by time, clashes, walking time, swaps, calendar and link",
+    "Map with walking times and tide chart",
+    "Ticket states with refund and resale",
+    "Painted boards marquee",
+    "Notice board of practical information",
+    "Footer"
+  ],
+  "adapt": [
+    "Festival name, dates, stages and acts in plan.js; check every act name and remove the sample labels only when the details are real.",
+    "The walking-time table, flood height and tide table in plan.js. The map labels are placed from the positions printed by the map shot.",
+    "Ticket tiers, prices, refund and resale terms. The buttons are samples and send nothing: connect a real ticket seller.",
+    "Calendar times assume British Summer Time. Change the offset for another place or season.",
+    "Re-render the signposts, boards, wristband and hero so that their painted words match. Bump VERSION in sw.js after any change."
+  ],
+  "prompt": "Design a one-page site for a small two-day music festival held on a particular piece of ground, and organise it around one job: the visitor builds their own two days without clashes. The line-up is set as a printed poster and each act name is a button; choosing one paints over it and adds it to a planner drawn as stages against time. The planner marks overlaps with a pattern and a word, not colour alone, warns when the walk between two chosen sets is longer than the gap, offers a one-press swap with undo, works by keyboard and on a narrow phone, saves on the device, shares as a link and exports a calendar file. Keep one table of walking times and use it everywhere. Show the ground as a model seen from above, and if something about the place changes through the day, such as a tide, chart it and let it change the advice. Make pictures that look photographed, with no people: a hand-built stage at dusk, a woven wristband in macro, painted signs, enamel mugs. Run marquees made of real things, each with a pause button and a still state. Print the type in flat inks slightly out of register: a very expressive variable face for headlines and names, a plain face for everything else. Say what tickets are left, sold out or waiting, and answer refund and resale beside the buttons. Practical information should read in rain on a poor signal, and the plan should work offline after one visit. All acts, prices and times are invented and labelled as sample. Lay the page out like a festival programme: full-width pictures, a poster, a dark working area for the plan, the site model bleeding to the edges, and a painted board with pinned paper notes instead of a row of equal columns. Neighbouring sections must differ in shape and rhythm. Use one button material, flat paint with its shadow printed out of register, with rest, hover, press, focus, busy, done and disabled states. Keep the first view light on a phone, serve smaller pictures to small screens, honour reduced motion, and make no requests to other sites."
+}

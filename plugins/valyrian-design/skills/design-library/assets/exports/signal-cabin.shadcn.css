@@ -1,0 +1,54 @@
+/* Signal cabin: shadcn/ui variables. Paste into your globals.css in place of its :root and .dark blocks. Fonts: Science Gothic and Special Gothic, in the design library's fonts/ folder with their licences. */
+:root {
+  --background: oklch(93.33% 0.0258 84.59);
+  --foreground: oklch(21.73% 0.0402 25.88);
+  --card: oklch(97.95% 0.0139 88.68);
+  --card-foreground: oklch(21.73% 0.0402 25.88);
+  --popover: oklch(97.95% 0.0139 88.68);
+  --popover-foreground: oklch(21.73% 0.0402 25.88);
+  --primary: oklch(47.58% 0.1725 28.46);
+  --primary-foreground: oklch(98.24% 0.0130 71.33);
+  --secondary: oklch(92.69% 0.0149 80.71);
+  --secondary-foreground: oklch(21.73% 0.0402 25.88);
+  --muted: oklch(92.69% 0.0149 80.71);
+  --muted-foreground: oklch(44.31% 0.0473 34.12);
+  --accent: oklch(92.69% 0.0149 80.71);
+  --accent-foreground: oklch(21.73% 0.0402 25.88);
+  --destructive: oklch(53.18% 0.1948 25.02);
+  --destructive-foreground: oklch(100.00% 0.0000 0.00);
+  --border: oklch(47.58% 0.1725 28.46);
+  --input: oklch(47.58% 0.1725 28.46);
+  --ring: oklch(42.48% 0.1514 28.56);
+  --chart-1: oklch(65.14% 0.0242 54.15);
+  --chart-2: oklch(55.41% 0.0496 37.67);
+  --chart-3: oklch(45.57% 0.0724 31.91);
+  --chart-4: oklch(35.78% 0.0890 29.78);
+  --chart-5: oklch(26.03% 0.0987 28.35);
+  --radius: 10px;
+}
+.dark {
+  --background: oklch(27.38% 0.0892 27.62);
+  --foreground: oklch(98.24% 0.0130 71.33);
+  --card: oklch(38.03% 0.1334 28.36);
+  --card-foreground: oklch(98.24% 0.0130 71.33);
+  --popover: oklch(38.03% 0.1334 28.36);
+  --popover-foreground: oklch(98.24% 0.0130 71.33);
+  --primary: oklch(87.89% 0.1617 90.94);
+  --primary-foreground: oklch(20.66% 0.0436 74.67);
+  --secondary: oklch(42.35% 0.1250 28.55);
+  --secondary-foreground: oklch(98.24% 0.0130 71.33);
+  --muted: oklch(42.35% 0.1250 28.55);
+  --muted-foreground: oklch(90.63% 0.0490 32.14);
+  --accent: oklch(42.35% 0.1250 28.55);
+  --accent-foreground: oklch(98.24% 0.0130 71.33);
+  --destructive: oklch(75.16% 0.1472 25.13);
+  --destructive-foreground: oklch(0.00% 0.0000 0.00);
+  --border: oklch(96.37% 0.0315 78.17);
+  --input: oklch(96.37% 0.0315 78.17);
+  --ring: oklch(87.89% 0.1617 90.94);
+  --chart-1: oklch(64.48% 0.0935 27.52);
+  --chart-2: oklch(72.13% 0.0876 50.02);
+  --chart-3: oklch(79.69% 0.0912 68.06);
+  --chart-4: oklch(87.45% 0.0988 82.41);
+  --chart-5: oklch(95.08% 0.0657 91.19);
+}

@@ -6,15 +6,20 @@ Read the rows for the few you are considering. Each folder also has `still.webp`
 | Folder in `assets/` | What it looks and feels like |
 |---|---|
 | `brass-bell` | A polished hotel reception bell on a travertine counter, with the window and the lamps of the room in its dome. Press it and the plunger drops, the bell is struck, the dome shivers and everything reflected in it ripples. |
+| `button-set` | Fifteen families of everyday buttons in real materials, from stitched leather and stamped tin to soft-touch black and paper with an ink edge. Primary, secondary, quiet, icon and group forms in three sizes, with busy, done and failed states that never move the label. |
+| `carabiner` | An anodised carabiner on ripstop. Press and the item’s webbing loop pushes the gate open, slides to the bottom, and the gate snaps shut behind it. |
+| `carbon-copy` | A slip clipped over a sheet of carbon paper. Copy the code and its blue duplicate slides out underneath, with the rustle of its own movement. |
 | `citrus-slice` | Half a blood orange on wet black slate, sun coming in low behind it. Press it and it is squeezed: the pulp bulges, juice beads and sprays into the light, and one drop runs down over the stone into a small red pool where the count goes up. |
 | `crystal-key` | A cut crystal button in a brass collar on sunlit plaster. It sinks against a hard stop and turns one notch, and the colours the sun throws through it slide and flare across the wall. |
 | `door-knocker` | A horned beast in old bronze holds a heavy ring in its teeth on a weathered oak door. The ring strikes, the boards shudder and shed dust, a lamp comes on behind the gaps, two feet stop at the sill, and the beast opens its eyes when you are answered. |
+| `dough-button` | A floured boule rests on a linen couche. Press and your finger leaves a dimple that creeps back, as proofed dough does. |
 | `gold-coin` | An ancient struck gold coin on sunlit travertine, a calm sun on one face and a sleeping moon on the other. Flick it and it tumbles up through the leaf shadows, lands on its rim, wobbles faster and faster and rings down flat on the other side. |
 | `key-switch` | One very large keyboard key on a block of blasted aluminium: a butter-yellow cap, a smoked clear housing with a red stem inside, and a warm lamp under it all. It stops for an instant at the bump, gives way, hits the bottom and springs back. |
 | `lantern` | A theme switch: an old brass and glass lantern on a chain, in a moonlit room. Pull the ring and the flame catches, the room turns amber, and the shadows of the cage swing across the plaster. |
 | `matchbox-toggle` | A drawer matchbox with an ink blue label lies on pale stone in low sun. Press it and the tray slides out past the heads of its matches, with a short message on a card. |
 | `obsidian-hold` | Hold-to-confirm on a knapped slab of polished obsidian. Lava runs outward from your finger through real hairline cracks, flares when it has crossed the stone, and sets as gold seams. |
 | `passport-stamp` | A steel desk stamp with a walnut handle on laid paper. Press it and it lifts across, the die block sinks in its frame and leaves your words and the date in ink that never prints the same way twice. |
+| `rope-clasp` | A green velvet rope on brass rings against warm limewash. Unhook it and the heavy end swings down, and the engraved plate answers. |
 | `wax-seal` | A submit button that is a pool of molten sealing wax on a cotton envelope. Press it and a brass stamp swings in, sinks, squeezes the wax up round its edge and lifts to leave a luna moth in crisp relief. |
 | `wood-toggle` | A switch made like a fine wooden toy: a turned beech ball on a stem, lying in a felt-lined tray on lilac paper. Push it and it swings up over the top, falls on the other side and knocks, uncovering red felt when it is on. Three of them make a row of settings. |
 | `zip-reveal` | A panel of thick blue work canvas, double stitched, shut with a heavy brass zip. Drag the pull and the teeth part one by one into a curved mouth, the cloth bunches back in folds, and whatever you put inside lies on a saffron lining in the shade. The pull swings after your hand and hangs still again. |
@@ -75,4 +80,25 @@ Read the rows for the few you are considering. Each folder also has `still.webp`
 | `silk-field` | A heavy silk sheet lying in side light, its long folds swelling and sliding as slowly as breath. Put a hand on it and the cloth goes with you: folds stretch behind, gather in front, then creep home. |
 | `water-light` | Sunlight bounced off moving water on to a limewashed wall above a stone sill: soft high up, crisp near the water. |
 | `window-blinds` | Low sun through wooden blinds across a limewashed wall, books, a vase and olive stems. Drag and the slats tilt: the bars of light widen, slide and wrap over every object. |
+| `door-sign` | A blue shop door in open shade with an enamel sign on a brass chain. It turns by your real opening hours, the lamp inside goes out at closing time, and the button changes from ringing the shop to leaving a note. |
+| `key-cabinet` | A walnut key cabinet on a plaster wall, a brass hook for every room and an old key on each free one. Take a key and it flies down to the button, which books that room. |
+| `post-slot` | A terracotta painted door in low evening sun with a brass letter plate and a reply card in its mouth. Fill the card in, post it, and the flap lifts and takes it. If the send fails it comes back with your words. |
+| `queue-ticket` | A red enamel ticket dispenser on white glazed tiles in dappled light. Pull, and the paper feeds out carrying the number your server returned, then tears off with a ragged, fibrous edge. |
+| `visitors-book` | An open guest book under a reading lamp, leather bound, with a satin ribbon in the gutter and a fountain pen across the corner. You sign your email on the next ruled line, and the wet blue ink dries once it is taken. |
+| `press-web` | Your notices printed on newsprint that runs over steel rollers. The words bend with the paper, and the same news sits underneath as a real list of links. |
+| `rope-tags` | Names burnt into wooden tags that hang from a rope running over brass pulleys. A warmer answer to the row of grey logos, and it takes a one-colour SVG logo too. |
+| `washing-line` | Your prints pegged on twine against a sunlit limewashed wall. A breeze lifts each sheet from the pegs down and its shadow moves with it; the captions stay real text. |
+| `woven-ribbon` | A woven label tape with a stitched edge that carries your services or client names between two sections, held by a brass keeper with a horn button. |
+| `chocolate-tray` | Moulded recesses in a gold foil tray, each chocolate at its true size against the others, a cream label beside it. The same tray comes in pressed paper pulp or walnut for jewellery, cosmetics or parts. |
+| `leaded-glass` | A leaded window of work: hand-rolled panes with a garden behind them, amber and sea-green borders, words on fired enamel labels, and coloured light thrown down the wall as one sun follows your pointer. |
+| `milled-aluminium` | A calm bento of machined aluminium tiles with diamond-cut chamfers, and live instruments set into them: an engraved chart, a knurled dial, a toggle, indicator pegs, a glass window over a list, one anodised amber tile. |
+| `type-case` | A printer's walnut type case, its compartments sized by what matters most. Lead sorts, a composing stick, a brayer and an ink tin lie in them beside paper labels, with wear on the edges, ink on the boards and dust in the corners. |
+| `card-index` | Questions stand as ruled cards in a polished wooden box with brass fittings. Choose one and it rises out to be read while the cards in front are pushed over and fall back. |
+| `guest-pages` | An open bound book on blue linen. Each page holds one quotation with a name, a date and where it came from. With none to show it says so: no letters yet. |
+| `meter-count` | A brass water meter on two copper pipes against a limewashed wall. One number stands on its drums, and a card tied to a nail beside it says where the number comes from and when it was read. |
+| `price-scale` | An enamel counter scale with brass weights, and beside it a printer that types the exact bill. Put usage on the pan and the needle swings, the pan sinks and the receipt prints line by line, tier by tier. |
+| `tracing-compare` | Two sheets of tracing paper lie on a lit light table, one for each option. Slide them together and everything that matches falls on itself and turns to pencil, leaving only the differences in blue and red. A plain table underneath says the same. |
+| `cookie-choice` | A small slip of cream paper with a plain question and two buttons of exactly the same size and weight. It waits in the corner without blocking the page, and hands the answer to your code. |
+| `slip-undo` | A slip of paper says what was deleted while a beech sand timer runs beside it on an oak table. On a real page it is a 360 pixel slip at the corner with a 48 pixel timer. |
+| `stack-sheet` | A small stack of cream paper with one button printed on the top sheet. Press it and that sheet lifts off the pile, comes to the middle of the screen with a long soft shadow, and goes back where it came from when you are done. |
 <!-- table:end -->

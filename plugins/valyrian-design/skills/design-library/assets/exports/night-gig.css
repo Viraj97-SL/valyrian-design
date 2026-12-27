@@ -1,0 +1,63 @@
+/* Night gig: CSS variables. Add data-scheme="dark" to <html> for the dark scheme. Fonts: BBH Bogle and Mozilla Text, in the design library's fonts/ folder with their licences. */
+:root {
+  color-scheme: light;
+  --background: #f1e9ef;
+  --foreground: #2a1f2d;
+  --card: #fbf7fa;
+  --card-foreground: #2a1f2d;
+  --popover: #fbf7fa;
+  --popover-foreground: #2a1f2d;
+  --primary: #2a1f2d;
+  --primary-foreground: #dcf582;
+  --secondary: #ebe6ea;
+  --secondary-foreground: #2a1f2d;
+  --muted: #ebe6ea;
+  --muted-foreground: #5d4a61;
+  --accent: #ebe6ea;
+  --accent-foreground: #2a1f2d;
+  --destructive: #c4232b;
+  --destructive-foreground: #ffffff;
+  --border: #2a1f2d;
+  --input: #2a1f2d;
+  --ring: #9a2e08;
+  --link: #9a2e08;
+  --chart-1: #9b889f;
+  --chart-2: #8c676f;
+  --chart-3: #784845;
+  --chart-4: #61291f;
+  --chart-5: #460d00;
+  --font-display: "BBH Bogle", sans-serif;
+  --font-sans: "Mozilla Text", sans-serif;
+  --font-display-weight: 400;
+  --radius: 0px;
+  --duration: 0ms;
+}
+:root[data-scheme="dark"] {
+  color-scheme: dark;
+  --background: #221925;
+  --foreground: #f1e9ef;
+  --card: #2f2233;
+  --card-foreground: #f1e9ef;
+  --popover: #2f2233;
+  --popover-foreground: #f1e9ef;
+  --primary: #c9e265;
+  --primary-foreground: #141a00;
+  --secondary: #3b2e3e;
+  --secondary-foreground: #f1e9ef;
+  --muted: #3b2e3e;
+  --muted-foreground: #bbaab9;
+  --accent: #3b2e3e;
+  --accent-foreground: #f1e9ef;
+  --destructive: #f55654;
+  --destructive-foreground: #000000;
+  --border: #ff8c66;
+  --input: #ff8c66;
+  --ring: #ff9b7a;
+  --link: #ff9b7a;
+  --chart-1: #7e6a82;
+  --chart-2: #a8848e;
+  --chart-3: #d1a09d;
+  --chart-4: #fabdaf;
+  --chart-5: #ffe9e2;
+}
+@media (prefers-reduced-motion: reduce) { :root { --duration: 0ms; } }

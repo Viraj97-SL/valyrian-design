@@ -1,0 +1,306 @@
+<!doctype html>
+<!-- valyrian: {"title":"Ink and silk","use":"Scroll as one drop of dye becomes a silk dress, then choose a dye, length and lining and watch a sample pattern follow your measurements.","poster":"frames/d/f119.webp"} -->
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Madderwell, dyers and dressmakers</title>
+<meta name="description" content="Scroll as one drop of dye becomes a silk dress, then design your own: six dyes, four lengths and a sample pattern from your measurements. An invented dye house.">
+<link rel="preload" as="font" href="fonts/bricolagegrotesque.woff2" type="font/woff2" crossorigin>
+<link rel="preload" as="image" href="frames/d/f000.webp" media="(min-aspect-ratio: 9/10)">
+<link rel="preload" as="image" href="frames/m/f000.webp" media="(max-aspect-ratio: 9/10)">
+<style>
+@font-face{font-family:Bricolage;src:url(fonts/bricolagegrotesque.woff2) format("woff2");font-weight:200 800;font-display:swap}
+@font-face{font-family:Instrument;src:url(fonts/instrumentsans.woff2) format("woff2");font-weight:400 700;font-display:swap}
+:root{--paper:#ece7df;--white:#f8f6f2;--ink:#1d1918;--soft:#564e49;--line:#c9c0b5;--madder:#9c1b0e;--edge:clamp(1.25rem,4.6vw,5rem)}
+*{box-sizing:border-box}
+html{background:var(--paper)}
+body{margin:0;color:var(--ink);background:var(--paper);font:400 clamp(1.0625rem,.3vw + .98rem,1.1875rem)/1.55 Instrument,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,ul,ol,fieldset,figure{margin:0;padding:0;border:0}
+h1,h2,h3,legend{font-family:Bricolage,system-ui,sans-serif;font-weight:600;line-height:1;letter-spacing:-.025em;text-wrap:balance}
+:focus-visible{outline:3px solid var(--madder);outline-offset:4px;border-radius:4px}
+.skip{position:fixed;left:-99rem;z-index:9;background:var(--ink);color:var(--white);padding:.8rem 1.2rem}.skip:focus{left:1rem;top:1rem}
+.top{position:absolute;inset:0 0 auto;z-index:4;display:flex;justify-content:space-between;align-items:center;gap:.5rem;padding:1rem var(--edge)}
+.top b{font:700 1.35rem/1 Bricolage,system-ui,sans-serif;letter-spacing:-.02em}
+.top a{display:inline-flex;align-items:center;min-height:2.75rem;padding:0 1rem;border:1.5px solid var(--ink);border-radius:99px;color:var(--ink);text-decoration:none;font-weight:600;font-size:1rem;white-space:nowrap;background:rgb(248 246 242/.7)}
+.top a:hover{background:var(--ink);color:var(--white)}
+.film{height:720vh;position:relative}
+.stage{position:sticky;top:0;height:100svh;overflow:clip;background:var(--paper)}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%}
+.shade{position:absolute;inset:0 auto 0 0;width:52%;background:linear-gradient(to right,rgb(236 231 223/.94),rgb(236 231 223/.80) 55%,transparent);opacity:var(--s,1)}
+.say{position:absolute;left:var(--edge);top:50%;width:min(30rem,36vw);display:grid;gap:1.1rem;opacity:var(--o,0);transform:translate3d(0,calc(-50% + var(--y,0rem)),0)}
+.say:not(.on){visibility:hidden}.say.end:not(.on){visibility:visible;pointer-events:none}
+.say h1{font-size:clamp(3.2rem,6.4vw,7rem);line-height:.94}
+.say h2{font-size:clamp(2.6rem,4.6vw,5rem)}
+.say p{max-width:25rem}
+.end div{display:flex;flex-wrap:wrap;gap:.8rem}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:3.25rem;padding:0 1.6rem;border-radius:99px;background:var(--ink);color:var(--white);font:600 1.0625rem Instrument,system-ui,sans-serif;text-decoration:none;border:2px solid var(--ink);cursor:pointer;transition:background-color .2s,border-color .2s}
+.btn:hover{background:var(--madder);border-color:var(--madder)}
+.btn.line{background:rgb(248 246 242/.8);color:var(--ink)}.btn.line:hover{background:var(--ink);border-color:var(--ink);color:var(--white)}
+.hint{position:absolute;left:var(--edge);bottom:clamp(1rem,4svh,2.5rem);font-size:1rem;color:var(--soft);opacity:var(--h,1)}
+
+.make{padding:clamp(4rem,11vh,8rem) var(--edge);background:var(--white)}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:1.5rem 4rem;margin-bottom:clamp(2rem,5vh,3.5rem)}
+.head h2{font-size:clamp(2.6rem,5.6vw,5.6rem)}
+.head p{max-width:29rem;color:var(--soft)}
+.bench{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(2rem,4vw,4.5rem);align-items:start}
+.asks{display:grid;gap:2.4rem}
+fieldset{min-width:0}
+legend{padding:0;font-size:1.6rem;margin-bottom:.9rem}
+.picks{display:grid;gap:.6rem;grid-template-columns:repeat(3,minmax(0,1fr))}
+.picks.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.picks label,.units label{position:relative;display:flex;align-items:center;gap:.6rem;min-height:3.25rem;padding:.5rem .8rem;border:1.5px solid var(--line);border-radius:.7rem;cursor:pointer;line-height:1.2;font-weight:600;font-size:1rem}
+.picks label:hover,.units label:hover{border-color:var(--ink)}
+.picks input,.units input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:inherit}
+.picks i{flex:none;width:1.4rem;height:1.4rem;border-radius:50%;background:radial-gradient(circle at 34% 30%,#fff8,transparent 40%),var(--c)}
+.picks label:has(:checked),.units label:has(:checked){background:var(--ink);border-color:var(--ink);color:var(--white)}
+.picks label:has(:focus-visible),.units label:has(:focus-visible){outline:3px solid var(--madder);outline-offset:3px}
+.units{display:flex;gap:.5rem;margin-bottom:1rem}.units label{min-height:2.75rem;min-width:4.5rem;justify-content:center}
+.sizes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem;align-items:start}
+.sizes label{display:block;font-weight:600;margin-bottom:.3rem}
+.sizes input{width:100%;min-height:3.25rem;padding:.4rem .8rem;border:1.5px solid #8b8178;border-radius:.7rem;background:#fff;color:var(--ink);font:600 1.25rem Instrument,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.sizes input[aria-invalid=true]{border-color:var(--madder);border-width:2.5px}
+.errors{margin-top:.7rem;color:var(--madder);font-weight:600;font-size:1rem}
+.errors p:empty{display:none}
+.note{color:var(--soft);font-size:1rem;margin-top:.7rem}
+.result{display:grid;gap:1.2rem}
+.view{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,5fr);gap:1.2rem;align-items:stretch}
+.view figure{border-radius:1rem;overflow:hidden;background:var(--paper)}
+.view figure img{display:block;width:100%;height:100%;object-fit:cover}
+.view .draw{display:grid;align-content:space-between;gap:.5rem;padding:.8rem}
+.draw svg{display:block;width:100%;height:auto}
+.draw svg path{fill:var(--white);stroke:var(--ink);stroke-width:1.2;vector-effect:non-scaling-stroke}
+.draw svg line{stroke:var(--soft);stroke-width:1;stroke-dasharray:4 4;vector-effect:non-scaling-stroke}
+.draw figcaption{font-size:.875rem;color:var(--soft);padding-top:.5rem}
+.draw svg text{fill:var(--ink);font-family:Instrument,system-ui,sans-serif;font-weight:600}
+.sums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1.5px solid var(--ink);border-bottom:1.5px solid var(--line)}
+.sums p{padding:.9rem .2rem;font-size:.875rem;color:var(--soft)}
+.sums b{display:block;font:600 clamp(1.7rem,2.6vw,2.5rem)/1.1 Bricolage,system-ui,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.said{min-height:3.1em;font-size:1rem;font-weight:600}
+.how{padding:clamp(4rem,11vh,8rem) var(--edge)}
+.how ol{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2rem}
+.how li{border-top:1.5px solid var(--ink);padding-top:1rem}
+.how h3{font-size:1.6rem;margin-bottom:.6rem}
+.how li p{color:var(--soft)}
+.plain{display:none}
+footer{padding:2rem var(--edge) 2.5rem;color:var(--soft);font-size:1rem}
+footer p{max-width:40rem}
+
+@media (max-aspect-ratio:9/10){
+  .say{top:auto;bottom:clamp(1rem,3svh,2.5rem);width:auto;right:var(--edge);gap:.6rem;transform:translate3d(0,var(--y,0rem),0)}
+  .say h1{font-size:clamp(2.6rem,min(12vw,7svh),6rem)}.say h2{font-size:clamp(2rem,min(9vw,5.4svh),4.2rem)}
+  .shade{inset:auto 0 0;width:auto;height:36svh;background:linear-gradient(to top,rgb(236 231 223/.96),rgb(236 231 223/.90) 58%,transparent)}
+  .hint{display:none}
+  .end div{gap:.5rem}.end .btn{padding:0 1.1rem;min-height:3rem}
+}
+@media (max-aspect-ratio:9/10) and (max-height:700px){.shade{height:46svh}.say h1{font-size:2.3rem}.say h2{font-size:1.9rem}.say{gap:.45rem;font-size:1rem}.end .btn{min-height:2.75rem}}
+@media (max-width:1000px){.bench{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:700px){.how ol{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:520px){.view{grid-template-columns:minmax(0,1fr)}.view figure:first-child img{height:auto}.picks{grid-template-columns:repeat(2,minmax(0,1fr))}.picks.three{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:359px){.sizes{grid-template-columns:minmax(0,1fr)}}
+
+/* Scripts off, or motion turned off: the same story in still pictures. */
+.stills{display:none}
+.calm .film{height:auto}.calm .stage{position:static;height:auto;overflow:visible}
+.calm .stage>canvas,.calm .shade,.calm .hint,.calm #again{display:none}
+.calm .say{position:static;opacity:1;visibility:visible;transform:none;width:auto;max-width:44rem;padding:1.8rem var(--edge) 4.5rem}
+.calm .stills{display:block;width:100%;height:auto}
+.calm .top{position:static}
+</style>
+<script>
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+if(calm.matches)document.documentElement.className='calm';
+calm.addEventListener('change',()=>location.reload());
+</script>
+<noscript><style>
+.film{height:auto!important}.stage{position:static!important;height:auto!important;overflow:visible!important}
+.stage>canvas,.shade,.hint,#again,.bench{display:none!important}
+.say{position:static!important;opacity:1!important;visibility:visible!important;transform:none!important;width:auto!important;padding:1.8rem var(--edge) 4.5rem}
+.stills{display:block!important;width:100%;height:auto}
+.top{position:static!important}.plain{display:block!important}
+</style></noscript>
+</head>
+<body>
+<a class="skip" href="#make">Skip the film</a>
+<header class="top"><b>Madderwell</b><a href="#make">Design yours</a></header>
+<main>
+<section class="film" id="film-section" aria-label="One drop of dye becomes a silk dress">
+  <div class="stage">
+    <canvas id="film" role="img" aria-label="A drop of vermilion dye hangs from a glass rod above still water. It falls, throws up a small crown and opens under the surface in thin folds. The folds become a ribbon of satin, the water goes, and the silk winds round a dress stand into a long dress with one shoulder. The first drop ends as a glass bead at the hem."></canvas>
+    <div class="shade" aria-hidden="true"></div>
+
+    <picture class="stills"><source media="(max-aspect-ratio:9/10)" srcset="frames/m/f000.webp" width="576" height="1024"><img class="stills" src="frames/d/f000.webp" width="1280" height="720" alt="One heavy drop of vermilion dye hanging from a glass rod above still water"></picture>
+    <div class="say" data-in="-1" data-out=".07"><h1>One drop of dye</h1><p>Madderwell is an invented dye house and dressmaker. Scroll to watch this drop become a dress. It stays to the end.</p></div>
+    <picture class="stills"><source media="(max-aspect-ratio:9/10)" srcset="frames/m/f040.webp" width="576" height="1024"><img class="stills" src="frames/d/f040.webp" width="1280" height="720" alt="The dye opening under water in thin, folded red sheets" loading="lazy"></picture>
+    <div class="say" data-in=".25" data-out=".37"><h2>It opens in water</h2><p>The dye folds over itself and sinks, one thin sheet inside another.</p></div>
+    <picture class="stills"><source media="(max-aspect-ratio:9/10)" srcset="frames/m/f060.webp" width="576" height="1024"><img class="stills" src="frames/d/f060.webp" width="1280" height="720" alt="A ribbon that is half dye and half satin, turning" loading="lazy"></picture>
+    <div class="say" data-in=".47" data-out=".62"><h2>The folds turn to silk</h2><p>The shape carries on. It gains an edge, a weave and a soft shine.</p></div>
+    <picture class="stills"><source media="(max-aspect-ratio:9/10)" srcset="frames/m/f096.webp" width="576" height="1024"><img class="stills" src="frames/d/f096.webp" width="1280" height="720" alt="Red silk winding round a pale dress stand" loading="lazy"></picture>
+    <div class="say" data-in=".70" data-out=".82"><h2>Then it is draped</h2><p>The length gathers, turns once and settles on the stand.</p></div>
+    <picture class="stills"><source media="(max-aspect-ratio:9/10)" srcset="frames/m/f119.webp" width="576" height="1024"><img class="stills" src="frames/d/f119.webp" width="1280" height="720" alt="The finished red dress on its stand in window light, with a glass bead at the hem" loading="lazy"></picture>
+    <div class="say end" data-in=".925" data-out="2"><h2>Made to your measure</h2><p>The first drop is sewn at the hem, as a glass bead.</p><div><a class="btn" href="#make">Design yours</a><button class="btn line" type="button" id="again">Watch again</button></div></div>
+    <p class="hint" aria-hidden="true">Scroll slowly</p>
+  </div>
+</section>
+
+<section class="make" id="make" aria-labelledby="make-h">
+  <div class="head"><h2 id="make-h">Design yours</h2><p>Choose a dye, a length and a lining, then give three measurements. The pattern, the cloth and the price are sample data.</p></div>
+  <p class="plain">Sample: the madder dress, floor length with a train, in silk satin. Turn scripts on to choose a dye and see a pattern from your own measurements.</p>
+  <form class="bench" id="bench" novalidate>
+    <div class="asks">
+      <fieldset><legend>Dye</legend><div class="picks" id="dyes"></div></fieldset>
+      <fieldset><legend>Length</legend><div class="picks two" id="lengths"></div></fieldset>
+      <fieldset><legend>Lining</legend><div class="picks three" id="linings"></div></fieldset>
+      <fieldset><legend>Your measurements</legend>
+        <div class="units" role="radiogroup" aria-label="Unit"><label><input type="radio" name="unit" value="cm" checked><span>cm</span></label><label><input type="radio" name="unit" value="in"><span>inches</span></label></div>
+        <div class="sizes" id="sizes"></div>
+        <div class="errors" id="errors" role="status"></div>
+        <p class="note">Measure over light clothes, with the tape level. Nothing you type leaves this page.</p>
+      </fieldset>
+    </div>
+    <div class="result">
+      <div class="view">
+        <figure><img id="look" src="stills/madder.webp" width="520" height="650" alt="The dress in madder red" loading="lazy"></figure>
+        <figure class="draw">
+          <svg id="drawing" role="img" viewBox="0 0 100 100"></svg>
+          <figcaption id="caption">Sample pattern, not for cutting. Dashed lines: bust, waist and hips.</figcaption>
+        </figure>
+      </div>
+      <div class="sums" aria-live="polite" aria-atomic="true">
+        <p>Silk satin<b id="silk">0 m</b></p><p>Lining<b id="lined">0 m</b></p><p>Sample price<b id="price">£0</b></p>
+      </div>
+      <button class="btn" type="submit">Summarise this design</button>
+      <p class="said" id="said" role="status"></p>
+    </div>
+  </form>
+</section>
+
+<section class="how" aria-labelledby="how-h">
+  <div class="head"><h2 id="how-h">How an order would go</h2><p>Madderwell's sample process, invented for this demonstration.</p></div>
+  <ol>
+    <li><h3>A dyed swatch</h3><p>A square of your colour comes by post, so you can hold it to your skin in daylight.</p></li>
+    <li><h3>A cotton fitting</h3><p>The dress is made first in plain cotton. Changes are pinned on you and copied to the pattern.</p></li>
+    <li><h3>Silk, then the bead</h3><p>The silk is dyed in one bath, cut and sewn. A glass bead in the same colour goes on the hem last.</p></li>
+  </ol>
+</section>
+</main>
+<footer><p>Madderwell is an invented business made for this demonstration. It sells nothing, and nothing is sent or stored. Every picture was rendered in Blender from the scene file beside this page.</p></footer>
+
+<script src="pattern.js"></script>
+<script>
+'use strict';
+const $=s=>document.querySelector(s);
+/* ---------- the made-to-measure tool ---------- */
+const P=globalThis.Pattern;
+const DYES=[['madder','Madder red','#b91f0c'],['cochineal','Cochineal','#a8104c'],['weld','Weld yellow','#d99c12'],['woad','Woad blue','#175a9e'],['logwood','Logwood violet','#4e1a74'],['walnut','Walnut brown','#5a3416']];
+const pick=(name,value,label,on,colour)=>`<label${colour?` style="--c:${colour}"`:''}><input type="radio" name="${name}" value="${value}"${on?' checked':''}>${colour?'<i></i>':''}<span>${label}</span></label>`;
+$('#dyes').innerHTML=DYES.map(([v,n,c],i)=>pick('dye',v,n,!i,c)).join('');
+$('#lengths').innerHTML=Object.entries(P.LENGTHS).map(([v,[n]])=>pick('length',v,n,v==='train')).join('');
+$('#linings').innerHTML=Object.entries(P.LININGS).map(([v,[n]])=>pick('lining',v,n,v==='silk')).join('');
+const kept={bust:92,waist:74,hips:100};                       /* the last good figures, always in cm */
+$('#sizes').innerHTML=Object.keys(kept).map(k=>`<div><label for="${k}">${P.NAMES[k]}</label><input id="${k}" name="${k}" inputmode="decimal" autocomplete="off" value="${kept[k]}" aria-describedby="${k}-error"></div>`).join('');
+$('#errors').innerHTML=Object.keys(kept).map(k=>`<p id="${k}-error"></p>`).join('');
+const form=$('#bench');
+let unit='cm';
+const chosen=()=>{const f=new FormData(form);return{dye:f.get('dye'),length:f.get('length'),lining:f.get('lining')}};
+const path=(points,dx)=>'M'+points.map(([x,y])=>`${(x+dx).toFixed(1)} ${y.toFixed(1)}`).join('L')+'Z';
+function draw(){
+ const c=chosen(),q=P.quote(kept,c.length,c.lining),dye=DYES.find(d=>d[0]===c.dye)[1];
+ const half=Math.max(q.front.hem,q.back.hem)/2,gap=8,width=half*4+gap,height=Math.max(q.back.length+10,150);
+ const panel=(p,dx)=>`<path d="${path(p.points,dx)}"/>`+[[27,p.bust],[40,p.waist],[60,p.hips]].map(([y,w])=>`<line x1="${dx-w/2}" x2="${dx+w/2}" y1="${y}" y2="${y}"/>`).join('');
+ const svg=$('#drawing');
+ /* The frame stays put for usual sizes, so the pieces visibly grow and shrink. It only widens for the largest ones. */
+ const widest=Math.max(width,(110+5)*P.LENGTHS[c.length][2]+gap);
+ svg.setAttribute('viewBox',`${-widest/2} -4 ${widest} ${height+26}`);
+ const label=(x,t)=>`<text x="${x}" y="${height+18}" text-anchor="middle" font-size="${widest/19}">${t}</text>`;
+ svg.innerHTML=panel(q.front,-(half+gap/2))+panel(q.back,half+gap/2)+label(-(half+gap/2),'Front')+label(half+gap/2,'Back');
+ const u=x=>`${P.show(x,unit)} ${unit==='in'?'in':'cm'}`;
+ svg.setAttribute('aria-label',`Front and back pattern pieces. Each is ${u(q.front.bust)} across the bust, ${u(q.front.waist)} at the waist, ${u(q.front.hips)} at the hips and ${u(q.front.hem)} at the hem. The front is ${u(q.front.length)} long and the back ${u(q.back.length)}.`);
+ $('#silk').textContent=q.silk.toFixed(1)+' m';
+ $('#lined').textContent=q.lined?q.lined.toFixed(1)+' m':'None';
+ $('#price').textContent='£'+q.price;
+ const look=$('#look'),src=`stills/${c.dye}.webp`;
+ if(look.getAttribute('src')!==src)look.src=src;
+ look.alt=`The dress in ${dye.toLowerCase()}. The picture shows floor length with a train.`;
+}
+function check(k){
+ const input=form.elements[k],r=P.read(k,input.value,unit);
+ input.setAttribute('aria-invalid',r.error?'true':'false');
+ $(`#${k}-error`).textContent=r.error||'';
+ if(!r.error)kept[k]=r.cm;
+ return !r.error;
+}
+form.addEventListener('input',e=>{if(e.target.name in kept){check(e.target.name);draw();$('#said').textContent=''}});
+form.addEventListener('change',e=>{
+ if(e.target.name==='unit'){
+  /* Good figures are converted. A box with a mistake keeps what was typed. */
+  const good=Object.keys(kept).filter(k=>form.elements[k].getAttribute('aria-invalid')!=='true');
+  unit=e.target.value;
+  good.forEach(k=>form.elements[k].value=P.show(kept[k],unit));
+  Object.keys(kept).forEach(check);
+ }
+ draw();$('#said').textContent='';
+});
+form.addEventListener('submit',e=>{
+ e.preventDefault();
+ const bad=Object.keys(kept).filter(k=>!check(k));
+ if(bad.length){form.elements[bad[0]].focus();$('#said').textContent='Please correct the measurements first.';return}
+ const c=chosen();
+ $('#said').textContent=`${DYES.find(d=>d[0]===c.dye)[1]}, ${P.LENGTHS[c.length][0].toLowerCase()}, ${P.LININGS[c.lining][0].toLowerCase()}, ${$('#price').textContent}. This is a demonstration, so nothing was sent or saved.`;
+});
+draw();
+
+/* ---------- the film ---------- */
+if(!calm.matches){
+const sec=$('#film-section'),cv=$('#film'),cx=cv.getContext('2d'),N=120,root=document.documentElement.style;
+const tall=matchMedia('(max-aspect-ratio:9/10)'),SETS={},beats=[...document.querySelectorAll('.say')].map(el=>({el,a:+el.dataset.in,b:+el.dataset.out,o:0}));
+/* scroll to film time: flat where there is something to read, steep between */
+const BEATS=[[0,0],[.07,.05],[.16,.21],[.25,.31],[.37,.36],[.47,.47],[.62,.56],[.70,.75],[.82,.82],[.95,1],[1,1]];
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),smooth=t=>{t=clamp(t);return t*t*(3-2*t)};
+const time=p=>{let i=1;while(i<BEATS.length-1&&p>BEATS[i][0])i++;const a=BEATS[i-1],b=BEATS[i];return a[1]+(b[1]-a[1])*clamp((p-a[0])/(b[0]-a[0]))};
+/* the first and last pictures, then every 32nd, 16th, 8th and so on, six at a time */
+function load(dir){
+ if(SETS[dir])return SETS[dir];
+ const S=SETS[dir]={img:[],ok:[]},order=[0,N-1];for(let s=32;s>=1;s/=2)for(let i=0;i<N;i+=s)if(!order.includes(i))order.push(i);
+ let n=0;const next=()=>{if(n>=order.length)return;const i=order[n++],im=new Image();S.img[i]=im;im.onload=()=>{S.ok[i]=true;dirty=true;start();next()};im.onerror=next;im.src=`frames/${dir}/f${String(i).padStart(3,'0')}.webp`};
+ for(let k=0;k<6;k++)next();return S;
+}
+let W=0,H=0,set,cur=0,shown=-1,dirty=true,last=0,seen=true,running=false;
+function size(){
+ const r=Math.min(devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;
+ cv.width=W*r;cv.height=H*r;cx.setTransform(r,0,0,r,0,0);
+ set=load(tall.matches?'m':'d');dirty=true;start();
+}
+const near=i=>{for(let d=0;d<N;d++){if(set.ok[i-d])return i-d;if(set.ok[i+d])return i+d}return -1};
+/* On a tall screen the picture keeps more of its left side, where the train runs, and rises at the end to clear the words. */
+function draw_frame(i){
+ const im=set.img[i],k=Math.max(W/im.width,H/im.height),w=im.width*k,h=im.height*k;
+ const lift=tall.matches?smooth((i-86)/24)*H*(H<700?.15:.10):0;
+ if(lift){cx.fillStyle='#ece7df';cx.fillRect(0,0,W,H)}
+ cx.drawImage(im,(W-w)*(tall.matches?.25:.62),(H-h)*.5-lift,w,h);
+}
+function tick(now){
+ const dt=Math.min(.05,(now-last)/1000||.016);last=now;
+ const box=sec.getBoundingClientRect(),want=clamp(-box.top/(box.height-H));
+ cur+=(want-cur)*(1-Math.exp(-dt*9));if(Math.abs(want-cur)<.0004)cur=want;
+ const i=Math.round(time(cur)*(N-1));
+ if(dirty||i!==shown){const a=near(i);if(a>=0){draw_frame(a);shown=a===i?i:-1;dirty=false}}
+ let most=0;
+ for(const b of beats){const o=Math.min(smooth((cur-b.a)/.03),1-smooth((cur-b.b)/.03));most=Math.max(most,o);
+  if(o!==b.o){b.o=o;b.el.classList.toggle('on',o>.01);b.el.style.setProperty('--o',o.toFixed(3));b.el.style.setProperty('--y',((1-o)*(cur>b.b?-1.4:1.4)).toFixed(2)+'rem')}}
+ root.setProperty('--s',most.toFixed(3));
+ root.setProperty('--h',(1-smooth(cur/.05)).toFixed(3));
+ /* the loop rests as soon as the picture has caught up with the scroll */
+ if(seen&&(cur!==want||dirty))requestAnimationFrame(tick);else running=false;
+}
+function start(){if(!running&&seen&&set){running=true;last=performance.now();requestAnimationFrame(tick)}}
+new IntersectionObserver(e=>{seen=e[0].isIntersecting;start()}).observe(sec);
+addEventListener('scroll',start,{passive:true});
+/* Tabbing into a button at the end of the film must bring it into view. */
+sec.addEventListener('focusin',()=>{if(cur<.95)scrollTo(0,sec.offsetTop+sec.offsetHeight-innerHeight)});
+$('#again').addEventListener('click',()=>scrollTo({top:0,behavior:'smooth'}));
+addEventListener('resize',size);size();
+}
+</script>
+</body>
+</html>

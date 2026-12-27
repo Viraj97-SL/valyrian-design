@@ -1,0 +1,16 @@
+{
+  "id": "strength-studio",
+  "title": "Plumb Iron: a strength studio run from its timetable",
+  "industry": "Fitness and wellbeing",
+  "idea": "The week's timetable is the home page, under one picture you can feel the weight of.",
+  "use": "A small gym, strength or movement studio, or any business that sells places in timed classes.",
+  "sections": ["A loaded bar and the headline", "The next seven days, by day and hour, with filters and booking", "Classes painted on rolling plates", "What it will cost, worked out", "A twelve week plan drawn as plate stacks", "The iron: pictures and a bar loader", "First visit, what to bring and how to cancel", "Footer", "A bar that names the next beginner class"],
+  "adapt": [
+    "Replace the class list and the weekly pattern in the C and WEEK tables, and the closed days in CLOSED. Update the noscript week to match.",
+    "Replace the invented places-left figures and the browser-only booking with the real booking system, and take time, price and capacity from the server.",
+    "Replace the four options in PLANS with the real prices and terms.",
+    "Render or photograph the hero with a clear, darker area behind the headline, plus a tall crop with the subject low for phones.",
+    "Replace the address, hours, email and cancellation window with checked ones, and have a qualified coach approve any training words."
+  ],
+  "prompt": "Build a one-page website for a small strength studio. The idea: the week's timetable is the home page. Above it put one photographic picture you can feel the weight of: a loaded barbell with chipped painted iron plates on speckled black rubber, chalk dust in hard side light, a painted red block wall, no people. Set a huge heavy condensed headline on the dark part of the wall and a plain sans for everything else, both self-hosted. Use hard light and flat blocks of red, black, off-white, yellow and grey. Below it, show the next seven days from today as a matrix of days by hours, coloured by class type, with places left, full and waiting list, booked, clash and closed-day states, filters that never move the boxes, and arrow key navigation. On a phone show one day at a time under a sticky day bar. Booking opens a dialog with busy, done and cancel states, and says when a late cancel counts as used. A fixed bar always names the next beginner class with a place, its price and the cancelling rule. Then add class names painted on iron plates that roll along a rail, turning exactly as far as they travel, pausing upright; a calculator that computes which of pay per class, a pack, a capped membership and unlimited is cheapest for a number of visits a week; a twelve week plan drawn by hand in SVG as stacks of plates, with lighter weeks outlined and a table equivalent; a grid of equipment pictures with a bar loader that slides rendered plates on and lists plates per side; and one quiet, spacious first-visit section. Label sample data. No body talk, no before and after, no health claims, no testimonials, no invented member numbers. Text contrast at least 4.5 to 1, nothing under 13 px, no sideways scroll at 320 px, no network requests, and everything still under reduced motion."
+}

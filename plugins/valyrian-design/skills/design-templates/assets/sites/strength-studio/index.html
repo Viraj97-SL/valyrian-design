@@ -1,0 +1,595 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plumb Iron: strength studio timetable</title>
+<meta name="description" content="A sample strength studio. This week's classes, places left and prices, on one page.">
+<style>
+@font-face{font-family:"Big Shoulders";src:url("fonts/bigshoulders.woff2") format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Archivo";src:url("fonts/archivo.woff2") format("woff2");font-weight:100 900;font-display:swap}
+:root{--red:#e8341c;--brick:#bd2410;--ink:#141414;--paper:#f5f1ea;--yellow:#ffc400;--iron:#4a4a4a;--edge:clamp(1rem,4vw,3.5rem)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:4.5rem}
+body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.55 Archivo,system-ui,sans-serif;padding-bottom:6.7rem}
+img{display:block;max-width:100%;height:auto}
+h1,h2,h3,.poster{font-family:"Big Shoulders",Impact,sans-serif;font-weight:900;text-transform:uppercase;line-height:.88;margin:0;letter-spacing:.002em}
+h2{font-size:clamp(3.2rem,9vw,8.5rem)}
+h3{font-size:2rem}
+p{margin:0}
+a{color:inherit;text-underline-offset:.2em}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px;box-shadow:0 0 0 6px var(--yellow)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* one material: a painted slab that stands proud and sinks when pressed */
+.btn{font:700 1rem/1.1 Archivo,sans-serif;border:0;background:var(--yellow);color:var(--ink);padding:.8rem 1.15rem;min-height:2.9rem;cursor:pointer;box-shadow:0 5px 0 var(--ink);translate:0 0;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:.5rem;transition:translate .08s,box-shadow .08s}
+.btn:hover{translate:0 -2px;box-shadow:0 7px 0 var(--ink)}
+.btn:active{translate:0 4px;box-shadow:0 1px 0 var(--ink)}
+.btn[aria-busy=true]{cursor:progress;background:repeating-linear-gradient(-45deg,#ffc400 0 8px,#ffd850 8px 16px)}
+.btn.done{background:var(--ink);color:var(--paper);box-shadow:0 5px 0 var(--iron)}
+.btn.line{background:var(--paper);box-shadow:0 0 0 2px var(--ink) inset,0 5px 0 var(--ink)}
+.btn:disabled{background:#d9d4cb;color:#3d3d3d;box-shadow:none;cursor:not-allowed;translate:0}
+.btn.done:disabled{background:var(--ink);color:var(--paper);box-shadow:0 1px 0 var(--iron);translate:0 4px}
+
+header{position:absolute;inset:0 0 auto;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:1rem var(--edge);color:#fff}
+header .mark{font-size:1.7rem;text-decoration:none;white-space:nowrap;padding:.35rem 0}
+nav{display:flex;gap:clamp(.8rem,2.5vw,2rem);font-weight:600;font-size:.95rem}
+nav a{text-decoration:none;padding:.6rem 0}nav a:hover{text-decoration:underline}
+
+.hero{position:relative;background:#a61a09;color:#fff;overflow:hidden}
+.hero picture,.hero picture img{display:block;width:100%}
+.hero picture img{height:min(52.5vw,calc(100vh - 11.5rem));height:min(52.5vw,calc(100svh - 11.5rem));min-height:28rem;object-fit:cover;object-position:60% 62%}
+.hero h1{position:absolute;left:var(--edge);top:17%;font-size:clamp(4.6rem,11vw,12.5rem);line-height:.84;z-index:2}
+.hero .sub{position:absolute;left:var(--edge);bottom:1.6rem;max-width:21rem;z-index:2;font-weight:500;text-shadow:0 0 12px #000,0 0 4px #000}
+@media(max-width:700px),(max-width:900px) and (orientation:portrait){
+  .hero .stage{display:flex;flex-direction:column;height:calc(100vh - 6.7rem);height:calc(100svh - 6.7rem);min-height:26rem;max-height:54rem}
+  .hero h1{position:relative;top:0;left:0;padding:4.4rem var(--edge) 0;font-size:clamp(3.6rem,19vw,min(11rem,14svh))}
+  .hero picture{flex:1;min-height:0;margin-top:-2.5rem}
+  .hero picture img{height:100%;min-height:0;aspect-ratio:auto;object-position:50% 62%;-webkit-mask-image:linear-gradient(transparent,#000 24%);mask-image:linear-gradient(transparent,#000 24%)}
+  .hero .sub{position:static;padding:1rem var(--edge) 1.4rem;max-width:none;text-shadow:none;background:var(--ink)}
+}
+@media(max-width:420px){nav a.opt{display:none}}
+@media(max-width:360px){header{padding-inline:.75rem;gap:.5rem}header .mark{font-size:1.4rem}nav{gap:.6rem;font-size:.85rem}}
+
+/* timetable */
+.week{padding:clamp(1.5rem,2vw,2rem) var(--edge) clamp(3rem,7vw,6rem)}
+.week-top{display:flex;justify-content:space-between;align-items:end;gap:1.5rem;flex-wrap:wrap}
+.week-top p{max-width:24rem}
+.filters{display:flex;flex-wrap:wrap;gap:.6rem .5rem;margin:1.6rem 0 1.2rem;align-items:center}
+.filters button{font:600 .95rem Archivo,sans-serif;border:0;background:#fff;color:var(--ink);padding:.55rem .85rem;min-height:2.75rem;cursor:pointer;box-shadow:0 0 0 2px var(--ink) inset,0 4px 0 var(--ink);transition:translate .08s,box-shadow .08s}
+.filters button:hover{translate:0 -1px;box-shadow:0 0 0 2px var(--ink) inset,0 5px 0 var(--ink)}
+.filters button:active{translate:0 3px;box-shadow:0 0 0 2px var(--ink) inset,0 1px 0 var(--ink)}
+.filters button[aria-pressed=true]{background:var(--ink);color:var(--paper);translate:0 3px;box-shadow:0 1px 0 var(--iron)}
+.filters button:focus-visible{box-shadow:0 0 0 6px var(--yellow)}
+.filters .gap{width:1rem}
+.matrix{width:100%;border-collapse:separate;border-spacing:4px;table-layout:fixed}
+.matrix th{font:900 1.6rem/1 "Big Shoulders",sans-serif;text-transform:uppercase;text-align:left;padding:.4rem .5rem}
+.matrix thead th{border-bottom:4px solid var(--ink)}
+.matrix thead th small{font:500 .875rem Archivo,sans-serif;text-transform:none;display:block;margin-top:.2rem}
+.matrix thead th:first-child{width:4.8rem}
+.matrix tbody th{font-size:1.5rem;vertical-align:top;border-top:2px solid var(--ink)}
+.matrix td{vertical-align:top;background:#ebe5da;height:6.4rem;padding:0}
+.matrix td.shut{vertical-align:middle;text-align:center;background:repeating-linear-gradient(-45deg,#ebe5da 0 10px,#e0d9cc 10px 20px);font:600 .875rem/1.35 Archivo,sans-serif;padding:.5rem}
+.slot{width:100%;height:100%;min-height:6.4rem;border:0;text-align:left;padding:.55rem .6rem .7rem;cursor:pointer;background:var(--paper);color:var(--ink);font:600 .8125rem/1.25 Archivo,sans-serif;display:flex;flex-direction:column;justify-content:space-between;gap:.35rem;position:relative;transition:translate .08s,box-shadow .08s}
+.slot b{font:900 1.5rem/.95 "Big Shoulders",sans-serif;text-transform:uppercase}
+.slot:hover{translate:0 -2px;box-shadow:0 4px 0 var(--ink);z-index:1}
+.slot:active{translate:0 1px;box-shadow:none}
+.k-barbell{background:var(--brick);color:#fff}
+.k-kettle{background:var(--yellow);color:var(--ink)}
+.k-condition{background:var(--ink);color:var(--paper)}
+.k-mobility{background:var(--iron);color:#fff}
+.k-foundation{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 3px var(--ink)}
+.slot.full::after{content:"";position:absolute;inset:auto 0 0;height:7px;background:repeating-linear-gradient(-45deg,#fff 0 5px,#141414 5px 10px)}
+.slot.booked{outline:4px solid var(--ink);outline-offset:-4px}
+.slot.booked span,.slot.waiting span{background:var(--paper);color:var(--ink);align-self:start;padding:.05rem .35rem;font-weight:800;box-shadow:0 0 0 2px var(--ink)}
+.slot.clash span{text-decoration:underline wavy;text-underline-offset:3px}
+.slot.off{visibility:hidden}
+.slot:disabled{cursor:default;background:#d9d4cb;color:#3d3d3d;translate:0;box-shadow:none}
+.days,.daylist{display:none}
+.next-note{margin-top:1rem;font-size:.9375rem}
+@media(max-width:1099px){
+  .matrix{display:none}
+  .days{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;position:sticky;top:0;z-index:4;background:var(--paper);padding:.4rem 0;border-bottom:4px solid var(--ink)}
+  .days button{border:0;background:#e8e2d8;color:var(--ink);min-height:3.6rem;padding:.3rem 0;font:900 1.2rem/1 "Big Shoulders",sans-serif;text-transform:uppercase;cursor:pointer}
+  .days button small{display:block;font:600 .8125rem Archivo,sans-serif;margin-top:.25rem}
+  .days button[aria-selected=true]{background:var(--ink);color:var(--paper)}
+  .daylist{display:grid;gap:.5rem;margin-top:.8rem;align-content:start;min-height:25rem}
+  .row{display:grid;grid-template-columns:4.2rem 1fr;gap:.6rem}
+  .row time{font:900 1.7rem/1 "Big Shoulders",sans-serif;padding-top:.6rem}
+  .row .slot{min-height:6rem;font-size:.9375rem}
+  .row .slot b{font-size:1.9rem}
+  .row.ghost .slot{visibility:hidden}
+}
+dialog{border:0;padding:0;width:min(30rem,calc(100vw - 2rem));background:var(--paper);color:var(--ink);box-shadow:0 12px 0 rgb(0 0 0/.5)}
+dialog::backdrop{background:rgb(20 20 20/.72)}
+dialog .head{padding:1.4rem 1.4rem 1.1rem}
+dialog h3{font-size:3.2rem}
+dialog .body{padding:1.2rem 1.4rem 1.6rem;display:grid;gap:1rem}
+dialog .acts{display:flex;gap:.8rem;flex-wrap:wrap;padding-bottom:5px}
+
+/* plates on a rack rail */
+.belt{background:var(--ink);color:var(--paper);padding:2rem 0 1.2rem}
+.window{overflow:hidden;position:relative;--d:clamp(10.5rem,19vw,15rem)}
+.track{display:flex;width:max-content;position:relative;z-index:1}
+.disc{width:var(--d);height:var(--d);margin-right:1.5rem;flex:none;position:relative;border-radius:50%}
+.disc svg{display:block;width:100%;height:100%;will-change:transform}
+.disc::after{content:"";position:absolute;inset:1.5%;border-radius:50%;background:linear-gradient(140deg,rgb(255 255 255/.16),transparent 45%,rgb(0 0 0/.34));pointer-events:none}
+.disc text{font:900 26px "Big Shoulders",sans-serif;text-transform:uppercase;letter-spacing:.09em}
+.rail{height:1.1rem;margin-top:-.15rem;background:linear-gradient(#e6e2da,#8d8982 35%,#3a3835 80%,#1f1e1c);box-shadow:0 10px 18px rgb(0 0 0/.6)}
+.belt .ctl{padding:1rem var(--edge) 0;text-align:right}
+.belt .ctl button{background:none;border:2px solid var(--paper);color:var(--paper);font:600 .9rem Archivo,sans-serif;padding:.5rem 1rem;min-width:10rem;min-height:2.75rem;cursor:pointer}
+.belt .ctl button:hover{background:var(--paper);color:var(--ink)}
+.belt.still .window{overflow-x:auto}.belt.still .ctl{display:none}.belt.still .rail{position:sticky;left:0}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+
+/* price */
+.price{background:var(--yellow);padding:clamp(3rem,7vw,6rem) var(--edge)}
+.price .top{display:grid;grid-template-columns:1.1fr 1fr;gap:2rem;align-items:end}
+.visits{display:grid;gap:.6rem}
+.visits output{font:900 clamp(6rem,14vw,12rem)/.8 "Big Shoulders",sans-serif}
+.visits input{width:100%;accent-color:var(--ink);height:2.75rem}
+.plans{list-style:none;padding:0;margin:2rem 0 1.2rem;border-top:4px solid var(--ink)}
+.plans li{min-height:5rem;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,2fr) 8rem;gap:1rem;align-items:center;padding:.9rem .8rem;border-bottom:2px solid var(--ink)}
+.plans li.best{background:var(--ink);color:var(--paper)}
+.plans .poster{font-size:clamp(1.6rem,3vw,2.6rem)}
+.plans .cost{font:900 clamp(2.2rem,4vw,3.6rem)/1 "Big Shoulders",sans-serif;text-align:right;font-variant-numeric:tabular-nums}
+.plans .why{font-size:.9375rem}
+.verdict{font-size:1.25rem;font-weight:600;min-height:3.9em;max-width:44rem}
+@media(max-width:800px){.price .top{grid-template-columns:1fr}.plans li{grid-template-columns:minmax(0,1fr) 7rem;min-height:8.4rem;align-content:center}.plans .why{grid-column:1/-1;order:3;min-height:3.1em}.verdict{min-height:6.2em}}
+
+/* plan */
+.plan{background:var(--ink);color:var(--paper);padding:clamp(3rem,7vw,6rem) var(--edge)}
+#planform{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.2rem 2.5rem;margin:2rem 0 1.8rem;padding:1.2rem 0;border-block:2px solid var(--iron)}
+.plan label{display:flex;justify-content:space-between;gap:.5rem;font-weight:600}
+.plan output{font-variant-numeric:tabular-nums;white-space:nowrap}
+.plan input[type=range]{width:100%;accent-color:var(--yellow);height:2.75rem}
+#chart{display:block;width:100%;touch-action:pan-y;font-variant-numeric:tabular-nums}
+#chart text{font:600 14px Archivo,sans-serif;fill:var(--paper)}
+#chart text.kg{font:900 26px "Big Shoulders",sans-serif}
+#chart .wk{cursor:pointer;outline:none}
+#chart .wk:hover .hit,#chart .wk:focus .hit{fill:#2b2b2b}
+#chart .wk:focus .hit{stroke:var(--yellow);stroke-width:3}
+.finding{font:900 clamp(1.8rem,3.2vw,2.8rem)/1.02 "Big Shoulders",sans-serif;text-transform:uppercase;min-height:2.1em;margin-bottom:1rem}
+.legend{display:flex;flex-wrap:wrap;gap:.4rem 1.2rem;font-size:.875rem;margin-top:1rem;padding:0;list-style:none}
+.legend i{display:inline-block;width:1rem;height:.75rem;margin-right:.4rem}
+.readout{min-height:3.2em;margin-top:.8rem;font-weight:600}
+details{margin-top:.6rem}summary{cursor:pointer;min-height:2.75rem;display:flex;align-items:center}
+table.data{border-collapse:collapse;width:100%;max-width:34rem;font-variant-numeric:tabular-nums}
+table.data td,table.data th{border-bottom:1px solid #666;padding:.35rem;text-align:left}
+@media(max-width:900px){#planform{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){#planform{grid-template-columns:1fr}.finding{min-height:4.2em}}
+
+/* kit bento */
+.kit{padding:clamp(3rem,7vw,6rem) var(--edge)}
+.bento{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:.6rem;margin-top:2rem}
+.bento figure{margin:0;position:relative;background:var(--ink);color:#fff}
+.bento img.pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.bento figcaption{position:absolute;left:0;bottom:0;background:var(--ink);padding:.7rem 1rem;font-weight:600;max-width:100%}
+.bento .a{grid-column:span 6;min-height:34rem}.bento .b{grid-column:span 6}
+.bento .d,.bento .e{grid-column:span 6;aspect-ratio:4/3}
+.bento .c{grid-column:span 12;aspect-ratio:16/8}
+.loader{background:#ebe5da;padding:clamp(1rem,2.5vw,2rem);display:flex;flex-direction:column;justify-content:space-between;gap:.8rem}
+.loader .top{display:flex;justify-content:space-between;align-items:end;gap:1rem;flex-wrap:wrap}
+.loader .big{font:900 clamp(3.4rem,6vw,5.5rem)/.85 "Big Shoulders",sans-serif;font-variant-numeric:tabular-nums}
+.lift{position:relative;width:100%;aspect-ratio:490/384;overflow:hidden;background:linear-gradient(#ebe5da 68%,#ddd6c8)}
+.lift img{position:absolute;display:block;max-width:none;height:auto;transition:translate .28s cubic-bezier(.2,.8,.3,1),opacity .2s}
+.lift img.away{translate:45% 0;opacity:0}
+.loader input{width:100%;accent-color:var(--brick);height:2.75rem}
+.loader .per{min-height:3.2em;font-weight:600}
+@media(max-width:1000px){.bento .a,.bento .b,.bento .c,.bento .d,.bento .e{grid-column:1/-1}.bento .a{min-height:0;aspect-ratio:4/3}.bento .c{aspect-ratio:4/3}.bento .e{aspect-ratio:4/3}}
+
+/* first visit: the one quiet part of the page */
+.first{padding:clamp(6rem,16vw,13rem) var(--edge);max-width:66rem;margin:0 auto}
+.first h2{font-size:2.2rem}
+.first .lead{max-width:30rem;margin-top:1rem}
+.first .cols{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:clamp(2.5rem,8vw,7rem);margin-top:4rem;font-size:.9375rem;line-height:1.7}
+.hour{list-style:none;margin:0;padding:0}
+.hour li{display:grid;grid-template-columns:4rem 1fr;gap:1rem;padding:1.1rem 0;border-top:1px solid #8d877d}
+.hour b{font-variant-numeric:tabular-nums}
+.aside h3{font:700 1rem Archivo,sans-serif;text-transform:none;margin:0 0 .4rem}
+.aside{display:grid;gap:2.5rem;align-content:start}
+.aside ul{padding-left:1.1rem;margin:0 0 .4rem}
+@media(max-width:700px){.first .cols{grid-template-columns:1fr}}
+
+footer{background:var(--ink);color:var(--paper);padding:3rem var(--edge) 2rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:2rem}
+footer .poster{font-size:4rem;grid-column:1/-1}
+
+.cta{position:fixed;inset:auto 0 0;z-index:6;height:6.7rem;background:var(--ink);color:var(--paper);display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.3rem var(--edge) .6rem;border-top:4px solid var(--yellow)}
+.cta p{line-height:1.25;font-size:.875rem}
+.cta strong{display:block;font:900 clamp(1.25rem,3vw,2rem)/1.05 "Big Shoulders",sans-serif;text-transform:uppercase}
+.cta .btn{flex:none;box-shadow:0 5px 0 #806200;min-width:6.5rem}
+@media(min-width:701px){.cta{height:5.4rem}}
+@media(max-width:360px){.cta{padding-inline:.7rem;gap:.6rem}.cta p{font-size:.8125rem}.cta .btn{min-width:0;padding-inline:.8rem}}
+.noscript{border-collapse:collapse}.noscript td,.noscript th{border-bottom:1px solid var(--ink);padding:.4rem .8rem .4rem 0;text-align:left;vertical-align:top}
+</style>
+</head>
+<body>
+<header>
+  <a class="mark poster" href="#top">Plumb Iron</a>
+  <nav aria-label="Main"><a href="#week">Timetable</a><a href="#price">Prices</a><a class="opt" href="#plan">The plan</a><a href="#first">First visit</a></nav>
+</header>
+
+<main id="top">
+<section class="hero" aria-labelledby="h">
+  <div class="stage">
+    <h1 id="h">This week<br>on the bar</h1>
+    <picture>
+      <source media="(max-width:700px),(max-width:900px) and (orientation:portrait)" srcset="images/hero-phone.webp" width="960" height="1200">
+      <img src="images/hero.webp" width="1600" height="840" fetchpriority="high" alt="A loaded barbell on a black rubber floor against a red block wall: painted red, yellow and grey iron plates, with chalk dust hanging in hard side light.">
+    </picture>
+  </div>
+  <p class="sub">A small strength studio. Coached classes of twelve or fewer. Book a place below. Sample site.</p>
+</section>
+
+<section class="week" id="week" aria-labelledby="wh">
+  <div class="week-top">
+    <h2 id="wh">Timetable</h2>
+    <p>The next seven days. Pick a class to book it. Cancel free up to two hours before it starts.</p>
+  </div>
+  <div class="filters" role="group" aria-label="Filter classes" id="filters"></div>
+  <div class="days" role="tablist" aria-label="Day" id="days"></div>
+  <div class="daylist" id="daylist" role="tabpanel"></div>
+  <table class="matrix" id="matrix"><caption class="sr">Classes by day and hour. Use the arrow keys to move between classes and Enter to open one.</caption></table>
+  <noscript><p>Booking needs JavaScript. This is the usual week; ask us for a place at hello@example.com.</p>
+  <table class="noscript"><tr><th>Monday</th><td>07:00 Barbell Club, 12:00 Foundations, 18:00 Barbell Club, 19:00 Bells Basics</td></tr><tr><th>Tuesday</th><td>07:00 Bells Basics, 12:00 Open Floor, 17:00 Foundations, 18:00 Sled and Rope, 19:00 Mobility</td></tr><tr><th>Wednesday</th><td>07:00 Barbell Club, 12:00 Bells Basics, 18:00 Barbell Club, 19:00 Foundations</td></tr><tr><th>Thursday</th><td>07:00 Sled and Rope, 12:00 Open Floor, 17:00 Bells Basics, 18:00 Barbell Club</td></tr><tr><th>Friday</th><td>07:00 Barbell Club, 12:00 Foundations, 17:00 Sled and Rope, 18:00 Open Floor</td></tr><tr><th>Saturday</th><td>09:00 Foundations, 10:00 Barbell Club, 11:00 Bells Basics</td></tr><tr><th>Sunday</th><td>09:00 Mobility, 10:00 Open Floor, 11:00 Foundations</td></tr></table></noscript>
+  <p class="next-note">Sample classes and places. Bookings are kept in this browser only and are not sent anywhere.</p>
+  <p class="sr" aria-live="polite" id="say"></p>
+</section>
+
+<section class="belt" id="belt" aria-labelledby="bh">
+  <h2 class="sr" id="bh">Our classes, their prices and length</h2>
+  <ul class="sr" id="classlist"></ul>
+  <div class="window" id="win" aria-hidden="true"><div class="track" id="track"></div><div class="rail"></div></div>
+  <div class="ctl"><button type="button" id="pause">Pause the plates</button></div>
+</section>
+
+<section class="price" id="price" aria-labelledby="ph">
+  <div class="top">
+    <h2 id="ph">What will it cost you?</h2>
+    <div class="visits">
+      <label for="visits"><strong>Classes a week</strong></label>
+      <output id="vo" for="visits">2</output>
+      <input id="visits" type="range" min="1" max="6" value="2">
+    </div>
+  </div>
+  <ul class="plans" id="plans"></ul>
+  <p class="verdict" id="verdict" aria-live="polite"></p>
+  <p>Sample prices. A month is counted as 52 weeks divided by 12.</p>
+</section>
+
+<section class="plan" id="plan" aria-labelledby="plh">
+  <h2 id="plh">Twelve weeks, on paper</h2>
+  <form id="planform">
+    <div><label for="start">Starting load <output id="o-start"></output></label><input id="start" type="range" min="20" max="100" step="2.5" value="40"></div>
+    <div><label for="step">Added each week <output id="o-step"></output></label><input id="step" type="range" min="0" max="5" step="2.5" value="2.5"></div>
+    <div><label for="sets">Hard sets a week <output id="o-sets"></output></label><input id="sets" type="range" min="6" max="20" value="12"></div>
+    <div><label for="rest">Lighter week every <output id="o-rest"></output></label><input id="rest" type="range" min="3" max="6" value="4"></div>
+  </form>
+  <p class="finding" id="finding"></p>
+  <svg id="chart" role="group" aria-label="Twelve week plan. Each stack is the load in one week. Use the arrow keys to move between weeks."></svg>
+  <ul class="legend" aria-hidden="true"><li><i style="background:#5d5a55"></i>Bar, 20 kg</li><li><i style="background:#e8341c"></i>25 and 5 kg</li><li><i style="background:#a9a59e"></i>20 and 2.5 kg</li><li><i style="background:#ffc400"></i>15 and 1.25 kg</li><li><i style="background:#f5f1ea"></i>10 kg</li><li><i style="border:2px dashed #f5f1ea"></i>Outlined: a lighter week</li></ul>
+  <p class="readout" id="readout" aria-live="polite">Point at a week, or tab to it, to read it.</p>
+  <details><summary>Read the plan as a table</summary><table class="data" id="table"></table></details>
+  <p>A worked example with sample numbers, not coaching or medical advice. A coach sets your loads with you.</p>
+</section>
+
+<section class="kit" id="kit" aria-labelledby="kh">
+  <h2 id="kh">The iron</h2>
+  <div class="bento">
+    <figure class="a"><img class="pic" src="images/macro.webp" width="1200" height="800" loading="lazy" alt="Close view of painted iron plates: chipped red and yellow paint with raised white lettering."><figcaption>Plates from 1.25 to 25 kg.</figcaption></figure>
+    <div class="b loader">
+      <div class="top"><h3>Load the bar</h3><p class="big" id="kg">102.5 kg</p></div>
+      <div class="lift" id="lift" aria-hidden="true"></div>
+      <div>
+        <label for="load">Total weight, on a 20 kg bar</label>
+        <input id="load" type="range" min="20" max="180" step="2.5" value="102.5">
+        <p class="per" id="per" aria-live="polite"></p>
+      </div>
+    </div>
+    <figure class="d"><img class="pic" src="images/rack.webp" width="1200" height="900" loading="lazy" alt="A loaded barbell resting on the hooks of a black rack against a yellow block wall."><figcaption>Racks with adjustable hooks.</figcaption></figure>
+    <figure class="e"><img class="pic" src="images/chalk.webp" width="1200" height="900" loading="lazy" alt="Seen from above: a coiled rope beside broken blocks of chalk on a black rubber floor."><figcaption>Rope and chalk, on the house.</figcaption></figure>
+    <figure class="c"><img class="pic" src="images/bells.webp" width="1600" height="1000" loading="lazy" alt="A row of painted kettlebells from 8 to 32 kilograms on a rubber floor by a white block wall."><figcaption>Kettlebells, 8 to 32 kg.</figcaption></figure>
+  </div>
+</section>
+
+<section class="first" id="first" aria-labelledby="fh">
+  <h2 id="fh">Your first visit</h2>
+  <p class="lead">An hour, start to finish. Nobody is timed, weighed or filmed.</p>
+  <div class="cols">
+    <ol class="hour">
+      <li><b>0:00</b><p>Come ten minutes early. A coach meets you at the door and asks what you have done before and whether anything hurts.</p></li>
+      <li><b>0:10</b><p>Warm up together. Then learn the day's lifts with an empty bar or a light bell.</p></li>
+      <li><b>0:30</b><p>Add weight only if you want to. Nobody has to lift anything in front of anybody.</p></li>
+      <li><b>0:55</b><p>Put the plates back, ask questions, go home.</p></li>
+    </ol>
+    <div class="aside">
+      <div><h3>What to bring</h3><ul><li>Clothes you can bend in</li><li>Flat shoes, or socks for lifting</li><li>Water</li></ul><p>Chalk, bars and bells are here.</p></div>
+      <div><h3>How to cancel</h3><p>Open the class in the timetable and press Cancel. Free up to two hours before. Later than that, the class counts as used. No phone call needed.</p></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <p class="poster">Plumb Iron</p>
+  <p><strong>Find us</strong><br>Unit 4, Sample Yard<br>Anytown AB1 2CD</p>
+  <p><strong>Doors</strong><br>Mon to Fri, 06:30 to 21:00<br>Sat and Sun, 08:00 to 13:00<br>Closed 25 and 26 December and 1 January</p>
+  <p><strong>Ask</strong><br><a href="mailto:hello@example.com">hello@example.com</a></p>
+  <p>A sample website. The studio, its classes and prices are invented.</p>
+</footer>
+
+<aside class="cta" aria-label="Next beginner class">
+  <p id="ctatext"></p>
+  <button class="btn" type="button" id="ctabtn">Book it</button>
+</aside>
+
+<dialog id="dlg" aria-labelledby="dt">
+  <div class="head" id="dhead"><h3 id="dt"></h3><p id="dwhen"></p></div>
+  <div class="body"><p id="dabout"></p><p id="dstate" role="status"></p><div class="acts"><button class="btn" type="button" id="dmain"></button><button class="btn line" type="button" id="dclose">Close</button></div></div>
+</dialog>
+
+<script>
+(()=>{
+const $=s=>document.querySelector(s), el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
+const C={
+ found:{n:'Foundations',k:'foundation',beg:1,cap:8,price:12,t:'The four basic lifts, slowly. No experience needed.'},
+ barbell:{n:'Barbell Club',k:'barbell',cap:10,price:14,t:'Squat, press and deadlift in pairs. Bring some barbell experience.'},
+ kettle:{n:'Bells Basics',k:'kettle',beg:1,cap:12,price:12,t:'Swings, carries and presses with kettlebells. Beginners welcome.'},
+ cond:{n:'Sled and Rope',k:'condition',cap:12,price:14,t:'Short hard intervals. Go at your own pace.'},
+ mob:{n:'Mobility',k:'mobility',beg:1,cap:12,price:10,t:'Slow joint work and stretching.'},
+ open:{n:'Open Floor',k:'mobility',cap:12,price:10,t:'Your own programme. A coach is on the floor.'}
+};
+// weekly pattern, Monday = 0
+const WEEK=[
+ {'07':'barbell','12':'found','18':'barbell','19':'kettle'},
+ {'07':'kettle','12':'open','17':'found','18':'cond','19':'mob'},
+ {'07':'barbell','12':'kettle','18':'barbell','19':'found'},
+ {'07':'cond','12':'open','17':'kettle','18':'barbell'},
+ {'07':'barbell','12':'found','17':'cond','18':'open'},
+ {'09':'found','10':'barbell','11':'kettle'},
+ {'09':'mob','10':'open','11':'found'}];
+const now=new Date(), DAY=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+// days the studio is shut, as month-day
+const CLOSED={'12-25':'Christmas Day','12-26':'Boxing Day','1-1':'New Year’s Day'};
+const days=[...Array(7)].map((_,i)=>{const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i);return{d,w:(d.getDay()+6)%7,shut:CLOSED[`${d.getMonth()+1}-${d.getDate()}`]}});
+const classes=[];
+days.forEach((day,i)=>!day.shut&&Object.entries(WEEK[day.w]).sort(([a],[b])=>a-b).forEach(([h,key])=>{
+  const at=new Date(day.d);at.setHours(+h,0,0,0);const c=C[key];
+  const seed=(day.w*37+(+h)*11+key.length*7)%19;
+  const taken=seed%6===0?c.cap:Math.min(c.cap,Math.floor(c.cap*(.25+seed/28)));
+  const iso=`${at.getFullYear()}-${at.getMonth()+1}-${at.getDate()}-${h}`;
+  classes.push({id:iso,i,h,key,c,at,taken,wait:taken>=c.cap?1+seed%3:0});
+}));
+let mine={};try{mine=JSON.parse(localStorage.getItem('plumb-iron')||'{}')}catch{}
+const save=()=>{try{localStorage.setItem('plumb-iron',JSON.stringify(mine))}catch{}};
+const when=x=>`${x.i===0?'Today':x.i===1?'Tomorrow':DAY[days[x.i].w]+' '+x.at.getDate()} at ${x.h}:00`;
+const left=x=>x.c.cap-x.taken-(mine[x.id]==='in'?1:0);
+const clashes=x=>classes.filter(o=>o!==x&&o.i===x.i&&mine[o.id]==='in'&&Math.abs(o.h-x.h)<1);
+const clashDay=x=>clashes(x)[0];
+function state(x){
+  if(x.at<=now)return{s:'gone',label:'Started'};
+  if(mine[x.id]==='in')return{s:'booked',label:'Booked'};
+  if(mine[x.id]==='wait')return{s:'waiting',label:`Waiting, no. ${x.wait+1}`};
+  const full=left(x)<=0;
+  if(clashDay(x))return{s:'clash',label:'Same time as yours',full};
+  return full?{s:'full',label:'Full, join the list',full}:{s:'open',label:`${left(x)} of ${x.c.cap} left`};
+}
+const F={type:'all',time:'any',space:false,mine:false};
+const match=x=>(F.type==='all'||(F.type==='beg'?x.c.beg:x.key===F.type))&&(F.time==='any'||(F.time==='am'?x.h<11:F.time==='mid'?x.h>=11&&x.h<16:x.h>=16))&&(!F.space||(left(x)>0&&x.at>now))&&(!F.mine||mine[x.id]);
+const groups=[['type',[['all','All classes'],['beg','Beginner friendly'],['barbell','Barbell'],['kettle','Bells'],['cond','Sled and rope']]],['time',[['any','Any time'],['am','Morning'],['mid','Midday'],['pm','Evening']]]];
+const fbox=$('#filters');
+groups.forEach(([g,list],n)=>{if(n)fbox.append(el('span','gap'));list.forEach(([v,l])=>{const b=el('button',0,l);b.type='button';b.setAttribute('aria-pressed',F[g]===v);b.onclick=()=>{F[g]=v;[...fbox.querySelectorAll(`[data-g=${g}]`)].forEach(o=>o.setAttribute('aria-pressed',o===b));render(true)};b.dataset.g=g;fbox.append(b)})});
+fbox.append(el('span','gap'));
+[['space','Places left'],['mine','Mine']].forEach(([k,l])=>{const b=el('button',0,l);b.type='button';b.setAttribute('aria-pressed','false');b.onclick=()=>{F[k]=!F[k];b.setAttribute('aria-pressed',F[k]);render(true)};fbox.append(b)});
+
+function slot(x){
+  const s=state(x),b=el('button',`slot k-${x.c.k} ${s.s}${s.full?' full':''}`,`<b>${x.c.n}</b> <span>${s.label}</span><em class="sr">, ${when(x)}</em>`);
+  b.type='button';b.dataset.id=x.id;
+  if(s.s==='gone')b.disabled=true;
+  if(!match(x))b.classList.add('off');
+  b.onclick=()=>open(x);return b;
+}
+let day=classes.find(x=>x.at>now)?.i??0, roving;
+const HOURS=[...new Set(Object.values(WEEK).flatMap(Object.keys))].sort((a,b)=>a-b);
+const ROWS=Math.max(...WEEK.map(d=>Object.keys(d).length));
+const shutText=i=>`Closed for ${days[i].shut}`;
+function render(announce){
+  const m=$('#matrix'),cap=m.querySelector('caption');m.innerHTML='';m.append(cap);
+  const head=m.createTHead().insertRow();head.append(el('th',0,'<span class="sr">Time</span>'));
+  days.forEach((d,i)=>{const th=el('th',0,`${i?DAY[d.w]:'Today'}<small>${d.d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})}</small>`);th.scope='col';head.append(th)});
+  const body=m.createTBody();
+  HOURS.forEach((h,r)=>{const tr=body.insertRow();const th=el('th',0,h+':00');th.scope='row';tr.append(th);days.forEach((d,i)=>{
+    if(d.shut){if(!r){const td=el('td','shut',shutText(i));td.rowSpan=HOURS.length;tr.append(td)}return}
+    const td=el('td');td.dataset.i=i;tr.append(td);const x=classes.find(c=>c.i===i&&c.h===h);if(x)td.append(slot(x))})});
+  const live=[...body.querySelectorAll('.slot:not(.off):not(:disabled)')],keep=live.find(b=>b.dataset.id===roving)||live[0];
+  live.forEach(b=>b.tabIndex=b===keep?0:-1);
+
+  const tabs=$('#days');tabs.innerHTML='';
+  days.forEach((d,i)=>{const n=classes.filter(x=>x.i===i&&match(x)).length;const b=el('button',0,`${DAY[d.w]} <small>${d.d.getDate()}</small><em class="sr">, ${d.shut?'closed':n+' classes'}</em>`);b.type='button';b.role='tab';b.id='tab'+i;b.setAttribute('aria-selected',i===day);b.setAttribute('aria-controls','daylist');b.tabIndex=i===day?0:-1;b.onclick=()=>{day=i;render();$('#tab'+i).focus({preventScroll:true})};tabs.append(b)});
+  const list=$('#daylist');list.innerHTML='';list.setAttribute('aria-labelledby','tab'+day);
+  const today=classes.filter(x=>x.i===day&&match(x));
+  today.forEach(x=>{const r=el('div','row',`<time>${x.h}:00</time>`);r.append(slot(x));list.append(r)});
+  if(days[day].shut)list.append(el('p',0,`${shutText(day)}.`));
+  else if(!today.length)list.append(el('p',0,'No classes match on this day. Try another day or clear a filter.'));
+  if(announce)$('#say').textContent=`${classes.filter(x=>match(x)&&x.at>now).length} classes still to come match.`;
+  cta();
+}
+$('#days').addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(!d)return;e.preventDefault();day=(day+d+7)%7;render();$('#tab'+day).focus()});
+$('#matrix').addEventListener('keydown',e=>{
+  const b=e.target.closest('.slot');if(!b)return;
+  const live=[...$('#matrix').querySelectorAll('.slot:not(.off):not(:disabled)')];
+  const col=n=>+n.closest('td').dataset.i,row=n=>n.closest('tr').sectionRowIndex;
+  let next;
+  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const d=e.key==='ArrowRight'?1:-1;
+    // nearest class in that direction: same hour first, then the closest hour in the next column that has one
+    for(let c=col(b)+d;c>=0&&c<7&&!next;c+=d)next=live.filter(n=>col(n)===c).sort((p,q)=>Math.abs(row(p)-row(b))-Math.abs(row(q)-row(b)))[0];}
+  else if(e.key==='ArrowDown'||e.key==='ArrowUp'){const same=live.filter(n=>col(n)===col(b));next=same[same.indexOf(b)+(e.key==='ArrowDown'?1:-1)];}
+  else if(e.key==='Home'||e.key==='End'){const same=live.filter(n=>row(n)===row(b)).sort((p,q)=>col(p)-col(q));next=same[e.key==='Home'?0:same.length-1];}
+  else return;
+  e.preventDefault();if(next){b.tabIndex=-1;next.tabIndex=0;roving=next.dataset.id;next.focus()}
+});
+
+const dlg=$('#dlg'),main=$('#dmain');let cur,opener,timer;
+function paintDlg(msg){
+  const x=cur,s=state(x),others=clashes(x),soon=x.at-now<72e5;
+  $('#dhead').className='head k-'+x.c.k;$('#dt').textContent=x.c.n;
+  $('#dwhen').textContent=`${when(x)}. 55 minutes. £${x.c.price} drop-in, paid at the studio.`;$('#dabout').textContent=x.c.t;
+  main.className='btn';main.disabled=false;main.removeAttribute('aria-busy');
+  let t,label;
+  if(s.s==='booked'){t='You have a place.'+(soon?' It starts within two hours, so cancelling now counts as a used class.':' Cancel free until two hours before.');label='Cancel my place';main.classList.add('line')}
+  else if(s.s==='waiting'){t=`You are number ${x.wait+1} on the waiting list. We would email you if a place opened.`;label='Leave the list';main.classList.add('line')}
+  else if(s.s==='clash'){t=`You already have ${others[0].c.n} at this time.`+(others[0].at-now<72e5?' It starts within two hours, so swapping counts it as used.':'');label=left(x)>0?'Swap to this class':'Swap to the waiting list'}
+  else if(s.full){t=`Full. ${x.wait} already waiting.`;label='Join the waiting list'}
+  else{t=`${left(x)} of ${x.c.cap} places left.`+(soon?' It starts within two hours, so a late cancel counts as used.':'');label='Book my place'}
+  $('#dstate').textContent=msg?`${msg} ${t}`:t;main.textContent=label;
+}
+function open(x){clearTimeout(timer);cur=x;opener=x.id;roving=x.id;paintDlg();dlg.showModal()}
+main.onclick=()=>{
+  const x=cur,was=mine[x.id];main.setAttribute('aria-busy','true');main.textContent='One moment';main.disabled=true;
+  timer=setTimeout(()=>{let msg;
+    if(was){delete mine[x.id];msg=was==='in'?'Cancelled.':'You have left the list.'}
+    else{clashes(x).forEach(o=>delete mine[o.id]);mine[x.id]=left(x)>0?'in':'wait';msg=mine[x.id]==='in'?'Booked.':'Added to the list.'}
+    save();render();paintDlg(msg);
+    if(was){main.focus();return}
+    const next=main.textContent,cls=main.className;main.className='btn done';main.textContent=mine[x.id]==='in'?'Booked ✓':'On the list ✓';main.disabled=true;
+    timer=setTimeout(()=>{main.className=cls;main.textContent=next;main.disabled=false;main.focus()},1300);
+  },550);
+};
+$('#dclose').onclick=()=>dlg.close();
+dlg.addEventListener('close',()=>{clearTimeout(timer);const b=[...document.querySelectorAll(`.slot[data-id="${opener}"]`)].find(b=>b.offsetParent);if(b){if(b.closest('table'))$('#matrix').querySelectorAll('.slot').forEach(o=>o.tabIndex=-1);b.tabIndex=0;b.focus({preventScroll:true})}});
+
+function cta(){
+  const coming=classes.filter(x=>x.c.beg&&x.at>now).sort((a,b)=>a.at-b.at);
+  const free=coming.filter(x=>!mine[x.id]&&!clashDay(x));
+  const x=free.find(x=>left(x)>0),full=free[0],got=coming.find(x=>mine[x.id]);
+  const btn=$('#ctabtn'),text=$('#ctatext');
+  const short=x=>`${x.c.n}, ${x.i===0?'today':DAY[days[x.i].w]} ${x.h}:00`;
+  const show=(head,line,label,target)=>{text.innerHTML=`<strong>${head}</strong>${line}`;btn.hidden=!target;if(target){btn.textContent=label;btn.onclick=()=>open(target)}};
+  if(x)show(short(x),`Next beginner class with a place. £${x.c.price}. ${x.at-now<72e5?'Starts soon: no free cancel.':'Cancel free until 2 hours before.'}`,'Book it',x);
+  else if(full)show(short(full),`Beginner classes are full. £${full.c.price}, pay only if a place opens.`,'Join list',full);
+  else if(got)show(short(got),mine[got.id]==='in'?'You are booked. See you there.':'You are on the waiting list.','View',got);
+  else show('No beginner classes left','Come back tomorrow for the next seven days.');
+}
+render();
+
+// plates rolling along a rail: they turn exactly as far as they travel, and come to rest upright
+(()=>{
+  const paint=['red','yellow','white','grey','red','yellow'],list=Object.values(C);
+  $('#classlist').innerHTML=list.map(c=>`<li>${c.n}: £${c.price}, 55 minutes</li>`).join('');
+  const disc=(c,i,n)=>{const fg=['red','grey'].includes(paint[i])?'#fff':'#141414';return `<div class="disc"><svg viewBox="0 0 240 240"><image href="images/disc-${paint[i]}.webp" width="240" height="240"/><path id="t${n}-${i}" d="M47 120a73 73 0 0 1 146 0" fill="none"/><path id="b${n}-${i}" d="M30 120a90 90 0 0 0 180 0" fill="none"/><text fill="${fg}" text-anchor="middle"><textPath href="#t${n}-${i}" startOffset="50%">${c.n}</textPath></text><text fill="${fg}" text-anchor="middle"><textPath href="#b${n}-${i}" startOffset="50%">£${c.price} · 55 min</textPath></text></svg></div>`};
+  const track=$('#track'),belt=$('#belt'),btn=$('#pause'),motion=matchMedia('(prefers-reduced-motion:reduce)');
+  let setW,turn,dist=0,last,raf,seen=false,paused=false,settle;
+  function build(){
+    const set=n=>list.map((c,i)=>disc(c,i,n)).join('');
+    track.innerHTML=set(0);const d=track.firstElementChild,pitch=d.offsetWidth+parseFloat(getComputedStyle(d).marginRight);
+    setW=pitch*list.length;turn=Math.PI*d.offsetWidth;
+    if(!motion.matches)for(let n=1;n<=Math.ceil(innerWidth/setW);n++)track.insertAdjacentHTML('beforeend',set(n));
+    belt.classList.toggle('still',motion.matches);draw();
+  }
+  function draw(){
+    if(motion.matches){track.style.transform='';return}
+    track.style.transform=`translateX(${-(((dist%setW)+setW)%setW)}px)`;
+    const a=`rotate(${-(dist%turn)/turn*360}deg)`;for(const s of track.querySelectorAll('svg'))s.style.transform=a;
+  }
+  function frame(t){
+    raf=0;const dt=Math.min(50,t-(last??t));last=t;
+    if(settle){settle.t=Math.min(1,settle.t+dt/700);const e=1-(1-settle.t)**3;dist=settle.from+(settle.to-settle.from)*e;if(settle.t===1){settle=null;draw();return}}
+    else dist+=dt*.055;
+    draw();go();
+  }
+  function go(){if(!raf&&seen&&!motion.matches&&(!paused||settle))raf=requestAnimationFrame(frame)}
+  function stop(){cancelAnimationFrame(raf);raf=0;last=undefined}
+  btn.onclick=()=>{
+    paused=!paused;btn.textContent=paused?'Roll the plates':'Pause the plates';
+    settle=paused?{from:dist,to:Math.round(dist/turn)*turn,t:0}:null;stop();
+    if(paused&&!seen){dist=settle.to;settle=null;draw()}
+    go();
+  };
+  new IntersectionObserver(([e])=>{seen=e.isIntersecting;stop();go()}).observe(belt);
+  motion.addEventListener('change',()=>{stop();build();go()});
+  let w=innerWidth;addEventListener('resize',()=>{if(innerWidth!==w){w=innerWidth;stop();build();go()}});
+  document.fonts.ready.then(()=>{build();go()});
+})();
+
+// membership calculator
+const PLANS=[
+ {n:'Pay per class',why:()=>'£14 each. Nothing to cancel.',cost:m=>m*14},
+ {n:'Ten classes',why:m=>`£115 for ten, £11.50 each. Lasts three months${m<10/3?', so some would expire.':'.'}`,cost:m=>Math.max(m*11.5,115/3)},
+ {n:'Twice a week',why:(m,v)=>v>2?`£64 a month, then £10 for each class over two a week.`:'£64 a month. Cancel with 30 days notice.',cost:(m,v)=>64+Math.max(0,v-2)*52/12*10},
+ {n:'Unlimited',why:()=>'£96 a month, any class. Cancel with 30 days notice.',cost:()=>96}];
+function price(){
+  const v=+$('#visits').value,m=v*52/12,costs=PLANS.map(p=>p.cost(m,v)),best=costs.indexOf(Math.min(...costs));
+  $('#vo').textContent=v;
+  $('#plans').innerHTML=PLANS.map((p,i)=>`<li class="${i===best?'best':''}"><span class="poster">${p.n}</span><span class="why">${p.why(m,v)}${i===best?' <strong>Cheapest for you.</strong>':''}</span><span class="cost">£${Math.round(costs[i])}<span class="sr"> a month</span></span></li>`).join('');
+  const second=Math.min(...costs.filter((_,i)=>i!==best));
+  $('#verdict').textContent=`At ${v} ${v===1?'class':'classes'} a week, ${PLANS[best].n.toLowerCase()} is cheapest: about £${Math.round(costs[best])} a month, £${Math.round(second-costs[best])} less than the next option.`;
+}
+$('#visits').oninput=price;price();
+
+// twelve week plan, drawn as stacks of plates at true screen size
+const SIZES=[25,20,15,10,5,2.5,1.25];
+const perSide=total=>{let each=(total-20)/2;const out=[];for(const p of SIZES)while(each>=p){out.push(p);each-=p}return out};
+const COL={25:'#e8341c',20:'#a9a59e',15:'#ffc400',10:'#f5f1ea',5:'#e8341c',2.5:'#a9a59e',1.25:'#ffc400'};
+const WIDE={25:1,20:1,15:.86,10:.74,5:.58,2.5:.48,1.25:.4};
+let weeks=[],week=0;
+function plan(){
+  const start=+$('#start').value,step=+$('#step').value,sets=+$('#sets').value,every=+$('#rest').value;
+  $('#o-start').textContent=start+' kg';$('#o-step').textContent=step+' kg';$('#o-sets').textContent=sets;$('#o-rest').textContent=every+' weeks';
+  let load=start;
+  weeks=[...Array(12)].map((_,i)=>{const rest=(i+1)%every===0;if(!rest&&i)load+=step;return{n:i+1,rest,load:rest?Math.max(20,Math.round(load*.8/2.5)*2.5):load,sets:rest?Math.round(sets*.5):sets}});
+  const top=Math.max(...weeks.map(w=>w.load)),rests=weeks.filter(w=>w.rest).map(w=>w.n);
+  $('#finding').textContent=`${start} kg to ${top} kg, with lighter weeks ${rests.join(', ').replace(/, (\d+)$/,' and $1')}.`;
+  $('#table').innerHTML=`<thead><tr><th>Week</th><th>Sets</th><th>Load</th><th>Kind</th></tr></thead><tbody>${weeks.map(w=>`<tr><td>${w.n}</td><td>${w.sets}</td><td>${w.load} kg</td><td>${w.rest?'Lighter':'Training'}</td></tr>`).join('')}</tbody>`;
+  drawPlan();
+}
+function drawPlan(){
+  const svg=$('#chart'),W=Math.round(svg.clientWidth)||1000,tall=W<700,max=Math.max(...weeks.map(w=>w.load));
+  const H=tall?12*48+4:520,cell=tall?48:W/12,room=tall?W-52-132:H-106;
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.style.height=H+'px';
+  let h='';
+  weeks.forEach((w,i)=>{
+    // the bar, then every plate on it: one slab each, biggest first, as long as it is heavy
+    const parts=[{kg:20,col:'#5d5a55',wide:.64},...perSide(w.load).flatMap(p=>[0,1].map(()=>({kg:p,col:COL[p],wide:WIDE[p]})))];
+    let at=0,g='';
+    for(const p of parts){const len=p.kg/max*room,thick=(tall?40:Math.min(108,cell-12))*p.wide,l=Math.max(3,len-3);
+      const look=w.rest?'fill="#f5f1ea" fill-opacity=".16" stroke="#f5f1ea" stroke-width="2" stroke-dasharray="5 4"':`fill="${p.col}"`;
+      const x=tall?52+at:i*cell+cell/2-thick/2,y=tall?i*48+24-thick/2:H-46-at-len,bw=tall?l:thick,bh=tall?thick:l;
+      g+=`<rect x="${x}" y="${y}" width="${bw}" height="${bh}" rx="${Math.min(6,l/2)}" ${look}/>`;
+      if(!w.rest)g+=tall?`<rect x="${x}" y="${y+bh*.66}" width="${bw}" height="${bh*.34}" rx="${Math.min(3,l/2)}" fill="#000" opacity=".22"/>`:`<rect x="${x+bw*.68}" y="${y}" width="${bw*.32}" height="${bh}" rx="${Math.min(4,l/2)}" fill="#000" opacity=".22"/>`;
+      at+=len}
+    const label=`Week ${w.n}: ${w.sets} sets at ${w.load} kilograms${w.rest?', a lighter week':''}`;
+    g+=tall?`<text x="4" y="${i*48+29}">Wk ${w.n}</text><text class="kg" x="${60+at}" y="${i*48+33}">${w.load}</text><text x="${W}" y="${i*48+29}" text-anchor="end">${w.sets} sets</text>`
+           :`<text class="kg" x="${i*cell+cell/2}" y="${H-54-at}" text-anchor="middle">${w.load}</text><text x="${i*cell+cell/2}" y="${H-24}" text-anchor="middle">Wk ${w.n}</text><text x="${i*cell+cell/2}" y="${H-5}" text-anchor="middle">${w.sets} sets</text>`;
+    h+=`<g class="wk" tabindex="${i===week?0:-1}" role="img" aria-label="${label}" data-i="${i}"><rect class="hit" x="${tall?0:i*cell+2}" y="${tall?i*48+2:2}" width="${tall?W:cell-4}" height="${tall?44:H-4}" rx="4" fill="transparent"/>${g}</g>`;
+  });
+  svg.innerHTML=h;
+}
+const read=e=>{const g=e.target.closest('.wk');if(!g)return;week=+g.dataset.i;$('#chart').querySelectorAll('.wk').forEach(o=>o.setAttribute('tabindex',o===g?0:-1));$('#readout').textContent=g.getAttribute('aria-label')+'.'};
+['pointerover','focusin','click'].forEach(t=>$('#chart').addEventListener(t,read));
+$('#chart').addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1,Home:-12,End:12}[e.key];if(!d)return;e.preventDefault();$(`#chart .wk[data-i="${Math.max(0,Math.min(11,week+d))}"]`).focus()});
+$('#planform').oninput=plan;plan();
+let cw=$('#chart').clientWidth;new ResizeObserver(()=>{const n=$('#chart').clientWidth;if(n!==cw){cw=n;drawPlan()}}).observe($('#chart'));
+
+// the bar loader: rendered plates, placed by their real thickness, seen 30 degrees off side on
+const THICK={25:.058,20:.048,15:.040,10:.036,5:.030,2.5:.022,1.25:.018};
+const PX=800*Math.cos(Math.PI/6),X0=200,lift=$('#lift');
+const part=(name,left,top,w,z)=>{const i=el('img');i.src=`images/spr-${name}.webp`;i.alt='';i.style.cssText=`left:${left/490*100}%;top:${top/384*100}%;width:${w/490*100}%;z-index:${z}`;return i};
+let stack=[],clamp,ready=false;
+function loader(){
+  const total=+$('#load').value,want=perSide(total);
+  $('#kg').textContent=total+' kg';
+  $('#per').textContent=want.length?`Each side: ${want.join(' + ')} kg.`:'Just the bar.';
+  if(!ready)return;
+  let same=0;while(same<stack.length&&stack[same].p===want[same])same++;
+  for(const old of stack.splice(same)){old.n.classList.add('away');setTimeout(()=>old.n.remove(),300)}
+  let x=.012+stack.reduce((a,s)=>a+THICK[s.p]+.003,0);
+  for(let k=same;k<want.length;k++){const p=want[k],n=part(String(p).replace('.','_'),X0+(x+THICK[p]/2+.0015)*PX-128,0,256,k+2);n.classList.add('away');lift.append(n);n.getBoundingClientRect();n.classList.remove('away');stack.push({p,n});x+=THICK[p]+.003}
+  clamp.style.left=(X0+(x+.004)*PX-128)/490*100+'%';
+}
+new IntersectionObserver(([e],o)=>{if(!e.isIntersecting)return;o.disconnect();
+  lift.append(part('bar',X0+.12*PX-280,152,560,1));clamp=part('clamp',X0,0,256,20);lift.append(clamp);ready=true;loader()},{rootMargin:'600px'}).observe(lift);
+$('#load').oninput=loader;loader();
+})();
+</script>
+</body>
+</html>
