@@ -1,0 +1,11 @@
+{
+  "id": "drift-ridgeline",
+  "title": "Drift ridgeline",
+  "question": "Has what the model receives moved away from what it was trained on, and since when?",
+  "data": "{reference: {label, values[]}, periods: [{label, values[]}], events}",
+  "library": "hand-made SVG with d3-scale",
+  "size_kb": 19.7,
+  "when_not": "For categories (use bars of shares), or with under 100 values a period. PSI says the shape moved, not that the model got worse.",
+  "prompt": "Show how the input length distribution drifts week by week against the training set, with PSI.",
+  "size_note": "script, minified and gzipped, D3 parts included; fonts and data not counted"
+}

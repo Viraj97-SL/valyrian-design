@@ -4,7 +4,7 @@
   "question": "What does the spread look like, one case at a time, and does the average describe anyone?",
   "data": "{values: number[], unit, limit}",
   "library": "hand-made SVG, canvas and HTML with parts of D3",
-  "size_kb": 21.4,
+  "size_kb": 21.7,
   "when_not": "Above a few thousand points (use the histogram alone) or when only the total matters.",
   "prompt": "Show every support reply time as a dot, let me regroup the dots into a histogram, and mark the median, mean and our promise.",
   "size_note": "script, minified and gzipped, D3 parts included; fonts and data not counted"

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Changing mix</title>
+<style>
+html,body{margin:0;min-height:100%}
+body{background:radial-gradient(130% 100% at 10% 0%,#6e5b50,#46372f 55%,#2b211c);padding:clamp(0px,2.4vw,28px);box-sizing:border-box;min-height:100dvh;display:grid;align-items:center}
+main{width:min(1144px,100%);margin:0 auto;min-width:0}
+@media (prefers-color-scheme:dark){body{background:radial-gradient(130% 100% at 10% 0%,#2e2521,#171210 60%,#0c0908)}}
+</style>
+</head>
+<body>
+<main id="stage"></main>
+<script type="module">
+import { mount } from './streamgraph.js';
+const theme = new URLSearchParams(location.search).get('theme') || 'auto';
+const stage = document.getElementById('stage');
+const chart = mount(stage, { theme });
+try {
+  const response = await fetch(new URL('./data.json', location.href));
+  if (!response.ok) throw new Error(`data.json answered ${response.status}`);
+  chart.update({ data: await response.json() });
+} catch (error) {
+  chart.update({ error: error.message });
+}
+stage.chart = chart;
+</script>
+</body>
+</html>

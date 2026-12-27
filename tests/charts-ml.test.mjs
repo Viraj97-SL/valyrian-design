@@ -168,7 +168,7 @@ test('threshold explorer: both sentences', async () => {
 });
 
 test('sample data is what the seeded generators make', async () => {
-  for (const id of ['training-loss', 'eval-dumbbell', 'threshold-explorer', 'calibration', 'beeswarm', 'embedding-map', 'bump-chart']) {
+  for (const id of ['training-loss', 'eval-dumbbell', 'threshold-explorer', 'calibration', 'beeswarm', 'embedding-map', 'bump-chart', 'drift-ridgeline', 'live-stream', 'streamgraph', 'token-inspector']) {
     const { generate } = await load(`${id}/sample.js`);
     assert.deepEqual(JSON.parse(readFileSync(join(ASSETS, id, 'data.json'), 'utf8')), generate(), id);
     assert.match(generate().note, /[Ss]ample data/);
@@ -182,6 +182,10 @@ test('text colours reach 4.5:1 on their surfaces', () => {
   };
   const ratio = (a, b) => (Math.max(light(a), light(b)) + 0.05) / (Math.min(light(a), light(b)) + 0.05);
   const worlds = {
+    'drift-ridgeline': [['#e9e4da', '#22201d', '#57514a'], ['#232220', '#efeae0', '#b9b2a6']],
+    'live-stream': [['#161412', '#efe8d8', '#b8b0a0'], ['#f2ead6', '#2a241a', '#5d5443']],
+    streamgraph: [['#d3cac1', '#271d22', '#584a52'], ['#17111a', '#f1e8ee', '#bcaeb8']],
+    'token-inspector': [['#cbcecd', '#17191b', '#41474b'], ['#26292b', '#eceeee', '#b4babd']],
     calibration: [['#c6cbce', '#14181b', '#343c42'], ['#2c3238', '#e9edf0', '#b6c0c7', '#ff8d7c']],
     beeswarm: [['#285341', '#f6f2e4', '#d2ddd4'], ['#132a22', '#e9e4d3', '#a9bbb0']],
     'embedding-map': [['#d3e0da', '#17303a', '#3f5860', '#9d2a17'], ['#0f222b', '#e6e2c9', '#a9bcbb', '#ff957c']],
@@ -281,8 +285,59 @@ test('bump chart: ties, gaps and the biggest climber', async () => {
 });
 
 test('no chart sets text below 12.5 px', () => {
-  for (const id of ['training-loss', 'eval-dumbbell', 'threshold-explorer', 'calibration', 'beeswarm', 'embedding-map', 'bump-chart']) {
+  for (const id of ['training-loss', 'eval-dumbbell', 'threshold-explorer', 'calibration', 'beeswarm', 'embedding-map', 'bump-chart', 'drift-ridgeline', 'live-stream', 'streamgraph', 'token-inspector']) {
     const css = readFileSync(join(ASSETS, id, `${id}.js`), 'utf8');
     for (const [, px] of css.matchAll(/font-size:\s*([\d.]+)px/g)) assert.ok(Number(px) >= 12.5, `${id}: ${px}px`);
   }
+});
+
+test('drift: bins, PSI levels and the sentence', async () => {
+  const { quantileEdges, binCounts, driftScores, driftFinding, density } = await load('drift-ridgeline/drift-ridgeline.js');
+  const reference = Array.from({ length: 1000 }, (_, i) => i);
+  assert.equal(quantileEdges(reference).length, 9);
+  assert.deepEqual(binCounts(reference, quantileEdges(reference)), Array(10).fill(100));
+  const scores = driftScores(reference, [{ label: 'same', values: reference }, { label: 'moved', values: reference.map((v) => v + 400) }, { label: 'thin', values: [1, 2] }]);
+  close(scores[0].psi, 0);
+  assert.deepEqual(scores.map((s) => s.level), ['small', 'large', 'unknown']);
+  assert.equal(driftFinding(scores, 499.5, { what: 'length', unit: 'tokens' }), `Length has drifted since moved: by moved PSI is ${scores[1].psi.toFixed(2)} and the median is 900 tokens, against 500.`);
+  assert.equal(driftFinding(scores.slice(0, 1), 499.5, { what: 'length' }), 'Length still looks like the reference: PSI is 0.00 in same.');
+  assert.equal(driftFinding(scores.slice(2), 0), 'There is too little data to measure drift.');
+  const constant = driftScores(Array(500).fill(5), [{ label: 'a', values: Array(500).fill(9) }, { label: 'b', values: Array(500).fill(5) }]);
+  assert.equal(constant[0].level, 'large', 'a constant reference must still see a move upwards');
+  close(constant[1].psi, 0);
+  assert.equal(density([1, 2, 500], 0, 10, 5).reduce((a, v) => a + v, 0) < 1, true, 'values off the axis are not piled at its end');
+});
+
+test('live stream: state runs, spells and staleness', async () => {
+  const { stateRuns, streamFinding, clock } = await load('live-stream/live-stream.js');
+  const states = { ok: 'Serving', slow: 'Slow', down: 'No replies' };
+  const points = ['ok', 'slow', 'down', 'ok', 'ok'].map((state, t) => ({ t, state, value: state === 'down' ? null : 100 }));
+  assert.deepEqual(stateRuns(points).map((r) => r.state), ['ok', 'slow', 'down', 'ok']);
+  assert.equal(streamFinding(points, { states, unit: 'ms' }), 'Serving again since 00:00:03, after 1 spell of trouble in this window.');
+  assert.equal(streamFinding(points, { states, now: 30 }), 'No new reading for 26 seconds. The last was at 00:00:04.');
+  assert.equal(streamFinding(points.slice(0, 2), { states, unit: 'ms' }), 'Slow since 00:00:01, now 100 ms.');
+  assert.equal(streamFinding([], {}), 'Waiting for the first reading.');
+  assert.equal(clock(50400), '14:00:00');
+});
+
+test('streamgraph: the biggest shift in shares', async () => {
+  const { shareChange, streamMixFinding } = await load('streamgraph/streamgraph.js');
+  const series = [{ name: 'A', values: [0, 90, 50] }, { name: 'B', values: [0, 10, 50] }];
+  assert.deepEqual([shareChange(['x', 'y', 'z'], series).first, shareChange(['x', 'y', 'z'], series).last], [1, 2]);
+  assert.equal(streamMixFinding(['x', 'y', 'z'], series), 'A went from 90% to 50% of the total between y and z, the biggest shift in the mix.');
+  assert.equal(streamMixFinding(['x'], [{ name: 'A', values: [0] }]), 'There is nothing to show in any period.');
+  assert.equal(streamMixFinding(['x', 'y'], [{ name: 'A', values: [5, 5] }]), 'The mix barely changed between x and y.');
+});
+
+test('token inspector: perplexity and the least likely token', async () => {
+  const { sequenceStats, tokenFinding } = await load('token-inspector/token-inspector.js');
+  const tokens = [{ text: 'a', p: 0.5 }, { text: ' b', p: 0.125, alternatives: [{ text: ' c', p: 0.6 }] }, { text: 'x', p: null }];
+  const s = sequenceStats(tokens);
+  close(s.perplexity, 4); // geometric mean of 1/0.5 and 1/0.125
+  close(s.bits, 2);
+  assert.deepEqual([s.n, s.least], [2, 1]);
+  assert.equal(tokenFinding(tokens), 'The model was least sure at “b”: 13%, where “c” had 60%.');
+  assert.equal(sequenceStats([{ text: 'x', p: 0 }]), null);
+  const { generate } = await load('token-inspector/sample.js');
+  for (const head of generate().heads) for (const row of head.weights) close(row.reduce((a, v) => a + v, 0), 1, 0.02);
 });
