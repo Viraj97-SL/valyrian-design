@@ -12,7 +12,7 @@ export type ContactSheetProps = {
   title?: string;
   /** Marks to start with, by index. Read when the sheet is made. */
   marks?: Record<number, ContactSheetMark>;
-  /** Any CSS colour in place of the wooden bench. */
+  /** Any CSS colour in place of the grey board. */
   stage?: string;
   onMark?: (e: { index: number; mark: ContactSheetMark | null; ringed: number[]; crossed: number[] }) => void;
   onExport?: (e: { ringed: { index: number; caption: string; src: string }[]; crossed: { index: number; caption: string; src: string }[]; text: string }) => void;

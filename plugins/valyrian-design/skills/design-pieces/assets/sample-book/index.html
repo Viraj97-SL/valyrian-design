@@ -14,7 +14,7 @@ const q = new URLSearchParams(location.search), at = f => new URL(f, location.hr
 const samples = [
   ['room', 'Room at first light', 1100, 733], ['table', 'A table laid', 1100, 825], ['sill', 'Carafe on the sill', 880, 1100], ['bells', 'Bells in a row', 1100, 688],
   ['shutters', 'Green shutters', 880, 1100], ['embers', 'Over the embers', 1100, 825], ['chair', 'Ash chair', 900, 900], ['rope', 'Rope and chalk', 1100, 825],
-].map(([f, caption, width, height]) => ({ src: at(`./sample-${f}.webp`), caption, width, height }));
+].map(([f, caption, width, height]) => ({ src: at(`../_shared/gallery-samples/${f}.webp`), caption, width, height }));
 // sample pictures; ?n=3 or ?n=40 shows other counts
 const n = +(q.get('n') ?? samples.length);
 const items = Array.from({ length: n }, (_, i) => samples[i % samples.length]);

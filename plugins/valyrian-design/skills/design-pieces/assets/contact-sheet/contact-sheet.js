@@ -37,9 +37,9 @@ export function perStrip(width, count) {
 }
 
 const CSS = `
-.cs{position:relative;box-sizing:border-box;padding:clamp(10px,3vw,36px) clamp(6px,3vw,36px);background:#c4a983 url("${BENCH}") center/cover;font:14px/1.35 system-ui,sans-serif;color:#2a251f;text-align:left}
+.cs{position:relative;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:clamp(10px,2vw,28px) clamp(6px,1.6vw,24px);background:#8f8c86 url("${BENCH}") center/cover;font:14px/1.35 system-ui,sans-serif;color:#2a251f;text-align:left}
 .cs *{box-sizing:border-box}
-.cs-sheet{margin:0 auto;padding:clamp(10px,2.4vw,30px) clamp(6px,2vw,28px);background-color:#eeeae1;box-shadow:0 1px 1px rgb(40 24 8/.5),0 3px 7px rgb(40 24 8/.28),18px 26px 44px -12px rgb(40 24 8/.42);border-radius:1px}
+.cs-sheet{width:100%;margin:0 auto;padding:clamp(10px,2.4vw,30px) clamp(6px,2vw,28px);background-color:#eeeae1;box-shadow:0 1px 1px rgb(40 24 8/.5),0 3px 7px rgb(40 24 8/.28),18px 26px 44px -12px rgb(40 24 8/.42);border-radius:1px}
 .cs-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 16px;margin:0 0 10px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}
 .cs-head p{margin:0;overflow-wrap:anywhere}
 .cs-strips{list-style:none;margin:0;padding:0}
@@ -55,7 +55,7 @@ const CSS = `
 .cs-num{display:flex;justify-content:space-between;gap:4px;padding:2px 3px 12px;color:#e2bd66;font:11px/1.2 ui-monospace,Menlo,Consolas,monospace;position:relative}
 .cs-num::after{content:"";position:absolute;left:0;right:0;bottom:3px;height:7px;background:${HOLES} repeat-x}
 .cs-num span:last-child{color:#f1ece0}
-.cs-cap{margin:0;padding:4px 4px 0;font-size:13px;overflow-wrap:anywhere;hyphens:auto;-webkit-hyphens:auto;hyphenate-limit-chars:14 6 6}
+.cs-cap{margin:0;padding:5px 4px 0;font-size:14px;overflow-wrap:anywhere;hyphens:auto;-webkit-hyphens:auto;hyphenate-limit-chars:14 6 6}
 .cs-bar{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:10px 18px;max-width:1100px;margin:16px auto 0}
 .cs-tools{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;border:0;margin:0;padding:0}
 .cs button.cs-btn{min-width:64px;min-height:44px;padding:6px 14px;border:1px solid #6b5a41;border-radius:3px;background:#efece4;color:#231d16;font:inherit;cursor:pointer;box-shadow:0 2px 6px rgb(40 24 8/.28)}
@@ -78,6 +78,7 @@ const CSS = `
 .cs-empty{margin:0;padding:40px 10px;text-align:center}
 @media (max-width:620px){.cs .cs-tools button.cs-btn{width:calc(50% - 30px)}.cs .cs-tools button.cs-btn[data-tool=look]{width:44px}.cs-tools{flex-wrap:nowrap;width:100%}.cs-tools span.cs-tag{padding:4px 6px;white-space:nowrap}.cs .cs-tools button.cs-btn[data-tool=look]{min-width:56px}}
 @media (prefers-reduced-motion:reduce){.cs-tools img{transition:none}}
+@media (hover:none),(pointer:coarse){.cs-key{display:none}}
 `;
 
 /** Points along a mark, in a box w by h. `seed` makes every hand a little different. */
@@ -149,10 +150,10 @@ export function mount(element, { items = [], title = 'Contact sheet', marks = {}
   const tools = el('fieldset', 'cs-tools', bar);
   el('legend', 'cs-sr', tools, 'Grease pencil');
   const button = (parent, text, run) => { const b = el('button', 'cs-btn', parent, text); b.type = 'button'; b.addEventListener('click', run); return b; };
-  const toolButtons = [['ring', 'Ring (R)', RED], ['cross', 'Cross (X)', WHITE], ['look', 'Look (O)']].map(([id, text, pic]) => {
+  const toolButtons = [['ring', 'Ring', 'R', RED], ['cross', 'Cross', 'X', WHITE], ['look', 'Look', 'O']].map(([id, text, key, pic]) => {
     const b = button(tools, null, () => choose(id));
     if (pic) { const i = el('img', '', b); i.src = pic; i.alt = ''; } else el('span', 'cs-look', b);
-    el('span', 'cs-tag', b, text); b.dataset.tool = id;
+    el('span', 'cs-key', el('span', 'cs-tag', b, text), ` (${key})`); b.dataset.tool = id;
     return b;
   });
   const copy = button(bar, 'Copy list', async () => {
@@ -255,7 +256,7 @@ export function mount(element, { items = [], title = 'Contact sheet', marks = {}
   function build() {
     const held = frames.indexOf(document.activeElement);
     strips.replaceChildren(); frames = [];
-    sheet.style.maxWidth = `${Math.min(1320, cols * (cols < 5 ? 270 : 220) + 56)}px`;
+    sheet.style.maxWidth = `${Math.min(1600, cols * 440 + 56)}px`;
     strips.style.setProperty('--cols', cols);
     if (!list.length) el('li', 'cs-empty', strips, 'No pictures on this sheet yet.');
     let strip = null;

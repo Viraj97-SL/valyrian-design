@@ -40,7 +40,7 @@ const VIEW_CSS = `
 .gv{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:transparent;color:#f4f1ea;font:15px/1.4 system-ui,sans-serif;overflow:hidden;overscroll-behavior:contain;touch-action:pinch-zoom}
 .gv::backdrop{background:transparent}
 .gv-veil{position:absolute;inset:0;background:#0e0d0c}
-.gv-pic{position:absolute;display:block;object-fit:cover;user-select:none;-webkit-user-drag:none}
+.gv-pic{position:absolute;display:block;object-fit:contain;user-select:none;-webkit-user-drag:none}
 .gv-foot{position:absolute;left:0;right:0;bottom:0;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;padding:10px 12px max(12px,env(safe-area-inset-bottom))}
 .gv-cap{flex:1 0 100%;margin:0;text-align:center;max-height:4.3em;overflow:auto;overflow-wrap:anywhere}
 .gv button{min-width:48px;min-height:44px;padding:0 14px;border:1px solid #77726a;border-radius:8px;background:#1d1b19;color:inherit;font:inherit;cursor:pointer}
@@ -79,12 +79,15 @@ export function view({ items, index = 0, from, actions, onChange, onClose, label
     const r = from?.(at)?.getBoundingClientRect();
     return r && r.width && r.bottom > 0 && r.top < innerHeight ? r : null;
   };
-  const aspectOf = () => items[at].aspect || (img.naturalWidth ? img.naturalWidth / img.naturalHeight : 1.5);
+  // the file's own shape wins over a declared one, so nothing is ever cut off
+  const aspectOf = () => (img.complete && img.naturalWidth ? img.naturalWidth / img.naturalHeight : items[at].aspect || 1.5);
   const place = () => Object.assign(img.style, box(fit(aspectOf())));
   const glide = (a, b, done) => {
     if (still() || !img.animate) { done?.(); return; }
+    // only on the way is it cropped to the shape of where it came from
+    img.style.objectFit = 'cover';
     const anim = img.animate([box(a), box(b)], { duration: 320, easing: 'cubic-bezier(.2,.7,.2,1)' });
-    anim.onfinish = anim.oncancel = () => done?.();
+    anim.onfinish = anim.oncancel = () => { img.style.objectFit = ''; done?.(); };
   };
 
   function extras() {
@@ -105,7 +108,7 @@ export function view({ items, index = 0, from, actions, onChange, onClose, label
     cap.textContent = `${it.caption ? `${it.caption}. ` : ''}${at + 1} of ${items.length}`;
     prev.disabled = next.disabled = items.length < 2;
     extras(); place();
-    if (!it.aspect && !img.complete) img.addEventListener('load', () => mine === token && place(), { once: true });
+    img.addEventListener('load', () => mine === token && !gone && place(), { once: true });
   }
   function step(d) {
     if (items.length < 2) return;
