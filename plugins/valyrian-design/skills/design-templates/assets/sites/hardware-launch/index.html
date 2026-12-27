@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Oddwell Seven, a speaker you can repair (sample site)</title>
-<meta name="description" content="A wireless speaker in seven parts and four screws. Every part is sold on its own. An invented product with sample prices.">
+<meta name="description" content="A wireless speaker in seven parts, fixed with one kind of screw. Every part is sold on its own. An invented product with sample prices.">
 <meta name="theme-color" content="#0b3a9e">
 <link rel="preload" href="fonts/familjengrotesk.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -23,11 +23,12 @@ p{margin:0}
 .skip{position:absolute;left:-999px}.skip:focus{left:1rem;top:1rem;z-index:20;background:var(--cream);color:var(--ink);padding:.75rem 1rem}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
-nav{position:absolute;inset:0 0 auto;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.9rem var(--edge)}
+nav{position:absolute;inset:0 0 auto;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.9rem var(--edge);background:linear-gradient(#04153f99,#04153f00)}
 nav>a{font-size:1.5rem;font-weight:700;letter-spacing:-.045em;text-decoration:none;padding:.4rem 0}
 nav ul{display:flex;gap:clamp(.9rem,2.4vw,2.2rem);list-style:none;margin:0;padding:0}
 nav li a{display:block;padding:.7rem 0;text-decoration:none}nav li a:hover{text-decoration:underline}
 
+.film{position:relative;background:var(--night)}
 .hero{position:relative;height:max(100svh,40rem);max-height:62.5vw;min-height:40rem;background:var(--cobalt)}
 .hero picture img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:70% 55%}
 .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#062a7ee0 0,#062a7e99 30%,#062a7e00 52%);pointer-events:none}
@@ -48,27 +49,41 @@ legend{padding:0;margin-bottom:.5rem}
 .btn{display:inline-flex;align-items:center;min-height:52px;padding:0 1.6rem;border:0;border-radius:4px;background:var(--tomato);color:var(--ink);font:600 1.0625rem "Familjen",system-ui,sans-serif;text-decoration:none;cursor:pointer}
 .btn:hover{background:#ff8766}
 
-/* exploded view */
-.apart{background:var(--night);position:relative}
-.stage{position:relative;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:.5rem;padding:clamp(1.5rem,4vh,3rem) var(--edge);overflow:clip;background:var(--night)}
-.stage header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:1rem 3rem;position:relative;z-index:1}
-.stage header p{max-width:24rem;color:var(--quiet)}
-.view{position:relative;display:grid;place-items:center;container-type:size;min-height:18rem}
-@media (min-width:861px){.view{position:static;container-type:normal}.apart{container-type:normal}.stage{min-height:max(40rem,100svh)}.frame{position:absolute;inset:0;margin:auto}.stage header,.ledger{position:relative;z-index:1}.view{z-index:0}.ledger{align-self:end}}
-.frame{position:relative;width:min(100cqw,133.333cqh);aspect-ratio:4/3}
-@media (min-width:861px){.frame{width:min(100vw,118vh);inset:0 0 10vh}.stage .ledger::before{content:"";position:absolute;inset:-2.5rem -100vw -100vh;z-index:-1;background:linear-gradient(#04153f00,#04153fe6 2.5rem,#04153f)}}
-.now{display:none}
-.frame img,.frame canvas{position:absolute;inset:0;width:100%;height:100%}
-.frame canvas{display:none}.frame.live canvas{display:block}.frame.live img{visibility:hidden}
-.mark{position:absolute;translate:-50% -50%;width:1.7rem;height:1.7rem;border-radius:50%;background:var(--cream);color:var(--ink);font-weight:700;font-size:.9rem;display:grid;place-items:center;transition:opacity .3s,scale .3s}
+/* exploded view. Still picture by default; .film.run pins it over the hero as one shot */
+.apart{position:relative;background:var(--night);padding:clamp(2.5rem,7vh,5rem) 0 2.5rem}
+.apart header,.ledger,.now{padding-inline:var(--edge)}
+.apart header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:1rem 3rem}
+.apart header p{max-width:24rem;color:var(--quiet)}
+.view{position:relative;max-width:90rem;margin:1.5rem auto}
+.view img{width:100%}
+.view canvas,.now,.run .view picture{display:none}
+.mark{position:absolute;translate:-50% -50%;min-width:1.7rem;height:1.7rem;padding:0 .3rem;border-radius:1rem;background:var(--cream);color:var(--ink);font-weight:700;font-size:.9rem;display:grid;place-items:center;transition:opacity .3s,scale .3s}
 .mark.off{opacity:0;scale:.4}
-.ledger{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(8,1fr);column-gap:1rem}
-.ledger li{border-top:2px solid #6f86c4;padding-top:.6rem;line-height:1.25;transition:border-color .3s,color .3s}
+.mark:first-of-type{translate:-50% -135%}     /* the screws are smaller than their label */
+.ledger{list-style:none;margin:0;display:grid;grid-template-columns:repeat(8,1fr);column-gap:1rem}
+.ledger li{border-top:2px solid #6f86c4;padding-top:.6rem;line-height:1.25;transition:border-color .3s}
 .ledger b{display:block;font-weight:600;font-size:1.05rem}
 .ledger span{display:block;color:var(--quiet);font-variant-numeric:tabular-nums}
 .ledger li.out{border-color:var(--tomato)}
-.apart.run{height:420vh}
-.apart.run .stage{position:sticky;top:0;height:100vh;height:100svh}
+
+.film.run{display:grid;height:540vh}
+.run>section{grid-area:1/1;align-self:start;position:sticky;top:0;height:100vh;height:100svh;min-height:0;max-height:none}
+.run .hero{display:block;overflow:hidden}
+.run .hero::after{display:block}
+.run .hero picture{position:static;display:contents}
+.run .pitch{height:100%;width:min(47%,40rem);padding:5rem 0 clamp(1.25rem,5vh,3.5rem) var(--edge);background:none;opacity:var(--pitch,1)}
+.run .apart{z-index:1;padding:0;background:none;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;visibility:hidden}
+.run .apart.on{visibility:visible}
+.run .view{position:absolute;inset:0;margin:0;max-width:none;opacity:var(--shot,0)}
+.run .view canvas{display:block;width:100%;height:100%}
+.run .view::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;opacity:var(--ui,0);background:linear-gradient(#04153fcc,#04153f00 24%,#04153f00 72%,#04153fe6 90%)}
+.run .apart header,.run .ledger,.run .now{position:relative;z-index:2;opacity:var(--ui,0)}
+.run .apart header{flex-direction:column;align-items:flex-start;gap:.8rem;padding-top:clamp(1.25rem,4vh,3rem)}
+.run .apart h2{font-size:clamp(2.3rem,min(5.4vw,9vh),5rem);max-width:5.4em}
+.run .apart header p{max-width:16rem;font-size:.95rem}
+.run .mark{z-index:2}
+@media (max-height:760px){.run .apart header p{display:none}.run .ledger{font-size:.8rem;line-height:1.1}.run .ledger b{font-size:.85rem;display:inline;margin-right:.4em}.run .ledger span{display:inline}.run .ledger li{padding-top:.35rem}.run .view::after{background:linear-gradient(#04153fcc,#04153f00 24%,#04153f00 84%,#04153fe6 95%)}}
+.run .ledger{margin-top:auto;padding-bottom:clamp(1rem,3vh,2.25rem)}
 
 .mesh{position:relative;background:#3a0b06}
 .mesh img{width:100%;height:min(100svh,66.4vw);min-height:30rem;object-fit:cover;object-position:35% 50%}
@@ -123,7 +138,7 @@ figure svg text{fill:var(--ink);stroke:none;text-anchor:middle}
 .order .btn{background:var(--ink);color:var(--cream)}.order .btn:hover{background:#1b2c5c}
 .order output{display:block;min-height:1.6em;font-weight:700}
 .total{font-size:2.5rem;font-weight:700;letter-spacing:-.04em;font-variant-numeric:tabular-nums;line-height:1.1}
-.order picture img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:4px}
+.order picture img{width:100%;aspect-ratio:4/5;object-fit:cover;object-position:50% 25%;border-radius:4px}
 
 footer{padding:3.5rem var(--edge) 4rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:2rem 3rem;color:var(--quiet)}
 footer b{display:block;color:var(--cream);margin-bottom:.4rem}
@@ -139,22 +154,30 @@ footer>p{grid-column:1/-1;border-top:1px solid #3a4f8c;padding-top:1.25rem}
   .hero::after{display:none}
   .hero picture{order:-1;display:block;aspect-ratio:4/3;position:relative;max-height:75svh;width:100%}
   .hero picture img{object-position:68% 50%}
-  nav{background:linear-gradient(#04153fcc,#04153f00)}
   .pitch{width:auto;height:auto;padding:1.75rem var(--edge) 2.5rem;background:var(--cobalt)}
 }
-@media (max-width:860px){
-  .apart:not(.run) .view{display:block;container-type:inline-size;min-height:0}
+@media (max-aspect-ratio: 4/5) {
+  .hero picture{aspect-ratio:4/5;max-height:none}
+  .hero picture img{object-position:50% 35%}
+  .view{max-width:32rem}
+  .run .hero::after{background:linear-gradient(#062a7e00 46%,#062a7ecc 62%,#062a7ef2)}
+  .run .hero picture img{object-position:50% 35%}
+  .run .pitch{width:100%;gap:.7rem;padding:4rem var(--edge) 1.25rem}
+  .run h1{font-size:clamp(2.5rem,11vw,5rem)}
+  .run .pitch>p{font-size:1rem;line-height:1.4}
+  .run .price{font-size:2.25rem}
+  .run .view{max-width:none}
+  .run .view::after{background:linear-gradient(#04153fcc,#04153f00 22%,#04153f00 85%,#04153fe6 95%)}
+  .run .apart header p{display:none}
+  .run .apart h2{font-size:clamp(1.9rem,7.5vw,3rem);max-width:none}
+  .run .now{display:flex;align-items:baseline;gap:.8rem;margin-top:.35rem;font-size:1.15rem;font-weight:600;font-variant-numeric:tabular-nums}
+  .run .apart header+.now{margin-bottom:auto}
+  .run .mark{min-width:1.4rem;height:1.4rem;font-size:.75rem}
 }
+@media (min-width:700px) and (max-aspect-ratio: 4/5){.run .ledger{grid-template-columns:repeat(8,1fr);column-gap:.6rem;font-size:.8rem}.run .ledger b{font-size:.82rem}}
 @media (max-width:700px){
   nav ul li:not(:last-child):not(:first-child){display:none}
-  .hero picture{aspect-ratio:4/5;max-height:none}
-  .hero picture img{object-position:50% 50%}
-  .stage{padding-inline:.9rem}.stage header p{display:none}.stage h2{font-size:2.3rem}
-  .view{min-height:0;margin-inline:-.9rem}
-  .frame{width:125cqw;justify-self:start;margin-left:-20cqw}
-  .apart.run .stage{grid-template-rows:auto auto minmax(0,1fr) auto}
-  .apart.run .now{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid #3a4f8c;padding-top:.7rem;font-size:1.5rem;font-weight:600;font-variant-numeric:tabular-nums}
-  .mark{width:1.35rem;height:1.35rem;font-size:.75rem}
+  .mark{min-width:1.35rem;height:1.35rem;font-size:.75rem}
   .mesh img{height:30rem}.mesh div{position:static;width:auto;padding:1.75rem var(--edge) 2.5rem;background:none}
   .room>picture img{aspect-ratio:4/5;object-fit:cover;object-position:52% 50%}
   .room p{position:static;padding:1.5rem var(--edge) 2rem;max-width:none;text-shadow:none}
@@ -176,10 +199,11 @@ footer>p{grid-column:1/-1;border-top:1px solid #3a4f8c;padding-top:1.25rem}
 </nav>
 <main id="main">
 
+<div class="film">
 <section class="hero" aria-labelledby="h">
   <div class="pitch">
     <h1 id="h">Four screws and it is open.</h1>
-    <p>Oddwell Seven is a wireless speaker made of seven parts. One screwdriver, in the box, takes all of it apart. Every part is sold on its own.</p>
+    <p>Oddwell Seven is a wireless speaker in seven parts, all fixed with one kind of screw. The screwdriver is in the box. Every part is sold on its own.</p>
     <fieldset class="finish">
       <legend>Finish: <span data-name>Tomato</span></legend>
       <div class="swatches">
@@ -195,36 +219,36 @@ footer>p{grid-column:1/-1;border-top:1px solid #3a4f8c;padding-top:1.25rem}
     </div>
   </div>
   <picture data-finish>
-    <source media="(max-width:700px)" srcset="images/tall-tomato.webp" width="720" height="900">
+    <source media="(max-aspect-ratio: 4/5)" srcset="images/tall-tomato.webp" width="720" height="1280">
     <img src="images/hero-tomato.webp" srcset="images/hero-tomato-s.webp 960w, images/hero-tomato.webp 1600w" sizes="100vw" width="1600" height="1000" fetchpriority="high" alt="Oddwell Seven in Tomato: a round drum speaker with a punched steel grille, a brushed front ring held by four brass screws, a knurled brass dial on top and an oak cradle.">
   </picture>
 </section>
 
 <section class="apart" id="parts" aria-labelledby="ph">
-  <div class="stage">
-    <header>
-      <h2 id="ph">It comes apart.</h2>
-      <p>No glue and no clips. The parts come off in this order, and go back the other way. Shown in Tomato, sample spare prices.</p>
-    </header>
-    <p class="now" aria-hidden="true"><span></span><span></span></p>
-    <div class="view">
-      <div class="frame">
-        <img src="images/seq-39.webp" srcset="images/seq-s-39.webp 560w, images/seq-39.webp 960w" sizes="(max-width:700px) 100vw, 75vw" width="960" height="720" loading="lazy" alt="Exploded view of the speaker: four screws, grille, front ring, cone, dial, battery, drum body and oak cradle, each floating apart.">
-        <canvas aria-hidden="true"></canvas>
-      </div>
-    </div>
-    <ol class="ledger">
-      <li><b>1 Screws</b><span>£3 for 4</span></li>
-      <li><b>2 Grille</b><span>£14</span></li>
-      <li><b>3 Ring</b><span>£19</span></li>
-      <li><b>4 Cone</b><span>£24</span></li>
-      <li><b>5 Dial</b><span>£16</span></li>
-      <li><b>6 Battery</b><span>£29</span></li>
-      <li><b>7 Body</b><span>£45</span></li>
-      <li><b>8 Cradle</b><span>£22</span></li>
-    </ol>
+  <header>
+    <h2 id="ph">It comes apart.</h2>
+    <p>No glue and no clips. The parts come off in this order, and go back the other way. Shown in Tomato, sample spare prices.</p>
+  </header>
+  <p class="now" aria-hidden="true"><span></span><span></span></p>
+  <div class="view">
+    <picture>
+      <source media="(max-aspect-ratio: 4/5)" srcset="images/seq-t-29.webp" width="720" height="1280">
+      <img src="images/seq-39.webp" width="1440" height="900" loading="lazy" alt="Exploded view of the speaker: four screws, grille, front ring, cone, dial, battery, drum body and oak cradle, each floating apart.">
+    </picture>
+    <canvas aria-hidden="true"></canvas>
   </div>
+  <ol class="ledger">
+    <li><b>Screws ×4</b><span>£3 a set</span></li>
+    <li><b>1 Grille</b><span>£14</span></li>
+    <li><b>2 Ring</b><span>£19</span></li>
+    <li><b>3 Cone</b><span>£24</span></li>
+    <li><b>4 Dial</b><span>£16</span></li>
+    <li><b>5 Battery</b><span>£29</span></li>
+    <li><b>6 Body</b><span>£45</span></li>
+    <li><b>7 Cradle</b><span>£22</span></li>
+  </ol>
 </section>
+</div>
 
 <section class="mesh" aria-labelledby="mh">
   <picture><img src="images/grille.webp" srcset="images/grille-s.webp 700w, images/grille.webp 1400w" sizes="100vw" width="1400" height="930" loading="lazy" alt="Close view of the punched steel grille, a brushed ring and one brass cross-head screw."></picture>
@@ -355,7 +379,7 @@ footer>p{grid-column:1/-1;border-top:1px solid #3a4f8c;padding-top:1.25rem}
     </form>
   </div>
   <picture data-finish>
-    <img src="images/tall-tomato.webp" width="720" height="900" loading="lazy" alt="Oddwell Seven in Tomato on a cobalt background.">
+    <img src="images/tall-tomato.webp" width="720" height="1280" loading="lazy" alt="Oddwell Seven in Tomato on a cobalt background.">
   </picture>
 </section>
 </main>
@@ -395,7 +419,7 @@ footer>p{grid-column:1/-1;border-top:1px solid #3a4f8c;padding-top:1.25rem}
     total();
     // swap only once the new picture is in, so there is never a blank frame
     const next = new Image();
-    next.src = `images/${matchMedia('(max-width:700px)').matches ? `tall-${f}` : `hero-${f}`}.webp`;
+    next.src = `images/${matchMedia('(max-aspect-ratio: 4/5)').matches ? `tall-${f}` : `hero-${f}`}.webp`;
     next.decode().catch(() => {}).then(() => { if (mine === wanted) $$('picture[data-finish]').forEach(p => swap(p, f)); });
   };
   $$('input[name=hf],input[name=of]').forEach(i => i.addEventListener('change', () => choose(i.value)));
@@ -409,14 +433,13 @@ footer>p{grid-column:1/-1;border-top:1px solid #3a4f8c;padding-top:1.25rem}
 
   // ---------- numbers over the pictures ----------
   // positions in per cent, printed by scene.py
-  const SEQ = {grille:[79.4,37.5],screws:[93.6,40],ring:[68,65.5],cone:[56.4,33.5],dial:[41.7,9.7],battery:[23.2,34.3],body:[41,59.5],base:[51.6,67.3]};
   const FLAT = {screws:[5.4,16.2],grille:[29.6,16.2],ring:[53.7,16.2],cone:[77.8,16.2],dial:[4,51.1],battery:[28.9,51.1],body:[53.8,51.1],base:[78.7,51.1]};
   const TALL = {screws:[21.7,11.2],grille:[54.4,11.2],ring:[21,28.1],cone:[54.5,28.1],dial:[20.4,46],battery:[54.6,46],body:[19.7,64.6],base:[54.7,64.6]};
   const ORDER = ['screws', 'grille', 'ring', 'cone', 'dial', 'battery', 'body', 'base'];
-  const START = [.06, .2, .3, .4, .5, .6, .68, .68];
+  const START = [.04, .14, .24, .34, .44, .52, .62, .62];
   const dot = (n, [x, y]) => {
     const s = document.createElement('span');
-    s.className = 'mark'; s.textContent = n + 1; s.style.left = x + '%'; s.style.top = y + '%';
+    s.className = 'mark'; s.textContent = n || '×4'; s.style.left = x + '%'; s.style.top = y + '%';
     return s;
   };
   const lay = $('[data-lay]'), narrow = matchMedia('(max-width:700px)');
@@ -426,63 +449,113 @@ footer>p{grid-column:1/-1;border-top:1px solid #3a4f8c;padding-top:1.25rem}
   };
   narrow.addEventListener('change', placeLay); placeLay();
 
-  // ---------- the exploded view ----------
-  const sec = $('.apart'), frame = $('.frame'), cv = $('canvas', frame), ctx = cv.getContext('2d'), items = $$('.ledger li');
-  const marks = ORDER.map((k, i) => { const d = dot(i, SEQ[k] || [50, 50]); frame.append(d); return d; });
-  const calm = matchMedia('(prefers-reduced-motion: reduce)');
-  const N = 40;
-  let shots = [], raf = 0, shown = -1, loaded = false;
-
-  const progress = () => {
-    const r = sec.getBoundingClientRect(), run = r.height - innerHeight;
-    // hold the assembled and the finished view for a moment at each end
-    return Math.min(1, Math.max(0, (-r.top / run - .06) / .82));
+  // ---------- the hero and the exploded view, one shot ----------
+  const film = $('.film'), sec = $('.apart'), view = $('.view'), cv = $('canvas', view), ctx = cv.getContext('2d'), items = $$('.ledger li');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)'), upright = matchMedia('(max-aspect-ratio: 4/5)');
+  // focus: where the cover crop holds on to, at the first and the last frame (matches the hero's object-position)
+  const SETS = {
+    wide: { n: 40, src: 'seq-', from: [.7, .55], to: [.5, .5], at: {grille:[69.3,40.3],screws:[85.6,36.9],ring:[59.7,72.5],cone:[49.6,34.9],dial:[37.2,14],battery:[21.8,34.8],body:[36.6,64.2],base:[47.5,73]} },
+    tall: { n: 30, src: 'seq-t-', from: [.5, .35], to: [.5, .25], at: {grille:[66.3,21.9],screws:[82.7,11.7],ring:[59.7,49.3],cone:[52.7,42],dial:[27.9,31.3],battery:[20.6,61.3],body:[43.1,63.6],base:[58.5,80]} }
   };
+  let set, shots = [], marks = [], raf = 0, painted = '';
+
+  const clamp = v => Math.min(1, Math.max(0, v));
+  const running = () => film.classList.contains('run');
+  const runLength = () => film.offsetHeight - sec.offsetHeight;
+
+  const still = () => { // still picture: numbers sit straight on it, in per cent
+    marks.forEach((m, i) => { const at = set.at[ORDER[i]]; m.style.left = at[0] + '%'; m.style.top = at[1] + '%'; m.classList.remove('off'); });
+    items.forEach(li => li.classList.add('out'));
+  };
+
   const draw = () => {
     raf = 0;
-    if (!sec.classList.contains('run')) return;
-    const p = progress(), want = Math.round(p * (N - 1));
-    let last = 0;
-    items.forEach((li, i) => { const out = p >= START[i]; li.classList.toggle('out', out); if (out) last = i; });
-    // on a phone, name the part that has just come off
-    const [a, b] = $$('.now span');
-    a.textContent = p >= START[0] ? $('b', items[last]).textContent : 'Scroll to open it';
-    b.textContent = p >= START[0] ? $('span', items[last]).textContent : '';
-    marks.forEach(m => m.classList.toggle('off', p < .97));
-    let i = want;
-    for (let d = 0; d < N; d++) {
-      if (shots[want - d]?.ok) { i = want - d; break; }
-      if (shots[want + d]?.ok) { i = want + d; break; }
+    if (!running()) return;
+    const p = clamp(-film.getBoundingClientRect().top / runLength());
+    const q = clamp((p - .1) / .78);                  // the teardown itself, held at both ends
+    const ui = clamp((p - .05) / .05);
+    film.style.setProperty('--pitch', 1 - clamp(p / .05));
+    film.style.setProperty('--shot', clamp((p - .005) / .045));
+    film.style.setProperty('--ui', ui);
+    sec.classList.toggle('on', p > .005);
+    $('.pitch').style.visibility = p >= .05 ? 'hidden' : '';
+
+    let last = -1;
+    items.forEach((li, i) => { const out = q >= START[i]; li.classList.toggle('out', out); if (out) last = i; });
+    const [a, b] = $$('.now span');                    // portrait: name the part that has just come off
+    a.textContent = last < 0 ? 'Keep scrolling' : $('b', items[last]).textContent;
+    b.textContent = last < 0 ? '' : $('span', items[last]).textContent;
+    marks.forEach(m => m.classList.toggle('off', q < .97));
+
+    const want = Math.round(q * (set.n - 1));
+    let i = -1;
+    for (let d = 0; d < set.n && i < 0; d++) i = shots[want - d]?.ok ? want - d : shots[want + d]?.ok ? want + d : -1;
+    if (i < 0) return;
+    const dpr = Math.min(devicePixelRatio, 1.5), w = Math.round(view.clientWidth * dpr), h = Math.round(view.clientHeight * dpr);
+    const im = shots[i];
+    // upright tablets are wider than the portrait frames: ease the picture back so nothing sits under the list
+    const back = upright.matches && w / h > .62 ? 1 - .16 * q : 1;
+    const k = Math.max(w / im.naturalWidth, h / im.naturalHeight) * back;
+    const fx = set.from[0] + (set.to[0] - set.from[0]) * q, fy = set.from[1] + (set.to[1] - set.from[1]) * q;
+    const x = (w - im.naturalWidth * k) * fx, y = (h - im.naturalHeight * k) * fy;
+    marks.forEach((m, n) => {
+      const at = set.at[ORDER[n]];
+      m.style.left = (x + at[0] / 100 * im.naturalWidth * k) / w * 100 + '%';
+      m.style.top = (y + at[1] / 100 * im.naturalHeight * k) / h * 100 + '%';
+    });
+    const key = [i, w, h, x, y].map(Math.round).join();
+    if (key === painted) return;
+    painted = key;
+    if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+    const dw = im.naturalWidth * k, dh = im.naturalHeight * k;
+    ctx.drawImage(im, x, y, dw, dh);
+    if (x > 0) { // the seamless is plain at both edges, so carry it out to the sides of the screen
+      ctx.drawImage(im, 0, 0, 1, im.naturalHeight, 0, y, x + 1, dh);
+      ctx.drawImage(im, im.naturalWidth - 1, 0, 1, im.naturalHeight, x + dw - 1, y, w - x - dw + 1, dh);
     }
-    if (!shots[i]?.ok || i === shown) return;
-    shown = i;
-    cv.width = shots[i].naturalWidth; cv.height = shots[i].naturalHeight;
-    ctx.drawImage(shots[i], 0, 0);
-    frame.classList.add('live');
   };
   const wake = () => { if (!raf) raf = requestAnimationFrame(draw); };
+
+  // coarse to fine: both ends, then every 8th, 4th, 2nd, then the rest, four at a time
   const load = () => {
-    if (loaded) return;
-    loaded = true;
-    const small = frame.clientWidth * Math.min(devicePixelRatio, 2) <= 800 ? 's-' : '';
-    for (let i = 0; i < N; i++) {
-      const im = new Image();
-      im.onload = () => { im.ok = true; shown = -1; wake(); };
-      im.src = `images/seq-${small}${String(i).padStart(2, '0')}.webp`;
-      shots[i] = im;
-    }
+    const mine = set, list = shots = [], seen = new Set([0, mine.n - 1]);
+    for (const step of [8, 4, 2, 1]) for (let i = 0; i < mine.n; i += step) seen.add(i);
+    const queue = [...seen];
+    const next = () => {
+      if (list !== shots || !queue.length) return;
+      const i = queue.shift(), im = new Image();
+      im.onload = () => { im.ok = true; painted = ''; wake(); next(); };
+      im.onerror = next;
+      im.src = `images/${mine.src}${String(i).padStart(2, '0')}.webp`;
+      list[i] = im;
+    };
+    for (let c = 0; c < 4; c++) next();
   };
-  const near = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting) && sec.classList.contains('run')) load(); }, { rootMargin: '100% 0px' });
+
   const mode = () => {
-    const run = !calm.matches && innerHeight >= 540;
-    sec.classList.toggle('run', run);
-    if (run) { near.unobserve(sec); near.observe(sec); shown = -1; wake(); }
+    const now = SETS[upright.matches ? 'tall' : 'wide'];
+    const run = !calm.matches && innerHeight >= (upright.matches ? 700 : 560);
+    const changed = now !== set;
+    set = now;
+    film.classList.toggle('run', run);
+    if (changed) {
+      marks.forEach(m => m.remove());
+      marks = ORDER.map((k, i) => { const d = dot(i, set.at[k] || [50, 50]); view.append(d); return d; });
+      shots = [];
+    }
+    painted = '';
+    if (run) { if (!shots.length) load(); wake(); }
     else {
-      frame.classList.remove('live');
-      items.forEach(li => li.classList.add('out'));
-      marks.forEach(m => m.classList.remove('off'));
+      still(); sec.classList.remove('on'); $('.pitch').style.visibility = '';
+      film.removeAttribute('style');
     }
   };
+  // the parts link goes to the finished teardown when the two views are pinned together
+  $$('a[href="#parts"]').forEach(a => a.addEventListener('click', e => {
+    if (!running()) return;
+    e.preventDefault();
+    scrollTo(0, film.getBoundingClientRect().top + scrollY + runLength() * .9);
+  }));
   addEventListener('scroll', wake, { passive: true });
   addEventListener('resize', mode);
   calm.addEventListener('change', mode);

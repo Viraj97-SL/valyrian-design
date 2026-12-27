@@ -4,7 +4,7 @@
   python scene.py --shot seq  --frames all --out renders             the exploded-view sequence
   python scene.py --pack renders                                     PNG renders to the WebP files in images/
 
-Shots: hero, herotall, seq, grille, dial, room, flat, flattall. 1 unit = 100 mm.
+Shots: hero, herotall, seq, seqtall, grille, dial, room, flat, flattall. 1 unit = 100 mm.
 """
 import bpy, bmesh, math, sys, os, json, random
 from mathutils import Vector, Matrix, noise as mnoise
@@ -14,37 +14,27 @@ argv = sys.argv[1:]
 def arg(n, d):
     return type(d)(argv[argv.index('--' + n) + 1]) if '--' + n in argv else d
 HERE = os.path.dirname(os.path.abspath(__file__))
-SEQ_N = 40
+SEQ_N, TALL_N = 40, 30
 FINISH = {'tomato': (.70, .060, .022), 'saffron': (.82, .39, .012), 'chalk': (.66, .62, .53), 'graphite': (.050, .054, .060)}
 COBALT = (.012, .045, .42)
-NIGHT = (4, 21, 63)                    # --night in index.html
 
 # ------------------------------------------------------------------ packing
 def pack(src):
     from PIL import Image
     import numpy as np
     out = os.path.join(HERE, 'images'); os.makedirs(out, exist_ok=True)
-    def melt(im):
-        """Sink the edges of a sequence frame into the page colour, so no rectangle shows."""
-        def ramp(n, a, b):
-            t = np.minimum(np.linspace(0, 1, n) / a, np.linspace(1, 0, n) / b).clip(0, 1)
-            return t * t * (3 - 2 * t)
-        mask = np.outer(ramp(im.height, .26, .24), ramp(im.width, .24, .14))
-        mix = np.asarray(im, float) * mask[..., None] + np.array(NIGHT, float) * (1 - mask[..., None])
-        return Image.fromarray(np.rint(mix).astype(np.uint8))
     def save(png, name, w, q):
         im = Image.open(png).convert('RGB')
-        if name.startswith('seq'): im = melt(im)
         if w < im.width: im = im.resize((w, round(im.height * w / im.width)), Image.LANCZOS)
         im.save(os.path.join(out, name + '.webp'), 'WEBP', quality=q, method=6)
     for f in FINISH:
         save(f'{src}/hero-{f}.png', f'hero-{f}', 1600, 74); save(f'{src}/hero-{f}.png', f'hero-{f}-s', 960, 70)
-        save(f'{src}/herotall-{f}.png', f'tall-{f}', 720, 72)
+        save(f'{src}/herotall-{f}.png', f'tall-{f}', 720, 70)
     for n, w, s, q in (('grille', 1400, 700, 70), ('dial', 1000, 560, 74), ('room', 1500, 720, 72), ('flat', 1600, 960, 74)):
         save(f'{src}/{n}.png', n, w, q); save(f'{src}/{n}.png', n + '-s', s, q - 4)
     save(f'{src}/flattall.png', 'flat-tall', 720, 72)
-    for i in range(SEQ_N):
-        save(f'{src}/seq-{i:02d}.png', f'seq-{i:02d}', 960, 66); save(f'{src}/seq-{i:02d}.png', f'seq-s-{i:02d}', 560, 62)
+    for i in range(SEQ_N): save(f'{src}/seq-{i:02d}.png', f'seq-{i:02d}', 1440, 62)
+    for i in range(TALL_N): save(f'{src}/seqtall-{i:02d}.png', f'seq-t-{i:02d}', 720, 62)
     total = sum(os.path.getsize(os.path.join(out, f)) for f in os.listdir(out))
     print('images', len(os.listdir(out)), 'files', round(total / 1024), 'KB')
 
@@ -52,8 +42,7 @@ if '--pack' in argv:
     pack(argv[argv.index('--pack') + 1]); sys.exit()
 
 SHOT = arg('shot', 'hero'); FIN = arg('finish', 'tomato'); OUT = arg('out', 'renders'); FRAMES = arg('frames', 'all')
-TALL = SHOT in ('herotall', 'flattall')
-SIZE = {'hero': (1600, 1000), 'herotall': (720, 900), 'seq': (960, 720), 'grille': (1400, 930), 'dial': (1000, 1150),
+SIZE = {'hero': (1600, 1000), 'herotall': (720, 1280), 'seq': (1440, 900), 'seqtall': (720, 1280), 'grille': (1400, 930), 'dial': (1000, 1150),
         'room': (1500, 1000), 'flat': (1600, 1060), 'flattall': (720, 1270)}[SHOT]
 W, H = arg('w', SIZE[0]), arg('h', SIZE[1]); SPP = arg('spp', 56)
 random.seed(7)
@@ -123,7 +112,26 @@ paper = mat('cone paper', (.105, .092, .078), .66, bump=.005, bscale=48, vary=.3
 cell = mat('cell wrap', (.028, .030, .034), .34, bump=.0005, bscale=40, coat=.3, rvary=.08)
 label = mat('label', (.66, .63, .55), .6, bump=.0006, bscale=200)
 ink = mat('ink', (.02, .02, .022), .5)
-oak = wood('oak', (.075, .030, .011), (.36, .19, .078), (.45, .9, 8))
+def fine_oak():
+    m = bpy.data.materials.new('oak'); m.use_nodes = True; t = m.node_tree; b = t.nodes['Principled BSDF']
+    tc = t.nodes.new('ShaderNodeTexCoord')
+    def grain(scale, detail):
+        mp = t.nodes.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = scale; t.links.new(tc.outputs['Object'], mp.inputs[0])
+        n = t.nodes.new('ShaderNodeTexNoise'); t.links.new(mp.outputs[0], n.inputs['Vector'])
+        n.inputs['Scale'].default_value = 1; n.inputs['Detail'].default_value = detail; return n.outputs[0]
+    def mul(a, b_, k):
+        x = t.nodes.new('ShaderNodeMix'); x.data_type = 'FLOAT'; x.inputs[0].default_value = k
+        t.links.new(a, x.inputs[2]); t.links.new(b_, x.inputs[3]); return x.outputs[0]
+    lines = grain((.05, 1.0, 52), 1.0); pores = grain((9, 90, 210), 1); broad = grain((.1, .6, 9), 2)
+    v = mul(mul(lines, pores, .22), broad, .26)
+    r_ = t.nodes.new('ShaderNodeValToRGB'); t.links.new(v, r_.inputs[0]); e = r_.color_ramp.elements
+    e[0].position = .39; e[0].color = (.165, .100, .037, 1); e[1].position = .61; e[1].color = (.450, .312, .130, 1)
+    mid = e.new(.50); mid.color = (.310, .202, .082, 1)
+    t.links.new(r_.outputs[0], b.inputs['Base Color']); b.inputs['Roughness'].default_value = .46
+    bp = t.nodes.new('ShaderNodeBump'); bp.inputs['Distance'].default_value = .0022
+    t.links.new(pores, bp.inputs['Height']); t.links.new(bp.outputs[0], b.inputs['Normal'])
+    return m
+oak = fine_oak()
 red = mat('red lead', (.45, .02, .012), .45, bump=.0004, bscale=100)
 
 # ------------------------------------------------------------------ geometry
@@ -388,44 +396,68 @@ os.makedirs(OUT, exist_ok=True)
 # Scale note: f-numbers are chosen for a 100 mm unit, so they read lower than on a real lens.
 
 # ------------------------------------------------------------------ shots
-if SHOT in ('hero', 'herotall'):
-    speaker(); sweep(studio())
-    if SHOT == 'hero':
-        aim((0, .35, .98), -33, 13, 9.6, 85, .5, (-.3, -.05, 1.1), (-.175, .02))
+ease = lambda t: (lambda x: x * x * (3 - 2 * x))(max(0, min(1, t)))
+lerp = lambda a, b, t: tuple(x + (y - x) * t for x, y in zip(a, b))
+
+# (start, end, offset): each part leaves in the order a repairer would take it off
+WIDE_MOVE = {'screws': (.00, .42, (0, -2.75, 0)), 'grille': (.10, .60, (0, -2.05, 0)), 'ring': (.20, .70, (0, -1.38, 0)),
+             'cone': (.30, .80, (0, -.66, 0)), 'dial': (.40, .84, (0, 0, .34)), 'battery': (.48, .94, (0, 1.28, 0)),
+             'body': (.56, 1.0, (0, 0, 0)), 'base': (.56, 1.0, (0, 0, 0))}
+# portrait screens: a steep diagonal, front parts climbing to the top, the cradle left on the floor
+TALL_MOVE = {'screws': (.00, .42, (0, -1.6, 3.25)), 'grille': (.10, .60, (0, -1.4, 2.55)), 'ring': (.20, .70, (0, -.92, 1.62)),
+             'cone': (.30, .80, (0, -.42, .70)), 'dial': (.40, .84, (-.80, .20, 1.15)), 'battery': (.48, .94, (-.75, .95, -1.05)),
+             'body': (.56, 1.0, (0, 0, 0)), 'base': (.56, 1.0, (0, 0, 0))}
+
+def frame_at(p, tall):
+    """Camera for progress p. At p = 0 it is exactly the hero picture."""
+    q = ease((p - .02) / .93)
+    if tall:
+        aim(lerp((0, .35, 1.0), (0, -.1, 3.12), q), -30 - 3 * q, 13, 11.6 + 9.2 * q, 85, .5 + .8 * q, (-.3, -.05, 1.1) if q < .001 else lerp((-.3, -.05, 1.1), (0, -.2, 3.1), q), (0, -.17 + .165 * q))
     else:
-        aim((0, .35, 1.0), -30, 13, 11.6, 85, .5, (-.3, -.05, 1.1), (0, -.035))
+        aim(lerp((0, .35, .98), (0, -.62, 1.40), q), -33 - 20 * q, 13 + 2 * q, 9.6 + 6.0 * q, 85, .5 + .8 * q, lerp((-.3, -.05, 1.1), (0, 0, 1.4), q), (-.175 * (1 - q), .02 * (1 - q)))
+
+if SHOT in ('hero', 'herotall'):
+    speaker(); sweep(studio()); frame_at(0, SHOT == 'herotall')
     render(f'{OUT}/{SHOT}-{FIN}.png')
 
-elif SHOT == 'seq':
-    root, g = speaker(); sweep(studio(), back=6.5, radius=4)
-    area('wall wash', (-4, 1.5, 5.0), (1.5, 6.5, 1.8), 2.5, 2.5, 230, (.85, .9, 1))
+elif SHOT in ('seq', 'seqtall'):
+    tall = SHOT == 'seqtall'; n_frames = TALL_N if tall else SEQ_N
+    root, g = speaker(); sweep(studio())
     rest = {n: o.location.copy() for n, o in g.items()}
-    # (start, end, offset): each part leaves in the order a repairer would take it off
-    MOVE = {'screws': (.00, .42, (0, -2.75, 0)), 'grille': (.10, .60, (0, -2.05, 0)), 'ring': (.20, .70, (0, -1.38, 0)),
-            'cone': (.30, .80, (0, -.66, 0)), 'dial': (.40, .84, (0, 0, .62)), 'battery': (.48, .94, (0, 1.28, 0)),
-            'body': (.56, 1.0, (0, 0, .46)), 'base': (.56, 1.0, (0, 0, 0))}
-    ease = lambda t: (lambda x: x * x * (3 - 2 * x))(max(0, min(1, t)))
+    MOVE = TALL_MOVE if tall else WIDE_MOVE
+    lift_by = 1.5 if tall else .40
     anchors = {'grille': (0, -.06, .66), 'screws': (.51, -.08, .51), 'ring': (0, -.03, -.79), 'cone': (0, .03, .665),
                'dial': (0, 0, .23), 'battery': (0, .0, .33), 'body': (0, .55, -.80), 'base': (.66, .10, .08)}
-    frames = range(SEQ_N) if FRAMES == 'all' else [int(x) for x in FRAMES.split(',')]
+    # extra light for the small parts, linked to the product only, so the seamless stays as it is in the hero
+    bpy.context.view_layer.update()
+    product = bpy.data.collections.new('product')
+    for o in root.children_recursive:
+        if o.type in ('MESH', 'FONT'): product.objects.link(o)
+    reveal = []
+    for nm, loc, tgt, sx, sy, power, colr in (('reveal front', (-1.0, -6.0, 3.6), (0, -.5, 1.8), 2.0, 2.0, 280, (1, .96, .9)),
+                                              ('reveal left', (-5.0, 2.0, 3.0), (0, 1.0, 1.6), .6, 3.0, 240, (.85, .92, 1)),
+                                              ('reveal top', (1.0, -1.0, 7.0), (0, -.2, 2.0), 2.5, 1.0, 260, (1, .97, .92))):
+        li = area(nm, loc, tgt, sx, sy, 0, colr); li.light_linking.receiver_collection = product; reveal.append((li, power))
+    frames = range(n_frames) if FRAMES == 'all' else [int(x) for x in FRAMES.split(',')]
     for f in frames:
-        p = f / (SEQ_N - 1)
+        p = f / (n_frames - 1)
         for n, (a, b, d) in MOVE.items():
-            t = ease((p - a) / (b - a)); g[n].location = rest[n] + Vector(d) * t
-        # the body and everything still fixed to it rise off the cradle
-        lift = .46 * ease((p - .56) / .44)
-        for n in ('screws', 'grille', 'ring', 'cone', 'dial', 'battery'): g[n].location.z += lift
-        for i, s in enumerate(g['screws'].children): s.rotation_euler.y = ease(p / .4) * 9 + i
-        q = ease((p - .02) / .93)
-        aim((0, .35 - .48 * q, 1.0 + .22 * q), -38 - 24 * q, 14 + 3 * q, 9.8 + 5.4 * q, 85, .9, (0, .2 - .5 * q, 1.2))
+            g[n].location = rest[n] + Vector(d) * ease((p - a) / (b - a))
+        lift = lift_by * ease((p - .50) / .50)       # the body and everything still fixed to it rise off the cradle
+        for n in ('screws', 'grille', 'ring', 'cone', 'dial', 'battery', 'body'): g[n].location.z += lift
+        for i, s_ in enumerate(g['screws'].children):
+            s_.rotation_euler.y = ease(p / .4) * 9 + i
+        spread = 1 + .48 * ease(p / .42); g['screws'].scale = (spread, 1, spread)     # clear of the grille's outline
+        for s_ in g['screws'].children: s_.scale = (1.05, 1.05, 1.05)
+        for li, power in reveal: li.data.energy = power * ease((p - .15) / .75)
+        frame_at(p, tall)
         bpy.context.view_layer.update()
-        if f == SEQ_N - 1:
+        if f == n_frames - 1:
             pos = {}
             for n, a in anchors.items():
                 v = world_to_camera_view(sc, co, g[n].matrix_world @ Vector(a)); pos[n] = [round(v.x * 100, 1), round((1 - v.y) * 100, 1)]
-            json.dump(pos, open(f'{OUT}/anchors.json', 'w'))
-            print('ANCHORS', json.dumps(pos))
-        render(f'{OUT}/seq-{f:02d}.png')
+            print('ANCHORS', SHOT, json.dumps(pos))
+        render(f'{OUT}/{SHOT}-{f:02d}.png')
 
 elif SHOT == 'grille':
     speaker(); sweep(studio(k=.55))
