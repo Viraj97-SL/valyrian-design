@@ -158,3 +158,14 @@ def window_gobo(sundir,height=9.0,cx=720,cy=450,w=1500,h=900,bars=(2,2),bar=38,r
 
 def render(out):
     sc.render.image_settings.file_format='PNG'; sc.render.filepath=out; bpy.ops.render.render(write_still=True)
+
+def canvas(w,h,scale=1.0,transparent=True):
+    """reframe: the picture is w x h px (100 px = 1 unit), origin top left; transparent film for sprites"""
+    global W,H
+    W,H=w,h; co=sc.camera; co.data.sensor_fit='HORIZONTAL'; co.location=(0,0,w/100*135/36)
+    sc.render.resolution_x=int(w*scale); sc.render.resolution_y=int(h*scale); sc.render.film_transparent=transparent
+    sc.render.image_settings.color_mode='RGBA' if transparent else 'RGB'
+def catcher(z=0):
+    o=prism([(-30,-30),(30,-30),(30,30),(-30,30)],z-.02,z,M('c','#808080',1).m,0); o.is_shadow_catcher=True; return o
+def render2(out):
+    sc.render.image_settings.file_format='PNG'; sc.render.filepath=out; bpy.ops.render.render(write_still=True)

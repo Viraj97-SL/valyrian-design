@@ -1,0 +1,33 @@
+{
+ "id": "queue-ticket",
+ "title": "Queue ticket",
+ "category": "Call to action",
+ "job": "Joining a waiting list",
+ "what": "A red enamel ticket dispenser on white glazed tiles in dappled light. Pull, and the paper feeds out carrying the number your server returned, then tears off with a ragged, fibrous edge.",
+ "touch": "Press the enamel button for a ticket. Press again, or drag the paper down, to tear it off.",
+ "tech": "Path-traced tiles, dispenser, enamel notice and button, paper fed by your callback, a ragged tear made once and shared by both halves, no library",
+ "tags": [
+  "call to action",
+  "waiting list",
+  "queue",
+  "ticket",
+  "enamel",
+  "tear",
+  "paper"
+ ],
+ "files": [
+  "queue-ticket.js",
+  "cta-kit.js",
+  "tiles.webp",
+  "dispenser.webp",
+  "paper.webp",
+  "board.webp",
+  "button.webp",
+  "antonio.woff2",
+  "antonio-OFL.txt",
+  "dmsans.woff2",
+  "dmsans-OFL.txt"
+ ],
+ "size_kb": 186,
+ "prompt": "Build the last section of a website as a call to action for a waiting list: a ticket dispenser on a tiled wall that gives a real number.\n\nPICTURE. A straight-on photograph. White glazed metro tiles with slightly uneven faces and grey grout, lit by sun through leaves whose dappled shadow falls only on the right of the wall, well away from any words. A round red enamel dispenser with a chrome ring, a cream enamel face, a chrome wall plate with brass screws and a slotted mouth. Beside it an enamel notice board with a steel rim and four brass screws, and a red enamel pill button in a steel bezel. Path trace the tiles, dispenser, notice, button and a sheet of buff ticket paper, and export WebP. The notice is a nine-slice so it grows with the words.\n\nWORDS. All live HTML: headline in a condensed sign face, the reason, the doubt answered (cost, how to give up a place), the button, the dispenser face and the ticket.\n\nBEHAVIOUR. The client supplies onTake(), returning a number, or { number, note }, or a promise of either. There is no number anywhere in the component. While waiting, blank paper creeps out a third of the way. When the number arrives it is printed and the rest feeds through, juddering slightly like a stepper motor, and the face shows the same number. An empty or missing answer is an error: the paper goes back and nobody is told they joined. Once fed, the button becomes Tear it off; the paper can also be dragged down, resisting for a few pixels and giving at about 64. The tear is one random ragged line: a clip path on the ticket, the matching stub left at the mouth, and about ninety fine loose fibres. The torn ticket drops a little, turns five degrees and keeps its number readable.\n\nCONTROL. States idle, busy, done, error, closed, announced, with the number read out. Keyboard works throughout, focus is visible, targets are at least 44 px, text at least 4.5 to 1. One animation loop that rests. Under reduced motion the paper appears at once. Stack below 880 px with the notice first. Provide take(), tear(), reset() and destroy()."
+}

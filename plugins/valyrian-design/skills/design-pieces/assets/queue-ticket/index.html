@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Queue ticket</title>
+<style>html,body{margin:0;background:#d9d5ca}#stage>.cta{min-height:100vh;display:grid;align-content:center}</style>
+</head>
+<body>
+<main id="stage"></main>
+<script type="module">
+  import { mount } from './queue-ticket.js';
+  // Sample class. The demo stands in for your server: the number is counted here only to show the ticket.
+  const q = new URLSearchParams(location.search);
+  let last = 17;
+  const queue = mount(document.getElementById('stage'), {
+    headline: 'Take a number for the autumn class', reason: 'Twelve wheels, one evening a week. When a seat comes free we email the lowest number first.',
+    doubt: 'Joining the list costs nothing, and you can give up your number at any time. Sample class.',
+    labels: { done: 'Demo only: you are not on a real list. Your sample number is {number}.' },
+    onTake: () => new Promise((done, fail) => setTimeout(() => (q.has('fail') ? fail(new Error()) : done({ number: ++last, note: 'sample, keep this' })), 1100)),
+  });
+  if (q.has('test')) window.__piece = queue;
+</script>
+</body>
+</html>

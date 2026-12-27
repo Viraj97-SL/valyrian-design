@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Key cabinet</title>
+<style>html,body{margin:0;background:#cbbca4}#stage>.cta{min-height:100vh;display:grid;align-content:center}</style>
+</head>
+<body>
+<main id="stage"></main>
+<script type="module">
+  import { mount } from './key-cabinet.js';
+  // Sample rooms and prices. ?rooms=24 or ?free=1 to see other fills.
+  const q = new URLSearchParams(location.search);
+  const count = Number(q.get('rooms') || 8), left = q.has('free') ? Number(q.get('free')) : null;
+  const names = ['Garden room', 'Loft', 'Orchard room', 'Corner room', 'Blue room', 'Attic', 'Well room', 'Long room'];
+  const rooms = Array.from({ length: count }, (_, i) => ({ number: i + 1, name: names[i % names.length], detail: 'A double bed and a window on the valley.', price: `£${95 + (i % 4) * 10} a night.`, free: left === null ? ![2, 5].includes(i % 8) : i < left }));
+  const cabinet = mount(document.getElementById('stage'), {
+    rooms, headline: '{count} rooms left for May', headlineOne: 'One room left for May', headlineNone: 'No rooms left for May',
+    doubt: 'No card to hold a room. Cancel free until 7 days before. Sample rooms and prices.',
+    labels: { done: 'Demo only: nothing was booked. Room {number} would now be held.' },
+    onBook: () => new Promise((done, fail) => setTimeout(() => (q.has('fail') ? fail(new Error()) : done()), 900)),
+  });
+  if (q.has('test')) window.__piece = cabinet;
+</script>
+</body>
+</html>
