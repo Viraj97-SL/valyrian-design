@@ -388,30 +388,38 @@ def spoon_pose(p):
     i=0
     while i<len(K)-2 and p>K[i+1][0]: i+=1
     (pa,a,ta,ya),(pb,b,tb,yb)=K[i],K[i+1]; t=smooth((p-pa)/(pb-pa))
-    return Vector(a).lerp(Vector(b),t),lerp(ta,tb,t),lerp(ya,yb,t)
+    pos,tilt,yaw=Vector(a).lerp(Vector(b),t),lerp(ta,tb,t),lerp(ya,yb,t)
+    w=step(p,.732,.756)                                   # it is over the jar and pouring by frame 90
+    return pos.lerp(Vector((JX+2.08,0,12.7+.2*step(p,.756,1))),w),lerp(tilt,.38,w),lerp(yaw,0,w)
 
 # ---------------------------------------------------------------- things that move
+glint=None
 def drop_at(p):
     "nectar: swells under the lowest petal, lets go, falls into the middle cell"
     T=COMB+Vector((0,0,0))
     a=Vector((T.x,T.y,8.35))
     if p<.07: return a+Vector((0,0,-.55*step(p,0,.07)*.4)),.30+.06*p/.07,1.12+1.5*p,True
     t=(p-.07)/.255
+    rim=Z0+CH+.03
     if t>=1:
-        k=(p-.325)/.05
+        k=(p-.325)/.06
         if k>=1: return None
-        return Vector((T.x,T.y,CH+.1-.14*smooth(k))),.33*(1-.2*k*k),1.0-.8*smooth(k*1.3),False
-    z=lerp(a.z-.25,CH+.1,t**1.02)
-    return Vector((T.x,T.y,z)),.33,1.02+.45*math.sin(math.pi*min(1,t*1.08)),False
+        rr=lerp(.33,.36,smooth(k*3))*(1-.55*smooth((k-.4)/.6)); sz=lerp(1.0,.34,smooth(k*1.8))
+        return Vector((T.x,T.y,lerp(rim+.3,rim-.3,smooth(k)))),rr,sz,False
+    z=lerp(a.z-.25,rim+.3,t**1.02)
+    return Vector((T.x,T.y,z)),.33,1.0+.2*math.sin(math.pi*min(1,t*1.04)),False
 def build_drop(p):
     d=drop_at(p)
     if not d: return []
     c,r,sz,hang=d; out=[]
     rings=[]
     for i in range(41):
-        ph=-math.pi/2+math.pi*i/40; s=math.sin(ph); k=max(0,sz-1); rr=r*math.cos(ph)*(1-min(.34,k*1.6)*max(0,s)**1.5); z=r*s*(1+(sz-1)*max(0,s)*2)
+        ph=-math.pi/2+math.pi*i/40; s=math.sin(ph); k=max(0,sz-1) if hang else 0; rr=r*math.cos(ph)*(1-min(.34,k*1.6)*max(0,s)**1.5); z=r*s*(1+(sz-1)*max(0,s)*2 if hang else sz)
         rings.append([c+Vector((max(rr,.004)*math.cos(2*math.pi*j/48),max(rr,.004)*math.sin(2*math.pi*j/48),z)) for j in range(48)])
     out.append(loft('drop',rings,nectar,True,80))
+    if not hang and p<.34:      # the window, seen in it
+        hl=ball('glint',c+Vector((-.42,-.80,.40*sz))*r*1.02,r*.11,glint,3,(1,.5,1.35))
+        hl.visible_diffuse=hl.visible_glossy=hl.visible_transmission=hl.visible_shadow=False; out.append(hl)
     if hang:
         top=c+Vector((0,0,r*sz*1.5))
         out.append(tube('neck',catmull([top+Vector((0,.14,.34)),top+Vector((0,.02,.06)),c+Vector((0,0,r*.6))],8),[.07]*5+[.05]*6+[.09]*6,nectar,16))
@@ -419,11 +427,11 @@ def build_drop(p):
 def spoon_tip(p):
     pos,tilt,yaw=spoon_pose(p); M=Matrix.Translation(pos)@Matrix.Rotation(yaw,4,'Z')@Matrix.Rotation(-tilt,4,'Y')
     return M@Vector((-2.02,0,.0)),M
-def jar_level(p): return lerp(3.6,6.0,step(p,.775,1.0))
+def jar_level(p): return lerp(3.6,5.7,step(p,.775,1.0))
 def lip_of(M): return M@Vector((-2.02,0,.02))
 def build_strand(p):
     "honey that always hangs straight down from the lip: threads out of the comb, then a drip while the spoon travels"
-    if not (.606<p<.77): return []
+    if not (.606<p<.752): return []
     _,M=spoon_tip(p); lip=lip_of(M); out=[]
     out.append(tube('tongue',catmull([M@Vector((-.9,0,-.34)),M@Vector((-1.6,0,-.12)),lip],10),.17,honey_rope,16,.6))
     joined=p<.705
@@ -447,24 +455,26 @@ def build_pour(p):
     for i in range(40):     # a few air bubbles caught in it
         q=rng.uniform(0,6.28); rr=rng.uniform(.3,3.4)
         out.append(ball('bubble',(JX+rr*math.cos(q),rr*math.sin(q),rng.uniform(1.0,lv-.3)),rng.choice((.025,.035,.05,.085)),glass_bubble,2))
-    if p<.77: return out
-    tip,M=spoon_tip(p); q=step(p,.77,.81)
+    if p<.752: return out
+    tip,M=spoon_tip(p); q=step(p,.752,.776)
     lip=lip_of(M); CX,CY=lip.x-.18,lip.y
     phase=p*55
-    R0,r=.62,.21
+    R0,r=.86,.15
     hh=1.8*q
-    # coils: newest on top, older ones settle, spread and sink
+    # coils: newest on top; each loop folds a little off true, sinks and melts into the surface
     coil=[]; rad=[]
-    turns=3.6; n=260
-    grow=max(.04,step(p,.808,.875)); hh=hh*(.35+.65*grow)
+    turns=4.8; n=420
+    grow=max(.04,step(p,.774,.856)); hh=hh*(.35+.65*grow)
     for i in range(n+1):
         a=i/n*grow         # 0 newest, 1 oldest
         th=phase+a*turns*2*math.pi
-        R=R0*(1+.62*a**1.4)+.05*math.sin(th*.37)
-        z=lv+hh*(1-a)**1.25-.02
-        coil.append(Vector((CX+R*math.cos(th),CY+R*math.sin(th),z))); rad.append(r*(1-.55*smooth((a-.6)/.4)))
+        wob=mnoise.noise(Vector((th*.42,3.7,0))); wob2=mnoise.noise(Vector((th*.55,9.1,0)))
+        R=R0*(.62+.75*a**1.2)*(1+.85*wob)
+        z=lv+hh*(1-a)**1.7-.05+.09*wob2*(1-a)-.05*smooth((a-.75)/.25)
+        coil.append(Vector((CX+R*math.cos(th)+.22*mnoise.noise(Vector((th*.21,1,0))),CY+R*math.sin(th)*(1+.3*wob2),z)))
+        rad.append(r*(1+.55*smooth((a-.45)/.4))*(1-.6*smooth((a-.86)/.14)))
     head=coil[0]; tang=Vector((math.sin(phase),-math.cos(phase),0))
-    fallz=head.z if q>=1 else lerp(tip.z-1,head.z,step(p,.77,.795))
+    fallz=head.z if q>=1 else lerp(tip.z-1,head.z,step(p,.752,.772))
     
     hang=Vector((lip.x-.18,lip.y,0))
     P=[lip,Vector((lip.x-.1,lip.y,lip.z-.18)),Vector((hang.x,hang.y,lip.z-.8))]
@@ -474,14 +484,19 @@ def build_pour(p):
     out.append(tube('tongue',catmull([M@Vector((-.9,0,-.34)),M@Vector((-1.6,0,-.12)),lip],10),.17,honey_rope,16,.6))
     m=len(pts); prad=[]
     for i in range(m):
-        t=i/(m-1); prad.append(.16+.55*math.exp(-t/.07)+.055*smooth((t-.6)/.4))
-    stream=tube('rope',pts,prad,honey_rope,24)
+        t=i/(m-1); prad.append(.125+.14*(1-t)**1.6+.42*math.exp(-t/.06))
+    stream=tube('rope',pts,prad,honey_coil,24)
     if q<1:
-        out.append(fuse([stream,ball('bead',pts[-1],.3,honey_rope,4,(1,1,1.3))],'ropef',.04,2)); return out
-    c=tube('coil',coil,rad,honey_rope,20,.85)
-    mound=lathe('mound',[(0.01,lv-.4),(1.3,lv-.4),(1.25,lv-.03),(.8,lv+.07),(0.01,lv+.1)],honey_rope,64)
-    out.append(fuse([stream,c,mound],'ropef',.042,2)); return out
+        out.append(fuse([stream,ball('bead',pts[-1],.2,honey_coil,4,(1,1,1.3))],'ropef',.04,2)); return out
+    c=tube('coil',coil,rad,honey_coil,16,.8)
+    mound=lathe('mound',[(0.01,lv-.4),(1.25,lv-.4),(1.2,lv-.04),(.75,lv+.05),(0.01,lv+.09)],honey_coil,64)
+    out.append(fuse([stream,c,mound],'ropef',.027,2)); return out
 glass_bubble=clear_stuff('bubble',(1,1,1),1/1.49,0,(1,1,1))
+
+g_=G('glint'); e_=g_.n('Emission'); e_.inputs['Color'].default_value=(1,.93,.78,1); e_.inputs['Strength'].default_value=2.2; g_.l(e_.outputs[0],g_.out.inputs['Surface']); glint=g_.m
+# the coil has its own honey: the same, with a warm rim where the window behind would catch it
+honey_coil=clear_stuff('honey_coil',(.985,.66,.025),1.49,2.3,(.95,.8,.45))
+lift(honey_coil,.045,(1.0,.45,.01))
 
 # ---------------------------------------------------------------- light
 def area(name,loc,target,sx,sy,power,col,vis=False):
@@ -517,6 +532,7 @@ def card(name,loc,sx,sz,strength,c0,c1):
     o.visible_camera=o.visible_diffuse=o.visible_glossy=o.visible_shadow=False; o.visible_volume_scatter=False; return o
 card('cardjar',(JX+.2,7.4,2.5),12,7,.55,(.30,.14,.002),(1.0,.56,.010))
 card('cardhot',(JX-.45,6.4,1.35),1.9,2.5,1.8,(1.0,.60,.006),(1.0,.78,.04))
+card('cardglow',(JX+.1,8.6,7.2),12,9,0.0,(.55,.34,.08),(1.0,.80,.38))
 card('cardcomb',(7+G_.x,4.5+G_.y,1.2),9,3.4,1.5,(.4,.2,.02),(1.0,.68,.16))
 def gloss(name,loc,target,sx,sz,strength,col):
     "a soft-edged reflection, seen only by shiny things"
@@ -534,6 +550,9 @@ def gloss(name,loc,target,sx,sz,strength,col):
 gloss('g_left',(-30,-10,13),(0,0,6),6,24,5.5,(1,.90,.72))
 gloss('g_front',(22,-28,22),(3,0,4),18,14,1.6,(.86,.92,1))
 gloss('g_top',(0,-6,34),(5,0,0),16,10,2.4,(1,.94,.86))
+gloss('g_rimL',(-20,14,19),(JX,0,8),4,14,1,(1,.93,.8))
+gloss('g_rimR',(17,15,10),(JX,0,6),3,20,1,(1,.95,.86))
+for n_ in ('g_rimL','g_rimR'): bpy.data.objects[n_].visible_transmission=True
 # bright leaves of light far behind the blossom: bokeh, only for the close frames
 def emis(name,c,s):
     g=G(name); e=g.n('Emission'); e.inputs['Color'].default_value=(*c,1); e.inputs['Strength'].default_value=s; g.l(e.outputs[0],g.out.inputs['Surface']); return g.m
@@ -576,6 +595,8 @@ def camkey(p):
     return (2*u**3-3*u**2+1)*P1+(u**3-2*u**2+u)*m1+(-2*u**3+3*u**2)*P2+(u**3-u**2)*m2
 def set_camera(p):
     v=camkey(p); look=Vector(v[:3]); width=math.exp(v[3]); el,az,lens,ap=v[4:]
+    w=step(p,.74,.83)*(1-step(p,.89,.985))        # lean in on the coil and stay
+    look=look.lerp(Vector((JX+(.2 if TALL else .45),0,7.9)),w); width=lerp(width,14.5 if TALL else 15.6,w)
     el,az=math.radians(el),math.radians(az); d=width*lens/36
     off=Vector((math.sin(az)*math.cos(el),-math.cos(az)*math.cos(el),math.sin(el)))*d
     cam.sensor_fit='HORIZONTAL' if not TALL else 'VERTICAL'; cam.lens=lens
@@ -592,7 +613,19 @@ def setup(p):
     for o in spoon.children: o.hide_render=p<.36
     spoonhoney.hide_render=p<.598
     for o in BOKEH: o.hide_render=p>.45
-    for n_ in ('cardjar','cardhot'): bpy.data.objects[n_].location.z=jar_level(p)-6.0     # the gold card rises with the honey
+    bpy.data.materials['nectar'].node_tree.nodes['Glass BSDF'].inputs['IOR'].default_value=lerp(1.24,1.05,step(p,.29,.335))
+    w=step(p,.732,.87)                                     # frames 88 to 104
+    sc.view_settings.exposure=.12+.38*w
+    for n_,a_,b_,z_ in (('cardjar',.55,.92,0),('cardhot',1.8,.75,.3)):
+        [n for n in bpy.data.objects[n_].data.materials[0].node_tree.nodes if n.type=='EMISSION'][0].inputs['Strength'].default_value=lerp(a_,b_,w)
+        bpy.data.objects[n_].location.z=jar_level(p)-6.0+z_*w
+    gl_=bpy.data.objects['cardglow']; gl_.hide_render=w<=0
+    [n for n in gl_.data.materials[0].node_tree.nodes if n.type=='EMISSION'][0].inputs['Strength'].default_value=1.0*w
+    for n_,a_ in (('g_rimL',2.2),('g_rimR',2.0)): bpy.data.objects[n_].hide_render=w<=0; [n for n in bpy.data.objects[n_].data.materials[0].node_tree.nodes if n.type=='MATH' and n.operation=='MULTIPLY' and not n.use_clamp][0].inputs[1].default_value=a_*w
+    for o in made:
+        if o.name.startswith('bubble'): o.scale=(1-step(p,.732,.80),)*3; o.location=Vector(o.data.vertices[0].co)*step(p,.732,.80); o.hide_render=p>.80
+    mr=[n for n in honey_jar.node_tree.nodes if n.type=='MAP_RANGE'][0]
+    mr.inputs['To Min'].default_value=lerp(1.6,1.75,w); mr.inputs['To Max'].default_value=lerp(.7,.66,w)
     set_camera(p)
 
 def frames():
@@ -603,6 +636,6 @@ def frames():
 os.makedirs(OUT,exist_ok=True); sc.render.image_settings.file_format='PNG'
 for f in frames():
     fp=os.path.abspath(f'{OUT}/f{f:03d}.png')
-    if os.path.exists(fp) and arg('frames','0')=='all': continue
+    if os.path.exists(fp) and (arg('frames','0')=='all' or '--skip' in argv): continue
     t=time.time(); setup(f/(N-1)); t1=time.time(); sc.render.filepath=fp; bpy.ops.render.render(write_still=True)
     print('FRAME',f,'build %.0fs render %.0fs'%(t1-t,time.time()-t1),flush=True)
