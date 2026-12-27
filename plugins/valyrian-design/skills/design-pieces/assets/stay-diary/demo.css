@@ -1,0 +1,11 @@
+/* The demo stage only: an oak desk. */
+@font-face{font-family:vf-figtree;src:url(./figtree.woff2) format('woff2');font-weight:300 900;font-display:swap}
+*{box-sizing:border-box}
+html{background:#8d6440 url(./desk.webp) center/cover fixed}
+body{margin:0;font:16px/1.45 vf-figtree,system-ui,sans-serif;color:#22201c}
+main{overflow:clip;min-height:100vh;display:grid;align-content:center;justify-items:center;padding:40px clamp(14px,4vw,56px)}
+form{width:min(100%,1240px);display:grid;justify-items:center;gap:52px}
+.sd legend{color:#fff;text-shadow:0 1px 3px #000}
+.go{font:inherit;font-weight:700;min-height:48px;padding:0 24px;border:0;border-radius:8px;background:#22384a;color:#fbf6ea;box-shadow:0 2px 0 #101c27,2px 6px 10px -3px rgb(0 0 0/.6);cursor:pointer}
+.go:focus-visible{outline:2.5px solid #fff;outline-offset:3px}
+.out{background:#f8f4e9;border-radius:8px;padding:6px 14px;margin:-32px 0 0;font-weight:600;text-align:center;overflow-wrap:anywhere}

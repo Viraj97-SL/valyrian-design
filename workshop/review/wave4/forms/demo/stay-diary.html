@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stay diary</title>
+<link rel="stylesheet" href="./stay-diary.css">
+<link rel="stylesheet" href="./demo.css">
+</head>
+<body>
+<main>
+  <form method="get" action="">
+    <!--piece-->
+    <button class="go">Ask for these nights</button>
+    <p class="out" role="status">A sample house with sample prices, seen on 27 December 2026. Nothing is sent or kept.</p>
+  </form>
+</main>
+<script type="module">
+  import { mount } from './stay-diary.js';
+  // The demo fixes "today" so that the sample prices and closed days always make sense.
+  const { sample } = await (await fetch('./piece.json')).json();
+  const form = document.querySelector('form'), piece = mount(form, sample);
+  form.addEventListener('submit', (e) => { e.preventDefault(); document.querySelector('.out').textContent = `Demo, nothing sent. A real form would post: ${new URLSearchParams(new FormData(form))}`; });
+  if (location.search.includes('test')) window.__piece = piece;
+</script>
+</body>
+</html>
