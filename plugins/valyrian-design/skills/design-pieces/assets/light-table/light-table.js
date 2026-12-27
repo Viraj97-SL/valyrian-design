@@ -23,6 +23,7 @@ const CSS = `
 .lt-table{position:relative;margin:0 auto;max-width:1400px;border-style:solid;border-width:76px;border-image:url("${GLASS}") 76 fill / 76px stretch}
 .lt-prints{position:relative;display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:22px 18px;margin:0;padding:14px 4px 26px;list-style:none;min-height:240px}
 .lt-prints li{display:block;min-width:0}
+.lt-prints li.lt-break{flex-basis:100%;height:0;margin-top:-22px}
 .lt-print{display:block;width:100%;margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:zoom-in;text-align:center;touch-action:manipulation}
 .lt-film{display:block;padding:4px;background:#0c0b0a;box-shadow:0 1px 2px rgb(30 24 14/.35),0 3px 9px rgb(30 24 14/.16)}
 .lt-film img{display:block;width:100%;height:auto;aspect-ratio:var(--aspect);object-fit:contain;background:#1b1916}
@@ -45,25 +46,40 @@ const CSS = `
 .lt button.lt-btn[aria-pressed=true]:hover{background:#fff}
 .lt button.lt-btn:focus-visible{outline:3px solid #ffb347;outline-offset:2px}
 .lt-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-@media (max-width:620px){.lt{padding:0}.lt-table{border-width:30px;border-image-width:30px}.lt-prints{gap:18px 10px;padding:8px 0 20px}}
+@media (max-width:620px){.lt{padding:0}.lt-table{border-width:30px;border-image-width:30px}.lt-prints{gap:18px 10px;padding:8px 0 20px}.lt-prints li.lt-break{margin-top:-18px}}
 `;
 
-/** Rows of one height, each filled to the width: any shapes, any number. Returns a width for every picture. */
+/**
+ * Rows of about one height that fill the width, any shapes, any number. Where two pictures can stand side
+ * by side, no row is left with only one. Returns the rows, each a list of widths.
+ */
 export function justify(aspects, width, height, gap, least) {
-  const out = [];
-  let row = [], sum = 0;
-  const flush = (last) => {
-    if (!row.length) return;
-    const room = width - gap * (row.length - 1), h = Math.min(room / sum, height * (last ? 1.1 : 1.6));
-    for (const a of row) out.push(Math.floor(Math.min(width, Math.max(least, a * h))));
-    row = []; sum = 0;
+  const n = aspects.length, pairs = width >= least * 2 + gap;
+  const row = (from, to) => {
+    let sum = 0;
+    for (let i = from; i < to; i++) sum += aspects[i];
+    const h = Math.min((width - gap * (to - from - 1)) / sum, height * 1.6);
+    const widths = aspects.slice(from, to).map((a) => Math.floor(Math.min(width, Math.max(least, a * h))));
+    // a very tall picture is held at the least width, and the wide ones beside it give up the room
+    let excess = widths.reduce((t, w) => t + w, gap * (to - from - 1)) - width;
+    const spare = widths.reduce((t, w) => t + w - Math.min(w, least), 0);
+    if (excess > 0 && spare >= excess) {
+      for (let i = 0; i < widths.length; i++) widths[i] = Math.floor(widths[i] - (excess * (widths[i] - Math.min(widths[i], least))) / spare);
+      excess = 0;
+    }
+    const over = excess > 0;
+    const lone = to - from === 1 && pairs && n > 1;
+    return { widths, cost: (over ? 1e9 : 0) + (lone ? 1e7 : 0) + ((h - height) / height) ** 2 };
   };
-  for (const a of aspects) {
-    if (row.length && (sum + a) * height + gap * row.length > width) flush(false);
-    row.push(a); sum += a;
+  // the cheapest way to break the first `to` pictures into rows
+  const best = [{ cost: 0, rows: [] }];
+  for (let to = 1; to <= n; to++) {
+    for (let from = Math.max(0, to - 12); from < to; from++) {
+      const r = row(from, to), cost = best[from].cost + r.cost;
+      if (!best[to] || cost < best[to].cost) best[to] = { cost, rows: [...best[from].rows, r.widths] };
+    }
   }
-  flush(true);
-  return out;
+  return best[n].rows;
 }
 
 const tilt = (i) => [-1.3, 0.8, -0.5, 1.4, -0.9, 0.4][i % 6];
@@ -154,13 +170,20 @@ export function mount(element, { items = [], label = 'Light table', zoom = 2.6, 
     const room = list_.clientWidth - 8;
     if (room <= 0) return;
     const small = room < 520, height = small ? 150 : list.length <= 3 ? 320 : list.length > 16 ? 170 : 230;
-    const widths = justify(list.map((it) => it.aspect || 1.5), room, height, small ? 10 : 18, small ? Math.min(140, room) : 150);
-    prints.forEach((p, i) => { p.li.style.width = `${widths[i]}px`; });
-    D = Math.round(Math.max(150, Math.min(250, table.clientWidth * 0.22)));
+    const rows = justify(list.map((it) => it.aspect || 1.5), room, height, small ? 10 : 18, small ? Math.min(140, room) : 150);
+    for (const b of list_.querySelectorAll('.lt-break')) b.remove();
+    let i = 0;
+    rows.forEach((widths, r) => {
+      // a break of no height, so that the rows stay as they were reckoned
+      if (r) { const b = el('li', 'lt-break'); b.setAttribute('aria-hidden', 'true'); list_.insertBefore(b, prints[i].li); }
+      for (const w of widths) prints[i++].li.style.width = `${w}px`;
+    });
+    D = table.clientWidth < 520 ? 128 : Math.round(Math.max(150, Math.min(250, table.clientWidth * 0.22)));
     glass.style.setProperty('--d', `${D}px`);
     if (!at && prints.length) {
       const g = geometry(Math.min(1, prints.length - 1));
-      move(g.x + g.w * 0.22, g.y + g.h * 0.22);
+      // whole on the glass to begin with
+      move(Math.min(g.x + g.w * 0.22, table.clientWidth - D / 2), Math.max(g.y + g.h * 0.22, D / 2));
     } else if (at) move(at.x, at.y);
   }
 

@@ -13,12 +13,14 @@ import { pictures, view, el, still, styles } from './gallery.js';
 import { colour, ink } from './stage-option.js';
 
 const url = (f) => new URL(f, import.meta.url).href;
-const PLASTER = url('./plaster.webp'), COVER = url('./cover.webp'), SCREW = url('./screw.webp');
-const CLOTH = '#f1ecdf', INK = '#2b2620', SERIF = 'Georgia, "Times New Roman", serif';
+const PLASTER = url('./plaster.webp'), COVER = url('./cover.webp'), SCREW = url('./screw.webp'), FONT = url('./crimsonpro.woff2');
+const SHADE = 'rgb(128 76 28)', LIGHT = 'rgb(255 250 232)';
+const CLOTH = '#f1ecdf', INK = '#2b2620', SERIF = '"SB Crimson Pro", Georgia, serif';
 const SWATCHES = ['#b9653f', '#5f7b86', '#c4973d', '#dcd2bc'];
 const TEETH = 11, TOOTH = 3.2, STRIPS = 56;
 
 const CSS = `
+@font-face{font-family:"SB Crimson Pro";src:url("${FONT}") format("woff2");font-weight:200 900;font-display:swap}
 .sb{position:relative;box-sizing:border-box;padding:28px 0 12px;background:#c3bbac url("${PLASTER}") center/cover;font:14px/1.4 system-ui,sans-serif;color:#26211b;overflow:hidden;text-align:left}
 .sb *{box-sizing:border-box}
 .sb-book{position:relative;margin:0 auto;touch-action:pan-y pinch-zoom}
@@ -129,12 +131,13 @@ export function mount(element, { items = [], label = 'Sample book', start = 0, s
   /** Where everything on page i goes. The elements and the turning canvas both follow this. */
   function plan(i, side) {
     if (!list[i]) return null;
-    const it = list[i], m = Math.round(W * 0.09), inner = two || side === 'right' ? 22 : 0;
-    const size = Math.max(14, Math.min(19, Math.round(W * 0.04))), lh = Math.round(size * 1.35);
+    // the strip that binds the leaves hides this much of the page on its bound side
+    const it = list[i], inner = !two ? 18 : 22, m = Math.round((W - inner) * 0.06);
+    const size = Math.max(16, Math.min(22, Math.round(W * 0.046))), lh = Math.round(size * 1.35);
     measureCanvas.font = `${size}px ${SERIF}`;
-    const x0 = side === 'left' ? m : m + inner, room = W - m * 2 - inner;
+    const x0 = side === 'left' ? m : m + inner, room = W - m * 2 - inner;   // about 88% of what shows
     const lines = wrap(it.caption, room - 30, (t) => measureCanvas.measureText(t).width);
-    const foot = H - m - lh * 2, aspect = it.aspect || 1.5, boxH = foot - m - 14;
+    const foot = H - Math.round(m * 0.9) - lh * 2, aspect = it.aspect || 1.5, boxH = foot - m - 12;
     const w = Math.round(Math.min(room, boxH * aspect)), h = Math.round(w / aspect);
     return {
       i, it, size, lh,
@@ -172,7 +175,8 @@ export function mount(element, { items = [], label = 'Sample book', start = 0, s
     g.scale(dpr, dpr);
     const pts = outline(W, H, side);
     g.beginPath(); pts.forEach(([x, y], k) => (k ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); g.clip();
-    g.fillStyle = CLOTH; g.fillRect(0, 0, W, H);
+    // a leaf with nothing on its back shows the warm undyed side of the cloth
+    g.fillStyle = list[i] ? CLOTH : '#e7d1a6'; g.fillRect(0, 0, W, H);
     g.fillStyle = g.createPattern(cloth(), 'repeat'); g.fillRect(0, 0, W, H);
     const p = plan(i, side);
     if (p) {
@@ -190,10 +194,10 @@ export function mount(element, { items = [], label = 'Sample book', start = 0, s
   }
 
   /** The same face in shadow, to be laid over it as far as the cloth stands up from the light. */
-  function shadowed(face) {
+  function tinted(face, colour_) {
     const c = Object.assign(document.createElement('canvas'), { width: face.width, height: face.height }), g = c.getContext('2d');
     g.drawImage(face, 0, 0);
-    g.globalCompositeOperation = 'source-in'; g.fillStyle = 'rgb(35 24 10)'; g.fillRect(0, 0, c.width, c.height);
+    g.globalCompositeOperation = 'source-in'; g.fillStyle = colour_; g.fillRect(0, 0, c.width, c.height);
     return c;
   }
 
@@ -227,10 +231,12 @@ export function mount(element, { items = [], label = 'Sample book', start = 0, s
     two = room >= 700;
     // never taller than the window, so that a whole page is in view
     const tall = Math.max(380, Math.min(innerHeight - 130, 760));
-    W = Math.round(Math.max(200, Math.min(two ? (room - 90) / 2 : room - 52, tall / 1.22, 520)));
-    H = Math.round(Math.max(W * 1.18, 320));
+    W = Math.round(Math.max(200, two ? Math.min((room - 90) / 2, tall / 1.22, 520) : Math.min(room - 46, 520)));
+    H = two ? Math.round(Math.max(W * 1.18, 320)) : Math.round(Math.max(360, Math.min(innerHeight - 170, W * 1.7)));
     const width = two ? W * 2 : W, hinge = two ? W : 0;
     book.style.width = `${width}px`; book.style.height = `${H}px`;
+    // head room for a leaf coming up towards you
+    root.style.paddingTop = `${Math.round(H * 0.1) + 14}px`;
     if (!two) book.style.left = '8px'; else book.style.left = '';
     Object.assign(cover.style, { left: `${two ? -20 : -24}px`, top: '-14px', width: `${width + (two ? 40 : 36)}px`, height: `${H + 30}px`, borderWidth: '22px' });
     unders.forEach((u, k) => {
@@ -248,36 +254,41 @@ export function mount(element, { items = [], label = 'Sample book', start = 0, s
   function bend(t) {
     const { g, front, back, dpr, pad, hinge } = turning;
     g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, canvas.width, canvas.height); g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const far = W * 6.5, cy = pad + H / 2, lift = Math.sin(t);
-    // the shadow it throws on the page underneath
-    const tip = Math.cos(t) * W, shade = g.createLinearGradient(hinge, 0, hinge + tip * 1.12 + 26, 0);
-    shade.addColorStop(0, `rgb(30 20 8/${0.3 * lift})`); shade.addColorStop(1, 'rgb(30 20 8/0)');
-    g.fillStyle = shade; g.fillRect(Math.min(hinge, hinge + tip * 1.12 + 26), pad + 4, Math.abs(tip * 1.12 + 26), H - 6);
+    // the foot of the leaf stays on the foot line of the book; it rises towards you from there
+    const far = W * 9, foot = pad + H, lift = Math.sin(t);
     const strips = [];
     let x = 0, z = 0;
     for (let k = 0; k < STRIPS; k++) {
       // the free edge trails behind the hand, so the leaf curls
-      const u = (k + 0.5) / STRIPS, a = Math.max(0, Math.min(Math.PI, t - turning.dir * lift * (u - 0.45) * 1.15));
+      const u = (k + 0.5) / STRIPS, a = Math.max(0, Math.min(Math.PI, t - turning.dir * lift * (u - 0.42) * 2.1));
       const nx = x + Math.cos(a) * (W / STRIPS), nz = z + Math.sin(a) * (W / STRIPS);
       strips.push({ k, a, x0: x, x1: nx, z: (z + nz) / 2 });
       x = nx; z = nz;
     }
+    // soft shadow on the pages below, under wherever the leaf now hangs
+    const tip = strips[STRIPS - 1].x1, reach = tip + (tip >= 0 ? 1 : -1) * (30 + 40 * lift);
+    const shade = g.createLinearGradient(hinge, 0, hinge + reach, 0);
+    shade.addColorStop(0, `rgb(70 42 12/${0.28 * lift})`); shade.addColorStop(0.7, `rgb(70 42 12/${0.16 * lift})`); shade.addColorStop(1, 'rgb(70 42 12/0)');
+    g.fillStyle = shade; g.fillRect(Math.min(hinge, hinge + reach), pad + 3, Math.abs(reach), H - 4);
     strips.sort((p, q) => p.z - q.z);
     for (const s of strips) {
       const scale = far / (far - s.z), over = Math.cos(s.a) < 0, face = over ? back : front;
       const from = hinge + s.x0 * scale, to = hinge + s.x1 * scale, left = Math.min(from, to), width = Math.abs(to - from) + 0.7;
       const sw = face.width / STRIPS, sx = (over ? STRIPS - 1 - s.k : s.k) * sw, h = H * scale;
-      g.drawImage(face, sx, 0, sw, face.height, left, cy - h / 2, width, h);
-      // a little shade where the cloth stands up to the light, never a colour of its own
-      g.globalAlpha = Math.sin(s.a) * (over ? 0.16 : 0.22);
-      g.drawImage(over ? turning.backDark : turning.frontDark, sx, 0, sw, face.height, left, cy - h / 2, width, h);
+      g.drawImage(face, sx, 0, sw, face.height, left, foot - h, width, h);
+      // light runs along the curve: bright where it turns to the window, warm shade where it turns away
+      const turn = Math.sin(s.a) * Math.cos(s.a - 1.05);
+      g.globalAlpha = Math.min(0.5, Math.max(0, turn) * 0.5);
+      g.drawImage(over ? turning.backLit : turning.frontLit, sx, 0, sw, face.height, left, foot - h, width, h);
+      g.globalAlpha = Math.sin(s.a) * (1 - Math.max(0, turn)) * 0.3;
+      g.drawImage(over ? turning.backDark : turning.frontDark, sx, 0, sw, face.height, left, foot - h, width, h);
       g.globalAlpha = 1;
     }
   }
 
   function begin(d) {
     if (turning || !can(d)) return false;
-    const dpr = Math.min(2, devicePixelRatio || 1), pad = Math.round(H * 0.12), hinge = (two ? W : 0) + pad;
+    const dpr = Math.min(2, devicePixelRatio || 1), pad = Math.round(H * 0.14), hinge = (two ? W : 0) + pad;
     const width = (two ? W * 2 : W) + pad * 2;
     Object.assign(canvas.style, { left: `${-pad}px`, top: `${-pad}px`, width: `${width}px`, height: `${H + pad * 2}px`, display: 'block' });
     canvas.width = width * dpr; canvas.height = (H + pad * 2) * dpr;
@@ -286,7 +297,7 @@ export function mount(element, { items = [], label = 'Sample book', start = 0, s
     const frontI = two ? (d > 0 ? at + 1 : at - 1) : d > 0 ? at : to;
     const backI = two ? (d > 0 ? to : at) : -1;
     const front = print(frontI, 'right', dpr), back = print(backI, 'left', dpr);
-    turning = { d, dir: d, to, dpr, pad, hinge, g: canvas.getContext('2d'), front, back, frontDark: shadowed(front), backDark: shadowed(back), t: d > 0 ? 0 : Math.PI };
+    turning = { d, dir: d, to, dpr, pad, hinge, g: canvas.getContext('2d'), front, back, frontDark: tinted(front, SHADE), backDark: tinted(back, SHADE), frontLit: tinted(front, LIGHT), backLit: tinted(back, LIGHT), t: d > 0 ? 0 : Math.PI };
     if (two) {
       if (d > 0) fill(rightPage, to + 1 < list.length ? to + 1 : -1, 'right');
       else fill(leftPage, to, 'left');
@@ -384,11 +395,13 @@ export function mount(element, { items = [], label = 'Sample book', start = 0, s
   addEventListener('resize', resized);
   at = Math.max(0, start | 0);
   width = root.clientWidth; layout(); watch.observe(root);
+  let gone = false;
+  document.fonts?.load(`18px "SB Crimson Pro"`).then(() => { if (!gone && !turning) layout(); }).catch(() => {});
 
   return {
     next: () => turn(1), previous: () => turn(-1), go, open,
     get index() { return at; },
     setItems(next) { viewer?.destroy(); stopTurn(); list = pictures(next); cache.clear(); at = 0; layout(); },
-    destroy() { stopTurn(); watch.disconnect(); removeEventListener('resize', resized); viewer?.destroy(); root.remove(); drop(); },
+    destroy() { gone = true; stopTurn(); watch.disconnect(); removeEventListener('resize', resized); viewer?.destroy(); root.remove(); drop(); },
   };
 }

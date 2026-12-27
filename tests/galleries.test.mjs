@@ -42,12 +42,13 @@ test('contact sheet: three to a strip on a phone, and as few blanks as possible'
   assert.equal(perStrip(1440, 12), 6);
 });
 
-test('light table: rows fill the width and nothing is wider than the glass', () => {
-  for (const n of [1, 3, 40]) for (const width of [260, 700, 1200]) {
-    const aspects = Array.from({ length: n }, (_, i) => [1.5, 0.67, 1, 3.2][i % 4]);
-    const widths = justify(aspects, width, 200, 10, 140);
-    assert.equal(widths.length, n);
-    for (const w of widths) assert.ok(w <= width && w >= 140, `${w} in ${width}`);
+test('light table: rows fit the glass, and no row holds a lone picture', () => {
+  for (const n of [1, 2, 3, 4, 7, 8, 9, 13, 40]) for (const width of [260, 500, 700, 900, 1200]) for (const shapes of [[1.5, 0.8, 1, 1.33], [1.5, 1.33, 0.8, 0.8, 1.6], [3.2, 0.67]]) {
+    const aspects = Array.from({ length: n }, (_, i) => shapes[i % shapes.length]);
+    const rows = justify(aspects, width, 200, 10, 140);
+    assert.equal(rows.flat().length, n);
+    for (const row of rows) assert.ok(row.reduce((t, w) => t + w, 10 * (row.length - 1)) <= width, `${row} in ${width}`);
+    if (n > 1 && width >= 700) for (const row of rows) assert.ok(row.length > 1, `${n} in ${width}: ${JSON.stringify(rows.map((r) => r.length))}`);
   }
 });
 

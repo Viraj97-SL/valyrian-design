@@ -21,11 +21,13 @@
     "gallery.js",
     "stage-option.js",
     "sample-book.js",
+    "crimsonpro.woff2",
+    "crimsonpro-OFL.txt",
     "plaster.webp",
     "cover.webp",
     "screw.webp"
   ],
-  "size_kb": 70,
+  "size_kb": 131,
   "sample": {
     "items": [
       {
