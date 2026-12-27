@@ -34,7 +34,7 @@ const CSS = `
 .gpages-text{flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin}
 .gpages figure{margin:0}
 .gpages [hidden]{display:none!important}
-.gpages blockquote{margin:0;line-height:1.55;font-size:1.14em;overflow-wrap:anywhere;hyphens:auto}
+.gpages blockquote{margin:0;line-height:1.55;font-size:1.14em;overflow-wrap:anywhere;hyphens:auto;hyphenate-limit-chars:14 6 6}
 .gpages blockquote::before{content:'“';display:block;font-size:2.6em;line-height:.75;color:#8a2f24}
 .gpages blockquote p{margin:0 0 .6em}
 .gpages figcaption{margin-top:.9em;border-top:2px solid #8a2f24;padding-top:.6em;font-size:.92em;line-height:1.45;color:#3d3944;overflow-wrap:anywhere}
@@ -44,7 +44,7 @@ const CSS = `
 .gpages-folio{margin:.6em 0 0;font-size:.82em;color:#4a4552;text-align:right}
 .gpages-page[data-side=left] .gpages-folio{text-align:left}
 .gpages-empty{margin:auto 0;text-align:center;font-size:1.05em;line-height:1.6}
-.gpages-empty strong{display:block;font-size:1.7em;font-weight:600;margin-bottom:.5em}
+.gpages-empty strong{hyphens:manual;display:block;font-size:1.7em;font-weight:600;margin-bottom:.5em}
 .gpages-empty a{display:inline-block;color:#14255a;font-size:1.2em;padding:.6em 0}
 .gpages-leaf{position:absolute;transform-style:preserve-3d;z-index:2;pointer-events:none}
 .gpages-face{inset:0;backface-visibility:hidden;background:linear-gradient(90deg,#b9b5ae,#d0cdc6 14%,#d3d0c9 80%,#c9c6bf);box-shadow:0 0 1.5cqw rgb(20 10 0/.28);width:100%;height:100%}
