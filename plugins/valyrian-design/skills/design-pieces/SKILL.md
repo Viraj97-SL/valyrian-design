@@ -18,15 +18,19 @@ KB is the piece's own files. Pieces marked three.js share one more file of about
 |---|---|---|---|---|---|
 | `brass-bell` | Button | Call for help or send a request | 170 |  |  |
 | `button-set` | Button | Everyday actions on an ordinary page | 240 |  |  |
+| `carabiner` | Button | Add to a pack, basket or list | 300 |  |  |
+| `carbon-copy` | Button | Copy a code or a short text | 183 |  |  |
 | `citrus-slice` | Button | Like, vote or count | 266 |  |  |
 | `crystal-key` | Button | Main call to action | 451 | yes |  |
 | `door-knocker` | Button | Call, notify, ask to enter | 386 | yes |  |
+| `dough-button` | Button | Order from a bakery or book a bake | 437 |  |  |
 | `gold-coin` | Button | Choose between two options | 466 | yes |  |
 | `key-switch` | Button | Main action, developer or hardware product | 257 | yes | yes |
 | `lantern` | Button | Light and dark theme switch | 142 | yes |  |
 | `matchbox-toggle` | Button | Showing and hiding a message or offer | 230 |  |  |
 | `obsidian-hold` | Button | Hold to confirm something that cannot be undone | 190 | yes |  |
 | `passport-stamp` | Button | Confirm, check in or collect | 131 |  |  |
+| `rope-clasp` | Button | Ask for an invitation or join a list | 475 |  |  |
 | `wax-seal` | Button | Submit, sign or send | 267 | yes | yes |
 | `wood-toggle` | Button | Settings, on and off | 69 |  | yes |
 | `zip-reveal` | Button | Reveal an offer or hidden content | 387 |  |  |
