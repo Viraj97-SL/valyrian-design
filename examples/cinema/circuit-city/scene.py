@@ -15,6 +15,14 @@ from mathutils import Vector, Euler, noise as mnoise
 
 argv=sys.argv[1:]
 def arg(n,d): return type(d)(argv[argv.index('--'+n)+1]) if '--'+n in argv else d
+def pchip(x,keys):
+    X=[k[0] for k in keys]; Y=[k[1] for k in keys]
+    d=[(Y[i+1]-Y[i])/(X[i+1]-X[i]) for i in range(len(X)-1)]
+    m=[d[0]]+[2*d[i-1]*d[i]/(d[i-1]+d[i]) for i in range(1,len(d))]+[d[-1]]
+    i=max(0,min(len(X)-2,sum(1 for v in X if v<=x)-1)); h=X[i+1]-X[i]; u=(x-X[i])/h
+    return (2*u**3-3*u*u+1)*Y[i]+(u**3-2*u*u+u)*h*m[i]+(-2*u**3+3*u*u)*Y[i+1]+(u**3-u*u)*h*m[i+1]
+# film frame -> story time. Everything below is keyed in story time.
+STORY=[(0,0),(8,10),(32,42),(51,62),(68,83),(108,106),(119,119)]
 def smooth(t): t=max(0.,min(1.,t)); return t*t*(3-2*t)
 def step(p,a,b): return smooth((p-a)/(b-a))
 def lerp(a,b,t): return a+(b-a)*t
@@ -30,7 +38,10 @@ R=10.0                       # wafer radius
 GR=0.52                      # grain radius
 DIE=2.6; LANE=.24            # die pitch and the lane between dies
 PLAZA=.92                    # the square in the middle of the middle die
-XR=-1.5*DIE; RW=.60          # the lane that becomes a river, and its half width
+XR=-1.5*DIE; RW=.55          # the lane that becomes a river, and its half width
+def river_x(y): return XR+1.45*math.sin((y+1.0)*.19)*smooth((y+7)/9)
+def river_w(y): return RW+3.0*smooth((y-15)/32)
+SQUARES=[(3.9,2.6),(-8.2,10.6),(7.8,14.0)]; PARK=(2.9,5.6,1.25)
 TOP=-.02
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -119,7 +130,7 @@ class G:
     def haze(s,surface=None):
         """distance haze: the far city sinks into the air of the horizon"""
         d=s.n('CameraData').outputs['View Distance']
-        fac=s.mul(s.one_minus(s.exp(s.mul(s.math('MAXIMUM',s.sub(d,9.0),0.),-.030))),s.value('haze'))
+        fac=s.mul(s.one_minus(s.exp(s.mul(s.math('MAXIMUM',s.sub(d,9.0),0.),-.040))),s.value('haze'))
         em=s.n('Emission'); FOG.append(em.inputs[0])
         mx=s.n('MixShader'); s.l(fac,mx.inputs[0]); s.l(surface or s.b.outputs[0],mx.inputs[1]); s.l(em.outputs[0],mx.inputs[2]); s.l(mx.outputs[0],s.out.inputs[0])
 
@@ -229,7 +240,7 @@ def die_uv(g,x,y): return g.xyz(g.math('MULTIPLY_ADD',x,1/DIE,.5),g.math('MULTIP
 
 # ---------- the ground: wafer face, then streets and a river ----------
 def ground_mat():
-    g=G('ground'); P=g.pos(); x,y,_=g.sep(P)
+    g=G('ground'); P=g.obj(); x,y,_=g.sep(P)
     plan=g.sep(g.image(IMG_A,die_uv(g,x,y))); road,mark,route=plan[0],plan[1],plan[2]
     city=g.value('city'); chip=g.value('chip'); copper=g.value('copper'); riv=g.value('river')
     r=g.math('SQRT',g.add(g.mul(x,x),g.mul(y,y)))
@@ -261,9 +272,24 @@ def ground_mat():
     paving=g.mul(square,g.lt(r,PLAZA-.13))
     cg=g.mix(paving,cg,g.mix(g.gt(g.math('FRACT',g.mul(r,8.0)),.1),(.05,.045,.038),(.13,.105,.078)))
     # --- the river in its lane
-    dxr=g.math('ABSOLUTE',g.sub(x,XR))
-    water=g.mul(g.lt(dxr,RW),riv)
-    quay=g.mul(g.lt(g.math('ABSOLUTE',g.sub(dxr,RW+.03)),.035),riv)
+    bend=g.fit(y,-7,2); bend=g.mul(bend,bend,g.sub(3,g.mul(2,bend)))
+    xr=g.add(XR,g.mul(g.math('SINE',g.mul(g.add(y,1.0),.19)),1.45,bend))
+    mouth=g.fit(y,15,47); mouth=g.mul(mouth,mouth,g.sub(3,g.mul(2,mouth)))
+    rw=g.add(RW,g.mul(mouth,3.0))
+    dxr=g.math('ABSOLUTE',g.sub(x,xr))
+    inriver=g.lt(dxr,rw)
+    water=g.mul(inriver,riv)
+    quay=g.mul(g.lt(g.math('ABSOLUTE',g.sub(dxr,g.add(rw,.03))),.035),riv)
+    # on the chip the same line is one broad copper trace
+    trace=g.mul(g.lt(dxr,g.mul(rw,.82)),chip,copper,g.one_minus(riv))
+    si=g.mix(trace,si,g.mix(g.gt(g.math('FRACT',g.mul(g.sub(x,xr),9.0)),.86),(.93,.60,.30),(.45,.27,.12)))
+    park=g.lt(g.math('SQRT',g.add(g.math('POWER',g.sub(x,PARK[0]),2),g.math('POWER',g.sub(y,PARK[1]),2))),g.add(PARK[2],g.mul(g.sub(g.noise(P,2.2,2),.5),.5)))
+    cg=g.mix(park,cg,g.mix(g.noise(P,7,4,.7),(.004,.009,.004),(.016,.030,.012)))
+    spots=0.
+    for sx_,sy_ in SQUARES:
+        d_=g.math('SQRT',g.add(g.math('POWER',g.sub(x,sx_),2),g.math('POWER',g.sub(y,sy_),2)))
+        spots=g.add(spots,g.exp(g.mul(g.math('POWER',d_,2),-4.0)))
+    cg=g.mix(g.gt(spots,.45),cg,(.16,.12,.08))
     col=g.mix(city,si,cg)
     col=g.mix(water,col,(.012,.020,.030)); col=g.mix(quay,col,(.22,.19,.15))
     g.put('Base Color',col)
@@ -278,11 +304,32 @@ def ground_mat():
     g.bump(g.mul(ripple,water),.30,.05)
     # --- lamp light lying on the streets, the quays and the square
     front=lit_front(g,P)
-    lm=g.mul(g.sep(g.image(IMG_L,die_uv(g,x,y)))[0],g.one_minus(square),g.one_minus(g.mul(g.lt(dxr,RW+.02),riv)))
+    lm=g.mul(g.sep(g.image(IMG_L,die_uv(g,x,y)))[0],g.one_minus(square),g.one_minus(g.mul(g.lt(dxr,g.add(rw,.02)),riv)),g.one_minus(g.mul(park,.93)))
+    lm=g.mul(lm,g.math('MULTIPLY_ADD',g.fit(g.noise(P,.9,2,.5),.36,.66),1.35,.35))      # busy streets and quiet ones
+    lm=g.add(lm,g.mul(spots,1.7))
     lm=g.add(lm,g.mul(square,g.exp(g.mul(g.math('ABSOLUTE',g.sub(r,PLAZA-.08)),-9))),g.mul(quay,.8),g.mul(square,g.exp(g.mul(r,-3.2)),.5))
     alb=g.math('MULTIPLY_ADD',road_,g.math('MULTIPLY_ADD',grain,.7,.50),.16)
-    g.put('Emission Color',LAMP)
-    g.put('Emission Strength',g.mul(lm,alb,city,front,dry,.62))
+    # shop fronts: warmer patches along some kerbs
+    shop=g.mul(road_,g.gt(g.noise(P,4.3,1),.60),g.gt(g.noise(P,.55,1),.50))
+    # traffic on the lanes between the dies: warm white one way, red the other
+    cars=0.; tail=0.
+    for along,across in ((y,x),(x,y)):
+        q=g.sub(g.math('FRACT',g.add(g.math('DIVIDE',across,DIE),.0)),.5)
+        q=g.mul(q,DIE)                                  # distance from the middle of a lane
+        busy=g.gt(g.white(g.math('FLOOR',g.math('DIVIDE',across,DIE)),g.math('FLOOR',g.mul(along,.45))),.45)
+        for side,shift in ((1,0.),(-1,7.3)):
+            lane_=g.lt(g.math('ABSOLUTE',g.sub(q,side*.045)),.014)
+            cell=g.math('FLOOR',g.mul(g.add(along,shift),9.0))
+            car=g.mul(lane_,busy,g.gt(g.white(cell,g.math('FLOOR',g.math('DIVIDE',across,DIE)),side),.68),g.lt(g.math('FRACT',g.mul(g.add(along,shift),9.0)),.5))
+            if side>0: cars=g.add(cars,car)
+            else: tail=g.add(tail,car)
+    wet_on=g.mul(city,front,dry,g.one_minus(square))
+    glow=g.mul(lm,alb,city,front,dry,.62)
+    ecol=g.mix(g.math('MINIMUM',shop,1),LAMP,(1.0,.40,.14))
+    ecol=g.mix(g.math('MINIMUM',g.mul(cars,wet_on),1),ecol,(1.0,.86,.62))
+    ecol=g.mix(g.math('MINIMUM',g.mul(tail,wet_on),1),ecol,(1.0,.07,.02))
+    g.put('Emission Color',ecol)
+    g.put('Emission Strength',g.add(glow,g.mul(shop,lm,city,front,dry,.30),g.mul(g.add(cars,tail),wet_on,.75)))
     g.haze()
     return g.m
 
@@ -383,28 +430,42 @@ MESH={}
 def cached(key,make):
     if key not in MESH: MESH[key]=make()
     return MESH[key]
+def wet(x0,y0,x1,y1,margin=.08):
+    for yy_ in (y0,(y0+y1)/2,y1):
+        xr=river_x(yy_); w=river_w(yy_)+margin
+        if x0<xr+w and x1>xr-w: return True
+    return False
+def green(x,y): return math.hypot(x-PARK[0],y-PARK[1])<PARK[2]+.12 or any(math.hypot(x-a,y-b)<.55 for a,b in SQUARES)
 def lay(i,j):
     cx,cy=i*DIE,j*DIE
-    side=i if i in(-2,-1) else 9                    # the two columns beside the river
     mid=(i==0 and j==0)
+    byriver=wet(cx-HALF,cy-HALF,cx+HALF,cy+HALF,.2)
+    special=any(abs(cx-a)<HALF+r and abs(cy-b)<HALF+r for a,b,r in [(PARK[0],PARK[1],PARK[2]+.2)]+[(a,b,.6) for a,b in SQUARES])
     def clear_square(x0,y0,x1,y1):
+        if byriver and wet(x0+cx,y0+cy,x1+cx,y1+cy): return False
         if not mid: return True
         return math.hypot(max(x0,min(0,x1)),max(y0,min(0,y1)))>PLAZA+.03
     var=0 if mid else (i*7+j*13)%4
     def city_keep(x0,y0,x1,y1):
-        return clear_square(x0,y0,x1,y1) and (side==9 or not (x0+cx<XR+RW+.07 and x1+cx>XR-RW-.07))
-    cm=cached(('city',var,side,mid),lambda:block_mesh(f'b{var}{side}{int(mid)}',city_keep,HM[var]))
+        return clear_square(x0,y0,x1,y1) and not (special and green((x0+x1)/2+cx,(y0+y1)/2+cy))
+    own=(i,j) if (byriver or special) else (var,mid)
+    cm=cached(('city',own),lambda:block_mesh(f'b{i}_{j}',city_keep,HM[var]))
     # while it is a chip every die is identical, and only what lies on the wafer exists
     chipme=None
     if math.hypot(max(abs(cx)-HALF,0),max(abs(cy)-HALF,0))<R-.3:
-        if math.hypot(abs(cx)+HALF,abs(cy)+HALF)<R-.3: chipme=cached(('chip',mid),lambda:block_mesh(f'c{int(mid)}',clear_square,HM[0]))
+        ck=(i,j) if byriver else mid
+        if math.hypot(abs(cx)+HALF,abs(cy)+HALF)<R-.3: chipme=cached(('chip',ck),lambda:block_mesh(f'c{i}_{j}',clear_square,HM[0]))
         else: chipme=block_mesh(f'e{i}_{j}',lambda x0,y0,x1,y1: clear_square(x0,y0,x1,y1) and max(math.hypot(a+cx,b+cy) for a in (x0,x1) for b in (y0,y1))<R-.3,HM[0])
     def obj(me,name,mat=None):
         o=bpy.data.objects.new(name,me); sc.collection.objects.link(o); o.location=(cx,cy,0)
         if mat and not me.materials: me.materials.append(mat)
         o.hide_render=True; return o
-    def lk(x,y): return (not mid or math.hypot(x,y)>PLAZA+.02) and (side==9 or abs(x+cx-XR)>RW+.02)
-    lm=cached(('lamp',side,mid),lambda:lamp_meshes(f'l{side}{int(mid)}',lk))
+    def lk(x,y):
+        wx,wy=x+cx,y+cy
+        if mid and math.hypot(x,y)<PLAZA+.02: return False
+        if byriver and abs(wx-river_x(wy))<river_w(wy)+.04: return False
+        return not (special and math.hypot(wx-PARK[0],wy-PARK[1])<PARK[2])
+    lm=cached(('lamp',(i,j) if (byriver or special) else mid),lambda:lamp_meshes(f'l{i}_{j}',lk))
     tiles.append((i,j,obj(chipme,f'c{i}_{j}') if chipme else None,obj(cm,f't{i}_{j}'),obj(lm[0],f'p{i}_{j}',IRON),obj(lm[1],f'h{i}_{j}',BULB)))
 for i in range(-14,15):
     for j in range(-7,27):
@@ -420,19 +481,26 @@ for n_,rad_ in ((22,PLAZA*.93),(10,.76)):
 square_lamps=link('squarelamps',mesh_from('squarelamps',hv,hf),BULB)
 
 hv=[];hf=[]; bv_q=[];bf_q=[]; y=-22.
-while y<66:
-    for s_ in (-1,1): dot(hv,hf,XR+s_*(RW+.035),y,.10,.014,.012)
-    for s_ in (-1,1): box(bv_q,bf_q,XR+s_*(RW+.035)-.003,y-.003,0,XR+s_*(RW+.035)+.003,y+.003,.09)
+while y<62:
+    for s_ in (-1,1):
+        x=river_x(y)+s_*(river_w(y)+.035)
+        dot(hv,hf,x,y,.10,.014,.012); box(bv_q,bf_q,x-.003,y-.003,0,x+.003,y+.003,.09)
     y+=.36
 quay=link('quay',mesh_from('quay',hv,hf),BULB)
 quayposts=link('quayposts',mesh_from('quayposts',bv_q,bf_q),IRON)
 bv=[];bf=[]
-for j in range(-3,12):
-    y=j*DIE*2-DIE/2
-    box(bv,bf,XR-RW-.05,y-.11,.045,XR+RW+.05,y+.11,.065)
-    for k in (-.34,.34): box(bv,bf,XR+k-.03,y-.09,0,XR+k+.03,y+.09,.05)
-    for yy_ in (y-.105,y+.095): box(bv,bf,XR-RW-.05,yy_,.065,XR+RW+.05,yy_+.01,.085)
+for y in (-9.5,-3.4,1.1,3.0,8.9,13.2,21.0):
+    xr,w=river_x(y),river_w(y)
+    box(bv,bf,xr-w-.08,y-.11,.045,xr+w+.08,y+.11,.065)
+    for k in (-.34,.34): box(bv,bf,xr+k*w/RW-.03,y-.09,0,xr+k*w/RW+.03,y+.09,.05)
+    for yy_ in (y-.105,y+.095): box(bv,bf,xr-w-.08,yy_,.065,xr+w+.08,yy_+.01,.085)
 bridge=link('bridge',mesh_from('bridges',bv,bf),IRON)
+tv=[];tf=[]; r_=np.random.default_rng(17)
+for _ in range(650):
+    a=r_.uniform(0,2*math.pi); d=math.sqrt(r_.random())*PARK[2]*.96; k=r_.uniform(.035,.07)
+    dot(tv,tf,PARK[0]+d*math.cos(a),PARK[1]+d*math.sin(a),k*.7,k,k*.8)
+g=G('tree'); g.put('Base Color',(.012,.030,.012)); g.put('Roughness',.9); g.haze()
+trees=link('trees',mesh_from('trees',tv,tf),g.m)
 
 # the wafer face (a disc with a notch), and the same ground running on to the horizon
 NA=160
@@ -463,9 +531,9 @@ def silicon(name,base,rough,ridge=0.,hot=False):
         g.bump(band,ridge,.035,nr)
     if hot:          # still glowing where it has just left the melt
         z=g.sep(g.pos())[2]
-        near=g.mul(g.exp(g.mul(g.math('MAXIMUM',g.sub(z,g.value('meltz')),0.),-2.3)),g.value('heat'))
-        g.put('Emission Color',g.ramp(near,[(0,(.3,.01,0)),(.35,(1,.09,.004)),(.8,(1,.34,.04)),(1,(1,.55,.14))]))
-        g.put('Emission Strength',g.mul(g.math('POWER',near,1.6),2.6))
+        near=g.mul(g.exp(g.mul(g.math('MAXIMUM',g.sub(z,g.value('meltz')),0.),-.85)),g.value('heat'))
+        g.put('Emission Color',g.ramp(near,[(0,(.12,.002,0)),(.4,(.45,.014,.001)),(.8,(.95,.08,.004)),(1,(1,.30,.04))]))
+        g.put('Emission Strength',g.mul(g.math('POWER',near,1.3),1.5))
     return g.m
 SI=silicon('ingot',(.44,.44,.45),.17,ridge=.22,hot=True)
 SW=silicon('slice',(.42,.42,.43),.15)
@@ -489,7 +557,7 @@ def radius_at(d,flat):
 def ingot(f,p):
     L=drawn(f)
     if L<=.02: return None
-    flat=step(p,.355,.42)
+    flat=step(p,.30,.372)
     foot=L+.25
     ds=sorted(set([min(foot,d) for d in [0,.06,.16,.3,.5,.7,.9,1.1,1.3]+[1.3+k*.33 for k in range(1,17)]+[7.5,9,12,16,20,24,27,28]]+[foot]))
     prof=[(TOP-d,max(.05,radius_at(d,flat))*.985) for d in ds]
@@ -527,33 +595,36 @@ def torus(R0,r0,name,mat,seg=NA,sub=14):
     me=mesh_from(name,v,f); me.materials.append(mat); return smooth_mesh(me,60)
 g=G('graphite'); P=g.obj(); g.put('Base Color',(.030,.027,.025)); g.put('Metallic',.6); g.put('Roughness',g.math('MULTIPLY_ADD',g.noise(P,7,4),.3,.28))
 crucible=link('crucible',torus(13.8,.75,'crucible',g.m))
-g=G('meniscus'); g.put('Base Color',(.1,.05,.02)); g.put('Emission Color',(1,.55,.14)); g.put('Emission Strength',g.mul(g.value('heat'),1.7)); MEN=g.m
+g=G('meniscus'); g.put('Base Color',(.1,.05,.02)); g.put('Emission Color',(1,.34,.05)); g.put('Emission Strength',g.mul(g.value('heat'),.85)); MEN=g.m
 
 dyn=[]
 def clear_dyn():
     for o in dyn:
         me_=o.data; bpy.data.objects.remove(o,do_unlink=True); bpy.data.meshes.remove(me_)
     dyn.clear()
-def body(f):
-    """the crystal being drawn, the finished ingot, and the slices falling away under the wafer"""
-    clear_dyn(); p=f/(N-1)
-    if p<.39:
-        me_=ingot(f,p)
+CUT=45.0                    # story time at which the first slice parts from the ingot
+def slice_pose(t):
+    """where the slice (and everything on it) is: (offset, tilt towards us)"""
+    a=step(t,CUT,52.5)*(1-step(t,53.5,62))
+    if TALL: return Vector((-1.5*a,-5.0*a,7.0*a)), math.radians(30)*a     # on a phone it lifts off upwards
+    return Vector((-9.0*a,-7.0*a,3.2*a)), math.radians(30)*a
+def body(t):
+    """the crystal being drawn, then the ingot, the slice, and the ingot dropping away"""
+    clear_dyn(); p=t/(N-1)
+    if t<CUT:
+        me_=ingot(t,p)
         if me_: dyn.append(link('body',me_))
-        L=drawn(f)
+        L=drawn(t)
         if L>.02 and L<20:
-            r=radius_at(L,step(p,.355,.42))
-            o=link('men',torus(r*.99,.05+.018*r,'men',MEN)); o.location=(0,0,TOP-L+.02); dyn.append(o)
+            r=radius_at(L,step(p,.30,.372))
+            o=link('men',torus(r*.99,.035+.010*r,'men',MEN)); o.location=(0,0,TOP-L+.02); dyn.append(o)
         return
-    n=34; full=26.0; th0=full/n; cut=step(p,.39,.46); fall=step(p,.415,.54); vanish=step(p,.56,.63)
-    if vanish>=1:
-        dyn.append(link('wafer',loft([(TOP-.22,R*.985),(TOP-.20,R),(TOP-.02,R),(TOP,R*.997)],'wafer',SW,35))); return
-    for k in range(n):
-        z=TOP-k*th0; th=lerp(th0,.22,cut)
-        if k: z-=fall*(k*1.25+k*k*.11)+vanish*k*9
-        o=link(f's{k}',loft([(-th,R*.985),(-th+.02,R),(-.02,R),(0,R*.997)],f's{k}',SW,35))
-        o.location=(fall*min(k,7)*1.7,-fall*min(k,7)*1.0,z)
-        o.rotation_euler=(fall*.075*math.sin(k*2.1)*min(k,4),fall*.065*math.cos(k*1.7)*min(k,4),0); dyn.append(o)
+    off,tilt=slice_pose(t)
+    o=link('slice',loft([(TOP-.22,R*.985),(TOP-.20,R),(TOP-.02,R),(TOP,R*.997)],'slice',SW,35))
+    o.location=off; o.rotation_euler=(tilt,0,0); dyn.append(o)
+    if t<62:
+        o=link('rest',loft([(TOP-27,R*.985),(TOP-.5,R*.985),(TOP-.26,R*.975)],'rest',SI,35))
+        o.location=(0,0,-62*step(t,52,62)); dyn.append(o)
 
 # ======================================================================
 # the grain: one mesh, three shapes, one outline
@@ -679,6 +750,7 @@ g=G('bench'); P=g.pos()
 brush=g.noise(g.vmul(P,(.6,34,1)),1,3,.6)
 g.put('Base Color',g.ramp(g.noise(P,.55,4,.6),[(.35,(.085,.070,.058)),(.7,(.20,.165,.13))])); g.put('Metallic',.85)
 g.put('Roughness',g.math('MULTIPLY_ADD',brush,.34,.24)); g.bump(brush,.12,.01)
+tr=g.n('BsdfTransparent'); mx=g.n('MixShader'); g.l(g.value('bench'),mx.inputs[0]); g.l(tr.outputs[0],mx.inputs[1]); g.l(g.b.outputs[0],mx.inputs[2]); g.l(mx.outputs[0],g.out.inputs[0])
 plate=plane('bench',900,-.03,g.m)
 
 # ---------- lights ----------
@@ -700,6 +772,7 @@ def link_only(o,objs,state='INCLUDE'):
     o.light_linking.receiver_collection=col
     for c_ in col.collection_objects: c_.light_linking.link_state=state
 link_only(glint,[seed])
+pool_=area('benchpool',(0,0,1),(0,0,0),1,1,1,(1,.68,.38)); link_only(pool_,[plate])
 for o in [rim,soft]+strips: link_only(o,[plate],'EXCLUDE')      # the bench must not mirror the boxes as white patches
 pt=bpy.data.lights.new('point','POINT'); pt.color=(1,.55,.18); pt.shadow_soft_size=.25; point=bpy.data.objects.new('point',pt); sc.collection.objects.link(point); point.location=(0,0,.45)
 mg=bpy.data.lights.new('meltglow','AREA'); mg.shape='DISK'; mg.color=(1,.34,.07); mg.size=16; meltglow=bpy.data.objects.new('meltglow',mg); sc.collection.objects.link(meltglow); meltglow.rotation_euler=(math.pi,0,0); meltglow.visible_camera=False; meltglow.visible_glossy=False
@@ -739,7 +812,7 @@ KEY=[(0,  (0,0,.36),            5.6,  17,  -8, 85,  .20,  .13, .02),
      (50, (0,0,-4.5),           84,   25,  14, 70, 2.6,   .11, .00),
      (60, (0,0,-.3),            62,   47,   4, 65, 2.8,   .11, .02),
      (70, (.1,-.3,0),           20,   47, -14, 58, 1.0,   .08, .02),
-     (80, (.35,-.2,0),           6.6, 42, -26, 55,  .34,  .07, .02),
+     (80, (-.45,.35,0),          8.3, 42, -24, 52,  .45,  .07, .02),
      (90, (.1,.1,.1),            6.8, 27, -32, 45,  .50,  .08, .02),
      (100,(-.25,.2,.3),          8.6, 19, -22, 40,  .9,   .11, .02),
      (110,(-1.1,.9,.50),         9.6, 13,  -8, 36, 1.8,   .03, .025),
@@ -765,39 +838,51 @@ def setup(f):
     pool=float(keyed(f,[(8,0.),(12,2.2),(17,8.),(21,13.6)]))
     heat=step(f,8,13)*(1-step(f,33,42))
     melt.location.z=floor+.004; melt.scale=(max(pool,.001),)*2+(1,); melt.hide_render=not(8<f<50)
-    crucible.location.z=floor+.02; crucible.hide_render=not(17<=f<50)
-    plate.location.z=floor-.006; plate.hide_render=f>=36          # far below, its brushing would only be noise
+    crucible.location.z=floor+.02; crucible.scale=(max(pool/13.6,.001),)*3; crucible.hide_render=not(8<f<50)
+    plate.location.z=floor-.006; setv('bench',1-step(f,22,38)); plate.hide_render=f>=38      # far below, its brushing would only be noise
     meltglow.location=(0,0,floor+.05); meltglow.data.energy=2600*heat*smooth(pool/13)
     setv('heat',heat); setv('meltz',floor if L<20 else -100)
     # the chip, then the city
-    chip=step(f,50,62); copper=step(f,66,78); city=step(f,88,104); riv=step(f,89,93)
-    front=float(keyed(f,[(86,0.),(92,5.),(96,14.),(100,40.),(108,90.)]))
+    chip=step(f,50,62); copper=step(f,66,78); city=step(f,87,106); riv=step(f,91,103)
+    front=pchip(max(86.,min(112.,f)),[(86,0.),(91,2.5),(96,6.5),(101,15.),(106,38.),(112,110.)])
     appear=lerp(0,R*1.4,step(f,59,73))
-    face_o.hide_render=f<55; land.hide_render=f<88
-    quay.hide_render=quayposts.hide_render=bridge.hide_render=f<91
-    square_lamps.hide_render=f<92
+    face_o.hide_render=f<CUT; land.hide_render=f<72
+    off_,tilt_=slice_pose(f)
+    for o_ in (face_o,seed): o_.location=off_; o_.rotation_euler=(tilt_,0,0)
+    up=step(f,90,101)
+    for o_ in (quay,quayposts,bridge,trees,square_lamps):
+        o_.hide_render=up<=0; o_.scale=(1,1,max(up,.001))
     for i,j,cho,cio,po,he in tiles:
         d=math.hypot(i*DIE,j*DIE)
-        built=f>=88 and (front>d-1.0 or (cho is None and front>d-4) or f>=104)
-        rise=smooth((front-d+1.0)/6.0) if f>=88 else 0.
-        near=1.0 if d>7 or j>0 else .8
-        down=1+1.7*math.exp(-(((i*DIE-4.5)/5.0)**2+((j*DIE-17)/7.0)**2))          # downtown, beyond the hall
+        built=f>=88 and (front>d-1.0 or f>=108)
+        rise=smooth((front-d+1.0)/(6.0+d*.7)) if f>=88 else 0.
+        rise=lerp(rise,1.,step(f,108,113))
+        # three clusters of towers, low town between them
+        cl=0.
+        for ax,ay,sg,h_ in ((6.0,15.0,2.8,4.0),(-11.0,24.0,3.2,3.3),(2.0,44.0,4.5,3.6),(11.0,6.0,2.4,1.3)):
+            cl+=h_*math.exp(-((i*DIE-ax)**2+(j*DIE-ay)**2)/sg**2)
+        own=.66+.24*math.sin(i*12.9898+j*78.233)
+        near=.8 if d<=7 and j<=0 else 1.0
         if abs(i)<=1 and j<=0: near*=.72
-        own=1+.55*math.sin(i*12.9898+j*78.233)
-        down+=1.3*math.exp(-(((i*DIE+10)/4.0)**2+((j*DIE-24)/8.0)**2))
-        chipz=.045; cityz=1.35*down*near*(own if abs(i)>1 or j>1 else 1)
+        chipz=.045; cityz=1.35*near*(own+cl)
         if cho:
             cho.hide_render=not(f>=59 and appear>d-DIE*.4 and not built)
             cho.scale=(1,1,chipz*step(appear-d,-1,1.5)+.001)
-        cio.hide_render=not built
+            cio.hide_render=not built
+        else: cio.hide_render=f<82                          # beyond the wafer the drawing just goes on, flat
         cio.scale=(1,1,lerp(chipz,cityz,rise))
-        po.hide_render=he.hide_render=not(built and f>=91)
+        lit=step(rise,0,.5)
+        po.hide_render=he.hide_render=lit<=0
+        po.scale=he.scale=(1,1,max(lit,.001))
     setv('chip',chip); setv('copper',copper); setv('city',city); setv('river',riv)
     setv('front',front if f>=86 else -3.); setv('bulbs',7.0); setv('haze',step(f,94,110))
-    lantern.hide_render=lanternlight.hide_render=f<97
+    cr=step(f,96,103)
+    for o_ in (lantern,lanternlight):
+        o_.hide_render=cr<=0; o_.scale=(cr,cr,cr); o_.location=(0,0,.525)
     setv('hall',step(f,92,104))
     setv('ember',.10*(1-step(f,42,56)))
     setv('point',float(keyed(f,[(46,0.),(56,3.0),(64,3.0),(76,.06),(88,.06)])))
+    point.location=off_+Vector((0,0,.45))
     point.data.energy=float(keyed(f,[(48,0.),(57,55.),(66,30.),(78,1.2),(86,0.)]))
     # the world and the haze colour
     cols=keyed(f,WORLD)
@@ -810,8 +895,9 @@ def setup(f):
     lens=float(spline(f,lambda k:k[5])); fs=math.exp(float(spline(f,lambda k:math.log(k[6]))))
     sx=float(spline(f,lambda k:k[7])); sy=float(spline(f,lambda k:k[8]))
     if TALL:
-        dist*=lerp(1.45,1.15,step(f,96,119)); sx=0; sy=-.07
-        look.x=lerp(look.x,-.25,step(f,96,119))
+        dist*=lerp(1.45,1.08,step(f,96,119))*(1+.22*(1-step(f,8,24))); sx=0
+        sy=float(keyed(f,[(10,.13),(30,.08),(46,.06),(64,.12),(90,.12),(119,.065)]))
+        look.x=lerp(look.x,-.55,step(f,96,119))
     off=Vector((math.sin(azm)*math.cos(el),-math.cos(azm)*math.cos(el),math.sin(el)))*dist
     co.location=look+off; co.rotation_euler=(-off).to_track_quat('-Z','Y').to_euler()
     cam.lens=lens; cam.sensor_fit='VERTICAL' if TALL else 'HORIZONTAL'
@@ -830,14 +916,16 @@ def setup(f):
     mirror=Vector((-off.x,-off.y,off.z)).normalized()
     boxw=step(f,44,58)
     a_=Vector((2.4,.3,1.2)).normalized(); d_=(a_.lerp(mirror+Vector((-.25,0,.05)),boxw)).normalized()
-    aim(soft, mid+d_*3.4*s, mid, 20*s*s*dim*(1-.6*step(f,66,78)), lerp(.5,1.6,boxw)*s, lerp(2.6,3.4,boxw)*s, col=keyed(f,[(64,(.90,.94,1)),(78,(1,.92,.80))]))
+    aim(soft, mid+d_*3.4*s, mid, 20*s*s*dim*(1-.6*step(f,66,78))*(1-.35*step(f,48,56)), lerp(.5,1.6,boxw)*s, lerp(2.6,3.4,boxw)*s, col=keyed(f,[(64,(.90,.94,1)),(78,(1,.92,.80))]))
     ringw=step(f,14,21)*(1-step(f,48,56))
     for i,o in enumerate(strips):
         an=math.radians((-125,-48,62,150)[i]); pos=mid+Vector((math.sin(an)*3,-math.cos(an)*3,.35))*s
         aim(o,pos,mid-Vector((0,0,.25*s)),(22,10,30,14)[i]*s*s*dim*(.25+.75*ringw),.10*s,3.2*s)
     fg_=1-step(f,40,54)
     gs=lerp(1.0,2.2,step(f,8,30))
-    aim(glint,Vector((.9,1.5,.85))*gs,(0,0,.3),18*gs*gs*fg_,.5*gs)
+    aim(glint,off_+Vector((.9,1.5,.85))*gs,off_+Vector((0,0,.3)),18*gs*gs*fg_,.5*gs)
+    bp=1-step(f,12,24)
+    aim(pool_,Vector((-2.4,.6,2.2)),Vector((-.5,.9,0)),55*bp,1.6)
     mo.rotation_euler=(math.radians(62),0,math.radians(-70))
     moon.color=tuple(keyed(f,[(86,(.86,.88,.92)),(104,(.55,.66,1.0))]))
     moon.energy=.04+.30*city
@@ -849,4 +937,4 @@ print('tiles',len(tiles),'blocks a die',len(BLOCKS),'lamps a die',len(lamps))
 for f in frames:
     fp=os.path.abspath(f'{OUT}/f{f:03d}.png')
     if arg('frames','0')=='all' and os.path.exists(fp): continue
-    t0=time.time(); setup(f); sc.render.filepath=fp; bpy.ops.render.render(write_still=True); print('frame',f,round(time.time()-t0,1),flush=True)
+    t0=time.time(); setup(pchip(f,STORY)); sc.render.filepath=fp; bpy.ops.render.render(write_still=True); print('frame',f,round(time.time()-t0,1),flush=True)
