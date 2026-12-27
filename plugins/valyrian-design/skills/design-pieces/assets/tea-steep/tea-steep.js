@@ -63,7 +63,8 @@ void main(){
   float lod=min(6.,past*22.);
   vec3 a=past>0.?textureLod(tClear,m,lod).rgb:texture(tClear,m).rgb, b=past>0.?textureLod(tBrew,m,lod).rgb:texture(tBrew,m).rgb;
   vec2 q=vec2((m.x-${MIDX.toFixed(4)})*${FRAME.toFixed(1)},(m.y-${FOOT.toFixed(4)})/${CM.toFixed(5)}+.22);
-  float c=q.y<.1?smoothstep(.1,.85,uProg):strength(q);                      // below the pot: the light it throws on the table
+  // the light thrown on the table and the tea in the pot hand over gradually, so that no line shows where they meet
+  float k=smoothstep(-.4,2.2,q.y+(fbm(vec2(q.x*.7,uTime*.08))-.5)*1.1); float c=mix(smoothstep(.1,.85,uProg),k>0.?strength(vec2(q.x,max(q.y,.1))):0.,k);
   vec3 col=a*exp(c*log((b+.012)/(a+.012)));
   // ---- steam from the spout ----
   if(uAir>0.){ vec2 s=(vUv-vec2(${SPOUT[0].toFixed(4)},${SPOUT[1].toFixed(4)}))*${FRAME.toFixed(1)}; if(s.y>0.&&s.y<8.&&abs(s.x)<3.){ float y=s.y; float x=s.x+(n2(vec2(y*.8-uTime*1.1,2.))-.5)*y*.55-y*.12; float wd=.16+.17*y; float k=exp(-x*x/(wd*wd))*smoothstep(0.,.35,y)*exp(-y*.45)*smoothstep(.25,.8,fbm(vec2(x*2.2,y*1.3-uTime*1.7))); col=mix(col,vec3(.97,.96,.94),k*.55*uAir); } }

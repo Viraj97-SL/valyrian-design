@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- A matchbox that slides open on a message, and a leather luggage tag that turns over
 - A combination safe for a PIN or a protected section
 - Whole site: a small hotel, one room through one day, with a calendar that works out the stay
 - Whole site: an independent watchmaker, one watch taken apart layer by layer, then put together to order
