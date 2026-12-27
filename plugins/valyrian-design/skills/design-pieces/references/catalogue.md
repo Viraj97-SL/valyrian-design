@@ -113,4 +113,8 @@ Read the rows for the few you are considering. Each folder also has `still.webp`
 | `slip-undo` | A slip of paper says what was deleted while a beech sand timer runs beside it on an oak table. On a real page it is a 360 pixel slip at the corner with a 48 pixel timer. |
 | `stack-sheet` | A small stack of cream paper with one button printed on the top sheet. Press it and that sheet lifts off the pile, comes to the middle of the screen with a long soft shadow, and goes back where it came from when you are done. |
 | `relief-map` | An island carved in limewood on a painted sea, lit low from the north west, with enamel-headed pins. The same places are listed beside it, and the chosen pin turns red. |
+| `opening-picture` | A mounted print under a headline that opens to the full width of the window as the page is scrolled, never stretched past its own pixels. |
+| `reading-stack` | Cards of cotton paper that stack as the page is scrolled. Each leaves its heading showing, and the heading takes you back to it. |
+| `taken-apart` | A black fountain pen on an ochre desk that comes apart as the page is scrolled. The camera goes in on the engraved nib, pulls back as the barrel comes off and closes on the ink converter. |
+| `travelling-print` | A wall of prints. Choose one and that same picture travels into its own page; go back and it returns to its place. |
 <!-- table:end -->

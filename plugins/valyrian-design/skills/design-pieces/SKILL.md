@@ -124,6 +124,10 @@ KB is the piece's own files. Pieces marked three.js share one more file of about
 | `slip-undo` | Feedback | Undo after a delete | 450 |  | yes |
 | `stack-sheet` | Feedback | Confirm or read something in a dialog | 182 |  | yes |
 | `relief-map` | Map | Map of places without outside tiles, with a list | 155 |  |  |
+| `opening-picture` | Scroll | Let one picture take the whole window | 242 |  |  |
+| `reading-stack` | Scroll | Walk through a few steps while keeping the earlier ones in reach | 130 |  |  |
+| `taken-apart` | Scroll | Show what something is made of, a part at a time | 427 |  |  |
+| `travelling-print` | Scroll | Open a picture into its own page and come back to where you were | 302 |  |  |
 <!-- table:end -->
 
 ## Use a piece
