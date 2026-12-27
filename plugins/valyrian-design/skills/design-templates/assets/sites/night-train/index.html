@@ -57,13 +57,14 @@ nav a{text-decoration:none;padding:8px 0}nav a:hover{text-decoration:underline;t
 .hero-words h1{font-size:clamp(2.2rem,3.75vw,4rem);margin-bottom:18px;line-height:1.12}
 .hero-words h1 span{display:block;white-space:nowrap}
 .hero-words p{color:var(--soft);margin-bottom:26px;max-width:30em}
-.pick{position:absolute;z-index:4;left:clamp(16px,4vw,56px);bottom:26px;display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center}
+.pick{position:absolute;z-index:4;left:37%;bottom:26px;display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center}
 .seg{display:flex;align-items:center;gap:8px;border:0}
 .seg legend{float:left;margin-right:10px;color:var(--soft);font-size:.9rem}
 .seg button,.ctl{min-height:44px;font:500 .92rem Comm,system-ui,sans-serif;background:transparent;color:var(--milk);border:1px solid #f6efe455;border-radius:4px;padding:9px 13px;cursor:pointer}
+.pick .seg button,.ctl{background:#140a07c4}
 .seg button:hover,.ctl:hover{border-color:var(--lamp)}
 .seg button[aria-pressed=true]{background:var(--milk);color:var(--coal);border-color:var(--milk)}
-.clock{position:absolute;z-index:3;right:clamp(16px,4vw,56px);bottom:22px;font:500 clamp(2rem,4vw,3.6rem)/1 Bodoni,Georgia,serif;text-align:right;text-shadow:0 2px 12px #000a;font-variation-settings:"opsz" 11}
+.clock{position:absolute;z-index:3;right:clamp(12px,3vw,44px);bottom:16px;background:#140a07d9;border-radius:8px;padding:10px 14px;font:500 clamp(2rem,4vw,3.6rem)/1 Bodoni,Georgia,serif;text-align:right;text-shadow:0 2px 12px #000a;font-variation-settings:"opsz" 11}
 .clock small{display:block;font:400 .95rem Comm,system-ui,sans-serif;margin-top:4px}
 
 .stops{list-style:none;position:relative;z-index:2;padding:0 clamp(16px,4vw,56px)}
@@ -73,7 +74,7 @@ nav a{text-decoration:none;padding:8px 0}nav a:hover{text-decoration:underline;t
 .stops p{color:var(--soft)}
 /* with scripts, the cabin stays while the stops pass over its dark wall */
 .js .sticky{position:sticky;top:0}
-.js .stops{pointer-events:none}.js .stops li>div{pointer-events:auto}
+.js .stops{pointer-events:none;padding-bottom:12svh}.js .stops li>div{pointer-events:auto}
 .no-js .stops li{min-height:0;padding:28px 0}
 .hero-words{transition:opacity .3s,visibility .3s}
 .card{display:none}
@@ -155,9 +156,9 @@ footer{border-top:6px solid var(--line);padding:40px clamp(16px,4vw,56px) 60px;d
   .hero-words h1{font-size:clamp(2.1rem,8.6vw,4rem);margin-bottom:10px}
   .hero-words p{font-size:.95rem;margin-bottom:0}
   .hero-words .btn{display:none}
-  .pick{bottom:12px;gap:8px;right:16px}
+  .pick{left:16px;bottom:12px;gap:8px;right:16px}
   .seg legend{position:absolute;left:-999px}
-  .clock{bottom:auto;top:16px;right:auto;left:16px;text-align:left;font-size:2.4rem;visibility:hidden}
+  .clock{bottom:auto;top:12px;right:auto;left:12px;background:none;padding:4px;text-align:left;font-size:2.4rem;visibility:hidden}
   .away .clock{visibility:visible}
   /* one fixed card under the window; the list only paces the scroll */
   .js .stops li{max-width:none;min-height:80svh}
@@ -180,6 +181,10 @@ footer{border-top:6px solid var(--line);padding:40px clamp(16px,4vw,56px) 60px;d
   .bed{font-size:.8rem}
   .chart{gap:1px}
 }
+@media(max-width:360px){
+  .pick{left:10px;right:10px;gap:6px}.pick .seg{gap:6px}
+  .pick .seg button,.pick .ctl{font-size:.8rem;padding:8px 7px}
+}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}.no-js .run{animation:none!important}}
 </style>
 </head>
@@ -196,10 +201,10 @@ footer{border-top:6px solid var(--line);padding:40px clamp(16px,4vw,56px) 60px;d
     <div class="stage">
       <div class="win" id="heroWin" role="img" aria-label="The view from the cabin window: a long water and far hills at dusk"><noscript><img src="images/still.webp" alt="" width="1100" height="550"></noscript></div>
       <picture id="cab-dusk" class="lay base"><source media="(max-aspect-ratio:1/1)" srcset="images/tall-dusk.webp"><img src="images/cabin-dusk.webp" width="1600" height="1000" alt="A sleeper cabin panelled in dark walnut: a made berth with a striped rust blanket, a brass lamp, and tea and a ticket on a small table under the window" fetchpriority="high"></picture>
-      <picture class="lay" id="cab-late"><source media="(max-aspect-ratio:1/1)" data-srcset="images/tall-late.webp"><img data-src="images/cabin-late.webp" width="1600" height="1000" alt=""></picture>
-      <picture class="lay" id="cab-moon"><source media="(max-aspect-ratio:1/1)" data-srcset="images/tall-moon.webp"><img data-src="images/cabin-moon.webp" width="1600" height="1000" alt=""></picture>
-      <picture class="lay" id="cab-dawn"><source media="(max-aspect-ratio:1/1)" data-srcset="images/tall-dawn.webp"><img data-src="images/cabin-dawn.webp" width="1600" height="1000" alt=""></picture>
-      <picture class="lay" id="cab-morning"><source media="(max-aspect-ratio:1/1)" data-srcset="images/tall-morning.webp"><img data-src="images/cabin-morning.webp" width="1600" height="1000" alt=""></picture>
+      <picture class="lay" id="cab-late"><source media="(max-aspect-ratio:1/1)" data-srcset="images/tall-late.webp"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="images/cabin-late.webp" width="1600" height="1000" alt=""></picture>
+      <picture class="lay" id="cab-moon"><source media="(max-aspect-ratio:1/1)" data-srcset="images/tall-moon.webp"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="images/cabin-moon.webp" width="1600" height="1000" alt=""></picture>
+      <picture class="lay" id="cab-dawn"><source media="(max-aspect-ratio:1/1)" data-srcset="images/tall-dawn.webp"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="images/cabin-dawn.webp" width="1600" height="1000" alt=""></picture>
+      <picture class="lay" id="cab-morning"><source media="(max-aspect-ratio:1/1)" data-srcset="images/tall-morning.webp"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="images/cabin-morning.webp" width="1600" height="1000" alt=""></picture>
     </div>
     <div class="hero-words">
       <h1><span>Go to bed inland.</span> <span>Wake by the sea.</span></h1>
@@ -321,13 +326,14 @@ footer{border-top:6px solid var(--line);padding:40px clamp(16px,4vw,56px) 60px;d
   let side = 'sea';
 
   /* a window: three layers per hour, the far and near ones doubled so they can run for ever */
+  const BLANK = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
   const HOURS = ['dusk', 'night', 'dawn', 'morning'];
   function window_(host, lazy) {
     const sets = {};
     for (const hour of HOURS) {
       const box = document.createElement('div');
       box.className = 'lay' + (hour === 'dusk' ? ' base' : '');
-      box.innerHTML = ['sky', 'far', 'mid', 'near'].map((k) => '<div class="' + k + '" style="position:absolute;inset:0"><div class="run">' + '<img alt="" width="1400" height="700">'.repeat(k === 'sky' ? 1 : 2) + '</div></div>').join('');
+      box.innerHTML = ['sky', 'far', 'mid', 'near'].map((k) => '<div class="' + k + '" style="position:absolute;inset:0"><div class="run">' + '<img alt="" width="1400" height="700" src="' + BLANK + '">'.repeat(k === 'sky' ? 1 : 2) + '</div></div>').join('');
       host.append(box);
       sets[hour] = box;
     }

@@ -304,10 +304,10 @@ def view_layers(side, hour, w=2400, h=1200):
         pole = rgb(k["land"]) * .75
         for i in range(3):
             x = (i + .35) * w / 3
-            m = (np.abs(xx - x) < 4.5) & (yy > h * .40)
+            m = (np.abs(xx - x) < 3) & (yy > h * .40)
             for arm in (.425, .455):
                 m |= (np.abs(xx - x) < 40) & (np.abs(yy - h * arm) < 3)
-            put(layer, m.astype(float), pole)
+            put(layer, m.astype(float) * .85, pole)
         u = ((np.arange(w) - .35 * w / 3) % (w / 3)) / (w / 3)
         for off, sag in ((.425, .035), (.455, .042)):
             for dx in (-34, 34):
@@ -498,17 +498,20 @@ def rain(w=1200, h=780):
         col[y0:y1, x0:x1] = col[y0:y1, x0:x1] * (1 - al[..., None]) + c * al[..., None]
         a[y0:y1, x0:x1] += al * (1 - a[y0:y1, x0:x1])
 
-    for _ in range(1700):
-        drop(rs.uniform(0, w), rs.uniform(0, h), .6 + 1.5 * rs.random() ** 2, 1.1, .5)
-    for _ in range(120):
-        drop(rs.uniform(0, w), rs.uniform(0, h), rs.uniform(2.5, 6.5), rs.uniform(1, 1.3), .75)
-    for _ in range(26):
-        x, y = rs.uniform(0, w), rs.uniform(-100, h * .7)
-        for i in range(int(rs.uniform(14, 55))):
-            x += rs.normal(0, .9)
+    for _ in range(46):  # clusters of fine beads
+        cx, cy, spread = rs.uniform(0, w), rs.uniform(0, h), rs.uniform(14, 55)
+        for _ in range(int(rs.uniform(8, 40))):
+            drop(cx + rs.normal(0, spread), cy + rs.normal(0, spread), .7 + 2.2 * rs.random() ** 3, 1.1, .6)
+    for _ in range(38):
+        drop(rs.uniform(0, w), rs.uniform(0, h), rs.uniform(5, 13), rs.uniform(1.05, 1.5), .95)
+    for _ in range(34):  # runs, blown back by the speed of the train
+        x, y, slant = rs.uniform(0, w * 1.2), rs.uniform(-100, h * .7), rs.uniform(.25, .6)
+        n = int(rs.uniform(16, 70))
+        for i in range(n):
+            x += -slant * 3 + rs.normal(0, .8)
             y += 3
-            drop(x, y, 1.3, 2.4, .3)
-        drop(x, y + 8, rs.uniform(5, 8), 1.4)
+            drop(x, y, 1.2 + 2.0 * i / n, 2.0, .18 + .3 * i / n)
+        drop(x - slant * 8, y + 9, rs.uniform(6, 10), 1.5)
     return np.dstack([col / np.maximum(a, 1e-3)[..., None], a])
 
 
@@ -541,7 +544,7 @@ if A.shot == "pack":
         for side_ in ("sea", "hills"):
             for layer, q in zip(LAYERS, (72, 72, 70, 66)):
                 pack(f"{side_}_{hour}_{layer}", f"{side_}-{hour}-{layer}", 1400, q)
-    pack("rain", "rain", 1200, 60)
+    pack("rain", "rain", 900, 45)
     # one still picture for visitors without scripts
     still = Image.open(f"{A.out}/sea_dusk_sky.png").convert("RGBA")
     for layer in LAYERS[1:]:
