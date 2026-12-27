@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The dough button takes a smoother thumbprint
+
 ## 0.8.0
 
 The everyday parts of a website. Five more whole sites, 26 new pieces, a new charts skill and a theme studio. 96 pieces, 11 whole websites, 21 charts and five films in all.
