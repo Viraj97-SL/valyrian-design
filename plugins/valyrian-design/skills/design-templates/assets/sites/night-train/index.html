@@ -333,7 +333,7 @@ footer{border-top:6px solid var(--line);padding:40px clamp(16px,4vw,56px) 60px;d
     for (const hour of HOURS) {
       const box = document.createElement('div');
       box.className = 'lay' + (hour === 'dusk' ? ' base' : '');
-      box.innerHTML = ['sky', 'far', 'mid', 'near'].map((k) => '<div class="' + k + '" style="position:absolute;inset:0"><div class="run">' + '<img alt="" width="1400" height="700" src="' + BLANK + '">'.repeat(k === 'sky' ? 1 : 2) + '</div></div>').join('');
+      box.innerHTML = ['sky', 'far', 'mid', 'near'].map((k) => '<div class="' + k + '" style="position:absolute;inset:0"><div class="run">' + `<img alt="" width="1400" height="700" src="${BLANK}">`.repeat(k === 'sky' ? 1 : 2) + '</div></div>').join('');
       host.append(box);
       sets[hour] = box;
     }
