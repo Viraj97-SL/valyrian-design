@@ -2,12 +2,16 @@
 
     python scene.py --shots all --out /tmp/render                 # every picture, hours on 4 cores
     python scene.py --shots living-am,plan-noon,tall-pm,home-2,obj-key --out /tmp/render --scale .5 --spp 16
-    python scene.py --plan plan.json                              # dimensions and hotspots, no render
+    python scene.py --plan plan.json                              # the JSON block inlined in index.html
+
+Pictures are saved as PNG. The page's WebP files are those PNGs resized: model 1200x900 (upright
+720x960), rooms 1200x900 plus 720x540 `-s` copies for phones, listings, objects and the key smaller.
 
 Needs `bpy` 5.3, numpy and pillow. Metres; x is east, y is north, z is up. Shots:
 `<room>-<am|noon|pm>[-empty]` from the doorway, `plan-<time>[-empty]` the roofless model,
 `tall-<time>[-empty]` the same turned upright for phones, `home-<1..6>` the other listings and
-`obj-<thermo|key|door|router>` the objects in the facts grid. The page draws its figures from the
+`obj-<thermo|key|window|router|post>` the objects in the facts grid and
+`obj-keycut` the key for the rail. The page draws its figures from the
 ROOMS, WINDOWS and DOORS tables below, so plan, pictures and text agree.
 Sun positions are those of the autumn equinox at about 51.5 degrees north, in sun time:
 10:00, 12:00 and 16:30. Cloth is simulated on each run with fixed seeds.
@@ -626,7 +630,6 @@ def facade():
                 else: bx(W + WT, u0 - .09, z, W + WT + out, u1 + .09, z + th, stone, .012)
     for x0, y0, x1, y1 in ((-WT, -WT, W + WT, -.1), (-WT, D + .1, W + WT, D + WT), (-WT, -.1, -.1, D + .1), (W + .1, -.1, W + WT, D + .1)):
         bx(x0, y0, CUT, x1, y1, CUT + .012, cut, 0)
-    for x0, y0, x1, y1 in INNER: bx(x0 + .045, y0 + .045, CUT, x1 - .045, y1 - .045, CUT + .012, cut, 0) if False else None
     bx(-WT - .1, -WT - .1, -.95, W + WT + .1, D + WT + .1, -.75, stone, .03)
     bx(-WT - .03, -WT - .03, -.75, W + WT + .03, D + WT + .03, -.31, br, 0)
 
@@ -946,7 +949,7 @@ def kitchen():
         for k in range(4): vessel(x, 7.05, 1.938 + k * .012, 'plate', '#f4f0e8', .85)
     vessel(3.2, 7.06, 1.938, 'vase', '#2f2a6b', 1.0)
     rod((.05, 4.66, 1.45), (.05, 5.05, 1.45), .008, br)
-    drape(.02, 4.70, .24, 4.98, 1.50, linen('#d9664f', 170, slubs=.3), [], step=.02) if False else curtain((.075, 4.72), (.075, 4.98), 1.02, 1.455, linen('#d9664f', 170, slubs=.3), folds=2, depth=.022, thick=.008)
+    curtain((.075, 4.72), (.075, 4.98), 1.02, 1.455, linen('#d9664f', 170, slubs=.3), folds=2, depth=.022, thick=.008)
     # worktop clutter
     bx(.08, 6.2, .91, .46, 6.55, .935, wood('#a8784a', .45), .008)
     for x, y in ((.2, 6.3), (.31, 6.38), (.22, 6.47)): fruit(x, y, .935, '#f2c11f', .034)
@@ -1067,7 +1070,7 @@ def bath():
         x, y = rng.gauss(4.9, .45), rng.gauss(6.15, .16); r = abs(rng.gauss(0, .011)) + .004
         if 3.7 < x < 6.0 and 5.7 < y < 6.35: soft((r * 2, r * 2 * rng.uniform(.6, 1.5), r * .55), (x, y, .003), wet.m, r=r, wr=0, n=4)
     drape(5.35, 6.18, 5.75, 6.62, .72, linen('#d9664f', 130, sheen=.9, slubs=.25), [bpy.data.objects[tub_name]], step=.022, thick=.012, frames=26, wr=.006, rz=.15)
-    LAMPS.append((3.75, 6.14, 2.02, 14))
+    LAMPS.append((3.85, 6.14, 1.98, 5))
     lathe([(0, 0), (.05, 0), (.052, .1), (.04, .104), (0, .104)], plain('#e8e0cd', .3, coat=.5), (4.98, 7.0, .605))
     lathe([(0, 0), (.006, .006), (.009, .022), (0, .04)], glow('#ffb45a', 14), (4.98, 7.0, .71), seg=12)
     LAMPS.append((4.98, 6.9, .78, 2.5))
@@ -1082,7 +1085,6 @@ def bath():
 
 def hall():
     oak = wood('#9a6a40', .4); br = plain('#b08a52', .3, metal=1)
-    soft((1.9, .7, .012), (4.75, 4.75, .009), picture('runner', rug_pic('#2f2a6b', '#d9664f', '#e8dfc8', 'stripe', 29), .98, bump=.005), r=.005, wr=0) if False else None
     r = grid(30, 14, lambda u, v: Vector((3.9 + 1.9 * u, 4.55 + .65 * v, .009)), picture('runner', rug_pic('#8f8ac4', '#2f2a6b', '#e8dfc8', 'diamond', 29), .98, bump=.005), uv=True)
     mod(r, 'SOLIDIFY', thickness=.009, offset=-1)
     bx(5.4, 4.02, .40, 6.1, 4.34, .44, oak, .008)
@@ -1142,7 +1144,7 @@ TIMES = {  # sun azimuth (from north), elevation, colour, strength; sky zenith, 
     'pm':   (248, 14, (1.0, .48, .20), 9.0, '#3f4c9a', '#f7a077', .7, (.56, .58, 1.0), 6, 1.0),
 }
 
-def set_time(key, view=1.0):
+def set_time(key, view=1.0, lamps=True):
     az, el, col, st, zen, hor, sks, fc, fw, lk = TIMES[key]
     a, e = math.radians(az), math.radians(el)
     d = Vector((math.sin(a) * math.cos(e), math.cos(a) * math.cos(e), math.sin(e)))
@@ -1155,7 +1157,7 @@ def set_time(key, view=1.0):
         o.data.energy = area * fw * (.7 + .8 * lit); o.data.color = fc
     for o in lamp_objs: bpy.data.objects.remove(o)
     lamp_objs.clear()
-    if lk:
+    if lk and lamps:
         for x, y, z, w in LAMPS:
             l = light('lamp', 'POINT', energy=w * lk * 1.6, color=(1.0, .62, .30), shadow_soft_size=.045); l.location = (x, y, z); lamp_objs.append(l)
 
@@ -1271,8 +1273,8 @@ def build_home(i):
             holes += [(mid - .47, mid + .47, 0, 2.1) for dax, dl, mid in doors if dax == ax and abs(dl - line) < .2]
             for s_, e, z0, z1 in split_runs(a, b, holes):
                 top = CUT - lift if z1 is None else z1 - lift
-                if ax == 'x': wall_segment(s_, t0, e, t1, z0, top, white); wall_segment(s_, t0, e, t1, CUT, CUT + .012, cut) if z1 is None else None
-                else: wall_segment(t0, s_, t1, e, z0, top, white); wall_segment(t0, s_, t1, e, CUT, CUT + .012, cut) if z1 is None else None
+                if ax == 'x': wall_segment(s_, t0, e, t1, z0, top, white); wall_segment(s_, t0, e, t1, CUT - lift, CUT + .012 - lift, cut) if z1 is None and not shared else None
+                else: wall_segment(t0, s_, t1, e, z0, top, white); wall_segment(t0, s_, t1, e, CUT - lift, CUT + .012 - lift, cut) if z1 is None and not shared else None
                 if not shared:
                     u0, u1 = sorted((line + outward * .12, line + outward * .15))
                     if ax == 'x': wall_segment(s_, u0, e, u1, z0 if z0 else -.5, top, br)
@@ -1419,7 +1421,7 @@ def render(shot):
         aim(pos, look); cam.lens = lens; cam.sensor_fit = 'HORIZONTAL'; cam.sensor_width = 36; cam.shift_x = cam.shift_y = 0
         cam.dof.use_dof = True; cam.dof.focus_distance = (Vector(look) - Vector(pos)).length; cam.dof.aperture_fstop = fstop
         sc.view_settings.exposure = 0
-        if kind == 'keycut': sc.render.film_transparent = True; write(shot, 240, 560)
+        if kind == 'keycut': sc.render.film_transparent = True; write(shot, 480, 1120)
         else: write(shot, 800, 600)
         c.hide_render = True; return
     time = parts[1]; model = name in ('plan', 'tall')
@@ -1428,14 +1430,14 @@ def render(shot):
     for k, objs in LEAVES.items():
         for o in objs: o.hide_render = k == name     # the camera stands where this door swings
     if model:
-        sc.render.film_transparent = True; model_cam(name == 'tall'); set_time(time)
+        sc.render.film_transparent = True; model_cam(name == 'tall'); set_time(time, lamps=not empty)
         sc.view_settings.exposure = {'am': .05, 'noon': 0, 'pm': .5}[time]
         for o, *_ in fills: o.data.energy *= .3
         bounce.hide_render = True
         write(shot, *((900, 1200) if name == 'tall' else (1200, 900)))
     else:
         pos, look, lens, eam, epm = CAMS[name]; ev = {'am': eam, 'noon': eam - .1, 'pm': epm}[time]
-        set_time(time, {'am': .95, 'noon': 1.0, 'pm': .7}[time] / 2 ** ev)
+        set_time(time, {'am': .95, 'noon': 1.0, 'pm': .7}[time] / 2 ** ev, lamps=not empty)
         d = Vector(look) - Vector(pos)
         # level camera with shift, as an interiors photographer would: verticals stay vertical
         flat = Vector((d.x, d.y, 0))

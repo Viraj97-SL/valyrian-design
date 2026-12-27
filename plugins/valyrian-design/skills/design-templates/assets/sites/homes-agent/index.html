@@ -13,7 +13,7 @@
 html{scroll-behavior:smooth;scroll-padding-top:12px}
 body{background:var(--paper);color:var(--ink);font:400 17px/1.55 Onest,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3,.big{font-family:Gloock,Georgia,serif;font-weight:400;line-height:1.05}
-h1{font-size:clamp(2.35rem,5.2vw,4.6rem);letter-spacing:-.015em}
+h1{font-size:clamp(2.1rem,4.4vw,3.9rem);letter-spacing:-.015em;text-wrap:balance}
 h2{font-size:clamp(2.1rem,4.4vw,3.8rem);margin-bottom:.4em;text-wrap:balance}
 h3{font-size:1.4rem}
 img{display:block;max-width:100%;height:auto}
@@ -44,18 +44,20 @@ nav a{text-decoration:none;white-space:nowrap;padding-block:6px}nav a:hover{text
 /* ---------- the stage: the model, and the room you step into */
 .top{display:flex;justify-content:space-between;align-items:end;gap:14px 40px;flex-wrap:wrap;padding-block:6px 16px}
 .offer{display:flex;align-items:center;gap:18px 24px;flex-wrap:wrap}
-.offer p{max-width:36ch;font-size:.95rem;line-height:1.4}
+.offer p{max-width:30ch;font-size:.95rem;line-height:1.4}
 .price{display:block;font:2rem Gloock,serif;color:var(--indigo)}
 .stagegrid{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:28px;align-items:start;padding-bottom:64px}
-.stage{position:relative;max-width:calc((100vh - 300px)*1.333);min-width:0;width:100%;margin-inline:auto}
+.stage{position:relative;max-width:calc((100vh - 225px)*1.333);min-width:0;width:100%;margin-inline:auto}
 .board{position:relative;aspect-ratio:4/3;margin-block:30px}
-.board>img,.board svg,.roomview{position:absolute;inset:0;width:100%;height:100%}
+.board picture,.board svg,.roomview{position:absolute;inset:0;width:100%;height:100%}
+.board picture{display:block;overflow:hidden;border-radius:12px}.board picture img{width:100%;height:100%;object-fit:contain}
 .board svg{overflow:visible}
 .board polygon{fill:transparent;stroke:transparent;stroke-width:2;vector-effect:non-scaling-stroke;cursor:pointer}
 .board polygon:hover,.board polygon.hi{fill:rgb(184 184 255/.34);stroke:var(--indigo)}
 .board line{stroke:var(--ink);stroke-width:1.5;vector-effect:non-scaling-stroke}
-.tag{position:absolute;transform:translate(-50%,-50%);background:#fff;border:2px solid var(--ink);border-radius:6px;padding:1px 8px;font:600 .8rem/1.5 Onest,sans-serif;white-space:nowrap;cursor:pointer;color:var(--ink)}
+.tag{position:absolute;transform:translate(-50%,-50%);background:#fff;border:2px solid var(--ink);border-radius:6px;padding:1px 8px;min-height:24px;font:600 .8rem/1.5 Onest,sans-serif;white-space:nowrap;cursor:pointer;color:var(--ink)}
 .tag i{font-style:normal;display:none}
+.tag.small{width:24px;height:24px;border-radius:50%;padding:0;display:grid;place-items:center}.tag.small span{display:none}.tag.small i{display:block}
 .compass{position:absolute;right:0;bottom:-30px;display:flex;align-items:center;gap:6px;font:600 .8rem Onest}
 .compass svg{position:static;width:22px;height:22px}
 .roomview{overflow:hidden;border-radius:12px;background:var(--indigo)}
@@ -135,7 +137,7 @@ fieldset{border:0}legend{font-weight:600;font-size:.9rem;margin-bottom:6px}
 .rail.stop .keys{animation-play-state:paused}
 @keyframes run{to{transform:translateX(-50%)}}
 .key{width:216px;display:flex;flex-direction:column;align-items:center;margin-top:-13px}
-.key img{width:56px;height:131px}
+.key img{width:54px;height:140px;object-fit:contain;object-position:top}
 .key span{background:var(--paper);border:2px solid var(--ink);border-radius:4px 4px 14px 14px;padding:8px 12px;font-size:.84rem;line-height:1.4;text-align:center;margin-top:-6px}
 
 /* ---------- viewing */
@@ -168,7 +170,6 @@ footer{padding-block:56px;font-size:.93rem}
  .board{aspect-ratio:3/4;margin-block:6px 34px}.board.inroom{aspect-ratio:4/3}
  .compass{bottom:-30px}
  .tag{font-size:.7rem;padding:0 5px;border-width:1.5px}
- .tag.small{width:24px;height:24px;border-radius:50%;padding:0;display:grid;place-items:center}.tag.small span{display:none}.tag.small i{display:block}
  .panel{grid-template-columns:minmax(0,1fr)}.rooms{grid-template-columns:repeat(2,1fr)}
  .cell:not(.lg):not(:last-child){grid-column:span 2}
  .street{grid-template-columns:minmax(0,1fr) auto;gap:2px 12px}.street .bar{grid-column:1/-1;grid-row:2}
@@ -363,9 +364,11 @@ function labels() {
   const tall = phone.matches, spots = tall ? P.tall : P.wide;
   let svg = '', html = '';
   ORDER.forEach((k, i) => {
-    const s = spots[k], small = k === 'bath' || k === 'hall';
+    const s = spots[k], outside = k === 'bath' && !tall, small = !outside && (k === 'bath' || k === 'hall');   // small rooms get a numbered dot
     let [x, y] = s.mid;
-    if (small && !tall) { x = k === 'bath' ? 50 : 56; y = k === 'bath' ? -3 : 103; svg += `<line x1="${x}" y1="${y}" x2="${s.mid[0]}" y2="${s.mid[1]}"/>`; }
+    if (outside) {                                  // the bathroom is on the north edge: its label sits above, joined to the far wall
+      const top = Math.min(...s.poly.map(p => p[1])); y = -3; svg += `<line x1="${x}" y1="${y}" x2="${x}" y2="${top}"/>`;
+    }
     svg = `<polygon data-r="${k}" points="${s.poly.join(' ')}"/>` + svg;
     html += `<button type="button" class="tag${small ? ' small' : ''}" data-r="${k}" tabindex="-1" aria-hidden="true" style="left:${x}%;top:${y}%"><span>${SHORT[k]}</span><i>${i + 1}</i></button>`;
   });
@@ -449,7 +452,8 @@ let years = [], cursor = 0;
 function readYear() {
   const y = years[cursor];
   $('#readout').textContent = `Year ${y.year}: ${gbp(y.interest)} interest, ${gbp(y.capital)} capital, ${gbp(y.owed)} still owed.`;
-  $$('#chart .col').forEach((g, i) => g.setAttribute('opacity', i === cursor ? 1 : .72));
+  const col = $$('#chart .col')[cursor].firstChild, mark = $('#mark');
+  mark.setAttribute('x', +col.getAttribute('x') - 2); mark.setAttribute('width', +col.getAttribute('width') + 4);
 }
 function money() {
   const dep = +$('#dep').value, rate = +$('#rate').value, term = +$('#term').value, svc = +$('#svc').value, loan = PRICE - dep;
@@ -461,11 +465,11 @@ function money() {
   years = yearly(loan, rate, term); cursor = Math.min(cursor, term - 1);
   const cross = years.find(y => y.capital > y.interest), total = years.reduce((a, y) => a + y.interest, 0);
   $('#finding').textContent = (cross.year === 1 ? 'You repay more capital than interest from the first year.' : `Interest is the larger part until year ${cross.year}.`) + ` Over the whole term the interest comes to ${gbp(total)}.`;
-  const top = m * 12, w = 640 / term;
-  $('#chart').innerHTML = [0, .5, 1].map(t => `<line x1="56" x2="700" y1="${240 - t * 230}" y2="${240 - t * 230}" stroke="#b8b8ff"/><text x="48" y="${244 - t * 230}" text-anchor="end">${gbp(Math.round(top * t / 100) * 100)}</text>`).join('') +
-    years.map((y, i) => { const hi = y.interest / top * 230, hc = y.capital / top * 230, x = 58 + i * w;
+  const top = m * 12, w = 632 / term;
+  $('#chart').innerHTML = [0, .5, 1].map(t => `<line x1="66" x2="700" y1="${240 - t * 230}" y2="${240 - t * 230}" stroke="#b8b8ff"/><text x="60" y="${244 - t * 230}" text-anchor="end">${gbp(Math.round(top * t / 100) * 100)}</text>`).join('') +
+    years.map((y, i) => { const hi = y.interest / top * 230, hc = y.capital / top * 230, x = 68 + i * w;
       return `<g class="col" data-i="${i}"><rect x="${x}" y="${240 - hi}" width="${w - 3}" height="${hi}" fill="#ff6f59"/><rect x="${x}" y="${240 - hi - hc}" width="${w - 3}" height="${Math.max(0, hc - 1.5)}" fill="#2f2a6b"/><rect x="${x}" y="0" width="${w}" height="240" fill="transparent"/></g>`; }).join('') +
-    `<text x="58" y="262">Year 1</text><text x="698" y="262" text-anchor="end">Year ${term}</text>`;
+    `<rect id="mark" y="6" height="238" rx="3" fill="none" stroke="#1c1b29" stroke-width="2" pointer-events="none"/><text x="68" y="262">Year 1</text><text x="698" y="262" text-anchor="end">Year ${term}</text>`;
   $('#years').innerHTML = years.map(y => `<tr><td>${y.year}</td><td>${gbp(y.interest)}</td><td>${gbp(y.capital)}</td><td>${gbp(y.owed)}</td></tr>`).join('');
   readYear(); compare();
 }
@@ -525,7 +529,7 @@ cards(); money();
 
 /* ---------- the key rail: two identical runs so the loop has no join */
 const tags = HOMES.map(h => `<b>${h.name}</b><br>${gbp(h.price)} · ${bedsText(h.beds)}`);
-$('#keys').innerHTML = [0, 1].map(d => tags.map(t => `<li class="key${d ? ' dup' : ''}"${d ? ' aria-hidden="true"' : ''}><img src="images/obj-keycut.webp" width="120" height="280" loading="lazy" alt=""><span>${t}</span></li>`).join('')).join('');
+$('#keys').innerHTML = [0, 1].map(d => tags.map(t => `<li class="key${d ? ' dup' : ''}"${d ? ' aria-hidden="true"' : ''}><img src="images/obj-keycut.webp" width="80" height="208" loading="lazy" alt=""><span>${t}</span></li>`).join('')).join('');
 $('#pause').onclick = e => { const on = $('#rail').classList.toggle('stop'); e.currentTarget.setAttribute('aria-pressed', on); e.currentTarget.textContent = on ? 'Play' : 'Pause'; };
 
 /* ---------- viewing */
