@@ -1,0 +1,12 @@
+.stage{--display:'Deck Grotesk';--text:'Deck Grotesk';--weight:700}
+.blue{--bg:#0a46a8;--ink:#fff;--muted:#d5e0f7;--accent:#ffc7a8;--rule:#4d79c4;--card:#f6efe2;--card-ink:#0c1b3d}
+.tomato{--bg:#b8301c;--ink:#fff;--muted:#ffe1d9;--accent:#ffe1d9;--rule:#d5796a}
+.cream{--bg:#f6efe2;--ink:#0c1b3d;--muted:#46506b;--accent:#b8301c;--rule:#d4cab6;--card:#fff;--card-ink:#0c1b3d}
+.l-cover h1{font-size:96px}
+h2{font-size:80px}
+[data-ratio="4:3"] .l-cover h1{font-size:76px}
+.right{margin-left:auto!important;text-align:right}
+.sum{display:grid;grid-template-columns:auto 1fr;gap:28px 34px;align-items:baseline}
+.sum b{font-size:88px;line-height:1;color:var(--accent);white-space:nowrap}
+[data-ratio="4:3"] .sum b{font-size:60px}
+.l-picture>.foot span{background:#0c1b3d;color:#fff;padding:6px 14px}

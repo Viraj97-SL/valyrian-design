@@ -71,6 +71,12 @@ Thirty palettes, each taken from a real material. Pick one in the theme studio, 
 |---|---|---|
 | ![A tin of white tea](plugins/valyrian-design/skills/design-library/assets/pairings/tea-tin.webp) | ![A record sleeve](plugins/valyrian-design/skills/design-library/assets/pairings/record-sleeve.webp) | ![A departure board](plugins/valyrian-design/skills/design-library/assets/pairings/departure-board.webp) |
 
+## Slide decks
+
+[![Nine slides from three decks: an engineering case study, a product pitch and a data report](showcase/decks.webp)](https://viraj97-sl.github.io/valyrian-design/plugins/valyrian-design/skills/design-decks/assets/finished/case-study.html)
+
+Three finished decks of twelve slides: an [engineering case study](https://viraj97-sl.github.io/valyrian-design/plugins/valyrian-design/skills/design-decks/assets/finished/case-study.html), a [product pitch](https://viraj97-sl.github.io/valyrian-design/plugins/valyrian-design/skills/design-decks/assets/finished/pitch.html) and a [data report](https://viraj97-sl.github.io/valyrian-design/plugins/valyrian-design/skills/design-decks/assets/finished/data-report.html). Each is one HTML file with presenter view, and prints to PDF. A guide shows how to put your own project in, slide by slide.
+
 ## Emails
 
 [![Three emails: a hotel booking, a furniture order and a festival invitation](showcase/emails.webp)](https://viraj97-sl.github.io/valyrian-design/plugins/valyrian-design/skills/design-email/assets/preview.html)
@@ -119,6 +125,7 @@ Then open the address it prints. It needs Node 22 or later and installs nothing.
 | [**Photo studio**](plugins/valyrian-design/skills/design-studio/SKILL.md) | Product pictures for clients with no photographs: 18 materials, five lighting set-ups and four example scenes, in landscape and phone framing |
 | [**Films**](plugins/valyrian-design/skills/design-cinema/SKILL.md) | How to make a cinematic scroll page: camera, light, material, rendering, compression, with a working engine and Blender scene |
 | [**Charts**](plugins/valyrian-design/skills/design-charts/SKILL.md) | 21 finished charts, seven looks for ECharts, a guide to choosing one and a guide to evaluating models |
+| [**Decks**](plugins/valyrian-design/skills/design-decks/SKILL.md) | Three finished slide decks and twenty layouts in one HTML file each, with presenter view, PDF, and a script that finds what a room cannot read |
 | [**Emails**](plugins/valyrian-design/skills/design-email/SKILL.md) | Eight finished emails, from a sign-in code to an invitation, built from one source, with a checker for size, contrast, links and CSS that mail programs drop |
 | [**Pieces**](plugins/valyrian-design/skills/design-pieces/SKILL.md) | 103 interactive pieces: buttons, navigation, cards, inputs, loaders, text, backgrounds, 3D objects, calls to action and marquees |
 | [**Handbook**](plugins/valyrian-design/skills/design-handbook/references) | Theory from zero, with worked examples, exercises and sources |
