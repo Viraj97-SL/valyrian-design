@@ -1,0 +1,539 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#2B0F54">
+<title>Saltmarsh Noise, 14 and 15 August 2027 (sample festival)</title>
+<meta name="description" content="A small two-day festival on the salt marsh. Star the acts, fix the clashes, take your two days with you.">
+<link rel="icon" href="data:,">
+<style>
+@font-face{font-family:Anybody;src:url(fonts/anybody.woff2) format("woff2");font-weight:100 900;font-stretch:50% 150%;font-display:swap}
+@font-face{font-family:Chivo;src:url(fonts/chivo.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{--pink:#FF3EA5;--violet:#2B0F54;--lime:#B6FF3B;--cream:#FFF4E0;--teal:#00A6A6;--pad:clamp(16px,4vw,64px)}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;scroll-padding-top:60px}
+body{background:var(--cream);color:var(--violet);font:400 17px/1.55 Chivo,system-ui,sans-serif;overflow-x:clip}
+img{display:block;max-width:100%;height:auto}
+a{color:inherit}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--violet);outline-offset:3px;box-shadow:0 0 0 6px var(--lime)}
+.dark :focus-visible,header :focus-visible,.hero :focus-visible{outline-color:var(--cream);box-shadow:0 0 0 6px var(--violet)}
+h1,h2,h3,.display{font-family:Anybody,Impact,sans-serif;font-weight:900;text-transform:uppercase;line-height:.9}
+h2{font-size:clamp(48px,9vw,136px);font-stretch:60%}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;z-index:30;background:var(--cream);color:var(--violet);padding:8px}
+
+header{position:fixed;inset:0 0 auto;z-index:20;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px var(--pad);background:var(--violet);color:var(--cream)}
+header .logo{font:900 19px/1 Anybody,sans-serif;font-stretch:120%;text-transform:uppercase;text-decoration:none;padding:12px 0}
+header nav{display:flex;gap:clamp(12px,2.4vw,32px);font-size:15px}
+header nav a{text-decoration:none;padding:11px 0}
+header nav a:hover{text-decoration:underline;text-decoration-color:var(--lime);text-decoration-thickness:3px;text-underline-offset:6px}
+@media(max-width:560px){header .logo{font-size:14px;font-stretch:70%}header nav{font-size:13px;gap:11px}header nav .wide{display:none}}
+
+/* one button material: flat lime paint with its shadow printed out of register */
+.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;background:var(--lime);color:var(--violet);border:0;border-radius:2px;padding:12px 22px;font:900 18px/1.1 Anybody,sans-serif;font-stretch:85%;text-transform:uppercase;text-decoration:none;box-shadow:5px 5px 0 var(--pink);transition:transform .08s,box-shadow .08s}
+.btn:hover{transform:translate(2px,2px);box-shadow:3px 3px 0 var(--pink)}
+.btn:active{transform:translate(5px,5px);box-shadow:0 0 0 var(--pink)}
+.btn:focus-visible{box-shadow:5px 5px 0 var(--pink)}
+.btn:disabled{background:#d9cfbd;color:#3d3152;box-shadow:none;cursor:not-allowed;transform:none;text-decoration:line-through}
+.btn[data-state=busy]{cursor:progress;background:repeating-linear-gradient(-45deg,var(--lime) 0 10px,#d6ff8c 10px 20px);background-size:28px 100%;animation:roll .5s linear infinite}
+.btn[data-state=done]{background:var(--cream);box-shadow:5px 5px 0 var(--teal);outline:2px solid var(--violet)}
+@keyframes roll{to{background-position:28px 0}}
+.btn.plain{background:var(--cream);box-shadow:5px 5px 0 var(--teal)}
+
+.hero{position:relative;min-height:max(100svh,600px);background:#2a1f6b;color:var(--cream);overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;gap:24px;padding:88px var(--pad) 32px}
+.hero picture{position:absolute;inset:0}
+.hero picture img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:68% 55%}
+.hero>div{position:relative}
+@media(orientation:landscape){.hero>div:last-child{margin-top:auto}}
+h1{--wdth:62%;font-size:clamp(46px,min(7.6vw,13svh),124px);font-stretch:var(--wdth);white-space:nowrap;text-shadow:.018em .014em 0 var(--violet),.05em .04em 0 var(--pink)}
+.hero p{max-width:23em;margin-bottom:18px;font-size:clamp(16px,1.35vw,20px);text-shadow:0 0 12px #1c0a3a,0 0 3px #1c0a3a}
+@media(orientation:portrait){.hero picture img{object-position:50% 70%}h1{font-size:clamp(46px,23vw,150px)}}
+
+/* marquees */
+.marquee{position:relative;overflow:hidden}
+.track{display:flex;width:max-content;will-change:transform}
+.unit{display:flex;flex:none}
+.pause{position:absolute;right:8px;bottom:6px;z-index:2;background:var(--cream);color:var(--violet);border:2px solid var(--violet);min-width:64px;min-height:32px;font-size:13px;font-weight:700}
+.wrist{background:var(--violet)}
+.wrist img{height:clamp(62px,9vw,128px);width:auto;max-width:none}
+.rope{padding:22px 0 30px;background:var(--cream)}
+.rope::before{content:"";position:absolute;left:0;right:0;top:27px;height:5px;background:repeating-linear-gradient(115deg,#8a6a45 0 4px,#c9a877 4px 8px)}
+.flag{width:clamp(74px,9vw,132px);aspect-ratio:300/312;background:url(images/flags.webp) 0 0/500% 100%;margin-top:0;transform-origin:50% 4%;animation:wind 2.4s ease-in-out infinite alternate}
+.paused .flag{animation-play-state:paused}
+@keyframes wind{from{transform:rotate(-4deg) skewX(-5deg)}to{transform:rotate(3deg) skewX(6deg) scaleY(.95)}}
+.boards{background:var(--violet);padding:20px 0 42px}
+.boards img{height:clamp(54px,7vw,96px);width:auto;max-width:none}
+
+section{padding:clamp(56px,8vw,112px) var(--pad)}
+.lede{max-width:34em;margin:16px 0 32px}
+
+.poster{text-align:center}
+.day{margin-top:40px}
+.day h3{font-size:22px;font-stretch:130%;background:var(--violet);color:var(--cream);display:inline-block;padding:8px 16px;transform:rotate(-1.5deg)}
+.bill{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:4px clamp(8px,2vw,30px);margin-top:16px}
+.act{position:relative;isolation:isolate;background:none;border:0;padding:8px;min-height:44px;font-family:Anybody,sans-serif;font-weight:900;text-transform:uppercase;line-height:.95}
+.act::before{content:"";position:absolute;inset:6% -2%;z-index:-1;background:var(--lime);clip-path:polygon(0 18%,7% 8%,31% 13%,52% 2%,78% 11%,100% 4%,97% 37%,100% 62%,96% 93%,71% 87%,46% 98%,22% 90%,2% 97%,4% 61%);transform:scaleX(0);transform-origin:left;transition:transform .28s cubic-bezier(.3,.9,.3,1)}
+.act:hover::before{transform:scaleX(.08)}
+.act[aria-pressed=true]::before{transform:scaleX(1)}
+.t1{font-size:clamp(46px,9vw,140px);font-stretch:58%}
+.t2{font-size:clamp(28px,4.6vw,70px);font-stretch:100%}
+.t3{font-size:clamp(18px,2.4vw,36px);font-stretch:125%}
+@media(max-width:420px){.t3{font-stretch:100%}.t2{font-stretch:80%}}
+.bill li:nth-child(odd) .act{text-shadow:3px 2px 0 #00a6a6}
+.bill li:nth-child(even) .act{text-shadow:-3px 2px 0 var(--pink)}
+.bill li .act[aria-pressed=true]{text-shadow:none}
+
+.plan{background:var(--violet);color:var(--cream)}
+.tools{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-bottom:28px}
+.days{display:flex;gap:8px;margin-right:auto}
+.days button{background:none;border:2px solid var(--cream);color:var(--cream);padding:8px 18px;font-weight:700;min-height:48px}
+.days button[aria-pressed=true]{background:var(--cream);color:var(--violet)}
+.linkbox{width:100%;background:var(--cream);color:var(--violet);border:0;padding:10px;font-size:14px}
+.planwrap{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:clamp(20px,3vw,48px);align-items:start}
+@media(max-width:900px){.planwrap{grid-template-columns:minmax(0,1fr)}}
+.grid{display:grid;grid-template-columns:34px repeat(3,minmax(0,1fr));column-gap:5px;--h:1.9}
+.stagename{font:900 clamp(13px,1.6vw,22px)/1 Anybody,sans-serif;font-stretch:75%;text-transform:uppercase;padding-bottom:10px;border-bottom:4px solid var(--pink);align-self:end}
+.col,.hours{position:relative;height:calc(560px*var(--h))}
+.col{background:repeating-linear-gradient(#fff4e01f 0 1px,transparent 1px calc(60px*var(--h)))}
+.hours{font-size:13px}.hours span{position:absolute;top:calc(var(--m)*var(--h)*1px)}
+.set{position:absolute;left:0;right:0;top:calc(var(--m)*var(--h)*1px);height:calc(var(--l)*var(--h)*1px - 3px);background:var(--cream);color:var(--violet);border:0;text-align:left;padding:5px 4px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-start;font:700 clamp(13px,1.3vw,16px)/1.12 Chivo,sans-serif;overflow-wrap:anywhere}
+.set small{font-weight:400;font-size:12px}
+.set b{margin-top:auto;font:900 12px/1 Anybody,sans-serif;font-stretch:80%;text-transform:uppercase;background:var(--violet);color:var(--cream);align-self:flex-start;padding:2px 4px}
+.set:not([aria-pressed=true]){opacity:.82}
+.set[aria-pressed=true]{background:var(--lime);opacity:1}
+.set.clash{background:repeating-linear-gradient(-45deg,#ff3ea5 0 9px,#ff70bc 9px 14px)}
+.set.tight{box-shadow:inset 0 0 0 4px #00a6a6}
+.plan .set:focus-visible{z-index:3}
+.side h3{font-size:30px;font-stretch:80%;margin-bottom:14px}
+.alerts{list-style:none;display:grid;gap:12px;margin-bottom:28px}
+.alerts li{background:var(--cream);color:var(--violet);padding:14px 16px;border-left:10px solid var(--pink)}
+.alerts li.tight,.alerts li.wet{border-color:var(--teal)}
+.alerts li.ok{border-color:var(--lime)}
+.alerts .btn{margin:10px 0 4px;font-size:15px}
+.mine{list-style:none}
+.mine li{display:grid;grid-template-columns:52px 1fr;gap:10px;padding:9px 0;border-top:1px solid #fff4e040}
+.mine li.walk{font-size:14px;padding:5px 0;color:#d9ccf2}
+.mine strong{display:block}
+
+.site{background:var(--violet);color:var(--cream);padding-top:0}
+.map{position:relative;margin:0 calc(var(--pad)*-1);max-width:1400px}
+@media(min-width:1400px){.map{margin-inline:auto}}
+.map img{width:100%}
+.map svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.tag{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font:900 clamp(13px,1.8vw,26px)/1 Anybody,sans-serif;font-stretch:80%;text-transform:uppercase;background:var(--cream);color:var(--violet);padding:5px 8px}
+.tag.min{font:700 clamp(13px,1.2vw,17px)/1.1 Chivo,sans-serif;text-transform:none;background:var(--violet);color:var(--cream);border:2px solid var(--cream);padding:3px 7px}
+.tag.min.wet{background:var(--teal);color:var(--violet);border-color:var(--violet)}
+.tag.small{font-size:clamp(13px,1.2vw,17px);background:var(--lime)}
+@media(max-width:600px){.tag{padding:3px 4px}.tag.small{display:none}.tag.min{padding:1px 4px}}
+.walks{display:flex;flex-wrap:wrap;gap:6px 32px;margin:20px 0 48px;list-style:none}
+.walks strong{color:var(--lime)}
+.tide h3{font-size:clamp(34px,5vw,64px);font-stretch:65%;margin-bottom:10px}
+.tide svg{width:100%;height:250px;display:block;font:700 13px Chivo,sans-serif}
+.tide input{width:100%;height:44px;accent-color:#b6ff3b}
+.readout{font-size:20px;font-weight:700;min-height:2em}
+.tide details{margin-top:12px}
+.tide summary{cursor:pointer;min-height:44px;display:flex;align-items:center;text-decoration:underline}
+.tide table{border-collapse:collapse;font-size:15px}
+.tide td,.tide th{text-align:left;padding:4px 20px 4px 0;border-bottom:1px solid #fff4e033}
+
+.split{display:grid;grid-template-columns:1.1fr 1fr;padding:0}
+.split>img{width:100%;height:100%;object-fit:cover}
+.split>div{padding:clamp(40px,6vw,96px) var(--pad)}
+@media(max-width:860px){.split{grid-template-columns:minmax(0,1fr)}.split>img{aspect-ratio:4/3}}
+.tier{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:center;padding:20px 0;border-top:3px solid var(--violet)}
+.tier h3{font-size:30px;font-stretch:72%}
+.tier p{grid-column:1;font-size:15px}
+.tier .btn{grid-column:2;grid-row:1/span 2;min-width:150px;font-size:16px}
+@media(max-width:460px){.tier{grid-template-columns:minmax(0,1fr)}.tier .btn{grid-column:1;grid-row:auto;justify-self:start;margin-top:8px}}
+.answers{border:3px dashed var(--violet);padding:14px 16px;margin-bottom:28px}
+
+.board{background:#0c7f86 url(images/planks.webp) center top/600px;padding-bottom:96px}
+.board h2{display:inline-block;background:var(--violet);color:var(--cream);padding:.12em .2em;transform:rotate(-1deg);font-size:clamp(44px,8vw,112px)}
+.pins{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:28px 24px;margin-top:40px;align-items:start}
+.note{position:relative;background:var(--cream);padding:40px 24px 24px;box-shadow:3px 8px 16px #0d0624a6}
+.note::before{content:"";position:absolute;top:8px;left:50%;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0 8%,var(--pink) 30%,#8d1554 80%);box-shadow:2px 5px 5px #0006}
+.note h3{font-size:clamp(26px,3vw,40px);font-stretch:75%;margin-bottom:10px}
+.n1{grid-column:1/6;transform:rotate(-1.4deg)}
+.n2{grid-column:6/13;transform:rotate(.8deg);padding:0 0 10px;background:var(--cream)}
+.n2 figcaption{padding:10px 16px 4px;font-weight:700}
+.n3{grid-column:1/5;transform:rotate(1.2deg);background:var(--lime)}
+.n4{grid-column:5/9;transform:rotate(-2deg);margin-top:36px}
+.n5{grid-column:9/13;transform:rotate(1.6deg);background:var(--pink)}
+.n5 a{font-weight:700}
+@media(max-width:800px){.pins>*{grid-column:1/13}.n4{margin-top:0}}
+
+footer{background:var(--violet);color:var(--cream);padding:48px var(--pad);font-size:15px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+@media print{header,.marquee,.tools{display:none}}
+</style>
+</head>
+<body>
+<a class="skip" href="#plan">Skip to my plan</a>
+<header>
+  <a class="logo" href="#top">Saltmarsh Noise</a>
+  <nav aria-label="Main"><a href="#lineup">Line-up</a><a href="#plan">My plan</a><a href="#tickets">Tickets</a><a href="#map" class="wide">Map</a><a href="#info" class="wide">Info</a></nav>
+</header>
+
+<main id="top">
+<div class="hero">
+  <picture>
+    <source media="(orientation:portrait)" srcset="images/hero-tall.webp" width="900" height="1500">
+    <img src="images/hero.webp" srcset="images/hero-s.webp 1100w, images/hero.webp 2000w" sizes="max(100vw,150vh)" width="2000" height="1333" fetchpriority="high" alt="A hand-painted wooden stage on piles at dusk, hung with pink, lime and cream cloth, with stacked speakers, festoon lamps and lit tents reflected in misty marsh water.">
+  </picture>
+  <div><h1 id="headline">Two days.<br>No clashes.</h1></div>
+  <div>
+    <p>Saltmarsh Noise, 14 and 15 August 2027. Three stages on the marsh and twenty four acts. Star who you want and build your own weekend.</p>
+    <a class="btn" href="#lineup">Pick your acts</a>
+  </div>
+</div>
+
+<div class="marquee wrist" data-marquee="30" role="group" aria-label="Woven wristband reading Saltmarsh Noise">
+  <div class="track" aria-hidden="true"><div class="unit"><img src="images/strip.webp" alt="" width="2400" height="180"></div></div>
+  <button class="pause" type="button">Pause</button>
+</div>
+
+<section class="poster" id="lineup">
+  <h2>The line-up</h2>
+  <p class="lede" style="margin-inline:auto">The names are the buttons. Press one, it gets painted over and it goes into your plan.</p>
+  <div id="bills"></div>
+  <noscript><p>The planner needs JavaScript. Every act plays once, across three stages, from 14:00 to 23:00.</p></noscript>
+</section>
+
+<div class="marquee rope" data-marquee="22" role="group" aria-label="Flags on a rope">
+  <div class="track" aria-hidden="true"><div class="unit" id="flags"></div></div>
+  <button class="pause" type="button">Pause</button>
+</div>
+
+<section class="plan dark" id="plan">
+  <h2>My plan</h2>
+  <p class="lede">Time runs down the page. Press any set to add or drop it. Arrow keys move between sets.</p>
+  <div class="tools">
+    <div class="days" role="group" aria-label="Day" id="days"></div>
+    <button class="btn" type="button" id="ics">Add to calendar</button>
+    <button class="btn plain" type="button" id="share">Share my plan</button>
+    <button class="btn plain" type="button" id="clear">Clear</button>
+    <input class="linkbox" id="linkbox" readonly hidden aria-label="Link to this plan">
+  </div>
+  <p id="shared" class="lede" hidden>You are looking at a shared plan. Changing it makes it yours. <button type="button" class="btn plain" id="mineback">Go back to mine</button></p>
+  <div class="planwrap">
+    <div class="grid" id="grid"></div>
+    <div class="side">
+      <h3 id="summary"></h3>
+      <ul class="alerts" id="alerts"></ul>
+      <ol class="mine" id="mine" aria-label="Your sets in order, with walking time"></ol>
+    </div>
+  </div>
+  <p class="sr" role="status" id="status"></p>
+</section>
+
+<section class="site dark" id="map">
+  <div class="map" id="mapbox">
+    <img src="images/map.webp" srcset="images/map-s.webp 800w, images/map.webp 1400w" sizes="(min-width:1400px) 1400px, 100vw" width="1400" height="1050" loading="lazy" alt="Model view of the marsh from above: The Sluice stage with a lime roof at the north west, The Creek with a pink roof at the north east, Samphire Tent in the middle south, camping tents west and the gate south west, joined by boardwalks and one bare sand path.">
+    <svg viewBox="0 0 100 75" preserveAspectRatio="none" aria-hidden="true"><g id="water" fill="none" stroke-linecap="round" hidden><path d="M76.4 28.6C73 31.5 69 35.5 63.6 41" stroke="#00a6a6" stroke-width="3.2" opacity=".8"/><path d="M76.4 28.6C73 31.5 69 35.5 63.6 41" stroke="#fff4e0" stroke-width=".45" stroke-dasharray="1.6 2.2"/></g></svg>
+  </div>
+  <h2 style="margin-top:32px">The marsh</h2>
+  <p class="lede">Walking times are the ones the planner uses. The sand path between The Creek and Samphire Tent goes under water on the evening tide.</p>
+  <ul class="walks" id="walks"></ul>
+  <div class="tide">
+    <h3 id="tidehead"></h3>
+    <p class="lede" id="finding" style="margin-top:0"></p>
+    <svg id="chart" viewBox="0 0 800 250" height="250" aria-hidden="true"></svg>
+    <label for="when">Move through the day. Sample tide data.</label>
+    <input type="range" id="when" min="720" max="1435" step="5" value="1200">
+    <p class="readout" id="readout"></p>
+    <details><summary>Tide table</summary><table id="table"></table></details>
+  </div>
+</section>
+
+<section class="split" id="tickets">
+  <img src="images/band.webp" srcset="images/band-s.webp 800w, images/band.webp 1600w" sizes="(min-width:860px) 55vw, 100vw" width="1600" height="1200" loading="lazy" alt="Close view of the woven festival wristband, violet with cream lettering and pink edges, on peeling teal boards.">
+  <div>
+    <h2>Tickets</h2>
+    <p class="lede">Sample prices, booking fee included. Nothing is sold on this page.</p>
+    <p class="answers"><strong>Changed your mind?</strong> Full refund until 1 July 2027. After that, resell at face value through us. We cancel the old wristband and post a new one.</p>
+    <div class="tier"><h3>Both days, £68</h3><p><strong>38 of 600 left.</strong> Camping included.</p><button class="btn" type="button" data-done="Held for you">Hold a ticket</button></div>
+    <div class="tier"><h3>Saturday, £42</h3><p><strong>Sold out.</strong> Resales go to the queue in order.</p><button class="btn" type="button" disabled>Sold out</button></div>
+    <div class="tier"><p><strong>Saturday resale queue.</strong> No charge until a ticket is yours.</p><button class="btn plain" type="button" data-done="In the queue">Join queue</button></div>
+    <div class="tier"><h3>Sunday, £42</h3><p><strong>On sale.</strong> Day entry, last shuttle 00:30.</p><button class="btn" type="button" data-done="Held for you">Hold a ticket</button></div>
+    <div class="tier"><h3>Camper van, £25</h3><p><strong>Waiting list.</strong> We write if a pitch opens.</p><button class="btn plain" type="button" data-done="On the list">Join list</button></div>
+    <p role="status" id="ticketstatus"></p>
+  </div>
+</section>
+
+<div class="marquee boards" data-marquee="34" role="group" aria-label="Painted boards: hot soup, free water, boots on, enamel mugs, mind the tide, lost wellies">
+  <div class="track" aria-hidden="true"><div class="unit"><img src="images/boards.webp" alt="" width="2600" height="152" loading="lazy"></div></div>
+  <button class="pause" type="button">Pause</button>
+</div>
+
+<section class="board" id="info">
+  <h2>If it rains</h2>
+  <div class="pins">
+    <div class="note n1"><h3>Getting there</h3><p>Free shuttle from the station every 20 minutes, 11:00 to 00:30. The last one does not wait. No car park: the lane floods too.</p></div>
+    <figure class="note n2"><img src="images/mugs.webp" srcset="images/mugs-s.webp 700w, images/mugs.webp 1400w" sizes="(min-width:800px) 56vw, 92vw" width="1400" height="1050" loading="lazy" alt="Five chipped enamel mugs of tea and a woven wristband on a pink painted table, seen from above."><figcaption>Bring a mug and soup is 50p off.</figcaption></figure>
+    <div class="note n3"><h3>Boots</h3><p>The edges are mud even in dry weather. Boots, and a second pair of socks in a bag.</p></div>
+    <div class="note n4"><h3>Access</h3><p>Boardwalks are 1.5 metres wide with ramps and a non-slip strip. Viewing platform at The Creek. Free ticket for a companion.</p></div>
+    <div class="note n5"><h3>Signal</h3><p>It is poor. Open this page once before you come and your plan works without it.</p><p><a href="#plan">Check my plan</a></p></div>
+  </div>
+  <img src="images/signs.webp" width="1400" height="1050" loading="lazy" alt="Painted finger signs on a post at Samphire Tent: The Creek 4 minutes, The Sluice 9 minutes, mugs and soup 1 minute, high tide 21:40." style="margin:56px auto 0;width:min(100%,760px);border:12px solid #FFF4E0;box-shadow:3px 8px 16px #0d0624a6;transform:rotate(-.8deg)">
+</section>
+</main>
+<footer>Saltmarsh Noise is an invented festival. Acts, prices, times, tides and ticket numbers are sample data.</footer>
+
+<script src="plan.js"></script>
+<script>
+(() => {
+"use strict";
+const P = window.Plan, KEY = "saltmarsh-plan";
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const el = (tag, attrs = {}, ...kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); e.append(...kids); return e; };
+const byName = n => P.ACTS.find(a => a.name === n).id;
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+
+// ---- what is picked: shared link, then what was saved, then an example
+const example = () => new Set(["Gumboot Oracle", "Spoonbill Motorway", "Dyke Warden Disco", "Half-Ebb Parade"].map(byName));
+function saved() { try { const c = localStorage.getItem(KEY); return c === null ? null : P.decode(c); } catch { return null; } }
+const fromLink = () => { const m = location.hash.match(/^#plan=([0-9a-z]+)$/); return m ? P.decode(m[1]) : null; };
+let linked = fromLink(), picks = linked || saved() || example(), day = 0, undo = null;
+const keep = () => { try { localStorage.setItem(KEY, P.encode(picks)); } catch { /* private mode: the plan lasts for this visit */ } };
+const say = t => { $("#status").textContent = t; };
+
+function change(next, message) {
+  picks = next; linked = null; keep(); render();
+  if (message) say(message);
+}
+function toggle(id) {
+  const next = new Set(picks), had = next.delete(id); if (!had) next.add(id);
+  undo = null;
+  const n = P.problems(next, P.ACTS[id].day).filter(p => p.a.id === id || p.b.id === id).length;
+  change(next, P.ACTS[id].name + (had ? " removed." : " added." + (n ? " It has a timing problem, see My plan." : "")));
+}
+
+// ---- the poster and the day buttons are built once
+P.DAYS.forEach((d, i) => {
+  const ul = el("ul", { class: "bill" });
+  P.ACTS.filter(a => a.day === i).sort((a, b) => a.billing - b.billing || a.id - b.id).forEach(a => {
+    const b = el("button", { type: "button", class: "act t" + a.billing, "data-id": a.id }, a.name);
+    b.onclick = () => toggle(a.id); ul.append(el("li", {}, b));
+  });
+  $("#bills").append(el("div", { class: "day" }, el("h3", {}, d.name + " " + d.date), ul));
+  const t = el("button", { type: "button" }, d.name); t.onclick = () => { day = i; undo = null; render(); }; $("#days").append(t);
+});
+
+function drawGrid(probs) {
+  const g = $("#grid"), T0 = 840;
+  const focused = document.activeElement && g.contains(document.activeElement) ? document.activeElement.dataset.id : null;
+  g.textContent = "";
+  g.append(el("div"), ...P.STAGES.map(s => el("div", { class: "stagename" }, s)));
+  const hours = el("div", { class: "hours", "aria-hidden": "true" });
+  for (let h = 14; h <= 23; h++) hours.append(el("span", { style: "--m:" + (h * 60 - T0) }, String(h)));
+  g.append(hours);
+  P.STAGES.forEach((stage, s) => {
+    const col = el("div", { class: "col", role: "group", "aria-label": stage });
+    P.ACTS.filter(a => a.day === day && a.stage === s).forEach(a => {
+      const mine = probs.filter(p => p.a.id === a.id || p.b.id === a.id);
+      const flag = mine.some(p => p.type === "clash") ? "clash" : mine.length ? "tight" : "";
+      const b = el("button", { type: "button", class: "set " + flag, "data-id": a.id, "data-stage": s, style: `--m:${a.start - T0};--l:${a.end - a.start}`, "aria-pressed": picks.has(a.id),
+        "aria-label": `${a.name}, ${stage}, ${P.clock(a.start)} to ${P.clock(a.end)}${flag === "clash" ? ", clashes" : flag ? ", tight walk" : ""}` },
+        el("span", {}, a.name), el("small", {}, P.clock(a.start)));
+      if (flag) b.append(el("b", {}, flag === "clash" ? "Clash" : "Walk"));
+      b.onclick = () => toggle(a.id);
+      col.append(b);
+    });
+    g.append(col);
+  });
+  if (focused) g.querySelector(`[data-id="${focused}"]`)?.focus({ preventScroll: true });
+}
+$("#grid").addEventListener("keydown", e => {
+  const b = e.target.closest(".set"); if (!b || !e.key.startsWith("Arrow")) return;
+  const col = s => $$(`#grid .set[data-stage="${s}"]`), s = +b.dataset.stage, i = col(s).indexOf(b);
+  let next;
+  if (e.key === "ArrowUp" || e.key === "ArrowDown") next = col(s)[i + (e.key === "ArrowUp" ? -1 : 1)];
+  else {
+    const list = col(s + (e.key === "ArrowLeft" ? -1 : 1)), y = parseFloat(b.style.getPropertyValue("--m"));
+    next = list.sort((x, z) => Math.abs(parseFloat(x.style.getPropertyValue("--m")) - y) - Math.abs(parseFloat(z.style.getPropertyValue("--m")) - y))[0];
+  }
+  e.preventDefault(); next?.focus();
+});
+
+function drawSide(probs) {
+  const mine = P.chosen(picks, day), name = P.DAYS[day].name;
+  $("#summary").textContent = !mine.length ? "Nothing picked for " + name : `${mine.length} ${mine.length === 1 ? "set" : "sets"}, ${probs.length ? probs.length + " to sort" : "no clashes"}`;
+  const alerts = $("#alerts"); alerts.textContent = "";
+  const fix = P.suggest(picks, day);
+  probs.forEach((p, i) => {
+    const li = el("li", { class: p.type }, p.type === "clash"
+      ? `Clash: ${p.a.name} and ${p.b.name} overlap by ${p.minutes} minutes.`
+      : `Tight walk: ${p.a.name} ends ${P.clock(p.a.end)}, ${p.b.name} starts ${P.clock(p.b.start)}. That is ${p.need} minutes on foot with ${p.gap} to do it.`);
+    if (i === 0 && fix) {
+      const b = el("button", { type: "button", class: "btn" }, fix.add ? `Swap ${fix.drop.name} for ${fix.add.name}` : `Drop ${fix.drop.name}`);
+      b.onclick = () => {
+        const before = new Set(picks), next = new Set(picks); next.delete(fix.drop.id); if (fix.add) next.add(fix.add.id);
+        undo = { before, day, text: fix.add ? `Swapped ${fix.drop.name} for ${fix.add.name}.` : `Dropped ${fix.drop.name}.` };
+        change(next, undo.text); $("#alerts button")?.focus();
+      };
+      li.append(el("br"), b);
+    }
+    alerts.append(li);
+  });
+  if (undo && undo.day === day) {
+    const b = el("button", { type: "button", class: "btn plain" }, "Undo"), before = undo.before;
+    b.onclick = () => { undo = null; change(before, "Undone."); };
+    alerts.append(el("li", { class: "ok" }, undo.text, el("br"), b));
+  }
+  P.boardwalkExits(picks, day).forEach(a => alerts.append(el("li", { class: "wet" },
+    `Your ${P.clock(a.start)} act, ${a.name}: leave by the boardwalk. The sand path is under water at ${P.clock(a.end)}, so Samphire Tent is ${P.walk(day, 0, 2, a.end)} minutes by way of The Sluice.`)));
+  if (mine.length && !probs.length) alerts.append(el("li", { class: "ok" }, "You can walk between every set in time."));
+
+  const ol = $("#mine"); ol.textContent = "";
+  mine.forEach((a, i) => {
+    const prev = mine[i - 1];
+    if (prev && a.start >= prev.end) {
+      const w = P.walk(day, prev.stage, a.stage, prev.end);
+      ol.append(el("li", { class: "walk" }, el("span"), el("span", {}, w ? `Walk ${w} min, ${a.start - prev.end} min free` : `Same stage, ${a.start - prev.end} min free`)));
+    }
+    ol.append(el("li", {}, el("span", {}, P.clock(a.start)), el("span", {}, el("strong", {}, a.name), `${P.STAGES[a.stage]}, until ${P.clock(a.end)}`)));
+  });
+}
+
+// ---- tide
+let chartW = 800;
+const X = t => 40 + (t - 720) / 720 * (chartW - 50), Y = h => 200 - h * 34;
+function drawChart() {
+  chartW = Math.max(280, $("#chart").clientWidth || 800);
+  $("#chart").setAttribute("viewBox", `0 0 ${chartW} 250`);
+  const [from, to] = P.floodWindow(day), t = +$("#when").value, name = P.DAYS[day].name;
+  const pts = []; for (let m = 720; m <= 1440; m += 10) pts.push(`${X(m).toFixed(1)},${Y(P.tide(day, m)).toFixed(1)}`);
+  const sets = P.chosen(picks, day).map(a => `<rect x="${X(a.start)}" y="208" width="${X(a.end) - X(a.start) - 2}" height="14" fill="#b6ff3b"/>`).join("");
+  const end = Math.min(to, 1440);
+  $("#chart").innerHTML = `<rect x="${X(from)}" y="8" width="${X(end) - X(from)}" height="192" fill="#00a6a6" opacity=".3"/>
+    <polygon points="40,200 ${pts.join(" ")} ${chartW - 10},200" fill="#00a6a6"/>
+    <path d="M40 ${Y(P.FLOOD_AT)}H${chartW - 10}" stroke="#ff3ea5" stroke-width="3" stroke-dasharray="9 7" fill="none"/>
+    <g fill="#fff4e0"><text x="44" y="${Y(P.FLOOD_AT) - 8}">Path floods above ${P.FLOOD_AT} m</text>
+    <text x="${chartW - 10}" y="24" text-anchor="end">Under water ${P.clock(from)}</text>
+    ${[0, 2, 4].map(h => `<text x="4" y="${Y(h) + 4}">${h} m</text>`).join("")}
+    ${[720, 900, 1080, 1260].map(m => `<text x="${X(m) - 16}" y="242">${P.clock(m)}</text>`).join("")}</g>${sets}
+    <path d="M${X(t)} 8V226" stroke="#fff4e0" stroke-width="2"/><circle cx="${X(t)}" cy="${Y(P.tide(day, t))}" r="7" fill="#fff4e0" stroke="#2b0f54" stroke-width="3"/>`;
+  const wet = P.flooded(day, t);
+  $("#readout").textContent = `${P.clock(t)}: ${P.tide(day, t).toFixed(1)} m. The Creek to Samphire Tent is ${P.walk(day, 0, 2, t)} minutes${wet ? " by boardwalk, sand path under water" : " on the sand path"}.`;
+  $("#when").setAttribute("aria-valuetext", $("#readout").textContent);
+  $("#tidehead").textContent = name + " tide";
+  const peak = P.TIDES[day][3];
+  $("#finding").textContent = `The sand path is under water from ${P.clock(from)} until ${P.clock(to)}, around a ${peak[1]} m high tide at ${P.clock(peak[0])}. Lime bars are your sets.`;
+  $("#water").toggleAttribute("hidden", !wet);
+  const tag = $("#lowtag"); tag.textContent = wet ? "Under water" : P.WALK[0][2] + " min, sand"; tag.classList.toggle("wet", wet);
+}
+function drawTable() {
+  const rows = P.TIDES[day].filter(([t]) => t >= 180 && t < 1440).map(([t, h]) => el("tr", {}, el("td", {}, P.clock(t)), el("td", {}, h > 2.5 ? "High water" : "Low water"), el("td", {}, h.toFixed(1) + " m")));
+  $("#table").replaceChildren(el("tr", {}, el("th", {}, "Time"), el("th", {}, "Tide"), el("th", {}, "Height")), ...rows);
+}
+$("#when").oninput = drawChart;
+new ResizeObserver(() => { if (Math.abs($("#chart").clientWidth - chartW) > 1) drawChart(); }).observe($("#chart"));
+
+// ---- map labels, placed where the render's camera saw each thing (per cent)
+const tag = (text, x, y, cls = "", id) => { const s = el("span", { class: "tag " + cls, style: `left:${x}%;top:${y}%` }, text); if (id) s.id = id; $("#mapbox").append(s); };
+tag(P.STAGES[1], 22, 11.5); tag(P.STAGES[0], 79, 11.5); tag(P.STAGES[2], 51, 76);
+tag("Camping", 11, 70, "small"); tag("Gate", 25, 88, "small"); tag("Soup", 63, 69.5, "small");
+tag(P.WALK[0][1] + " min", 50, 31.5, "min"); tag(P.WALK[1][2] + " min", 37.5, 45, "min"); tag("", 70, 47, "min", "lowtag");
+[[1, 0], [1, 2], [0, 2]].forEach(([a, b]) => $("#walks").append(el("li", {}, `${P.STAGES[a]} to ${P.STAGES[b]} `, el("strong", {}, P.WALK[a][b] + " min"))));
+
+function render() {
+  const probs = P.problems(picks, day);
+  $$(".act").forEach(b => b.setAttribute("aria-pressed", picks.has(+b.dataset.id)));
+  $$("#days button").forEach((b, i) => b.setAttribute("aria-pressed", i === day));
+  $("#shared").hidden = !linked;
+  $("#linkbox").hidden = true; setState($("#share")); setState($("#ics"));
+  $("#ics").disabled = $("#share").disabled = !picks.size;
+  drawGrid(probs); drawSide(probs); drawTable(); drawChart();
+}
+
+// ---- buttons with busy and done states
+function setState(b, state, label) {
+  b.dataset.label ||= b.textContent;
+  if (state) b.dataset.state = state; else delete b.dataset.state;
+  b.textContent = label || b.dataset.label;
+  b.toggleAttribute("aria-busy", state === "busy");
+}
+const run = async (b, busy, work, done) => {
+  if (b.dataset.state === "busy") return;
+  setState(b, "busy", busy);
+  await new Promise(r => setTimeout(r, calm.matches ? 0 : 500));
+  const ok = await work();
+  setState(b, "done", ok === false ? "Copy the link below" : done); say(b.textContent);
+};
+$("#ics").onclick = () => run($("#ics"), "Making file", () => {
+  const stamp = new Date().toISOString().replace(/[-:]|\.\d+/g, "");
+  const a = el("a", { href: URL.createObjectURL(new Blob([P.ics(picks, stamp)], { type: "text/calendar" })), download: "saltmarsh-noise.ics" });
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}, "Calendar file saved");
+$("#share").onclick = () => run($("#share"), "Copying", async () => {
+  const url = location.href.split("#")[0] + "#plan=" + P.encode(picks), box = $("#linkbox");
+  box.value = url; box.hidden = false;
+  try { await navigator.clipboard.writeText(url); return true; } catch { box.select(); return false; }
+}, "Link copied");
+$("#clear").onclick = () => { undo = { before: new Set(picks), day, text: "Cleared both days." }; change(new Set(), "Plan cleared."); };
+$("#mineback").onclick = () => { history.replaceState(null, "", location.pathname + location.search); linked = null; picks = saved() || example(); render(); };
+addEventListener("hashchange", () => { const l = fromLink(); if (l) { linked = picks = l; render(); $("#plan").scrollIntoView(); } });
+$$(".tier .btn:not(:disabled)").forEach(b => b.onclick = async () => {
+  if (b.dataset.state) return;
+  await run(b, "One moment", () => {}, b.dataset.done);
+  $("#ticketstatus").textContent = b.dataset.done + ". This is a sample page: nothing was sent or charged.";
+});
+
+// ---- flags
+const flags = $("#flags");
+for (let i = 0; i < 10; i++) flags.append(el("div", { class: "flag", style: `background-position:${(i % 5) * 25}% 0;animation-delay:${(-i * .37).toFixed(2)}s;margin-top:${[0, 4, 7, 4, 0][i % 5]}px` }));
+
+// ---- marquees: drift with the last scroll direction
+let dir = -1, lastY = scrollY, kick = 0;
+const marquees = $$("[data-marquee]").map(box => {
+  const track = box.querySelector(".track"), unit = track.firstElementChild, button = box.querySelector(".pause");
+  const m = { box, track, unit, x: 0, speed: +box.dataset.marquee, paused: false, seen: false };
+  button.onclick = () => { m.paused = !m.paused; button.textContent = m.paused ? "Play" : "Pause"; box.classList.toggle("paused", m.paused); wake(); };
+  m.fill = () => {
+    const w = unit.getBoundingClientRect().width; if (!w) return;
+    m.w = w; const need = Math.ceil(box.clientWidth / w) + 1;
+    while (track.children.length < need) track.append(unit.cloneNode(true));
+  };
+  new ResizeObserver(() => { m.fill(); }).observe(unit);
+  new IntersectionObserver(([e]) => { m.seen = e.isIntersecting; box.classList.toggle("paused", m.paused || !m.seen); wake(); }).observe(box);
+  addEventListener("resize", m.fill);
+  return m;
+});
+let raf = 0, prev = 0;
+function tick(t) {
+  const dt = Math.min(48, t - (prev || t)) / 1000; prev = t; kick *= .93;
+  let live = false;
+  for (const m of marquees) {
+    if (!m.seen || m.paused || !m.w) continue;
+    live = true;
+    m.x = (((m.x + dir * (m.speed + kick) * dt) % m.w) - m.w) % m.w;
+    m.track.style.transform = `translate3d(${m.x}px,0,0)`;
+  }
+  raf = live ? requestAnimationFrame(tick) : 0; if (!live) prev = 0;
+}
+function wake() { if (!raf && !calm.matches && !document.hidden) raf = requestAnimationFrame(tick); }
+function motion() {
+  $$(".pause").forEach(b => b.hidden = calm.matches);
+  if (calm.matches) marquees.forEach(m => { m.track.style.transform = ""; });
+  wake();
+}
+calm.addEventListener("change", motion);
+addEventListener("scroll", () => {
+  const d = scrollY - lastY; lastY = scrollY;
+  if (d) { dir = d > 0 ? -1 : 1; kick = Math.min(70, kick + Math.abs(d) * .5); }
+  // the headline squeezes a little as it leaves
+  if (!calm.matches && scrollY < innerHeight) $("#headline").style.setProperty("--wdth", (62 - 10 * scrollY / innerHeight).toFixed(1) + "%");
+}, { passive: true });
+if (!calm.matches) $("#headline").animate([{ fontStretch: "50%" }, { fontStretch: "62%" }], { duration: 900, easing: "cubic-bezier(.2,.8,.2,1)" });
+
+render(); motion();
+if (linked) $("#plan").scrollIntoView();
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+})();
+</script>
+</body>
+</html>
