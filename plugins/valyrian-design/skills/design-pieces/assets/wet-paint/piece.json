@@ -1,0 +1,36 @@
+{
+ "id": "wet-paint",
+ "title": "Wet paint",
+ "category": "Empty state",
+ "job": "A maintenance page that says when you will be back and what still works",
+ "what": "A wooden floor half painted in glossy blue, the brush resting on the open tin, and a card that says when the site is back.",
+ "touch": "Read it with JavaScript off; with it on, it counts down, then admits when the work has run late.",
+ "tech": "Real HTML first, path-traced brush strokes, card and tin, countdown with a named time zone, no library",
+ "tags": [
+  "maintenance",
+  "downtime",
+  "503",
+  "countdown",
+  "empty state"
+ ],
+ "files": [
+  "wet-paint.js",
+  "bigshoulders-OFL.txt",
+  "bigshoulders.woff2",
+  "card.webp",
+  "countdown.js",
+  "figtree-OFL.txt",
+  "figtree.woff2",
+  "floor-tall.webp",
+  "floor.webp",
+  "nd.js",
+  "tin.webp",
+  "wet-paint.css"
+ ],
+ "size_kb": 221,
+ "sample": {
+  "until": "2027-01-04T15:00",
+  "timeZone": "Europe/London"
+ },
+ "prompt": "Build a maintenance page. PICTURE: a pale plank floor seen from above, partly painted in wet glossy blue with real brush strokes that end at different places in thinning dry bristle tails; an open tin with a film of paint over its rim and down one side, a brush resting across it; a pinned cream card. CONTENT FIRST: the whole page is static HTML with its own stylesheet and reads completely with JavaScript off: a WET PAINT heading, 'Back at 15:00 (London time) on Monday 4 January' in a time element with an offset, a plain reason, and what still works with a phone link and an email link. SERVE it with status 503 Service Unavailable and a Retry-After header naming the same moment, so search engines return later instead of dropping pages. SCRIPT only adds one status line: 'That is in 40 minutes.' updated each minute, computed by a pure function from a wall time plus an IANA zone, so the visitor's own clock zone never matters. When the time has passed it says 'This is taking a little longer than planned.' and never reloads or claims to be fixed. Unit test the zone, summer time, the minute before and after. Card and tin stack on narrow screens, floor picture swaps for a tall one, 4.5 to 1 text, visible focus, nothing moves."
+}

@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>No orders yet</title>
+<style>html,body{margin:0;background:#bb8448}#stage{display:flex;flex-direction:column;justify-content:flex-end;min-height:100vh}.plain{font:18px/1.6 system-ui,sans-serif;padding:24px;background:#f4f1e8;color:#1c1c1c}</style>
+</head>
+<body>
+<main id="stage"></main>
+<noscript><div class="plain"><h1>No orders yet</h1><p>New orders appear here. <a href="/settings/till">Connect your till</a></p></div></noscript>
+<script type="module">
+  import { mount } from './order-rail.js';
+  // Sample items. On your screen, onTest asks your server for a test order; leave it out to only show one.
+  const piece = mount(document.getElementById('stage'), {
+    items: [{ qty: 1, name: 'Leek tart', price: 7.5 }, { qty: 2, name: 'Flat white', price: 3.4 }], connect: '/settings/till',
+    onTest: () => new Promise((done, fail) => setTimeout(() => (location.search.includes('fail') ? fail(new Error()) : done()), 700)),
+  });
+  if (location.search.includes('test')) window.__piece = piece;
+</script>
+</body>
+</html>

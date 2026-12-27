@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wet paint: back at 15:00</title>
+<!-- Serve with status 503 and a Retry-After header naming the same moment as the time below. -->
+<link rel="stylesheet" href="wet-paint.css">
+<style>html,body{margin:0}</style>
+</head>
+<body>
+<main id="stage">
+  <section class="wp">
+    <div class="wp-in">
+      <div class="wp-card">
+        <h1>Wet paint</h1>
+        <p class="wp-when"><time datetime="2027-01-04T15:00+00:00">Back at 15:00 (London time) on Monday 4 January</time></p>
+        <p class="wp-left" role="status"></p>
+        <p>We are updating the site. Orders already placed are safe.</p>
+        <p class="wp-still"><b>Still working:</b> phone <a href="tel:01632960771">01632 960771</a>, email <a href="mailto:help@example.org">help@example.org</a></p>
+      </div>
+      <img class="wp-tin" src="tin.webp" alt="" width="760" height="700">
+    </div>
+  </section>
+</main>
+<script type="module">
+  import { mount } from './wet-paint.js';
+  // A sample moment, so that the demo reads the same on any day. ?at=2027-01-04T16:00Z shows the late state.
+  const at = new URLSearchParams(location.search).get('at') || '2027-01-04T14:20Z';
+  const page = mount(document.getElementById('stage'), { now: () => new Date(at) });
+  if (location.search.includes('test')) window.__piece = page;
+</script>
+</body>
+</html>

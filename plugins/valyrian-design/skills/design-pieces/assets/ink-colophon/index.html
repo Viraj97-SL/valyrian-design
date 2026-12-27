@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Colophon</title>
+<style>html,body{margin:0;background:#c6c6c2}#stage>footer{min-height:100vh}.plain{font:18px/1.6 system-ui,sans-serif;padding:24px;background:#f4f1e8;color:#1c1c1c}</style>
+</head>
+<body>
+<main id="stage"></main>
+<noscript><div class="plain"><p>Set in Gloock and Figtree. <a href="/source">Source</a> &middot; <a href="/accessibility">Accessibility</a></p></div></noscript>
+<script type="module">
+  import { mount } from './ink-colophon.js';
+  const piece = mount(document.getElementById('stage'), {
+    facts: ['Set in Gloock and Figtree, both under the Open Font License.', 'Five inks, no more. No trackers, no cookies.', 'A sample colophon: change every line.'],
+    inks: [{ name: 'Harbour', hex: '#22345c' }, { name: 'Kiln', hex: '#b4432b' }, { name: 'Barley', hex: '#d79a2b' }, { name: 'Fern', hex: '#3f6b52' }, { name: 'Oat', hex: '#e9d9c3' }],
+    links: [{ title: 'Source', path: '/source' }, { title: 'Accessibility', path: '/accessibility' }, { title: 'Write to us', path: '/contact' }],
+  });
+  if (location.search.includes('test')) window.__piece = piece;
+</script>
+</body>
+</html>

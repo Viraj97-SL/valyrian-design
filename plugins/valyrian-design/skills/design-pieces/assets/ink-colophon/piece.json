@@ -1,0 +1,39 @@
+{
+ "id": "ink-colophon",
+ "title": "Ink colophon",
+ "category": "Footer",
+ "job": "A colophon that hands over the site colours and says what can be read on them",
+ "what": "Five thick strokes of paint drawn down on cards, each in one of your colours. Press a card to copy its code; each says whether black or white words read on it.",
+ "touch": "Press a card to copy the colour.",
+ "tech": "One rendered grey paint stroke tinted live to any colour, WCAG contrast computed, clipboard with a spoken result, no library",
+ "tags": [
+  "footer",
+  "colophon",
+  "colours",
+  "design system",
+  "contrast"
+ ],
+ "files": [
+  "ink-colophon.js",
+  "card.webp",
+  "contrast.js",
+  "figtree-OFL.txt",
+  "figtree.woff2",
+  "gloock-OFL.txt",
+  "gloock.woff2",
+  "knife.webp",
+  "nd.js",
+  "paper.webp",
+  "smear.webp"
+ ],
+ "size_kb": 95,
+ "sample": {
+  "inks": [
+   {
+    "name": "Harbour",
+    "hex": "#22345c"
+   }
+  ]
+ },
+ "prompt": "Build a footer that is a colophon: how the site was made. PICTURE: pale chalky paper in clear light, tall white swatch cards, on each one thick glossy paint drawn down with a knife, ridged, with a heavy lip at the bottom, and a palette knife lying below. Render the stroke once in mid grey with transparency and colour it in the page: a block of the ink masked by the stroke's shape, with the grey render over it in hard-light blending, so that any number of client colours look like real paint. CONTENT, live HTML: a heading, short true facts about fonts, licences, tracking and date, links, and for each ink a button holding its name, hex code and a chip in that colour that states 'White words, 9.4 to 1' or 'Black words, ...'. Compute the ratio with the WCAG luminance formula and choose the better of black and white; never round a ratio up. ACTION: pressing copies the hex code and a status line says so, or says that copying failed and gives the code. Cards wrap to as many columns as fit, from two at 320 px. Keyboard, visible focus, 4.5 to 1 text, hover lift removed under reduced motion."
+}

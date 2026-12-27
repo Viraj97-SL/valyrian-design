@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tide footer</title>
+<style>html,body{margin:0;background:#8b877d}#stage>footer{min-height:100vh}.plain{font:18px/1.6 system-ui,sans-serif;padding:24px;background:#f4f1e8;color:#1c1c1c}</style>
+</head>
+<body>
+<main id="stage"></main>
+<noscript><div class="plain"><p>Salt Steps swim club (sample). <a href="/safety">Water safety</a> &middot; <a href="/contact">Contact</a></p></div></noscript>
+<script type="module">
+  import { mount } from './tide-footer.js';
+  // Sample turns, not a tide prediction. ?at=2027-01-04T19:00Z previews a moment.
+  const at = new URLSearchParams(location.search).get('at') || '2027-01-04T16:40Z';
+  const piece = mount(document.getElementById('stage'), {
+    now: () => new Date(at),
+    turns: [{ at: '2027-01-04T03:12Z', height: 0.9 }, { at: '2027-01-04T09:28Z', height: 4.6 }, { at: '2027-01-04T15:40Z', height: 1.1 }, { at: '2027-01-04T21:55Z', height: 4.4 }],
+    links: [{ title: 'Join a swim', path: '/join' }, { title: 'Water safety', path: '/safety' }, { title: 'Tide source', path: '/tides' }, { title: 'Contact', path: '/contact' }],
+  });
+  if (location.search.includes('test')) window.__piece = piece;
+</script>
+</body>
+</html>

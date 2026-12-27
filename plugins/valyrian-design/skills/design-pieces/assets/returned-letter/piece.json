@@ -1,0 +1,41 @@
+{
+ "id": "returned-letter",
+ "title": "Returned letter",
+ "category": "Empty state",
+ "job": "A 404 page where the mistyped address comes back as post",
+ "what": "An airmail envelope on a blue table with the typed address on it, stamped not known at this address, and a yellow label saying where it should go.",
+ "touch": "Follow the label, or search. Long addresses wrap and the envelope grows.",
+ "tech": "Path-traced table, envelope, label and stamp as stretchable cut-outs, live text, typing-mistake matching, no library",
+ "tags": [
+  "404",
+  "not found",
+  "post",
+  "envelope",
+  "empty state"
+ ],
+ "files": [
+  "returned-letter.js",
+  "bigshoulders-OFL.txt",
+  "bigshoulders.woff2",
+  "envelope.webp",
+  "figtree-OFL.txt",
+  "figtree.woff2",
+  "fragmentmono-OFL.txt",
+  "fragmentmono.woff2",
+  "label.webp",
+  "match.js",
+  "nd.js",
+  "stamp.webp",
+  "table.webp"
+ ],
+ "size_kb": 167,
+ "sample": {
+  "pages": [
+   {
+    "title": "Autumn menu",
+    "path": "/menus/autumn"
+   }
+  ]
+ },
+ "prompt": "Build a 404 page as a letter that came back. PICTURE: straight down on a painted blue-grey table in low window light: an airmail envelope with a red and blue striped edge, a perforated stamp, a slightly lifting yellow paper label, each rendered as its own cut-out with a soft shadow and used as a nine-slice border so that it grows with its words. WORDS, all live HTML: the heading says the page has moved or never was; the envelope carries the typed host and path in a typewriter face, wrapping anywhere, cut with an ellipsis past 220 characters; a rubber-stamp line reads not known at this address; the label says send it here instead with the best page as a large link, then other close pages. MATCHING: a pure closest(path, pages) function with edit distance over words, returning nothing when no page is close; then the label says plainly that it cannot tell where the letter was meant to go. BELOW: a GET search form filled with words from the address, and a home link. SAFETY: add the address with textContent only. Serve with status 404. Visible focus, keyboard order, 4.5 to 1 text, nothing animates, works from 320 to 1440 px without sideways scroll."
+}

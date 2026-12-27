@@ -1,0 +1,41 @@
+{
+ "id": "order-rail",
+ "title": "Order rail",
+ "category": "Empty state",
+ "job": "An empty orders screen that teaches by sending a test order",
+ "what": "A steel ticket rail on an ochre kitchen wall, plates on the shelf. Press once and a test ticket prints down in steps.",
+ "touch": "Send a test order, then clear it. Connect your till from the same place.",
+ "tech": "Path-traced wall, rail, ticket, plates and shelf, stepped CSS print, live text, no library",
+ "tags": [
+  "empty state",
+  "orders",
+  "kitchen",
+  "onboarding",
+  "ticket"
+ ],
+ "files": [
+  "order-rail.js",
+  "archivo-OFL.txt",
+  "archivo.woff2",
+  "geistmono-OFL.txt",
+  "geistmono.woff2",
+  "nd.js",
+  "plaster.webp",
+  "plates.webp",
+  "rail.webp",
+  "shelf.webp",
+  "ticket.webp",
+  "total.js"
+ ],
+ "size_kb": 210,
+ "sample": {
+  "items": [
+   {
+    "qty": 1,
+    "name": "Leek tart",
+    "price": 7.5
+   }
+  ]
+ },
+ "prompt": "Build the first-run state of an orders screen. PICTURE: an ochre plaster kitchen wall in warm light, a brushed steel ticket rail with steel balls, a steel shelf below with two stacks of white plates; a white ticket with a zigzag edge, rendered as a stretchable cut-out. The rail starts empty. CONTENT, live HTML: 'The rail is clear.', what will appear here, a button 'Send a test order' and a link to connect the till. ACTION: the client supplies onTest; while it runs the button is busy, on failure say the order did not go and allow another try, and never claim a send that did not resolve. On success the ticket prints downward out of the rail in nine steps over 1.3 s, like a printer, showing items, prices formatted with Intl in the client's currency and a total added in whole pence; it is headed Test order (not real). The button then clears it. Announce each state in a status line. Reduced motion shows the ticket at once. Any number of items and long names must wrap. Visible focus, 4.5 to 1 text, works from 320 to 1440 px with the plates kept on phones."
+}

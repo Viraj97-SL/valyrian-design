@@ -1,0 +1,41 @@
+{
+ "id": "tide-footer",
+ "title": "Tide footer",
+ "category": "Footer",
+ "job": "A footer for a place that lives by the tide: the water stands at its height now",
+ "what": "A harbour wall with an enamel board of highs and lows and a tide staff. The water rises to the height it has at this moment, estimated between the turns you give.",
+ "touch": "Open How this is worked out to see the curve. The water moves with the clock.",
+ "tech": "Path-traced stone, water, enamel board and staff, half-cosine tide estimate with tests, no library",
+ "tags": [
+  "footer",
+  "tide",
+  "harbour",
+  "swimming",
+  "live data"
+ ],
+ "files": [
+  "tide-footer.js",
+  "board.webp",
+  "familjengrotesk-OFL.txt",
+  "familjengrotesk.woff2",
+  "nd.js",
+  "staff.webp",
+  "tide.js",
+  "wall.webp",
+  "water.webp"
+ ],
+ "size_kb": 164,
+ "sample": {
+  "turns": [
+   {
+    "at": "2027-01-04T15:40Z",
+    "height": 1.1
+   },
+   {
+    "at": "2027-01-04T21:55Z",
+    "height": 4.4
+   }
+  ]
+ },
+ "prompt": "Build a website footer for a swim club or harbour business. PICTURE: a wall of worn stones of clearly different sizes in soft coastal light; a cream enamel board with a blue rim and brass screws; a white tide staff with metre marks; dark rippled water across the bottom that reflects. CONTENT: the board is live HTML: club name, a large line such as '1.3 m and rising', the time it is estimated for, a table of highs and lows with headers in normal case, a note that says where the figures come from, and a details element explaining the method with a small curve and a dot for now. The footer links sit on the water in white. THE WATER: its top edge is at base plus height times the metre unit, the same scale as the staff, and it rises there once when the footer comes into view; reduced motion places it at once. ESTIMATE: between consecutive turns use half a cosine, height = a + (b - a) x (1 - cos(pi x part)) / 2; outside the given turns say there are no figures, never extrapolate. Unit test the turns, the half way point and a known case: low 1.1 m at 15:40 and high 4.4 m at 21:55 give 1.3 m at 16:40. Label it an estimate. Fetch nothing. 4.5 to 1 text, keyboard, visible focus, works from 320 to 1440 px."
+}
