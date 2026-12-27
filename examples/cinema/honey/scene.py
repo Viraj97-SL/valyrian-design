@@ -597,6 +597,8 @@ def set_camera(p):
     v=camkey(p); look=Vector(v[:3]); width=math.exp(v[3]); el,az,lens,ap=v[4:]
     w=step(p,.74,.83)*(1-step(p,.89,.985))        # lean in on the coil and stay
     look=look.lerp(Vector((JX+(.2 if TALL else .45),0,7.9)),w); width=lerp(width,14.5 if TALL else 15.6,w)
+    e=step(p,.89,1.0)                              # and ease out until the vase is whole
+    look=look+Vector(((1.3 if TALL else 1.7)*e,0,0)); width+=(2.0 if TALL else 3.0)*e
     el,az=math.radians(el),math.radians(az); d=width*lens/36
     off=Vector((math.sin(az)*math.cos(el),-math.cos(az)*math.cos(el),math.sin(el)))*d
     cam.sensor_fit='HORIZONTAL' if not TALL else 'VERTICAL'; cam.lens=lens
