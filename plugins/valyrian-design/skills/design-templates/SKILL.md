@@ -19,6 +19,7 @@ Start here. Each is a complete site built around pictures that look photographed
 | `engineer-portfolio` | Personal portfolio, AI and machine learning engineering | Each project is an instrument on a workbench in morning light, and one of them works: you move the gate on a sorting tray and the errors are counted again from the beads. |
 | `hardware-launch` | Consumer hardware | Everything you can see is a part you can buy, so the page takes the product apart in front of you and prices each piece. |
 | `independent-watchmaker` | Independent watchmaking | The page is one watch taken apart: each section goes a layer deeper, from the finished face to the balance wheel, then the visitor puts it back together. |
+| `restaurant-table` | Restaurant | One table, seen from above, is laid, filled, eaten from and left with crumbs and candle ends while the light goes from late sun to candlelight. |
 | `small-hotel` | Hotel and hospitality | One room, one day: the same window and bed at dawn, midday, late afternoon and by lamp-light, with what a guest could do in each. |
 <!-- sites:end -->
 

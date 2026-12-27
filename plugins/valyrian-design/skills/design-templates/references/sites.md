@@ -70,6 +70,23 @@ To make it yours:
 - Connect the form to your own booking or email service; the sample sends nothing.
 - Replace every price, specification, address and hour. All are sample data.
 
+## `restaurant-table`
+
+**Lowember: one table, one evening** (Restaurant). One table, seen from above, is laid, filled, eaten from and left with crumbs and candle ends while the light goes from late sun to candlelight.
+
+Use it for: A neighbourhood restaurant with a seasonal menu and table bookings.
+
+Sections: Hero; One table, one evening; The fire; Seasonal menu with allergens; Pick your table; Hours, address, groups and access; Footer.
+
+To make it yours:
+
+- Name, address, telephone, email and opening hours; remove the sample labels only when the details are real.
+- Menu, prices and allergens, checked by whoever runs the kitchen.
+- TABLES in index.html and in scene.py must match your room; render the plan again with --shot room.
+- Replace the made-up availability with your booking system and confirm on the server.
+- Change the four times and captions, and the pictures by editing the states in scene.py.
+- Show your own photographs of real food if you have good ones. These renders must not promise a dish you do not serve.
+
 ## `small-hotel`
 
 **Ninesill: a nine-room hotel by the sea** (Hotel and hospitality). One room, one day: the same window and bed at dawn, midday, late afternoon and by lamp-light, with what a guest could do in each.
