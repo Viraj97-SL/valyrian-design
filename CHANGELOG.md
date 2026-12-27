@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Sixth film: Ink and silk, one drop of dye that becomes thread, then cloth, then a gown, with a dress to design afterwards. Its `steps.py` finds jumps between neighbouring frames
 - Whole site: homes for sale where you walk in by the floor plan, see each room by morning, noon and evening light, furnished or empty, and work out what a month costs
 - The dough button takes a smoother thumbprint
 
