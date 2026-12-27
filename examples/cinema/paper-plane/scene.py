@@ -203,7 +203,7 @@ def craft_material(page, name, bskin, wskin):
     and the letter stays as a faint mark under the paint"""
     g = G('craft'); m = g.attr('m').outputs['Fac']; edge = g.attr('edge').outputs['Fac']
     front = g.attr('front').outputs['Fac']; thin = g.attr('thin').outputs['Fac']
-    mm = g.math('MULTIPLY', g.math('SUBTRACT', g.math('MULTIPLY', m, 1.7), front), 2.0, True)
+    mm = g.attr('mm').outputs['Fac']
     pc = g.attr('pc').outputs['Vector']
     mp = g.n('Mapping'); g.l(pc, mp.inputs[0])
     mp.inputs['Scale'].default_value = (1., 1 / .68, 1.); mp.inputs['Location'].default_value = (.5, .5, 0)
@@ -214,8 +214,14 @@ def craft_material(page, name, bskin, wskin):
     pg = chans(tex(page, mp.outputs[0]))
     bt, wt = tex(bskin, g.attr('buv').outputs['Vector']), tex(wskin, g.attr('wuv').outputs['Vector'])
     b, w = chans(bt), chans(wt)
-    glass = g.math('MULTIPLY', b[0], mm, True)
-    joint = g.math('MULTIPLY', g.math('MAXIMUM', b[1], w[1]), mm, True)
+    bs = g.n('SeparateXYZ'); g.l(g.attr('buv').outputs['Vector'], bs.inputs[0])
+    opened = g.n('Value'); opened.name = 'OPEN'; opened.outputs[0].default_value = 0.        # everything nose-ward of this u is open
+    gate = g.math('MULTIPLY', g.math('SUBTRACT', bs.outputs[0], opened.outputs[0]), 90., True)
+    row = g.math('MULTIPLY', g.math('GREATER_THAN', bs.outputs[1], .585), g.math('LESS_THAN', bs.outputs[1], .685))
+    ck = g.math('GREATER_THAN', bs.outputs[0], .83)
+    win_on = g.math('SUBTRACT', 1., g.math('MULTIPLY', g.math('MAXIMUM', row, ck), g.math('SUBTRACT', 1., gate)), True)
+    glass = g.math('MULTIPLY', g.math('MULTIPLY', b[0], mm), win_on, True)
+    joint = g.math('MULTIPLY', g.math('MULTIPLY', g.math('MAXIMUM', b[1], w[1]), mm), win_on, True)
     lit = g.math('MULTIPLY', g.math('MULTIPLY', b[2], b[0] if False else mm), 1.0, True)
     grime = g.math('MULTIPLY', g.math('MAXIMUM', bt.outputs['Alpha'], wt.outputs['Alpha']), mm, True)
     ink = g.math('MULTIPLY', pg[0], g.attr('top').outputs['Fac'], True)
@@ -247,7 +253,7 @@ def craft_material(page, name, bskin, wskin):
     g.l(le, g.b.inputs['Metallic'])
     g.l(mm, g.b.inputs['Coat Weight']); g.b.inputs['Coat Roughness'].default_value = .045
     g.l(g.math('MULTIPLY_ADD', mm, .3, False) if False else g.math('ADD', g.math('MULTIPLY', mm, .25), .28), g.b.inputs['Specular IOR Level'])
-    lit = g.math('MULTIPLY', b[2], mm, True)
+    lit = g.math('MULTIPLY', g.math('MULTIPLY', b[2], mm), win_on, True)
     g.l(g.mix(lit, (.86, .50, .22), (1., .66, .34)), g.b.inputs['Emission Color'])
     # thin paper lets the sun through; where it is folded double it lets through less
     back = g.n('Value'); back.outputs[0].default_value = 0.
@@ -264,7 +270,7 @@ def craft_material(page, name, bskin, wskin):
     bu = g.n('Bump'); g.l(hgt, bu.inputs['Height']); bu.inputs['Distance'].default_value = .005
     bu.inputs['Strength'].default_value = .5
     g.l(bu.outputs[0], g.b.inputs['Normal'])
-    return g.m, back
+    return g.m, back, opened
 
 # ---------------------------------------------------------------- the craft: one mesh, two shapes
 class Part:
@@ -272,8 +278,9 @@ class Part:
     A growing part (engine, aerial) swells from a point on the skin, so it never passes through it"""
     FLOATS = ('edge', 'top', 'front', 'thin')
     VECS = ('pc', 'lv', 'buv', 'wuv')
-    def __init__(s, name, material, t0=0., t1=.8, grow=False):
+    def __init__(s, name, material, t0=0., t1=.8, grow=False, paint=(.0, .3, .2), arc=0.):
         s.name = name; s.mat = material; s.P = []; s.A = []; s.F = []; s.t0, s.t1, s.grow = t0, t1, grow
+        s.paint, s.arc = paint, arc
         s.anchor = []; s.at = {k: [] for k in s.FLOATS + s.VECS + ('delay',)}
     def grid(s, nu, nv, fn, flip=False, closed=False):
         base = len(s.P)
@@ -300,22 +307,27 @@ class Part:
             me.attributes.new(k, 'FLOAT', 'POINT').data.foreach_set('value', np.array(s.at[k], np.float32))
         for k in s.VECS:
             me.attributes.new(k, 'FLOAT_VECTOR', 'POINT').data.foreach_set('vector', np.array(s.at[k], np.float32).ravel())
-        me.attributes.new('m', 'FLOAT', 'POINT')
+        me.attributes.new('m', 'FLOAT', 'POINT'); me.attributes.new('mm', 'FLOAT', 'POINT')
         o = bpy.data.objects.new(s.name, me); coll.objects.link(o)
         s.obj = o; s.P = np.array(s.P, np.float32); s.A = np.array(s.A, np.float32); s.delay = np.array(s.at['delay'], np.float32)
-        s.anchor = np.array(s.anchor, np.float32)
+        s.anchor = np.array(s.anchor, np.float32); s.front = np.array(s.at['front'], np.float32)
         return o
     def morph(s, T):
         t = np.clip((T - s.t0 - s.delay) / (s.t1 - s.t0), 0, 1); m = t * t * (3 - 2 * t)
         if s.grow:
-            co = s.anchor + (s.A - s.anchor) * m[:, None]
+            t = np.clip((T - s.t0) / (s.t1 - s.t0), 0, 1); m = 1 - (1 - t) ** 3        # out at once, then settle
+            co = s.anchor + (s.A - s.anchor) * m[..., None] if np.ndim(m) else s.anchor + (s.A - s.anchor) * m
             s.obj.hide_render = bool(T <= s.t0)
-            mat_m = np.ones_like(m)
+            mm = np.ones(len(s.A), np.float32); m = mm
         else:
-            co = s.P + (s.A - s.P) * m[:, None]; mat_m = m
+            co = s.P + (s.A - s.P) * m[:, None]
+            co[:, 2] += s.arc * 4 * m * (1 - m)                                          # lifted over, not through
+            p0, spread, dur = s.paint
+            u = np.clip((T - p0 - spread * s.front) / dur, 0, 1); mm = u * u * (3 - 2 * u)
         me = s.obj.data
         me.vertices.foreach_set('co', co.astype(np.float32).ravel())
-        me.attributes['m'].data.foreach_set('value', mat_m.astype(np.float32))
+        me.attributes['m'].data.foreach_set('value', np.asarray(m, np.float32))
+        me.attributes['mm'].data.foreach_set('value', np.asarray(mm, np.float32))
         me.update()
 
 def build_craft(coll, cm):
@@ -342,7 +354,7 @@ def build_craft(coll, cm):
         d = {'p': wing_p(sg, s, c, up), 'a': wing_a(sg, s, c, up), 'top': 1. if up > 0 else 0.,
              'wuv': (s, 1. - c, 0.), 'edge': 1. - smooth((c - .045) / .04), 'front': min(.85, min(c * 1.7, s * 1.5))}
         return d
-    wing = Part('wing', cm, .08, .86)
+    wing = Part('wing', cm, .27, .63, paint=(.16, .34, .16))
     for sg in (1, -1):
         for up in (1, -1):
             wing.grid(120, 60, lambda u, v: wing_at(sg, u, v * v * .6 + v * .4, up), flip=(sg > 0) == (up > 0))
@@ -356,7 +368,7 @@ def build_craft(coll, cm):
             wing.grid(120, 2, rim, flip=(sg > 0) == (c == 0.))
     parts.append(wing)
     # the two folded flaps of the dart: they settle on to the wing and become a panel of it
-    flap = Part('flap', cm, .08, .86)
+    flap = Part('flap', cm, .27, .63, paint=(.16, .34, .16))
     for sg in (1, -1):
         def fn(u, v, sg=sg):
             s0 = u * .80; lx, ly = .5 - s0 * .965, .004 + s0 * .33
@@ -372,7 +384,7 @@ def build_craft(coll, cm):
         flap.grid(60, 24, fn, flip=sg > 0)
     parts.append(flap)
     # the keel of the dart swells into the body
-    body = Part('body', cm, 0., .74)
+    body = Part('body', cm, 0., .30, paint=(.10, .32, .14))
     def radius(v):                      # v: 0 tail, 1 nose
         r = .056
         if v > .70: r *= math.sqrt(max(0., 1 - ((v - .70) / .30) ** 1.75))
@@ -391,11 +403,11 @@ def build_craft(coll, cm):
             tu = (u - .36) / .46
             lv = (tu if sg < 0 else 1 - tu, (v - .678) / .285, 0.)
             return {'p': keel(sg, u, v), 'a': a, 'lv': lv, 'buv': (u, v, 0.), 'pc': (x, sg * (.002 + v * .02), 0.),
-                    'front': v * .75, 'thin': .9}
+                    'front': 1 - u, 'thin': .9}
         body.grid(520, 90, fn, flip=sg < 0)
     parts.append(body)
     # two tail fins: flaps folded flat on the page, which stand up into a V
-    fin = Part('fin', cm, .16, .90)
+    fin = Part('fin', cm, .34, .64, paint=(.34, .2, .22), arc=.05)
     for sg in (1, -1):
         for up in (1, -1):
             def fn(u, v, sg=sg, up=up):
@@ -423,8 +435,8 @@ def build_craft(coll, cm):
     def anchor(sg, x):
         u = (-.31 + .60) / 1.2; q = skin(u, math.radians(36))
         return (q[0], sg * q[1], q[2])
-    def lathe(name, material, prof, sg, seg=72, start=.55):
-        part = Part(name, material, start, .97, grow=True)
+    def lathe(name, material, prof, sg, seg=72, start=.82):
+        part = Part(name, material, start, .99, grow=True)
         def fn(u, v):
             i = u * (len(prof) - 1); k = min(len(prof) - 2, int(i)); f = i - k
             x = lerp(prof[k][0], prof[k + 1][0], f); r = lerp(prof[k][1], prof[k + 1][1], f)
@@ -439,7 +451,7 @@ def build_craft(coll, cm):
         lathe('spinner', fanm, [(XB - .056, .0086), (XB - .047, .0070), (XB - .038, .0040), (XB - .032, .0002)], sg)
         lathe('nozzle', nozm, [(XA + .030, .026), (XA + .014, .0232), (XA, .0198), (XA + .006, .0175), (XA + .03, .017)], sg)
         lathe('plug', ductm, [(XA + .03, .017), (XA + .028, .009), (XA - .016, .0006)], sg)
-        blades = Part('blades', fanm, .55, .97, grow=True)
+        blades = Part('blades', fanm, .82, .99, grow=True)
         for b in range(24):
             def fn(u, v, b=b):
                 r = lerp(.0075, .0234, u); a = b / 24 * 2 * math.pi + u * .55 + (v - .5) * (.20 + .06 * u)
@@ -448,7 +460,7 @@ def build_craft(coll, cm):
                 return {'a': (x, c[1] + r * math.cos(a), c[2] + r * math.sin(a)), 'anchor': anchor(sg, x), 'delay': 0.}
             blades.grid(8, 5, fn)
         parts.append(blades)
-        pylon = Part('pylon', paintm, .55, .97, grow=True)
+        pylon = Part('pylon', paintm, .82, .99, grow=True)
         for up in (1, -1):
             def fn(u, v, up=up):
                 x = lerp(-.355, -.265, u) - .022 * v
@@ -460,7 +472,7 @@ def build_craft(coll, cm):
     # ---- blade aerials on the back and belly, and the wires that bleed static from the wing tips
     black = mat('aerial', (.05, .055, .065), .35, .3)
     for x, top, h, ch in ((.10, 1, .026, .028), (-.02, 1, .014, .018), (.22, 1, .011, .012), (.05, -1, .020, .022), (-.18, -1, .012, .016)):
-        fin2 = Part('aerial', paintm if h > .02 else black, .6, 1.0, grow=True)
+        fin2 = Part('aerial', paintm if h > .02 else black, .80, .96, grow=True)
         def fn(u, v, x=x, top=top, h=h, ch=ch):
             uu = (x + .6) / 1.2; base = zc_of(uu) + top * radius(uu) * 1.03
             px = x + ch * (.5 - u) * (1 - .55 * v) - .7 * h * v
@@ -603,7 +615,7 @@ def collection(n):
     k = bpy.data.collections.new(n); sc.collection.children.link(k); return k
 C_CRAFT, C_WIN, C_TOWN = collection('craft'), collection('window'), collection('town')
 page = write_page()
-cm, BACK = craft_material(page, write_name(), body_skin(), wing_skin())
+cm, BACK, OPEN = craft_material(page, write_name(), body_skin(), wing_skin())
 PARTS = build_craft(C_CRAFT, cm)
 craft_root = bpy.data.objects.new('craftroot', None); sc.collection.objects.link(craft_root)
 for part in PARTS: part.obj.parent = craft_root
@@ -645,7 +657,7 @@ CAM = [
     (0.505, -140, 8, 1.55, .02, .00, .00, 45, 7),
     (0.670, -118, 27, 1.95, -.02, .00, .00, 52, -7),
     (0.840, -64, 5, 2.60, .00, .00, .00, 64, -7),
-    (1.000, -46, -1.5, 3.85, .00, .00, .02, 70, -4)]
+    (1.000, -46, 0.6, 3.50, .00, .00, .02, 70, -4)]
 CAM_TALL = [
     (0.000, -128, 32, 2.6, .02, .05, .03, 42, 0),
     (0.085, -134, 30, 1.85, .04, .03, -.02, 40, 0),
@@ -656,7 +668,7 @@ CAM_TALL = [
     (0.840, -68, 18, 3.60, .00, .00, .00, 55, -22),
     (1.000, -74, 10, 3.90, .00, .00, .00, 58, -16)]
 # where on screen the craft sits: shift of the lens (negative x puts it to the right)
-SHIFT = [(0, 0., .02), (.34, 0., 0.), (.67, -.04, 0.), (.84, -.07, -.01), (1, -.215, -.005)]
+SHIFT = [(0, 0., .02), (.34, 0., 0.), (.67, -.04, 0.), (.84, -.07, -.01), (1, -.20, .02)]
 SHIFT_TALL = [(0, 0., 0.), (.67, 0., -.04), (1, 0., -.04)]
 # the craft's own attitude: p, pitch (nose up), roll (right bank)
 ATT = [(0, 0, -15), (.075, 0, -15), (.14, 9, -3), (.25, 13, 8), (.35, 16, -10), (.50, 8, 6), (.67, 3, -10), (.84, 3, 27), (1, 3, 36)]
@@ -666,9 +678,9 @@ FLOWN = [(0, 0, 0), (.070, 0, 0), (.17, 3.6, -.25), (.26, 11, -2.2), (.36, 26, -
 SUNK = [(0, 46, 9), (.17, 40, 9), (.50, 62, 7), (.67, 50, 7), (.84, 128, 7), (1, 150, 6)]
 # the cloud world: p, height in km, how much cloud, high thin cloud, distance travelled in km
 AIR = [(0, .25, -1.0, .9, 0.0), (.22, .45, -1.0, .9, .2), (.285, 1.30, -.60, .9, .35), (.335, 1.62, .34, .8, .55),
-       (.40, 1.74, .26, .8, .80), (.50, 2.62, .02, .9, 1.4), (.67, 3.00, -.04, 1.0, 2.6), (.84, 2.95, -.03, .8, 3.9), (1, 2.92, -.02, .62, 4.8)]
+       (.40, 1.74, .26, .8, .80), (.50, 2.62, .02, .9, 1.4), (.67, 3.00, -.04, 1.0, 2.6), (.84, 3.10, -.03, .8, 3.9), (1, 3.20, -.02, .62, 4.8)]
 EXPO = [(0, .92), (.17, .82), (.34, .66), (.50, .60), (.67, .58), (1, .60)]
-MORPH = [(0, 0), (.545, 0), (.835, 1), (1, 1)]
+MORPH_FROM, MORPH_TO = 66 / 119, 96 / 119
 
 def direction(az, el):
     a, e = math.radians(az), math.radians(el)
@@ -696,7 +708,9 @@ def setup(p):
         root.location = -OUTWARD * fly + Vector((0, 0, -.098 - drop)); root.rotation_euler.z = WIN_YAW
     for o in C_WIN.objects: o.hide_render = p > .20
     for o in C_TOWN.objects: o.hide_render = p > .30
-    for part in PARTS: part.morph(track(MORPH, p))
+    T = min(1., max(0., (p - MORPH_FROM) / (MORPH_TO - MORPH_FROM)))
+    for part in PARTS: part.morph(T)
+    OPEN.outputs[0].default_value = lerp(.95, .28, min(1., max(0., (T - .52) / .32)))
     sa, se = track(SUNK, p)
     sun = direction(sa, se); aim(SUN, sun)
     SUN.data.energy = track([(0, 3.2), (.17, 3.4), (.34, 2.2), (.50, 4.2), (.84, 6.5), (1, 7.5)], p)
@@ -734,8 +748,17 @@ def frame(f, path):
     x, y = np.meshgrid(np.arange(W) + .5 - W / 2 + cam.shift_x * max(W, H), H / 2 - (np.arange(H) + .5) + cam.shift_y * max(W, H))
     d = np.stack([x, y, np.full_like(x, -fpx)], -1).reshape(-1, 3); d /= np.linalg.norm(d, axis=1, keepdims=True)
     d = (d @ R.T).astype(np.float32)
-    back = sky.smooth_march(ro, R, lens, W, H, (cam.shift_x, cam.shift_y), s, SKY, cover, cirrus)
+    sa, se = track(SUNK, p)
+    glow_dir = np.array(direction(sa, lerp(se, 1.7, step(p, .70, .92))))
+    four = sky.smooth_march(ro, R, lens, W, H, (cam.shift_x, cam.shift_y), s, SKY, cover, cirrus)
+    back, clear = four[..., :3], four[..., 3:]
     dz = d[:, 2].reshape(H, W, 1)
+    # the sun through thin cloud: no disc, a warm spread, barred by the streaks it sits behind
+    ang = np.arccos(np.clip(d @ glow_dir.astype(np.float32), -1, 1)).reshape(H, W, 1)
+    az_ = np.arctan2(d[:, 1], d[:, 0]).reshape(H, W); el_ = np.arcsin(d[:, 2]).reshape(H, W)
+    bars = .62 + .38 * streaks(az_, el_)[..., None]
+    g_ = np.exp(-(ang / .016) ** 2) * 1.5 + np.exp(-ang / .030) * .55 + np.exp(-ang / .11) * .20
+    back = back + (g_ * bars * clear * np.clip(dz * 90 + .8, 0, 1)).astype(np.float32) * np.array((1.0, .62, .32), np.float32) * step(cirrus, 0, .5)
     if under > 0:                                        # the hazy land below the first horizon
         k = under * np.clip(-dz * 30, 0, 1)
         haze = np.array((.36, .34, .43), np.float32)
@@ -775,7 +798,7 @@ def frame(f, path):
         white = track([(0, 0), (.34, 0), (.378, .55), (.425, 0), (1, 0)], p)
         comp = comp * (1 - white) + np.array((1.30, 1.12, .98), np.float32) * white
     np.save(path + '.npy', comp.astype(np.float16))
-    np.save(path + '.meta.npy', np.array([track(EXPO, p), *sun_on_screen(R, lens, sun)], np.float32))
+    np.save(path + '.meta.npy', np.array([track(EXPO, p), *sun_on_screen(R, lens, glow_dir)], np.float32))
     print(f'frame {f}: {time.time() - t0:.1f}s', flush=True)
 
 def sun_on_screen(R, lens, sun):
@@ -785,6 +808,12 @@ def sun_on_screen(R, lens, sun):
     x = v[0] / -v[2] * fpx - cam.shift_x * max(W, H) + W / 2
     y = H / 2 - (v[1] / -v[2] * fpx - cam.shift_y * max(W, H))
     return (x / W, y / H)
+
+def streaks(az, el):
+    R = np.random.default_rng(91).random((64, 256)).astype(np.float32)
+    u = (az * 14) % 255; v = (el * 260) % 63
+    i, j = u.astype(int), v.astype(int); fu, fv = u - i, v - j
+    return (R[j, i] * (1 - fu) * (1 - fv) + R[j, i + 1] * fu * (1 - fv) + R[j + 1, i] * (1 - fu) * fv + R[j + 1, i + 1] * fu * fv).astype(np.float32)
 
 def blur(a, r):
     out = np.empty_like(a)

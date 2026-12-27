@@ -72,12 +72,59 @@ def bil(T, x, y):
 
 BOT, TOP = 1.0, 2.5
 
+# clearings in the cloud over the water: centre x, y, half length, half width (km), and the way they lie
+HOLES = ((30.0, 17.0, 22.0, 6.5, .60), (-20.0, 19.0, 26.0, 4.8, 2.53))
+
+@njit(fastmath=True, inline='always')
+def clearing(px, py):
+    best = 0.
+    for k in range(len(HOLES)):
+        cx, cy, al, ac, a = HOLES[k]
+        u = (px - cx) * math.cos(a) + (py - cy) * math.sin(a)
+        v = -(px - cx) * math.sin(a) + (py - cy) * math.cos(a)
+        q = math.sqrt((u / al) ** 2 + (v / ac) ** 2)
+        best = max(best, min(1., max(0., (1.35 - q) * 1.8)))
+    return best
+
+@njit(fastmath=True)
+def sea(dx, dy, dz, ox, oy, oz, sx, sy, sz, Wp):
+    t = oz / -dz
+    x = ox + dx * t; y = oy + dy * t
+    # swell and wind lanes; the finest ripples fade with distance so they cannot crawl
+    near = min(1., 10. / t)
+    # seen nearly edge on, so the swell is drawn long across the view: coarse enough in depth not to crawl
+    u = -x * .82 + y * .57; v = x * .57 + y * .82
+    # long wind lanes and a finer swell, both drawn out across the view
+    w1 = bil(Wp, v / 45.0, u / 30.) - .5; w2 = bil(Wp, v / 9. + .37, u / 8. + .2) - .5
+    nx = w1 * .012
+    ny = w1 * .018 + w2 * .016 * near
+    lane = min(1., max(0., .5 + w1 * .5 + w2 * .35 * near))
+    rz = max(.02, -dz + ny)
+    rx, ry = dx + nx, dy + ny
+    l = math.sqrt(rx * rx + ry * ry + rz * rz)
+    rx /= l; ry /= l; rz /= l
+    cr, cg, cb = clearsky(rx, ry, rz, sx, sy, sz, Wp)
+    F = .02 + .98 * (1. - max(0., -dz)) ** 5 * .12
+    k = F * (.75 + .5 * lane)
+    k *= .75 + .5 * lane
+    r = .003 + cr * k * .75; g = .022 + cg * k * .9; b = .065 + cb * k * 1.1
+    h = math.sqrt(dx * dx + dy * dy) + 1e-6
+    az = max(0., (dx * sx + dy * sy) / (h * math.sqrt(sx * sx + sy * sy)))
+    glit = az ** 60 * max(0., lane - .25) * 1.3
+    r += glit * 1.1; g += glit * .72; b += glit * .42
+    return r, g, b, t
+
 @njit(fastmath=True)
 def density(px, py, pz, B, D, C, cover_bias, fine):
     if pz < BOT or pz > TOP:
         return 0.
     cov = bil(C, px / 23.0 + .13, py / 23.0 + .71) * .65 + bil(C, px / 7.7 + .5, py / 7.7 + .2) * .35
     cov = min(1., max(0., (cov - .5) * 2.1 + .5 + cover_bias))
+    cl = clearing(px, py)
+    if cl > 0.:
+        # a torn shore, with a few small clouds left over the water
+        cl = min(1., max(0., cl * 1.9 - .15 + (bil(C, px / 13.0, py / 13.0) - .5) * 1.1 + (bil(C, px / 4.3 + .4, py / 4.3) - .5) * .35))
+        cov *= 1. - cl * min(1., clearing(px, py) * 4.)
     if cov <= 0.02:
         return 0.
     # towers: the top of the layer rises where coverage is high
@@ -115,8 +162,6 @@ def clearsky(dx, dy, dz, sx, sy, sz, W):
     m = max(0., mu)
     glow = .30 * m ** 6 + .55 * m ** 48 + 1.6 * m ** 600
     r += glow * 1.0; g += glow * .66; b += glow * .36
-    if mu > .99996:
-        r += 28.; g += 19.; b += 10.
     return r, g, b
 
 @njit(fastmath=True, parallel=True)
@@ -188,6 +233,12 @@ def march(ro, dirs, tmax, sun, B, D, C, Wp, cover_bias, cirrus, pix, out):
                     t += step if inside else step * 1.8
         if tmax[k] > 1e5:
             br, bg, bb = clearsky(dx, dy, dz, sx, sy, sz, Wp)
+            if dz < -.004 and oz > BOT:
+                wr, wg, wb, ts = sea(dx, dy, dz, ox, oy, oz, sx, sy, sz, Wp)
+                f = 1. - math.exp(-ts * .0030)
+                hr2, hg2, hb2 = clearsky(dx, dy, .012, sx, sy, sz, Wp)
+                wr, wg, wb = mix3(wr, wg, wb, hr2, hg2, hb2, f)
+                br, bg, bb = mix3(br, bg, bb, wr * .60, wg * .76, wb * .98, min(1., (-dz - .004) * 160.))
             # thin high cloud
             if dz > .004 and cirrus > 0.:
                 tc = (7.5 - oz) / dz
@@ -276,7 +327,12 @@ class Sky:
         march(np.asarray(ro, np.float64), d, np.full(len(d), 1e9, np.float32), np.asarray(sun, np.float64), s.B, s.D, s.C, s.Wp, cover, cirrus, .01, out)
         return out.reshape(h, w, 4)[..., :3]
 
-def smooth_march(ro, R, lens, w, h, shift, sun, S, cover, cirrus, ss=2.0):
+def median3(a):
+    q = np.pad(a, ((1, 1), (1, 1), (0, 0)), mode='edge')
+    stack = np.stack([q[i:i + a.shape[0], j:j + a.shape[1]] for i in range(3) for j in range(3)])
+    return np.partition(stack, 4, axis=0)[4]
+
+def smooth_march(ro, R, lens, w, h, shift, sun, S, cover, cirrus, ss=1.5):
     from PIL import Image
     W, H = int(w * ss), int(h * ss)
     f = lens / 36. * max(W, H)
@@ -285,8 +341,8 @@ def smooth_march(ro, R, lens, w, h, shift, sun, S, cover, cirrus, ss=2.0):
     d = (d / np.linalg.norm(d, axis=1, keepdims=True) @ R.T).astype(np.float32)
     out = np.zeros((len(d), 4), np.float32)
     march(np.asarray(ro, np.float64), d, np.full(len(d), 1e9, np.float32), np.asarray(sun, np.float64), S.B, S.D, S.C, S.Wp, cover, cirrus, 1 / lens, out)
-    a = out[:, :3].reshape(H, W, 3)
-    return np.stack([np.asarray(Image.fromarray(a[..., c]).resize((w, h), Image.BOX)) for c in range(3)], -1).copy()
+    a = median3(out.reshape(H, W, 4))                  # takes the dots out of the cloud edges
+    return np.stack([np.asarray(Image.fromarray(a[..., c]).resize((w, h), Image.BOX)) for c in range(4)], -1).copy()
 
 def tonemap(x, exposure=1.):
     # a filmic curve with a soft shoulder (ACES fit by K. Narkowicz), then sRGB
