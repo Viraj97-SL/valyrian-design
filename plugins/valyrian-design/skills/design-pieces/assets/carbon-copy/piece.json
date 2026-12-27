@@ -15,13 +15,11 @@
     "paper",
     "sound"
   ],
-  "stage": true,
-  "edge": true,
   "files": [
-    "stage-option.js",
     "player.js",
     "carbon-copy.js",
     "desk.webp",
+    "wide.webp",
     "copy.webp",
     "stack.webp",
     "spacemono.woff2",
@@ -29,6 +27,6 @@
     "figtree.woff2",
     "figtree-OFL.txt"
   ],
-  "size_kb": 312,
-  "prompt": "Build a copy button as a carbon duplicate, from photoreal renders. Render in Blender, seen from above, a sage linoleum desk with a red pencil; then, each on a transparent film with the desk as a shadow catcher, a cream duplicate slip, and a stack of glossy creased blue carbon paper under a white perforated slip held by a brass clip. Composite the three layers on a 2D canvas with the duplicate between, tucked up under the carbon. Live HTML: a small hint, the code large in a monospaced face, and a stamped Copy code button; the same code in carbon blue rides on the duplicate. On press write to the clipboard with navigator.clipboard, fall back to a hidden textarea and execCommand, and if both fail say so, select the code and do not slide. When it works, slide the duplicate out on a spring (stiffness 70, damping 14) and make a paper sound from filtered noise whose loudness and pitch follow the speed of the sheet. Put the words in live HTML, mapped on to the rendered surface with a CSS matrix3d from its four corners, and shrink then wrap them so long and German words fit. Use a real button with a visible focus outline and a polite status line. Run one animation loop only while something moves, stop it off screen and in a hidden tab, cap the pixel ratio at 2, and under prefers-reduced-motion jump to the end state. Accept an action callback that may return a promise: show busy, then done, or failed if it rejects, and never claim to have sent anything without it."
+  "size_kb": 183,
+  "prompt": "Build a copy button as a carbon duplicate, from photoreal renders. Render in Blender, seen from above, a sage linoleum desk with a red pencil; then, each on a transparent film with the desk as a shadow catcher, a cream duplicate slip, and a stack of glossy creased blue carbon paper under a white perforated slip held by a brass clip. Composite the three layers on a 2D canvas with the duplicate between, tucked up under the carbon. Live HTML: a small hint, the code large in a monospaced face, and a stamped Copy code button; the same code in carbon blue rides on the duplicate. On press write to the clipboard with navigator.clipboard, fall back to a hidden textarea and execCommand, and if both fail say so, select the code and do not slide. When it works, slide the duplicate out on a spring (stiffness 70, damping 14) and make a paper sound from filtered noise whose loudness and pitch follow the speed of the sheet. Fill any box: keep the 1200 by 900 picture whole in the middle and carry its ground round it with a second, wider render of the same scene, the first feathered into it, so no edge shows. Put the words in live HTML, mapped on to the rendered surface with a CSS matrix3d from its four corners, and shrink then wrap them so long and German words fit. Use a real button with a visible focus outline and a polite status line. Run one animation loop only while something moves, stop it off screen and in a hidden tab, cap the pixel ratio at 2, and under prefers-reduced-motion jump to the end state. Accept an action callback that may return a promise: show busy, then done, or failed if it rejects, and never claim to have sent anything without it."
 }

@@ -2,19 +2,19 @@
 import { control, fit, stage, still } from './player.js';
 
 const at = (name) => new URL(name, import.meta.url).href;
-const SPEC = {"frames":8,"cols":3,"border":[230,140,970,640],"quad":[[280.2,702.3],[926.6,714.2],[941.2,810.0],[256.8,796.7]],"hit":[[245.7,185.8],[954.3,185.8],[1041.8,456.6],[158.2,456.6]],"ground":"#6b553f","label":[440,100]};
+const SPEC = {"frames":8,"cols":3,"border":[230,140,970,640],"quad":[[280.2,702.3],[926.6,714.2],[941.2,810.0],[256.8,796.7]],"hit":[[245.7,185.8],[954.3,185.8],[1041.8,456.6],[158.2,456.6]],"ground":"#574a3c","label":[440,100],"core":[240,150,960,860]};
 
 /**
- * `stage`: the colour round the picture. `edge`: 'fade' (the default) or 'hard'. Both are read once.
- * mount(element, { label, busyLabel, doneLabel, failedLabel, action, stage, edge })
+ * The picture fills the element, so give it a width and a height.
+ * mount(element, { label, busyLabel, doneLabel, failedLabel, action })
  * `action` places the order and may return a promise. Without it a press only dents the dough and says so in an event.
  * Events: dough-button:press, dough-button:done, dough-button:fail.
  */
 export function mount(element, options = {}) {
   let o = { label: 'Order Saturday’s loaf', busyLabel: 'Ordering', doneLabel: 'Order placed', failedLabel: 'Not ordered. Try again', action: null, ...options };
-  const view = stage(element, { ...SPEC, base: at('./base.webp'), atlas: at('./frames.webp'), stage: o.stage, edge: o.edge ?? 'fade' });
+  const view = stage(element, { ...SPEC, base: at('./base.webp'), wide: at('./wide.webp'), atlas: at('./frames.webp') });
   const { button, text, say } = control(view, 'db');
-  Object.assign(view.words.style, { color: '#2a1605', fontFamily: 'var(--db-font, "Fraunces", Georgia, serif)', fontWeight: '600', mixBlendMode: 'multiply' });
+  Object.assign(view.words.style, { color: '#1c0e02', fontFamily: 'var(--db-font, "Fraunces", Georgia, serif)', fontWeight: '600', mixBlendMode: 'multiply' });
   const last = SPEC.frames - 1, emit = (type) => element.dispatchEvent(new CustomEvent(`dough-button:${type}`, { bubbles: true }));
   let state = 'rest', dead = false, depth = 0, v = 0, held = false, poke = 0, back = 0;
 

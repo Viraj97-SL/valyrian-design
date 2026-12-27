@@ -14,20 +14,16 @@ export type CarabinerProps = {
   failedLabel?: string;
   /** Saves the change; return a promise. If it rejects the item comes back out. */
   action?: (inPack: boolean) => unknown;
-  /** Colour round the picture, read once. */
-  stage?: string;
-  /** How the picture meets the page. Read once. */
-  edge?: 'fade' | 'hard';
   onEvent?: (name: 'add'|'remove'|'snap'|'done'|'fail') => void;
   className?: string; style?: CSSProperties;
 };
 
 /** Add to pack: the gate opens, the item drops in, the gate snaps shut. Fills the box it is given; the default height is 480px. */
-export function Carabiner({ onEvent, className, style, action, label, busyLabel, doneLabel, failedLabel, stage, edge }: CarabinerProps) {
+export function Carabiner({ onEvent, className, style, action, label, busyLabel, doneLabel, failedLabel }: CarabinerProps) {
   const box = useRef<HTMLDivElement>(null), api = useRef<{ update(o: object): void; destroy(): void } | null>(null);
   // callbacks change on every render, so the piece calls whatever is newest
   const call = useRef({ onEvent, action }); call.current = { onEvent, action };
-  const given = JSON.parse(JSON.stringify({ label, busyLabel, doneLabel, failedLabel, stage, edge })) as object, key = JSON.stringify(given);
+  const given = JSON.parse(JSON.stringify({ label, busyLabel, doneLabel, failedLabel })) as object, key = JSON.stringify(given);
   useEffect(() => {
     const el = box.current!, say = (e: Event) => call.current.onEvent?.(e.type.split(':')[1] as never);
     el.addEventListener('carabiner:add', say);

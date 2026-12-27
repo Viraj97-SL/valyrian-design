@@ -1,6 +1,6 @@
-// A rendered still with a strip of rendered frames over part of it, and live HTML words placed on it.
-// The same file in rope-clasp, carabiner and dough-button. Geometry is in the render's own 1200 by 900 pixels.
-import { fade } from './stage-option.js';
+// Rendered pictures of one scene, things that move on top of them, and live HTML words laid on a surface.
+// Geometry is in the main render's 1200 by 900 pixels.
+// The same file in all four story buttons.
 const W = 1200, H = 900;
 export const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const load = (url) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = url; });
@@ -27,39 +27,49 @@ export function fit(node, max, min = max * .55) {
 }
 
 /**
- * stage(element, spec): the picture, scaled to fit the element, with:
- *   root (give it your controls), words (a box laid on spec.quad), hit (the object's own area),
- *   show(frame) draws frame 0..n-1, blending neighbours; play(step) runs one loop until step(ms) returns false.
+ * stage(element, spec): the picture fills the element. The 1200 by 900 render sits whole in the middle and its
+ * ground carries on round it from a second, wider render of the same scene, so there is no edge to see.
+ *   words: a box laid on spec.quad; area: the object's own hit area; show(frame) draws frames 0..n-1;
+ *   play(step) runs one loop until step(ms) returns false; spec.draw(g, pictures) paints more on top.
  */
-export function stage(element, { base, atlas, frames, cols, border, quad, hit, ground, label, stage: page, edge = 'fade', blend = true }) {
+export function stage(element, { base, wide, atlas, extra = [], frames, cols, border, quad, hit, ground, label, draw, core = [0, 0, W, H] }) {
   const make = (tag, css) => { const n = document.createElement(tag); n.style.cssText = css; return n; };
   const before = element.getAttribute('style');
-  Object.assign(element.style, { display: 'grid', placeItems: 'center', overflow: 'hidden', background: page || ground, containerType: 'size' });
-  const root = make('div', 'position:relative;width:min(100cqw,133.333cqh);aspect-ratio:4/3;');
+  Object.assign(element.style, { overflow: 'hidden', background: ground });
+  if (getComputedStyle(element).position === 'static') element.style.position = 'relative';
+  const root = make('div', 'position:absolute;inset:0;overflow:hidden;');
   const canvas = make('canvas', 'position:absolute;inset:0;width:100%;height:100%;');
   canvas.setAttribute('aria-hidden', 'true');
   const words = make('div', `position:absolute;left:0;top:0;transform-origin:0 0;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.12;pointer-events:none;width:${label[0]}px;height:${label[1]}px;`);
   const area = make('div', 'position:absolute;cursor:pointer;touch-action:pan-y;');
-  const xs = hit.map((p) => p[0]), ys = hit.map((p) => p[1]);
-  Object.assign(area.style, { left: `${Math.min(...xs) / W * 100}%`, top: `${Math.min(...ys) / H * 100}%`, width: `${(Math.max(...xs) - Math.min(...xs)) / W * 100}%`, height: `${(Math.max(...ys) - Math.min(...ys)) / H * 100}%` });
   root.append(canvas, area, words); element.append(root);
-  if (edge === 'fade') fade(canvas, { wide: true, x: .08, y: .06 });
   const g = canvas.getContext('2d');
-  let pictures = null, frame = 0, raf = 0, step = null, last = 0, seen = true, dead = false, scale = 1;
+  let pictures = null, frame = 0, raf = 0, step = null, last = 0, seen = true, dead = false, s = 1, ox = 0, oy = 0;
+  const place = (q) => q.map(([x, y]) => [x * s + ox, y * s + oy]);
 
   function paint() {
     if (!pictures) return;
-    const [b, a] = pictures, [x0, y0, x1, y1] = border, fw = a.width / cols, fh = a.height / Math.ceil(frames / cols), k = canvas.width / W;
-    g.globalAlpha = 1; g.drawImage(b, 0, 0, canvas.width, canvas.height); // the frames fade at their edges into this
-    const at = Math.max(0, Math.min(frames - 1, frame)), f = blend ? at : Math.round(at), i = Math.floor(f), t = f - i;   // blending suits soft movement, not a hard edge
-    const cell = (n) => g.drawImage(a, (n % cols) * fw, Math.floor(n / cols) * fh, fw, fh, x0 * k, y0 * k, (x1 - x0) * k, (y1 - y0) * k);
-    cell(i); if (t > .02 && i + 1 < frames) { g.globalAlpha = t; cell(i + 1); g.globalAlpha = 1; }
+    const [b, far, a, ...more] = pictures, k = canvas.width / root.clientWidth;
+    g.setTransform(k * s, 0, 0, k * s, k * ox, k * oy);
+    g.globalAlpha = 1; g.drawImage(far, -700, -850, 2600, 2600); g.drawImage(b, 0, 0, W, H);
+    if (a) {
+      const [x0, y0, x1, y1] = border, fw = a.width / cols, fh = a.height / Math.ceil(frames / cols);
+      const f = Math.max(0, Math.min(frames - 1, frame)), i = Math.floor(f), t = f - i;   // neighbours blend: soft movement
+      const cell = (n) => g.drawImage(a, (n % cols) * fw, Math.floor(n / cols) * fh, fw, fh, x0, y0, x1 - x0, y1 - y0);
+      cell(i); if (t > .02 && i + 1 < frames) { g.globalAlpha = t; cell(i + 1); g.globalAlpha = 1; }
+    }
+    draw?.(g, more);
   }
   function size() {
-    const w = root.clientWidth; if (!w) return;
-    scale = w / W;
-    canvas.width = Math.round(Math.min(W, w * Math.min(2, devicePixelRatio || 1))); canvas.height = Math.round(canvas.width * .75);
-    words.style.transform = matrix(label[0], label[1], quad.map(([x, y]) => [x * scale, y * scale]));
+    const w = root.clientWidth, h = root.clientHeight; if (!w || !h) return;
+    // a tall screen fits the object and its words (core); any other fits the whole 1200 by 900
+    const [x0, y0, x1, y1] = w < h ? core : [0, 0, W, H];
+    s = Math.max(Math.min(w / (x1 - x0), h / (y1 - y0)), w / 2600, h / 2600); ox = w / 2 - (x0 + x1) / 2 * s; oy = h / 2 - (y0 + y1) / 2 * s;
+    const k = Math.min(devicePixelRatio || 1, 2, Math.sqrt(2.5e6 / (w * h)));
+    canvas.width = Math.round(w * k); canvas.height = Math.round(h * k);
+    words.style.transform = matrix(label[0], label[1], place(quad));
+    const xs = place(hit).map((p) => p[0]), ys = place(hit).map((p) => p[1]);
+    Object.assign(area.style, { left: `${Math.max(0, Math.min(...xs))}px`, top: `${Math.max(0, Math.min(...ys))}px`, width: `${Math.min(w, Math.max(...xs)) - Math.max(0, Math.min(...xs))}px`, height: `${Math.min(h, Math.max(...ys)) - Math.max(0, Math.min(...ys))}px` });
     paint(); api.onsize?.();
   }
   function tick(now) {
@@ -73,12 +83,13 @@ export function stage(element, { base, atlas, frames, cols, border, quad, hit, g
   ro.observe(root); io.observe(root); document.addEventListener('visibilitychange', hidden);
 
   const api = {
-    root, words, area, canvas, onsize: null,
+    root, words, area, canvas, onsize: null, place,
     get frame() { return frame; },
     show(f) { frame = f; paint(); },
     set(f) { frame = f; },
+    paint,
     play(fn) { step = fn; wake(); },
-    ready: Promise.all([load(base), load(atlas)]).then((p) => { if (!dead) { pictures = p; size(); } }, () => { canvas.style.background = `url("${base}") center/cover`; }),
+    ready: Promise.all([base, wide, atlas, ...extra].map((u) => (u ? load(u) : null))).then((p) => { if (!dead) { pictures = p; size(); } }, () => { canvas.style.background = `url("${base}") center/contain no-repeat`; }),
     destroy() {
       dead = true; step = null; cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); document.removeEventListener('visibilitychange', hidden); root.remove();
       if (before == null) element.removeAttribute('style'); else element.setAttribute('style', before);

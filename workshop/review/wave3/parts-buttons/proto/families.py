@@ -4,7 +4,7 @@ def U(n): return "${u('%s')}"%n
 # name: (rules for .vb[data-family=name]{...}, extra rules with & for the selector, svg defs)
 F={}
 def fam(name,vars,extra='',defs=''): F[name]=(vars,extra,defs)
-fam('glaze',f"--p:#15646b;--pi:#fff;--s:#ebe3cf;--si:#123f46;--r:calc(var(--h)*0.268);--face:{U('glaze')};--rep:round;--tile:{U('t-speck')};--down:2px;--t:45ms;--back:90ms;--ts:0 1px 1px rgb(0 0 0/.45);--q:linear-gradient(#2a8a90,#0d474f);--qh:5px",
+fam('glaze',f"--p:#15646b;--pi:#fff;--s:#ebe3cf;--si:#123f46;--r:calc(var(--h)*0.268);--face:{U('glaze')};--rep:round;--down:2px;--t:45ms;--back:90ms;--ts:0 1px 1px rgb(0 0 0/.45);--q:linear-gradient(#2a8a90,#0d474f);--qh:5px",
  "&[data-kind=secondary]{--ts:none}")
 fam('anod',f"--p:#90340f;--pi:#fff;--s:#d3d5d8;--si:#1d2127;--q:linear-gradient(90deg,#9c3a12,#e8743c,#9c3a12);--qh:3px;--qr:0px;--r:calc(var(--h)*0.125);--face:{U('anod')};--tile:{U('t-brush')};--paint:linear-gradient(100deg,#0002,#fff2 38%,#0000 62%,#0001),linear-gradient(var(--c),var(--c));--down:1.5px;--t:30ms;--back:110ms;--ts:0 -1px 0 rgb(0 0 0/.3)",
  "&[data-kind=secondary]{--ts:0 1px 0 rgb(255 255 255/.7)}")

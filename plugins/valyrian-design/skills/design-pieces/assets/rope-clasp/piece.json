@@ -15,17 +15,15 @@
     "rope",
     "call to action"
   ],
-  "stage": true,
-  "edge": true,
   "files": [
-    "stage-option.js",
     "player.js",
     "rope-clasp.js",
     "base.webp",
+    "wide.webp",
     "frames.webp",
     "ebgaramond.woff2",
     "ebgaramond-OFL.txt"
   ],
-  "size_kb": 431,
-  "prompt": "Build an invitation button as a velvet rope on a wall, from photoreal renders. Render in Blender: a warm limewash plaster wall, two brass wall rosettes each with one ring, a thick dark green velvet rope with real tufted pile, turned brass end caps, and one heavy brass snap hook with a swivel and a visible sprung latch passing through the right ring. A brushed brass plate with two screws sits above. One warm softbox from the upper left, a cool fill from the right. Render a still of the empty wall and fittings as they look hooked, then twelve frames in which the hook leaves the ring, lifts a little and falls until the rope hangs from the left ring. Crop the frames to the region that changes and fade their edges. Draw them on a 2D canvas, blending neighbouring frames, driven by an under damped spring (stiffness 55, damping 8.5) so the heavy end swings once past. A click unhooks; dragging the hook follows the pointer and commits past a third of the way. Put the words in live HTML, mapped on to the rendered surface with a CSS matrix3d from its four corners, and shrink then wrap them so long and German words fit. Use a real button with a visible focus outline and a polite status line. Run one animation loop only while something moves, stop it off screen and in a hidden tab, cap the pixel ratio at 2, and under prefers-reduced-motion jump to the end state. Accept an action callback that may return a promise: show busy, then done, or failed if it rejects, and never claim to have sent anything without it."
+  "size_kb": 475,
+  "prompt": "Build an invitation button as a velvet rope on a wall, from photoreal renders. Render in Blender: a warm limewash plaster wall, two brass wall rosettes each with one ring, a thick dark green velvet rope with real tufted pile, turned brass end caps, and one heavy brass snap hook with a swivel and a visible sprung latch passing through the right ring. A brushed brass plate with two screws sits above. One warm softbox from the upper left, a cool fill from the right. Render a still of the empty wall and fittings as they look hooked, then twelve frames in which the hook leaves the ring, lifts a little and falls until the rope hangs from the left ring. Crop the frames to the region that changes and fade their edges. Draw them on a 2D canvas, blending neighbouring frames, driven by an under damped spring (stiffness 55, damping 8.5) so the heavy end swings once past. A click unhooks; dragging the hook follows the pointer and commits past a third of the way. Fill any box: keep the 1200 by 900 picture whole in the middle and carry its ground round it with a second, wider render of the same scene, the first feathered into it, so no edge shows. Put the words in live HTML, mapped on to the rendered surface with a CSS matrix3d from its four corners, and shrink then wrap them so long and German words fit. Use a real button with a visible focus outline and a polite status line. Run one animation loop only while something moves, stop it off screen and in a hidden tab, cap the pixel ratio at 2, and under prefers-reduced-motion jump to the end state. Accept an action callback that may return a promise: show busy, then done, or failed if it rejects, and never claim to have sent anything without it."
 }

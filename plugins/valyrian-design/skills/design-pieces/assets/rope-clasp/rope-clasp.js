@@ -2,19 +2,19 @@
 import { control, fit, stage, still } from './player.js';
 
 const at = (name) => new URL(name, import.meta.url).href;
-const SPEC = {"frames":12,"cols":3,"border":[20,240,1190,880],"quad":[[377.1,125.0],[826.3,124.1],[825.8,228.4],[377.5,228.8]],"hit":[[78.0,242.2],[1138.6,241.1],[1133.4,705.0],[83.0,702.0]],"ground":"#a2907c","label":[460,104]};
+const SPEC = {"frames":12,"cols":3,"border":[20,240,1190,880],"quad":[[377.1,125.0],[826.3,124.1],[825.8,228.4],[377.5,228.8]],"hit":[[78.0,242.2],[1138.6,241.1],[1133.4,705.0],[83.0,702.0]],"ground":"#766551","label":[460,104],"core":[60,100,1150,760]};
 
 /**
- * `stage`: the colour round the picture. `edge`: 'fade' (the default) or 'hard'. Both are read once.
- * mount(element, { label, busyLabel, doneLabel, failedLabel, action, stage, edge })
+ * The picture fills the element, so give it a width and a height.
+ * mount(element, { label, busyLabel, doneLabel, failedLabel, action })
  * `action` sends the request and may return a promise. Without it the rope only unhooks and says so in an event:
  * nothing is claimed to have been sent. Events: rope-clasp:unhook, rope-clasp:hook, rope-clasp:done, rope-clasp:fail.
  */
 export function mount(element, options = {}) {
   let o = { label: 'Ask for an invitation', busyLabel: 'Sending', doneLabel: 'Invitation asked for', failedLabel: 'Not sent. Try again', action: null, ...options };
-  const view = stage(element, { ...SPEC, base: at('./base.webp'), atlas: at('./frames.webp'), stage: o.stage, edge: o.edge ?? 'fade' });
+  const view = stage(element, { ...SPEC, base: at('./base.webp'), wide: at('./wide.webp'), atlas: at('./frames.webp') });
   const { button, text, say } = control(view, 'rc');
-  Object.assign(view.words.style, { color: '#2a1803', fontFamily: 'var(--rc-font, "EB Garamond", Georgia, serif)', fontWeight: '600', textShadow: '0 1.5px 0 rgb(255 233 176 / .7), 0 -1px 0 rgb(0 0 0 / .45)' });
+  Object.assign(view.words.style, { color: '#170d00', fontFamily: 'var(--rc-font, "EB Garamond", Georgia, serif)', fontWeight: '600', textShadow: '0 1.5px 0 rgb(255 233 176 / .7), 0 -1px 0 rgb(0 0 0 / .45)' });
   const last = SPEC.frames - 1, emit = (type) => element.dispatchEvent(new CustomEvent(`rope-clasp:${type}`, { bubbles: true }));
   let open = false, state = 'rest', t = 0, v = 0, dead = false, drag = null;
 

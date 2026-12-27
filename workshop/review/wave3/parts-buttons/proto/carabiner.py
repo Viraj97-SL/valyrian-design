@@ -33,19 +33,18 @@ body=[P(.20,.98),P(.27,1.2),P(.02,1.45),P(-.4,1.7),P(-1.0,1.72),P(-1.5,1.35),P(-
 B=cr(body,14)
 sweep('body',B,lambda t:(.19+.035*math.exp(-((t-.5)/.2)**2))*(1 if t>.04 else .55+t*11),ano,seg=32)
 hinge=Vector(P(.36,-.45)); seat=Vector(P(.22,1.0))
-def gate(deg):
-    d0=seat-hinge; a=math.radians(deg); d=Vector((d0.x*math.cos(a)-d0.y*math.sin(a),d0.x*math.sin(a)+d0.y*math.cos(a),0))
+def gate():
+    d=seat-hinge
     sweep('gate',[hinge+d*(.04+.96*i/20) for i in range(21)],lambda t:.135 if t<.12 else (.105 if t<.9 else .105-(t-.9)*.35),alu,seg=28)
     for k in range(7): sweep('kn',[hinge+d*(.2+k*.028),hinge+d*(.2+k*.028+.014)],.116,alu,seg=28)
-    # the rivet the gate turns on, through both cheeks of the boss
     sweep('rivet',[hinge+Vector((0,0,z)) for z in (.10,.15,.165)],lambda t:.075 if t<.5 else .075*(1.4-t),steel,seg=24)
-# the item's own loop: it comes from below right, pushes the gate in and slides down to the bottom
+# the item's own hang loop: a closed loop of webbing with a sewn join, whole in itself
 rw=Mat((.52,.34,.14),.7); ww=rw.n('TexWave'); ww.inputs['Scale'].default_value=8; rw.l(rw.vec(rot=(0,0,.7)),ww.inputs['Vector']); rw.bump(ww.outputs['Fac'],.7,.03)
-def item(ox,oy,lift):
-    base=[(-.7,-3.3,-.15),(-.85,-2.3,.05),(-.95,-1.75,.3),(-.9,-1.5,.74),(-.82,-1.25,.4),(-.72,-1.7,.05),(-.45,-2.5,-.1),(-.3,-3.4,-.18)]
-    ribbon('item',[(x+ox,y+oy,z+(lift if i in(2,3,4) else 0)) for i,(x,y,z) in enumerate(base)],.27,.05,rw)
-# (item x, item y, lift, gate degrees): waiting, arriving, pushing through, sliding home, the snap and its small bounce
-KEY=[(1.6,-.75,.1,0),(1.55,-.15,.2,0),(1.38,.55,.35,0),(1.12,1.12,.48,4),(.8,1.42,.58,19),(.52,1.55,.62,30),(.28,1.45,.48,30),(.1,1.05,.2,27),(.02,.55,.05,8),(0,.2,0,0),(0,0,0,4.5),(0,0,0,0)]
+def item():
+    path=[(-.96,-2.15,.0),(-.99,-1.82,.22),(-.92,-1.5,.76),(-.8,-1.22,.45),(-.68,-1.56,.08),(-.52,-2.05,0),(-.54,-2.4,-.05),(-.75,-2.6,-.08),(-.93,-2.46,-.05)]
+    sweep('item',cr(path,16,True),1,rw,seg=28,sx=.24,sz=.05,cap=False)
+    box('join',(.68,.3,.16),(-.74,-2.4,.0),rw,.05,(0,0,.12))
+    for yy in (-2.49,-2.31): stitches(-1.02,yy-.035,-.46,yy+.035,.1,5)
 # sewn woven label carrying the words
 lab=Mat((.78,.72,.6),.8); w1=lab.n('TexWave'); w1.inputs['Scale'].default_value=18; lab.l(lab.vec(),w1.inputs['Vector']); lab.bump(w1.outputs['Fac'],.45,.012)
 LX,LY,LA=2.2,-.05,.04
@@ -57,12 +56,20 @@ for a,b,n in (((-1.36,.54),(1.36,.54),18),((-1.36,-.54),(1.36,-.54),18),((-1.36,
 area((-5,3,5),2.2,600,(1,.92,.8)); area((5.5,1,3),.8,220,(.75,.86,1),sy=6); area((1,-5,6),7,110,(1,.97,.93))
 world((.35,.37,.4),.45)
 camera((1.0,-4.3,13.6),(.85,0,.1),70,.45,(-.6,0,.5))
-B=(40,170,800,900)
-json.dump({'label':pixels(rect(LX,LY,.0,2.7,1.0,LA)),'border':B,'hit':pixels(rect(.9,0,0,5.8,3.6))},open('carabiner.json','w'))
-N=len(KEY)
-def draw(i):
-    x,y,l,g=KEY[i]; item(x,y,l); gate(g)
-if not ARG:
-    o=made(lambda:gate(0)); shoot('carabiner-base.png'); gone(o)
-for i in wanted(N):
-    o=made(lambda:draw(i)); shoot(f'carabiner-{i}.png',B,.75,48); gone(o)
+
+json.dump({'label':pixels(rect(LX,LY,.0,2.7,1.0,LA)),'hit':pixels(rect(1.1,0,0,6.2,3.6)),'hinge':pixels([tuple(hinge)])[0],'seat':pixels([tuple(seat)])[0],'item':pixels([(-.82,-1.25,.45)])[0]},open('carabiner.json','w'))
+floor=[o for o in bpy.context.scene.collection.objects if o.name=='cloth']
+body_o=[o for o in bpy.context.scene.collection.objects if o.name.split('.')[0] in ('body','nose')]
+everything=list(bpy.context.scene.collection.objects)
+g=made(gate); it=made(item)
+def only(vis,holdout=()):
+    for o in everything+g+it:
+        if o.type=='MESH': o.hide_render=o not in vis and o not in holdout and o not in floor; o.is_holdout=o in holdout
+def catch(on):
+    for o in floor: o.is_shadow_catcher=on
+only([o for o in everything if o.type=='MESH']); shoot('carabiner-base.png',samples=80)
+catch(True)
+labels=[o for o in everything if o.name.split('.')[0] in ('label','st')]
+only(g,labels); shoot('carabiner-gate.png',samples=64,transparent=True)
+only(it,labels); shoot('carabiner-travel.png',samples=64,transparent=True)
+only(it,body_o+labels); shoot('carabiner-seated.png',samples=64,transparent=True)

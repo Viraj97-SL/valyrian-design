@@ -14,20 +14,16 @@ export type DoughButtonProps = {
   failedLabel?: string;
   /** Places the order; return a promise. */
   action?: () => unknown;
-  /** Colour round the picture, read once. */
-  stage?: string;
-  /** How the picture meets the page. Read once. */
-  edge?: 'fade' | 'hard';
   onEvent?: (name: 'press'|'done'|'fail') => void;
   className?: string; style?: CSSProperties;
 };
 
 /** A boule that takes a fingerprint and slowly gives it back. Fills the box it is given; the default height is 480px. */
-export function DoughButton({ onEvent, className, style, action, label, busyLabel, doneLabel, failedLabel, stage, edge }: DoughButtonProps) {
+export function DoughButton({ onEvent, className, style, action, label, busyLabel, doneLabel, failedLabel }: DoughButtonProps) {
   const box = useRef<HTMLDivElement>(null), api = useRef<{ update(o: object): void; destroy(): void } | null>(null);
   // callbacks change on every render, so the piece calls whatever is newest
   const call = useRef({ onEvent, action }); call.current = { onEvent, action };
-  const given = JSON.parse(JSON.stringify({ label, busyLabel, doneLabel, failedLabel, stage, edge })) as object, key = JSON.stringify(given);
+  const given = JSON.parse(JSON.stringify({ label, busyLabel, doneLabel, failedLabel })) as object, key = JSON.stringify(given);
   useEffect(() => {
     const el = box.current!, say = (e: Event) => call.current.onEvent?.(e.type.split(':')[1] as never);
     el.addEventListener('dough-button:press', say);

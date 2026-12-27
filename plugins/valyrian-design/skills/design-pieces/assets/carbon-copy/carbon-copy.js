@@ -1,11 +1,8 @@
 // Copy a code: the carbon gives up its duplicate, which slides out with the sound of its own movement.
-import { matrix, fit, still, control } from './player.js';
-import { fade } from './stage-option.js';
+import { matrix, fit, still, stage, control } from './player.js';
 
 const at = (name) => new URL(name, import.meta.url).href;
-const W = 1200, H = 900;
-const SPEC = {"quad":[[188.1,172.1],[811.0,138.2],[835.3,416.0],[191.8,452.1]],"copyQuad":[[313.4,649.8],[957.6,676.7],[957.3,811.9],[303.4,784.1]],"tuck":[-23.7,-197.9],"ground":"#515e51","label":[560,260],"copyLabel":[520,108]};
-const load = (url) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = url; });
+const SPEC = {"core":[150,20,1100,860],"quad":[[188.1,172.1],[811.0,138.2],[835.3,416.0],[191.8,452.1]],"copyQuad":[[313.4,669.8],[957.6,696.7],[957.3,831.9],[303.4,804.1]],"tuck":[-23.7,-197.9],"ground":"#374237","label":[560,260],"copyLabel":[520,108],"copy":[273,418,927,482],"stack":[139,27,1002,704]};
 
 /** Writes to the clipboard by either route, and says whether it worked. */
 async function toClipboard(value) {
@@ -28,68 +25,54 @@ function rustle() {
 }
 
 /**
- * mount(element, { code, hint, label, doneLabel, failedLabel, sound, stage, edge })
+ * mount(element, { code, hint, label, doneLabel, failedLabel, sound })
+ * The picture fills the element, so give it a width and a height.
  * Events: carbon-copy:copy (detail.code), carbon-copy:fail.
  */
 export function mount(element, options = {}) {
   let o = { code: 'SAMPLE-20', hint: 'Your code', label: 'Copy code', doneLabel: 'Copied', failedLabel: 'Copy it by hand', sound: true, ...options };
-  const before = element.getAttribute('style');
-  Object.assign(element.style, { display: 'grid', placeItems: 'center', overflow: 'hidden', background: o.stage || SPEC.ground, containerType: 'size' });
   const make = (tag, css) => { const n = document.createElement(tag); n.style.cssText = css; return n; };
-  const root = make('div', 'position:relative;width:min(100cqw,133.333cqh);aspect-ratio:4/3;');
-  const canvas = make('canvas', 'position:absolute;inset:0;width:100%;height:100%;'); canvas.setAttribute('aria-hidden', 'true');
-  const sheetBox = ([w, h]) => make('div', `position:absolute;left:0;top:0;transform-origin:0 0;width:${w}px;height:${h}px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#1c1b1a;line-height:1.15;`);
-  const hint = make('div', 'height:42px;font-size:28px;color:#4a463f;white-space:nowrap;'), code = make('div', 'width:100%;height:118px;display:flex;align-items:center;justify-content:center;'), codeText = make('span', 'font-weight:700;letter-spacing:.04em;user-select:all;overflow-wrap:anywhere;');
-  const slot = make('div', 'width:62%;height:74px;margin-top:8px;');
-  code.append(codeText);
-  const top = sheetBox(SPEC.label); top.append(hint, code, slot);
-  const dupBox = sheetBox(SPEC.copyLabel), dup = make('span', 'font-weight:400;letter-spacing:.04em;color:#152a78;filter:blur(.6px);opacity:.9;overflow-wrap:anywhere;');
-  dupBox.append(dup); dupBox.setAttribute('aria-hidden', 'true'); dupBox.style.pointerEvents = 'none';
-  root.append(canvas, top, dupBox); element.append(root);
-  if (o.edge !== 'hard') fade(canvas, { wide: true, x: .08, y: .06 });
-  const mono = 'var(--cc-mono, "Space Mono", ui-monospace, monospace)', sans = 'var(--cc-font, "Figtree", system-ui, sans-serif)';
-  codeText.style.fontFamily = dup.style.fontFamily = mono; hint.style.fontFamily = sans;
-  const { button, text, say } = control({ words: slot, root }, 'cc');
-  Object.assign(button.style, { border: '4px solid #8e2a14', color: '#8e2a14', fontFamily: sans, fontWeight: '700' });
-
-  const g = canvas.getContext('2d'), emit = (type, detail) => element.dispatchEvent(new CustomEvent(`carbon-copy:${type}`, { bubbles: true, detail }));
-  let pictures = null, out = 0, v = 0, goal = 0, raf = 0, last = 0, state = 'rest', dead = false, noise = null, back = 0, k = 1;
-
   // the duplicate starts tucked under the carbon and travels down the sheet's own length
+  let out = 0, v = 0, goal = 0, state = 'rest', dead = false, noise = null, back = 0, dupBox = null, view = null;
   const offset = () => [SPEC.tuck[0] * (1 - out), SPEC.tuck[1] * (1 - out)];
-  function paint() {
-    if (!pictures) return;
-    const [desk, copy, stack] = pictures, s = canvas.width / W, [dx, dy] = offset();
-    g.drawImage(desk, 0, 0, canvas.width, canvas.height);
-    g.drawImage(copy, dx * s, dy * s, canvas.width, canvas.height);
-    g.drawImage(stack, 0, 0, canvas.width, canvas.height);
-    dupBox.style.transform = matrix(...SPEC.copyLabel, SPEC.copyQuad.map(([x, y]) => [(x + dx) * k, (y + dy) * k]));
+  function layers(g, [copy, stack]) {
+    const [dx, dy] = offset(), [cx, cy, cw, ch] = SPEC.copy;
+    g.drawImage(copy, cx + dx, cy + dy, cw, ch);
+    g.drawImage(stack, ...SPEC.stack);
+    dupBox.style.transform = matrix(...SPEC.copyLabel, view.place(SPEC.copyQuad.map(([x, y]) => [x + dx, y + dy])));
     // only what has cleared the carbon shows its writing
     dupBox.style.opacity = String(Math.max(0, Math.min(1, (out - .55) * 2.6)));
   }
-  function size() {
-    const w = root.clientWidth; if (!w) return;
-    k = w / W; canvas.width = Math.round(Math.min(W, w * Math.min(2, devicePixelRatio || 1))); canvas.height = Math.round(canvas.width * .75);
-    top.style.transform = matrix(...SPEC.label, SPEC.quad.map(([x, y]) => [x * k, y * k]));
-    paint(); words();
-  }
+  view = stage(element, { base: at('./desk.webp'), wide: at('./wide.webp'), extra: [at('./copy.webp'), at('./stack.webp')], draw: layers, quad: SPEC.quad, hit: SPEC.quad, ground: SPEC.ground, label: SPEC.label, core: SPEC.core });
+  view.area.remove();
+  Object.assign(view.words.style, { flexDirection: 'column', color: '#1c1b1a', lineHeight: '1.15' });
+
+  const hint = make('div', 'height:42px;font-size:28px;color:#4a463f;white-space:nowrap;'), code = make('div', 'width:100%;height:118px;display:flex;align-items:center;justify-content:center;'), codeText = make('span', 'font-weight:700;letter-spacing:.04em;user-select:all;pointer-events:auto;overflow-wrap:anywhere;');
+  const slot = make('div', 'width:62%;height:74px;margin-top:8px;');
+  code.append(codeText); view.words.append(hint, code, slot);
+  dupBox = make('div', `position:absolute;left:0;top:0;transform-origin:0 0;width:${SPEC.copyLabel[0]}px;height:${SPEC.copyLabel[1]}px;display:flex;align-items:center;justify-content:center;pointer-events:none;`);
+  const dup = make('span', 'font-weight:400;letter-spacing:.04em;color:#0b1850;filter:blur(.6px);overflow-wrap:anywhere;text-align:center;line-height:1.15;');
+  dupBox.append(dup); dupBox.setAttribute('aria-hidden', 'true'); view.root.append(dupBox);
+  const mono = 'var(--cc-mono, "Space Mono", ui-monospace, monospace)', sans = 'var(--cc-font, "Figtree", system-ui, sans-serif)';
+  codeText.style.fontFamily = dup.style.fontFamily = mono; hint.style.fontFamily = sans;
+  const { button, text, say } = control({ words: slot, root: view.root }, 'cc');
+  Object.assign(button.style, { border: '4px solid #76200c', color: '#76200c', fontFamily: sans, fontWeight: '700' });
+  const emit = (type, detail) => element.dispatchEvent(new CustomEvent(`carbon-copy:${type}`, { bubbles: true, detail }));
+
   function words() {
     codeText.textContent = dup.textContent = o.code; hint.textContent = o.hint;
     text.textContent = state === 'done' ? o.doneLabel : state === 'failed' ? o.failedLabel : o.label;
     fit(codeText, 92, 40); fit(dup, 82, 34); fit(text, 36);
   }
-  function tick(now) {
-    raf = 0; const dt = Math.min(40, last ? now - last : 16); last = now;
-    for (let s = 0; s < dt; s += 4) { v += ((goal - out) * 70 - v * 14) * .004; out += v * .004; }
-    noise?.speed(Math.abs(v));
-    const rest = Math.abs(goal - out) < .002 && Math.abs(v) < .02;
-    if (rest) { out = goal; noise?.speed(0); last = 0; }
-    paint(); if (!rest && !raf && !document.hidden) raf = requestAnimationFrame(tick);
-  }
   function slide(to) {
     goal = to;
-    if (still()) { out = to; v = 0; paint(); return; }
-    if (!raf) { last = 0; raf = requestAnimationFrame(tick); }
+    if (still()) { out = to; v = 0; view.paint(); return; }
+    view.play((dt) => {
+      for (let t = 0; t < dt; t += 4) { v += ((goal - out) * 70 - v * 14) * .004; out += v * .004; }
+      noise?.speed(Math.abs(v));
+      if (Math.abs(goal - out) >= .002 || Math.abs(v) >= .02) return true;
+      out = goal; noise?.speed(0); return false;
+    });
   }
   async function copy() {
     clearTimeout(back);
@@ -109,20 +92,16 @@ export function mount(element, options = {}) {
     return ok;
   }
   button.addEventListener('click', copy);
-  const hidden = () => { if (document.hidden) { cancelAnimationFrame(raf); raf = 0; out = goal; v = 0; noise?.speed(0); } else paint(); };
-  document.addEventListener('visibilitychange', hidden);
-  const ro = new ResizeObserver(size); ro.observe(root);
-  const ready = Promise.all([load(at('./desk.webp')), load(at('./copy.webp')), load(at('./stack.webp'))]).then((p) => { if (!dead) { pictures = p; size(); } }, () => { canvas.style.background = `url("${at('./still.webp')}") center/cover`; });
+  const quiet = () => { if (document.hidden) noise?.speed(0); };
+  document.addEventListener('visibilitychange', quiet);
+  view.onsize = words;
   words(); document.fonts?.ready.then(() => !dead && words());
 
   return {
-    ready, button, copy,
+    ready: view.ready, button, copy,
     get state() { return state; }, get out() { return out; },
     update(more) { o = { ...o, ...more }; words(); },
-    reset() { clearTimeout(back); state = 'rest'; out = goal = v = 0; words(); paint(); },
-    destroy() {
-      dead = true; clearTimeout(back); cancelAnimationFrame(raf); ro.disconnect(); document.removeEventListener('visibilitychange', hidden); noise?.close(); root.remove();
-      if (before == null) element.removeAttribute('style'); else element.setAttribute('style', before);
-    },
+    reset() { clearTimeout(back); state = 'rest'; out = goal = v = 0; view.play(() => false); words(); view.paint(); },
+    destroy() { dead = true; clearTimeout(back); document.removeEventListener('visibilitychange', quiet); noise?.close(); view.destroy(); },
   };
 }
