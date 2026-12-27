@@ -297,6 +297,62 @@ o.location.x = .0; o.location.y = -.075
 wd = bpy.data.worlds.new('w'); sc.world = wd; wd.use_nodes = True
 bg = wd.node_tree.nodes['Background']; bg.inputs[0].default_value = (.10, .13, .125, 1); bg.inputs[1].default_value = .8
 
+# ---------- the beams and the lit panel ----------
+NIGHT = SHOT == 'night'
+def shaft(i, a, strength, length=3.4, r0=.16, r1=.50):
+    m = bpy.data.materials.new(f'shaft{i}'); m.use_nodes = True; t = m.node_tree; t.nodes.clear()
+    def M(op, x, y=None):
+        n = t.nodes.new('ShaderNodeMath'); n.operation = op
+        for k, v in enumerate((x, y)):
+            if v is None: continue
+            if hasattr(v, 'links'): t.links.new(v, n.inputs[k])
+            else: n.inputs[k].default_value = v
+        return n.outputs[0]
+    tc = t.nodes.new('ShaderNodeTexCoord'); sp = t.nodes.new('ShaderNodeSeparateXYZ'); t.links.new(tc.outputs['Object'], sp.inputs[0])
+    x, y, z = sp.outputs
+    u = M('DIVIDE', z, length)
+    rad = M('DIVIDE', M('SQRT', M('ADD', M('MULTIPLY', x, x), M('MULTIPLY', y, y))), M('ADD', r0, M('MULTIPLY', u, r1-r0)))
+    edge = M('POWER', M('MAXIMUM', M('SUBTRACT', 1, M('MULTIPLY', rad, rad)), 0), 2)
+    fade = M('POWER', M('MAXIMUM', M('SUBTRACT', 1, u), 0), 1.6)
+    em = t.nodes.new('ShaderNodeEmission'); em.inputs[0].default_value = (1, .70, .34, 1)
+    t.links.new(M('MULTIPLY', M('MULTIPLY', edge, fade), strength), em.inputs[1])
+    out = t.nodes.new('ShaderNodeOutputMaterial'); t.links.new(em.outputs[0], out.inputs['Volume'])
+    o = lathe(f'shaft{i}', [(.0001, 0), (r0, 0), (r1, length), (.0001, length)], m, 32, lens)
+    o.rotation_mode = 'QUATERNION'; d = Vector((math.cos(a), math.sin(a), -.2)).normalized()
+    o.rotation_quaternion = d.to_track_quat('Z', 'Y'); o.location = (.50*d.x, .50*d.y, 0)
+    o.visible_diffuse = False; o.visible_glossy = False; o.visible_shadow = False; o.visible_volume_scatter = False
+for i in range(NP):
+    a = 2*math.pi*i/NP
+    # one soft beam per panel, turning with the lens, across floor and wall
+    l = bpy.data.lights.new('beam', 'SPOT'); l.energy = 420 if NIGHT else 300; l.color = (1, .74, .40)
+    l.spot_size = math.radians(21); l.spot_blend = .75; l.shadow_soft_size = .10
+    o = bpy.data.objects.new('beam', l); sc.collection.objects.link(o); o.parent = lens
+    r = RC+.12; o.location = (r*math.cos(a), r*math.sin(a), 0)
+    o.rotation_euler = Vector((math.cos(a), math.sin(a), -.17)).to_track_quat('-Z', 'Y').to_euler()
+    o.visible_camera = False; o.visible_glossy = False; o.visible_transmission = False
+    low = bpy.data.lights.new('beamlow', 'SPOT'); low.energy = l.energy*1.6; low.color = l.color
+    low.spot_size = math.radians(24); low.spot_blend = .9; low.shadow_soft_size = .12
+    p = bpy.data.objects.new('beamlow', low); sc.collection.objects.link(p); p.parent = lens; p.location = o.location
+    p.rotation_euler = Vector((math.cos(a), math.sin(a), -.46)).to_track_quat('-Z', 'Y').to_euler()
+    p.visible_camera = False; p.visible_glossy = False; p.visible_transmission = False
+    # the beam in the air: glowing dust, soft at its edge and fading with distance
+    toward = max(0., math.cos(a+math.radians(TURN)+math.pi/2))
+    shaft(i, a, (.75 if NIGHT else .36)*(1-.92*toward**2))
+    # the panel that faces the visitor fills with light, seen only through the glass
+    facing = max(0., math.cos(a+math.radians(TURN)+math.pi/2))**14
+    if facing > .02:
+        gm = emit(f'glow{i}', (1, .62, .24), 1.0); t = gm.node_tree
+        tc = t.nodes.new('ShaderNodeTexCoord'); ln = t.nodes.new('ShaderNodeVectorMath'); ln.operation = 'LENGTH'
+        t.links.new(tc.outputs['Object'], ln.inputs[0])
+        t.links.new(rng(t, ln.outputs['Value'], 1.5*facing, 0., .0, .20), t.nodes['Principled BSDF'].inputs['Emission Strength'])
+        d = lathe('glow', [(.0001, 0), (.20, 0), (.20, .002), (.0001, .002)], gm, 48, lens)
+        d.rotation_euler = (0, math.pi/2, a); d.location = (-.07*math.cos(a), -.07*math.sin(a), 0)
+        d.visible_camera = False; d.visible_diffuse = False; d.visible_shadow = False
+if NIGHT:
+    sun.energy = .3; sun.color = (.45, .6, 1); bg.inputs[1].default_value = .12
+    for o in sc.collection.objects:
+        if o.type == 'LIGHT' and o.data.type == 'AREA': o.data.energy *= .22
+
 # ---------- cameras ----------
 cam = bpy.data.cameras.new('c'); co = bpy.data.objects.new('c', cam); sc.collection.objects.link(co); sc.camera = co
 cam.sensor_width = 36
@@ -310,6 +366,8 @@ if SHOT == 'hero':        # level camera, lens to the right, room for the words 
     look((0, -8.55, 1.78), (0, 0, 1.30), 68, 1.4, (.0, -.48, 1.35), (-.20, .022))
 elif SHOT == 'herophone':
     look((0, -8.6, 1.9), (0, 0, 1.36), 100, 1.8, (.0, -.48, 1.35), (0, .0))
+elif SHOT == 'night':       # the lamp with the room lights off
+    look((-2.3, -6.6, 2.35), (0, .2, 1.05), 60, 2.2, (0, -.48, 1.35))
 elif SHOT == 'macro':
     a = math.radians(TURN-90+0)
     look((-.55, -1.70, 1.50), (-.07, -.50, 1.38), 105, 3.5, (-.05, -.515, 1.37))

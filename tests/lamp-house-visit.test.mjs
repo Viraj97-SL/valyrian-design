@@ -50,3 +50,14 @@ test('a full time and a nearly full time', () => {
 test('turning wraps both ways', () => {
   assert.deepEqual([-1, 0, 12, 13, -13, 2.4].map(V.frameAt), [11, 0, 0, 1, 11, 2]);
 });
+test('a time that has started today cannot be booked', () => {
+  const sunday = '2026-12-27';
+  assert.equal(V.past(sunday, '10:00', sunday, '10:00'), true);
+  assert.equal(V.past(sunday, '11:30', sunday, '10:00'), false);
+  assert.equal(V.past('2026-12-30', '10:00', sunday, '23:00'), false);
+  assert.match(V.problem({ date: sunday, slot: '10:00', party: { adult: 1 } }, sunday, '12:00'), /passed/);
+});
+test('today drops out of the list once the last entry has gone', () => {
+  assert.equal(V.openDates('2026-12-27', '15:59')[0], '2026-12-27');
+  assert.equal(V.openDates('2026-12-27', '16:00')[0], '2026-12-30');
+});
