@@ -52,7 +52,7 @@ nav ul a:hover{text-decoration:underline}
 .sticky .title p{font-size:1.05rem;margin-top:.6rem}
 .sticky .stage{position:sticky;top:var(--nav);height:calc(100vh - var(--nav));height:calc(100svh - var(--nav));overflow:hidden;background:#1a120d}
 .sticky .hour{position:absolute;inset:0;grid-template-rows:1fr auto;pointer-events:none}
-.sticky .hour img{aspect-ratio:auto;max-height:none;object-position:52% 60%;position:absolute;inset:0}
+.sticky .hour img{aspect-ratio:auto;max-height:none;object-position:18% 60%;position:absolute;inset:0}
 .sticky .hour picture{position:relative;display:block;min-height:0;opacity:var(--o,0)}
 .sticky .words{height:max(15.5rem,32svh);padding-top:.9rem;padding-bottom:4rem;opacity:0}
 .ready .words{transition:opacity .35s}
@@ -78,9 +78,9 @@ nav ul a:hover{text-decoration:underline}
 }
 @media(min-width:1200px){
  .sticky .title{position:absolute;z-index:3;top:0;left:0;width:min(58rem,66%);padding-block:clamp(1.5rem,5vh,3.5rem) 5rem;color:#fbf4ea;pointer-events:none;opacity:var(--t,1);
-  background:radial-gradient(120% 110% at 0 0,rgba(24,12,8,.86),rgba(24,12,8,.66) 48%,transparent 74%);text-shadow:0 1px 14px rgba(20,10,6,.8)}
- .sticky .title h1{font-size:clamp(3rem,min(5vw,8.5svh),5.25rem);max-width:10ch}
- .sticky .title p{max-width:min(20rem,calc(22vw - 1rem))}
+  background:radial-gradient(120% 110% at 0 0,rgba(24,12,8,.86),rgba(24,12,8,.66) 48%,transparent 74%)}
+ .sticky .title h1{font-size:clamp(2.75rem,min(4.3vw,8.5svh),5.25rem)}
+ .sticky .title p{max-width:min(18rem,19vw)}
 }
 @media(min-width:1000px) and (max-height:640px){.sticky .words ul{display:none}}
 
@@ -112,7 +112,7 @@ caption{text-align:left;font-weight:700;padding-bottom:.4rem}
 th{font-weight:400;color:var(--soft);font-size:.85rem;padding:.25rem 0}
 td{padding:1px}
 td button{width:100%;min-width:0;border-color:transparent;padding:0;font-variant-numeric:tabular-nums}
-td button[aria-disabled=true]{color:#6b6255;text-decoration:line-through;cursor:not-allowed;background:repeating-linear-gradient(135deg,transparent 0 5px,#d3c9b6 5px 6px)}
+td button[aria-disabled=true]{color:#4d4539;text-decoration:line-through;cursor:not-allowed;background:repeating-linear-gradient(135deg,transparent 0 5px,#d9d0bf 5px 6px)}
 td button.past{color:#6b6255;background:none;text-decoration:none}
 td button.in{background:#e5d0bd}
 td button.end{background:var(--sea);color:#fff;border-color:var(--sea);text-decoration:none}
@@ -138,19 +138,23 @@ html:not(.js) .needs{display:none}
 }
 
 /* The house */
-.linen{position:relative;margin:0}
-.linen img{width:100%;height:auto;max-height:105svh;object-fit:cover}
-.linen figcaption{background:#3b2a1c;color:#f6ecdc;padding:2rem var(--edge)}
-.linen figcaption h2{margin-bottom:.8rem}
-.linen figcaption p{margin:0}
-@media(min-width:900px){.linen figcaption{position:absolute;left:0;bottom:0;max-width:34rem;padding:2.5rem 3rem 2.5rem var(--edge)}}
-.house{display:grid;gap:3rem;padding:clamp(4.5rem,10vw,9rem) var(--edge)}
-.house figure{margin:0}.house img{width:100%;height:auto}
-.house figcaption{margin-top:.8rem;color:var(--soft);max-width:28rem}
+.bleed{position:relative;margin:0}
+.bleed img{width:100%;height:auto;max-height:105svh;object-fit:cover}
+.bleed figcaption{background:#3b2a1c;color:#f6ecdc;padding:2rem var(--edge)}
+.bleed figcaption h2{margin-bottom:.8rem}
+.bleed figcaption p{margin:0}
+@media(min-width:900px){.bleed figcaption{position:absolute;left:0;bottom:0;max-width:34rem;padding:2.5rem 3rem 2.5rem var(--edge)}}
+.house{display:grid}
+.house figure{margin:0}.house img{display:block;width:100%;height:auto}
+.say{padding:clamp(2.5rem,5vw,5rem) var(--edge)}
+.say h2{margin-bottom:1.25rem;font-size:clamp(2.5rem,4vw,4rem)}
 @media(min-width:860px){
- .house{grid-template-columns:5fr 4fr;column-gap:clamp(2rem,6vw,7rem);align-items:start}
- .house .tall{grid-row:span 2}
- .house .second{margin-left:0;max-width:30rem;justify-self:end;width:100%}
+ .house{grid-template-columns:7fr 5fr}
+ .house .tall img{height:100%;object-fit:cover}
+ .side{display:flex;flex-direction:column}
+ .say{padding:clamp(2.5rem,4vw,4.5rem) clamp(2rem,3.5vw,4rem)}
+ .side figure{flex:1;position:relative;min-height:18rem}
+ .side img{position:absolute;inset:0;height:100%!important;object-fit:cover;object-position:50% 50%}
 }
 .walls{display:grid;background:#e2d7c2}
 .walls img{width:100%;height:100%;object-fit:cover}
@@ -195,7 +199,7 @@ footer a{display:inline-block;padding:.6rem 0}
 <main id="top">
 <section class="day" aria-label="One room through one day">
   <div class="title">
-    <h1>Nine rooms, nine windows on the sea</h1>
+    <h1>Nine rooms.<br>Nine sills.</h1>
     <p>A small hotel in a house with walls as deep as your arm. This is one room, on one day.</p>
   </div>
 
@@ -267,7 +271,7 @@ footer a{display:inline-block;padding:.6rem 0}
 
   <figure class="view">
     <img id="roomimg" src="images/room-sea.webp" width="1000" height="750" alt="Sea room: a wide arched window, a bed with a clay-red throw and a wooden chair." loading="lazy">
-    <figcaption id="roomtext">Sea room. A wide arched window over the water, with a sill deep enough to sit on.</figcaption>
+    <figcaption id="roomtext">Pictured: a sea room at midday. A wide arched window, with a sill deep enough to sit on.</figcaption>
   </figure>
 
   <fieldset class="needs">
@@ -294,26 +298,28 @@ footer a{display:inline-block;padding:.6rem 0}
   </div>
 </section>
 
-<figure class="linen" id="house">
-  <img src="images/linen.webp" srcset="images/linen-s.webp 800w, images/linen.webp 1600w" sizes="100vw" width="1600" height="1067" alt="Close view of washed linen hanging in low sun, showing the weave and soft folds." loading="lazy">
+<figure class="bleed" id="house">
+  <img src="images/bedside.webp" srcset="images/bedside-s.webp 800w, images/bedside.webp 1600w" sizes="100vw" width="1600" height="1067" alt="The bedside at night: a clay lamp with a lit linen shade, a glass of water on a small wooden stool and the corner of a pillow." loading="lazy">
   <figcaption>
-    <h2>Linen, dried on the roof</h2>
-    <p>Washed here, hung in the wind, never pressed. It comes to the bed creased and smelling of the afternoon.</p>
+    <h2>One lamp, one glass</h2>
+    <p>A clay lamp and a glass of spring water by the bed. The sheets are washed here, dried on the roof and never pressed.</p>
   </figcaption>
 </figure>
 
 <section class="house" aria-label="Details of the rooms">
   <figure class="tall">
-    <img src="images/bath.webp" srcset="images/bath-s.webp 600w, images/bath.webp 1100w" sizes="(min-width:860px) 52vw, 100vw" width="1100" height="1140" alt="Sea-green glazed tiles behind a stone basin, with a brass tap, a glass and a white jug in slanting sun." loading="lazy">
-    <figcaption>Every room has its own shower room: hand-glazed tile, a stone basin and hot water at any hour.</figcaption>
+    <img src="images/bath.webp" srcset="images/bath-s.webp 600w, images/bath.webp 1100w" sizes="(min-width:860px) 58vw, 100vw" width="1100" height="1140" alt="Sea-green glazed tiles behind a stone basin, with a brass tap, a glass and a white jug in slanting sun." loading="lazy">
   </figure>
-  <div>
-    <h2>Little in the room, all of it good</h2>
-    <p style="margin-top:1.5rem">A bed, a chair, a lamp, a shelf. A carafe filled each morning from the spring tap in the kitchen. No minibar and no screen.</p>
+  <div class="side">
+    <div class="say">
+      <h2>Little in the room, all of it good</h2>
+      <p>A bed, a chair, a lamp, a shelf. A carafe filled each morning from the spring tap in the kitchen. No minibar and no screen.</p>
+      <p>Every room has its own shower room: hand-glazed tile, a stone basin and hot water at any hour.</p>
+    </div>
+    <figure>
+      <img src="images/sill.webp" srcset="images/sill-s.webp 520w, images/sill.webp 900w" sizes="(min-width:860px) 42vw, 100vw" width="900" height="1125" alt="A glass carafe of water and a tumbler on the pale stone sill, the sea behind." loading="lazy">
+    </figure>
   </div>
-  <figure class="second">
-    <img src="images/sill.webp" srcset="images/sill-s.webp 520w, images/sill.webp 900w" sizes="(min-width:860px) 30rem, 100vw" width="900" height="1125" alt="A glass carafe of water and a tumbler on the pale stone sill, the sea behind." loading="lazy">
-  </figure>
 </section>
 
 <section class="walls" aria-labelledby="wh">
@@ -438,9 +444,9 @@ footer a{display:inline-block;padding:.6rem 0}
 
   /* ---------- booking (sample data) ---------- */
   const TYPES = {
-    sea:    { name: 'Sea room', rate: 140, img: 'room-sea', alt: 'Sea room: a wide arched window, a bed with a clay-red throw and a wooden chair.', text: 'Sea room. A wide arched window over the water, with a sill deep enough to sit on.' },
-    corner: { name: 'Corner room', rate: 165, img: 'room-corner', alt: 'Corner room: a blue throw, and a chair beside the curtain and open window.', text: 'Corner room. A chair turned to the window, a blue throw and light from the side.' },
-    tall:   { name: 'Tall window', rate: 190, img: 'room-tall', alt: 'Tall window room: a narrow arched window reaching almost to the floor, and a bed with an oat throw.', text: 'Tall window. An arch that runs nearly to the floor, so you see the sea from the bed.' }
+    sea:    { name: 'Sea room', rate: 140, img: 'room-sea', alt: 'Sea room: a wide arched window, a bed with a clay-red throw and a wooden chair.', text: 'Pictured: a sea room at midday. A wide arched window, with a sill deep enough to sit on.' },
+    corner: { name: 'Corner room', rate: 165, img: 'room-corner', alt: 'Corner room: a blue throw, and a chair beside the curtain and open window.', text: 'Pictured: a corner room at midday. The chair by the window, a blue throw and light from the side.' },
+    tall:   { name: 'Tall window', rate: 190, img: 'room-tall', alt: 'Tall window room: a narrow arched window reaching almost to the floor, and a bed with an oat throw.', text: 'Pictured: a tall-window room in late afternoon. The arch runs low, so you see the sea from the bed.' }
   };
   const ROOMS = [[1, 'sea', 'ground floor, step-free'], [2, 'sea', 'first floor'], [3, 'corner', 'first floor'], [4, 'tall', 'first floor'],
     [5, 'sea', 'second floor'], [6, 'corner', 'second floor'], [7, 'tall', 'second floor'], [8, 'sea', 'top floor'], [9, 'tall', 'top floor, roof door']];

@@ -2,9 +2,9 @@
 
     python scene.py --shot room --time midday --w 1800 --h 1200 --spp 160 --out room-midday.png
 
-Needs `bpy` 5.3. Shots: room, window, chair, linen, sill, bath, wall, table. The page's pictures and sizes:
+Needs `bpy` 5.3. Shots: room, window, chair, sill, bedside, bath, wall, table. The page's pictures and sizes:
   room a {dawn,midday,late,lamp} 1680x1120; sill a midday 1040x1300; wall a late and bath a midday 1200x1500;
-  table a dawn 1500x1125; linen a late 1600x1067; chair b midday and window c late 1000x750. All at --spp 40.
+  table a dawn 1500x1125; bedside a lamp 1600x1067; chair b midday and window c late 1000x750. All at --spp 40.
 Times: dawn, midday, late, lamp. Cloth (duvet, pillows, napkin, curtain) is simulated
 on each run, so the same arguments give the same picture.
 """
@@ -459,12 +459,17 @@ def stool(x, y, h, r=.17):
 
 def lamp(x, y, z, on):
     lathe('lampbase', [(0, 0), (.055, 0), (.085, .03), (.095, .085), (.075, .14), (.03, .175), (.014, .19), (.014, .23), (0, .23)],
-          terracotta, (x, y, z), wobble=.008)
+          terracotta, (x, y, z), wobble=.008, angle=80)
+    mod(sc.collection.objects[-1], 'SUBSURF', levels=1, render_levels=2)
     lathe('lampshade', [(.165, .20), (.163, .203), (.105, .40), (.102, .40), (.160, .205), (.165, .20)], shade, (x, y, z), angle=60)
     if on:
         for zz, p in ((.285, 16.0),):
             l = bpy.data.lights.new('bulb', 'POINT'); l.energy = p; l.color = (1.0, .56, .24); l.shadow_soft_size = .035
             o = link(bpy.data.objects.new('bulb', l)); o.location = (x, y, z + zz)
+        # what the open shade throws down across the bed, lifted a little so the folds still read
+        a = bpy.data.lights.new('bedglow', 'AREA'); a.size = .6; a.energy = 5.5; a.color = (1.0, .66, .38)
+        o = link(bpy.data.objects.new('bedglow', a)); o.location = (x + .35, y - .75, 1.75); o.visible_camera = False
+        o.rotation_euler = Vector((-.15, -.25, 1)).to_track_quat('Z', 'Y').to_euler()
 
 pane = None
 oak_y = None
@@ -580,7 +585,7 @@ def camera(loc, look, lens, fstop=None, focus=None, shift=(0, 0), level=False):
         cam.dof.focus_distance = ((Vector(focus) if focus else Vector(look)) - loc).length
 
 def build():
-    if SHOT in ('room', 'window', 'chair', 'sill'):
+    if SHOT in ('room', 'window', 'chair', 'sill', 'bedside'):
         room(VAR); lights(TIME)
         if SHOT == 'room':
             camera((.60, -.55, 1.36), (.02, 3.6, 1.36), 30, 4.0, (.0, 2.7, .8), shift=(0, -.062), level=True)
@@ -588,10 +593,13 @@ def build():
             camera((.55, -.55, 1.42), (.05, 3.6, 1.42), 31, 5.6, (.3, 3.0, .9), shift=(0, -.08), level=True)
         elif SHOT == 'chair':
             camera((-.45, .95, 1.32), (1.02, 3.3, .80), 38, 2.8, (1.25, 2.65, .65))
+        elif SHOT == 'bedside':
+            camera((-.55, 2.02, 1.10), (-1.74, 3.28, .76), 55, 2.0, (-1.80, 3.26, .76))
+            tumbler(-1.715, 3.29, .521, .95)
+            sc.view_settings.exposure = -1.0      # expose for the shade, as a photographer would
         elif SHOT == 'sill':
             camera((-.02, 2.62, 1.22), (.62, 3.78, .91), 62, 2.0, (.70, 3.74, .91))
     elif SHOT == 'bath': bath()
-    elif SHOT == 'linen': folds()
     elif SHOT == 'wall': outside()
     elif SHOT == 'table': table()
 
@@ -765,25 +773,6 @@ def table():
     sc.view_settings.exposure = -.05
     camera((.0, -.20, 1.12), (.0, -.005, 0), 52, 4.0, (0, 0, .03))
 
-def folds():
-    """A washed linen sheet hung from five pegs to dry in a low sun. The folds are the simulation's own."""
-    nx, ny = 120, 100
-    pegs = [0, 27, 61, 88, 120]
-    def f(u, v):
-        ph = u * 9.5 + 1.6 * mnoise.noise(Vector((u * 3, v, 2)))
-        return Vector((-.62 + 1.24 * u, .045 * math.sin(ph * math.pi) * (1 - .3 * v), .62 - 1.1 * v))
-    mat = linen('macro_white', (.82, .76, .65), weave=1100, sheen=.5, trans=.12)
-    white = grid('sheet', nx, ny, f, mat)
-    simulate([(white, {'bend': .5, 'mass': .3, 'tension': 25, 'pin': [i * (ny + 1) for i in pegs]})], [], 40)
-    finish_cloth(white, .0018, 1, .0008)
-    wall = plaster('backlime', (.60, .50, .38), (.72, .62, .48))
-    wall_with_openings('lbwall', (2.6, .2, 2.0), (0, .42, .2), [], wall, voxel=.014, rough=.006)
-    lights('late', portal=False)
-    s = next(o for o in sc.objects if o.type == 'LIGHT'); s.data.energy = 4.8; s.data.color = (1, .78, .54)
-    s.rotation_euler = Vector((-.82, -.48, .34)).to_track_quat('Z', 'Y').to_euler(); s.data.angle = math.radians(1.0)
-    sc.world.node_tree.nodes['Background'].inputs[1].default_value = .7
-    sc.view_settings.exposure = -.1
-    camera((.28, -1.12, .38), (.01, 0, .29), 70, 3.2, (.0, -.02, .32))
 
 build()
 
