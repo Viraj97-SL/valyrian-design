@@ -3,7 +3,7 @@ name: design-templates
 description: Complete example websites and app screens as single HTML files, from navigation to footer, covering portfolios, SaaS, AI and API product pages, agency, luxury hotel, restaurant, architecture, fashion, law, clinic and property sites, museum, music, charity, course, blog and invitation pages, dashboards, analytics and CRM apps, shops, magazine articles, data stories, documentation and events. Use this skill when the user wants a whole page or site quickly, asks for a template or starting point, or needs to see how sections, states and phone layouts fit together.
 license: MIT
 metadata:
-  version: "0.5.0"
+  version: "0.6.0"
 ---
 
 # Templates
@@ -23,7 +23,7 @@ Start here. Each is a complete site built around pictures that look photographed
 | `small-hotel` | Hotel and hospitality | One room, one day: the same window and bed at dawn, midday, late afternoon and by lamp-light, with what a guest could do in each. |
 <!-- sites:end -->
 
-The words, prices and people in them are samples. Render or photograph new pictures for a real client (`design-cinema` explains how), because the pictures are what makes them work.
+The words, prices and people in them are samples. Render or photograph new pictures for a real client (`design-studio` makes them), because the pictures are what makes them work.
 
 ## Flat pages, for structure
 

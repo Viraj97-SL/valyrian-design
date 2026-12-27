@@ -4,7 +4,7 @@ description: Upgrades a website that already exists and works but looks generic 
 license: MIT
 compatibility: The inventory script needs Node 20 or later. Before and after pictures need Playwright with Chromium. Rendered pictures are optional and use Blender as a Python module.
 metadata:
-  version: "0.5.0"
+  version: "0.6.0"
 ---
 
 # Design upgrade
@@ -64,7 +64,7 @@ Read `references/moves.md`. Pick by effect against risk, and stop when the page 
 | 4 | One tactile piece or one film | High, if it belongs | Medium |
 | 5 | Form, motion, details | Medium | Medium to high |
 
-Pictures come first because no amount of styling rescues a page with nothing to look at. Use the owner's photographs if they are good. If not, render (`design-cinema` has the lighting notes) and say on the page or in the handover that the pictures are renders, not their premises. Never pass a render off as their shop or their work.
+Pictures come first because no amount of styling rescues a page with nothing to look at. Use the owner's photographs if they are good. If not, render them with `design-studio` and say on the page or in the handover that the pictures are renders, not their premises. Never pass a render off as their shop or their work.
 
 ## 5. Change it in small steps
 

@@ -27,6 +27,12 @@ Complete websites built the same way. In each one, a visitor can do something re
 | [![A watch with an orange dial and a tan strap](showcase/sites/independent-watchmaker.webp)](plugins/valyrian-design/skills/design-templates/assets/sites/independent-watchmaker)<br>One watch, layer by layer, then built to order | [![A candlelit table with pears, bread and wine](showcase/sites/restaurant-table.webp)](plugins/valyrian-design/skills/design-templates/assets/sites/restaurant-table)<br>One table through one evening. Pick yours on the plan |
 | [![A workbench with a sorting tray, a balance and a card index](showcase/sites/engineer-portfolio.webp)](plugins/valyrian-design/skills/design-templates/assets/sites/engineer-portfolio)<br>Drag the gate, and precision and recall are counted again | [![A contract with a brass marker around one sentence](showcase/sites/ai-software.webp)](plugins/valyrian-design/skills/design-templates/assets/sites/ai-software)<br>Ask the contract a question, and see the sentence behind the answer |
 
+## Product pictures
+
+No photographs? The [photo studio](plugins/valyrian-design/skills/design-studio/SKILL.md) builds the product and lights it. This is a render, made by about 60 lines of code:
+
+[![An open tin of loose-leaf tea with its lid, a wooden scoop and spilled leaves on cream paper](showcase/studio-tea.webp)](plugins/valyrian-design/skills/design-studio)
+
 ## Pieces
 
 Single objects, each a real control:
@@ -60,6 +66,7 @@ Then open the address it prints. It needs Node 22 or later and installs nothing.
 | | |
 |---|---|
 | [**Upgrade**](plugins/valyrian-design/skills/design-upgrade/SKILL.md) | Makes a working site look expensive in small, reversible steps, with 16 moves ranked by effect and risk, and a script that reports any link, field, heading or tag that went missing |
+| [**Photo studio**](plugins/valyrian-design/skills/design-studio/SKILL.md) | Product pictures for clients with no photographs: 18 materials, five lighting set-ups and four example scenes, in landscape and phone framing |
 | [**Films**](plugins/valyrian-design/skills/design-cinema/SKILL.md) | How to make a cinematic scroll page: camera, light, material, rendering, compression, with a working engine and Blender scene |
 | [**Pieces**](plugins/valyrian-design/skills/design-pieces/SKILL.md) | 70 interactive pieces: buttons, navigation, cards, inputs, loaders, text, backgrounds and 3D objects |
 | [**Handbook**](plugins/valyrian-design/skills/design-handbook/references) | Theory from zero, with worked examples, exercises and sources |
@@ -131,6 +138,10 @@ Ask for what you want in ordinary words:
 
 ```text
 Make a scroll film for my coffee roastery: green bean to black, one continuous shot.
+```
+
+```text
+We have no photographs of our candles. Make product pictures for the shop page, on warm stone in window light.
 ```
 
 ```text

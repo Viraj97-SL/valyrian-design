@@ -4,7 +4,7 @@ description: Decides how a website, landing page, portfolio, dashboard or app sh
 license: MIT
 compatibility: The optional gate checker needs Node 20 or later. Everything else works without tools.
 metadata:
-  version: "0.5.0"
+  version: "0.6.0"
 ---
 
 # Design direction
@@ -94,7 +94,7 @@ Use 3 before showing the samples and 4 before starting the visual system. It lis
 
 ## Other skills in this plugin
 
-**Do not settle for flat pictures.** For marketing and luxury work, at least one of the three directions should be built around something that looks real: the client's own photographs or footage, a scroll film (`design-cinema`) or one tactile object (`design-pieces`). People read flat vector scenes as cheap, even when they are well drawn.
+**Do not settle for flat pictures.** For marketing and luxury work, at least one of the three directions should be built around something that looks real: the client's own photographs or footage, a rendered product picture (`design-studio`), a scroll film (`design-cinema`) or one tactile object (`design-pieces`). People read flat vector scenes as cheap, even when they are well drawn.
 
 `design-library` has themes, palettes and fonts for gate 5. `design-patterns` has working page parts, and `design-templates` whole pages, for gate 6 and the build. `design-handbook` explains the theory. Use them as material after the idea exists, not as a substitute for it.
 

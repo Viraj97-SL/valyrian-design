@@ -4,7 +4,7 @@ description: Makes cinematic scroll-film websites, where scrolling plays photore
 license: MIT
 compatibility: The page engine is plain JavaScript. Rendering uses Blender 5.3 as a Python module (pip install bpy, Python 3.13) or any video turned into frames with ffmpeg.
 metadata:
-  version: "0.5.0"
+  version: "0.6.0"
 ---
 
 # Scroll films
@@ -45,4 +45,4 @@ People call a site cinematic when three things are true: it shows something that
 
 A second full example, [The last move](https://github.com/Viraj97-SL/valyrian-design/tree/main/examples/cinema/last-move), has a longer camera path, a separate story for phones and its own scene. [First light](https://github.com/Viraj97-SL/valyrian-design/tree/main/examples/cinema/first-light) shows the bright, daylight version of the same method, one object turning into the next, and a page that goes on usefully after the film.
 
-For a single 3D object or control inside a normal page, use `design-pieces`.
+For a still product picture, use `design-studio`. For a single 3D object or control inside a normal page, use `design-pieces`.

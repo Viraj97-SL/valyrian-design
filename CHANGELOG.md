@@ -1,39 +1,49 @@
 # Changelog
 
-## Unreleased
+## 0.6.0
 
-- The restaurant's table changes hour in clean cuts, with better charred food
-- Whole site: a restaurant told as one table through one evening, with booking on a plan of the room
-- Whole site: a speaker that comes apart as you scroll, each part priced as a spare
+70 pieces, three films and six whole websites, two new skills, and one command to put any of it into your own project.
+
+### New skills
+
+- `design-studio`: a photography studio in code, for clients with no photographs. 18 materials, five lighting set-ups, phone framing, and warnings when something floats or is hidden
+- `design-upgrade`: a skill for the site that already works and looks AI-made, with a worked example, an inventory script that proves nothing was lost and side-by-side pictures
+- `design-review` visits the page the way a person does: pictures down the scroll and in the first second, one contact sheet per width, weight, layout shift, blank canvases, broken images and text contrast measured from pixels, with limits for CI
+- `prepare-images.mjs` turns large photographs into responsive files with crops, placeholders and ready markup
+- Two handbook chapters: pictures and art direction, and the modern web toolkit
+- Clearer limits between the skills: when a film is worth it, when to review before redesigning, and flat templates described as layout drafts
+
+### Whole sites
+
+- Six complete websites with rendered pictures, each with one thing a visitor can really do: an engineer's portfolio, an AI product, a watchmaker, a small hotel, a restaurant and a speaker launch
+
+### Films
+
+- Third film: First light, one shot from a green coffee bean to a steaming cup, with a brew calculator and timer
+- Harrow: the header link no longer disappears against hot steel or covers the page below, both found by the new check
+
+### Pieces
+
 - A matchbox that slides open on a message, and a leather luggage tag that turns over
 - A combination safe for a PIN or a protected section
-- Whole site: a small hotel, one room through one day, with a calendar that works out the stay
-- Whole site: an independent watchmaker, one watch taken apart layer by layer, then put together to order
-- All React wrappers checked under strict TypeScript with React 19. Four that would have failed are fixed
 - A glass teapot that steeps with progress, and sunlight moving off water on a wall
-- Whole site: an AI product that reads contracts and shows the sentence behind every answer
 - A self-inking desk stamp, and steps in stone lit by one bar of sun
-- Third film: First light, one shot from a green coffee bean to a steaming cup, with a brew calculator and timer
-- `design-upgrade`: a skill for the site that already works and looks AI-made, with a worked example, an inventory script that proves nothing was lost and side-by-side pictures
-- The engineer portfolio has sharper pictures, its own picture for phones and all its content in one file
 - Any words sewn in satin stitch on denim
 - A letterpress ticket you tear along its perforation
 - A beeswax candle that burns down as work gets done
 - Backdrops: a tiled pool with moving light, and low sun through wooden blinds
 - Seventeen pieces take the page's own colour with `stage`, and most melt into it with `edge: 'fade'`: the "Your colour" column in `design-pieces` lists them
-- Whole sites with rendered pictures, starting with an engineer's portfolio you can operate. The gallery, install command and MCP server all offer them
-- A shadcn registry for the 14 pieces made only of text files, so `npx shadcn add Viraj97-SL/valyrian-design/wax-seal` works in a React project
 - A camera dial with click stops and a brass reception bell
-- `design-review` visits the page the way a person does: pictures down the scroll and in the first second, one contact sheet per width, weight, layout shift, blank canvases, broken images and text contrast measured from pixels, with limits for CI
-- `prepare-images.mjs` turns large photographs into responsive files with crops, placeholders and ready markup
-- Harrow: the header link no longer disappears against hot steel or covers the page below, both found by the new check
+- Pieces: a letterpress title, leaf shadows on plaster and a shelf of cloth-bound books
+
+### Using it
+
+- All React wrappers checked under strict TypeScript with React 19. Four that would have failed are fixed
+- A shadcn registry for the 14 pieces made only of text files, so `npx shadcn add Viraj97-SL/valyrian-design/wax-seal` works in a React project
 - `npx github:Viraj97-SL/valyrian-design add <id>` puts a piece, theme or page into Next.js, Vite, Vue, Svelte, Astro or plain HTML projects
 - The MCP server can list pieces, return their source files and suggest what fits a trade and a task
-- Pieces: a letterpress title, leaf shadows on plaster and a shelf of cloth-bound books
-- Two handbook chapters: pictures and art direction, and the modern web toolkit
 - Pieces are listed by the job they do and what they weigh, with the longer descriptions in a separate catalogue
 - React wrappers carry `'use client'`, so they can be imported in the Next.js App Router
-- Clearer limits between the skills: when a film is worth it, when to review before redesigning, and flat templates described as layout drafts
 
 ## 0.5.0
 
