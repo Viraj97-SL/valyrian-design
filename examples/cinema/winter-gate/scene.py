@@ -779,7 +779,7 @@ def set_light(p):
     d=step(p,.70,.96); near=1-step(p,.34,.46)
     for i,((a,c0),(_,c1)) in enumerate(zip(NIGHT,DAY)): e[i].position=a; e[i].color=(*[lerp(x,y,d) for x,y in zip(c0,c1)],1)
     starw.inputs[1].default_value=(1-d)*.55
-    DAWN.data.energy=185.*keyed([(0,0),(.66,0),(.72,.08),(.80,.40),(.92,.92),(1,1)],p)[0]
+    DAWN.data.energy=(40. if TALL else 185.)*keyed([(0,0),(.66,0),(.72,.08),(.80,.40),(.92,.92),(1,1)],p)[0]
     for m in SKYM: m.t.nodes['skyk'].outputs[0].default_value=float(keyed([(0,.04),(.60,.10),(.74,.45),(.92,1.05),(1,1.12)],p)[0])
     MIST.t.nodes['k'].outputs[0].default_value=.55*step(p,.74,.94)
     pass
@@ -802,7 +802,7 @@ def set_light(p):
 def drop_at(s): a=along(s); return (float(a[0]),-.165,ZC+float(a[1]))
 def K(p,t,dist,az,el,lens,ap): return (p,t[0],t[1],t[2],math.log(dist),az,el,lens,ap)
 SHIFT_D=[(0,-.13,.055),(.125,-.11,.03),(.19,-.08,0),(.36,-.05,0),(.54,-.16,0),(.72,-.15,0),(.86,-.04,.045),(1,0,.176)]
-SHIFT_M=[(0,0,-.07),(.36,0,-.05),(.54,0,-.10),(.72,0,-.08),(.86,0,.05),(1,0,.17)]
+SHIFT_M=[(0,0,-.07),(.36,0,-.05),(.54,0,-.10),(.72,0,-.08),(.86,0,.02),(1,0,.085)]
 F0=(P0.x,FACE_Y,P0.z)
 KD=[K(0,F0,.150,-17,7,70,.0052),K(.06,F0,.142,-13,6,70,.0052),K(.125,(P0.x-.001,FACE_Y,P0.z-.004),.160,-7,5,70,.006),
     K(.19,drop_at(.11),.44,6,8,65,.008),K(.27,drop_at(.53),.66,17,7,60,.012),K(.345,drop_at(1.04),.95,20,3,55,.018),
