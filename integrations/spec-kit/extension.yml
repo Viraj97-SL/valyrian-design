@@ -3,7 +3,7 @@ schema_version: "1.0"
 extension:
   id: "valyrian"
   name: "Valyrian Design"
-  version: "0.8.0"
+  version: "0.9.0"
   description: "Adds a design stage to Spec Kit: three directions, a human choice, a visual system, a storyboard and a rendered review."
   category: "process"
   effect: "read-write"

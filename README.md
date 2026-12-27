@@ -20,6 +20,7 @@ We wrote the "before" page for this example, to be as typical as possible, and t
 |---|---|
 | [![Harrow, a sword cooling from white heat to finished steel as you scroll](showcase/harrow.webp)](https://viraj97-sl.github.io/valyrian-design/examples/cinema/harrow/) | [![Sandglass, a grain of desert sand and a gust of wind that become molten glass and then a perfume bottle as you scroll](showcase/sandglass.webp)](https://viraj97-sl.github.io/valyrian-design/examples/cinema/sandglass/) |
 | [![Ink and silk, a drop of red dye that opens in water, draws out into threads, weaves itself into silk and is draped as a gown as you scroll](showcase/ink-silk.webp)](https://viraj97-sl.github.io/valyrian-design/examples/cinema/ink-silk/) | [![Risen map, a pen line on old paper that rises into hills, floods with watercolour and becomes a real coast with a boat sailing off the page as you scroll](showcase/risen-map.webp)](https://viraj97-sl.github.io/valyrian-design/examples/cinema/risen-map/) |
+| [![First fold, a sheet of drawing paper that folds into a model house, takes on timber, zinc and grass, and leads to a lit window at dusk as you scroll](showcase/first-fold.webp)](https://viraj97-sl.github.io/valyrian-design/examples/cinema/first-fold/) | |
 
 Scrolling plays these films. They were modelled, lit and rendered in code, and the [scenes, the page engine and the method](plugins/valyrian-design/skills/design-cinema/SKILL.md) are here.
 

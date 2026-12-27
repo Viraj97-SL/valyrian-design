@@ -1,7 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.9.0
 
+Three new films and a public website. Eight films, 12 whole websites, 96 pieces and 21 charts in all, live at https://viraj97-sl.github.io/valyrian-design/
+
+- Eighth film: First fold, a sheet of paper that folds into a house, with a first brief and floor plan to write afterwards
 - Seventh film: Risen map, a pen line that becomes hills, then a coast, then a boat at sea, with a route to plan afterwards
 - Films play on the front page as you scroll past them, and load only when they are near
 - The website opens with the project itself: the Harrow film cools as you scroll, and says what is inside and how to install it

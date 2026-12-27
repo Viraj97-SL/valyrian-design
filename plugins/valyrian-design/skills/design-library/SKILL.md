@@ -3,7 +3,7 @@ name: design-library
 description: Ready design material for websites and apps, including 12 theme directions with their own layout, 30 palettes taken from real materials, 40 original colour themes with contrast already checked, 61 open themes such as Catppuccin and daisyUI, 60 palettes, chart ramps, 40 font systems, and open-licence font files with licences. Use this skill whenever the user needs colours, a theme, a palette, dark mode, fonts, typography or design tokens for a site or app, or asks for something more distinctive than default styling.
 license: MIT
 metadata:
-  version: "0.8.0"
+  version: "0.9.0"
 ---
 
 # Design library

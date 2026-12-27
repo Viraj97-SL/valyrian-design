@@ -4,7 +4,7 @@ description: A photography studio in code, for making convincing product picture
 license: MIT
 compatibility: Needs Blender 5.3 as a Python module (pip install bpy, Python 3.13) and numpy. A CPU is enough; no Blender application needed.
 metadata:
-  version: "0.8.0"
+  version: "0.9.0"
 ---
 
 # The studio
