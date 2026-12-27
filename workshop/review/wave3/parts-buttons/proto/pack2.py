@@ -1,6 +1,6 @@
 import json,io,os,sys,shutil
 import numpy as np
-from PIL import Image, ImageFilter
+from PIL import Image, ImageFilter, ImageChops
 S='/tmp/claude-0/s/748574623635/scratchpad'
 A='/home/user/valyrian-design/plugins/valyrian-design/skills/design-pieces/assets'
 F='/home/user/valyrian-design/plugins/valyrian-design/skills/design-library/fonts'
@@ -44,6 +44,15 @@ def unglint(im):
     fit=np.stack([np.c_[np.ones(inside.sum()),xx[inside]-x,yy[inside]-y]@np.linalg.lstsq(A_,a[...,k][ring],rcond=None)[0] for k in range(3)],1)
     m=smooth(np.clip((R*1.3-d[inside])/(R*.4),0,1))[:,None]; noise=np.random.default_rng(1).normal(0,2.2,(inside.sum(),1))
     a[inside]=a[inside]*(1-m)+(fit+noise)*m; return Image.fromarray(np.clip(a,0,255).astype(np.uint8))
+def atlas(n,id,N,border):
+    """the moving frames in a grid, each fading out at its own edges except where it meets the picture's edge"""
+    fr=[Image.open(f'{S}/c/{n}-{i}.png').convert('RGBA') for i in range(N)]; w,h=fr[0].size; x0,y0,x1,y1=border
+    fade=lambda d:max(0,min(255,int((d-2)*255/18)))
+    ramp=lambda L,lo,hi:[min(fade(i) if lo else 255,fade(L-1-i) if hi else 255) for i in range(L)]
+    rx=Image.new('L',(w,1)); rx.putdata(ramp(w,x0>0,x1<1200)); ry=Image.new('L',(1,h)); ry.putdata(ramp(h,y0>0,y1<900))
+    mask=ImageChops.multiply(rx.resize((w,h)),ry.resize((w,h))); sheet=Image.new('RGBA',(w*3,h*((N+2)//3)))
+    for i,f in enumerate(fr): f.putalpha(mask); sheet.paste(f,((i%3)*w,(i//3)*h))
+    print(id,'frames',webp(sheet,f'{A}/{id}/frames.webp',300000,80,alpha_quality=60))
 def wide(n,id):
     im=Image.open(f'{S}/c/{n}-wide.png').convert('RGB')
     if n=='carbon': im=unglint(im)
@@ -64,6 +73,7 @@ def base(n,id,name='base',lift=None):
     print(id,name,webp(im,f'{A}/{id}/{name}.webp',100000,alpha_quality=90))
 for n,id,N,label,key in [('rope','rope-clasp',12,[460,104],'plate'),('dough','dough-button',8,[440,100],'slip')]:
     j=json.load(open(f'{S}/c/{n}.json')); base(n,id,lift=(grow(j[key],*((1.284,1.284) if n=='rope' else (1.076,1.132))),.6 if n=='rope' else .62)); wide(n,id)
+    atlas(n,id,N,j['border'])
     code(id,{'frames':N,'cols':3,'border':j['border'],'quad':j[key],'hit':j['hit'],'ground':ground(f'{S}/c/{n}-wide.png'),'label':label,'core':[60,100,1150,760] if n=='rope' else [240,150,960,860]})
 id='carabiner'; j=json.load(open(f'{S}/c/carabiner.json')); base('carabiner',id); wide('carabiner',id)
 code(id,{'core':[110,0,1070,860],'quad':j['label'],'hit':j['hit'],'ground':ground(f'{S}/c/carabiner-wide.png'),'label':[420,156],'hinge':j['hinge'],

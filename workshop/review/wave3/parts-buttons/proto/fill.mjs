@@ -4,7 +4,7 @@ const {server}=await import('/home/user/valyrian-design/scripts/serve.mjs');
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const base=`http://127.0.0.1:${server.address().port}/plugins/valyrian-design/skills/design-pieces/assets/`;
 const b=await chromium.launch(),wait=ms=>new Promise(r=>setTimeout(r,ms));
-for(const id of ['rope-clasp','carabiner','dough-button','carbon-copy'])for(const [w,h] of [[1440,900],[1920,1080],[390,844],[390,600],[1200,900]]){
+for(const id of ['rope-clasp','carabiner','dough-button','carbon-copy'])for(const [w,h] of [[1200,800],[390,844],[1920,1080],[1200,900]]){
   const c=await b.newContext({viewport:{width:w,height:h},permissions:['clipboard-read','clipboard-write']}),p=await c.newPage();
   p.on('pageerror',e=>console.log(id,'ERR',e.message));p.on('response',r=>r.status()>=400&&console.log(r.status(),r.url()));
   await p.goto(base+id+'/index.html?test');await p.waitForFunction(()=>window.__piece);await p.evaluate(()=>__piece.ready);await wait(500);

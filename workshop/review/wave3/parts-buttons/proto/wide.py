@@ -12,7 +12,7 @@ else:
 exec(src.replace('from lib import *',''),ns)
 # what stands still in each
 # (the carabiner: keeper, body and label only)
-if name=='dough': ns['grid']('dough',300,130,ns['top'](0),ns['d'],wrap=True)
+if name=='dough': ns['grid']('dough',520,220,ns['top'](0),ns['d'],wrap=True)
 if name=='rope': ns['draw'](0)
 import bpy
 sc=bpy.context.scene; cam=sc.camera.data; k=1200/2600

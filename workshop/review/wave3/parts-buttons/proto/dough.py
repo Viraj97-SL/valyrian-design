@@ -42,12 +42,11 @@ def top(k):
         z+=.035*mn.noise(Vector((x*1.1,y*1.1,3)))*math.sin(ph)
         for bx,by,br in BUB:
             q2=((x-bx)**2+(y-by)**2)/br**2
-            if q2<4: z+=br*.4*math.exp(-q2*1.5)
+            if q2<4: z+=br*.4*math.exp(-q2*1.5)*min(1,max(0,(math.hypot(bx-DIM.x,by-DIM.y)-.55)/.35))
+        # a fingertip's dent: one smooth bowl with a soft, wide lip, and no creases
         q=math.hypot(x-DIM.x,(y-DIM.y)/1.08); w=max(0,math.sin(ph))
-        z-=k*w*(.36*math.exp(-(q/.3)**2.4)+.09*math.exp(-(q/.6)**2))
-        z+=k*w*.035*math.exp(-((q-.44)/.14)**2)
-        a=math.atan2(y-DIM.y,x-DIM.x)
-        z+=k*w*.016*math.sin(a*11+mn.noise(Vector((x*2,y*2,0)))*5)*math.exp(-((q-.44)/.14)**2)
+        z-=k*w*.42*math.exp(-(q/.33)**2.2)
+        z+=k*w*.022*math.exp(-((q-.66)/.24)**2)
         return (x,y,z+cloth(x,y)*.5+.02)
     return f
 # the slip that carries the words
@@ -60,7 +59,7 @@ camera((0,-12.0,7.3),(0,-.75,.55),68,.55,(0,-1.0,1.2))
 B=(230,140,970,640)
 json.dump({'slip':pixels(rect(0,SY,.112,3.35,.76,-.03)),'border':B,'hit':pixels(rect(0,-.2,1.2,4.6,3.4)),'press':pixels([(DIM.x,DIM.y,HT)])},open('dough.json','w'))
 N=8
-def draw(i): grid('dough',300,130,top(i/(N-1)),d,wrap=True)
+def draw(i): grid('dough',520,220,top(i/(N-1)),d,wrap=True)
 if not ARG:
     o=made(lambda:draw(0)); shoot('dough-base.png'); gone(o)
 for i in wanted(N):
