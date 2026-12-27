@@ -161,7 +161,9 @@ def m_zinc(g):
     p=g.obj(); x,y,z=g.sep(p)
     pan=g.math('FLOOR',g.math('MULTIPLY',x,1.9)); tone=g.white(g.vec(pan,9.,2.))
     col=g.mix(tone,(.17,.215,.215),(.23,.275,.27)); col=g.mix(g.fit(g.noise(p,1.3,5,.65),.4,.68),col,(.30,.335,.32))
-    return g.bsdf(col,g.fit(g.noise(p,2.5,4,.6),.36,.66,.08,.30),Metallic=.82,Coat_Weight=.5,Coat_Roughness=.03,bump=((g.noise(p,.9,2,.5),.15,.05),))
+    ev=g.n('Value'); ev.name='EVE'; ev.outputs[0].default_value=0
+    col=g.mix(ev.outputs[0],col,g.mix(1.,col,(1.75,1.02,.50),'MULTIPLY'))
+    return g.bsdf(col,g.fit(g.noise(p,2.5,4,.6),.36,.66,.08,.30),Metallic=.6,Coat_Weight=.12,Coat_Roughness=.03,bump=((g.noise(p,.9,2,.5),.15,.05),))
 def plain(col,rough=.5,metal=0.,var=.12,sc_=6.,bump=.2):
     def f(g):
         p=g.obj(); n=g.noise(p,sc_,4,.6)
@@ -286,7 +288,10 @@ def slope(y0,z0,y1,z1,name,panel):
     for i in range(n+1):                                        # standing seams, hidden in the paper until built
         x=lerp(RX0+.02,RX1-.02,i/n)
         s=tube('seam',[(x,y0,z0+.02),(x,y1,z1+.02)],[.018,.018],SEAM,5); panel.add(s); RISE.append((s,panel,abs(x-ORIGIN.x)+2.2))
-SEAM=material('seam',plain((.20,.24,.23),.2,.8,.1),None)
+def m_seam(g):
+    ev=g.n('Value'); ev.name='EVE'; ev.outputs[0].default_value=0
+    return g.bsdf(g.mix(ev.outputs[0],(.20,.24,.23),(.34,.245,.12)),.25,Metallic=.6)
+SEAM=material('seam',m_seam,None)
 slope(D+.12,HW-.11,YR,HR,'roof_b',roofB)
 slope(YR,HR,YE,ZE,'roof_f',roofF)
 # the ridge line, and the first fold: the white edge of the front eave
@@ -326,8 +331,9 @@ def window(panel,a,b,c,d,plane,axis,mullions=1):
         GROW.append((o,panel,c,wd))
     t=.065
     for args in ((a,a+t,c,d),(b-t,b,c,d),(a,b,c,c+t),(a,b,d-t,d)): bar(*args,.07,.15,FRAMEC)
-    for i in range(1,mullions+1):
-        x=lerp(a,b,i/(mullions+1)); bar(x-.028,x+.028,c,d,.08,.14,FRAMEC)
+    posts=(-4.65,-2.72) if (a,b)==(FO[0][0],FO[0][1]) else [lerp(a,b,i/(mullions+1)) for i in range(1,mullions+1)]
+    for x in posts:
+        bar(x-.028,x+.028,c,d,.08,.14,FRAMEC)
     o=mesh_ob('pane',[P(a+t,c+t,.11),P(b-t,c+t,.11),P(b-t,d-t,.11),P(a+t,d-t,.11)],[(0,1,2,3)],GLASS); panel.add(o); GROW.append((o,panel,c,wd+1.2))
 FRAMEC=material('framec',plain((.07,.055,.04),.4,.4),None)
 for i,(a,b,c,d) in enumerate(FO):
@@ -433,7 +439,12 @@ for x in (-3.97,-2.53):
 tube('jug',[(-3.88,1.45,TZ),(-3.88,1.45,TZ+.07),(-3.88,1.45,TZ+.2),(-3.88,1.45,TZ+.28),(-3.88,1.45,TZ+.32)],[.075,.105,.085,.048,.062],MOSS,18)
 tube('jughandle',[(-3.81,1.45,TZ+.28),(-3.72,1.45,TZ+.25),(-3.71,1.45,TZ+.14),(-3.79,1.45,TZ+.1)],[.012,.012,.012,.012],MOSS,8)
 tube('cup2',[(-2.62,1.1,TZ),(-2.62,1.1,TZ+.09)],[.042,.052],RUST,14)
-tube('mpencil',[(-3.02,.98,TZ+.014),(-3.0,.98,TZ+.014),(-2.72,1.04,TZ+.014)],[.002,.014,.014],inside('mpen',(.03,.12,.085),.25,.05),6)
+MP=lambda t:(-3.12+.46*t,.94+.05*t,TZ+.022)
+tube('mplead',[MP(0),MP(.04)],[.002,.007],inside('mlead',(.015,.015,.017),.25),8)
+tube('mpwood',[MP(.04),MP(.17)],[.007,.022],inside('mwood',(.60,.36,.16),.5),8)
+tube('mpencil',[MP(.17),MP(1.0)],[.022,.022],inside('mpen',(.02,.16,.10),.2,.05),6)
+spot=bpy.data.lights.new('spot','SPOT'); spot.energy=0; spot.color=(1.,.80,.55); spot.spot_size=math.radians(34); spot.spot_blend=.8; spot.shadow_soft_size=.06
+SPOT=link(bpy.data.objects.new('spot',spot)); SPOT.location=(-3.75,.35,2.05); SPOT.rotation_euler=(Vector((TX+.05,TY,TZ+.1))-Vector(SPOT.location)).to_track_quat('-Z','Y').to_euler()
 SP=lamp_mat('shadep')
 tube('pcord',[(-3.95,1.3,1.86),(-3.95,1.3,HW)],[.006,.006],DARK,5); shade('tpend',-3.95,1.3,1.64,.2,.05,.2,SP)
 room(94,SP,[(-3.85,.95,1.55,4.5,.05,WARM2)])
@@ -446,7 +457,7 @@ for x in (-4.22,-3.58):
 S1=lamp_mat('shade1')
 tube('flpole',[(-2.2,3.9,.06),(-2.2,3.9,1.55)],[.018,.018],DARK); box('flbase',-2.35,-2.05,3.75,4.05,.06,.09,DARK,.01)
 shade('flshade',-2.2,3.9,1.42,.26,.17,.34,S1)
-room(94,S1,[(-2.2,3.9,1.55,55,.12,WARM),(-4.2,2.2,2.35,30,.5,WARM2)])
+room(94,S1,[(-2.2,3.9,1.55,38,.12,WARM),(-4.2,2.2,2.35,30,.5,WARM2)])
 # hall
 S2=lamp_mat('shade2')
 bm=bmesh.new(); bmesh.ops.create_icosphere(bm,subdivisions=3,radius=.16); me=bpy.data.meshes.new('globe'); bm.to_mesh(me); bm.free(); me.materials.append(S2)
@@ -510,7 +521,7 @@ def curtain_co(f):
         for i in range(CNX+1):
             u=i/CNX; breeze=(1-w)**1.5*u**1.6
             ph=f*.22
-            x=-5.62+u*(.95+.34*breeze*(.6+.4*math.sin(ph)))
+            x=-5.62+u*.95+.015*breeze*math.sin(ph)
             y=.34+math.sin(u*34)*.055*(1-.3*(1-w))+breeze*(.20*math.sin(ph+w*3)-.04)
             V.append((x,y,z))
     return V
@@ -910,14 +921,11 @@ KEY=[(0, (-4.9,ey-2.7,2.25), (-2.45,ey-.02,.02), 64, .085, 0,0),
      (62,(-13.5,-14.0,4.8), (-.9,1.6,1.6), 45, .20, -.02,.02),
      (80,(-16.5,-18.5,2.3), (-.6,1.4,2.3), 42, .09, -.035,.07),
      (119,tuple(CAMEND), (-.4,1.2,1.55), 41, .025, -.06,.092)]
-if TALL:
-    KEY=[(0, (-4.0,ey-2.9,2.1), (-2.4,ey+.10,.02), 58, .19, 0,0),
-         (13,(-2.0,ey-4.2,3.4), (-.6,ey-.2,.02), 50, .20, 0,0),
-         (27,(-21.0,-15.0,27.0), (0,4.6,.4), 48, .30, 0,0),
-         (45,(-24.0,-13.0,17.0), (.2,2.0,1.0), 52, .34, 0,0),
-         (62,(-27.0,-11.0,7.0), (.4,1.6,1.8), 48, .22, 0,0),
-         (80,(-26.0,-10.0,2.4), (.8,1.0,2.4), 46, .07, 0,.05),
-         (119,(-23.0,-11.5,1.6), (.4,.4,1.6), 44, .03, 0,.10)]
+def tall_from(k,far,turn):
+    f,pos,look,lens,ap,sx,sy=k; o=Matrix.Rotation(math.radians(turn),3,'Z')@(Vector(pos)-Vector(look))*far
+    return (f,tuple(Vector(look)+o),look,lens,ap,0,sy*.5)
+if TALL:            # the tall shape: further back, and more along the length of the house
+    KEY=[tall_from(k,*((1.12,0) if k[0]<12 else (1.42,-24))) for k in KEY]
 def spline(f,get):
     X=[k[0] for k in KEY]; P=[np.array(get(k),float) for k in KEY]; i=0
     while i<len(X)-2 and f>X[i+1]: i+=1
@@ -932,15 +940,15 @@ END=[(66,(-13.0,-13.6,4.0),(-.9,1.6,1.65),44,.17,-.02,.03),
      (78,(-9.4,-13.6,1.75),(-2.0,1.0,1.55),40,.08,-.01,.05),
      (90,(-5.6,-10.6,.92),(-3.3,.4,1.30),38,.07,0,.04),
      (100,(-4.8,-8.6,1.00),(-3.9,.3,1.30),39,.05,0,.02),
-     (110,(-4.55,-6.9,1.5),(-4.1,.4,1.5),40,.035,0,-.04),
-     (119,(-4.42,-5.75,1.74),(-4.14,.5,1.74),40,.03,0,-.078)]
+     (108,(-4.42,-6.8,1.33),(-4.1,.4,1.33),40,.035,0,-.025),
+     (119,(-4.0,-4.75,1.35),(-4.0,.5,1.35),40,.03,0,-.05)]
 if TALL:
-    END=[(66,(-24.0,-12.0,6.0),(.4,1.6,1.8),48,.20,0,0),
-         (78,(-12.0,-18.0,2.0),(-1.6,1.0,1.8),42,.08,0,.03),
-         (90,(-5.2,-13.0,1.0),(-3.0,.4,1.5),38,.07,0,.03),
-         (100,(-4.2,-10.4,1.1),(-3.5,.3,1.45),39,.05,0,.02),
-         (110,(-3.8,-8.0,1.3),(-3.6,.4,1.45),40,.035,0,0),
-         (119,(-3.65,-6.4,1.9),(-3.55,.5,1.9),40,.03,0,-.055)]
+    END=[tall_from(END[0],1.45,-24),
+         (78,(-15.0,-19.0,2.2),(-2.2,1.0,1.9),42,.08,0,.02),
+         (90,(-6.6,-14.0,1.05),(-3.1,.4,1.55),38,.07,0,.02),
+         (100,(-4.3,-10.4,1.15),(-3.4,.3,1.45),39,.05,0,0),
+         (108,(-3.55,-7.0,1.33),(-3.3,.4,1.33),40,.035,0,-.05),
+         (119,(-3.22,-4.4,1.35),(-3.22,.5,1.35),40,.03,0,-.122)]
 def camera(f):
     global KEY
     def read(keys):
@@ -1007,6 +1015,7 @@ def setup(f):
     day=step(f,52,74)          # the office becomes outdoors
     dusk=step(f,72,96)
     setw('out',day)
+    for m_ in (ZINC,SEAM): m_.node_tree.nodes['EVE'].outputs[0].default_value=dusk
     hor=mixc((.66,.69,.66),(.25,.34,.54),dusk); mid=mixc((.55,.61,.62),(.085,.17,.40),dusk); zen=mixc((.40,.47,.53),(.022,.055,.19),dusk)
     setw('hor',hor); setw('mid',mid); setw('zen',zen); setw('cloud',mixc((1.3,1.3,1.28),(.72,.76,.90),dusk)); setw('glow',step(f,76,96))
     strength=lerp(lerp(.50,.95,day),1.05,dusk); setw('str',strength)
@@ -1019,7 +1028,8 @@ def setup(f):
     for f_on,ls,mat in ROOMS:
         k=step(f,f_on,f_on+2.5)
         for l,e in ls: l.energy=e*k*3.6
-        mat.node_tree.nodes['E'].inputs['Strength'].default_value=2.4*k
+        mat.node_tree.nodes['E'].inputs['Strength'].default_value={'shadep':.45,'shade0':.9,'shade1':.8}.get(mat.name,2.4)*k
+    spot.energy=85*step(f,95,104)
     sc.view_settings.exposure=lerp(lerp(lerp(arg('ex',.12),-.12,day),.55,dusk),.22,step(f,100,119))
     camera(f)
 

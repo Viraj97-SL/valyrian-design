@@ -1,5 +1,6 @@
 # A print grade for First fold: a soft halo round the lamps, green-grey shadows at dusk, warm lights, then WebP.
 #   python grade.py raw/d frames/d 82     the number is the best quality to try; it steps down until the set is under 5 MB
+#   python grade.py raw/d frames/d 78 --new   only the pictures not there yet (used while rendering)
 import sys,os,glob,re,subprocess
 import numpy as np
 from PIL import Image,ImageFilter
@@ -25,9 +26,12 @@ def grade(path):
     return Image.fromarray((np.clip(a,0,1)*255+.5).astype(np.uint8))
 
 def one(job):
-    f,o,q=job; im=grade(f)
+    f,o,q=job
+    if NEW and os.path.exists(o): return
+    im=grade(f)
     subprocess.run(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{im.width}x{im.height}','-i','-','-c:v','libwebp','-preset','photo','-quality',str(q),'-compression_level','6',o],input=im.tobytes(),check=True)
 
+NEW='--new' in sys.argv     # only pictures not made yet, at the quality given, with no budget check
 if __name__=='__main__':
     A,B,Q=sys.argv[1],sys.argv[2],int(sys.argv[3]); os.makedirs(B,exist_ok=True); BUDGET=4_900_000
     jobs=[(f,f'{B}/{os.path.basename(f)[:-4]}.webp') for f in sorted(glob.glob(A+'/*.png'))]
@@ -35,5 +39,5 @@ if __name__=='__main__':
         while True:
             list(p.map(one,[(f,o,Q) for f,o in jobs])); size=sum(os.path.getsize(o) for _,o in jobs)
             print(f'quality {Q}: {size/1e6:.2f} MB')
-            if size<=BUDGET or Q<=40: break
+            if NEW or size<=BUDGET or Q<=40: break
             Q-=4
