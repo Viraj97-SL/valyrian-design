@@ -654,6 +654,8 @@ SHIFT=key([(0,0),(50,0),(75,-.02),(100,-.13),(119,-.155)])
 # tall pictures: the same path, framed again (distance, lens, height of the look point)
 TDIST=key([(0,1.0),(46,1.0),(60,1.10),(83,.84),(90,.95),(96,.90),(108,.84),(119,.82)])
 TX=key([(0,0),(83,0),(90,-.18),(96,-.34),(119,-.34)])
+# the tall picture sees further down: it starts framed low enough that the drop's mirror image comes in later
+TSHIFT=key([(0,.23),(7,.215),(12,.12),(17,.04),(22,0)])
 TRISE=key([(0,0),(60,0),(86,0),(96,-.14),(119,-.19)])
 
 lit=bpy.data.collections.new('lit'); sc.collection.children.link(lit)
@@ -666,7 +668,7 @@ def setup(f):
     tgt=Vector(TGT(f)); d=Vector(DIR(f)).normalized(); dist=math.exp(float(DIST(f))); lens=float(LENS(f))
     if TALL:
         dist*=float(TDIST(f)); tgt.z+=float(TRISE(f)); tgt.x+=float(TX(f)); cam.sensor_fit='VERTICAL'; cam.sensor_height=36; cam.lens=lens*.92
-        cam.shift_x=0
+        cam.shift_x=0; cam.shift_y=float(TSHIFT(f))
     else:
         cam.sensor_fit='HORIZONTAL'; cam.lens=lens; cam.shift_x=float(SHIFT(f))
     close=step(f,45,53)*(1-step(f,68,92)); quat=None
