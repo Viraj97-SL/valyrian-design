@@ -1,0 +1,72 @@
+// Writes every data.json from a fixed seed. All of it is invented sample data.
+//   node make-data.mjs
+import { writeFileSync } from 'node:fs';
+
+export function random(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const gauss = (r) => Math.sqrt(-2 * Math.log(1 - r())) * Math.cos(2 * Math.PI * r());
+
+export function latency(seed = 7) {
+  const r = random(seed);
+  const edges = Array.from({ length: 29 }, (_, i) => Math.round(50 * (20000 / 50) ** (i / 28)));
+  const counts = Array.from({ length: 4 * 96 }, (_, c) => {
+    const hour = (c % 96) / 4;
+    const day = Math.max(0, Math.sin(((hour - 7) / 15) * Math.PI));
+    const reindex = hour >= 2 && hour < 3;
+    const n = Math.round(260 + 520 * day + 40 * gauss(r));
+    const row = new Array(28).fill(0);
+    for (let i = 0; i < n; i += 1) {
+      let ms = Math.exp(Math.log(310 + 110 * day) + 0.46 * gauss(r));
+      if (reindex && r() < 0.09) ms = Math.exp(Math.log(3600) + 0.28 * gauss(r));
+      const bucket = Math.floor((Math.log(ms / 50) / Math.log(20000 / 50)) * 28);
+      row[Math.min(27, Math.max(0, bucket))] += 1;
+    }
+    return row;
+  });
+  return { sample: true, source: 'Sample data, invented. Answer service, one region.', start: '2026-12-14T00:00:00Z', binMinutes: 15, edges, counts };
+}
+
+export function tokens() {
+  const apps = { 'Support chat': [3420, 640, 400, 500], 'Search answers': [2500, 190, 290, 420], 'Report drafts': [1310, 210, 190, 610] };
+  const kinds = ['Retrieved context', 'Chat history', 'System prompt', 'Answer text'];
+  const links = [];
+  for (const [app, row] of Object.entries(apps)) row.forEach((value, i) => links.push({ source: app, target: kinds[i], value }));
+  const context = Object.values(apps).reduce((s, row) => s + row[0], 0);
+  const total = links.reduce((s, l) => s + l.value, 0);
+  const unused = Math.round(total * 0.62);
+  links.push({ source: kinds[0], target: 'Never cited', value: unused }, { source: kinds[0], target: 'Cited in the answer', value: context - unused });
+  return {
+    sample: true, source: 'Sample data, invented. Model spend for one week.', currency: '$', period: 'One week',
+    phrases: { 'Never cited': 'retrieved context that is never cited' }, links,
+  };
+}
+
+export function orders(seed = 21) {
+  const r = random(seed);
+  const start = Date.UTC(2026, 2, 1);
+  const values = Array.from({ length: 214 }, (_, i) => {
+    const weekday = new Date(start + i * 864e5).getUTCDay();
+    const week = [1.22, 0.86, 0.88, 0.92, 0.97, 1.1, 1.3][weekday];
+    const moved = i >= 122 ? 1.36 + 0.05 * Math.min(1, (i - 122) / 40) : 1;
+    return Math.round((96 + i * 0.05) * week * moved + 6 * gauss(r));
+  });
+  values[58] = null; // the till was offline
+  return {
+    sample: true, source: 'Sample data, invented. One bakery, online and counter orders.', unit: 'orders', start: '2026-03-01', values,
+    events: [
+      { date: '2026-04-05', label: 'Spring holiday' },
+      { date: '2026-07-01', label: 'Menu moves to the first screen', after: 'the menu moved to the first screen', main: true },
+    ],
+  };
+}
+
+for (const [folder, data] of [['latency-heatmap', latency()], ['token-cost-sankey', tokens()], ['scrubbable-line', orders()]]) {
+  writeFileSync(new URL(`../${folder}/data.json`, import.meta.url), `${JSON.stringify(data)}\n`);
+}

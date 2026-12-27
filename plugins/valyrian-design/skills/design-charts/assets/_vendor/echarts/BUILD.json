@@ -1,0 +1,8 @@
+{
+  "echarts": "6.1.0",
+  "zrender": "6.1.0",
+  "esbuild": "0.25.12",
+  "bytes": 899868,
+  "gzipBytes": 306385,
+  "sha256": "7455e98553ee275019564f1c716f254c50d416dfdd72fb58fe2a65b3754c6bc4"
+}

@@ -1,0 +1,10 @@
+{
+  "name": "valyrian-echarts-build",
+  "private": true,
+  "description": "Pinned inputs for echarts.min.js. Run node build.mjs.",
+  "devDependencies": {
+    "echarts": "6.1.0",
+    "esbuild": "0.25.12",
+    "zrender": "6.1.0"
+  }
+}
