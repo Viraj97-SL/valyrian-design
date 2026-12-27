@@ -5,6 +5,10 @@ Read the rows for the few you are considering. Each folder also has `still.webp`
 <!-- table:start -->
 | Folder in `assets/` | What it looks and feels like |
 |---|---|
+| `approval-gate` | What an agent wants to change, each old value beside the new one and anything that cannot be undone marked, with a brass bar between that and your answer. The bar lifts only when the server confirms, and silence means refused. |
+| `checked-sources` | An answer broken into claims beside the documents it came from. Each quoted passage is looked up in the real text, so a claim shows as found, different from the document, or not found, and a red thread pinned in brass runs from the claim to the words. |
+| `memory-drawer` | A drawer of everything an assistant has remembered, each note with the words it came from clipped under it. Correct it, pause it, forget it with an undo, settle two that disagree, or empty the lot, and see what is sent with every message. |
+| `run-timeline` | Every call of an agent's run drawn to scale, with parallel branches, a failed step and its retry on one row, the money spent so far, and a runner with a brass wheel to replay it. It says how much longer the failure made the run. |
 | `brass-bell` | A polished hotel reception bell on a travertine counter, with the window and the lamps of the room in its dome. Press it and the plunger drops, the bell is struck, the dome shivers and everything reflected in it ripples. |
 | `button-set` | Fifteen families of everyday buttons in real materials, from stitched leather and stamped tin to soft-touch black and paper with an ink edge. Primary, secondary, quiet, icon and group forms in three sizes, with busy, done and failed states that never move the label. |
 | `carabiner` | An anodised carabiner on ripstop. Press and the item’s webbing loop pushes the gate open, slides to the bottom, and the gate snaps shut behind it. |

@@ -16,6 +16,10 @@ KB is the piece's own files. Pieces marked three.js share one more file of about
 <!-- table:start -->
 | Folder in `assets/` | Kind | Use it for | KB | three.js | Your colour |
 |---|---|---|---|---|---|
+| `approval-gate` | AI | Approve an agent's action before it happens | 147 |  |  |
+| `checked-sources` | AI | An answer with citations a reader can check | 342 |  |  |
+| `memory-drawer` | AI | What an assistant remembers, to read, correct and empty | 254 |  |  |
+| `run-timeline` | AI | An agent's run, to scale in time and cost | 134 |  |  |
 | `brass-bell` | Button | Call for help or send a request | 170 |  |  |
 | `button-set` | Button | Everyday actions on an ordinary page | 240 |  |  |
 | `carabiner` | Button | Add to a pack, basket or list | 300 |  |  |
