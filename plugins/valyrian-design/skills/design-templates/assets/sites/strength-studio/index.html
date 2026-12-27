@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plumb Iron: strength studio timetable</title>
+<meta name="description" content="A sample strength studio. This week's classes, places left and prices, on one page.">
+<link rel="preload" href="fonts/bigshoulders.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Big Shoulders";src:url("fonts/bigshoulders.woff2") format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Archivo";src:url("fonts/archivo.woff2") format("woff2");font-weight:100 900;font-display:swap}
+:root{--red:#e8341c;--deep:#a81d0b;--ink:#141414;--paper:#f5f1ea;--yellow:#ffc400;--iron:#4a4a4a;--edge:clamp(1rem,4vw,3.5rem)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:4.5rem}
+body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.55 Archivo,system-ui,sans-serif;padding-bottom:6rem}
+img{display:block;max-width:100%;height:auto}
+h1,h2,h3,.poster{font-family:"Big Shoulders",Impact,sans-serif;font-weight:900;text-transform:uppercase;line-height:.88;margin:0;letter-spacing:.002em}
+h2{font-size:clamp(3.2rem,9vw,8.5rem)}
+h3{font-size:2rem}
+p{margin:0}
+a{color:inherit;text-underline-offset:.2em}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px;box-shadow:0 0 0 6px var(--yellow)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* one material: a painted slab that stands proud and sinks when pressed */
+.btn{font:700 1rem/1.1 Archivo,sans-serif;border:0;background:var(--yellow);color:var(--ink);padding:.8rem 1.15rem;min-height:2.9rem;cursor:pointer;box-shadow:0 5px 0 var(--ink);translate:0 0;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:.5rem;transition:translate .08s,box-shadow .08s}
+.btn:hover{translate:0 -2px;box-shadow:0 7px 0 var(--ink)}
+.btn:active{translate:0 4px;box-shadow:0 1px 0 var(--ink)}
+.btn[aria-busy=true]{cursor:progress;background:repeating-linear-gradient(-45deg,#ffc400 0 8px,#ffd850 8px 16px)}
+.btn.done{background:var(--ink);color:var(--paper);box-shadow:0 5px 0 var(--iron)}
+.btn.line{background:var(--paper);box-shadow:0 0 0 2px var(--ink) inset,0 5px 0 var(--ink)}
+.btn:disabled{background:#d9d4cb;color:#3d3d3d;box-shadow:none;cursor:not-allowed;translate:0}
+
+header{position:absolute;inset:0 0 auto;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:1rem var(--edge);color:#fff}
+header .mark{font-size:1.7rem;text-decoration:none;white-space:nowrap}
+nav{display:flex;gap:clamp(.8rem,2.5vw,2rem);font-weight:600;font-size:.95rem}
+nav a{text-decoration:none;padding:.6rem 0}nav a:hover{text-decoration:underline}
+
+.hero{position:relative;background:#a61a09;color:#fff;overflow:hidden}
+.hero picture img{width:100%;aspect-ratio:1600/840;object-fit:cover}
+.hero h1{position:absolute;left:var(--edge);top:17%;font-size:clamp(4.6rem,11vw,12.5rem);line-height:.84;z-index:2}
+.hero .sub{position:absolute;left:var(--edge);bottom:1.6rem;max-width:21rem;z-index:2;font-weight:500;text-shadow:0 0 12px #000,0 0 4px #000}
+@media(max-width:700px){
+  .hero picture img{aspect-ratio:4/5;margin-top:-7rem;-webkit-mask-image:linear-gradient(transparent,#000 22%);mask-image:linear-gradient(transparent,#000 22%)}
+  .hero h1{position:relative;top:0;left:0;padding:4.6rem var(--edge) 0;font-size:clamp(3.8rem,21vw,9rem)}
+  .hero .sub{position:static;padding:1rem var(--edge) 1.4rem;max-width:none;text-shadow:none;background:var(--ink)}
+}
+@media(max-width:420px){nav a.opt{display:none}}
+
+/* timetable */
+.week{padding:clamp(2.5rem,6vw,5rem) var(--edge) clamp(3rem,7vw,6rem)}
+.week-top{display:flex;justify-content:space-between;align-items:end;gap:1.5rem;flex-wrap:wrap}
+.week-top p{max-width:24rem}
+.filters{display:flex;flex-wrap:wrap;gap:.45rem;margin:1.6rem 0 1.2rem;align-items:center}
+.filters button{font:600 .95rem Archivo,sans-serif;border:2px solid var(--ink);background:none;color:var(--ink);padding:.55rem .85rem;min-height:2.75rem;cursor:pointer}
+.filters button:hover{background:#e8e2d8}
+.filters button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.filters .gap{width:1rem}
+.matrix{width:100%;border-collapse:separate;border-spacing:3px;table-layout:fixed}
+.matrix th{font:900 1.5rem/1 "Big Shoulders",sans-serif;text-transform:uppercase;text-align:left;padding:.4rem .5rem}
+.matrix thead th{border-bottom:4px solid var(--ink)}
+.matrix thead th small{font:500 .8rem Archivo,sans-serif;text-transform:none;display:block}
+.matrix thead th:first-child{width:4.6rem}
+.matrix tbody th{font-size:1.35rem;vertical-align:top;border-top:2px solid var(--ink)}
+.matrix td{vertical-align:top;background:#ebe5da;height:4.9rem;padding:0}
+.slot{width:100%;height:100%;min-height:4.9rem;border:0;text-align:left;padding:.45rem .55rem;cursor:pointer;background:var(--paper);color:var(--ink);font:.8rem/1.25 Archivo,sans-serif;display:flex;flex-direction:column;justify-content:space-between;gap:.25rem;position:relative;transition:translate .08s,box-shadow .08s}
+.slot b{font:900 1.3rem/.95 "Big Shoulders",sans-serif;text-transform:uppercase;overflow-wrap:anywhere}
+.slot:hover{translate:0 -2px;box-shadow:0 4px 0 var(--ink);z-index:1}
+.k-barbell{background:var(--red);color:var(--ink)}
+.k-kettle{background:var(--yellow)}
+.k-condition{background:var(--ink);color:var(--paper)}
+.k-mobility{background:var(--iron);color:#fff}
+.k-foundation{box-shadow:inset 0 0 0 3px var(--ink);background:#fff}
+.slot.full::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(-45deg,transparent 0 9px,rgb(127 127 127/.22) 9px 13px);pointer-events:none}
+.slot.booked{outline:4px solid var(--ink);outline-offset:-4px}
+.slot.booked span:last-child,.slot.waiting span:last-child{background:var(--paper);color:var(--ink);align-self:start;padding:0 .3rem;font-weight:800}
+.slot.clash span:last-child{text-decoration:underline wavy;text-underline-offset:3px}
+.slot.off{visibility:hidden}
+.slot:disabled{cursor:default;background:#d9d4cb;color:#3d3d3d;translate:0;box-shadow:none}
+.days,.daylist{display:none}
+.next-note{margin-top:1rem;font-size:.9rem}
+@media(max-width:1099px){
+  .matrix{display:none}
+  .days{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;position:sticky;top:0;z-index:4;background:var(--paper);padding:.4rem 0;border-bottom:4px solid var(--ink)}
+  .days button{border:0;background:#e8e2d8;color:var(--ink);min-height:3.4rem;padding:.3rem 0;font:900 1.2rem/1 "Big Shoulders",sans-serif;text-transform:uppercase;cursor:pointer}
+  .days button small{display:block;font:500 .75rem Archivo,sans-serif;margin-top:.2rem}
+  .days button[aria-selected=true]{background:var(--ink);color:var(--paper)}
+  .daylist{display:grid;gap:.5rem;margin-top:.8rem}
+  .row{display:grid;grid-template-columns:4.2rem 1fr;gap:.6rem}
+  .row time{font:900 1.6rem/1 "Big Shoulders",sans-serif;padding-top:.6rem}
+  .row .slot{min-height:5.6rem}
+  .row .slot b{font-size:1.75rem}
+  .row .slot{font-size:.9rem}
+}
+dialog{border:0;padding:0;width:min(30rem,calc(100vw - 2rem));background:var(--paper);color:var(--ink);box-shadow:0 12px 0 rgb(0 0 0/.5)}
+dialog::backdrop{background:rgb(20 20 20/.72)}
+dialog .head{padding:1.4rem 1.4rem 1.1rem}
+dialog h3{font-size:3.2rem}
+dialog .body{padding:1.2rem 1.4rem 1.6rem;display:grid;gap:1rem}
+dialog .acts{display:flex;gap:.8rem;flex-wrap:wrap;padding-bottom:5px}
+
+/* marquee of plates */
+.belt{background:var(--ink);color:var(--paper);padding:1.4rem 0 .8rem;overflow:hidden}
+.track{display:flex;width:max-content;animation:roll 38s linear infinite}
+.belt.paused .track{animation-play-state:paused}
+.set{display:flex;gap:1.5rem;padding-right:1.5rem}
+.disc{width:clamp(10rem,19vw,15rem);aspect-ratio:1;position:relative}
+.disc svg{position:absolute;inset:0;width:100%;height:100%}
+.disc text{font:900 27px "Big Shoulders",sans-serif;text-transform:uppercase;letter-spacing:.04em}
+@keyframes roll{to{transform:translateX(-50%)}}
+.belt .ctl{padding:.8rem var(--edge) 0;text-align:right}
+.belt .ctl button{background:none;border:2px solid var(--paper);color:var(--paper);font:600 .9rem Archivo,sans-serif;padding:.5rem 1rem;min-height:2.75rem;cursor:pointer}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.track{animation:none;flex-wrap:wrap;width:auto;justify-content:center}.set[aria-hidden]{display:none}.set{flex-wrap:wrap;justify-content:center}.belt .ctl{display:none}*{transition:none!important}}
+
+/* price */
+.price{background:var(--yellow);padding:clamp(3rem,7vw,6rem) var(--edge)}
+.price .top{display:grid;grid-template-columns:1.1fr 1fr;gap:2rem;align-items:end}
+.visits{display:grid;gap:.6rem}
+.visits output{font:900 clamp(6rem,14vw,12rem)/.8 "Big Shoulders",sans-serif}
+.visits input{width:100%;accent-color:var(--ink);height:2.75rem}
+.plans{list-style:none;padding:0;margin:2rem 0 1.2rem;border-top:4px solid var(--ink)}
+.plans li{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,2fr) 8rem;gap:1rem;align-items:center;padding:.9rem .8rem;border-bottom:2px solid var(--ink)}
+.plans li.best{background:var(--ink);color:var(--paper)}
+.plans .poster{font-size:clamp(1.6rem,3vw,2.6rem)}
+.plans .cost{font:900 clamp(2.2rem,4vw,3.6rem)/1 "Big Shoulders",sans-serif;text-align:right;font-variant-numeric:tabular-nums}
+.plans .why{font-size:.92rem}
+.verdict{font-size:1.25rem;font-weight:600;min-height:3.9em;max-width:44rem}
+@media(max-width:800px){.price .top{grid-template-columns:1fr}.plans li{grid-template-columns:minmax(0,1fr) 7rem}.plans .why{grid-column:1/-1;order:3}.verdict{min-height:6.2em}}
+
+/* plan */
+.plan{background:var(--ink);color:var(--paper);padding:clamp(3rem,7vw,6rem) var(--edge)}
+.plan .grid{display:grid;grid-template-columns:19rem minmax(0,1fr);gap:clamp(1.5rem,4vw,4rem);margin-top:2rem}
+.plan label{display:flex;justify-content:space-between;font-weight:600;margin-top:1.1rem}
+.plan input[type=range]{width:100%;accent-color:var(--yellow);height:2.5rem}
+#chart{width:100%;height:auto;display:block;touch-action:pan-y}
+#chart text{font:600 13px Archivo,sans-serif;fill:var(--paper)}
+#chart .wk{cursor:pointer;outline:none}
+#chart .wk:focus .hit{stroke:var(--yellow);stroke-width:3}
+.finding{font-size:1.2rem;font-weight:600;min-height:3.3em;margin-bottom:.8rem}
+.readout{min-height:1.6em;margin-top:.6rem}
+details{margin-top:1.2rem}summary{cursor:pointer;min-height:2.75rem;display:flex;align-items:center}
+table.data{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+table.data td,table.data th{border-bottom:1px solid #666;padding:.35rem;text-align:left}
+@media(max-width:800px){.plan .grid{grid-template-columns:1fr}}
+
+/* kit bento */
+.kit{padding:clamp(3rem,7vw,6rem) var(--edge)}
+.bento{display:grid;grid-template-columns:repeat(12,1fr);gap:.6rem;margin-top:2rem}
+.bento figure{margin:0;position:relative;background:var(--ink);color:#fff;min-height:12rem}
+.bento img{width:100%;height:100%;object-fit:cover}
+.bento figcaption{position:absolute;left:0;bottom:0;background:var(--ink);padding:.7rem 1rem;font-weight:600;max-width:100%}
+.bento .a{grid-column:span 7;grid-row:span 2}.bento .b{grid-column:span 5;grid-row:span 2}.bento .c{grid-column:span 12;aspect-ratio:16/7}
+.loader{background:var(--red);padding:1.4rem;display:grid;align-content:space-between;gap:1rem}
+.loader input{width:100%;accent-color:var(--ink);height:2.5rem}
+.loader .big{font:900 5rem/.85 "Big Shoulders",sans-serif}
+.loader .side{display:flex;align-items:center;height:9rem;gap:3px}
+.loader .side::before{content:"";width:2.5rem;height:.9rem;background:#8d8a86;box-shadow:inset 0 -.35rem 0 #4a4a4a}
+.loader .side::after{content:"";flex:1;max-width:5rem;height:1.3rem;background:#b9b5af;box-shadow:inset 0 -.5rem 0 #6c6964}
+.loader .side i{display:block;width:1.7rem;border-radius:4px;box-shadow:inset -.35rem 0 0 rgb(0 0 0/.3),inset .2rem 0 0 rgb(255 255 255/.35);background:var(--ink);color:var(--paper);font:800 .75rem Archivo;font-style:normal;writing-mode:vertical-rl;text-align:center}
+@media(max-width:800px){.bento .a,.bento .b,.bento .c{grid-column:1/-1;grid-row:auto}.bento .c{aspect-ratio:4/3}}
+
+/* first visit */
+.first{background:var(--red);padding:clamp(3rem,7vw,6rem) var(--edge)}
+.first .cols{display:grid;grid-template-columns:1.6fr 1fr;gap:clamp(2rem,5vw,5rem);margin-top:2.5rem}
+.hour{list-style:none;margin:0;padding:0;border-top:4px solid var(--ink)}
+.hour li{display:grid;grid-template-columns:6rem 1fr;gap:1rem;padding:1rem 0;border-bottom:2px solid var(--ink);font-weight:500}
+.hour b{font:900 2.6rem/.9 "Big Shoulders",sans-serif}
+.aside{display:grid;gap:2rem;align-content:start;font-weight:500}
+.aside ul{padding-left:1.1rem;margin:.6rem 0 0}
+@media(max-width:800px){.first .cols{grid-template-columns:1fr}}
+
+footer{background:var(--ink);color:var(--paper);padding:3rem var(--edge) 2rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:2rem}
+footer .poster{font-size:4rem;grid-column:1/-1}
+
+.cta{position:fixed;inset:auto 0 0;z-index:6;background:var(--ink);color:var(--paper);display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.7rem var(--edge) .95rem;border-top:4px solid var(--yellow)}
+.cta p{line-height:1.25;font-size:.9rem}
+.cta strong{display:block;font:900 clamp(1.3rem,3vw,2rem)/1 "Big Shoulders",sans-serif;text-transform:uppercase}
+.cta .btn{flex:none;box-shadow:0 5px 0 #806200}
+</style>
+</head>
+<body>
+<header>
+  <a class="mark poster" href="#top">Plumb Iron</a>
+  <nav aria-label="Main"><a href="#week">Timetable</a><a href="#price">Prices</a><a class="opt" href="#plan">The plan</a><a href="#first">First visit</a></nav>
+</header>
+
+<main id="top">
+<section class="hero" aria-labelledby="h">
+  <h1 id="h">This week<br>on the bar</h1>
+  <picture>
+    <source media="(max-width:700px)" srcset="images/hero-phone.webp" width="960" height="1200">
+    <img src="images/hero.webp" width="1600" height="840" fetchpriority="high" alt="A loaded barbell on a black rubber floor against a red block wall: painted red, yellow and grey iron plates, with chalk dust hanging in hard side light.">
+  </picture>
+  <p class="sub">A small strength studio. Coached classes of twelve or fewer. Book a place below. Sample site.</p>
+</section>
+
+<section class="week" id="week" aria-labelledby="wh">
+  <div class="week-top">
+    <h2 id="wh">Timetable</h2>
+    <p>The next seven days. Pick a class to book it. Cancel free up to two hours before it starts.</p>
+  </div>
+  <div class="filters" role="group" aria-label="Filter classes" id="filters"></div>
+  <div class="days" role="tablist" aria-label="Day" id="days"></div>
+  <div class="daylist" id="daylist" role="tabpanel"></div>
+  <table class="matrix" id="matrix"><caption class="sr">Classes by day and hour. Use the arrow keys to move between classes and Enter to open one.</caption></table>
+  <p class="next-note">Sample data. Bookings are kept in this browser only and are not sent anywhere.</p>
+  <p class="sr" aria-live="polite" id="say"></p>
+</section>
+
+<section class="belt" id="belt" aria-label="Our classes">
+  <div class="track" id="track"></div>
+  <div class="ctl"><button type="button" id="pause" aria-pressed="false">Pause the plates</button></div>
+</section>
+
+<section class="price" id="price" aria-labelledby="ph">
+  <div class="top">
+    <h2 id="ph">What will it cost you?</h2>
+    <div class="visits">
+      <label for="visits"><strong>Classes a week</strong></label>
+      <output id="vo" for="visits">2</output>
+      <input id="visits" type="range" min="1" max="6" value="2">
+    </div>
+  </div>
+  <ul class="plans" id="plans"></ul>
+  <p class="verdict" id="verdict" aria-live="polite"></p>
+  <p>Sample prices. A month is counted as 52 weeks divided by 12.</p>
+</section>
+
+<section class="plan" id="plan" aria-labelledby="plh">
+  <h2 id="plh">Twelve weeks, on paper</h2>
+  <div class="grid">
+    <form id="planform">
+      <label for="start">Starting load <output id="o-start"></output></label><input id="start" type="range" min="20" max="100" step="2.5" value="40">
+      <label for="step">Added each training week <output id="o-step"></output></label><input id="step" type="range" min="0" max="5" step="2.5" value="2.5">
+      <label for="sets">Hard sets a week <output id="o-sets"></output></label><input id="sets" type="range" min="6" max="20" value="12">
+      <label for="rest">A lighter week every <output id="o-rest"></output></label><input id="rest" type="range" min="3" max="6" value="4">
+    </form>
+    <div>
+      <p class="finding" id="finding"></p>
+      <svg id="chart" viewBox="0 0 720 380" role="group" aria-label="Twelve week plan. Bars are sets, the line is load."></svg>
+      <p class="readout" id="readout" aria-live="polite">Point at a week, or tab to it, to read it.</p>
+      <details><summary>Read the plan as a table</summary><table class="data" id="table"></table></details>
+      <p>A worked example, not coaching or medical advice. A coach sets your loads with you.</p>
+    </div>
+  </div>
+</section>
+
+<section class="kit" id="kit" aria-labelledby="kh">
+  <h2 id="kh">The iron</h2>
+  <div class="bento">
+    <figure class="a"><img src="images/macro.webp" width="1200" height="800" loading="lazy" alt="Close view of painted iron plates: chipped red and yellow paint with raised white lettering."><figcaption>Calibrated plates, 1.25 to 25 kg.</figcaption></figure>
+    <div class="b loader">
+      <h3>Load the bar</h3>
+      <p class="big" id="kg">60 kg</p>
+      <div class="side" id="side" aria-hidden="true"></div>
+      <label for="load">Total on a 20 kg bar</label>
+      <input id="load" type="range" min="20" max="180" step="2.5" value="60">
+      <p id="per" aria-live="polite"></p>
+    </div>
+    <figure class="c"><img src="images/bells.webp" width="1600" height="1000" loading="lazy" alt="A row of painted kettlebells from 8 to 32 kilograms on a rubber floor by a white block wall."><figcaption>Kettlebells, 8 to 32 kg.</figcaption></figure>
+  </div>
+</section>
+
+<section class="first" id="first" aria-labelledby="fh">
+  <h2 id="fh">Your first visit</h2>
+  <div class="cols">
+    <ol class="hour">
+      <li><b>0:00</b><p>Come ten minutes early. A coach meets you at the door and asks what you have done before and whether anything hurts.</p></li>
+      <li><b>0:10</b><p>Warm up together. Then learn the day's lifts with an empty bar or a light bell.</p></li>
+      <li><b>0:30</b><p>Add weight only if you want to. Nobody has to lift anything in front of anybody.</p></li>
+      <li><b>0:55</b><p>Put the plates back, ask questions, go home.</p></li>
+    </ol>
+    <div class="aside">
+      <div><h3>What to bring</h3><ul><li>Clothes you can bend in</li><li>Flat shoes, or socks for lifting</li><li>Water</li></ul><p>Chalk, bars and bells are here.</p></div>
+      <div><h3>How to cancel</h3><p>Open the class in the timetable and press Cancel. Free up to two hours before. Later than that, the class counts as used. No phone call needed.</p></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <p class="poster">Plumb Iron</p>
+  <p><strong>Find us</strong><br>Unit 4, Sample Yard<br>Anytown AB1 2CD</p>
+  <p><strong>Doors</strong><br>Mon to Fri, 06:30 to 21:00<br>Sat and Sun, 08:00 to 13:00</p>
+  <p><strong>Ask</strong><br><a href="mailto:hello@example.com">hello@example.com</a></p>
+  <p>A sample website. The studio, its classes and prices are invented.</p>
+</footer>
+
+<aside class="cta" aria-label="Next beginner class">
+  <p id="ctatext"></p>
+  <button class="btn" type="button" id="ctabtn">Book it</button>
+</aside>
+
+<dialog id="dlg" aria-labelledby="dt">
+  <div class="head" id="dhead"><h3 id="dt"></h3><p id="dwhen"></p></div>
+  <div class="body"><p id="dabout"></p><p id="dstate" role="status"></p><div class="acts"><button class="btn" type="button" id="dmain"></button><button class="btn line" type="button" id="dclose">Close</button></div></div>
+</dialog>
+
+<script>
+(()=>{
+const $=s=>document.querySelector(s), el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
+const C={
+ found:{n:'Foundations',k:'foundation',beg:1,cap:8,price:12,t:'The four basic lifts, slowly. No experience needed.'},
+ barbell:{n:'Barbell Club',k:'barbell',cap:10,price:14,t:'Squat, press and deadlift in pairs. Bring some barbell experience.'},
+ kettle:{n:'Bells Basics',k:'kettle',beg:1,cap:12,price:12,t:'Swings, carries and presses with kettlebells. Beginners welcome.'},
+ cond:{n:'Sled and Rope',k:'condition',cap:12,price:14,t:'Short hard intervals. Go at your own pace.'},
+ mob:{n:'Mobility',k:'mobility',beg:1,cap:14,price:10,t:'Slow joint work and stretching.'},
+ open:{n:'Open Floor',k:'mobility',cap:16,price:10,t:'Your own programme. A coach is on the floor.'}
+};
+// weekly pattern, Monday = 0
+const WEEK=[
+ {'07':'barbell','12':'found','18':'barbell','19':'kettle'},
+ {'07':'kettle','12':'open','17':'found','18':'cond','19':'mob'},
+ {'07':'barbell','12':'kettle','18':'barbell','19':'found'},
+ {'07':'cond','12':'open','17':'kettle','18':'barbell'},
+ {'07':'barbell','12':'found','17':'cond','18':'open'},
+ {'09':'found','10':'barbell','11':'kettle'},
+ {'09':'mob','10':'open','11':'found'}];
+const now=new Date(), DAY=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const days=[...Array(7)].map((_,i)=>{const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i);return{d,w:(d.getDay()+6)%7}});
+const classes=[];
+days.forEach((day,i)=>Object.entries(WEEK[day.w]).sort(([a],[b])=>a-b).forEach(([h,key])=>{
+  const at=new Date(day.d);at.setHours(+h,0,0,0);const c=C[key];
+  const seed=(day.w*37+(+h)*11+key.length*7)%19;
+  const taken=seed%6===0?c.cap:Math.min(c.cap,Math.floor(c.cap*(.25+seed/28)));
+  const iso=`${at.getFullYear()}-${at.getMonth()+1}-${at.getDate()}-${h}`;
+  classes.push({id:iso,i,h,key,c,at,taken,wait:taken>=c.cap?1+seed%3:0});
+}));
+let mine={};try{mine=JSON.parse(localStorage.getItem('plumb-iron')||'{}')}catch{}
+const save=()=>{try{localStorage.setItem('plumb-iron',JSON.stringify(mine))}catch{}};
+const when=x=>`${x.i===0?'Today':x.i===1?'Tomorrow':DAY[days[x.i].w]+' '+x.at.getDate()} at ${x.h}:00`;
+const left=x=>x.c.cap-x.taken-(mine[x.id]==='in'?1:0);
+const clash=x=>classes.find(o=>o!==x&&o.i===x.i&&o.h===x.h&&mine[o.id]==='in');
+const clashDay=x=>classes.find(o=>o!==x&&o.i===x.i&&mine[o.id]==='in'&&Math.abs(o.h-x.h)<2);
+function state(x){
+  if(x.at<=now)return{s:'gone',label:'Started'};
+  if(mine[x.id]==='in')return{s:'booked',label:'Booked'};
+  if(mine[x.id]==='wait')return{s:'waiting',label:`Waiting, no. ${x.wait+1}`};
+  const full=left(x)<=0;
+  if(clashDay(x))return{s:'clash',label:'Clashes with yours',full};
+  return full?{s:'full',label:'Full, join the list',full}:{s:'open',label:`${left(x)} of ${x.c.cap} left`};
+}
+const F={type:'all',time:'any',space:false,mine:false};
+const match=x=>(F.type==='all'||(F.type==='beg'?x.c.beg:x.key===F.type))&&(F.time==='any'||(F.time==='am'?x.h<11:F.time==='mid'?x.h>=11&&x.h<16:x.h>=16))&&(!F.space||(left(x)>0&&x.at>now))&&(!F.mine||mine[x.id]);
+const groups=[['type',[['all','All classes'],['beg','Beginner friendly'],['barbell','Barbell'],['kettle','Bells'],['cond','Sled and rope']]],['time',[['any','Any time'],['am','Morning'],['mid','Midday'],['pm','Evening']]]];
+const fbox=$('#filters');
+groups.forEach(([g,list],n)=>{if(n)fbox.append(el('span','gap'));list.forEach(([v,l])=>{const b=el('button',0,l);b.type='button';b.setAttribute('aria-pressed',F[g]===v);b.onclick=()=>{F[g]=v;[...fbox.querySelectorAll(`[data-g=${g}]`)].forEach(o=>o.setAttribute('aria-pressed',o===b));render(true)};b.dataset.g=g;fbox.append(b)})});
+fbox.append(el('span','gap'));
+[['space','Places left'],['mine','Mine']].forEach(([k,l])=>{const b=el('button',0,l);b.type='button';b.setAttribute('aria-pressed','false');b.onclick=()=>{F[k]=!F[k];b.setAttribute('aria-pressed',F[k]);render(true)};fbox.append(b)});
+
+function slot(x){
+  const s=state(x),b=el('button',`slot k-${x.c.k} ${s.s}${s.full?' full':''}`,`<b>${x.c.n}</b><span>${s.label}</span>`);
+  b.type='button';b.dataset.id=x.id;b.setAttribute('aria-label',`${x.c.n}, ${when(x)}, ${s.label}`);
+  if(s.s==='gone')b.disabled=true;
+  if(!match(x))b.classList.add('off');
+  b.onclick=()=>open(x);return b;
+}
+let day=classes.find(x=>x.at>now)?.i??0;
+function render(announce){
+  const m=$('#matrix'),cap=m.querySelector('caption');m.innerHTML='';m.append(cap);
+  const head=m.createTHead().insertRow();head.append(el('th',0,'<span class="sr">Time</span>'));
+  days.forEach((d,i)=>{const th=el('th',0,`${i?DAY[d.w]:'Today'}<small>${d.d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})}</small>`);th.scope='col';head.append(th)});
+  const body=m.createTBody();
+  [...new Set(classes.map(x=>x.h))].sort().forEach(h=>{const tr=body.insertRow();const th=el('th',0,h+':00');th.scope='row';tr.append(th);days.forEach((_,i)=>{const td=tr.insertCell();const x=classes.find(c=>c.i===i&&c.h===h);if(x)td.append(slot(x))})});
+  const live=[...body.querySelectorAll('.slot:not(.off):not(:disabled)')];live.forEach((b,i)=>b.tabIndex=i?-1:0);
+
+  const tabs=$('#days');tabs.innerHTML='';
+  days.forEach((d,i)=>{const n=classes.filter(x=>x.i===i&&match(x)).length;const b=el('button',0,`${DAY[d.w]}<small>${d.d.getDate()}</small>`);b.type='button';b.role='tab';b.id='tab'+i;b.setAttribute('aria-selected',i===day);b.setAttribute('aria-controls','daylist');b.setAttribute('aria-label',`${DAY[d.w]} ${d.d.getDate()}, ${n} classes`);b.tabIndex=i===day?0:-1;b.onclick=()=>{day=i;render();$('#tab'+i).focus({preventScroll:true})};tabs.append(b)});
+  const list=$('#daylist');list.innerHTML='';list.setAttribute('aria-labelledby','tab'+day);
+  const today=classes.filter(x=>x.i===day&&match(x));
+  today.forEach(x=>{const r=el('div','row',`<time>${x.h}:00</time>`);r.append(slot(x));list.append(r)});
+  if(!today.length)list.append(el('p',0,'No classes match on this day. Try another day or clear a filter.'));
+  if(announce)$('#say').textContent=`${classes.filter(match).length} classes match this week.`;
+  cta();
+}
+$('#days').addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(!d)return;e.preventDefault();day=(day+d+7)%7;render();$('#tab'+day).focus()});
+$('#matrix').addEventListener('keydown',e=>{
+  const v={ArrowRight:[0,1],ArrowLeft:[0,-1],ArrowDown:[1,0],ArrowUp:[-1,0]}[e.key];const b=e.target.closest('.slot');if(!v||!b)return;e.preventDefault();
+  const rows=[...$('#matrix').tBodies[0].rows];let r=b.closest('tr').sectionRowIndex,c=b.closest('td').cellIndex;
+  for(;;){r+=v[0];c+=v[1];if(r<0||r>=rows.length||c<1||c>7)return;const n=rows[r].cells[c].querySelector('.slot:not(.off):not(:disabled)');if(n){b.tabIndex=-1;n.tabIndex=0;n.focus();return}}
+});
+
+const dlg=$('#dlg'),main=$('#dmain');let cur,opener;
+function paintDlg(msg){
+  const x=cur,s=state(x),other=clashDay(x);
+  $('#dhead').className='head k-'+x.c.k;$('#dt').textContent=x.c.n;
+  $('#dwhen').textContent=`${when(x)}. 55 minutes. £${x.c.price} drop-in.`;$('#dabout').textContent=x.c.t;
+  main.className='btn';main.disabled=false;main.removeAttribute('aria-busy');
+  let t,label;
+  if(s.s==='booked'){t='You have a place.';label='Cancel my place';main.classList.add('line');if(x.at-now<72e5)t+=' It starts within two hours, so cancelling now still counts as a used class.'}
+  else if(s.s==='waiting'){t=`You are number ${x.wait+1} on the waiting list. We would email you if a place opened.`;label='Leave the list';main.classList.add('line')}
+  else if(s.s==='clash'){t=`This overlaps your ${other.c.n} at ${other.h}:00.`;label=left(x)>0?'Swap to this class':'Swap to the waiting list'}
+  else if(s.full){t=`Full. ${x.wait} already waiting.`;label='Join the waiting list'}
+  else{t=`${left(x)} of ${x.c.cap} places left.`;label='Book my place'}
+  $('#dstate').textContent=msg?`${msg} ${t}`:t;main.textContent=label;
+}
+function open(x){cur=x;opener=x.id;paintDlg();dlg.showModal()}
+main.onclick=()=>{
+  const x=cur,was=mine[x.id];main.setAttribute('aria-busy','true');main.textContent='One moment';main.disabled=true;
+  setTimeout(()=>{let msg;
+    if(was){delete mine[x.id];msg=was==='in'?'Cancelled.':'You have left the list.'}
+    else{const o=clashDay(x);if(o)delete mine[o.id];mine[x.id]=left(x)>0?'in':'wait';msg=mine[x.id]==='in'?'Booked.':'Added to the list.'}
+    save();render();paintDlg(msg);main.focus();
+  },550);
+};
+$('#dclose').onclick=()=>dlg.close();
+dlg.addEventListener('close',()=>{const b=[...document.querySelectorAll(`.slot[data-id="${opener}"]`)].find(b=>b.offsetParent);if(b){b.tabIndex=0;b.focus({preventScroll:true})}});
+
+function cta(){
+  const x=classes.filter(x=>x.c.beg&&x.at>now&&!mine[x.id]&&left(x)>0&&!clashDay(x)).sort((a,b)=>a.at-b.at)[0];
+  const btn=$('#ctabtn');
+  if(!x){$('#ctatext').innerHTML='<strong>No beginner places this week</strong>New dates appear each morning.';btn.hidden=true;return}
+  btn.hidden=false;$('#ctatext').innerHTML=`<strong>${x.c.n}, ${when(x)}</strong>Next beginner class with a place. £${x.c.price}. ${x.at-now<72e5?'It starts soon, so a late cancel counts as used.':'Cancel free until two hours before.'}`;
+  btn.onclick=()=>open(x);
+}
+render();
+
+// marquee: painted plates with the class painted round the rim
+const paint=['red','yellow','white','grey','red','yellow'];
+const set=Object.values(C).map((c,i)=>{const fg=['red','grey'].includes(paint[i])?'#fff':'#141414';
+ return `<div class="disc"><svg viewBox="0 0 240 240" role="img" aria-label="${c.n}"><image href="images/disc-${paint[i]}.webp" width="240" height="240"/><path id="t${i}" d="M47 120a73 73 0 0 1 146 0" fill="none"/><path id="b${i}" d="M30 120a90 90 0 0 0 180 0" fill="none"/><text fill="${fg}" text-anchor="middle"><textPath href="#t${i}" startOffset="50%">${c.n}</textPath></text><text fill="${fg}" text-anchor="middle"><textPath href="#b${i}" startOffset="50%">£${c.price} · 55 min</textPath></text></svg></div>`}).join('');
+$('#track').innerHTML=`<div class="set">${set}</div><div class="set" aria-hidden="true">${set.replace(/id="([tb])(\d)"/g,'id="$1x$2"').replace(/href="#([tb])(\d)"/g,'href="#$1x$2"')}</div>`;
+$('#pause').onclick=e=>{const p=$('#belt').classList.toggle('paused');e.target.setAttribute('aria-pressed',p);e.target.textContent=p?'Roll the plates':'Pause the plates'};
+
+// membership calculator
+const PLANS=[
+ {n:'Pay per class',why:()=>'£14 each. Nothing to cancel.',cost:m=>m*14},
+ {n:'Ten classes',why:m=>`£115 for ten, £11.50 each. Lasts three months${m<10/3?', so some would expire.':'.'}`,cost:m=>Math.max(m*11.5,115/3)},
+ {n:'Twice a week',why:(m,v)=>v>2?`£64 a month, then £10 for each class over two a week.`:'£64 a month. Cancel with 30 days notice.',cost:(m,v)=>64+Math.max(0,v-2)*52/12*10},
+ {n:'Unlimited',why:()=>'£96 a month, any class. Cancel with 30 days notice.',cost:()=>96}];
+function price(){
+  const v=+$('#visits').value,m=v*52/12,costs=PLANS.map(p=>p.cost(m,v)),best=costs.indexOf(Math.min(...costs));
+  $('#vo').textContent=v;
+  $('#plans').innerHTML=PLANS.map((p,i)=>`<li class="${i===best?'best':''}"><span class="poster">${p.n}</span><span class="why">${p.why(m,v)}${i===best?' <strong>Cheapest for you.</strong>':''}</span><span class="cost">£${Math.round(costs[i])}<span class="sr"> a month</span></span></li>`).join('');
+  const second=Math.min(...costs.filter((_,i)=>i!==best));
+  $('#verdict').textContent=`At ${v} ${v===1?'class':'classes'} a week, ${PLANS[best].n.toLowerCase()} is cheapest: about £${Math.round(costs[best])} a month, £${Math.round(second-costs[best])} less than the next option.`;
+}
+$('#visits').oninput=price;price();
+
+// twelve week plan
+const NS='http://www.w3.org/2000/svg';
+function plan(){
+  const start=+$('#start').value,step=+$('#step').value,sets=+$('#sets').value,every=+$('#rest').value;
+  $('#o-start').textContent=start+' kg';$('#o-step').textContent=step+' kg';$('#o-sets').textContent=sets;$('#o-rest').textContent=every+' weeks';
+  let load=start;
+  const W=[...Array(12)].map((_,i)=>{const rest=(i+1)%every===0;if(!rest&&i)load+=step;const l=rest?Math.round(load*.8/2.5)*2.5:load;return{n:i+1,rest,load:l,sets:rest?Math.round(sets*.5):sets}});
+  const max=Math.max(...W.map(w=>w.load))*1.15,X=i=>52+i*55,Y=v=>190-v/max*160,S=v=>340-v/20*100;
+  let h=`<defs><pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="4" height="8" fill="#ffc400"/></pattern></defs><text x="0" y="16">Load, kg</text><text x="0" y="228">Sets</text><path d="M40 340H720" stroke="#f5f1ea" stroke-width="2"/>`;
+  h+=`<polyline points="${W.map((w,i)=>`${X(i)+20},${Y(w.load)}`).join(' ')}" fill="none" stroke="#e8341c" stroke-width="5"/>`;
+  W.forEach((w,i)=>{h+=`<g class="wk" tabindex="0" role="img" aria-label="Week ${w.n}: ${w.sets} sets at ${w.load} kilograms${w.rest?', lighter week':''}" data-i="${i}"><rect class="hit" x="${X(i)-6}" y="24" width="52" height="340" fill="transparent"/><rect x="${X(i)}" y="${S(w.sets)}" width="40" height="${340-S(w.sets)}" fill="${w.rest?'url(#hatch)':'#f5f1ea'}"/><circle cx="${X(i)+20}" cy="${Y(w.load)}" r="7" fill="${w.rest?'#141414':'#e8341c'}" stroke="#e8341c" stroke-width="4"/><text x="${X(i)+20}" y="${Y(w.load)-14}" text-anchor="middle">${w.load}</text><text x="${X(i)+20}" y="${S(w.sets)-7}" text-anchor="middle">${w.sets}</text><text x="${X(i)+20}" y="362" text-anchor="middle">${w.rest?'light':'wk '+w.n}</text></g>`});
+  $('#chart').innerHTML=h;
+  const top=Math.max(...W.map(w=>w.load)),rests=W.filter(w=>w.rest).map(w=>w.n);
+  $('#finding').textContent=`The load goes from ${start} kg to ${top} kg, with lighter weeks in week ${rests.join(', ').replace(/, (\d+)$/,' and $1')}.`;
+  $('#table').innerHTML=`<thead><tr><th>Week</th><th>Sets</th><th>Load</th><th>Kind</th></tr></thead><tbody>${W.map(w=>`<tr><td>${w.n}</td><td>${w.sets}</td><td>${w.load} kg</td><td>${w.rest?'Lighter':'Training'}</td></tr>`).join('')}</tbody>`;
+}
+const read=e=>{const g=e.target.closest('.wk');if(g)$('#readout').textContent=g.getAttribute('aria-label')+'.'};
+['pointerover','focusin','click'].forEach(t=>$('#chart').addEventListener(t,read));
+$('#planform').oninput=plan;plan();
+
+// bar loader
+const PAINT={25:'background:#141414',20:'background:#4a4a4a',15:'background:#ffc400;color:#141414',10:'background:#f5f1ea;color:#141414',5:'background:#141414',2.5:'background:#4a4a4a',1.25:'background:#ffc400;color:#141414'};
+function loader(){
+  const total=+$('#load').value;let each=(total-20)/2;const out=[];
+  for(const p of [25,20,15,10,5,2.5,1.25])while(each>=p){out.push(p);each-=p}
+  $('#kg').textContent=total+' kg';
+  $('#side').innerHTML=out.map(p=>`<i style="height:${3+p/25*6}rem;${PAINT[p]}">${p}</i>`).join('');
+  $('#per').textContent=out.length?`Each side: ${out.join(' + ')} kg.`:'Just the bar.';
+}
+$('#load').oninput=loader;loader();
+})();
+</script>
+</body>
+</html>
