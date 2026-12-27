@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What it remembers</title>
+<style>
+@font-face{font-family:Chat;src:url(./newsreader.woff2);font-weight:200 800}
+html,body{margin:0;min-height:100%;background:#93a596;color:#1f2421;font:14px system-ui,sans-serif}
+.page{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,760px);min-height:100vh;min-height:100dvh}
+.chat{align-self:center;justify-self:center;max-width:430px;padding:32px}
+.me{background:#e8ede6;border-radius:14px 14px 3px 14px;padding:11px 16px;margin:0 0 18px 60px;box-shadow:0 2px 4px -1px rgba(30,45,35,.3)}
+.reply{background:#fcfaf4;border-radius:4px;padding:18px 22px;font:400 18px/1.5 Chat,Georgia,serif;box-shadow:14px 30px 50px -22px rgba(20,35,25,.5)}
+.reply button{display:block;margin-top:14px;font:600 13px system-ui,sans-serif;min-height:36px;padding:0 14px;border-radius:6px;border:1px solid #b9b3a0;background:#fffdf8;cursor:pointer}
+.chat small{display:block;margin-top:16px;color:#101a12}
+#stage{display:flex;flex-direction:column;box-shadow:-30px 0 60px -26px rgba(20,35,25,.55);min-width:0}
+@media(max-width:900px){.page{display:flex;flex-direction:column}#stage{order:-1;flex:none}.chat{padding:20px 14px}}
+</style>
+</head>
+<body>
+<div class="page">
+<div class="chat">
+<p class="me">Can you plan next week’s workshop rota?</p>
+<div class="reply">Here is a rota for four people. I kept Friday clear for you and left glue-ups until Monday afternoons.<button id="open">Used 2 memories</button></div>
+<small>A recorded sample: every note and name is invented.</small>
+</div>
+<main id="stage" data-piece></main>
+</div>
+<script type="module">
+import { mount } from './memory-drawer.js';
+const notes = [
+  { id: 'fri', text: 'You work from home on Fridays.', used: true, source: { kind: 'said', quote: 'I’m never in on a Friday', date: '3 December' } },
+  { id: 'glue', text: 'Glue-ups happen on Monday afternoons.', used: true, source: { kind: 'inferred', quote: 'we glued up after the Monday delivery', date: '9 January' } },
+  { id: 'novat', text: 'Quotes should show prices without VAT.', conflictsWith: 'vat', source: { kind: 'said', quote: 'leave the VAT off that one', date: '17 February' } },
+  { id: 'dog', text: 'Your dog is called Biscuit.', paused: true, source: { kind: 'said', quote: 'Biscuit needs a walk at noon', date: '21 January' } },
+  { id: 'vat', text: 'Always include VAT in quotes.', source: { kind: 'said', quote: 'always put VAT on the quotes', date: '2 March' } },
+  { id: 'wood', text: 'You mostly work in oak and ash.', source: { kind: 'inferred', quote: 'more ash for the oak and ash benches', date: '6 March' } },
+  { id: 'units', text: 'You measure in millimetres.', source: { kind: 'said', quote: 'millimetres please, never inches', date: '11 March' } },
+];
+const stage = document.getElementById('stage');
+stage.piece = mount(stage, { notes, label: 'sample data', restore: async () => {}, forget: async () => {} });
+document.getElementById('open').onclick = () => stage.piece.open();
+</script>
+</body>
+</html>

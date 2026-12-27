@@ -1,0 +1,57 @@
+{
+  "id": "approval-gate",
+  "title": "Approval gate",
+  "category": "AI",
+  "job": "Approve an agent's action before it happens",
+  "what": "What an agent wants to change, each old value beside the new one and anything that cannot be undone marked, with a brass bar between that and your answer. The bar lifts only when the server confirms, and silence means refused.",
+  "touch": "Allow once, allow always for a stated scope, or refuse with a reason the agent receives. A and R work while the card has focus. Always takes two presses.",
+  "tech": "Plain DOM in a shadow root, a small state machine, three baked brass parts, CSS transition, no libraries",
+  "tags": [
+    "ai",
+    "agent",
+    "approval",
+    "human in the loop",
+    "confirm",
+    "diff",
+    "permissions",
+    "safety",
+    "accessible"
+  ],
+  "size_kb": 147,
+  "sample": {
+    "request": {
+      "id": "req-1",
+      "title": "Move one due date",
+      "expiresIn": 600,
+      "changes": [
+        {
+          "id": "INV-1",
+          "field": "Due date",
+          "before": "14 Mar",
+          "after": "28 Mar"
+        }
+      ]
+    }
+  },
+  "files": [
+    "approval-gate.js",
+    "gate-state.js",
+    "ai-kit.js",
+    "bar.webp",
+    "pivot.webp",
+    "pin.webp",
+    "hankengrotesk.woff2",
+    "hankengrotesk-OFL.txt",
+    "jetbrainsmono.woff2",
+    "jetbrainsmono-OFL.txt"
+  ],
+  "data": {
+    "request": "{ id, version?, actor?, title, reason?, label?, expiresAt? | expiresIn? (seconds), createdAt?, columns?, changes?: [{ id, ref?, about?, note?, field?, before, after }], messages?: [{ to, subject?, body? }], calls?: [{ tool, arguments }], always?: { covers, note?, scope? }, reasons?: [string] }",
+    "callbacks": "decide(decision) may resolve { ok, message, current }; extend(seconds) resolves the new expiry; requestNew(request).",
+    "decision": "{ id, version, decision: allow_once|allow_always|refuse, at, reason?, scope? }",
+    "events": "approval-gate:decision, approval-gate:expired, approval-gate:stale, approval-gate:new-proposal",
+    "api": "mount(el, options) returns { update({ request }), resolve({ ok, message, current }), setCurrent(values), state(), destroy() }",
+    "security": "The page is not the authority. Your server must check the id, version, expiry and current values again, and treat the id and version as an idempotency key."
+  },
+  "prompt": "Build the gate a person sees before an AI agent changes something. It takes one request as plain data and works with any provider. One cream card on a warm clay stage, no icons of robots, no gradients for decoration.\n\nWHAT WILL CHANGE comes first: who is waiting, a one-line title, the agent's reason, then a table of every record with the old value struck through and the new one marked, and each message that will be sent, with to, subject and body, marked cannot be unsent. The exact tool calls sit in a closed disclosure.\n\nTHE ONE PHYSICAL IDEA. A brass bar on a pivot lies across the card between the proposal and the buttons, with a small brass tag: nothing has changed yet. It lifts a little only after the server confirms an allow. Refused or expired, it stays down and turns dull.\n\nANSWERS. Allow once. Always for this, only when the data says what it would cover, shown in words, confirmed with a second press and never bound to a single key. Refuse asks for a reason, with a few suggestions, and that text goes to the agent. A and R work only while the card has focus. A countdown with a draining line says that doing nothing refuses it, announced at sixty and ten seconds; more time only if the server grants it.\n\nHONESTY. Show sending until the server answers. If it fails, say some changes may have been made and to check first. If any record has changed since the proposal, hold the gate, say what is now different, switch allow off, and offer a new proposal. Say in the documentation that the server must check the id, version and expiry itself. All text from data is text, never HTML. On a narrow box the table becomes stacked rows and buttons go full width with no key hints."
+}

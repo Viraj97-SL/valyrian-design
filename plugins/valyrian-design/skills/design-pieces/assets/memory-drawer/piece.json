@@ -1,0 +1,53 @@
+{
+  "id": "memory-drawer",
+  "title": "Memory drawer",
+  "category": "AI",
+  "job": "What an assistant remembers, to read, correct and empty",
+  "what": "A drawer of everything an assistant has remembered, each note with the words it came from clipped under it. Correct it, pause it, forget it with an undo, settle two that disagree, or empty the lot, and see what is sent with every message.",
+  "touch": "Press Correct, Pause or Forget. Search with the slash key. Escape closes. Empty the drawer asks first.",
+  "tech": "Plain DOM in a shadow root, optimistic changes that roll back when the server refuses, baked brass clips and handle, no libraries",
+  "tags": [
+    "ai",
+    "memory",
+    "privacy",
+    "settings",
+    "drawer",
+    "assistant",
+    "personalisation",
+    "accessible"
+  ],
+  "size_kb": 254,
+  "sample": {
+    "notes": [
+      {
+        "id": "fri",
+        "text": "You work from home on Fridays.",
+        "source": {
+          "quote": "I am never in on a Friday",
+          "date": "3 December",
+          "kind": "said"
+        }
+      }
+    ]
+  },
+  "files": [
+    "memory-drawer.js",
+    "memory.js",
+    "ai-kit.js",
+    "bar.webp",
+    "pin.webp",
+    "clip.webp",
+    "figtree.woff2",
+    "figtree-OFL.txt",
+    "newsreader.woff2",
+    "newsreader-OFL.txt"
+  ],
+  "data": {
+    "notes": "[{ id, text, group?, source?: { quote, date?, kind?: said|inferred }, paused?, used?, conflictsWith?: id, tokens?, correctedFrom? }]",
+    "callbacks": "save(id, text), pause(id, paused), forget(id), restore(note), empty(). Each may return a promise; a failure puts the note back.",
+    "options": "title, label, forgetting (your own words for what forgetting does), closable, pageSize, undoSeconds, stage",
+    "events": "memory-drawer:correct, :pause, :forget, :restore, :empty, :change, :download, :close",
+    "api": "mount(el, options) returns { update({ notes }), open(), close(), notes(), destroy() }"
+  },
+  "prompt": "Build the drawer where a person sees what an AI assistant remembers about them, and is in charge of it. It takes a list of notes as plain data and works with any provider. A pale linen drawer beside the conversation, with a brass rail handle on its edge, cream slips with soft shadows lit from the upper left, a serif for the notes and a sans for controls.\n\nHEAD. What it remembers, how many notes, how many are sent with each message and about how many tokens. A search box, slash to reach it.\n\nTHE ONE PHYSICAL IDEA. Under each note, clipped on with a brass paper clip, are the words it came from: you said, or it worked this out from, with the date. Editing keeps those words clipped and shows the old sentence struck through above the new one.\n\nCONTROL. Correct, Pause (kept but not sent), Forget. Forget takes the note out at once into a sunken tray with Undo, and says plainly what forgetting does and does not do, in words the client can replace with what is true for their service. Offer Undo only if the note can really be put back. Two notes that disagree are marked once, with keep this or keep the other. Download as a file. Empty the drawer asks first and says there is no undo. If the server refuses a change, put the note back and say nothing changed.\n\nSTATES. Nothing remembered: say so and what will appear here. No search result: say so and offer to clear. Notes used in the last reply come first. Page long lists. Focus moves sensibly after every action, Escape cancels, then clears, then closes. Render every note as text, never HTML."
+}

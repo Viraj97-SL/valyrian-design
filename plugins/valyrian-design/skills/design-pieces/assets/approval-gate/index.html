@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Approve before it acts</title>
+<style>
+html,body{margin:0;min-height:100%;background:#c49a78}
+#stage{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+p.note{margin:0;padding:8px 16px 14px;text-align:center;font:12px system-ui,sans-serif;color:#2b1d10}
+p.note button{font:inherit;color:inherit;background:none;border:0;text-decoration:underline;cursor:pointer;min-height:28px}
+</style>
+</head>
+<body>
+<main id="stage" data-piece></main>
+<p class="note">A sample: nothing is sent anywhere. <button id="move">Change a record behind its back</button> <button id="reset">Start again</button></p>
+<script type="module">
+import { mount } from './approval-gate.js';
+const request = () => ({
+  id: 'req-118', version: 3, actor: 'Billing assistant', label: 'Sample data', expiresIn: 252, createdAt: Date.now() - 348000,
+  title: 'Move 3 due dates and email Alder & Finch', reason: 'They asked for two more weeks on the March invoices.',
+  columns: { ref: 'Invoice', about: 'For', note: 'Amount' },
+  changes: [
+    { id: 'INV-2041', about: 'Oak shelving', note: '£1,240.00', field: 'Due date', before: '14 Mar', after: '28 Mar' },
+    { id: 'INV-2047', about: 'Fitting, two days', note: '£680.00', field: 'Due date', before: '18 Mar', after: '1 Apr' },
+    { id: 'INV-2052', about: 'Delivery', note: '£95.00', field: 'Due date', before: '21 Mar', after: '4 Apr' },
+  ],
+  messages: [{ to: 'accounts@example.com', subject: 'New due dates for your March invoices', body: 'Hello, we have moved the three open invoices back by two weeks. The amounts are unchanged. The first is now due on 28 March.' }],
+  calls: [{ tool: 'update_due_date', arguments: { invoices: ['INV-2041', 'INV-2047', 'INV-2052'], days: 14 } }, { tool: 'send_email', arguments: { to: 'accounts@example.com', template: 'due-date-moved' } }],
+  always: { covers: 'moving a due date by up to 14 days, for Alder & Finch only, until 30 June. Emails would still ask.' },
+});
+const stage = document.getElementById('stage');
+const later = () => new Promise((done) => setTimeout(done, 700));
+stage.piece = mount(stage, { request: request(), decide: async () => { await later(); return { ok: true, message: 'Sample only: no invoice was touched and no email sent.' }; } });
+document.getElementById('move').onclick = () => stage.piece.setCurrent({ 'INV-2047': '25 Mar' });
+document.getElementById('reset').onclick = () => stage.piece.update({ request: request() });
+</script>
+</body>
+</html>
