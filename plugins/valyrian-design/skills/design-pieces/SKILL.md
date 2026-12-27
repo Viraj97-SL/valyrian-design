@@ -1,10 +1,10 @@
 ---
 name: design-pieces
-description: Single interactive 3D pieces for websites that look and move like real objects, including buttons, navigation, cards, inputs, loaders, text effects, backgrounds and 3D objects such as a wax seal you stamp, a lantern theme switch, a swinging keyring menu and a glass potion loader. Each has a live demo, source, a React wrapper and a ready prompt. Use this skill when the user wants one memorable component, a 3D or tactile button, loader, card or background, a WebGL object, or something that feels physical, magical or premium.
+description: Single interactive parts for websites that look and move like real objects, including buttons, menus, cards, inputs, search, loaders, bento grids, marquees, timelines, maps and text effects, and a kit for AI products with a streaming chat answer, a message box with cost and context, sources a reader can check, an agent run timeline, an approval gate, a memory panel and blind comparison of two answers. Each has a live demo, source, a React wrapper and a ready prompt. Use this skill when the user wants one memorable component, a 3D or tactile button, card, loader or background, a WebGL object, a big menu, forgiving search, a timeline or map, or an interface for a chatbot, assistant, RAG or agent.
 license: MIT
 compatibility: Browser components using WebGL. Framework-free modules with React wrappers. Demos need a local web server.
 metadata:
-  version: "0.9.0"
+  version: "0.10.0"
 ---
 
 # Pieces

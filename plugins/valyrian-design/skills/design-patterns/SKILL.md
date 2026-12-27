@@ -4,7 +4,7 @@ description: Working, dependency-free page parts to build from, including hero s
 license: MIT
 compatibility: Plain HTML, CSS and JavaScript that can be adapted to any framework.
 metadata:
-  version: "0.9.0"
+  version: "0.10.0"
 ---
 
 # Design patterns
@@ -26,6 +26,8 @@ Each page in `assets/` works by itself. The behaviour is finished. The look belo
 | Transitions | `references/transitions.md` |
 | Components | `references/components.md`, `references/components-2.md` |
 | Finished charts, ECharts, charts for AI models | the `design-charts` skill |
+| Chat, sources, agent runs and approvals for AI products | the AI pieces in the `design-pieces` skill |
+| Emails, slide decks | the `design-email` and `design-decks` skills |
 | Simple charts without a library | `references/charts.md` |
 | More charts and dashboards | `references/charts-and-dashboards.md`, `references/charts-2.md` |
 

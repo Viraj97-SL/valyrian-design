@@ -4,7 +4,7 @@ description: Slide decks as one HTML file that also prints to PDF, with three fi
 license: MIT
 compatibility: A modern browser to show a deck. Node to build one. Playwright with Chromium to check it, write the PDF and draw charts.
 metadata:
-  version: "0.9.0"
+  version: "0.10.0"
 ---
 
 # Decks

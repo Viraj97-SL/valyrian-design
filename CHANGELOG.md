@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 0.10.0
+
+A kit for AI products, emails and slide decks. Eight films, 13 whole websites, 108 pieces and 21 charts in all.
+
+- The pieces skill now names AI interfaces, search, timelines and maps in its description, so that it is chosen when someone asks for them
 - New whole site: a course that teaches how a neural network learns, with a real one of thirteen brass dials to train, theory from zero, and the same network in Python
 - Five parts for finding the way: a menu that unfolds like a paper map, a search that corrects your typing with a red pencil, a timeline to scale, a carved relief map you can make from your own place, and contents stitched as you read
 - `design-decks`: a new skill with three finished slide decks, twenty layouts, presenter view, PDF, a checker, and a guide to showing your own project

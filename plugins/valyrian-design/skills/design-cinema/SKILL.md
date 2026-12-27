@@ -4,7 +4,7 @@ description: Makes cinematic scroll-film websites, where scrolling plays photore
 license: MIT
 compatibility: The page engine is plain JavaScript. Rendering uses Blender 5.3 as a Python module (pip install bpy, Python 3.13) or any video turned into frames with ffmpeg.
 metadata:
-  version: "0.9.0"
+  version: "0.10.0"
 ---
 
 # Scroll films
