@@ -1,0 +1,17 @@
+{
+ "id": "small-museum",
+ "title": "Skerrow Lamp House: one lamp, as long as you like",
+ "industry": "Small museum",
+ "idea": "The whole museum is one lamp: turn it, open it, and read it for a glance, a minute or ten minutes, ending in a ray you can drag through the glass.",
+ "use": "For a small museum, gallery or visitor attraction built around one exhibit, with timed entry.",
+ "sections": ["The lamp", "Turn it and read it at three depths, with a ray drawing", "Close up", "Access and floor plan", "What is on", "Timed tickets", "Footer"],
+ "adapt": [
+  "Replace the lamp with your object and re-render the turning frames from one camera. A step of 5 degrees over one repeat of its symmetry is enough.",
+  "Write the three readings: what is seen at once, how to look, and why it works.",
+  "Replace optics.js with a drawing that explains your object, and test its sums.",
+  "Set opening days, times, prices and capacity in visit.js and connect real availability.",
+  "Redraw the floor plan to scale and replace every access detail with measured ones.",
+  "Replace the name, address, events and hours. All are sample data."
+ ],
+ "prompt": "Build a one-page site for a very small museum with a single exhibit that rewards slow looking. Organise the page around that one object. The first screen shows it, large and lit like a product photograph, against a painted gallery wall in a strong colour with daylight from a window, with the headline to one side and a timed ticket button. Render the object in Blender: real glass and metal, bevels, roughness that varies, contact shadows, one warm light inside. Next, let the visitor turn the object by dragging it, with arrow keys or a slider, using pre-rendered frames from one camera, and open part of it. Beside it offer three readings chosen by the visitor: a glance, a minute, ten minutes. The longest reading explains how the object works in plain words first and then with a drawing the visitor can move, computed in the page from the real rule and covered by tests. State no history or figure you have not read in a source. Then a very close picture, access information a visitor can act on with a floor plan to scale, what is on by date with pictures and large dates, and timed tickets: day, time with places left, visitor counts, total, and clear states for closed, full, past and held. Plain British English, short sentences, no hype. Mark every price, date, measurement and address as sample data. Use an open-licence display serif only at large sizes and a plain sans with an unslashed zero elsewhere. Load nothing from other servers. It must work from 320 px wide, with a keyboard, with reduced motion and with scripts off."
+}
