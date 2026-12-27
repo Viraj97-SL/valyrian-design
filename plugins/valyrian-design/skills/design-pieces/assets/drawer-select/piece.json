@@ -1,0 +1,55 @@
+{
+  "id": "drawer-select",
+  "title": "Seed drawers",
+  "category": "Input",
+  "job": "Choose one or several from a list, short or very long",
+  "what": "Painted drawer fronts with brass label holders and pulls. Open one and the pull comes forward and the list slides out on a sheet of paper. On a phone it is the phone's own picker.",
+  "touch": "Open a drawer and type to jump. Choose several herbs. In the third drawer, type a few letters of one of 2,000 varieties.",
+  "tech": "A native select underneath, ARIA 1.2 combobox patterns over it, four baked Blender pictures; no WebGL",
+  "tags": [
+    "select",
+    "multiselect",
+    "combobox",
+    "listbox",
+    "filter",
+    "form",
+    "accessible"
+  ],
+  "files": [
+    "drawer-select.js",
+    "find.js",
+    "form.js",
+    "drawer-select.css",
+    "demo.css",
+    "cabinet.webp",
+    "front.webp",
+    "holder.webp",
+    "pull.webp",
+    "sheet.webp",
+    "figtree.woff2",
+    "figtree-OFL.txt"
+  ],
+  "size_kb": 0,
+  "sample": {
+    "id": "vegetable",
+    "name": "vegetable",
+    "label": "Vegetable",
+    "required": true,
+    "requiredWords": "Choose a vegetable.",
+    "options": [
+      "Beetroot",
+      "Broad bean",
+      "Climbing bean",
+      "Courgette",
+      "Kale",
+      "Leek",
+      {
+        "value": "Parsnip",
+        "label": "Parsnip, sold out",
+        "disabled": true
+      },
+      "Radish"
+    ]
+  },
+  "prompt": "Build a single and multiple select as the drawer of a seed cabinet. The value lives in a native select with a label, help, error, required, disabled, and read-only by disabling it and adding hidden inputs; without JavaScript that select is the whole field, and on touch screens (pointer coarse) it stays in charge, styled into the drawer, so the phone's own picker opens. For mouse and keyboard add the ARIA 1.2 combobox: a select-only version with arrows, Home, End, Page keys, type-ahead, Enter, Space, Escape and Tab, and a version you can type into that filters ignoring accents and capitals; the listbox is multiselectable for multiple, with a maximum, and chosen items appear as paper tags with their own Remove buttons. Keep aria-activedescendant on the box, say matches and choices politely, stay smooth with 2,000 options, and flip the list upwards when there is no room below. The look: a sage painted cabinet in window light, a drawer front with a bevel, a brass label holder with a cream card, a brass cup pull, all baked as still pictures with their own contact shadows; on opening, the pull comes 6 px forward and a paper sheet slides out. Reduced motion shows the list at once."
+}

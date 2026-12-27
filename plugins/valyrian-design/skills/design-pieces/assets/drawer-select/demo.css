@@ -1,0 +1,14 @@
+/* The demo stage only: a painted cabinet. */
+@font-face{font-family:vf-figtree;src:url(./figtree.woff2) format('woff2');font-weight:300 900;font-display:swap}
+*{box-sizing:border-box}
+html{background:#53634f url(./cabinet.webp) center/cover fixed}
+body{margin:0;font:16px/1.45 vf-figtree,system-ui,sans-serif;color:#22201c}
+main{overflow:clip;min-height:100vh;display:grid;align-content:start;justify-items:center;padding:clamp(28px,8vh,90px) 30px 40px}
+h1,.note{color:#fff;text-align:center;margin:0}h1{font-size:clamp(24px,4vw,34px);line-height:1.15}.note{font-weight:600;margin:6px 0 34px}
+form{width:min(100%,1120px);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:52px;align-items:start}
+.ds>.vf-label,.ds>.vf-help{color:#fff;margin-bottom:28px}.ds>.vf-help{margin:-24px 0 28px}
+.ds>.vf-err,.vf-sum{background:#fff6f2;border-radius:6px;padding:4px 10px;margin-top:28px}
+.vf-sum{margin:0 0 16px}
+.go{grid-column:1/-1;justify-self:center;font:inherit;font-weight:700;min-height:48px;padding:0 24px;border:0;border-radius:8px;background:#f1e6c8;box-shadow:0 2px 0 #8a7b52,2px 6px 10px -3px rgb(0 0 0/.6);color:#22201c;cursor:pointer;margin-top:10px}
+.go:focus-visible{outline:2.5px solid #a9c8ff;outline-offset:3px}
+.out{grid-column:1/-1;color:#fff;text-align:center;font-weight:700;margin:-30px 0 0;min-height:1.4em;overflow-wrap:anywhere}
