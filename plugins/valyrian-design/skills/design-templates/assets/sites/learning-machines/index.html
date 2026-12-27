@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thirteen Dials: learn how a neural network learns</title>
+<meta name="description" content="A course from zero. Train a small neural network in the page and see every number move. Sample site.">
+<link rel="stylesheet" href="style.css">
+<style>@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<div class="hero">
+  <header class="bar">
+    <a class="name" href="index.html">Thirteen Dials</a>
+    <nav aria-label="Main"><a href="#try">One dial</a><a href="#course">The course</a><a href="#price">Price</a><a href="lesson.html">Lesson 1</a></nav>
+  </header>
+  <div class="stage">
+    <picture>
+      <source id="narrow" media="(max-width:1100px), (max-aspect-ratio:7/5)" srcset="images/hero-phone.webp" width="800" height="720">
+      <img src="images/hero.webp" srcset="images/hero-s.webp 1100w, images/hero.webp 1920w" sizes="100vw" width="1920" height="1080" fetchpriority="high"
+        alt="A neural network built as a brass instrument on a green bench: two brass posts, rope cords, thirteen dials and four glass lamps.">
+    </picture>
+    <svg id="live" aria-hidden="true"></svg>
+  </div>
+  <div class="words">
+    <h1>Watch a machine learn.</h1>
+    <p class="lead">These thirteen dials are a neural network. It has to tell blue beads from red ones by where they lie. Press the button and watch it find out.</p>
+    <div class="row">
+      <button class="btn" id="hero-train" type="button" hidden>Train it</button>
+      <button class="btn quiet" id="hero-again" type="button" hidden>New start</button>
+    </div>
+    <p class="status" id="hero-status" role="status"></p>
+    <p class="note"><a href="lesson.html">Start lesson 1</a>: free, no account, about 35 minutes.</p>
+  </div>
+</div>
+<main id="main">
+<section class="one" id="try">
+  <div class="wrap split">
+    <div>
+      <h2>Start with one dial</h2>
+      <p>This machine has a single number, <var>w</var>. Give it an input <var>x</var> and it answers with a chance between 0 and 1. It has eight examples to get right.</p>
+      <p>The curve shows how wrong it is for every setting of the dial. Lower is better. Move the dial, or ask it to step downhill on its own.</p>
+    </div>
+    <div class="rig">
+      <svg id="curve" viewBox="0 0 600 300" role="img" aria-label="How wrong the machine is for each setting of the dial. The curve falls to its lowest point near w = 1 and then rises."></svg>
+      <label for="w">The dial, <var>w</var></label>
+      <input id="w" type="range" min="-4" max="6" step="0.01" value="-3">
+      <div class="read">
+        <span>w <b id="o-w"></b></span><span>loss <b id="o-loss"></b></span><span>slope <b id="o-slope"></b></span>
+      </div>
+      <div class="row"><button class="btn" id="go" type="button">Step downhill</button><button class="btn quiet" id="back" type="button">Put it back</button></div>
+      <p class="say" id="say" role="status"></p>
+      <noscript><p>The dial needs JavaScript. The lesson reads fully without it.</p></noscript>
+    </div>
+  </div>
+</section>
+<section class="close">
+  <img src="images/macro.webp" srcset="images/macro-s.webp 640w, images/macro.webp 1100w" sizes="(max-width:860px) 100vw, 50vw" width="1100" height="1100" loading="lazy"
+    alt="Close view of three brass dials with ivory faces, their needles pointing at different values.">
+  <div>
+    <h2>Every number on show</h2>
+    <p>Large models have so many numbers that nobody can look at them. Ours has thirteen, so you can look at every one.</p>
+    <p>In the lesson, choose any dial and you see its value, its slope and the next change it will make. Nothing is hidden behind a library call. The sums are the same ones, only fewer.</p>
+    <p><a href="lesson.html#bench">Go to the bench</a></p>
+  </div>
+</section>
+<section id="course">
+  <div class="wrap">
+    <h2>Six lessons, from zero</h2>
+    <ol class="lessons">
+      <li><span class="n">1</span><h3>Thirteen dials</h3><p>A problem a straight line cannot solve. Weights, loss, slopes, and a network you train.</p><a class="state" href="lesson.html">Open now</a></li>
+      <li><span class="n">2</span><h3>The chain rule, slowly</h3><p>Where every slope comes from, one link at a time, checked by hand.</p><span class="state planned">Planned (sample)</span></li>
+      <li><span class="n">3</span><h3>Step size</h3><p>Why small steps crawl and large steps jump about.</p><span class="state planned">Planned (sample)</span></li>
+      <li><span class="n">4</span><h3>Learning too much</h3><p>When a network memorises its examples, and how to catch it.</p><span class="state planned">Planned (sample)</span></li>
+      <li><span class="n">5</span><h3>More dials</h3><p>Layers, width and what they buy you.</p><span class="state planned">Planned (sample)</span></li>
+      <li><span class="n">6</span><h3>Your own data</h3><p>Write the same network in Python and train it on a table you choose.</p><span class="state planned">Planned (sample)</span></li>
+    </ol>
+  </div>
+</section>
+<div class="beads">
+  <figure><img src="images/tray.webp" srcset="images/tray-s.webp 720w, images/tray.webp 1440w" sizes="(max-width:860px) 100vw, 58vw" width="1440" height="1080" loading="lazy"
+    alt="A wooden tray seen at an angle: blue glass beads gathered in the middle and red beads in a ring round them."></figure>
+  <div>
+    <h2>The first problem fits on a tray</h2>
+    <p>Blue beads sit in the middle and red beads round the edge. Given only where a bead is, say what colour it is.</p>
+    <p>No straight line can do it. Three small units working together can, and you will see how they share the job.</p>
+  </div>
+</div>
+<section class="join" id="price">
+  <div class="wrap">
+    <h2>Lesson 1 is free</h2>
+    <dl>
+      <div><dt>What you need</dt><dd>School maths: multiplying, adding and reading a graph. The course explains the rest.</dd></div>
+      <div><dt>Time</dt><dd>About 35 minutes for lesson 1 (sample estimate). Stop and come back whenever you like.</dd></div>
+      <div><dt>Price</dt><dd>Lesson 1 costs nothing. Lessons 2 to 6 would be £36, paid once (sample price).</dd></div>
+      <div><dt>Changing your mind</dt><dd>A full refund within 30 days, with no questions (sample terms).</dd></div>
+    </dl>
+    <a class="btn" href="lesson.html">Start lesson 1</a>
+    <p class="ui after">It opens straight away. No email, no card.</p>
+  </div>
+</section>
+</main>
+<footer>
+  <div class="wrap">
+    <div><p><b>Thirteen Dials</b></p><p>A sample site for an invented course. Prices, times, terms and lesson titles are sample data. Nothing is sent or stored.</p></div>
+    <div><p><a href="lesson.html">Lesson 1</a></p><p><a href="#course">All lessons</a></p></div>
+    <div><p>hello@example.com</p><p>Questions are answered on weekdays (sample).</p></div>
+  </div>
+</footer>
+<script src="net.js"></script>
+<script src="board.js"></script>
+<script src="hero-map.js"></script>
+<script src="front.js"></script>
+</body>
+</html>

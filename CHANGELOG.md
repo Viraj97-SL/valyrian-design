@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- New whole site: a course that teaches how a neural network learns, with a real one of thirteen brass dials to train, theory from zero, and the same network in Python
 - Five parts for finding the way: a menu that unfolds like a paper map, a search that corrects your typing with a red pencil, a timeline to scale, a carved relief map you can make from your own place, and contents stitched as you read
 - `design-decks`: a new skill with three finished slide decks, twenty layouts, presenter view, PDF, a checker, and a guide to showing your own project
 - Three more parts for AI products, and a small chat that joins them: a streaming answer that does not jump and never reads HTML from a model, a message box that shows cost and room before you send, and a blind comparison of two answers that waits for enough verdicts
