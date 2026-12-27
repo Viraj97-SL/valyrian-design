@@ -82,7 +82,12 @@ def show(o,on): o.hide_render=not on; o.hide_viewport=not on
 
 # ---------------- cloth: dye and silk in one material ----------------
 ABSORB=(.035,2.6,3.6)                                    # how strongly the dye takes each colour
-SILK=(.36,.006,.004)
+SILK=(.36,.006,.004)                                     # madder, the colour of the film
+# the six dyes on the page: silk colour, shine tint, and the colour of the bead. --dye NAME renders the last picture again in it.
+DYES={'madder':None,'cochineal':((.27,.004,.052),(1,.36,.55),(.9,.03,.25)),'weld':((.56,.30,.006),(1,.82,.34),(.95,.55,.02)),
+      'woad':((.010,.085,.25),(.40,.66,1),(.03,.30,.85)),'logwood':((.070,.010,.115),(.66,.46,1),(.30,.04,.55)),'walnut':((.085,.036,.015),(1,.72,.50),(.50,.18,.04))}
+DYE=DYES[arg('dye','madder')]
+if DYE: SILK=DYE[0]
 def cloth_mat():
     g=G('cloth',False)
     dens=g.attr('dens'); m=g.attr('mix')
@@ -101,6 +106,7 @@ def cloth_mat():
     hgt=g.math('MULTIPLY_ADD',weave,.25,slub.outputs[0])
     bu=g.n('Bump'); g.l(hgt,bu.inputs['Height']); bu.inputs['Distance'].default_value=.0022
     g.l(g.value('WEAVE',.2),bu.inputs['Strength']); g.l(bu.outputs[0],b.inputs['Normal'])
+    if DYE: g.set(Sheen_Tint=(*DYE[1],1),Specular_Tint=(*DYE[1],1))
     g.l(g.mix(m,tr.outputs[0],b.outputs[0]),g.out.inputs[0])
     return g
 CL=cloth_mat()
@@ -238,8 +244,8 @@ for k in range(3):
 # ---------------- the drop, which stays: falling drop, head of the ribbon, glass bead on the hem ----------------
 def bead_mat():
     g=G('bead'); g.set(Base_Color=(1,.55,.50,1),Roughness=.012,IOR=1.40,Transmission_Weight=1.0)
-    va=g.n('VolumeAbsorption'); va.inputs['Color'].default_value=(.93,.035,.008,1); g.l(g.value('DENS',140),va.inputs['Density']); g.l(va.outputs[0],g.out.inputs['Volume'])
-    em=g.value('GLOWIN',.0); g.set(Emission_Color=(.55,.012,.004,1)); g.l(em,g.b.inputs['Emission Strength'])
+    va=g.n('VolumeAbsorption'); va.inputs['Color'].default_value=(*(DYE[2] if DYE else (.93,.035,.008)),1); g.l(g.value('DENS',140),va.inputs['Density']); g.l(va.outputs[0],g.out.inputs['Volume'])
+    em=g.value('GLOWIN',.0); g.set(Emission_Color=(*(SILK if DYE else (.55,.012,.004)),1)); g.l(em,g.b.inputs['Emission Strength'])
     return g
 BD=bead_mat()
 def uv_sphere(nr=48,nc=64):
