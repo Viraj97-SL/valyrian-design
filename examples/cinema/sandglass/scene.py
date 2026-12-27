@@ -25,7 +25,7 @@ sc=bpy.context.scene; sc.render.engine='CYCLES'; C=sc.cycles; C.device='CPU'; C.
 C.use_adaptive_sampling=True; C.adaptive_threshold=arg('thr',.03); C.adaptive_min_samples=arg('mins',6)
 C.use_denoising=True; C.denoiser='OPENIMAGEDENOISE'; C.max_bounces=9; C.diffuse_bounces=2; C.glossy_bounces=4
 C.transmission_bounces=9; C.transparent_max_bounces=16; C.caustics_reflective=C.caustics_refractive=False; C.sample_clamp_indirect=4
-sc.render.resolution_x,sc.render.resolution_y=W,H; sc.render.use_persistent_data=bool(arg('keep',1))
+sc.render.resolution_x,sc.render.resolution_y=W,H; sc.render.use_persistent_data=bool(arg('keep',0))           # kept data would keep the first light map too
 sc.view_settings.view_transform=arg('vt','AgX'); sc.view_settings.look=arg('look','AgX - Medium High Contrast'); sc.view_settings.exposure=arg('ex',0.)
 
 # ---------- small helpers ----------
@@ -128,14 +128,15 @@ def grid(n,m):
 
 # ---------- places ----------
 BOT=np.array((3.0,3.0,0.0))            # where the bottle stands, on the stone
-HERO=np.array((-3.2,-13.0))            # where the first grain lies
+HERO=np.array((-3.2,-17.0))            # where the first grain lies
 SUND=Vector((.66,.58,.37)).normalized()
+SUN0=SUND.copy(); SUN1=Vector((.36,.90,.25)).normalized()      # at the end the sun sinks behind the bottle, to one side
 SUNC=(1.0,.62,.32); SUNP=arg('sun',6.4)
 
 # ---------- the ground ----------
 def stone_mask(x,y):
     """1 on the stone and close round it, so the sand can dip under it"""
-    d=(np.abs((x-3.5)/12.)**2.6+np.abs((y-4.5)/8.8)**2.6)**(1/2.6)
+    d=(np.abs((x-3.5)/12.)**2.6+np.abs((y-1.0)/11.2)**2.6)**(1/2.6)
     return nsmooth((1.35-d)/.35)
 def ripple(x,y):
     P=np.stack([x*.09,y*.09,0*x],-1).reshape(-1,3); warp=(fbm(P,3,3)*1.6).reshape(x.shape)
@@ -235,7 +236,7 @@ def sky():
     tc=g.n('TexCoord').outputs['Generated']; q=g.n('SeparateXYZ'); g.l(tc,q.inputs[0]); z=q.outputs[2]
     col=g.ramp(z,[(0.,(.55,.27,.21)),(.028,(.93,.47,.29)),(.07,(.72,.32,.29)),(.14,(.34,.19,.26)),(.27,(.09,.24,.34)),(.55,(.045,.25,.33)),(1.,(.030,.20,.28))])
     col=g.mix(g.fit(z,-.02,.0),(.22,.11,.065),col)
-    dt=g.n('VectorMath',operation='DOT_PRODUCT'); g.l(tc,dt.inputs[0]); dt.inputs[1].default_value=SUND
+    dt=g.n('VectorMath',operation='DOT_PRODUCT'); g.l(tc,dt.inputs[0]); dt.inputs[1].default_value=SUND; dt.name='sundot'
     glow=g.math('POWER',g.math('MAXIMUM',dt.outputs['Value'],0.),5.)
     col=g.mix(g.math('MULTIPLY',glow,.85),col,(1.5,.72,.30))
     # thin high cloud, lit from below
@@ -244,6 +245,7 @@ def sky():
     col=g.mix(g.math('MULTIPLY',cl,.7),col,(1.05,.50,.36))
     b=g.n('Background'); g.l(col,b.inputs[0]); b.inputs[1].default_value=arg('sky',.95); o=g.n('OutputWorld'); g.l(b.outputs[0],o.inputs[0])
 sky()
+SKYDOT=sc.world.node_tree.nodes['sundot']
 # soft light from the front left, as a photographer's board would give, and a narrow strip for the edge of the glass
 BOUNCE=area('bounce',(HERO[0]+2.6,HERO[1]-2.4,HZ+1.3),(HERO[0],HERO[1],HZ),2.2,1.6,38.,(1.,.66,.36))
 FILL=area('fill',(-30,-22,22),(3,3,5),24,30,2600,(.95,.86,.78))
@@ -252,23 +254,23 @@ KICK=area('kick',(22,9,9),(3,3,5),3,18,1100,(1.,.70,.42))
 LINE=area('line',(21,-20,11),(3,3,6),1.6,24,650,(1.,.93,.85))
 
 # ---------- the stone ----------
-CA=26.; CO=np.array((5.,5.))          # the light map: size, and how far it sits from the bottle towards the camera and left
+CA=30.; CO=np.array((3.,8.))          # the light map: size, and how far it sits from the bottle towards the camera and left
 def stone():
     m,n=150,420; R=np.random.default_rng(2)
     th=np.arange(n)*2*np.pi/n
     cx,sx=np.cos(th),np.sin(th)
-    e=2/3.2; X=np.sign(cx)*np.abs(cx)**e*11.6; Y=np.sign(sx)*np.abs(sx)**e*8.4
+    e=2/3.2; X=np.sign(cx)*np.abs(cx)**e*11.6; Y=np.sign(sx)*np.abs(sx)**e*10.8
     wob=1+fbm(np.stack([cx*2.1,sx*2.1,0*cx],1),21,4)*.085+vnoise(np.stack([cx*9,sx*9,0*cx],1),22)*.018
     X=X*wob; Y=Y*wob
     prof=[(f,0.) for f in np.linspace(0.002,.93,95)]+[(.945,-.02),(.96,-.055),(.974,-.11),(.986,-.19),(.994,-.30),(1.0,-.46),(1.004,-.7),(1.0,-1.0),(.99,-1.4),(.975,-1.8),(.95,-2.3)]
     V=[]
     for k,(f,z) in enumerate(prof):
-        x=3.5+X*f; y=4.5+Y*f; P=np.stack([x*.33,y*.33,0*x+z*.6],1)
+        x=3.5+X*f; y=1.0+Y*f; P=np.stack([x*.33,y*.33,0*x+z*.6],1)
         side=nsmooth((f-.9)/.08)
         d=fbm(P,31,4)*.05+np.minimum(0,vnoise(P*4.1,33)+.35)*.07
         zz=z+d*(1-side*.3)*(1 if z<-.02 else .35)-.06
         jit=1+side*(fbm(P*1.9+5,35,3)*.028)
-        V.append(np.stack([3.5+X*f*jit,4.5+Y*f*jit,zz],1))
+        V.append(np.stack([3.5+X*f*jit,1.0+Y*f*jit,zz],1))
     V=np.concatenate(V); F=grid(len(prof),n)[:,::-1]
     g=G('stone'); P=g.pos()
     big=g.noise(P,.16,5,.62,1.1); mid=g.noise(P,.9,5,.65); fine=g.noise(P,7,3,.6); pit=g.fit(g.voro(P,2.6),.07,.19,1.,0.); pit=g.math('MULTIPLY',pit,g.fit(g.noise(P,.55,3,.6),.48,.6))
@@ -295,91 +297,88 @@ def keyshape(K,u):
     m[1:-1]=np.where(d[:-1]*d[1:]>0,2/(1/np.where(d[:-1]==0,1,d[:-1])+1/np.where(d[1:]==0,1,d[1:])),0); m[0]=d[0]; m[-1]=d[-1]
     i=np.clip(np.searchsorted(t,u,'right')-1,0,len(t)-2); h=(t[i+1]-t[i]); s=(u-t[i])/h
     return (2*s**3-3*s*s+1)*v[i]+(s**3-2*s*s+s)*h*m[i]+(-2*s**3+3*s*s)*v[i+1]+(s**3-s*s)*h*m[i+1]
-HB=10.6
-# the finished bottle: height, half width, half depth
-BZ=[0,.06,.18,.45,1.0,2.4,4.0,5.6,6.9,7.7,8.25,8.7,9.35,9.62,9.8]
-BX=[1.9,2.45,2.82,3.08,3.30,3.52,3.38,2.90,2.25,1.55,1.05,.86,.82,.98,1.00]
-BY=[1.15,1.50,1.72,1.90,2.04,2.18,2.10,1.84,1.52,1.18,.95,.86,.82,.98,1.00]
+HB=9.0
+# the finished bottle: height, half width, half depth. A thick slab base, broad shoulder, a small neck
+BZ=[0,.07,.22,.7,2.0,4.0,5.6,6.35,6.75,7.0,7.25,7.55,8.0,8.6,8.8,9.0]
+BX=[2.90,3.22,3.40,3.48,3.50,3.42,3.20,2.80,2.15,1.40,.82,.62,.60,.60,.72,.72]
+BY=[1.30,1.52,1.64,1.70,1.72,1.68,1.55,1.36,1.10,.86,.68,.62,.60,.60,.72,.72]
 def final_rings():
     u=np.linspace(0,1,NR)
-    # more rings where the outline turns quickly
     s=np.r_[0,np.cumsum(np.hypot(np.diff(BZ),np.diff(BX)))]; s/=s[-1]
-    z=np.interp(u,s,BZ); return z,keyshape(np.c_[BZ,BX],z),keyshape(np.c_[BZ,BY],z)
+    z=np.interp(u,s,BZ); return z,np.interp(z,BZ,BX),np.interp(z,BZ,BY)
 FZ,FX,FY=final_rings()
 def gather_rings(kind):
     """the hot glass before it is a bottle: a ball, then a long drop, then a full belly"""
     u=np.linspace(0,1,NR); a=np.pi*(u*.998+.001)
     if kind=='ball': z=8.6-2.35*np.cos(a); r=2.35*np.sin(a); return z,r,r.copy()
     if kind=='drop':
-        z=2.2+u*10.2; r=keyshape([(0,0.05),(.05,.95),(.16,1.85),(.30,2.05),(.48,1.55),(.68,.85),(.84,.62),(.95,.55),(1,.05)],u); return z,r,r.copy()
-    z=.05+u*10.3; x=keyshape([(0,.3),(.04,2.2),(.15,3.5),(.35,3.95),(.55,3.35),(.72,2.0),(.82,1.15),(.94,.92),(1,.9)],u)
-    y=keyshape([(0,.3),(.04,1.9),(.15,2.9),(.35,3.15),(.55,2.7),(.72,1.75),(.82,1.1),(.94,.92),(1,.9)],u); return z,x,y
+        z=2.0+u*9.6; r=keyshape([(0,0.05),(.05,.95),(.16,1.85),(.30,2.05),(.48,1.55),(.68,.85),(.84,.62),(.95,.55),(1,.05)],u); return z,r,r.copy()
+    z=.05+u*9.3; x=keyshape([(0,.3),(.04,2.4),(.15,3.5),(.35,3.8),(.58,3.2),(.74,1.9),(.83,1.0),(.94,.66),(1,.66)],u)
+    y=keyshape([(0,.3),(.04,1.6),(.15,2.3),(.35,2.5),(.58,2.1),(.74,1.35),(.83,.85),(.94,.66),(1,.66)],u); return z,x,y
 SHAPES=[gather_rings('ball'),gather_rings('drop'),gather_rings('belly'),(FZ,FX,FY)]
 def shape_at(m):
     """m from 0 (ball) to 3 (bottle)"""
     i=min(2,int(m)); f=smooth(m-i)*.6+(m-i)*.4; a,b=SHAPES[i],SHAPES[i+1]
     return tuple(a[k]*(1-f)+b[k]*f for k in range(3))
-def cross(rx,ry,sharp,twist):
-    """a ring that is half ellipse, half lens, so the two sides meet in a soft ridge that turns as it climbs, like a dune crest"""
-    t=np.arange(NS)*2*np.pi/NS; c,s=np.cos(t),np.sin(t)
-    e=1.0+sharp*.55
-    x=np.sign(c)*np.abs(c)**(1/1.0)*rx[:,None]
-    y=np.sign(s)*np.abs(s)**(e)*ry[:,None]
-    a=twist[:,None]; return x*np.cos(a)-y*np.sin(a), x*np.sin(a)+y*np.cos(a)
+def ring_xyz(z,rx,ry,facet,spin):
+    """rings of the glass. facet 0 is round, 1 is cut: two broad faces, narrow sides and four chamfers"""
+    t=np.arange(NS)*2*np.pi/NS; c,s=np.cos(t),np.sin(t); k=26.
+    cut=(np.abs(c)**k+np.abs(s)**k+((np.abs(c)+np.abs(s))/1.56)**k)**(-1/k)
+    f=facet*(1-nsmooth((z-6.9)/.5))[:,None]                      # the neck stays round
+    R=1+(cut-1)[None]*f
+    X=c[None]*R*rx[:,None]; Y=s[None]*R*ry[:,None]; Z=np.repeat(z[:,None],NS,1)
+    # the shoulder: higher on the left, falling to the right, like the back of a dune
+    b=nsmooth((z-1.6)/4.6)*(1-nsmooth((z-6.3)/1.25))
+    Z=Z-.95*facet*np.clip(X/3.4,-1,1)*b[:,None]
+    a=spin; return np.stack([X*math.cos(a)-Y*math.sin(a), X*math.sin(a)+Y*math.cos(a), Z],-1)
+WALL,FLOOR=.36,1.75
+def inner_rings(m,facet,spin,shrink=0.):
+    z,x,y=shape_at(m); zi=np.linspace(FLOOR,HB,90); k=np.argsort(z)
+    xi=np.interp(zi,z[k],x[k])-WALL-shrink; yi=np.interp(zi,z[k],y[k])-WALL-shrink
+    nk=nsmooth((zi-7.0)/.6); xi=xi*(1-nk)+(.40-shrink)*nk; yi=yi*(1-nk)+(.40-shrink)*nk
+    base=nsmooth((zi-FLOOR)/.5)**.4; xi=np.maximum(.02,xi*(.6+.4*base)); yi=np.maximum(.02,yi*(.6+.4*base))
+    return ring_xyz(zi,xi,yi,facet,spin)
 def body(m,heat,spin,cavity,p):
-    z,rx,ry=shape_at(m)
-    lens=step(m,1.6,3.)
-    tw=np.radians(-8+24*(z/HB))*lens+spin
-    X,Y=cross(rx,ry,lens,tw); Z=np.repeat(z[:,None],NS,1)
-    O=np.stack([X,Y,Z],-1).reshape(-1,3)
-    wob=heat**1.5*(1-step(m,2.2,2.9))
+    z,rx,ry=shape_at(m); facet=step(m,2.35,3.)
+    O=ring_xyz(z,rx,ry,facet,spin).reshape(-1,3)
+    wob=heat*(1-step(m,2.2,2.95))
     if wob>.003:
-        q=O*.55+np.array((0,0,-p*26)); n=fbm(q,61,2); O=O+(O-np.stack([0*O[:,0],0*O[:,0],O[:,2]],1))*(n*.16*wob)[:,None]
-        O[:,2]+=vnoise(q*.8+7,63)*.16*wob
+        q=O*.30+np.array((0,0,-p*14)); n=vnoise(q,61); O=O+(O*np.array((1,1,0)))*(n*.11*wob)[:,None]; O[:,2]+=vnoise(q+7,63)*.12*wob
     Or=O.reshape(NR,NS,3)
-    V=[Or.reshape(-1,3)]; F=[grid(NR,NS)]; off=NR*NS
-    def cap(ring,z0,start,flip):
+    V=[Or.reshape(-1,3)]; F=[grid(NR,NS)]; off=NR*NS; tris=[]
+    def cap(ring,start,flip):
         nonlocal off
-        c=ring.mean(0); c[2]=z0; V.append(c[None]); i=np.arange(NS); j=(i+1)%NS
+        V.append(ring.mean(0)[None]); i=np.arange(NS); j=(i+1)%NS
         tri=np.stack([np.full(NS,off),start+j,start+i],1); off+=1
         return tri[:,::-1] if flip else tri
-    tris=[cap(Or[0],Or[0,:,2].mean(),0,False)]
+    tris.append(cap(Or[0],0,False))
     if cavity>.02:
-        zz,xx,yy=shape_at(m)
-        lo,hi=1.15,9.8
-        zi=np.linspace(lo,hi,70); wall=.30
-        xi=np.interp(zi,zz,xx)-wall; yi=np.interp(zi,zz,yy)-wall
-        nk=nsmooth((zi-7.6)/1.2); xi=xi*(1-nk)+.50*nk; yi=yi*(1-nk)+.50*nk
-        base=nsmooth((zi-lo)/.9)**.35; xi=np.maximum(.02,xi*(.35+.65*base)); yi=np.maximum(.02,yi*(.35+.65*base))
-        twi=np.radians(-8+24*(zi/HB))*lens+spin
-        xI,yI=cross(xi,yi,lens,twi)
-        Iv=np.stack([xI,yI,np.repeat(zi[:,None],NS,1)],-1)
+        Iv=inner_rings(m,facet,spin)
         if cavity<.999:
-            ctr=np.array((0,0,z.mean())); Iv=ctr+(Iv-ctr)*cavity
-        start=off; V.append(Iv.reshape(-1,3)); F.append(grid(70,NS)[:,::-1]+start); off+=70*NS
-        # the lip joins the two skins
-        i=np.arange(NS); j=(i+1)%NS; to=(NR-1)*NS; ti_=start+69*NS
-        if cavity>=.999: F.append(np.stack([to+i,to+j,ti_+j,ti_+i],1))
-        tris.append(cap(Iv[0],Iv[0,:,2].mean(),start,True))
-        if cavity<.999:
-            tris.append(cap(Or[-1],Or[-1,:,2].mean(),to,True)); tris.append(cap(Iv[-1],Iv[-1,:,2].mean(),ti_,False))
-    else:
-        tris.append(cap(Or[-1],Or[-1,:,2].mean(),(NR-1)*NS,True))
+            ctr=np.array((0,0,Iv[...,2].mean())); Iv=ctr+(Iv-ctr)*cavity
+        ni=len(Iv); start=off; V.append(Iv.reshape(-1,3)); F.append(grid(ni,NS)[:,::-1]+start); off+=ni*NS
+        i=np.arange(NS); j=(i+1)%NS; to=(NR-1)*NS; ti_=start+(ni-1)*NS
+        if cavity>=.999: F.append(np.stack([to+i,to+j,ti_+j,ti_+i],1))       # the lip joins the two skins
+        tris.append(cap(Iv[0],start,True))
+        if cavity<.999: tris.append(cap(Or[-1],to,True)); tris.append(cap(Iv[-1],ti_,False))
+    else: tris.append(cap(Or[-1],(NR-1)*NS,True))
     V=np.concatenate(V)
-    me=bpy.data.meshes.new('b'); quads=np.concatenate(F); T=np.concatenate(tris)
-    faces=quads.tolist()+T.tolist(); me.from_pydata(V.tolist(),[],faces); me.update()
-    me.polygons.foreach_set('use_smooth',np.ones(len(me.polygons),bool)); me.set_sharp_from_angle(angle=math.radians(50))
+    me=bpy.data.meshes.new('b'); faces=np.concatenate(F).tolist()+np.concatenate(tris).tolist(); me.from_pydata(V.tolist(),[],faces); me.update()
+    me.polygons.foreach_set('use_smooth',np.ones(len(me.polygons),bool)); me.set_sharp_from_angle(angle=math.radians(24 if facet>.6 else 55))
     return me
 def glass_material():
-    """clear glass that can also be hot. heat 1 is molten orange, 0 is colourless"""
+    """clear glass that can also be hot. heat 1 is molten, 0 is colourless"""
     g=G('glass'); heat=g.n('Value'); heat.name='heat'; h=heat.outputs[0]; o=g.obj()
-    n=g.noise(o,.42,5,.62,1.0); lw=g.n('LayerWeight'); lw.inputs[0].default_value=.55
-    # hotter in the middle of the mass, cooler at the skin and edges
-    T=g.math('MULTIPLY',h,g.math('ADD',.34,g.math('ADD',g.math('MULTIPLY',g.math('SUBTRACT',n,.5),2.1),g.math('MULTIPLY',g.math('SUBTRACT',1.,lw.outputs['Facing']),.55))),clamp=True)
-    g.put('Base Color',g.mix(g.fit(h,0.,.7),g.mix(g.fit(h,0.,.3),(.985,.99,.985),(1.,.55,.10)),(.55,.09,.004)))
-    g.put('Roughness',g.fit(h,0.,1.,0.,.07)); g.set(IOR=1.52); g.put('Transmission Weight',g.fit(h,.15,.9,1.,.12))
-    g.put('Emission Color',g.ramp(T,[(.0,(.06,.002,.0)),(.30,(.28,.018,.0)),(.55,(.75,.10,.0)),(.80,(1.0,.27,.003)),(1.,(1.0,.55,.03))]))
-    g.put('Emission Strength',g.math('MULTIPLY',g.math('POWER',T,1.7),2.1))
+    lw=g.n('LayerWeight'); lw.inputs[0].default_value=.5
+    core=g.math('SUBTRACT',1.,lw.outputs['Facing'],clamp=True)           # looking into the middle is looking through the most glass
+    soft=g.math('MULTIPLY',g.math('SUBTRACT',g.noise(o,.16,0,.3),.5),.22)
+    key=g.math('MULTIPLY',g.math('ADD',core,soft),g.math('ADD',.30,g.math('MULTIPLY',h,.70)),clamp=True)
+    g.put('Base Color',g.mix(g.fit(h,0.,.85),(.985,.99,.985),(.24,.045,.0)))
+    g.set(Roughness=.012,IOR=1.52); g.put('Transmission Weight',g.fit(h,.1,1.,1.,.16))
+    g.put('Emission Color',g.ramp(g.math('MULTIPLY',key,key),[(0.,(.06,.0,.0)),(.14,(.30,.008,.0)),(.36,(.85,.10,.0)),(.60,(1.0,.27,.0)),(.82,(1.0,.47,.008)),(1.,(1.0,.70,.07))]))
+    seen=g.n('LightPath').outputs['Is Camera Ray']                        # the glow is counted once, at the skin the eye meets
+    glow=g.math('ADD',.16,g.math('ADD',g.math('MULTIPLY',g.math('POWER',core,3.),1.0),g.math('MULTIPLY',g.math('POWER',core,9.),4.5)))
+    g.put('Emission Strength',g.math('MULTIPLY',seen,g.math('MULTIPLY',g.math('POWER',h,1.2),glow)))
     return g.m
 GLASS=glass_material()
 bottle=ob('bottle',bpy.data.meshes.new('b'),tuple(BOT))
@@ -389,33 +388,28 @@ shell.visible_camera=shell.visible_diffuse=shell.visible_glossy=shell.visible_tr
 g=G('scent'); g.set(Base_Color=(1,1,1),Roughness=0.,IOR=1.36,Transmission_Weight=1.)
 va=g.n('VolumeAbsorption'); va.inputs['Color'].default_value=(.95,.66,.17,1); va.inputs['Density'].default_value=arg('dens',.55); g.l(va.outputs[0],g.out.inputs['Volume']); SCENT=g
 liquid=ob('liquid',bpy.data.meshes.new('l'),tuple(BOT))
-LO,FULL=1.16,6.7
+LO,FULL=FLOOR+.02,6.0
 def liquid_mesh(level):
-    zi=np.linspace(1.15,level,48); xi=np.interp(zi,FZ,FX)-.292; yi=np.interp(zi,FZ,FY)-.292
-    base=nsmooth((zi-1.15)/.9)**.35; xi*=(.35+.65*base); yi*=(.35+.65*base)
-    tw=np.radians(-8+24*(zi/HB))
-    # the surface, with the small rise where it meets the glass
-    k=np.linspace(.985,.02,14); zt=level+.10*np.exp(-(1-k)/.07)
-    rz=np.r_[zi,zt]; rx=np.r_[xi,xi[-1]*k]; ry=np.r_[yi,yi[-1]*k]; t=np.r_[tw,np.full(14,tw[-1])]
-    X,Y=cross(rx,ry,1.,t); V=np.stack([X,Y,np.repeat(rz[:,None],NS,1)],-1).reshape(-1,3); nr=len(rz)
-    i=np.arange(NS); j=(i+1)%NS; n0=len(V); V=np.r_[V,[[0,0,1.15],[0,0,level]]]
-    faces=grid(nr,NS).tolist()+np.stack([np.full(NS,n0),j,i],1).tolist()+np.stack([np.full(NS,n0+1),(nr-1)*NS+i,(nr-1)*NS+j],1).tolist()
-    me=bpy.data.meshes.new('l'); me.from_pydata(V.tolist(),[],faces); me.update(); me.polygons.foreach_set('use_smooth',np.ones(len(me.polygons),bool)); me.set_sharp_from_angle(angle=math.radians(40)); me.materials.append(SCENT.m); return me
+    V=inner_rings(3.,1.,0.,shrink=-.008); n=len(V)
+    faces=grid(n,NS).tolist()+[list(range(NS))[::-1],[(n-1)*NS+i for i in range(NS)]]
+    bm=bmesh.new(); vs=[bm.verts.new(p) for p in V.reshape(-1,3)]; [bm.faces.new([vs[j] for j in f]) for f in faces]
+    bmesh.ops.bisect_plane(bm,geom=bm.verts[:]+bm.edges[:]+bm.faces[:],plane_co=(0,0,level),plane_no=(0,0,1),clear_outer=True)
+    bmesh.ops.holes_fill(bm,edges=[e for e in bm.edges if e.is_boundary]); bmesh.ops.recalc_face_normals(bm,faces=bm.faces)
+    me=bpy.data.meshes.new('l'); bm.to_mesh(me); bm.free(); me.polygons.foreach_set('use_smooth',np.ones(len(me.polygons),bool)); me.set_sharp_from_angle(angle=math.radians(24)); me.materials.append(SCENT.m); return me
 
 # ---------- the collar and the stopper ----------
 def lathe(name,P,mat,seg=128,sharp=35):
     P=np.array(P,float); t=np.arange(seg)*2*np.pi/seg; V=np.stack([P[:,:1]*np.cos(t),P[:,:1]*np.sin(t),np.repeat(P[:,1:],seg,1)],-1).reshape(-1,3)
     return mesh(name,V,grid(len(P),seg),mat,sharp=sharp)
 g=G('gold'); n=g.noise(g.obj(),3,4,.6); g.put('Base Color',g.mix(n,(.93,.62,.29),(.98,.74,.42))); g.set(Metallic=1.); g.put('Roughness',g.fit(n,.3,.7,.16,.30)); GOLD=g.m
-collar=ob('collar',lathe('collar',[(.87,8.62),(1.0,8.65),(1.04,8.72),(1.04,8.82),(.97,8.86),(1.02,8.90),(1.02,9.00),(.90,9.05),(.86,9.05)],GOLD),tuple(BOT))
-def stopper_material():
-    g=G('stopper'); o=g.obj()
-    g.put('Base Color',g.ramp(g.noise(o,1.6,4,.6,.5),[(.35,(1.,.66,.30)),(.65,(1.,.86,.62))])); g.put('Roughness',g.fit(g.noise(o,3.5,4,.65),.35,.7,.04,.22)); g.set(IOR=1.53,Transmission_Weight=1.)
-    g.put('Emission Color',(1.,.45,.08)); g.put('Emission Strength',g.math('MULTIPLY',g.fit(g.noise(o,1.8,5,.65,1.2),.48,.72),.22))
-    g.bump((g.noise(o,2.6,4,.6),.25,.12),(g.noise(o,14,3,.6),.12,.02)); return g.m
-SV=grain_shape(5,7,cuts=16,lo=.58,hi=.82)
-stopper=ob('stopper',mesh('stopper',SV,ico(5)[1],stopper_material(),sharp=24))
-SS=1.86; SZ=9.82-float(SV[:,2].min())*SS*.9
+collar=ob('collar',lathe('collar',[(.61,8.18),(.74,8.21),(.78,8.28),(.78,8.40),(.71,8.44),(.76,8.48),(.76,8.58),(.64,8.63),(.60,8.63)],GOLD),tuple(BOT))
+STOP=1.10; NECK=9.0
+HV=np.array([v.co for v in hero.data.vertices]); SZ=NECK-float(HV[:,2].min())*STOP*.93
+# where the first grain goes: time, x, y, z, size
+HK=np.array([(.262,HERO[0],HERO[1],HZ,HR),(.31,-2.8,-14.6,2.9,.24),(.38,-4.2,-9.5,6.6,.34),(.46,-4.6,-1.0,10.4,.46),
+             (.56,-2.6,1.6,10.2,.56),(.68,-2.8,2.0,8.8,.60),(.80,-1.7,2.4,10.6,.66),(.865,1.6,3.0,13.4,.86),(.905,BOT[0],BOT[1],12.4,STOP),(.945,BOT[0],BOT[1],SZ,STOP),(1.0,BOT[0],BOT[1],SZ,STOP)])
+def hero_at(p):
+    q=np.array(min(1.,max(.262,p))); return np.array([float(keyshape(HK[:,[0,k]],q)) for k in (1,2,3,4)])
 
 # ---------- the grains that fly ----------
 NF=arg('fly',9000)
@@ -442,9 +436,9 @@ def path(S,u,j,t):
     """from the sand up round a turning column and into the gather"""
     rel=S-GC; r0=np.hypot(rel[:,0],rel[:,1]); a0=np.arctan2(rel[:,1],rel[:,0])
     e=u*u*(3-2*u)
-    r=r0*(1-e)**1.35+1.1*np.sin(np.pi*u)**.8*(.55+.5*t)
-    a=a0-e*2.5-.4*u
-    z=S[:,2]+(GC[2]-S[:,2])*(u**1.7)+np.sin(np.pi*u)*(1.4+3.2*t)
+    r=r0*(1-e)**1.5+3.4*np.sin(np.pi*u)**.9*(.7+.3*t)
+    a=a0-e*4.6-.6*u
+    z=S[:,2]+(GC[2]-S[:,2])*(u**1.5)+np.sin(np.pi*u)*(1.6+1.6*t)+np.sin(a*2.)*.7*np.sin(np.pi*u)
     P=np.stack([GC[0]+r*np.cos(a),GC[1]+r*np.sin(a),z],1)
     return P+j*(.35*np.sin(np.pi*u))[:,None]
 def set_flight(p):
@@ -459,17 +453,24 @@ def set_flight(p):
     s=FS[idx]*(1-.5*nsmooth((uu-.8)/.2))
     LV=np.array(GLIB)[FK[idx]]; V=np.einsum('nij,nkj->nki',eul(A),LV)*s[:,None,None]+P[:,None]; m=LV.shape[1]
     # a little drawn out along the way they are going, as a camera would see them
-    d=(path(S,np.clip(uu+.012,0,1),FJ[idx],FT[idx])-P); d[~moving]=0; V=V+d[:,None]*(((V-P[:,None])*d[:,None]).sum(-1)/(np.linalg.norm(d,axis=1)**2+1e-6)[:,None])[...,None]*.55
+    d=(path(S,np.clip(uu+.012,0,1),FJ[idx],FT[idx])-P); d[~moving]=0; V=V+d[:,None]*(((V-P[:,None])*d[:,None]).sum(-1)/(np.linalg.norm(d,axis=1)**2+1e-6)[:,None])[...,None]*1.1
     heat=nsmooth((uu-.42)/.5)*nsmooth((p-.38)/.1)
     swap(flying,mesh('f',V.reshape(-1,3),(GF[None]+np.arange(len(idx))[:,None,None]*m).reshape(-1,3),FLM,sharp=40,tone=np.repeat(FT[idx],m),heat=np.repeat(heat,m)))
-GLOW=area('gather glow',tuple(GC+np.array((0,-3,-2))),(3,3,0),4,4,0.,(1,.36,.06))
+gl=bpy.data.lights.new('glow','POINT'); gl.color=(1.,.19,.0); gl.shadow_soft_size=1.8; GLOW=ob('glow',gl,tuple(GC))
+GLOW.visible_camera=GLOW.visible_transmission=GLOW.visible_glossy=False      # it only lights the ground: seen through the glass it would be a white disc
+# the hot glass lights the sand and stone under it, so it must not be shut inside its own shadow
+blk=bpy.data.collections.new('not the glass')
+for o_ in (bottle,shell): blk.objects.link(o_)
+for x_ in blk.collection_objects: x_.light_linking.link_state='EXCLUDE'
+GLOW.light_linking.blocker_collection=blk; GLOW.light_linking.receiver_collection=blk      # nor does it light its own skin, which would turn it pink
+HI=area('glint',(-9,-12,17),tuple(GC),5,5,0.,(1.,.93,.84)); HI.visible_diffuse=False; HI.visible_transmission=False
 
 # ---------- the light that comes through the bottle ----------
 MAP=384
 cimg=bpy.data.images.new('caustic',MAP,MAP,float_buffer=True); cimg.colorspace_settings.name='Non-Color'; STI.image=cimg
-def caustic(level,res=1400):
+def caustic(level,res=1000):
     """follow the sun through the bottle: look along the light and note where each ray lands and what colour it has left"""
-    fn=f'{CACHE}/c{int(round(level*100)):04d}.npy'
+    fn=f'{CACHE}/c{int(round(level*100)):04d}_{int(round(SUND.y*1000))}_{int(round(SUND.z*1000))}.npy'
     if os.path.exists(fn): return np.load(fn)
     keep=(sc.camera,sc.render.resolution_x,sc.render.resolution_y,C.samples,C.use_denoising,sc.view_settings.view_transform,sc.view_settings.look,C.use_adaptive_sampling,C.pixel_filter_type,sc.world)
     vis={o:o.hide_render for o in sc.objects}; oldl=liquid.data; liquid.data=liquid_mesh(level); oldb=bottle.data; bottle.data=body(3.,0.,0.,1.,0.); bottle.data.materials.append(GLASS)
@@ -510,9 +511,17 @@ def caustic(level,res=1400):
 def soften(a,s):
     r=int(3*s)+1; k=np.exp(-np.arange(-r,r+1)**2/(2*s*s)); k/=k.sum(); f=lambda v:np.convolve(v,k,'same')
     return np.apply_along_axis(f,1,np.apply_along_axis(f,0,a))
-def lay_caustic(level,strength):
-    a=caustic(level); a=soften(np.minimum(a,12.),1.6)*arg('caus',1.5); a=a/(1+.22*a)
-    a=a*np.array(SUNC)*np.array((1.,.66,.22))*(SUNP*SUND.z/math.pi)
+def lay_caustic(level,strength,pour):
+    a=caustic(level); a=soften(np.minimum(a,12.),1.6)*arg('caus',1.3); a=a/(1+.22*a)
+    a=a*np.array(SUNC)*np.array((1.,.80,.16))*(SUNP*SUND.z/math.pi)
+    # the body of scent is a lens: a long tongue of gold runs away from the sun, longer as the sun sinks
+    yy,xx=np.mgrid[0:MAP,0:MAP]; X=(xx+.5)/MAP*CA-CA/2-CO[0]; Y=(yy+.5)/MAP*CA-CA/2-CO[1]     # from the bottle
+    d=np.array((-SUND.x,-SUND.y)); d/=np.linalg.norm(d); al=X*d[0]+Y*d[1]; ac=X*d[1]-Y*d[0]
+    L=(level-.2)/(SUND.z/math.hypot(SUND.x,SUND.y))*(.35+.65*pour)
+    w=1.0+.085*np.clip(al,0,None)
+    tongue=(np.exp(-(ac/w)**4)*.28+np.exp(-(ac/(w*.30))**2)*.55+np.exp(-((np.abs(ac)-w*.78)/.22)**2)*.20)
+    tongue*=nsmooth((al-1.2)/2.2)*(1-nsmooth((al-L*.62)/(L*.55+.1)))*np.clip((level-LO)/1.2,0,1)
+    a=a+tongue[...,None]*np.array((1.45,.92,.02))*arg('gold',1.35)
     cimg.pixels.foreach_set(np.concatenate([a,np.ones((MAP,MAP,1))],-1).astype(np.float32).ravel()); cimg.update()
     STG.b.inputs['Emission Strength'].default_value=strength
 
@@ -521,23 +530,23 @@ hx,hy=float(HERO[0]),float(HERO[1]); bx,by=float(BOT[0]),float(BOT[1])
 KD=[(0.00, hx,hy,HZ,     2.6, 13,-22, -.17, 0.00, .085, 90),
     (0.14, hx,hy,HZ,     3.3, 15,-13, -.17, 0.00, .085, 90),
     (0.25, hx+.6,hy+1.5,HZ+.1,  12, 17, -4, -.15, 0.00, .16, 70),
-    (0.34, -2.4,-7.5,2.4,  31, 16,  2, -.12, 0.00, .25, 62),
-    (0.45, .6,-1.5,5.4,   44, 12,  7, -.16, 0.00, .25, 62),
-    (0.55, bx,by,8.0,     40,  8,  5, -.19, 0.00, .28, 68),
-    (0.68, bx,by,6.4,     47,  9, -4, -.18, 0.00, .28, 72),
-    (0.80, bx,by,4.9,     52,  8, -8, -.18, 0.00, .26, 62),
-    (0.90, bx,by,4.6,     53,  7, -5, -.18, 0.00, .28, 58),
-    (1.00, bx-.4,by,4.6,  53,  7.5,0, -.185,0.00, .28, 58)]
+    (0.34, -2.6,-10.5,2.8, 33, 16,  2, -.12, 0.00, .25, 62),
+    (0.45, .2,-2.5,6.0,   45, 12,  7, -.16, 0.00, .25, 62),
+    (0.55, bx,by,8.2,     42,  9,  5, -.19, 0.00, .28, 68),
+    (0.68, bx,by,6.6,     50, 10, -6, -.18, 0.00, .28, 70),
+    (0.82, bx,by,5.6,     68, 13,-11, -.17, 0.00, .26, 60),
+    (0.90, bx,by,5.6,     64, 12, -5, -.18, 0.00, .28, 64),
+    (1.00, bx-.3,by,4.4,  60, 12,  3, -.19, 0.00, .34, 70)]
 KM=[(0.00, hx,hy,HZ,     3.0, 14,-22, 0.0, -.11, .085, 90),
     (0.14, hx,hy,HZ,     3.8, 16,-13, 0.0, -.11, .085, 90),
     (0.25, hx+.6,hy+1.5,HZ+.1,  13, 19, -4, 0.0, -.09, .16, 70),
-    (0.34, -2.2,-7.5,2.6,  36, 18,  2, 0.0, -.06, .25, 62),
-    (0.45, 1.0,-1.5,5.6,   50, 13,  7, 0.0, -.05, .25, 62),
-    (0.55, bx,by,8.0,     46,  8,  5, 0.0, -.06, .28, 68),
-    (0.68, bx,by,6.4,     56,  9, -4, 0.0, -.08, .28, 72),
-    (0.80, bx,by,4.9,     60,  9, -8, 0.0, -.01, .26, 64),
-    (0.90, bx,by,5.0,     60,  8, -5, 0.0, -.01, .28, 60),
-    (1.00, bx,by,5.0,     61,  8,  0, 0.0, -.01, .28, 60)]
+    (0.34, -2.4,-10.5,3.0, 39, 18,  2, 0.0, -.05, .25, 62),
+    (0.45, .2,-2.5,6.2,   52, 13,  7, 0.0, -.04, .25, 62),
+    (0.55, bx-1,by,8.2,   48,  9,  5, 0.0, -.05, .28, 68),
+    (0.68, bx-.8,by,6.8,  54, 10, -6, 0.0, -.05, .28, 68),
+    (0.82, bx,by,5.6,     66, 13,-11, 0.0, -.01, .26, 60),
+    (0.90, bx,by,5.6,     60, 12, -5, 0.0, -.01, .28, 64),
+    (1.00, bx,by,4.3,     52, 12,  3, 0.0, -.02, .34, 70)]
 cd=bpy.data.cameras.new('cam'); cam=ob('cam',cd); sc.camera=cam; cd.dof.use_dof=True; cd.dof.aperture_blades=9; cd.clip_end=6000; cd.clip_start=.05
 def keyed(K,p):
     """a smooth curve through the keys that never overshoots"""
@@ -553,43 +562,44 @@ def camera(p):
     cd.dof.focus_distance=dist-(.05 if p<.2 else 0.); cd.dof.aperture_fstop=cd.lens*.0005/ap
 
 # ---------- one moment of the film ----------
+def set_sun(p):
+    global SUND
+    k=step(p,.815,1.0); SUND=SUN0.lerp(SUN1,k).normalized(); sun.rotation_euler=(-SUND).to_track_quat('-Z','Y').to_euler()
+    sl.energy=SUNP*(1+.30*k); SKYDOT.inputs[1].default_value=SUND
 def setup(p):
-    camera(p)
-    # the first grain lies, then lifts and leads the others
-    u=max(0,min(1,(p-.262)/.215)); home=np.array((hx,hy,HZ))
-    P=path(home[None],np.array([u]),np.zeros((1,3)),np.array([.9]))[0]
-    hero.location=tuple(P); hero.rotation_euler=(.35+u*7,-.2+u*4,.6+p*1.1+u*5); hs=HR*(1-.5*step(u,.82,1.)); hero.scale=(hs,)*3; hero.hide_render=u>=.995
-    JEW.node_tree.nodes['heat'].outputs[0].default_value=step(u,.45,.95)*4
-    JL.hide_render=p>.33; BOUNCE.hide_render=p>.33; BOUNCE.data.energy=38*(1-step(p,.2,.33))+.001; JL.data.energy=3.0*(1-step(p,.2,.33))+.001
+    set_sun(p); camera(p)
+    # the first grain: it lies, lifts with the rest, waits beside the hot glass and comes down last on to the neck
+    x,y,z,hs=hero_at(p); bob=step(p,.46,.56)*(1-step(p,.80,.87))
+    hero.location=(x,y,z+math.sin(p*46)*.22*bob); hero.scale=(hs,hs,hs*(1-.07*step(p,.9,.945))); hero.hide_render=False
+    turn=(1-step(p,.262,.945)); hero.rotation_euler=(.12+turn*7.2,-.05+turn*3.6,.6+turn*9.)
+    if p<=.262: hero.rotation_euler=(.35,-.2,.6+p*1.1)
+    JEW.node_tree.nodes['heat'].outputs[0].default_value=.02+1.1*step(p,.30,.46)*(1-step(p,.84,.95))
+    JL.hide_render=p>.33; JL.data.energy=3.0*(1-step(p,.2,.33))+.001; BOUNCE.hide_render=p>.33; BOUNCE.data.energy=38*(1-step(p,.2,.33))+.001
     set_flight(p)
-    # the gather swells as the grains arrive, stretches, and is blown into the bottle
     got=float(np.mean(nsmooth((p-T0-DUR*.86)/(DUR*.3))))
     bottle.hide_render=got<.004
-    m=keyshape([(0,0),(.55,0),(.615,.85),(.665,1.55),(.715,2.3),(.775,3.),(1,3.)],np.array(p))
-    m=float(np.clip(m,0,3)); heat=1-step(p,.575,.80); heat=heat**.8
+    m=float(np.clip(keyshape([(0,0),(.55,0),(.615,.85),(.665,1.55),(.72,2.3),(.785,3.),(1,3.)],np.array(p)),0,3))
+    u=min(1,max(0,(p-.585)/.232)); heat=1-(u*.6+smooth(u)*.4)        # one long even cooling
     spin=(1-step(p,.56,.80))**1.4*-3.4
-    cav=step(p,.665,.745)
+    cav=step(p,.66,.79)
     if not bottle.hide_render:
         me=body(m,heat,spin,cav,p); me.materials.append(GLASS); swap(bottle,me)
         k=got**(1/2.4) if m==0 else 1.
         c=Vector((0,0,8.6)); bottle.scale=(k,)*3; bottle.location=tuple(Vector(BOT)+c*(1-k))
     GLASS.node_tree.nodes['heat'].outputs[0].default_value=heat
-    GLOW.data.energy=max(.001,130*got*heat**1.6); GLOW.location=(bx,by-4.5,max(2.5,8.6-4*step(m,0,2.4)))
-    # the scent rises
-    lv=step(p,.79,.905); level=lerp(LO+.25,FULL,lv); liquid.hide_render=lv<=0
+    GLOW.data.energy=max(.001,13000*got*heat**1.3); GLOW.location=(bx-.5,by-2.5,keyshape([(0,4.4),(1,3.0),(2,2.6),(3,2.6)],np.array(m)))
+    HI.data.energy=max(.001,650*got*heat); HI.location=(-9+16*step(p,.55,.82),-12,17)
+    lv=step(p,.795,.895); level=lerp(LO+.2,FULL,lv); liquid.hide_render=lv<=0
     if lv>0: swap(liquid,liquid_mesh(level))
-    # collar and stopper come down and seat
-    c=step(p,.80,.875); collar.hide_render=p<.80; collar.location=(bx,by,(1-c)**2*6.5)
-    s=step(p,.865,.945); stopper.hide_render=p<.865; stopper.location=(bx,by,SZ+(1-s)**2*9); stopper.scale=(SS,SS,SS*.92); stopper.rotation_euler=(.12,-.05,.6+(1-s)**2*5)
-    # once it stands on the stone, the sun comes through it
-    on=step(p,.775,.83)
-    if on>0:
-        lay_caustic(round(lerp(2.2,FULL,round(lv*3)/3),2) if lv>0 else 2.2,on)
-        if shell.data.users and len(shell.data.vertices)==0: me=body(3.,0.,0.,0.,0.); me.materials.append(BLOCK); swap(shell,me)
-    else: STG.b.inputs['Emission Strength'].default_value=0.
-    bottle.visible_shadow=liquid.visible_shadow=False
-    shell.hide_render=not (.70<p)
+    c=step(p,.83,.875); collar.hide_render=p<.83; collar.location=(bx,by,(1-c)**2*1.8)
+    shell.hide_render=p<.79
     if not shell.hide_render and len(shell.data.vertices)==0: me=body(3.,0.,0.,0.,0.); me.materials.append(BLOCK); swap(shell,me)
+    sc.view_settings.exposure=arg('ex',0.)-.75*got*smooth(heat*1.4)          # the eye closes down for the bright thing, and its own light shows on the ground
+    bottle.visible_shadow=p<.79; liquid.visible_shadow=False
+    on=step(p,.79,.845)
+    if on>0:
+        lay_caustic(round(lerp(2.6,FULL,round(lv*4)/4),2),on,step(p,.84,.97))
+    else: STG.b.inputs['Emission Strength'].default_value=0.
 
 def frames():
     s=arg('frames','all')
@@ -597,6 +607,11 @@ def frames():
     if ':' in s: return range(*map(int,s.split(':')))
     return [int(x) for x in s.split(',')]
 os.makedirs(OUT,exist_ok=True)
+if '--track' in argv:                                                                         # where the first grain is on screen
+    from bpy_extras.object_utils import world_to_camera_view as wcv
+    for f in frames():
+        p=f/(N-1); camera(p); bpy.context.view_layer.update(); v=wcv(sc,cam,Vector(hero_at(p)[:3])); print('AT',f,round(v.x,2),round(1-v.y,2))
+    sys.exit()
 for f in frames():
     fn=f'{OUT}/f{f:03d}.png'
     if os.path.exists(fn) and '--over' not in argv: continue
