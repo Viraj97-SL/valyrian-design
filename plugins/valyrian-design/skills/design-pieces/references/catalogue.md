@@ -6,6 +6,7 @@ Read the rows for the few you are considering. Each folder also has `still.webp`
 | Folder in `assets/` | What it looks and feels like |
 |---|---|
 | `brass-bell` | A polished hotel reception bell on a travertine counter, with the window and the lamps of the room in its dome. Press it and the plunger drops, the bell is struck, the dome shivers and everything reflected in it ripples. |
+| `button-set` | Fifteen families of everyday buttons in real materials, from stitched leather and stamped tin to soft-touch black and paper with an ink edge. Primary, secondary, quiet, icon and group forms in three sizes, with busy, done and failed states that never move the label. |
 | `citrus-slice` | Half a blood orange on wet black slate, sun coming in low behind it. Press it and it is squeezed: the pulp bulges, juice beads and sprays into the light, and one drop runs down over the stone into a small red pool where the count goes up. |
 | `crystal-key` | A cut crystal button in a brass collar on sunlit plaster. It sinks against a hard stop and turns one notch, and the colours the sun throws through it slide and flare across the wall. |
 | `door-knocker` | A horned beast in old bronze holds a heavy ring in its teeth on a weathered oak door. The ring strikes, the boards shudder and shed dust, a lamp comes on behind the gaps, two feet stop at the sill, and the beast opens its eyes when you are answered. |
@@ -84,4 +85,8 @@ Read the rows for the few you are considering. Each folder also has `still.webp`
 | `rope-tags` | Names burnt into wooden tags that hang from a rope running over brass pulleys. A warmer answer to the row of grey logos, and it takes a one-colour SVG logo too. |
 | `washing-line` | Your prints pegged on twine against a sunlit limewashed wall. A breeze lifts each sheet from the pegs down and its shadow moves with it; the captions stay real text. |
 | `woven-ribbon` | A woven label tape with a stitched edge that carries your services or client names between two sections, held by a brass keeper with a horn button. |
+| `chocolate-tray` | Moulded recesses in a gold foil tray, each chocolate at its true size against the others, a cream label beside it. The same tray comes in pressed paper pulp or walnut for jewellery, cosmetics or parts. |
+| `leaded-glass` | A leaded window of work: hand-rolled panes with a garden behind them, amber and sea-green borders, words on fired enamel labels, and coloured light thrown down the wall as one sun follows your pointer. |
+| `milled-aluminium` | A calm bento of machined aluminium tiles with diamond-cut chamfers, and live instruments set into them: an engraved chart, a knurled dial, a toggle, indicator pegs, a glass window over a list, one anodised amber tile. |
+| `type-case` | A printer's walnut type case, its compartments sized by what matters most. Lead sorts, a composing stick, a brayer and an ink tin lie in them beside paper labels, with wear on the edges, ink on the boards and dust in the corners. |
 <!-- table:end -->

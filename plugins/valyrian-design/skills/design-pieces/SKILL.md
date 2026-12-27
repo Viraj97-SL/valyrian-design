@@ -17,6 +17,7 @@ KB is the piece's own files. Pieces marked three.js share one more file of about
 | Folder in `assets/` | Kind | Use it for | KB | three.js | Your colour |
 |---|---|---|---|---|---|
 | `brass-bell` | Button | Call for help or send a request | 170 |  |  |
+| `button-set` | Button | Everyday actions on an ordinary page | 240 |  |  |
 | `citrus-slice` | Button | Like, vote or count | 266 |  |  |
 | `crystal-key` | Button | Main call to action | 451 | yes |  |
 | `door-knocker` | Button | Call, notify, ask to enter | 386 | yes |  |
@@ -95,6 +96,10 @@ KB is the piece's own files. Pieces marked three.js share one more file of about
 | `rope-tags` | Marquee | Client and partner names | 352 |  | yes |
 | `washing-line` | Marquee | Marquee of pictures | 278 |  | yes |
 | `woven-ribbon` | Marquee | Strip between sections | 139 |  | yes |
+| `chocolate-tray` | Bento | Features or services shown by importance | 136 |  | yes |
+| `leaded-glass` | Bento | Features or services shown by importance | 198 |  | yes |
+| `milled-aluminium` | Bento | Features or services shown by importance | 100 |  | yes |
+| `type-case` | Bento | Features or services shown by importance | 132 |  | yes |
 <!-- table:end -->
 
 ## Use a piece
