@@ -256,10 +256,10 @@ def fold(f,a,b):
     if t>=1: return 1.
     e=smooth(t); return e+math.sin(math.pi*smooth((t-.72)/.28))*.018
 
-front=Panel('front',None,(0,0,0),'X',math.radians(90),(8,32))
-left =Panel('left',None,(X0,0,0),'Y',math.radians(-90),(7,31))
-right=Panel('right',None,(X1,0,0),'Y',math.radians(90),(9,33))
-back =Panel('back',None,(0,D,0),'X',math.radians(-90),(12,34))
+front=Panel('front',None,(0,0,0),'X',math.radians(90),(5,28))
+left =Panel('left',None,(X0,0,0),'Y',math.radians(-90),(4,27))
+right=Panel('right',None,(X1,0,0),'Y',math.radians(90),(6,29))
+back =Panel('back',None,(0,D,0),'X',math.radians(-90),(9,31))
 ang=lambda y,z:math.atan2(z,y)
 aB=ang(YR-D,HR-HW); aF=ang(YE-YR,ZE-HR)
 roofB=Panel('roofB',back,(0,D,HW),'X',math.radians(90)-aB,(20,39))
@@ -356,6 +356,7 @@ front.add(box('sill',-5.8,-2.05,-.14,.1,.10,.22,CONCRETE), box('sill2',.68,2.92,
 def inside(name,col,rough=.6,var=.15,metal=0.): return material(name,plain(col,rough,metal,var,5.),'clear')
 FLOOR=material('floor',lambda g:larch(g,False,.14,1.05),'paper')
 PL=material('pl',plain((.70,.62,.50),.9,var=.05,sc_=1.5),'clear')
+PLINTH=box('footing',X0+.04,X1-.04,.04,D-.04,-.2,.004,material('footing',plain((.16,.16,.15),.85),None),.01)
 box('floor',X0+T,X1-T,T,D-T,.005,.06,FLOOR,0)
 box('wall_back_in',X0+T,X1-T,D-T-.06,D-T,.06,HW,PL,0)
 for x in (-1.75,.25,3.35): box('part',x-.05,x+.05,T+.05,D-T,.06,HW,PL,0)
@@ -432,14 +433,14 @@ tube('jughandle',[(-3.33,1.6,1.05),(-3.24,1.6,1.02),(-3.23,1.6,.91),(-3.31,1.6,.
 tube('cup2',[(-3.12,1.45,.77),(-3.12,1.45,.86)],[.042,.052],RUST,14)
 S0=lamp_mat('shade0')
 tube('tstem',[(-2.1,4.75,.06),(-2.1,4.75,.9)],[.14,.02],DARK,12); shade('tshade',-2.1,4.75,.9,.2,.12,.24,S0)
-room(94,S0,[(-2.1,4.75,1.05,24,.08,WARM)])
+room(104,S0,[(-2.1,4.75,1.05,24,.08,WARM)])
 box('ctable',-4.3,-3.5,2.4,3.1,.34,.40,WOOD,.01)
 for x in (-4.22,-3.58):
     for y in (2.48,3.02): box('leg',x-.02,x+.02,y-.02,y+.02,.06,.34,DARK,.003)
 S1=lamp_mat('shade1')
 tube('flpole',[(-2.55,3.3,.06),(-2.55,3.3,1.55)],[.018,.018],DARK); box('flbase',-2.7,-2.4,3.15,3.45,.06,.09,DARK,.01)
 shade('flshade',-2.55,3.3,1.42,.26,.17,.34,S1)
-room(90,S1,[(-2.55,3.3,1.55,55,.12,WARM),(-4.2,2.2,2.35,30,.5,WARM2)])
+room(85,S1,[(-2.55,3.3,1.55,55,.12,WARM),(-4.2,2.2,2.35,30,.5,WARM2)])
 # hall
 S2=lamp_mat('shade2')
 bm=bmesh.new(); bmesh.ops.create_icosphere(bm,subdivisions=3,radius=.16); me=bpy.data.meshes.new('globe'); bm.to_mesh(me); bm.free(); me.materials.append(S2)
@@ -447,7 +448,7 @@ globe=link(bpy.data.objects.new('globe',me)); globe.location=(-.6,2.2,2.05)
 for p in me.polygons: p.use_smooth=True
 tube('cord',[(-.6,2.2,2.2),(-.6,2.2,HW)],[.008,.008],DARK,5)
 box('bench',-1.6,-.1,4.5,4.95,.40,.48,WOOD,.01); box('coat',-1.45,-1.15,5.1,5.22,.9,1.85,MOSS,.1); box('coat2',-.7,-.42,5.12,5.22,1.0,1.8,RUST,.1); box('rail',-1.6,-.1,5.2,5.27,1.82,1.9,WOOD,.006)
-room(96,S2,[(-.6,2.2,1.85,45,.16,WARM2)])
+room(91,S2,[(-.6,2.2,1.85,45,.16,WARM2)])
 # a stair and a coat on its hook, seen through the open door
 for i in range(9):
     y=2.2+i*.27; z=.06+(i+1)*.19; box('tread',-.62,.17,y,y+.29,z-.05,z,PALE,.006)
@@ -469,7 +470,7 @@ tube('vase',[(1.7,1.9,.83),(1.7,1.9,.98),(1.7,1.9,1.14)],[.08,.10,.04],MOSS,14)
 for k in range(9): tube('stem',[(1.7,1.9,1.1),(1.7+rnd.uniform(-.2,.2),1.9+rnd.uniform(-.1,.1),1.35+rnd.uniform(0,.2))],[.006,.004],DARK,4)
 tube('cord',[(2.15,1.9,1.95),(2.15,1.9,HW)],[.008,.008],DARK,5)
 shade('pend',2.15,1.9,1.68,.29,.07,.27,S3)
-room(101,S3,[(2.15,1.9,1.7,55,.09,WARM),(1.2,3.8,2.3,16,.4,WARM2)])
+room(97,S3,[(2.15,1.9,1.7,55,.09,WARM),(1.2,3.8,2.3,16,.4,WARM2)])
 # bedroom
 S4=lamp_mat('shade4')
 box('bedbase',3.8,5.5,2.3,4.5,.06,.36,WOOD,.02); box('matt',3.84,5.46,2.34,4.46,.36,.56,WHITE,.08); box('quilt',3.8,5.5,2.3,3.7,.50,.62,RUST,.07)
@@ -478,7 +479,7 @@ box('stand',5.85,6.25,1.6,2.05,.06,.75,WOOD,.015); tube('lstem',[(6.05,1.8,.75),
 shade('bshade',6.05,1.8,1.08,.21,.13,.27,S4)
 box('art',6.36,6.39,2.6,3.6,1.35,2.05,DARK,.006); box('art2',6.34,6.37,2.65,3.55,1.4,2.0,MOSS,0)
 books_along_y(6.42,3.9,5.1,1.9,4)
-room(106,S4,[(6.05,1.8,1.25,42,.1,WARM),(4.6,3.0,2.3,14,.4,WARM2)])
+room(110,S4,[(6.05,1.8,1.25,42,.1,WARM),(4.6,3.0,2.3,14,.4,WARM2)])
 
 # the curtain in the large window: pleats, and a breeze at its free edge
 CURT=material('curtain',lambda g:(lambda d,t:g.mixs(.45,d,t))(g.bsdf((.78,.72,.60),.95),(lambda x:(x.inputs['Color'].__setattr__('default_value',(.85,.74,.55,1)),x.outputs[0])[1])(g.n('BsdfTranslucent'))),'clear')
@@ -611,7 +612,7 @@ def pencil(tip,dirv,rad=.2,length=7.5):
     seg([ring(.34,rad*.27,24),ring(1.15,rad*.99,24)],CEDAR,True)
     seg([ring(1.15,rad*1.02),ring(length,rad*1.02)],LACQ,False,.02)
 DESK_BEFORE=set(sc.collection.objects)
-pencil((-1.55,EAVE.y-.46,.08),(1,-.30,.026))
+pencil((-1.55,EAVE.y-.46,.30),(1,-.30,.026))
 
 def shaving(x,y,rz,size,turns):
     n=60; V=[];F=[]
@@ -620,7 +621,7 @@ def shaving(x,y,rz,size,turns):
         wave=1+.10*abs(math.sin(q*3))
         for rr,zz in ((r*.42,.02+t*.06),(r*wave,.05+t*.20+.02*math.sin(q*3))):
             c,sn=math.cos(rz),math.sin(rz); px,py=rr*math.cos(q),rr*math.sin(q)*.9
-            V.append((x+c*px-sn*py+t*size*.9*c,y+sn*px+c*py+t*size*.9*sn,zz))
+            V.append((x+c*px-sn*py+t*size*.9*c,y+sn*px+c*py+t*size*.9*sn,zz+.09))
         V.append((V[-1][0]*1.0+(V[-1][0]-V[-2][0])*.07,V[-1][1]+(V[-1][1]-V[-2][1])*.07,V[-1][2]+.004))
     for i in range(n):
         k=i*3; F.append((k,k+3,k+4,k+1)); F.append((k+1,k+4,k+5,k+2))
@@ -874,12 +875,13 @@ cam=bpy.data.cameras.new('c'); co=link(bpy.data.objects.new('c',cam)); sc.camera
 ey=EAVE.y
 # frame, position, look at, lens, aperture across (metres of this enlarged world), shift x, shift y
 KEY=[(0, (-4.9,ey-2.7,2.25), (-2.45,ey-.02,.02), 64, .085, 0,0),
-     (10,(-4.5,ey-3.5,3.0), (-1.9,ey-.1,.05), 60, .11, 0,0),
-     (21,(-18.0,-11.0,21.0), (-.6,3.6,.3), 48, .34, 0,0),
+     (10,(-4.6,ey-3.4,2.95), (-1.9,ey-.1,.05), 60, .11, 0,0),
+     (17,(-18.0,-7.0,13.0), (-1.2,4.6,.8), 45, .30, 0,0),
+     (25,(-18.5,-11.5,19.0), (-.6,3.4,.5), 48, .34, 0,0),
      (33,(-18.0,-14.5,17.0), (-.5,3.0,.8), 50, .36, 0,0),
      (46,(-16.0,-15.0,11.5), (-.6,2.0,1.1), 50, .34, 0,0),
      (62,(-13.5,-14.0,4.8), (-.9,1.6,1.6), 45, .20, -.02,.02),
-     (80,(-12.8,-14.6,1.85), (-.5,1.3,1.85), 40, .07, -.035,.085),
+     (80,(-16.5,-18.5,2.3), (-.6,1.4,2.3), 42, .09, -.035,.07),
      (119,tuple(CAMEND), (-.4,1.2,1.55), 41, .025, -.06,.092)]
 if TALL:
     KEY=[(0, (-4.0,ey-2.9,2.1), (-2.4,ey+.10,.02), 58, .19, 0,0),
@@ -920,7 +922,7 @@ def setup(f):
     # the first fold: the eave of the sheet stands up in the first ten frames, crisp, and stays
     lip.M=lip.parent.M@rot(lip.point,'X',math.radians(-63.8)*(1-lerp(.10,1.,fold(f,1,11))))
     for o in lip.objs: o.matrix_world=lip.M
-    R=-10 if f<=45 else lerp(0,34,(f-45)/27) if f<72 else lerp(34,110,step(f,72,86)) if f<86 else 250
+    R=-10 if f<=45 else lerp(0,31,(f-45)/33) if f<78 else lerp(31,110,step(f,78,90)) if f<90 else 250
     wipe_R(R)
     for o,panel,d in RISE:
         k=smooth((R-d)/1.6); o.hide_render=k<=.001
@@ -944,13 +946,14 @@ def setup(f):
     MIST.node_tree.nodes['K'].outputs[0].default_value=.55*step(f,84,106)
     for o in mists: o.hide_render=f<84
     for o,d in LATER: o.hide_render=R<d
-    sink=step(f,68,84)
+    sink=step(f,57,72)          # the pad settles away just behind the front, so the grass can stand
+    PLINTH.hide_render=f<60
     for o in PADS: o.location.z=-.30*sink
-    for o in DESKPROPS: o.location.z=-.5*sink; o.hide_render=f>=84
+    for o in DESKPROPS: o.location.z=-.5*step(f,68,84); o.hide_render=f>=84
     curtain.data.vertices.foreach_set('co',np.array(curtain_co(f),np.float32).ravel()); curtain.data.update()
     # evening
-    day=step(f,50,76)          # the office becomes outdoors
-    dusk=step(f,79,101)
+    day=step(f,52,80)          # the office becomes outdoors
+    dusk=step(f,76,100)
     setw('out',day)
     hor=mixc((.66,.69,.66),(.37,.48,.44),dusk); mid=mixc((.55,.61,.62),(.215,.31,.33),dusk); zen=mixc((.40,.47,.53),(.095,.155,.195),dusk)
     setw('hor',hor); setw('mid',mid); setw('zen',zen); setw('cloud',mixc((1.3,1.3,1.28),(.70,.76,.78),dusk))

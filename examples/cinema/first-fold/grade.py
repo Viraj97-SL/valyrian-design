@@ -7,7 +7,7 @@ from concurrent.futures import ProcessPoolExecutor
 
 def smooth(t): t=min(1.,max(0.,t)); return t*t*(3-2*t)
 def grade(path):
-    f=int(re.search(r'f(\d+)',os.path.basename(path)).group(1)); dusk=smooth((f-79)/22)
+    f=int(re.search(r'f(\d+)',os.path.basename(path)).group(1)); dusk=smooth((f-76)/24)
     im=Image.open(path).convert('RGB'); w,h=im.size; a=np.asarray(im,np.float32)/255
     lum=a@np.array((.2126,.7152,.0722),np.float32)
     warm=np.clip((a[...,0]-a[...,2])*3,0,1)
