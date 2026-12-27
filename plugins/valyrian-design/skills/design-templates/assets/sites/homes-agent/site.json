@@ -1,0 +1,24 @@
+{
+  "id": "homes-agent",
+  "title": "Keyfold, a home you walk into by its plan",
+  "industry": "Estate agency",
+  "idea": "The floor plan is the navigation: one flat seen with its roof off, and every room is a door you can step through.",
+  "use": "A sales or lettings page for one home, or the front page of a small agency that wants each listing to be explored, not just scrolled.",
+  "sections": [
+    "Roofless model with room picker, three times of day, furnished or empty, and a bed-fit check",
+    "Facts grid photographed as objects from the home",
+    "Monthly cost calculator with an interest and capital chart and table",
+    "Street price comparison",
+    "Other homes with filters kept in the URL, no-results state and side-by-side comparison",
+    "Newly listed homes as keys on a brass rail, with pause",
+    "Viewing booking with taken, chosen, confirmed, moved and cancelled states"
+  ],
+  "adapt": [
+    "Edit ROOMS, WINDOWS and DOORS in scene.py to the real home, move the furniture, and render again: plan, pictures and figures follow",
+    "Replace the sample price, lease, energy rating, noise, broadband and council tax figures with checked ones",
+    "Change the sun positions to the home's latitude and state the month",
+    "Connect the booking form to a real calendar and remove the sample notes",
+    "Replace the invented agency, streets and listings"
+  ],
+  "prompt": "Build a one-page website for a single home sold by a small estate agency. Organise the whole page by one idea: the floor plan is the navigation. Model the home once in 3D from real room dimensions and render it photoreal, seen from above with the roof off and sun falling through its actual windows, then render each room from its own doorway. Every picture, the plan and every figure must come from the same dimensions so they always agree. A visitor chooses a room on the model or from a list and the camera goes down into it: the picture opens out of that room's outline, can be skipped, and is instant when reduced motion is asked for. One sunlight control (morning, noon, evening) and one furniture control change both the model and the rooms; say which month and compass direction the light is for. Give each room's size in metres and feet and answer whether a bed of a chosen width will fit. On phones turn the model upright so it fills the first screen. Below: a grid of facts photographed as objects from the home, sized by importance; a monthly cost calculator with a unit-tested formula, the rate and term beside the figure, an interest against capital chart with direct labels, a table and keyboard reading; price per square metre by street; other homes as their own roofless models with filters kept in the URL, a no-results state and comparison of two; newly listed homes as keys on a rail with a pause button; and a viewing booking with taken, chosen, busy, confirmed, moved and cancelled states that says what happens next and that viewing is free. Use a characterful serif for headings and a plain sans for text, flat colour with no gradients or glow, and one material for all controls. Label all invented data as sample and never present the calculator as advice. No people in the pictures."
+}

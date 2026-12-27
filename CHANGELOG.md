@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Whole site: homes for sale where you walk in by the floor plan, see each room by morning, noon and evening light, furnished or empty, and work out what a month costs
 - The dough button takes a smoother thumbprint
 
 ## 0.8.0
