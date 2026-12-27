@@ -1,249 +1,578 @@
 <!doctype html>
 <html lang="en-GB">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Keyfold | 14 Larkspur Row, a sample home</title>
-<meta name="description" content="A two-bedroom sample flat you explore by its floor plan. Fictional agency and data.">
+<meta name="description" content="A two-bedroom sample flat you explore from above, then room by room. A fictional agency with invented figures.">
 <style>
 @font-face{font-family:Gloock;src:url(fonts/gloock.woff2) format("woff2");font-display:swap}
 @font-face{font-family:Onest;src:url(fonts/onest.woff2) format("woff2");font-weight:100 900;font-display:swap}
-:root{--indigo:#2f2a6b;--coral:#ff6f59;--paper:#f7f7ff;--lilac:#b8b8ff;--ink:#1c1b29}
-*{box-sizing:border-box;margin:0}
-html{scroll-behavior:smooth}
+:root{--indigo:#2f2a6b;--coral:#ff6f59;--paper:#f7f7ff;--lilac:#b8b8ff;--ink:#1c1b29;--brass:#b08a52}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:12px}
 body{background:var(--paper);color:var(--ink);font:400 17px/1.55 Onest,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3,.num{font-family:Gloock,Georgia,serif;font-weight:400;line-height:1.04}
-h1{font-size:clamp(3.1rem,7.4vw,7rem);letter-spacing:-.015em}
-h2{font-size:clamp(2.2rem,4.6vw,4rem);margin-bottom:.35em}
-h3{font-size:1.45rem}
+h1,h2,h3,.big{font-family:Gloock,Georgia,serif;font-weight:400;line-height:1.05}
+h1{font-size:clamp(2.35rem,5.2vw,4.6rem);letter-spacing:-.015em}
+h2{font-size:clamp(2.1rem,4.4vw,3.8rem);margin-bottom:.4em;text-wrap:balance}
+h3{font-size:1.4rem}
 img{display:block;max-width:100%;height:auto}
 a{color:inherit}
+[hidden]{display:none!important}
 :focus-visible{outline:3px solid var(--coral);outline-offset:3px}
-.wrap{max-width:1312px;margin:0 auto;padding:0 clamp(18px,4vw,48px)}
-header{display:flex;justify-content:space-between;align-items:center;padding-top:20px;gap:12px}
+.wrap{max-width:1344px;margin:0 auto;padding-inline:clamp(16px,4vw,48px)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip{position:absolute;left:-999px}.skip:focus{left:12px;top:12px;background:#fff;padding:8px 12px;z-index:20}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-block:14px}
 .brand{font:1.6rem Gloock,serif;text-decoration:none;color:var(--indigo)}
-nav{display:flex;gap:clamp(12px,2.6vw,34px);font-size:.95rem}nav a{text-decoration:none;white-space:nowrap}
-button,.btn{font:600 .95rem Onest,sans-serif;border:2px solid var(--ink);background:var(--paper);color:var(--ink);border-radius:6px;padding:10px 16px;box-shadow:0 4px 0 var(--ink);cursor:pointer;text-decoration:none;display:inline-block}
-button:hover,.btn:hover{transform:translateY(-1px);box-shadow:0 5px 0 var(--ink)}
-button:active,.btn:active,button[aria-pressed=true]{transform:translateY(4px);box-shadow:0 0 0 var(--ink)}
-button[aria-pressed=true]{background:var(--indigo);color:var(--paper)}
-button:disabled{opacity:.45;box-shadow:none;cursor:not-allowed}
-.btn.go,button.go{background:var(--coral)}
+nav{display:flex;gap:clamp(12px,2.6vw,34px);font-size:.95rem}
+nav a{text-decoration:none;white-space:nowrap;padding-block:6px}nav a:hover{text-decoration:underline;text-underline-offset:5px}
+
+/* one material for every control: a key cap with a solid edge that goes down when pressed */
+.k{font:600 .95rem/1.2 Onest,sans-serif;border:2px solid var(--ink);background:#fff;color:var(--ink);border-radius:8px;padding:10px 15px;box-shadow:0 4px 0 var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;transition:transform .08s,box-shadow .08s}
+.k:hover{transform:translateY(-1px);box-shadow:0 5px 0 var(--ink)}
+.k:active,.k[aria-pressed=true]{transform:translateY(4px);box-shadow:0 0 0 var(--ink)}
+.k[aria-pressed=true]{background:var(--indigo);color:#fff}
+.k:disabled{background:transparent;border-style:dashed;box-shadow:none;transform:none;cursor:not-allowed;color:#55536b}
+.k.go{background:var(--coral)}
+.k[aria-busy=true]{background:repeating-linear-gradient(-45deg,var(--coral) 0 10px,#ff8a78 10px 20px);background-size:200% 100%;cursor:progress;animation:busy 1s linear infinite}
+@keyframes busy{to{background-position:-56.6px 0}}
+.k.done{background:var(--lilac)}
 .row{display:flex;flex-wrap:wrap;gap:8px}
-select{font:600 1rem Onest;padding:8px 12px;border-radius:6px;margin:8px 0}
-.c-tax span{max-width:60ch}
+.seg{display:flex;gap:6px}.seg .k{flex:1;padding-inline:8px;flex-direction:column;gap:0}.seg small{font-weight:400;font-size:.78rem}
 
-.hero{position:relative;padding-block:34px 70px}
-.hero .top{display:grid;grid-template-columns:1fr minmax(0,400px);gap:32px;align-items:end}
-.price{font:clamp(2rem,3.4vw,2.9rem) Gloock,serif;color:var(--indigo)}
-.model{position:relative;max-width:min(1080px,118vh);margin:18px auto 0}
-.model img{width:100%}
-.model svg{position:absolute;inset:0;width:100%;height:100%}
-.model polygon{fill:transparent;stroke:transparent;stroke-width:.45;cursor:pointer;vector-effect:non-scaling-stroke}
-.model a:hover polygon,.model a:focus-visible polygon{fill:rgba(184,184,255,.34);stroke:var(--indigo)}
-.tag{position:absolute;transform:translate(-50%,-50%);background:var(--paper);border:2px solid var(--ink);border-radius:5px;padding:2px 9px;font:600 .82rem Onest;pointer-events:none;white-space:nowrap}
-.sun{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;margin-top:6px}
+/* ---------- the stage: the model, and the room you step into */
+.top{display:flex;justify-content:space-between;align-items:end;gap:14px 40px;flex-wrap:wrap;padding-block:6px 16px}
+.offer{display:flex;align-items:center;gap:18px 24px;flex-wrap:wrap}
+.offer p{max-width:36ch;font-size:.95rem;line-height:1.4}
+.price{display:block;font:2rem Gloock,serif;color:var(--indigo)}
+.stagegrid{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:28px;align-items:start;padding-bottom:64px}
+.stage{position:relative;max-width:calc((100vh - 300px)*1.333);min-width:0;width:100%;margin-inline:auto}
+.board{position:relative;aspect-ratio:4/3;margin-block:30px}
+.board>img,.board svg,.roomview{position:absolute;inset:0;width:100%;height:100%}
+.board svg{overflow:visible}
+.board polygon{fill:transparent;stroke:transparent;stroke-width:2;vector-effect:non-scaling-stroke;cursor:pointer}
+.board polygon:hover,.board polygon.hi{fill:rgb(184 184 255/.34);stroke:var(--indigo)}
+.board line{stroke:var(--ink);stroke-width:1.5;vector-effect:non-scaling-stroke}
+.tag{position:absolute;transform:translate(-50%,-50%);background:#fff;border:2px solid var(--ink);border-radius:6px;padding:1px 8px;font:600 .8rem/1.5 Onest,sans-serif;white-space:nowrap;cursor:pointer;color:var(--ink)}
+.tag i{font-style:normal;display:none}
+.compass{position:absolute;right:0;bottom:-30px;display:flex;align-items:center;gap:6px;font:600 .8rem Onest}
+.compass svg{position:static;width:22px;height:22px}
+.roomview{overflow:hidden;border-radius:12px;background:var(--indigo)}
+.roomview img{width:100%;height:100%;object-fit:cover}
+.back{position:absolute;left:12px;top:12px;z-index:3}
+.panel{display:grid;gap:18px;padding-top:30px}
+.rooms{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rooms .k{justify-content:flex-start;padding-inline:10px;font-size:.88rem}
+.rooms b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--lilac);color:var(--ink);font-size:.72rem;flex:none}
+.info{border-top:3px solid var(--ink);padding-top:12px}
+.info h2{font-size:1.75rem;margin:0 0 2px}
+.info .size{font-weight:700;color:var(--indigo)}
+.fit{display:grid;gap:6px}
+select,input[type=text],input[type=email]{font:600 1rem Onest,sans-serif;border:2px solid var(--ink);border-radius:8px;padding:8px 10px;background:#fff;color:var(--ink);min-height:44px;width:100%}
+.fineprint{font-size:.82rem;color:#48465e;line-height:1.45}
 
-.walk{background:var(--indigo);color:var(--paper);padding:88px 0}
-.split{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:40px;align-items:start}
-.plan{background:var(--paper);border-radius:10px;padding:14px;color:var(--ink)}
-.plan svg{width:100%;height:auto;display:block}
-.plan .r{fill:#fff;cursor:pointer}.plan .r:hover{fill:#e4e4ff}.plan .r.on{fill:var(--coral)}
-.plan text{font:600 24px Onest;pointer-events:none;text-anchor:middle;fill:var(--ink)}
-.walk button{border-color:var(--paper);box-shadow:0 4px 0 var(--paper);background:var(--indigo);color:var(--paper)}
-.walk button[aria-pressed=true]{background:var(--lilac);color:var(--ink);box-shadow:none}
-.view img{width:100%;border-radius:10px;aspect-ratio:4/3;object-fit:cover}
-.view .bar{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;margin:18px 0 16px}
-.size{font:clamp(1.5rem,2.6vw,2.2rem) Gloock,serif}
-.fit{margin-top:18px;border-top:2px solid var(--lilac);padding-top:14px}
+section.pad{padding-block:88px}
+/* ---------- facts */
+.facts{background:var(--indigo);color:#fff}
+.bento{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px}
+.cell{position:relative;border-radius:14px;overflow:hidden;background:var(--ink);grid-column:span 2;display:flex;flex-direction:column}
+.cell img{width:100%;aspect-ratio:4/3;object-fit:cover;flex:1;min-height:0}
+.cell.lg{grid-column:span 3}
+.cell div{background:#fff;color:var(--ink);padding:14px 18px 16px}
+.cell .big{font-size:clamp(1.7rem,2.6vw,2.6rem);color:var(--indigo);display:block}
+.cell.coral div{background:var(--coral)}.cell.coral .big{color:var(--ink)}
+.cell.lil div{background:var(--lilac)}
+.scale{display:flex;gap:3px;margin-top:10px}.scale i{flex:1;text-align:center;font:700 .8rem/2 Onest;background:#fff;border:2px solid var(--ink);border-radius:4px}
+.scale i.on{background:var(--indigo);color:#fff;transform:scaleY(1.3)}
 
-section.pad{padding-block:96px}
-.bento{display:grid;grid-template-columns:repeat(6,1fr);grid-auto-rows:150px;gap:14px}
-.cell{border-radius:12px;padding:20px;background:#fff;border:2px solid var(--ink);display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
-.cell b{font:400 2.4rem/1 Gloock,serif}
-.c-energy{grid-column:span 3;grid-row:span 2;background:var(--lilac)}
-.c-pic{grid-column:span 3;grid-row:span 2;padding:0}.c-pic img{width:100%;height:100%;object-fit:cover}
-.c-lease{grid-column:span 2;background:var(--indigo);color:var(--paper)}
-.c-noise,.c-net{grid-column:span 2}
-.c-tax{grid-column:span 6;background:var(--coral);flex-direction:row;align-items:center;gap:16px}
-.energy{display:grid;gap:5px}.energy i{font-style:normal;font-weight:700;background:#fff;padding:3px 10px;border-radius:0 20px 20px 0;border:2px solid var(--ink);font-size:.8rem}
-.energy i.on{background:var(--indigo);color:#fff}
-
+/* ---------- money */
 .money{background:#fff}
 .calc{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:56px}
-label{display:block;font-weight:600;margin-bottom:16px}
-input[type=range]{width:100%;accent-color:var(--indigo)}
-output{float:right;font-weight:700}
-.monthly{font:clamp(3rem,7vw,6rem)/1 Gloock,serif;color:var(--indigo)}
-.chart{width:100%;height:auto;display:block}
-.chart text{font:14px Onest;fill:var(--ink)}
-.note{font-size:.85rem;margin-top:10px}
+.calc label{display:block;font-weight:600;margin-bottom:14px}
+input[type=range]{width:100%;accent-color:var(--indigo);height:32px}
+.calc output{float:right;font-weight:700}
+.monthly{display:flex;align-items:end;gap:8px 22px;flex-wrap:wrap}
+.monthly .big{font-size:clamp(3rem,7vw,5.6rem);line-height:1;color:var(--indigo)}
+.monthly p{padding-bottom:6px;font-weight:600;max-width:26ch}
+.chart{width:100%;height:auto;display:block;touch-action:pan-y}
+.chart text{font:13px Onest,sans-serif;fill:var(--ink)}
+.legend{display:flex;gap:18px;font-weight:600;font-size:.9rem;margin-top:14px}.legend i{display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:6px;vertical-align:-2px}
+.readout{min-height:1.6em;font-weight:600}
+details{margin-top:12px}summary{cursor:pointer;font-weight:600;padding-block:8px}
+.scroll{overflow:auto;max-height:320px}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{text-align:right;padding:6px 8px;border-bottom:1px solid var(--lilac)}th:first-child,td:first-child{text-align:left}
 
-.filters{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 30px}
-.homes{display:grid;grid-template-columns:repeat(12,1fr);gap:18px}
-.home{grid-column:span 4;border-top:3px solid var(--ink);padding-top:14px}
-.home:first-child{grid-column:span 8;grid-row:span 2}
-.home svg{display:block;width:100%;height:220px;background:#fff;border-radius:8px}
-.home:first-child svg{height:520px}.home h3{margin:12px 0 2px}
+/* ---------- street prices */
+.streets{display:grid;gap:10px;margin-top:20px}
+.street{display:grid;grid-template-columns:130px minmax(0,1fr) 92px;gap:12px;align-items:center}
+.bar{position:relative;height:26px}.bar span{position:absolute;inset:0 auto 0 0;background:var(--lilac);border-radius:0 6px 6px 0}
+.street.here .bar span{background:var(--coral)}
+.bar i{position:absolute;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:var(--ink);border:4px solid #fff}
+.street strong{text-align:right}
 
-.rail{background:var(--coral);padding:26px 0 30px;overflow:hidden}
-.rail .pole{height:14px;background:#b08a52;border-block:2px solid var(--ink)}
-.keys{display:flex;width:max-content;animation:run 60s linear infinite}
+/* ---------- other homes */
+.filters{display:flex;flex-wrap:wrap;gap:16px 28px;margin-bottom:28px;align-items:end}
+fieldset{border:0}legend{font-weight:600;font-size:.9rem;margin-bottom:6px}
+.homes{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:40px 28px}
+.home{grid-column:span 5;display:flex;flex-direction:column;gap:8px}
+.home:nth-child(4n+1),.home:nth-child(4n){grid-column:span 7}
+.home .pic{background:#e9e9ff;border-radius:14px;aspect-ratio:4/3}
+.home:nth-child(4n+1) .pic,.home:nth-child(4n) .pic{background:var(--lilac)}
+.home .pic img{width:100%;height:100%;object-fit:contain}
+.home .line{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}
+.home .big{font-size:1.5rem;color:var(--indigo)}
+.none{grid-column:1/-1;border:3px dashed var(--ink);border-radius:14px;padding:40px 24px;text-align:center;display:grid;gap:16px;justify-items:center}
+.compare{margin-top:44px;border:3px solid var(--ink);border-radius:14px;background:#fff;padding:22px}
+.compare th,.compare td{font-size:.95rem}.compare thead th{font:1.1rem Gloock,serif}
+
+/* ---------- key rail */
+.rail{background:var(--coral);padding-block:22px 28px;overflow:hidden}
+.rail .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.pole{height:14px;background:var(--brass);border-block:3px solid var(--ink)}
+.keys{display:flex;width:max-content;animation:run 56s linear infinite;list-style:none}
 .rail.stop .keys{animation-play-state:paused}
 @keyframes run{to{transform:translateX(-50%)}}
-.key{width:230px;display:flex;flex-direction:column;align-items:center;margin-top:-6px}
-.key svg{width:46px;height:96px}
-.key span{background:var(--paper);border:2px solid var(--ink);border-radius:4px;padding:6px 10px;font-size:.85rem;text-align:center;margin-top:-4px}
-.rail .wrap{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;gap:12px}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.keys{animation:none;flex-wrap:wrap;width:auto;justify-content:center}.key.dup,.rail button{display:none}}
+.key{width:216px;display:flex;flex-direction:column;align-items:center;margin-top:-13px}
+.key img{width:56px;height:131px}
+.key span{background:var(--paper);border:2px solid var(--ink);border-radius:4px 4px 14px 14px;padding:8px 12px;font-size:.84rem;line-height:1.4;text-align:center;margin-top:-6px}
 
-.book{background:var(--ink);color:var(--paper)}
-.book .calc{align-items:start}
-.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0 26px}
-.book button{border-color:var(--paper);box-shadow:0 4px 0 var(--paper);background:var(--ink);color:var(--paper)}
-.book button[aria-pressed=true]{background:var(--lilac);color:var(--ink);box-shadow:none}
-.book button.go{background:var(--coral);color:var(--ink)}
-.book s{opacity:.7}
-footer{padding-block:56px;font-size:.92rem}
-footer .homes>div{grid-column:span 4}
+/* ---------- viewing */
+.book{background:var(--ink);color:#fff}
+.book .k{box-shadow:0 4px 0 var(--lilac);border-color:var(--lilac)}
+.book .k[aria-pressed=true]{background:var(--lilac);color:var(--ink);box-shadow:none}
+.book .k:disabled{color:#b9b7cf;border-color:#77758f;background:transparent;box-shadow:none}
+.book .k.go{background:var(--coral);color:var(--ink)}
+.book .k.go:disabled{background:transparent;color:#b9b7cf}
+.slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-block:16px 22px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:22px}.fields label{font-weight:600;font-size:.9rem;display:grid;gap:4px}
+.err{color:#ffb4a8;font-weight:600;min-height:1.5em;margin-bottom:8px}
+.confirmed{border:3px solid var(--lilac);border-radius:14px;padding:24px;display:grid;gap:12px;justify-items:start}
+.book .fineprint{color:#c9c7de}
+footer{padding-block:56px;font-size:.93rem}
+.foot{display:grid;grid-template-columns:2fr 1fr 1fr;gap:28px}
 
+@media(max-width:1060px){.stagegrid{grid-template-columns:minmax(0,1fr)}.panel{padding-top:0;grid-template-columns:1fr 1fr}.rooms{grid-template-columns:repeat(3,1fr);grid-column:1/-1}}
 @media(max-width:900px){
- .hero .top,.split,.calc{grid-template-columns:minmax(0,1fr);gap:28px}
- .bento{grid-template-columns:repeat(2,1fr)}
- .c-energy,.c-pic,.c-tax{grid-column:span 2}.c-lease{grid-column:span 2}.c-noise,.c-net{grid-column:span 1}
- .home,.home:first-child,footer .homes>div{grid-column:span 12}.home:first-child svg{height:220px}
- section.pad,.walk{padding-block:64px}
- header nav a:nth-child(-n+2){display:none}
- .tag{font-size:.62rem;padding:0 4px;border-width:1px}
+ .calc,.foot{grid-template-columns:minmax(0,1fr);gap:28px}
+ .bento{grid-template-columns:repeat(2,minmax(0,1fr))}.cell.lg{grid-column:span 2}.cell{grid-column:span 1}.cell:last-child{grid-column:span 2}
+ .homes{grid-template-columns:minmax(0,1fr)}.home,.home:nth-child(n){grid-column:1/-1}
+ section.pad{padding-block:60px}
+}
+@media(max-width:700px){
+ nav a:nth-child(-n+2){display:none}
+ nav{gap:12px;font-size:.85rem}.brand{font-size:1.4rem}
+ .top{padding-block:0 6px;gap:6px}.offer p{font-size:.85rem}.price{font-size:1.5rem}.offer .k{display:none}
+ .stage{max-width:calc((100vh - 250px)*.75);min-width:270px}
+ .board{aspect-ratio:3/4;margin-block:6px 34px}.board.inroom{aspect-ratio:4/3}
+ .compass{bottom:-30px}
+ .tag{font-size:.7rem;padding:0 5px;border-width:1.5px}
+ .tag.small{width:24px;height:24px;border-radius:50%;padding:0;display:grid;place-items:center}.tag.small span{display:none}.tag.small i{display:block}
+ .panel{grid-template-columns:minmax(0,1fr)}.rooms{grid-template-columns:repeat(2,1fr)}
+ .cell:not(.lg):not(:last-child){grid-column:span 2}
+ .street{grid-template-columns:minmax(0,1fr) auto;gap:2px 12px}.street .bar{grid-column:1/-1;grid-row:2}
+ .slots{grid-template-columns:repeat(2,minmax(0,1fr))}.fields{grid-template-columns:minmax(0,1fr)}
+ .compare{padding:12px}.compare th,.compare td{padding:6px 4px;font-size:.85rem}
+}
+@media (prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}*{transition:none!important;animation:none!important}
+ .keys{width:auto;flex-wrap:wrap;justify-content:center;row-gap:30px}.key.dup,#pause{display:none}
 }
 </style>
+<noscript><style>.panel,.calc,.filters,#booking,#pause{display:none}</style></noscript>
 </head>
 <body>
-<header class="wrap"><a class="brand" href="#">Keyfold</a><nav aria-label="Sections"><a href="#walk">Rooms</a><a href="#costs">Costs</a><a href="#homes">Other homes</a><a href="#viewing">Book a viewing</a></nav></header>
-<main>
-<section class="hero wrap">
+<a class="skip" href="#main">Skip to the home</a>
+<header class="wrap"><a class="brand" href="#main">Keyfold</a><nav aria-label="Sections"><a href="#facts">Facts</a><a href="#costs">Costs</a><a href="#homes">Other homes</a><a href="#viewing">Book a viewing</a></nav></header>
+<main id="main">
+<div class="wrap">
  <div class="top">
-  <h1>Walk in by<br>the floor plan.</h1>
-  <div><p class="price">£385,000</p><p>14 Larkspur Row, flat 2. Two bedrooms, 63 m² (683 sq ft). Lift the roof, then pick a room. Sample listing.</p><p style="margin-top:16px"><a class="btn go" href="#viewing">Book a free viewing</a></p></div>
+  <h1>Walk in by the floor plan.</h1>
+  <div class="offer"><p><span class="price">£385,000</span>Flat 2, 14 Larkspur Row. Two bedrooms, 64 m² (689 sq ft). Sample listing.</p><a class="k go" href="#viewing">Book a free viewing</a></div>
  </div>
- <div class="model" id="model">
-  <img id="dh" src="images/dollhouse-1000.webp" width="1600" height="1200" alt="The whole flat from above with the roof off: living room and kitchen on the left, two bedrooms on the right, sun falling through the south windows.">
-  <svg viewBox="0 0 100 100" preserveAspectRatio="none" id="hot" aria-label="Rooms in the model"></svg>
- </div>
- <div class="sun" role="group" aria-label="Sunlight through the day"><span>Sun at</span><button aria-pressed="false">07:30</button><button aria-pressed="true">10:00</button><button aria-pressed="false">12:30</button><button aria-pressed="false">15:30</button><button aria-pressed="false">18:30</button></div>
-</section>
-
-<section class="walk" id="walk"><div class="wrap split">
- <div>
-  <h2>Stand in the doorway.</h2>
-  <div class="plan" id="plan"></div>
-  <form class="fit" onsubmit="return false"><label for="bed">Will my bed fit? Width in cm</label><select id="bed"><option>90</option><option>135</option><option>150</option><option selected>160</option><option>180</option></select><p id="fit" aria-live="polite"></p></form>
- </div>
- <div class="view">
-  <img id="pic" src="images/living-am.webp" width="1300" height="975" alt="">
-  <div class="bar">
-   <div class="row" role="group" aria-label="Time of day"><button data-t="am" aria-pressed="true">Morning</button><button data-t="pm" aria-pressed="false">Evening</button></div>
-   <div class="row" role="group" aria-label="Furniture"><button aria-pressed="true">Furnished</button><button aria-pressed="false">Empty</button></div>
+ <div class="stagegrid">
+  <div class="stage">
+   <div class="board" id="board">
+    <picture><source id="modelTall" media="(max-width:700px)" srcset="images/tall-am.webp"><img id="model" src="images/plan-am.webp" width="1200" height="900" fetchpriority="high" alt="The whole flat from above with the roof off. Living room, kitchen, bathroom, hall and two bedrooms, all furnished."></picture>
+    <svg id="hot" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+    <div id="tags"></div>
+    <div class="roomview" id="roomview" hidden><img id="room" alt="" width="1200" height="900"><button class="k back" id="back">← Whole flat</button></div>
+    <div class="compass" id="compass"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="needle" d="M12 2l6 18-6-4-6 4z" fill="#2f2a6b"/></svg><span id="north">North is up</span></div>
+   </div>
   </div>
-  <p class="size" id="size" aria-live="polite"></p><p id="blurb"></p>
+  <div class="panel">
+   <div class="rooms" id="rooms" role="group" aria-label="Choose a room"></div>
+   <div>
+    <div class="seg" role="group" aria-label="Sunlight"><button class="k" data-time="am" aria-pressed="true">Morning<small>10:00</small></button><button class="k" data-time="noon" aria-pressed="false">Noon<small>12:00</small></button><button class="k" data-time="pm" aria-pressed="false">Evening<small>16:30</small></button></div>
+    <p class="fineprint" style="margin-top:12px">Rendered sun for late September in southern England, in sun time. Not a survey of real daylight.</p>
+    <div class="seg" role="group" aria-label="Furniture" style="margin-top:12px"><button class="k" data-furn="" aria-pressed="true">Furnished</button><button class="k" data-furn="-empty" aria-pressed="false">Empty</button></div>
+   </div>
+   <div class="info" aria-live="polite"><h2 id="rname"></h2><p class="size" id="rsize"></p><p id="rtext"></p></div>
+   <div class="fit"><label for="bed"><b>Will my bed fit?</b></label><select id="bed"><option value="90">Single, 90 cm</option><option value="135">Double, 135 cm</option><option value="150">King, 150 cm</option><option value="160" selected>160 cm wide</option><option value="180">Super king, 180 cm</option></select><p id="fit" aria-live="polite"></p><p class="fineprint">A 200 cm long bed, wall to wall figures, before wardrobes.</p></div>
+  </div>
+ </div>
+</div>
+
+<section class="pad facts" id="facts"><div class="wrap">
+ <h2>What you would ask at the door.</h2>
+ <div class="bento">
+  <div class="cell lg"><img src="images/obj-key.webp" loading="lazy" width="640" height="480" alt="A brass key with a paper tag on indigo linen."><div><span class="big">118 years on the lease</span>Ground rent £0. Service charge £135 a month. Sample figures.</div></div>
+  <div class="cell lg lil"><img src="images/obj-thermo.webp" loading="lazy" width="640" height="480" alt="A brass room thermostat on a lilac wall."><div><span class="big">Energy rating C</span>Gas boiler, double glazed (sample).<div class="scale" style="padding:0;background:none" role="img" aria-label="Rating C on a scale from A, best, to G"><i>A</i><i>B</i><i class="on">C</i><i>D</i><i>E</i><i>F</i><i>G</i></div></div></div>
+  <div class="cell"><img src="images/obj-window.webp" loading="lazy" width="640" height="480" alt="The living room window, looking across to terraced houses and a street tree."><div><span class="big">48 dB by day</span>A side street, over one floor up. Sample reading.</div></div>
+  <div class="cell coral"><img src="images/obj-router.webp" loading="lazy" width="640" height="480" alt="A white router on an oak shelf."><div><span class="big">900 Mb fibre</span>Available at the address (sample).</div></div>
+  <div class="cell"><img src="images/obj-post.webp" loading="lazy" width="640" height="480" alt="An envelope, a letter and a few coins on a wooden table."><div><span class="big">Council tax C</span>The band is invented, like the rest of this listing.</div></div>
  </div>
 </div></section>
-
-<section class="pad wrap">
- <h2>The facts, biggest first.</h2>
- <div class="bento">
-  <div class="cell c-energy"><h3>Energy rating C (sample)</h3><div class="energy"><i style="width:30%">A</i><i style="width:40%">B</i><i class="on" style="width:52%">C: this flat</i><i style="width:62%">D</i><i style="width:72%">E</i></div></div>
-  <div class="cell c-pic"><img src="images/bedroom-pm.webp" width="1300" height="975" alt="The main bedroom at sunset with both bedside lamps lit."></div>
-  <div class="cell c-lease"><b>118 years</b><span>left on the lease</span></div>
-  <div class="cell c-noise"><b>48 dB</b><span>street noise by day</span></div>
-  <div class="cell c-net"><b>900 Mb</b><span>broadband available</span></div>
-  <div class="cell c-tax"><b>Band C</b><span>council tax. All figures on this page are invented sample data.</span></div>
- </div>
-</section>
 
 <section class="pad money" id="costs"><div class="wrap calc">
- <div><h2>Per month.</h2>
-  <label>Deposit <output id="o1"></output><input id="dep" type="range" min="19000" max="190000" step="1000" value="58000"></label>
-  <label>Interest rate <output id="o2"></output><input id="rate" type="range" min="1" max="9" step=".1" value="4.6"></label>
-  <label>Term <output id="o3"></output><input id="term" type="range" min="10" max="35" value="25"></label>
-  <label>Service charge a month <output id="o4"></output><input id="svc" type="range" min="0" max="300" step="5" value="135"></label>
+ <div>
+  <h2>What a month costs.</h2>
+  <label for="dep">Deposit <output id="o-dep"></output></label><input id="dep" type="range" min="20000" max="200000" step="1000" value="58000">
+  <label for="rate">Interest rate <output id="o-rate"></output></label><input id="rate" type="range" min="1" max="9" step="0.1" value="4.6">
+  <label for="term">Term <output id="o-term"></output></label><input id="term" type="range" min="10" max="35" value="25">
+  <label for="svc">Service charge a month <output id="o-svc"></output></label><input id="svc" type="range" min="0" max="300" step="5" value="135">
  </div>
- <div><p class="monthly" id="monthly" aria-live="polite"></p><p id="split"></p><svg class="chart" id="chart" viewBox="0 0 700 300" role="img" aria-label="Interest against capital repaid each year"></svg><p class="note">A sample illustration, not financial advice or an offer. It leaves out fees, tax and insurance.</p></div>
+ <div>
+  <div class="monthly" aria-live="polite"><span class="big" id="monthly"></span><p id="terms"></p></div>
+  <p id="split"></p>
+  <p class="legend"><span><i style="background:#2f2a6b"></i>Capital repaid</span><span><i style="background:#ff6f59"></i>Interest</span></p>
+  <p id="finding" style="margin-block:8px"></p>
+  <svg class="chart" id="chart" viewBox="0 0 700 270" tabindex="0" role="img" aria-label="Capital and interest paid in each year. Use the arrow keys to read a year."></svg>
+  <p class="readout" id="readout" aria-live="polite"></p>
+  <details><summary>The same figures as a table</summary><div class="scroll" tabindex="0"><table><thead><tr><th>Year</th><th>Interest</th><th>Capital</th><th>Still owed</th></tr></thead><tbody id="years"></tbody></table></div></details>
+  <p class="fineprint">A sample illustration, not financial advice or an offer of a loan. It leaves out fees, tax and insurance, and holds the rate for the whole term.</p>
+ </div>
 </div></section>
 
-<section class="pad wrap">
- <h2>Larkspur Row is mid-priced for the area.</h2>
- <svg class="chart" viewBox="0 0 900 250" role="img" aria-label="Sample price per square metre by street" id="streets"></svg>
+<section class="pad wrap" aria-labelledby="st">
+ <h2 id="st">A little above its street, below Heron Walk.</h2>
+ <p>Typical sale price per square metre nearby. The dot is this flat's asking price, £6,020. All invented sample data.</p>
+ <div class="streets" id="streets" role="list"></div>
 </section>
 
 <section class="pad wrap" id="homes">
- <h2>Other homes, by their plans.</h2>
- <div class="filters" role="group" aria-label="Filter homes"><button aria-pressed="true">All</button><button aria-pressed="false">1 bedroom</button><button aria-pressed="false">2 bedrooms</button><button aria-pressed="false">Under £400,000</button><button aria-pressed="false">Outside space</button></div>
+ <h2>Other homes, roofs off.</h2>
+ <form class="filters" id="filters">
+  <fieldset><legend>Bedrooms</legend><div class="row" data-f="beds"><button type="button" class="k" data-v="">Any</button><button type="button" class="k" data-v="0">Studio</button><button type="button" class="k" data-v="1">1</button><button type="button" class="k" data-v="2">2</button></div></fieldset>
+  <fieldset><legend>Price up to</legend><div class="row" data-f="max"><button type="button" class="k" data-v="">Any</button><button type="button" class="k" data-v="300000">£300k</button><button type="button" class="k" data-v="400000">£400k</button></div></fieldset>
+  <fieldset><legend>Outside space</legend><div class="row" data-f="out"><button type="button" class="k" data-v="">Any</button><button type="button" class="k" data-v="1">Has some</button></div></fieldset>
+ </form>
+ <p id="count" aria-live="polite" style="margin-bottom:18px;font-weight:600"></p>
  <div class="homes" id="cards"></div>
+ <div class="compare" id="compare" hidden aria-live="polite"></div>
 </section>
 
-<section class="rail" id="rail" aria-label="Newly listed homes">
- <div class="wrap"><h3>Keys just in</h3><button id="pause" aria-pressed="false">Pause</button></div>
+<section class="rail" id="rail" aria-labelledby="rl">
+ <div class="wrap"><h3 id="rl">Keys just in</h3><button class="k" id="pause" aria-pressed="false">Pause</button></div>
  <div class="pole" aria-hidden="true"></div>
- <div class="keys" id="keys"></div>
+ <ul class="keys" id="keys"></ul>
 </section>
 
 <section class="pad book" id="viewing"><div class="wrap calc">
- <div><h2>See it in person.</h2><p>Pick a time. We confirm by email the same working day. Viewing is free, takes about 20 minutes, and you can move or cancel it up to two hours before.</p></div>
- <div><h3>Saturday 9 January (sample)</h3>
-  <div class="slots"><button disabled><s>09:30</s> taken</button><button aria-pressed="false">10:15</button><button aria-pressed="true">11:00</button><button aria-pressed="false">11:45</button><button disabled><s>13:00</s> taken</button><button aria-pressed="false">14:15</button></div>
-  <button class="go">Confirm 11:00</button></div>
+ <div>
+  <h2>See it in person.</h2>
+  <p>Pick a time and leave your email. We reply the same working day to confirm, and someone from the office meets you at the door.</p>
+  <p style="margin-top:14px"><b>Viewing is free.</b> It takes about 20 minutes. You can change or cancel up to two hours before.</p>
+  <p class="fineprint" style="margin-top:18px">This is a sample page: nothing is sent and no appointment is made.</p>
+ </div>
+ <div id="booking">
+  <form id="bform" novalidate>
+   <div class="row" role="group" aria-label="Day" id="days"></div>
+   <div class="slots" role="group" aria-label="Time" id="slots"></div>
+   <div class="fields"><label>Your name<input type="text" id="bname" autocomplete="name" required></label><label>Email<input type="email" id="bmail" autocomplete="email" required></label></div>
+   <p class="err" id="berr" role="alert"></p>
+   <button class="k go" id="confirm" disabled>Choose a time</button>
+  </form>
+  <div class="confirmed" id="done" hidden tabindex="-1"><h3 id="dhead"></h3><p id="dtext"></p><div class="row"><button class="k" id="change">Change the time</button><button class="k" id="cancel">Cancel viewing</button></div></div>
+ </div>
 </div></section>
 </main>
-<footer class="wrap"><div class="homes"><div><p class="brand">Keyfold</p><p>A fictional estate agency, made as a design sample. Homes, prices and figures are invented.</p></div><div><h3>Office</h3><p>3 Larkspur Row<br>Monday to Saturday, 9 to 5:30<br>Sample details</p></div><div><h3>Selling?</h3><p>A first valuation visit is free. Fees are agreed in writing before we list.</p></div></div></footer>
+<footer class="wrap"><div class="foot">
+ <div><p class="brand">Keyfold</p><p>A fictional estate agency, made as a design sample. The homes, prices and figures are invented.</p></div>
+ <div><h3>Office</h3><p>3 Larkspur Row<br>Monday to Saturday, 9:00 to 17:30<br>Sample details</p></div>
+ <div><h3>Selling?</h3><p>A first valuation visit is free. Fees are agreed in writing before a home is listed.</p></div>
+</div></footer>
 
-<script type="module">
-const P=await (await fetch('images/plan.json')).json();
-const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const gbp=n=>'£'+Math.round(n).toLocaleString('en-GB');
-const BLURB={living:'South and west windows. The sofa wall takes the evening sun.',bedroom:'Windows south and east, so it wakes early.',kitchen:'Table for three under a west and a north window.',study:'A day bed and a desk under the east window.',bath:'North light through frosted glass.',hall:'A runner, a bench and four doors off one square.'};
-let room='living',time='am';
-function show(){
- const r=P.rooms[room],w=r.x1-r.x0,d=r.y1-r.y0,f=n=>(n*3.28084).toFixed(1);
- if(room!=='hall'){const i=$('#pic');i.src=`images/${room}-${time}.webp`;i.onerror=()=>{i.onerror=null;i.src=`images/${room}-am.webp`};i.alt=`${r.name} seen from its doorway, ${time==='am'?'morning':'evening'} light.`}
- $('#size').textContent=`${r.name}: ${w.toFixed(1)} × ${d.toFixed(1)} m (${f(w)} × ${f(d)} ft)`;
- $('#blurb').textContent=BLURB[room];
- $$('.plan .r').forEach(e=>e.classList.toggle('on',e.dataset.r===room));
- const bw=$('#bed').value/100, L=2, side=(Math.max(w,d)>=L+.6&&Math.min(w,d)>=bw+1.0);
- $('#fit').textContent=side?`Yes. A ${bw*100} × 200 cm bed fits in the ${r.name.toLowerCase()} with ${Math.round((Math.min(w,d)-bw)*50)} cm each side if centred.`:`Not comfortably in the ${r.name.toLowerCase()}: allow 50 cm each side and 60 cm at the foot.`;
+<script type="application/json" id="plan">{"rooms":{"living":["Living room",0.0,0.0,4.9,3.9],"bedroom":["Main bedroom",5.02,0.0,9.2,3.9],"kitchen":["Kitchen",0.0,4.02,3.4,7.2],"study":["Second bedroom",6.3,4.02,9.2,7.2],"bath":["Bathroom",3.52,5.62,6.18,7.2],"hall":["Hall",3.52,4.02,6.18,5.5]},"windows":[["S",1.0,1.5],["S",3.05,1.0],["W",1.9,1.5],["S",6.55,1.5],["E",1.55,1.3],["W",5.75,1.2],["N",1.55,1.2],["E",5.55,1.3],["N",7.55,1.0],["N",4.95,0.8]],"bed":[1.6,2.0],"wide":{"living":{"poly":[[9.77,85.03],[52.62,85.03],[52.49,44.8],[11.87,44.8]],"mid":[31.65,63.9]},"bedroom":{"poly":[[53.67,85.03],[90.23,85.03],[88.13,44.8],[53.48,44.8]],"mid":[71.42,63.9]},"kitchen":{"poly":[[11.93,43.63],[40.07,43.63],[40.47,13.9],[13.49,13.9]],"mid":[26.44,27.91]},"study":{"poly":[[64.07,43.63],[88.07,43.63],[86.51,13.9],[63.49,13.9]],"mid":[75.59,27.91]},"bath":{"poly":[[41.25,28.36],[62.8,28.36],[62.54,13.9],[41.43,13.9]],"mid":[52.01,20.49]},"hall":{"poly":[[41.06,43.63],[63.08,43.63],[62.82,29.48],[41.24,29.48]],"mid":[52.05,35.95]}},"tall":{"living":{"poly":[[93.46,85.67],[90.6,46.39],[46.62,46.39],[46.38,85.67]],"mid":[69.29,65.01]},"bedroom":{"poly":[[90.54,45.5],[88.39,15.95],[46.8,15.95],[46.62,45.5]],"mid":[68.12,29.9]},"kitchen":{"poly":[[44.93,85.67],[45.17,57.86],[8.56,57.86],[6.54,85.67]],"mid":[26.25,71.09]},"study":{"poly":[[45.35,36.1],[45.52,15.95],[11.61,15.95],[10.15,36.1]],"mid":[28.11,25.41]},"bath":{"poly":[[26.79,56.92],[27.6,36.97],[10.08,36.97],[8.63,56.92]],"mid":[18.2,46.38]},"hall":{"poly":[[45.17,56.92],[45.34,36.97],[28.93,36.97],[28.17,56.92]],"mid":[36.87,46.38]}},"homes":[{"rooms":[["bedroom",0,0,4.18,3.9],["living",4.3,0,4.9,3.9],["study",0,4.02,2.9,3.18],["bath",3.02,4.02,2.66,1.58],["kitchen",5.8,4.02,3.4,3.18]],"extra":[4.3,-1.7,4.9,1.55]},{"rooms":[["living",0,0,4.9,3.9],["bedroom",5.02,0,4.18,3.9],["bath",0,4.02,2.66,1.58],["kitchen",2.78,4.02,3.4,3.18]],"extra":null},{"rooms":[["kitchen",0,0,3.4,3.18],["bath",0,3.3,2.66,1.58],["living",3.52,0,4.9,3.9],["bedroom",3.52,4.02,4.18,3.9]],"extra":[0,5.0,3.4,2.9]},{"rooms":[["study",0,0,2.9,3.18],["kitchen",0,3.3,3.4,3.18],["living",3.52,0,4.9,3.9],["bedroom",3.52,4.02,4.18,3.9],["bath",0.74,6.6,2.66,1.58]],"extra":null},{"rooms":[["kitchen",0,0,3.4,3.18],["bath",0,3.3,2.66,1.58],["living",3.52,0,4.9,3.9]],"extra":[3.52,4.02,4.9,2.2]},{"rooms":[["living",0,0,4.9,3.9],["kitchen",5.02,0,3.4,3.18],["bath",5.02,3.3,2.66,1.58],["bedroom",0,4.02,4.18,3.9],["study",4.3,5.0,2.9,3.18]],"extra":[8.54,0,1.7,4.88]}]}</script>
+<script>
+/*logic-start*/
+function monthlyPayment(loan, ratePct, years) {
+  const n = years * 12, r = ratePct / 1200;
+  if (loan <= 0 || n <= 0) return 0;
+  return r === 0 ? loan / n : loan * r / (1 - Math.pow(1 + r, -n));
 }
-const S=100,H=720;
-$('#plan').innerHTML=`<svg viewBox="-35 -35 990 790" aria-label="Floor plan. Choose a room.">
-<rect x="-28" y="-28" width="976" height="776" fill="#1c1b29"/><rect x="0" y="0" width="920" height="720" fill="#2f2a6b"/>
-${Object.entries(P.rooms).map(([k,r])=>`<rect class="r" tabindex="0" role="button" aria-label="${r.name}" data-r="${k}" x="${r.x0*S}" y="${H-r.y1*S}" width="${(r.x1-r.x0)*S}" height="${(r.y1-r.y0)*S}"/><text x="${(r.x0+r.x1)*50}" y="${H-(r.y0+r.y1)*50+8}">${r.name.replace('Second bedroom','Bedroom 2').replace('Main bedroom','Bedroom 1')}</text>`).join('')}
-${P.doors.map(([a,c,s,e])=>a==='x'?`<rect x="${s*S}" y="${H-c*S-7}" width="${(e-s)*S}" height="14" fill="#fff"/>`:`<rect x="${c*S-7}" y="${H-e*S}" width="14" height="${(e-s)*S}" fill="#fff"/>`).join('')}
-${P.windows.map(([s,u,w])=>{const a=(u-w/2)*S,l=w*S;return s==='S'?`<rect x="${a}" y="${H+4}" width="${l}" height="18" fill="#b8b8ff"/>`:s==='N'?`<rect x="${a}" y="-22" width="${l}" height="18" fill="#b8b8ff"/>`:s==='W'?`<rect x="-22" y="${H-a-l}" width="18" height="${l}" fill="#b8b8ff"/>`:`<rect x="924" y="${H-a-l}" width="18" height="${l}" fill="#b8b8ff"/>`}).join('')}</svg>`;
-const pick=k=>{room=k;show()};
-$$('.plan .r').forEach(e=>{e.onclick=()=>pick(e.dataset.r);e.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();pick(e.dataset.r)}}});
-$('#hot').innerHTML=Object.entries(P.hot).map(([k,p])=>`<a href="#walk" data-r="${k}" aria-label="${P.rooms[k].name}"><polygon points="${p.join(' ')}"/></a>`).join('');
-$$('#hot a').forEach(a=>a.addEventListener('click',()=>pick(a.dataset.r)));
-Object.entries(P.hot).forEach(([k,p])=>{const t=document.createElement('span');t.className='tag';t.textContent=P.rooms[k].name.replace('Second bedroom','Bedroom 2').replace('Main bedroom','Bedroom 1');t.style.left=p.reduce((a,q)=>a+q[0],0)/4+'%';t.style.top=p.reduce((a,q)=>a+q[1],0)/4+'%';$('#model').append(t)});
-$$('[data-t]').forEach(b=>b.onclick=()=>{time=b.dataset.t;$$('[data-t]').forEach(x=>x.setAttribute('aria-pressed',x===b));show()});
-$('#bed').onchange=show;show();
-
-function calc(){
- const price=385000,dep=+$('#dep').value,rate=+$('#rate').value,n=$('#term').value*12,svc=+$('#svc').value,loan=price-dep,r=rate/1200;
- const m=loan*r/(1-(1+r)**-n);
- $('#o1').textContent=gbp(dep);$('#o2').textContent=rate.toFixed(1)+'%';$('#o3').textContent=n/12+' years';$('#o4').textContent=gbp(svc);
- $('#monthly').textContent=gbp(m+svc);$('#split').textContent=`${gbp(m)} mortgage plus ${gbp(svc)} service charge, on a ${gbp(loan)} loan.`;
- let bal=loan,ys=[];for(let y=0;y<n/12;y++){let i=0,c=0;for(let k=0;k<12;k++){const a=bal*r;i+=a;c+=m-a;bal-=m-a}ys.push([i,c])}
- const top=m*12,bw=650/ys.length;
- $('#chart').innerHTML=ys.map(([i,c],y)=>{const hi=i/top*240,hc=c/top*240,x=40+y*bw;return `<rect x="${x}" y="${260-hi}" width="${bw-3}" height="${hi}" fill="#ff6f59"/><rect x="${x}" y="${260-hi-hc}" width="${bw-3}" height="${hc-1}" fill="#2f2a6b"/>`}).join('')+`<text x="40" y="282">Year 1</text><text x="690" y="282" text-anchor="end">Year ${n/12}</text><text x="40" y="14">Dark: capital repaid. Coral: interest.</text>`;
+function yearly(loan, ratePct, years) {
+  const m = monthlyPayment(loan, ratePct, years), r = ratePct / 1200, out = [];
+  let owed = loan;
+  for (let y = 1; y <= years; y++) {
+    let interest = 0, capital = 0;
+    for (let k = 0; k < 12; k++) { const i = owed * r, c = Math.min(owed, m - i); interest += i; capital += c; owed -= c; }
+    out.push({ year: y, interest, capital, owed: Math.max(0, owed) });
+  }
+  return out;
 }
-$$('input[type=range]').forEach(i=>i.oninput=calc);calc();
+/* room sides in metres, bed width in cm; the bed is 200 cm long */
+function fitBed(w, d, bedCm) {
+  const bed = bedCm / 100, long = Math.max(w, d), short = Math.min(w, d), eps = 1e-9;
+  const ways = [[long, short], [short, long]];          // [along the bed, across it]
+  if (ways.some(([l, a]) => l + eps >= 2.6 && a + eps >= bed + 1.0)) return 'both';
+  if (ways.some(([l, a]) => l + eps >= 2.0 && a + eps >= bed + 0.6)) return 'one';
+  return 'no';
+}
+const wholeM2 = m2 => Math.round(m2);
+const sqft = m2 => Math.round(wholeM2(m2) * 10.7639);
+const perM2 = (price, m2) => Math.round(price / wholeM2(m2) / 10) * 10;
+function readFilters(query) {
+  const q = new URLSearchParams(query), pick = (k, ok) => ok.includes(q.get(k)) ? q.get(k) : '';
+  return { beds: pick('beds', ['0', '1', '2']), max: pick('max', ['300000', '400000']), out: pick('out', ['1']) };
+}
+function writeFilters(f) {
+  const q = new URLSearchParams(Object.entries(f).filter(([, v]) => v !== '')).toString();
+  return q ? '?' + q : '';
+}
+const filterHomes = (homes, f) => homes.filter(h =>
+  (f.beds === '' || h.beds === +f.beds) && (f.max === '' || h.price <= +f.max) && (f.out === '' || !!h.outside));
+/*logic-end*/
 
-const streets=[['Heron Walk',7150],['Cobble Street',6600],['Larkspur Row',6110],['Mill Terrace',5720],['Station Road',5050]];
-$('#streets').innerHTML=streets.map(([s,v],i)=>{const y=i*48+12,w=v/7150*620;return `<text x="0" y="${y+22}">${s}</text><rect x="150" y="${y+6}" width="${w}" height="24" fill="${i===2?'#ff6f59':'#b8b8ff'}"/>${i===2?`<circle cx="${150+w}" cy="${y+18}" r="11" fill="#1c1b29"/>`:''}<text x="${170+w}" y="${y+23}">${gbp(v)} per m²${i===2?' (this home)':''}</text>`}).join('');
+const P = JSON.parse(document.getElementById('plan').textContent);
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const gbp = n => '£' + Math.round(n).toLocaleString('en-GB');
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+const phone = matchMedia('(max-width: 700px)');
+const press = (els, on) => els.forEach(b => b.setAttribute('aria-pressed', on(b)));
 
-const homes=[['22 Heron Walk','£465,000 · 2 bed · 71 m² · balcony',[[0,0,60,55],[60,0,40,30],[60,30,40,25],[0,55,35,35],[35,55,30,35],[65,55,35,35]]],['5 Mill Terrace','£298,000 · 1 bed · 48 m²',[[0,0,55,90],[55,0,45,50],[55,50,45,40]]],['9 Cobble Street','£342,000 · 1 bed · 55 m² · yard',[[0,0,100,40],[0,40,40,50],[40,40,60,50]]],['31 Station Road','£379,000 · 2 bed · 74 m²',[[0,0,45,45],[45,0,55,45],[0,45,30,45],[30,45,30,45],[60,45,40,45]]]];
-$('#cards').innerHTML=homes.map(([n,d,p])=>`<article class="home"><svg viewBox="-6 -6 112 102" aria-hidden="true">${p.map(([x,y,w,h],i)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${i?'#fff':'#b8b8ff'}" stroke="#2f2a6b" stroke-width="1.6"/>`).join('')}</svg><h3>${n}</h3><p>${d}</p><button aria-pressed="false">Compare</button></article>`).join('');
-const key=(t,dup)=>`<div class="key${dup?' dup':''}"${dup?' aria-hidden="true"':''}><svg viewBox="0 0 46 96" aria-hidden="true"><g fill="none" stroke="#1c1b29" stroke-width="6"><circle cx="23" cy="20" r="15"/><path d="M23 35v55M23 70h13M23 84h10"/></g></svg><span>${t}</span></div>`;
-const tags=homes.map(h=>`<b>${h[0]}</b><br>${h[1].split(' · ').slice(0,2).join(' · ')}`).concat('<b>2 Orchard Yard</b><br>£415,000 · 2 bed');
-$('#keys').innerHTML=tags.map(t=>key(t)).join('')+tags.map(t=>key(t,1)).join('');
-$('#pause').onclick=e=>{const on=$('#rail').classList.toggle('stop');e.target.setAttribute('aria-pressed',on);e.target.textContent=on?'Play':'Pause'};
+/* ---------- the stage */
+const ORDER = ['living', 'kitchen', 'bedroom', 'study', 'bath', 'hall'];
+const SHORT = { living: 'Living room', kitchen: 'Kitchen', bedroom: 'Bedroom 1', study: 'Bedroom 2', bath: 'Bathroom', hall: 'Hall' };
+const TEXT = {
+  '': ['The whole flat', 'First floor. Choose a room to stand in its doorway.'],
+  living: ['Living room', 'Windows south and west. The sofa wall catches the low evening sun.'],
+  kitchen: ['Kitchen', 'West and north windows, with room for a table for three.'],
+  bedroom: ['Main bedroom', 'Windows south and east, so it wakes early.'],
+  study: ['Second bedroom', 'A day bed and a desk under the east window.'],
+  bath: ['Bathroom', 'A deep bath under a north window of frosted glass.'],
+  hall: ['Hall', 'Inside the front of the flat, with all five doors off it. No picture: it has no window.'],
+};
+const WHEN = { am: 'morning', noon: 'midday', pm: 'evening' };
+let room = '', time = 'am', furn = '', anim = [];
+const metres = k => { const [, x0, y0, x1, y1] = P.rooms[k]; return [x1 - x0, y1 - y0]; };
+const feet = m => (m * 3.28084).toFixed(1);
+
+function labels() {
+  const tall = phone.matches, spots = tall ? P.tall : P.wide;
+  let svg = '', html = '';
+  ORDER.forEach((k, i) => {
+    const s = spots[k], small = k === 'bath' || k === 'hall';
+    let [x, y] = s.mid;
+    if (small && !tall) { x = k === 'bath' ? 50 : 56; y = k === 'bath' ? -3 : 103; svg += `<line x1="${x}" y1="${y}" x2="${s.mid[0]}" y2="${s.mid[1]}"/>`; }
+    svg = `<polygon data-r="${k}" points="${s.poly.join(' ')}"/>` + svg;
+    html += `<button type="button" class="tag${small ? ' small' : ''}" data-r="${k}" tabindex="-1" aria-hidden="true" style="left:${x}%;top:${y}%"><span>${SHORT[k]}</span><i>${i + 1}</i></button>`;
+  });
+  $('#hot').innerHTML = svg; $('#tags').innerHTML = html;
+  $('#north').textContent = tall ? 'North is left' : 'North is up';
+  $('#needle').setAttribute('transform', tall ? 'rotate(-90 12 12)' : '');
+}
+function load(img, src) {                      // swap a picture only once the new one has arrived
+  img.dataset.want = src;
+  const next = new Image(); next.src = src;
+  return next.decode().catch(() => {}).then(() => { if (img.dataset.want === src) img.src = src; });
+}
+function pictures() {
+  $('#modelTall').srcset = `images/tall-${time}${furn}.webp`;
+  if (!phone.matches) load($('#model'), `images/plan-${time}${furn}.webp`);
+  else $('#model').src = `images/tall-${time}${furn}.webp`;
+  if (room && room !== 'hall') {
+    const img = $('#room'), base = `images/${room}-${time}${furn}`;
+    img.alt = `${TEXT[room][0]} from its doorway, ${WHEN[time]} light, ${furn ? 'without furniture' : 'furnished'}.`;
+    return load(img, phone.matches ? base + '-s.webp' : base + '.webp');
+  }
+  return Promise.resolve();
+}
+function words() {
+  const [name, text] = TEXT[room];
+  $('#rname').textContent = name; $('#rtext').textContent = text;
+  if (room) { const [w, d] = metres(room); $('#rsize').textContent = `${w.toFixed(1)} × ${d.toFixed(1)} m (${feet(w)} × ${feet(d)} ft)`; }
+  else $('#rsize').textContent = '64 m² (689 sq ft) inside';
+  const bed = +$('#bed').value, say = { both: 'Yes, with 50 cm or more each side', one: 'Only with one side against a wall', no: 'No' };
+  $('#fit').textContent = (room ? [room] : ['bedroom', 'study']).map(k => `${TEXT[k][0]}: ${say[fitBed(...metres(k), bed)]}.`).join(' ');
+}
+const skip = () => anim.forEach(a => a.finish());
+/* go down into a room: the model grows towards it while the room opens out of its outline on the plan */
+function move(k, down) {
+  const spot = (phone.matches ? P.tall : P.wide)[k], xs = spot.poly.map(p => p[0]), ys = spot.poly.map(p => p[1]);
+  const box = `inset(${Math.max(0, Math.min(...ys))}% ${Math.max(0, 100 - Math.max(...xs))}% ${Math.max(0, 100 - Math.max(...ys))}% ${Math.max(0, Math.min(...xs))}% round 12px)`;
+  const model = $('#model'), view = $('#roomview'), opts = { duration: 750, easing: 'cubic-bezier(.6,0,.2,1)', direction: down ? 'normal' : 'reverse' };
+  model.style.transformOrigin = `${spot.mid[0]}% ${spot.mid[1]}%`;
+  anim = [
+    model.animate([{ transform: 'scale(1)' }, { transform: 'scale(2.6)' }], opts),
+    view.animate([{ clipPath: box, opacity: 0 }, { clipPath: box, opacity: 1, offset: .3 }, { clipPath: 'inset(0% 0% 0% 0% round 12px)', opacity: 1 }], opts),
+    $('#room').animate([{ transform: 'scale(1.18)' }, { transform: 'scale(1)' }], opts),
+  ];
+  return Promise.all(anim.map(a => a.finished)).catch(() => {});
+}
+let ticket = 0;
+async function enter(k) {
+  const was = room, mine = ++ticket; skip();
+  room = k; press($$('#rooms .k'), b => b.dataset.r === room); words();
+  const picture = k && k !== 'hall';
+  $$('#hot polygon').forEach(p => p.classList.toggle('hi', p.dataset.r === k));
+  if (picture) {
+    await pictures(); if (mine !== ticket) return;
+    $('#roomview').hidden = false; $('#board').classList.add('inroom'); $('#tags').hidden = true; $('#hot').style.display = 'none'; $('#compass').hidden = true;
+    if (!still.matches && (!was || was === 'hall')) await move(k, true);
+  } else if (!$('#roomview').hidden) {
+    $('#board').classList.remove('inroom');
+    if (!still.matches && was && was !== 'hall') await move(was, false);
+    if (mine !== ticket) return;
+    $('#roomview').hidden = true; $('#tags').hidden = false; $('#hot').style.display = ''; $('#compass').hidden = false;
+  }
+}
+$('#rooms').innerHTML = `<button type="button" class="k" data-r="" aria-pressed="true">Whole flat</button>` +
+  ORDER.map((k, i) => `<button type="button" class="k" data-r="${k}" aria-pressed="false"><b>${i + 1}</b>${SHORT[k]}</button>`).join('');
+$('#rooms').addEventListener('click', e => { const b = e.target.closest('[data-r]'); if (b) enter(b.dataset.r); });
+$('#board').addEventListener('click', e => {
+  if (e.target.closest('#back')) { enter(''); $('#rooms .k').focus({ preventScroll: true }); return; }
+  if (anim.some(a => a.playState === 'running')) return skip();
+  const t = e.target.closest('[data-r]'); if (t) enter(t.dataset.r);
+});
+addEventListener('keydown', e => { if (e.key === 'Escape' && room) { if (anim.some(a => a.playState === 'running')) skip(); else enter(''); } });
+$$('[data-time]').forEach(b => b.onclick = () => { time = b.dataset.time; press($$('[data-time]'), x => x === b); pictures(); });
+$$('[data-furn]').forEach(b => b.onclick = () => { furn = b.dataset.furn; press($$('[data-furn]'), x => x === b); pictures(); });
+$('#bed').onchange = words;
+phone.addEventListener('change', () => { labels(); pictures(); });
+labels(); words(); if (phone.matches) pictures();
+
+/* ---------- money */
+const PRICE = 385000;
+let years = [], cursor = 0;
+function readYear() {
+  const y = years[cursor];
+  $('#readout').textContent = `Year ${y.year}: ${gbp(y.interest)} interest, ${gbp(y.capital)} capital, ${gbp(y.owed)} still owed.`;
+  $$('#chart .col').forEach((g, i) => g.setAttribute('opacity', i === cursor ? 1 : .72));
+}
+function money() {
+  const dep = +$('#dep').value, rate = +$('#rate').value, term = +$('#term').value, svc = +$('#svc').value, loan = PRICE - dep;
+  const m = monthlyPayment(loan, rate, term);
+  $('#o-dep').textContent = gbp(dep); $('#o-rate').textContent = rate.toFixed(1) + '%'; $('#o-term').textContent = term + ' years'; $('#o-svc').textContent = gbp(svc);
+  $('#monthly').textContent = gbp(Math.round(m) + svc);
+  $('#terms').textContent = `a month at ${rate.toFixed(1)}% over ${term} years`;
+  $('#split').textContent = `${gbp(m)} mortgage on a ${gbp(loan)} loan, plus ${gbp(svc)} service charge.`;
+  years = yearly(loan, rate, term); cursor = Math.min(cursor, term - 1);
+  const cross = years.find(y => y.capital > y.interest), total = years.reduce((a, y) => a + y.interest, 0);
+  $('#finding').textContent = (cross.year === 1 ? 'You repay more capital than interest from the first year.' : `Interest is the larger part until year ${cross.year}.`) + ` Over the whole term the interest comes to ${gbp(total)}.`;
+  const top = m * 12, w = 640 / term;
+  $('#chart').innerHTML = [0, .5, 1].map(t => `<line x1="56" x2="700" y1="${240 - t * 230}" y2="${240 - t * 230}" stroke="#b8b8ff"/><text x="48" y="${244 - t * 230}" text-anchor="end">${gbp(Math.round(top * t / 100) * 100)}</text>`).join('') +
+    years.map((y, i) => { const hi = y.interest / top * 230, hc = y.capital / top * 230, x = 58 + i * w;
+      return `<g class="col" data-i="${i}"><rect x="${x}" y="${240 - hi}" width="${w - 3}" height="${hi}" fill="#ff6f59"/><rect x="${x}" y="${240 - hi - hc}" width="${w - 3}" height="${Math.max(0, hc - 1.5)}" fill="#2f2a6b"/><rect x="${x}" y="0" width="${w}" height="240" fill="transparent"/></g>`; }).join('') +
+    `<text x="58" y="262">Year 1</text><text x="698" y="262" text-anchor="end">Year ${term}</text>`;
+  $('#years').innerHTML = years.map(y => `<tr><td>${y.year}</td><td>${gbp(y.interest)}</td><td>${gbp(y.capital)}</td><td>${gbp(y.owed)}</td></tr>`).join('');
+  readYear(); compare();
+}
+$$('#costs input').forEach(i => i.oninput = money);
+$('#chart').addEventListener('pointermove', e => { const g = e.target.closest('.col'); if (g) { cursor = +g.dataset.i; readYear(); } });
+$('#chart').addEventListener('click', e => { const g = e.target.closest('.col'); if (g) { cursor = +g.dataset.i; readYear(); } });
+$('#chart').addEventListener('keydown', e => {
+  const to = { ArrowRight: cursor + 1, ArrowLeft: cursor - 1, Home: 0, End: years.length - 1 }[e.key];
+  if (to === undefined) return; e.preventDefault(); cursor = Math.max(0, Math.min(years.length - 1, to)); readYear();
+});
+
+/* ---------- streets */
+const STREETS = [['Heron Walk', 6900], ['Cobble Street', 6500], ['Larkspur Row', 5900], ['Mill Terrace', 5700], ['Station Road', 5100]];
+$('#streets').innerHTML = STREETS.map(([s, v]) => { const here = s === 'Larkspur Row', ask = perM2(PRICE, 64);
+  return `<div class="street${here ? ' here' : ''}" role="listitem"><span>${s}</span><div class="bar" aria-hidden="true"><span style="width:${v / 7200 * 100}%"></span>${here ? `<i style="left:${ask / 7200 * 100}%"></i>` : ''}</div><strong>${gbp(v)}${here ? `<span class="sr">; this flat is asking ${gbp(ask)}</span>` : ''}</strong></div>`; }).join('');
+
+/* ---------- other homes */
+const INFO = [['22 Heron Walk', 425000, 'Balcony'], ['5 Mill Terrace', 298000, ''], ['9 Cobble Street', 335000, 'Yard'], ['31 Station Road', 312000, ''], ['2 Orchard Yard', 235000, 'Terrace'], ['7 Chandlers Reach', 402000, 'Terrace']];
+const HOMES = INFO.map(([name, price, outside], i) => {
+  const rooms = P.homes[i].rooms;
+  return { id: i + 1, name, price, outside, m2: rooms.reduce((a, r) => a + r[3] * r[4], 0), beds: rooms.filter(r => r[0] === 'bedroom' || r[0] === 'study').length };
+});
+const bedsText = n => n === 0 ? 'Studio' : n === 1 ? '1 bedroom' : `${n} bedrooms`;
+let filters = readFilters(location.search), picked = [];
+function cards() {
+  const list = filterHomes(HOMES, filters);
+  $$('#filters [data-f] .k').forEach(b => b.setAttribute('aria-pressed', filters[b.parentElement.dataset.f] === b.dataset.v));
+  $('#count').textContent = `${list.length} of ${HOMES.length} sample homes`;
+  $('#cards').innerHTML = list.length ? list.map(h => { const on = picked.includes(h.id), full = !on && picked.length === 2;
+    return `<article class="home"><div class="pic"><img src="images/home-${h.id}.webp" width="640" height="480" loading="lazy" alt="${h.name} from above with the roof off${h.outside ? ', showing the ' + h.outside.toLowerCase() : ''}."></div>
+    <div class="line"><h3>${h.name}</h3><span class="big">${gbp(h.price)}</span></div>
+    <div class="line"><p>${bedsText(h.beds)} · ${wholeM2(h.m2)} m² (${sqft(h.m2)} sq ft)${h.outside ? ' · ' + h.outside : ''}</p>
+    <button type="button" class="k" data-c="${h.id}" aria-pressed="${on}" ${full ? 'disabled' : ''} aria-label="Compare ${h.name}">${on ? '✓ Comparing' : full ? 'Two chosen' : 'Compare'}</button></div></article>`; }).join('')
+    : `<div class="none"><h3>No home matches all of that.</h3><p>Try a higher price or fewer limits.</p><button type="button" class="k go" id="clear">Clear filters</button></div>`;
+}
+function compare() {
+  const box = $('#compare'); box.hidden = !picked.length; if (box.hidden) return;
+  const [a, b] = picked.map(id => HOMES[id - 1]), list = [a, b].filter(Boolean);
+  const dep = +$('#dep').value, rate = +$('#rate').value, term = +$('#term').value;
+  const row = (label, f) => `<tr><th scope="row">${label}</th>${list.map(h => `<td>${f(h)}</td>`).join('')}</tr>`;
+  box.innerHTML = `<h3>${b ? 'Side by side' : 'Choose one more home to compare'}</h3><table><thead><tr><th><span class="sr">Measure</span></th>${list.map(h => `<th scope="col">${h.name}</th>`).join('')}</tr></thead><tbody>` +
+    row('Price', h => gbp(h.price)) + row('Bedrooms', h => h.beds || 'Studio') + row('Inside', h => wholeM2(h.m2) + ' m²') + row('Per m²', h => gbp(perM2(h.price, h.m2))) +
+    row('Outside', h => h.outside || 'None') + row('Mortgage a month', h => gbp(monthlyPayment(Math.max(0, h.price - dep), rate, term))) + '</tbody></table>' +
+    (b ? `<p style="margin-block:12px">${a.price === b.price ? 'The two cost the same.' : `${a.price > b.price ? a.name : b.name} costs ${gbp(Math.abs(a.price - b.price))} more.`}</p>` : '') +
+    `<p class="fineprint">Mortgage with your deposit of ${gbp(dep)} at ${rate.toFixed(1)}% over ${term} years, without service charges. Sample only.</p><button type="button" class="k" id="unpick" style="margin-top:10px">Clear comparison</button>`;
+}
+function setFilters(f, push) { filters = f; if (push) history.pushState(null, '', location.pathname + writeFilters(f) + '#homes'); cards(); }
+$('#homes').addEventListener('click', e => {
+  const f = e.target.closest('[data-f] .k'), c = e.target.closest('[data-c]');
+  if (f) setFilters({ ...filters, [f.parentElement.dataset.f]: f.dataset.v }, true);
+  else if (e.target.closest('#clear')) { setFilters({ beds: '', max: '', out: '' }, true); $('#filters .k').focus(); }
+  else if (c) { const id = +c.dataset.c; picked = picked.includes(id) ? picked.filter(x => x !== id) : [...picked, id].slice(0, 2); cards(); compare(); $(`[data-c="${id}"]`)?.focus(); }
+  else if (e.target.closest('#unpick')) { picked = []; cards(); compare(); $('#cards [data-c]')?.focus(); }
+});
+addEventListener('popstate', () => setFilters(readFilters(location.search), false));
+cards(); money();
+
+/* ---------- the key rail: two identical runs so the loop has no join */
+const tags = HOMES.map(h => `<b>${h.name}</b><br>${gbp(h.price)} · ${bedsText(h.beds)}`);
+$('#keys').innerHTML = [0, 1].map(d => tags.map(t => `<li class="key${d ? ' dup' : ''}"${d ? ' aria-hidden="true"' : ''}><img src="images/obj-keycut.webp" width="120" height="280" loading="lazy" alt=""><span>${t}</span></li>`).join('')).join('');
+$('#pause').onclick = e => { const on = $('#rail').classList.toggle('stop'); e.currentTarget.setAttribute('aria-pressed', on); e.currentTarget.textContent = on ? 'Play' : 'Pause'; };
+
+/* ---------- viewing */
+const DAYS = [['Sat 9 January', ['09:30', '10:15', '11:00', '11:45', '13:00', '14:15'], ['09:30', '13:00']], ['Mon 11 January', ['12:00', '12:45', '16:30', '17:15', '18:00', '18:45'], ['12:00', '18:00', '18:45']]];
+let day = 0, slot = '', booked = null;
+const store = v => { try { if (v === undefined) return JSON.parse(localStorage.getItem('keyfold-viewing')); localStorage.setItem('keyfold-viewing', JSON.stringify(v)); } catch { return null; } };
+function slots() {
+  $('#days').innerHTML = DAYS.map(([d], i) => `<button type="button" class="k" data-d="${i}" aria-pressed="${i === day}">${d}</button>`).join('');
+  $('#slots').innerHTML = DAYS[day][1].map(t => { const taken = DAYS[day][2].includes(t);
+    return `<button type="button" class="k" data-s="${t}" aria-pressed="${t === slot}" ${taken ? 'disabled' : ''}>${taken ? `<s>${t}</s> taken` : t}</button>`; }).join('');
+  const go = $('#confirm'); go.disabled = !slot;
+  go.textContent = !slot ? 'Choose a time' : booked ? `Move to ${slot}` : `Confirm ${slot}`;
+}
+function showBooking(state) {
+  const done = state !== 'form';
+  $('#bform').hidden = done; $('#done').hidden = !done; if (!done) return slots();
+  $('#change').hidden = $('#cancel').hidden = state === 'cancelled';
+  if (state === 'cancelled') { $('#dhead').textContent = 'Viewing cancelled'; $('#dtext').innerHTML = 'Nothing to pay. <button type="button" class="k" id="again">Pick another time</button>'; return; }
+  $('#dhead').textContent = { confirmed: 'Viewing booked (sample)', changed: 'Viewing moved (sample)', saved: 'You have a viewing (sample)' }[state];
+  $('#dtext').textContent = `${DAYS[booked.day][0]} at ${booked.slot}, flat 2, 14 Larkspur Row. ${booked.name}, a real site would now email ${booked.mail}.`;
+}
+$('#bform').addEventListener('click', e => {
+  const d = e.target.closest('[data-d]'), s = e.target.closest('[data-s]');
+  if (d) { day = +d.dataset.d; slot = ''; slots(); $(`[data-d="${day}"]`).focus(); }
+  if (s) { slot = s.dataset.s; slots(); $(`[data-s="${slot}"]`).focus(); }
+});
+$('#bform').addEventListener('submit', e => {
+  e.preventDefault();
+  const go = $('#confirm'), name = $('#bname'), mail = $('#bmail');
+  if (!slot || go.getAttribute('aria-busy') === 'true') return;
+  const bad = !name.value.trim() ? name : !mail.checkValidity() || !mail.value ? mail : null;
+  [name, mail].forEach(f => f.setAttribute('aria-invalid', f === bad));
+  $('#berr').textContent = bad === name ? 'Add your name so we know who to expect.' : bad ? 'Add an email address like name@example.com.' : '';
+  if (bad) return bad.focus();
+  go.setAttribute('aria-busy', 'true'); go.textContent = 'Booking…';
+  setTimeout(() => {
+    const moved = !!booked;
+    booked = { day, slot, name: name.value.trim(), mail: mail.value.trim() }; store(booked);
+    go.removeAttribute('aria-busy'); showBooking(moved ? 'changed' : 'confirmed'); $('#done').focus();
+  }, 900);
+});
+$('#done').addEventListener('click', e => {
+  if (e.target.closest('#change')) { day = booked.day; slot = booked.slot; $('#bname').value = booked.name; $('#bmail').value = booked.mail; showBooking('form'); $(`[data-s="${slot}"]`).focus(); }
+  else if (e.target.closest('#cancel')) { booked = null; slot = ''; store(null); showBooking('cancelled'); $('#done').focus(); }
+  else if (e.target.closest('#again')) { showBooking('form'); $('[data-d]').focus(); }
+});
+booked = store() ?? null;
+if (booked && DAYS[booked.day]) showBooking('saved'); else { booked = null; slots(); }
 </script>
 </body></html>

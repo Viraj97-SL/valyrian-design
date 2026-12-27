@@ -1,13 +1,16 @@
 """Blender source for every picture on the homes-agent page: one flat, one set of dimensions.
 
-    python scene.py --shots dollhouse-1000,living-am,living-pm --out /tmp/render --scale 1 --spp 64
-    python scene.py --shots all --out /tmp/render
-    python scene.py --plan images/plan.json          # dimensions and hotspots, no render
+    python scene.py --shots all --out /tmp/render                 # every picture, hours on 4 cores
+    python scene.py --shots living-am,plan-noon,tall-pm,home-2,obj-key --out /tmp/render --scale .5 --spp 16
+    python scene.py --plan plan.json                              # dimensions and hotspots, no render
 
-Needs `bpy` 5.3, numpy and pillow. Metres; x is east, y is north, z is up. Shots are
-`<room>-<am|pm>[-empty]` and `dollhouse-<HHMM>[-empty]`. The plan on the page is drawn from
-the same ROOMS, WINDOWS and DOORS tables below, so plan, pictures and figures agree.
-Cloth (duvet, throws, towels) is simulated on each run with fixed seeds.
+Needs `bpy` 5.3, numpy and pillow. Metres; x is east, y is north, z is up. Shots:
+`<room>-<am|noon|pm>[-empty]` from the doorway, `plan-<time>[-empty]` the roofless model,
+`tall-<time>[-empty]` the same turned upright for phones, `home-<1..6>` the other listings and
+`obj-<thermo|key|door|router>` the objects in the facts grid. The page draws its figures from the
+ROOMS, WINDOWS and DOORS tables below, so plan, pictures and text agree.
+Sun positions are those of the autumn equinox at about 51.5 degrees north, in sun time:
+10:00, 12:00 and 16:30. Cloth is simulated on each run with fixed seeds.
 """
 import bpy, bmesh, math, random, sys, os, json
 import numpy as np
@@ -589,8 +592,43 @@ def build_shell():
                     else: wall_segment(xa, s, xb, e, 0, .09, sk)
     floors()
     for w in WINDOWS: window(*w)
+    CUR = LOW; facade(); CUR = SHELL
     door_leaves()
     CUR = OUTSIDE; outside(); CUR = SHELL
+
+@memo
+def brick():
+    m = Mat('brick'); tc = m.n('TexCoord'); sep = m.n('SeparateXYZ'); m.l(tc.outputs['Object'], sep.inputs[0])
+    comb = m.n('CombineXYZ'); m.l(m.math('ADD', sep.outputs['X'], sep.outputs['Y']), comb.inputs['X']); m.l(sep.outputs['Z'], comb.inputs['Y'])
+    geo = m.n('NewGeometry'); pos = m.n('SeparateXYZ'); m.l(geo.outputs['Position'], pos.inputs[0])
+    w = m.n('CombineXYZ'); m.l(m.math('ADD', pos.outputs['X'], pos.outputs['Y']), w.inputs['X']); m.l(pos.outputs['Z'], w.inputs['Y'])
+    b = m.n('TexBrick'); m.l(w.outputs[0], b.inputs['Vector'])
+    for k, v in (('Color1', (*lin('#b2684c'), 1)), ('Color2', (*lin('#8f4f3b'), 1)), ('Mortar', (*lin('#d8cfc0'), 1)), ('Scale', 1.0),
+                 ('Mortar Size', .009), ('Brick Width', .225), ('Row Height', .075)): b.inputs[k].default_value = v
+    m.l(b.outputs['Color'], m.b.inputs['Base Color']); m.set(Roughness=.88)
+    m.bump([(m.math('SUBTRACT', 1, b.outputs['Fac']), .8, .012)])
+    return m.m
+
+def facade():
+    """Brick outer skin, stone sills and a string course, and the dark cut line along the top of the walls."""
+    W, D = 9.2, 7.2; br = brick(); stone = plain('#ded5c4', .8, bumps=.4, scale=18); cut = plain('#2f2a6b', .6)
+    for side, (t0, a, b) in {'S': (-WT - .03, -WT - .03, W + WT + .03), 'N': (D + WT, -WT - .03, W + WT + .03), 'W': (-WT - .03, -WT, D + WT), 'E': (W + WT, -WT, D + WT)}.items():
+        holes = [(u - w / 2, u + w / 2, sill, head) for s_, u, w, sill, head in WINDOWS if s_ == side]
+        for s_, e, z0, z1 in split_runs(a, b, holes):
+            lo = z0 if z0 else -.75; hi = CUT if z1 is None else z1
+            if side in 'SN': wall_segment(s_, t0, e, t0 + .03, lo, hi, br)
+            else: wall_segment(t0, s_, t0 + .03, e, lo, hi, br)
+        for u0, u1, sill, head in holes:
+            for z, th, out in ((sill - .09, .09, .09), (head, .11, .03)):
+                if side == 'S': bx(u0 - .09, -WT - out, z, u1 + .09, -WT, z + th, stone, .012)
+                elif side == 'N': bx(u0 - .09, D + WT, z, u1 + .09, D + WT + out, z + th, stone, .012)
+                elif side == 'W': bx(-WT - out, u0 - .09, z, -WT, u1 + .09, z + th, stone, .012)
+                else: bx(W + WT, u0 - .09, z, W + WT + out, u1 + .09, z + th, stone, .012)
+    for x0, y0, x1, y1 in ((-WT, -WT, W + WT, -.1), (-WT, D + .1, W + WT, D + WT), (-WT, -.1, -.1, D + .1), (W + .1, -.1, W + WT, D + .1)):
+        bx(x0, y0, CUT, x1, y1, CUT + .012, cut, 0)
+    for x0, y0, x1, y1 in INNER: bx(x0 + .045, y0 + .045, CUT, x1 - .045, y1 - .045, CUT + .012, cut, 0) if False else None
+    bx(-WT - .1, -WT - .1, -.95, W + WT + .1, D + WT + .1, -.75, stone, .03)
+    bx(-WT - .03, -WT - .03, -.75, W + WT + .03, D + WT + .03, -.31, br, 0)
 
 def floors():
     bx(-WT, -WT, -.3, 9.2 + WT, 7.2 + WT, -.045, plain('#3a2a1c', .9), 0)
@@ -605,9 +643,9 @@ def floors():
                 x += L
             y += w
     boards(0, 4.9, 0, 3.96); boards(4.9, 9.2, 0, 3.96); boards(3.46, 6.24, 3.96, 5.56); boards(6.24, 9.2, 3.96, 7.2)
-    def tiles(x0, x1, y0, y1, s, col, grout):
+    def tiles(x0, x1, y0, y1, s, col, grout, rough=.3):
         bx(x0, y0, -.04, x1, y1, -.008, plain(grout, .9), 0)
-        ms = [plain(col, .3, bumps=.1, scale=18, var=v) for v in (.08, .2)]
+        ms = [plain(col, rough, bumps=.1, scale=18, var=v) for v in (.08, .2)]
         nx, ny = math.ceil((x1 - x0) / s), math.ceil((y1 - y0) / s)
         for i in range(nx):
             for j in range(ny):
@@ -615,7 +653,7 @@ def floors():
                 if c - a > .02 and d - b > .02:
                     box((c - a - .006, d - b - .006, .012), ((a + c) / 2, (b + d) / 2, -.006), ms[(i + j) % 2], .0025)
     tiles(0, 3.46, 3.96, 7.2, .2, '#b4684a', '#d8cbb8')     # terracotta kitchen
-    tiles(3.46, 6.24, 5.56, 7.2, .1, '#c9c8ee', '#efeade')  # lilac bathroom
+    tiles(3.46, 6.24, 5.56, 7.2, .1, '#c9c8ee', '#efeade', .07)  # lilac bathroom
 
 def window(side, u, width, sill, head):
     paint = plain('#f2eee6', .4); oak = wood('#c99a62', .45)
@@ -655,28 +693,62 @@ def door_leaves():
             rod(Vector((px, py, 1.0)), Vector((px, py, 1.0)) + d, .011, br)
         LEAVES[('living', 'bedroom', 'kitchen', 'study', 'bath')[len(LEAVES)]] = list(set(CUR.objects) - before)
 
+STREET = -3.1   # the flat is on the first floor
+
+def house(x, y, face, w, wall, roof, door, haze=0.0):
+    """A terrace house seen across the street. face is the direction its front looks: (dx, dy)."""
+    g = link(bpy.data.objects.new('house', None)); g.location = (x, y, STREET); g.rotation_euler = (0, 0, math.atan2(face[1], face[0]) + math.pi / 2)
+    white = plain('#f1ece2', .5); pane = plain('#26324a', .08, var=.3); d = 5.0; h = rng.uniform(4.9, 5.7)
+    parts = [bx(-w / 2 + .02, 0, 0, w / 2 - .02, d, h, wall, .02)]
+    bm = bmesh.new(); e = .12
+    pts = [(-w / 2, -e, h), (w / 2, -e, h), (w / 2, d / 2, h + 1.25), (-w / 2, d / 2, h + 1.25), (w / 2, d + e, h), (-w / 2, d + e, h)]
+    v = [bm.verts.new(p) for p in pts]
+    for f in ((0, 1, 2, 3), (3, 2, 4, 5), (1, 4, 2), (0, 3, 5)): bm.faces.new([v[i] for i in f])
+    parts.append(mesh_obj('roof', bm, roof, smooth=False))
+    cx = rng.choice([-1, 1]) * (w / 2 - .35)
+    parts.append(bx(cx - .22, d / 2 - .25, h + .6, cx + .22, d / 2 + .25, h + 1.9, wall, .02))
+    for k in (-.1, .1): parts.append(cyl(.07, h + 1.9, h + 2.2, (cx + k, d / 2, 0), plain('#b5603c', .7), seg=12))
+    for zz in (1.0, 3.3):
+        for k in (-w / 4, w / 4):
+            if zz < 2 and k < 0: continue
+            parts.append(bx(k - .42, -.05, zz - .06, k + .42, .02, zz + 1.26, white, .01))
+            parts.append(bx(k - .36, -.06, zz, k - .02, -.03, zz + 1.2, pane, 0)); parts.append(bx(k + .02, -.06, zz, k + .36, -.03, zz + 1.2, pane, 0))
+            parts.append(bx(k - .5, -.12, zz - .12, k + .5, .02, zz - .06, white, .005))
+    parts.append(bx(-w / 4 - .52, -.06, 0, -w / 4 + .52, .02, 2.45, white, .02)); parts.append(bx(-w / 4 - .4, -.09, 0, -w / 4 + .4, -.03, 2.1, door, .01))
+    parts.append(bx(-w / 2, -1.1, 0, w / 2, -1.0, .75, wall, .01))
+    for p in parts: p.parent = g
+
+def tree(x, y, z, r, mat, n=900):
+    rod((x, y, STREET), (x, y, z), .09, plain('#4d3b28', .9), .05, seg=8)
+    for _ in range(n):
+        v = Vector((rng.gauss(0, r), rng.gauss(0, r), rng.gauss(0, r * .85)))
+        leaf((x + v.x, y + v.y, z + v.z), (rng.uniform(-1, 1), rng.uniform(-1, 1), rng.uniform(-1, .5)), .2, .14, mat)
+
 def outside():
-    """Rooftops and trees beyond the windows, so the glass is not a white hole."""
-    brick = plain('#b0765c', .9, scale=3, var=.3); slate = plain('#525a6a', .7, scale=2); pane = plain('#2b3445', .15)
-    cream = plain('#d8cbb2', .9, scale=3)
-    for cx, cy, axis in ((2, -16, 'x'), (8, -19, 'x'), (-16, 3, 'y'), (22, 4, 'y'), (3, 24, 'x')):
-        for i in range(-2, 3):
-            p = i * 3.6; hh = rng.uniform(-1.6, .9); m = rng.choice([brick, cream, brick])
-            x, y = (cx + p, cy) if axis == 'x' else (cx, cy + p)
-            bx(x - 1.7, y - 1.7, -8, x + 1.7, y + 1.7, hh, m, .02)
-            bx(x - 1.8, y - 1.8, hh, x + 1.8, y + 1.8, hh + .3, slate, .05)
-            bx(x - .25, y - .25, hh, x + .25, y + .25, hh + 1.1, brick, .02)
-            face = -1 if (cy if axis == 'x' else cx) > 0 else 1
-            for k in (-.8, .5):
-                for zz in (hh - 1.5, hh - 3.2):
-                    if axis == 'x': bx(x + k - .28, y + face * 1.69, zz, x + k + .28, y + face * 1.73, zz + .9, pane, 0)
-                    else: bx(x + face * 1.69, y + k - .28, zz, x + face * 1.73, y + k + .28, zz + .9, pane, 0)
-    green = plain('#56743a', .7, var=.4); g2 = plain('#8a9444', .7, var=.4)
-    for tx, ty, tz in ((-4.5, 1.2, .2), (-5.5, 6.2, 1.0), (.2, -6.5, -.6), (8.6, -7, -.2), (13.5, 2.5, .3), (13, 7, .9), (1.0, 12, .5), (8, 12.5, .2)):
-        m = rng.choice([green, g2])
-        for _ in range(1100):
-            v = Vector((rng.gauss(0, .42), rng.gauss(0, .42), rng.gauss(0, .38)))
-            leaf((tx + v.x, ty + v.y, tz + v.z), (rng.uniform(-1, 1), rng.uniform(-1, 1), rng.uniform(-1, .5)), .28, .2, m)
+    """A street of terraces on every side, road, pavement, trees, and a paler row behind for depth."""
+    road = plain('#4a4950', .85, scale=4); path = plain('#a8a199', .9, scale=3); grass = plain('#5f7a3c', .95, scale=9, var=.35)
+    bx(-40, -40, STREET - .4, 50, 48, STREET - .05, grass, 0)
+    bx(-40, -8.2, STREET - .1, 50, -3.4, STREET, road, 0); bx(-40, -3.4, STREET - .1, 50, -1.8, STREET + .06, path, .01); bx(-40, -9.8, STREET - .1, 50, -8.2, STREET + .06, path, .01)
+    for x in range(-30, 40, 3): bx(x, -5.86, STREET, x + 1.4, -5.74, STREET + .004, plain('#e9e4d6', .6), 0)
+    walls = [plain(c, .9, scale=14, var=.22) for c in ('#a9674c', '#d9cbb0', '#8f5a46', '#e3d9c8', '#b98a68', '#9aa0b4')]
+    roofs = [plain('#4a5060', .75, scale=8, var=.2), plain('#6a4a42', .8, scale=8, var=.2)]
+    doors = [plain(c, .35) for c in ('#2f2a6b', '#ff6f59', '#2f5f4a', '#1c1b29')]
+    for start, fixed, face, axis in ((-16, -13.0, (0, 1), 'x'), (-16, 21.0, (0, -1), 'x'), (-12, -16.0, (1, 0), 'y'), (-12, 25.0, (-1, 0), 'y')):
+        p = start
+        while p < start + 40:
+            w = rng.uniform(3.4, 4.4)
+            x, y = (p + w / 2, fixed) if axis == 'x' else (fixed, p + w / 2)
+            house(x, y, face, w, rng.choice(walls), rng.choice(roofs), rng.choice(doors)); p += w
+    far = [plain(c, .95) for c in ('#b9b2c4', '#c8bcc0', '#aab0c6')]
+    for fixed, axis in ((-34, 'x'), (42, 'x'), (-36, 'y'), (46, 'y')):
+        for i in range(-8, 12):
+            w = rng.uniform(3.5, 5); x, y = (i * 4.6, fixed) if axis == 'x' else (fixed, i * 4.6)
+            h = STREET + rng.uniform(5.5, 8.0)
+            bx(x - w / 2, y - w / 2, STREET, x + w / 2, y + w / 2, h, rng.choice(far), .05)
+            bx(x - .3, y - .3, h, x + .3, y + .3, h + .9, rng.choice(far), .02)
+    greens = [plain(c, .65, var=.45) for c in ('#5f8a38', '#8a9a40', '#4f7a3c')]
+    for tx, ty, tz, r in ((-1.6, -8.9, .4, .6), (10.8, -9.0, .2, .65), (-5.5, 1.6, .5, .6), (-6.0, 8.5, 1.0, .65), (14.5, 1.8, .4, .55), (13.8, 8.2, 1.0, .6), (1.2, 13.5, .6, .7), (8.8, 12.8, .3, .6)):
+        tree(tx, ty, tz, r, rng.choice(greens))
 
 # ---------------------------------------------------------------- rooms
 def living():
@@ -713,7 +785,7 @@ def living():
     cyl(.043, .416, .42, (1.78, 1.38, .072), plain('#3a2012', .12))
     open_magazine(2.14, 1.82, .418, -.5)
     # armchair by the south windows
-    g0 = set(FURN.objects)
+    g0 = set(CUR.objects)
     cf = linen('#c65a45', 160, sheen=.7, slubs=.2)
     for x in (-.29, .29):
         for y in (-.29, .29): rod((x * 1.12, y * 1.12, 0), (x, y, .22), .018, oak, .028)
@@ -754,7 +826,7 @@ def living():
     soft((.32, .28, .14), (.45, 3.33, .34), boucle('#9a96d8', 90), r=.065, wr=.012, rot=(.1, .08, .5))
 
 def open_magazine(x, y, z, rz):
-    g0 = set(FURN.objects)
+    g0 = set(CUR.objects)
     pa = picture('mag%d' % int(x * 100), art_pic(int(x * 100), ['#5b7a94', '#ff6f59', '#46604f']), .5)
     pb = plain('#f2ede0', .6)
     for sg, m in ((-1, pa), (1, pb)):
@@ -961,7 +1033,7 @@ def bath():
     for a, b in zip(rings, rings[1:]):
         for j in range(seg): bm.faces.new((a[j], a[(j + 1) % seg], b[(j + 1) % seg], b[j]))
     bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
-    o = mesh_obj('tub', bm, white, angle=60); o.location = (5.25, 6.74, 0)
+    o = mesh_obj('tub', bm, white, angle=60); o.location = (5.25, 6.74, 0); tub_name = o.name
     for x in (4.65, 5.85):
         for y in (6.52, 6.96): cyl(.035, 0, .09, (x, y, 0), br)
     for a, b in (((6.02, 7.16, .72), (6.02, 7.02, .72)), ((6.02, 7.02, .72), (6.02, 6.98, .66))): rod(a, b, .014, br)
@@ -981,8 +1053,24 @@ def bath():
     for a, b in (((3.55, 6.14, 1.1), (3.70, 6.14, 1.1)), ((3.70, 6.14, 1.1), (3.70, 6.14, 1.05))): rod(a, b, .012, br)
     vessel(3.62, 6.02, .84, 'jar', '#b5603c', .5); vessel(3.62, 6.27, .84, 'mug', '#b8b8ff', .85)
     for i in range(2): rod((3.62, 6.27, .86), (3.66 + i * .02, 6.3 - i * .04, 1.05), .006, plain(['#ff6f59', '#2f2a6b'][i], .4), seg=8)
-    cyl(.26, 0, .02, (0, 0, 0), plain('#dfe6ea', .02, metal=1)).matrix_world = Matrix.Translation((3.535, 6.14, 1.52)) @ Matrix.Rotation(math.pi / 2, 4, 'Y')
-    lathe([(.26, 0), (.285, .004), (.285, .03), (.262, .034)], br, (3.525, 6.14, 1.52), rot=(0, math.pi / 2, 0), seg=72)
+    mm = Mat('steamed'); tc = mm.n('TexCoord'); nz = mm.noise(tc.outputs['Object'], 5.5, 6, .68, .8)
+    sep = mm.n('SeparateXYZ'); mm.l(tc.outputs['Object'], sep.inputs[0])
+    d = mm.math('SQRT', mm.math('ADD', mm.math('MULTIPLY', sep.outputs['X'], sep.outputs['X']), mm.math('MULTIPLY', sep.outputs['Y'], sep.outputs['Y'])), 0)
+    fog = mm.n('MapRange'); fog.inputs[1].default_value = .09; fog.inputs[2].default_value = .22
+    mm.l(mm.math('ADD', d, mm.math('MULTIPLY', mm.math('SUBTRACT', nz, .5), .5)), fog.inputs[0])
+    mm.set(Base_Color=(.82, .86, .88, 1), Metallic=1.0); mm.l(mm.math('ADD', mm.math('MULTIPLY', fog.outputs[0], .42), .02), mm.b.inputs['Roughness'])
+    cyl(.34, 0, .02, (0, 0, 0), mm.m, seg=72).matrix_world = Matrix.Translation((3.535, 6.14, 1.55)) @ Matrix.Rotation(math.pi / 2, 4, 'Y')
+    lathe([(.34, 0), (.365, .004), (.365, .03), (.342, .034)], br, (3.525, 6.14, 1.55), rot=(0, math.pi / 2, 0), seg=72)
+    # water left on the floor and the tub rim
+    wet = Mat('wet'); wet.set(Base_Color=(.9, .92, 1, 1), Roughness=.0, Transmission_Weight=1.0, IOR=1.33)
+    for _ in range(230):
+        x, y = rng.gauss(4.9, .45), rng.gauss(6.15, .16); r = abs(rng.gauss(0, .011)) + .004
+        if 3.7 < x < 6.0 and 5.7 < y < 6.35: soft((r * 2, r * 2 * rng.uniform(.6, 1.5), r * .55), (x, y, .003), wet.m, r=r, wr=0, n=4)
+    drape(5.35, 6.18, 5.75, 6.62, .72, linen('#d9664f', 130, sheen=.9, slubs=.25), [bpy.data.objects[tub_name]], step=.022, thick=.012, frames=26, wr=.006, rz=.15)
+    LAMPS.append((3.75, 6.14, 2.02, 14))
+    lathe([(0, 0), (.05, 0), (.052, .1), (.04, .104), (0, .104)], plain('#e8e0cd', .3, coat=.5), (4.98, 7.0, .605))
+    lathe([(0, 0), (.006, .006), (.009, .022), (0, .04)], glow('#ffb45a', 14), (4.98, 7.0, .71), seg=12)
+    LAMPS.append((4.98, 6.9, .78, 2.5))
     # towels, loo, mat, plant
     rod((6.10, 5.75, 1.25), (6.10, 6.35, 1.25), .012, br)
     curtain((6.075, 5.8), (6.075, 6.05), .55, 1.27, linen('#f4f0e8', 120, slubs=.3, sheen=.9), folds=2, depth=.02, thick=.022)
@@ -1011,15 +1099,27 @@ sc.view_settings.view_transform = 'AgX'
 
 world = bpy.data.worlds.new('sky'); sc.world = world; world.use_nodes = True
 wt = world.node_tree; wt.nodes.clear()
-def sky(zenith, horizon, strength, ground):
-    wt.nodes.clear(); n = wt.nodes.new
-    tc = n('ShaderNodeTexCoord'); sep = n('ShaderNodeSeparateXYZ'); wt.links.new(tc.outputs['Generated'], sep.inputs[0])
-    rmp = n('ShaderNodeValToRGB'); e = rmp.color_ramp.elements
-    mr = n('ShaderNodeMapRange'); mr.inputs[1].default_value = -1; wt.links.new(sep.outputs['Z'], mr.inputs[0]); wt.links.new(mr.outputs[0], rmp.inputs[0])
-    while len(e) < 4: e.new(.5)
-    for i, (p, c) in enumerate(((.40, ground), (.50, horizon), (.62, horizon), (.9, zenith))): e[i].position = p; e[i].color = (*lin(c), 1)
-    bg = n('ShaderNodeBackground'); wt.links.new(rmp.outputs[0], bg.inputs[0]); bg.inputs[1].default_value = strength
-    out = n('ShaderNodeOutputWorld'); wt.links.new(bg.outputs[0], out.inputs[0])
+def sky(zenith, horizon, strength, ground, view=1.0):
+    """One sky to light the rooms, a deeper one with cloud for what is seen through the glass."""
+    wt.nodes.clear(); n = wt.nodes.new; L = wt.links.new
+    tc = n('ShaderNodeTexCoord'); sep = n('ShaderNodeSeparateXYZ'); L(tc.outputs['Generated'], sep.inputs[0])
+    def grad(stops):
+        mr = n('ShaderNodeMapRange'); mr.inputs[1].default_value = -1; L(sep.outputs['Z'], mr.inputs[0])
+        r = n('ShaderNodeValToRGB'); e = r.color_ramp.elements; L(mr.outputs[0], r.inputs[0])
+        while len(e) < len(stops): e.new(.5)
+        for i, (p, c) in enumerate(stops): e[i].position = p; e[i].color = (*lin(c), 1)
+        return r.outputs[0]
+    lit = n('ShaderNodeBackground'); L(grad(((.40, ground), (.50, horizon), (.62, horizon), (.9, zenith))), lit.inputs[0]); lit.inputs[1].default_value = strength
+    mp = n('ShaderNodeMapping'); L(tc.outputs['Generated'], mp.inputs[0]); mp.inputs['Scale'].default_value = (1, 1, 3.5)
+    nz = n('ShaderNodeTexNoise'); L(mp.outputs[0], nz.inputs['Vector']); nz.inputs['Scale'].default_value = 3.2; nz.inputs['Detail'].default_value = 8; nz.inputs['Roughness'].default_value = .62
+    cr = n('ShaderNodeValToRGB'); L(nz.outputs['Fac'], cr.inputs[0]); e = cr.color_ramp.elements; e[0].position = .50; e[1].position = .72
+    mix = n('ShaderNodeMix'); mix.data_type = 'RGBA'
+    L(cr.outputs[0], mix.inputs[0]); L(grad(((.46, horizon), (.53, horizon), (.66, zenith), (.95, zenith))), mix.inputs[6]); mix.inputs[7].default_value = (*lin('#fbf1e8'), 1)
+    seen = n('ShaderNodeBackground'); L(mix.outputs[2], seen.inputs[0]); seen.inputs[1].default_value = view
+    lp = n('ShaderNodeLightPath'); either = n('ShaderNodeMath'); either.operation = 'MAXIMUM'
+    L(lp.outputs['Is Camera Ray'], either.inputs[0]); L(lp.outputs['Is Transmission Ray'], either.inputs[1])
+    ms = n('ShaderNodeMixShader'); L(either.outputs[0], ms.inputs[0]); L(lit.outputs[0], ms.inputs[1]); L(seen.outputs[0], ms.inputs[2])
+    out = n('ShaderNodeOutputWorld'); L(ms.outputs[0], out.inputs[0])
 
 def light(name, type_, **kw):
     l = bpy.data.lights.new(name, type_)
@@ -1036,23 +1136,19 @@ for side, u, width, sill, head in WINDOWS:
 bounce = light('bounce', 'AREA', shape='RECTANGLE', size=1.6, size_y=1.2); bounce.visible_camera = False; bounce.visible_glossy = False
 lamp_objs = []
 
-TIMES = {  # sun azimuth (from north), elevation, sun colour, sun strength, sky zenith, horizon, sky strength, fill colour, fill W/m2, lamps
-    '0730': (95, 14, (1.0, .74, .50), 5.5, '#8fb0e8', '#f7dcc4', .9, (.80, .86, 1.0), 9, .15),
-    '1000': (128, 36, (1.0, .90, .76), 5.0, '#7aa6ea', '#e4ecf6', 1.2, (.86, .91, 1.0), 13, 0),
-    '1230': (180, 52, (1.0, .96, .90), 4.6, '#6e9ce8', '#e6eefa', 1.3, (.88, .92, 1.0), 14, 0),
-    '1530': (228, 30, (1.0, .84, .62), 5.2, '#7b9fdc', '#f2e2cc', 1.0, (.92, .90, .96), 11, 0),
-    '1830': (262, 10, (1.0, .52, .24), 5.0, '#5c6cb8', '#ffb987', .75, (.62, .64, 1.0), 6, 1.0),
-    'am':   (146, 30, (1.0, .82, .60), 10.0, '#8db2ee', '#f4e6d6', 1.1, (.86, .91, 1.0), 12, 0),
-    'pm':   (248, 14, (1.0, .48, .20), 9.0, '#4a569c', '#ff9f6e', .65, (.56, .58, 1.0), 6, 1.0),
+TIMES = {  # sun azimuth (from north), elevation, colour, strength; sky zenith, horizon, strength; fill colour, W/m2; lamps
+    'am':   (144, 33, (1.0, .83, .62), 10.0, '#4f86dd', '#dce8f4', 1.0, (.86, .91, 1.0), 12, 0),
+    'noon': (180, 38, (1.0, .94, .86), 9.0, '#3f7ad8', '#d3e4f6', 1.15, (.88, .92, 1.0), 15, 0),
+    'pm':   (248, 14, (1.0, .48, .20), 9.0, '#3f4c9a', '#f7a077', .7, (.56, .58, 1.0), 6, 1.0),
 }
 
-def set_time(key, room=None):
+def set_time(key, view=1.0):
     az, el, col, st, zen, hor, sks, fc, fw, lk = TIMES[key]
     a, e = math.radians(az), math.radians(el)
     d = Vector((math.sin(a) * math.cos(e), math.cos(a) * math.cos(e), math.sin(e)))
     sun.rotation_euler = d.to_track_quat('Z', 'Y').to_euler()
     sun.data.energy = st; sun.data.color = col; sun.data.angle = math.radians(1.2)
-    sky(zen, hor, sks, '#6d665e')
+    sky(zen, hor, sks, '#6d665e', view)
     for o, side, area in fills:
         facing = {'S': (0, -1), 'N': (0, 1), 'W': (-1, 0), 'E': (1, 0)}[side]
         lit = max(0, facing[0] * d.x + facing[1] * d.y)
@@ -1069,7 +1165,7 @@ CAMS = {
     'bedroom': ((8.62, 3.20, 1.52), (6.05, 1.20, .68), 18.0, .2, .55),
     'kitchen': ((3.28, 4.40, 1.55), (.95, 6.30, .82), 17.0, .3, .6),
     'study':   ((6.40, 4.58, 1.50), (8.60, 6.20, .72), 16.0, .3, .55),
-    'bath':    ((4.45, 5.64, 1.55), (5.02, 7.0, .80), 14.0, .65, .8),
+    'bath':    ((5.12, 5.66, 1.58), (4.52, 7.0, .80), 13.0, .65, .75),
 }
 ORDER = ['living', 'kitchen', 'bedroom', 'study', 'bath', 'hall']
 
@@ -1078,55 +1174,280 @@ cam = bpy.data.cameras.new('cam'); co = bpy.data.objects.new('cam', cam); sc.col
 def aim(pos, look):
     co.location = pos; co.rotation_euler = (Vector(look) - Vector(pos)).to_track_quat('-Z', 'Y').to_euler()
 
-def dollhouse_cam(w, h):
-    tilt = math.radians(27); centre = Vector((4.6, 3.55, .7)); dist = 34
-    aim(centre + Vector((0, -math.sin(tilt), math.cos(tilt))) * dist, centre)
-    cam.lens = 112; cam.sensor_width = 36; cam.sensor_fit = 'HORIZONTAL'; cam.shift_x = cam.shift_y = 0; cam.dof.use_dof = False
+def look_down(centre, side, lens, vertical):
+    """A long lens far away, tipped 27 degrees from overhead towards `side` (the edge at the bottom of the picture)."""
+    tilt = math.radians(27); c = Vector(centre); sd = Vector(side)
+    pos = c + (sd * math.sin(tilt) + Vector((0, 0, math.cos(tilt)))) * 34
+    f = (c - pos).normalized(); right = f.cross(-sd).normalized(); up = right.cross(f)
+    co.location = pos; co.rotation_euler = Matrix((right, up, -f)).transposed().to_euler()
+    cam.lens = lens; cam.sensor_width = cam.sensor_height = 36; cam.sensor_fit = 'VERTICAL' if vertical else 'HORIZONTAL'
+    cam.shift_x = cam.shift_y = 0; cam.dof.use_dof = False
 
-def hotspots(w, h):
+def model_cam(tall):
+    # upright for phones: seen from the west side, so east is at the top
+    if tall: look_down((4.6, 3.6, .55), (-1, 0, 0), 103, True)
+    else: look_down((4.6, 3.55, .55), (0, -1, 0), 101, False)
+
+def hotspots(tall):
     from bpy_extras.object_utils import world_to_camera_view
-    sc.render.resolution_x, sc.render.resolution_y = w, h
-    dollhouse_cam(w, h); bpy.context.view_layer.update()
-    out = {}
-    for k, (n, x0, y0, x1, y1) in ROOMS.items():
-        pts = [world_to_camera_view(sc, co, Vector(p)) for p in ((x0, y0, .9), (x1, y0, .9), (x1, y1, .9), (x0, y1, .9))]
-        out[k] = [[round(p.x * 100, 2), round((1 - p.y) * 100, 2)] for p in pts]
-    return out
+    sc.render.resolution_x, sc.render.resolution_y = (900, 1200) if tall else (1200, 900)
+    model_cam(tall); bpy.context.view_layer.update()
+    def at(p): q = world_to_camera_view(sc, co, Vector(p)); return [round(q.x * 100, 2), round((1 - q.y) * 100, 2)]
+    return {k: {'poly': [at(p) for p in ((x0, y0, .9), (x1, y0, .9), (x1, y1, .9), (x0, y1, .9))],
+                'mid': at(((x0 + x1) / 2, (y0 + y1) / 2, 1.0))} for k, (n, x0, y0, x1, y1) in ROOMS.items()}
 
 def plan():
-    cams = {k: {'at': [c[0][0], c[0][1]], 'to': [c[1][0], c[1][1]], 'fov': round(2 * math.degrees(math.atan(18 / c[2])))} for k, c in CAMS.items()}
-    return {'rooms': {k: {'name': n, 'x0': a, 'y0': b, 'x1': c, 'y1': d} for k, (n, a, b, c, d) in ROOMS.items()},
-            'windows': WINDOWS, 'doors': DOORS, 'inner': INNER, 'cams': cams, 'bed': BED, 'hot': hotspots(1600, 1200)}
+    return {'rooms': {k: [n, a, b, c, d] for k, (n, a, b, c, d) in ROOMS.items()},
+            'windows': [[w[0], w[1], w[2]] for w in WINDOWS], 'bed': BED,
+            'wide': hotspots(False), 'tall': hotspots(True), 'homes': [homes_data(i) for i in range(len(HOMES))]}
+
+# ---------------------------------------------------------------- the other listings, from the same kit
+HOMES = [  # rooms as (kind, x, y, turned); extra: (x, y, w, d) of a terrace or yard
+    ([('bedroom', 0, 0, 0), ('living', 4.3, 0, 0), ('study', 0, 4.02, 0), ('bath', 3.02, 4.02, 0), ('kitchen', 5.8, 4.02, 1)], (4.3, -1.7, 4.9, 1.55)),
+    ([('living', 0, 0, 0), ('bedroom', 5.02, 0, 0), ('bath', 0, 4.02, 0), ('kitchen', 2.78, 4.02, 0)], None),
+    ([('kitchen', 0, 0, 0), ('bath', 0, 3.3, 0), ('living', 3.52, 0, 0), ('bedroom', 3.52, 4.02, 1)], (0, 5.0, 3.4, 2.9)),
+    ([('study', 0, 0, 1), ('kitchen', 0, 3.3, 0), ('living', 3.52, 0, 0), ('bedroom', 3.52, 4.02, 1), ('bath', .74, 6.6, 0)], None),
+    ([('kitchen', 0, 0, 0), ('bath', 0, 3.3, 0), ('living', 3.52, 0, 1)], (3.52, 4.02, 4.9, 2.2)),
+    ([('living', 0, 0, 0), ('kitchen', 5.02, 0, 1), ('bath', 5.02, 3.3, 0), ('bedroom', 0, 4.02, 1), ('study', 4.3, 5.0, 0)], (8.54, 0, 1.7, 4.88)),
+]
+
+def size_of(k): _, x0, y0, x1, y1 = ROOMS[k]; return x1 - x0, y1 - y0
+
+def homes_data(i):
+    rooms, extra = HOMES[i]
+    return {'rooms': [[k, x, y, *map(lambda v: round(v, 2), size_of(k))] for k, x, y, t in rooms], 'extra': extra}
+
+def build_home(i):
+    global CUR
+    rooms, extra = HOMES[i]; c = coll(f'home{i}'); CUR = c
+    white = wall_paint('#efe9df'); br = brick(); oak = wood('#b98552', .36); cut = plain('#2f2a6b', .6)
+    rects = [(k, x, y, x + size_of(k)[0], y + size_of(k)[1], t) for k, x, y, t in rooms]
+    def touching(a, b):   # does room b lie just beyond a side of room a?
+        out = []
+        for side, gap, lo, hi in (('S', a[2] - b[4], max(a[1], b[1]), min(a[3], b[3])), ('N', b[2] - a[4], max(a[1], b[1]), min(a[3], b[3])),
+                                  ('W', a[1] - b[3], max(a[2], b[2]), min(a[4], b[4])), ('E', b[1] - a[3], max(a[2], b[2]), min(a[4], b[4]))):
+            if -.05 < gap < .25 and hi - lo > 1.0: out.append((side, (lo + hi) / 2))
+        return out
+    doors = []
+    for j, a in enumerate(rects[1:], 1):
+        for b in rects[:j]:
+            t = touching(a, b)
+            if t:
+                side, mid = t[0]; line = {'S': a[2], 'N': a[4], 'W': a[1], 'E': a[3]}[side]
+                doors.append(('x' if side in 'SN' else 'y', line, mid)); break
+    for idx, (k, x0, y0, x1, y1, turned) in enumerate(rects):
+        lift = idx * .0017   # keeps two rooms' shared walls from lying exactly on each other
+        _, ox0, oy0, ox1, oy1 = ROOMS[k]
+        if k in ('bath', 'kitchen'):
+            col, st = ('#c9c8ee', .2) if k == 'bath' else ('#b4684a', .24)
+            a = x0
+            while a < x1 - .02:
+                b = y0
+                while b < y1 - .02:
+                    bx(a, b, -.05, min(a + st - .006, x1), min(b + st - .006, y1), 0, plain(col, .3, var=.15), .002); b += st
+                a += st
+        else:
+            b = y0
+            while b < y1 - .02:
+                a = x0 - rng.uniform(0, 1.2)
+                while a < x1:
+                    L = rng.uniform(.9, 2.0); p, q = max(a, x0), min(a + L, x1)
+                    if q - p > .03: bx(p, b, -.05, q - .003, min(b + .142, y1), 0, oak, .0018)
+                    a += L
+                b += .145
+        # windows travel with the room, turned or not
+        wins = []
+        for side, u, w, sill, head in WINDOWS:
+            owner = [n for n, (_, a, b, cc, d) in ROOMS.items() if {'S': abs(b) < .01 and a < u < cc, 'N': abs(d - 7.2) < .01 and a < u < cc,
+                                                                  'W': abs(a) < .01 and b < u < d, 'E': abs(cc - 9.2) < .01 and b < u < d}[side]]
+            if k not in owner: continue
+            along = u - (ox0 if side in 'SN' else oy0)
+            if turned: side = {'S': 'N', 'N': 'S', 'W': 'E', 'E': 'W'}[side]; along = (ox1 - ox0 if side in 'SN' else oy1 - oy0) - along
+            wins.append((side, (x0 if side in 'SN' else y0) + along, w, sill, head))
+        for side, (ax, line, a, b) in {'S': ('x', y0, x0 - .12, x1 + .12), 'N': ('x', y1, x0 - .12, x1 + .12), 'W': ('y', x0, y0, y1), 'E': ('y', x1, y0, y1)}.items():
+            outward = -1 if side in 'SW' else 1; shared = any(t[0] == side for r in rects if r[0] != k for t in touching((k, x0, y0, x1, y1), r))
+            t0, t1 = sorted((line + outward * lift, line + outward * (.12 - lift)))
+            holes = [(u - w / 2, u + w / 2, sill, head) for s_, u, w, sill, head in wins if s_ == side and not shared]
+            holes += [(mid - .47, mid + .47, 0, 2.1) for dax, dl, mid in doors if dax == ax and abs(dl - line) < .2]
+            for s_, e, z0, z1 in split_runs(a, b, holes):
+                top = CUT - lift if z1 is None else z1 - lift
+                if ax == 'x': wall_segment(s_, t0, e, t1, z0, top, white); wall_segment(s_, t0, e, t1, CUT, CUT + .012, cut) if z1 is None else None
+                else: wall_segment(t0, s_, t1, e, z0, top, white); wall_segment(t0, s_, t1, e, CUT, CUT + .012, cut) if z1 is None else None
+                if not shared:
+                    u0, u1 = sorted((line + outward * .12, line + outward * .15))
+                    if ax == 'x': wall_segment(s_, u0, e, u1, z0 if z0 else -.5, top, br)
+                    else: wall_segment(u0, s_, u1, e, z0 if z0 else -.5, top, br)
+        before = set(c.objects); random.seed(k); rng.seed(k); globals()[k]()
+        g = group(before, (x0 - ox0, y0 - oy0, 0), 0)
+        if turned: g.rotation_euler = (0, 0, math.pi); g.location = ((x0 + x1) / 2 + (ox0 + ox1) / 2, (y0 + y1) / 2 + (oy0 + oy1) / 2, 0)
+    if extra:
+        x, y, w, d = extra; deck = wood('#a8784a', .6)
+        for n in range(int(d / .14)): bx(x, y + n * .14, -.08, x + w, y + n * .14 + .132, -.01, deck, .003)
+        iron = plain('#1c1b29', .4)
+        for a, b in (((x, y), (x + w, y)), ((x, y), (x, y + d)), ((x + w, y), (x + w, y + d))):
+            rod((*a, .95), (*b, .95), .022, iron); n = int(max(abs(b[0] - a[0]), abs(b[1] - a[1])) / .13)
+            for q in range(n + 1): rod((a[0] + (b[0] - a[0]) * q / n, a[1] + (b[1] - a[1]) * q / n, 0), (a[0] + (b[0] - a[0]) * q / n, a[1] + (b[1] - a[1]) * q / n, .95), .009, iron, seg=6)
+        plant(x + .4, y + d - .4, height=.9, leaves=30, L=.16, w=.11, pot='#b5603c', potk=.8); plant(x + w - .4, y + .4, height=.7, leaves=25, L=.12, w=.08, pot='#2f2a6b', potk=.7)
+        cyl(.3, .68, .71, (x + w / 2, y + d / 2, 0), plain('#f4f0e8', .3)); rod((x + w / 2, y + d / 2, 0), (x + w / 2, y + d / 2, .69), .025, iron)
+        chair(x + w / 2 - .5, y + d / 2, math.radians(90)); chair(x + w / 2 + .5, y + d / 2, math.radians(-90))
+        vessel(x + w / 2 + .08, y + d / 2, .71, 'mug', '#ff6f59')
+    xs = [r[1] for r in rects] + [r[3] for r in rects] + ([extra[0], extra[0] + extra[2]] if extra else [])
+    ys = [r[2] for r in rects] + [r[4] for r in rects] + ([extra[1], extra[1] + extra[3]] if extra else [])
+    CUR = SHELL
+    return c, (min(xs), min(ys), max(xs), max(ys))
+
+# ---------------------------------------------------------------- objects for the facts grid and the key rail
+OX = 60.0   # they are built well away from the flat
+def area_light(pos, look, size, watts, col, name='obj'):
+    a = light(name, 'AREA', shape='RECTANGLE', size=size, size_y=size, energy=watts, color=col)
+    a.location = pos; a.rotation_euler = (Vector(look) - Vector(pos)).to_track_quat('-Z', 'Y').to_euler(); a.visible_camera = False
+    return a
+
+def key_shape(x, y, z, k=1.0, upright=True):
+    """A brass mortice key: oval bow, turned collar, round shank, cut bit. Upright in the x-z plane or flat on x-y."""
+    br = plain('#c99b52', .24, metal=1, bumps=.25, scale=90, var=.25)
+    def p(u, v): return Vector((x + u * k, y, z + v * k)) if upright else Vector((x + u * k, y + v * k, z))
+    pts = [p(.027 * math.cos(a), .022 * math.sin(a)) for a in [i * math.pi / 14 for i in range(29)]]
+    for a, b in zip(pts, pts[1:]): rod(a, b, .0062 * k, br)
+    rod(p(0, -.02), p(0, -.125), .0055 * k, br)
+    for v, r in ((-.027, .0095), (-.036, .0075), (-.108, .0072)): rod(p(0, v), p(0, v - .006), r * k, br)
+    for u0, v0, u1 in ((0, -.098, .030), (0, -.106, .022), (0, -.114, .030), (0, -.120, .030)): rod(p(u0, v0), p(u1, v0), .0042 * k, br)
+
+def build_obj(name):
+    global CUR
+    c = coll('obj-' + name); CUR = c; X = OX
+    if name == 'thermo':
+        bx(X - 1, .02, -1, X + 1, .1, 1, wall_paint('#8f8ac4'), 0)
+        br = plain('#c99b52', .25, metal=1, var=.2); cream = plain('#f1ece0', .35, coat=.4)
+        lathe([(0, 0), (.098, 0), (.102, .006), (.102, .03), (.094, .036), (0, .036)], br, (X, .02, 0), rot=(math.pi / 2, 0, 0), seg=96)
+        lathe([(0, .036), (.085, .036), (.082, .045), (0, .047)], cream, (X, .02, 0), rot=(math.pi / 2, 0, 0), seg=96)
+        for i in range(31):
+            a = math.radians(225 - i * 9); r0 = .060 if i % 5 else .054
+            rod((X + r0 * math.cos(a), -.028, r0 * math.sin(a)), (X + .072 * math.cos(a), -.028, .072 * math.sin(a)), .0012 if i % 5 else .0022, plain('#1c1b29', .5), seg=6)
+        a = math.radians(225 - 17 * 9); rod((X, -.034, 0), (X + .065 * math.cos(a), -.034, .065 * math.sin(a)), .0035, plain('#ff6f59', .3, coat=.4), .001)
+        cyl(.012, -.006, .006, (0, 0, 0), br).matrix_world = Matrix.Translation((X, -.036, 0)) @ Matrix.Rotation(math.pi / 2, 4, 'X')
+        bx(X - .006, .0, -.5, X + .006, .02, -.102, br, .003)
+        cam_at, look, lens, f = (X - .12, -.55, .05), (X + .03, 0, -.01), 70, 3.5
+        lights = [((X - .8, -.6, .5), 9, (1.0, .86, .66)), ((X + .9, -.5, .1), 3, (.72, .78, 1.0))]
+    elif name in ('key', 'keycut'):
+        if name == 'keycut':
+            key_shape(X, 0, 0, 1.0)
+            pts = [(X + .012 * math.sin(a), 0, .034 + .016 * math.cos(a)) for a in [i * math.pi / 10 for i in range(21)]]
+            for a, b in zip(pts, pts[1:]): rod(a, b, .0022, plain('#9aa0a8', .3, metal=1), seg=8)
+            cam_at, look, lens, f = (X, -.9, -.04), (X, 0, -.042), 140, 16
+            lights = [((X - .5, -.5, .4), 5, (1.0, .9, .75)), ((X + .6, -.3, -.1), 3, (.8, .85, 1.0))]
+        else:
+            grid(90, 90, lambda u, v: Vector((X - .4 + .8 * u, -.4 + .8 * v, .004 * mnoise.noise(Vector((u * 14, v * 9, 0))) + .0015 * mnoise.noise(Vector((u * 50, v * 50, 1))))), linen('#2f2a6b', 420, slubs=.3))
+            key_shape(X - .055, .045, .014, 1.15, upright=False)
+            tag = plain('#e9dcc0', .85, scale=260, bumps=.3)
+            box((.115, .062, .0022), (X + .052, .034, .012), tag, .0008, rot=(0, 0, -.22))
+            cyl(.006, .0124, .0134, (X + .004, .045, 0), plain('#b08a52', .3, metal=1))
+            prev = Vector((X - .055, .068, .016))
+            for p in ((X - .045, .098, .012), (X - .012, .095, .014), (X + .004, .045, .016)):
+                rod(prev, p, .0012, plain('#c8553d', .8), seg=6); prev = Vector(p)
+            for i, w in enumerate((.07, .05, .06)): box((w, .0035, .0006), (X + .055 - i * .003, .046 - i * .015, .0134), plain('#3a3550', .7), 0, rot=(0, 0, -.22))
+            cam_at, look, lens, f = (X + .0, -.30, .36), (X, .012, 0), 70, 4
+            lights = [((X - .7, .25, .45), 8, (1.0, .85, .62)), ((X + .6, -.4, .6), 3, (.75, .8, 1.0))]
+    elif name == 'router':
+        bx(X - 1, .14, -1, X + 1, .2, 1, wall_paint('#d8735c'), 0)
+        bx(X - .5, -.14, -.035, X + .5, .14, 0, wood('#b0804e', .35), .004)
+        white = plain('#eeeae2', .35, coat=.2)
+        soft((.19, .12, .042), (X - .02, .0, .03), white, r=.018, wr=0, n=14)
+        for a in (-.07, .07): rod((X - .02 + a, .05, .045), (X - .02 + a * 1.35, .06, .17), .0075, white, .005)
+        for i in range(4): cyl(.004, 0, .004, (0, 0, 0), glow('#8fe3b0', 3), edge=.001).matrix_world = Matrix.Translation((X - .07 + i * .022, -.061, .03)) @ Matrix.Rotation(math.pi / 2, 4, 'X')
+        prev = Vector((X + .074, .02, .022))
+        for p in ((X + .12, .03, .006), (X + .16, -.04, .006), (X + .15, -.13, .004), (X + .17, -.15, -.1), (X + .14, -.15, -.3)):
+            rod(prev, p, .0045, plain('#2f2a6b', .45)); prev = Vector(p)
+        stack(X - .2, .02, 0, 3, rz=.1, w=.14); herb_at = (X + .27, .03, 0); vessel(*herb_at, 'pot', '#2f2a6b', .42)
+        for i in range(60):
+            a = rng.uniform(0, 6.28); leaf((herb_at[0] + .03 * math.cos(a), .03 + .03 * math.sin(a), .13 + rng.uniform(0, .05)), (math.cos(a), math.sin(a), rng.uniform(-.2, .9)), .05, .03, plain('#4f7a34', .5, var=.35))
+        cam_at, look, lens, f = (X - .18, -.72, .2), (X + .02, 0, .045), 60, 3.2
+        lights = [((X - .9, -.5, .55), 11, (1.0, .86, .66)), ((X + .8, -.6, .2), 3, (.75, .8, 1.0))]
+    else:   # post: council tax
+        grid(60, 60, lambda u, v: Vector((X - .5 + u, -.5 + v, 0)), wood('#8c5a33', .34))
+        paper = plain('#f4efe4', .85, scale=300); kraft = plain('#b99266', .85, scale=200, bumps=.3)
+        box((.22, .155, .004), (X + .02, .03, .003), kraft, .001, rot=(0, 0, .12))
+        bm = bmesh.new(); vs = [bm.verts.new((X + .02 + px * math.cos(.12) - py * math.sin(.12), .03 + px * math.sin(.12) + py * math.cos(.12), z)) for px, py, z in ((-.11, .0775, .0055), (.11, .0775, .0055), (0, -.008, .0065))]
+        bm.faces.new(vs); mesh_obj('flap', bm, plain('#a98256', .85), smooth=False)
+        box((.15, .2, .0012), (X - .12, -.015, .007), paper, 0, rot=(0, 0, -.16))
+        for i in range(9): box((.1 - (i % 3) * .018, .0035, .0004), (X - .12 + .013 - i * .0022, .055 - i * .016, .008), plain('#55506a', .7), 0, rot=(0, 0, -.16))
+        gold = plain('#d0a75a', .25, metal=1, var=.2); silver = plain('#c9c9c6', .28, metal=1, var=.2)
+        for i, (px, py, n) in enumerate(((.13, -.05, 4), (.17, -.01, 2), (.10, -.095, 1))):
+            for j in range(n): cyl(.022, .004 + j * .0046, .0082 + j * .0046, (X + px + rng.uniform(-.003, .003), py + rng.uniform(-.003, .003), 0), gold if i != 1 else silver, edge=.001)
+        rod((X - .04, -.13, .012), (X + .09, -.155, .012), .007, plain('#2f2a6b', .25, coat=.5)); rod((X + .09, -.155, .012), (X + .112, -.159, .012), .007, gold, .001)
+        cam_at, look, lens, f = (X + .03, -.42, .46), (X + .01, -.01, 0), 62, 4
+        lights = [((X - .8, .2, .5), 9, (1.0, .84, .6)), ((X + .7, -.5, .5), 3, (.75, .8, 1.0))]
+    CUR = SHELL
+    return c, cam_at, look, lens, f, lights
+
+def only(keep):
+    for c in sc.collection.children: c.hide_render = c not in keep
+
+def write(shot, w, h):
+    sc.render.resolution_x, sc.render.resolution_y = int(w * SCALE), int(h * SCALE); cy_.samples = SPP
+    sc.render.image_settings.file_format = 'PNG'; sc.render.image_settings.color_mode = 'RGBA'
+    sc.view_settings.look = 'AgX - Medium High Contrast'
+    sc.render.filepath = os.path.abspath(f'{OUT}/{shot}.png')
+    bpy.ops.render.render(write_still=True)
+    print('DONE', shot, flush=True)
+
+def clear_obj_lights():
+    for o in [o for o in sc.collection.objects if o.name.startswith('obj')]: bpy.data.objects.remove(o)
 
 def render(shot):
-    parts = shot.split('-'); name, time = parts[0], parts[1]; empty = 'empty' in parts
+    parts = shot.split('-'); name = parts[0]; empty = 'empty' in parts
+    clear_obj_lights(); sc.render.film_transparent = False
+    if name == 'home':
+        c, (x0, y0, x1, y1) = build_home(int(parts[1]) - 1)
+        only([c]); set_time('am')
+        for o, *_ in fills: o.data.energy = 0
+        bounce.hide_render = True; sc.render.film_transparent = True; sc.view_settings.exposure = .25
+        look_down(((x0 + x1) / 2, (y0 + y1) / 2, .5), (0, -1, 0), 34 * 36 / (max(x1 - x0, (y1 - y0) * 1.36) * 1.12), False)
+        write(shot, 800, 600); c.hide_render = True; return
+    if name == 'obj':
+        kind = parts[1]
+        if kind == 'window':
+            only([SHELL, FURN, CEIL, OUTSIDE]); bounce.hide_render = False; set_time('am', .9); sc.view_settings.exposure = -.1
+            cam.sensor_fit = 'HORIZONTAL'; cam.sensor_width = 36; cam.shift_x = cam.shift_y = 0
+            aim((1.9, 1.55, 1.5), (.95, 0, 1.05)); cam.lens = 30; cam.dof.use_dof = True; cam.dof.focus_distance = 1.6; cam.dof.aperture_fstop = 3.5
+            write(shot, 800, 600); return
+        c, pos, look, lens, fstop, lights = build_obj(kind)
+        only([c]); set_time('noon'); sun.data.energy = 0; bounce.hide_render = True
+        for o, *_ in fills: o.data.energy = 0
+        sky('#8f8ac4', '#c9c6e8', .25, '#4a4560')
+        for p, watts, col in lights: area_light(p, look, .35, watts, col)
+        aim(pos, look); cam.lens = lens; cam.sensor_fit = 'HORIZONTAL'; cam.sensor_width = 36; cam.shift_x = cam.shift_y = 0
+        cam.dof.use_dof = True; cam.dof.focus_distance = (Vector(look) - Vector(pos)).length; cam.dof.aperture_fstop = fstop
+        sc.view_settings.exposure = 0
+        if kind == 'keycut': sc.render.film_transparent = True; write(shot, 240, 560)
+        else: write(shot, 800, 600)
+        c.hide_render = True; return
+    time = parts[1]; model = name in ('plan', 'tall')
+    only([SHELL, LOW] if model else [SHELL, CEIL, OUTSIDE])
     FURN.hide_render = empty
     for k, objs in LEAVES.items():
         for o in objs: o.hide_render = k == name     # the camera stands where this door swings
-    OUTSIDE.hide_render = name == 'dollhouse'; LOW.hide_render = name != 'dollhouse'; sc.render.film_transparent = name == 'dollhouse'
-    if name == 'dollhouse':
-        w, h = 1600, 1200; CEIL.hide_render = True; dollhouse_cam(w, h); set_time(time)
-        sc.view_settings.exposure = {'0730': .25, '1000': .05, '1230': 0, '1530': .1, '1830': .35}[time]
-        for o, *_ in fills: o.data.energy *= .35
+    if model:
+        sc.render.film_transparent = True; model_cam(name == 'tall'); set_time(time)
+        sc.view_settings.exposure = {'am': .05, 'noon': 0, 'pm': .5}[time]
+        for o, *_ in fills: o.data.energy *= .3
         bounce.hide_render = True
+        write(shot, *((900, 1200) if name == 'tall' else (1200, 900)))
     else:
-        w, h = 1440, 1080; CEIL.hide_render = False; pos, look, lens, eam, epm = CAMS[name]; set_time(time)
+        pos, look, lens, eam, epm = CAMS[name]; ev = {'am': eam, 'noon': eam - .1, 'pm': epm}[time]
+        set_time(time, {'am': .95, 'noon': 1.0, 'pm': .7}[time] / 2 ** ev)
         d = Vector(look) - Vector(pos)
         # level camera with shift, as an interiors photographer would: verticals stay vertical
         flat = Vector((d.x, d.y, 0))
         aim(pos, Vector(pos) + flat); cam.lens = lens; cam.sensor_width = 36; cam.sensor_fit = 'HORIZONTAL'
-        cam.shift_y = lens / 36 * d.z / flat.length * .85; cam.dof.use_dof = False
-        sc.view_settings.exposure = eam if time == 'am' else epm
+        cam.shift_x = 0; cam.shift_y = lens / 36 * d.z / flat.length * .85; cam.dof.use_dof = False
+        sc.view_settings.exposure = ev
         rx0, ry0, rx1, ry1 = ROOMS[name][1:]
         bounce.hide_render = False; bounce.location = ((rx0 + rx1) / 2, (ry0 + ry1) / 2, H - .06)
-        bounce.data.energy = (rx1 - rx0) * (ry1 - ry0) * (.7 if time == 'am' else .35); bounce.data.color = (1.0, .93, .84)
-    sc.view_settings.look = 'AgX - Medium High Contrast'
-    sc.render.resolution_x, sc.render.resolution_y = int(w * SCALE), int(h * SCALE)
-    cy_.samples = SPP
-    sc.render.image_settings.file_format = 'PNG'
-    sc.render.filepath = os.path.abspath(f'{OUT}/{shot}.png')
-    bpy.ops.render.render(write_still=True)
-    print('DONE', shot, flush=True)
+        area = (rx1 - rx0) * (ry1 - ry0)
+        bounce.data.energy = area * (.35 if time == 'pm' else .7); bounce.data.color = (1.0, .93, .84)
+        if name == 'bath': bounce.data.energy = area * 2.6; bounce.data.color = (1.0, .72, .46)
+        write(shot, 1200, 900)
 
 def build():
     global CUR
@@ -1141,8 +1462,9 @@ if PLAN:
     sys.exit()
 build()
 if SHOTS == 'all':
-    shots = [f'dollhouse-{t}{e}' for t in ('0730', '1000', '1230', '1530', '1830') for e in ('', '-empty')]
-    shots += [f'{r}-{t}{e}' for r in CAMS for t in ('am', 'pm') for e in ('', '-empty')]
+    shots = [f'{m}-{t}{e}' for m in ('plan', 'tall') for t in ('am', 'noon', 'pm') for e in ('', '-empty')]
+    shots += [f'{r}-{t}{e}' for r in CAMS for t in ('am', 'noon', 'pm') for e in ('', '-empty')]
+    shots += [f'home-{i + 1}' for i in range(len(HOMES))] + [f'obj-{k}' for k in ('thermo', 'key', 'keycut', 'window', 'router', 'post')]
 else:
     shots = SHOTS.split(',')
 for s in shots:
