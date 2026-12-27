@@ -1,0 +1,319 @@
+<!doctype html>
+<!-- valyrian: {"title":"Sandglass","use":"Scroll as one grain of desert sand becomes a bottle of perfume, then build a scent by mood and notes, with a sample set.","poster":"frames/d/f119.webp"} -->
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marram, scent from the dunes</title>
+<meta name="description" content="Scroll as one grain of sand becomes a bottle of perfume, then choose a mood and notes and see what you would be buying. An invented fragrance house.">
+<link rel="preload" as="font" href="fonts/ysabeau.woff2" type="font/woff2" crossorigin>
+<link rel="preload" as="image" href="frames/d/f000.webp" media="(min-aspect-ratio: 9/10)">
+<link rel="preload" as="image" href="frames/m/f000.webp" media="(max-aspect-ratio: 9/10)">
+<style>
+@font-face{font-family:Ysabeau;src:url(fonts/ysabeau.woff2) format("woff2");font-weight:300 700;font-display:swap}
+@font-face{font-family:Figtree;src:url(fonts/figtree.woff2) format("woff2");font-weight:300 900;font-display:swap}
+:root{--teal:#0e2b2d;--deep:#08191b;--sand:#f3e2c4;--gold:#efbe72;--soft:#c9bda6;--line:#2d5152;--edge:clamp(1.25rem,4.6vw,5rem)}
+*{box-sizing:border-box}
+html{background:var(--teal)}
+body{margin:0;color:var(--sand);background:var(--teal);font:400 clamp(1.0625rem,.35vw + .97rem,1.25rem)/1.55 Figtree,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,ul,ol,dl,dd,fieldset,figure{margin:0;padding:0;border:0}
+h1,h2,h3{font-family:Ysabeau,Georgia,serif;font-weight:400;line-height:1;letter-spacing:-.02em;text-wrap:balance}
+:focus-visible{outline:3px solid var(--gold);outline-offset:4px;border-radius:4px}
+.skip{position:fixed;left:-99rem;z-index:9;background:var(--sand);color:var(--deep);padding:.8rem 1.2rem}.skip:focus{left:1rem;top:1rem}
+.top{position:absolute;inset:0 0 auto;z-index:4;display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:1rem var(--edge)}
+.top b{font:600 1.6rem/1 Ysabeau,Georgia,serif;letter-spacing:.24em;text-transform:uppercase;padding:.65rem 1.1rem;margin-left:-.6rem;border-radius:99px;background:rgb(8 25 27/.80)}
+.top a{color:var(--sand);min-height:2.9rem;display:inline-flex;align-items:center;padding:0 1.2rem;border-radius:99px;background:rgb(8 25 27/.80);text-decoration:none;font-weight:600;font-size:1rem}
+.top a:hover{background:var(--sand);color:var(--deep)}
+
+/* The film: a tall section with one screen that stays put. How far you have scrolled is the time. */
+.film{position:relative;height:860svh}
+.stage{position:sticky;top:0;height:100svh;overflow:clip;background:#6b4a2b}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%}
+#air{pointer-events:none}
+/* Evening shadow behind the words: the colour of the dune's shaded face, so it reads as light and not as a box. */
+.shade{position:absolute;inset:0 auto 0 0;width:64%;background:linear-gradient(to right,rgb(8 27 29/.90),rgb(8 27 29/.76) 56%,transparent);opacity:var(--s,1)}
+.say{position:absolute;left:var(--edge);top:52%;width:min(32rem,41vw);display:grid;gap:1.3rem;opacity:var(--o,0);transform:translate3d(0,calc(-50% + var(--y,0rem)),0);text-shadow:0 1px 14px rgb(8 25 27/.6)}
+.say:not(.on){visibility:hidden}.say.end:not(.on){visibility:visible;pointer-events:none}
+.say h1{font-size:clamp(3.6rem,7.4vw,8rem);line-height:.92}
+.say h2{font-size:clamp(2.9rem,5.4vw,6rem)}
+.say p{max-width:25rem}.say h1+p{margin-top:.5rem}
+.top a{white-space:nowrap}
+@media (max-width:480px){.top b{font-size:1.15rem;letter-spacing:.14em;padding:.7rem .8rem;margin-left:-.4rem}.top a{padding:0 .85rem;font-size:.9375rem}.top{gap:.5rem;padding-inline:1rem}}
+.end div{display:flex;flex-wrap:wrap;gap:.8rem}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:3.25rem;padding:0 1.6rem;border-radius:99px;background:var(--sand);color:var(--deep);font:650 1.0625rem Figtree,system-ui,sans-serif;text-decoration:none;text-shadow:none;border:2px solid var(--sand);cursor:pointer;transition:background-color .2s,color .2s}
+.btn:hover{background:var(--gold);border-color:var(--gold)}
+.btn.line{background:rgb(8 25 27/.72);color:var(--sand)}.btn.line:hover{background:var(--sand);color:var(--deep)}
+.hint{position:absolute;left:var(--edge);bottom:clamp(1rem,4svh,2.5rem);font-size:1rem;padding:.4rem 1rem;border-radius:99px;background:rgb(8 25 27/.80);opacity:var(--h,1)}
+
+/* After the film */
+.compose,.wear,.set{padding:clamp(4rem,11vh,8rem) var(--edge)}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:1.5rem 4rem;margin-bottom:clamp(2rem,5vh,3.5rem)}
+.head h2,.set h2{font-size:clamp(2.9rem,6.4vw,6.5rem)}
+.head p{max-width:29rem;color:var(--soft)}
+.bench{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(2rem,4vw,4.5rem);align-items:start}
+.tiers{display:grid;gap:2.2rem}
+fieldset{min-width:0}
+legend{padding:0;font:500 2rem/1.1 Ysabeau,Georgia,serif}
+.when{color:var(--soft);font-size:1rem;margin:.2rem 0 .9rem}
+.notes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}
+.notes label{position:relative;display:flex;gap:.7rem;align-items:center;min-height:3.5rem;padding:.6rem .9rem;border:1px solid var(--line);border-radius:.9rem;cursor:pointer;line-height:1.2;font-weight:600;transition:border-color .2s,background-color .2s}
+.notes label:hover{border-color:var(--gold)}
+.notes input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:inherit}
+.notes i{flex:none;width:1.5rem;height:1.5rem;border-radius:50%;background:radial-gradient(circle at 34% 30%,#fff9,transparent 38%),var(--c)}
+.notes label:has(:checked){background:var(--sand);color:var(--deep);border-color:var(--sand)}
+.notes label:has(:focus-visible){outline:3px solid var(--gold);outline-offset:3px}
+.card{position:sticky;top:1.5rem;background:var(--sand);color:var(--deep);border-radius:1.6rem;overflow:hidden}
+.card figure{aspect-ratio:4/3;overflow:hidden;background:#b98a55}
+.card figure img{display:block;width:100%;height:100%;object-fit:cover;object-position:72% 50%}
+.body{padding:clamp(1.4rem,2.6vw,2.4rem);display:grid;gap:1.15rem}
+.body h3{font-size:clamp(2.1rem,3.2vw,3rem)}
+.blend{height:.8rem;border-radius:99px;background:linear-gradient(90deg,var(--a,#d8c25a),var(--b,#b9606a) 52%,var(--d,#b9742c))}
+.sizes{display:flex;flex-wrap:wrap;gap:.6rem}
+.sizes label{position:relative;cursor:pointer}
+.sizes input{position:absolute;inset:0;opacity:0;margin:0;width:100%;height:100%;cursor:inherit}
+.sizes span{display:flex;align-items:center;min-height:3rem;padding:0 1.15rem;border-radius:99px;border:2px solid var(--deep);font-weight:600}
+.sizes label:hover span{background:#e6cda0}.sizes :checked+span{background:var(--deep);color:var(--sand)}.sizes :focus-visible+span{outline:3px solid #8a4a12;outline-offset:3px}
+.sizes .when{color:#4a3a2a;font:600 1rem/1.4 Figtree,system-ui,sans-serif}
+#story{min-height:7.8em}@media (max-width:359px){#story{min-height:9.35em}}@media (min-width:1280px){#story{min-height:6.2em}}
+.buy{display:flex;flex-wrap:wrap;gap:1rem;align-items:center;justify-content:space-between}
+.price{font:600 3.2rem/1 Ysabeau,Georgia,serif;font-variant-numeric:lining-nums tabular-nums}
+.price small{display:block;font:400 .9375rem/1.4 Figtree,system-ui,sans-serif}
+.card .btn{background:var(--deep);color:var(--sand);border-color:var(--deep)}.card .btn:hover{background:#6d3514;border-color:#6d3514}
+.card :focus-visible{outline-color:#8a4a12}
+.said{min-height:1.5em;font-size:1rem;font-weight:600}
+.moods{margin-bottom:2.6rem}
+.moods .notes{margin-top:.9rem}
+
+.wear{background:var(--deep)}
+.hours{list-style:none;display:grid;grid-template-columns:1.6fr 2fr 3fr;gap:.5rem}
+.hours li{border-top:.7rem solid var(--c);padding-top:1rem}
+.hours h3{font-size:clamp(1.8rem,3vw,2.8rem)}
+.hours strong{display:block;margin:.4rem 0;color:var(--gold)}
+.advice{margin-top:2.4rem;max-width:36rem;color:var(--soft)}
+.set{display:flex;flex-wrap:wrap;align-items:center;gap:2rem 5rem;background:var(--sand);color:var(--deep)}
+.set div{flex:1 1 20rem;display:grid;gap:1.2rem;justify-items:start}
+.set ul{flex:1 1 18rem;list-style:none;display:grid;gap:.7rem}
+.set li{display:flex;justify-content:space-between;gap:1rem;border-bottom:1px solid #8a744f;padding-bottom:.7rem;font-weight:600}
+.set .btn{background:var(--deep);color:var(--sand);border-color:var(--deep)}.set .btn:hover{background:#6d3514;border-color:#6d3514}
+.set :focus-visible{outline-color:#8a4a12}
+.plain{display:none}
+footer{padding:2rem var(--edge) 2.5rem;color:var(--soft);font-size:1rem}
+footer p{max-width:40rem}
+
+@media (max-aspect-ratio:9/10){
+  .say{top:auto;bottom:clamp(1rem,3svh,2.5rem);width:auto;right:var(--edge);gap:.7rem;transform:translate3d(0,var(--y,0rem),0)}
+  .say h1{font-size:clamp(3rem,min(15vw,8.4svh),7rem)}.say h2{font-size:clamp(2.3rem,min(11vw,6svh),4.6rem)}
+  .shade{inset:auto 0 0;width:auto;height:58svh;background:linear-gradient(to top,rgb(8 27 29/.93),rgb(8 27 29/.84) 56%,transparent)}
+  .hint{display:none}
+  .end div{gap:.5rem}.end .btn{padding:0 1.1rem;min-height:3rem}
+}
+@media (max-aspect-ratio:9/10) and (max-height:700px){.shade{height:68svh}}
+@media (max-width:900px){.bench{grid-template-columns:minmax(0,1fr)}.card{position:static}}
+@media (min-width:1280px),(min-width:640px) and (max-width:900px){.notes{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:360px){.notes label{padding:.5rem .6rem;gap:.5rem}}
+@media (max-width:640px){.hours{grid-template-columns:minmax(0,1fr);gap:1.6rem}}
+
+/* Scripts off, or motion turned off: the same evening told in still pictures. */
+.stills{display:none}
+.calm .film{height:auto}.calm .stage{position:static;height:auto;overflow:visible;background:var(--teal)}
+.calm .stage>canvas,.calm .shade,.calm .hint,.calm #again{display:none}
+.calm .say{position:static;opacity:1;visibility:visible;transform:none;width:auto;max-width:44rem;padding:1.8rem var(--edge) 4.5rem}
+.calm .stills{display:block;width:100%;height:auto}
+.calm .top{position:static;background:var(--teal)}
+</style>
+<script>
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+if(calm.matches)document.documentElement.className='calm';
+calm.addEventListener('change',()=>location.reload());
+</script>
+<noscript><style>
+.film{height:auto!important}.stage{position:static!important;height:auto!important;overflow:visible!important;background:var(--teal)!important}
+.stage>canvas,.shade,.hint,#again,.moods,.tiers,.card .sizes,.card .buy,.card .blend,.card h3,#story,#addset{display:none!important}
+.say{position:static!important;opacity:1!important;visibility:visible!important;transform:none!important;width:auto!important;padding:1.8rem var(--edge) 4.5rem}
+.stills{display:block!important;width:100%;height:auto}
+.top{position:static!important}.bench{grid-template-columns:minmax(0,1fr)!important}.plain{display:block!important}.card{position:static!important}
+</style></noscript>
+</head>
+<body>
+<a class="skip" href="#compose">Skip the film</a>
+<header class="top"><b>Marram</b><a href="#compose">Compose a scent</a></header>
+<main>
+<section class="film" id="film-section" aria-label="One grain of sand becomes a bottle of perfume">
+  <div class="stage">
+    <canvas id="film" role="img" aria-label="An amber grain of sand lies on a dune in low sun. The view draws back, and grains lift and stream together above a pale stone while the first grain floats beside them. They melt into glowing molten glass, which stretches, swells into a flat bottle and cools until clear. A gold collar settles on the neck, amber perfume rises inside, and the first grain comes down as the stopper."></canvas>
+    <canvas id="air" aria-hidden="true"></canvas>
+    <div class="shade" aria-hidden="true"></div>
+
+    <picture class="stills"><source media="(max-aspect-ratio:9/10)" srcset="frames/m/f000.webp" width="576" height="1024"><img class="stills" src="frames/d/f000.webp" width="1280" height="720" alt="A single amber grain of sand, glowing like a small jewel among other grains"></picture>
+    <div class="say" data-in="-1" data-out=".065"><h1>It begins as one grain</h1><p>Marram is an invented fragrance house. Scroll to see its bottle made out of the desert. Watch this grain: it stays.</p></div>
+    <picture class="stills"><source media="(max-aspect-ratio:9/10)" srcset="frames/m/f046.webp" width="576" height="1024"><img class="stills" src="frames/d/f046.webp" width="1280" height="720" alt="Grains lift from the dune and stream past a pale stone" loading="lazy"></picture>
+    <div class="say" data-in=".235" data-out=".36"><h2>Then the dune moves</h2><p>The wind takes the sand off the ripples and turns it, all one way.</p></div>
+    <picture class="stills"><source media="(max-aspect-ratio:9/10)" srcset="frames/m/f072.webp" width="576" height="1024"><img class="stills" src="frames/d/f072.webp" width="1280" height="720" alt="A long drop of glowing molten glass hangs above the stone" loading="lazy"></picture>
+    <div class="say" data-in=".45" data-out=".575"><h2>Sand runs like honey</h2><p>Glass begins as sand. In this film the evening alone is hot enough to melt it.</p></div>
+    <picture class="stills"><source media="(max-aspect-ratio:9/10)" srcset="frames/m/f090.webp" width="576" height="1024"><img class="stills" src="frames/d/f090.webp" width="1280" height="720" alt="The bottle cools from amber towards clear, with the dunes showing through it" loading="lazy"></picture>
+    <div class="say" data-in=".655" data-out=".79"><h2>It cools clear</h2><p>The glow leaves the glass until the dunes show through. Then the scent goes in.</p></div>
+    <picture class="stills"><source media="(max-aspect-ratio:9/10)" srcset="frames/m/f119.webp" width="576" height="1024"><img class="stills" src="frames/d/f119.webp" width="1280" height="720" alt="The finished bottle on pale stone, its stopper the first grain, sending a tongue of honey light across the stone" loading="lazy"></picture>
+    <div class="say end" data-in=".925" data-out="2"><h2>Evening Dune</h2><p>The first grain is the stopper. Keep this scent, or make your own.</p><div><a class="btn" href="#compose">Compose a scent</a><button class="btn line" type="button" id="again">Watch again</button></div></div>
+    <p class="hint" aria-hidden="true">Scroll slowly</p>
+  </div>
+</section>
+
+<section class="compose" id="compose" aria-labelledby="compose-h">
+  <div class="head"><h2 id="compose-h">Compose your scent</h2><p>Start from a mood, then change any layer. Every note, description and price on this page is a sample.</p></div>
+  <form class="bench" id="bench">
+    <div>
+      <fieldset class="moods"><legend>Mood</legend><div class="notes" id="moods"></div></fieldset>
+      <div class="tiers" id="tiers"></div>
+    </div>
+    <div class="card">
+      <figure><img src="frames/d/f119.webp" width="1280" height="720" alt="The Marram bottle on pale stone" loading="lazy"></figure>
+      <div class="body">
+        <h3 id="name">Evening Dune</h3>
+        <div class="blend" id="blend" aria-hidden="true"></div>
+        <p id="story" aria-live="polite">Bergamot opens it, bright and a little bitter. After a while dry rose comes forward. Amber accord stays closest to the skin, warm and resinous.</p>
+        <p class="plain">Evening Dune is bergamot, dry rose and amber accord. Sample prices: 30 ml £55, 50 ml £80, 100 ml £129. Turn scripts on to compose your own.</p>
+        <fieldset class="sizes"><legend class="when">Bottle size</legend>
+          <label><input type="radio" name="size" value="30"><span>30 ml</span></label>
+          <label><input type="radio" name="size" value="50" checked><span>50 ml</span></label>
+          <label><input type="radio" name="size" value="100"><span>100 ml</span></label>
+        </fieldset>
+        <div class="buy"><p class="price" aria-live="polite"><span id="price">£80</span><small>Sample price</small></p><button class="btn" type="submit">Add to basket</button></div>
+        <p class="said" id="said" role="status"></p>
+      </div>
+    </div>
+  </form>
+</section>
+
+<section class="wear" aria-labelledby="wear-h">
+  <div class="head"><h2 id="wear-h">How it wears</h2><p>A scent is heard in three parts. These hours are Marram's sample wear card: invented for this demonstration, not measured.</p></div>
+  <ol class="hours">
+    <li style="--c:#d8c25a"><h3>Top</h3><strong>Sample: the first half hour</strong><p id="w-top">Bergamot</p></li>
+    <li style="--c:#b9606a"><h3>Heart</h3><strong>Sample: to about four hours</strong><p id="w-heart">Dry rose</p></li>
+    <li style="--c:#b9742c"><h3>Base</h3><strong>Sample: four hours onwards</strong><p id="w-base">Amber accord</p></li>
+  </ol>
+  <p class="advice">Before buying any bottle, wear a sample for a whole day, on your own skin and your own clothes. A paper strip in a shop shows you only the start.</p>
+</section>
+
+<section class="set" aria-labelledby="set-h">
+  <div><h2 id="set-h">Try three first</h2><p>Three 2 ml vials to wear before you choose: your blend and two others. The set and its price are samples.</p><button class="btn" type="button" id="addset">Add the sample set, £12</button><p class="said" id="setsaid" role="status"></p></div>
+  <ul id="vials"><li><span>Evening Dune</span><span>2 ml</span></li><li><span>Cool Morning</span><span>2 ml</span></li><li><span>Night Sand</span><span>2 ml</span></li></ul>
+</section>
+</main>
+<footer><p>Marram is an invented house made for this demonstration. It sells nothing. Nothing you choose here is sent or stored. Every picture was rendered in Blender from the scene file beside this page.</p></footer>
+
+<script>
+'use strict';
+const $=s=>document.querySelector(s);
+/* ---------- the composer ---------- */
+const TIERS=[
+ ['top','Top note','What you smell in the first minutes.',[
+  ['Bergamot','#d8c25a',0,'Bergamot opens it, bright and a little bitter.'],
+  ['Pink pepper','#d07a6c',4,'Pink pepper opens it with a dry, rosy prickle.'],
+  ['Fig leaf','#8fa066',2,'Fig leaf opens it, green and milky.'],
+  ['Sea salt accord','#9fc0bd',2,'A sea salt accord opens it, cool and mineral.']]],
+ ['heart','Heart note','What arrives next and gives it its character.',[
+  ['Dry rose','#b9606a',6,'After a while dry rose comes forward.'],
+  ['Orris','#a993b4',14,'After a while orris comes forward, soft and powdery.'],
+  ['Saffron','#d98a2b',10,'After a while saffron comes forward, leathery and warm.'],
+  ['Sage','#8aa08c',4,'After a while sage comes forward, clean and herbal.']]],
+ ['base','Base note','What stays on skin and clothes.',[
+  ['Amber accord','#b9742c',6,'Amber accord stays closest to the skin, warm and resinous.'],
+  ['Sandalwood','#c79b72',10,'Sandalwood stays closest to the skin, smooth and creamy.'],
+  ['Vetiver','#6f6a45',6,'Vetiver stays closest to the skin, smoky and earthy.'],
+  ['White musk','#d9d2c6',4,'White musk stays closest to the skin, quiet and clean.']]]];
+const MOODS=[['Evening Dune','#e0a04e',[0,0,0]],['Cool Morning','#9fc0bd',[3,3,3]],['Green Shade','#8fa066',[2,1,1]],['Night Sand','#7a4a6a',[1,2,2]]];
+const PRICE={30:48,50:68,100:110},EXTRA={30:.6,50:1,100:1.6};
+const chip=(name,value,label,colour,on)=>`<label style="--c:${colour}"><input type="radio" name="${name}" value="${value}"${on?' checked':''}><i></i>${label}</label>`;
+$('#moods').innerHTML=MOODS.map(([n,c],i)=>chip('mood',i,n,c,!i)).join('');
+$('#tiers').innerHTML=TIERS.map(([id,title,when,list])=>`<fieldset><legend>${title}</legend><p class="when">${when}</p><div class="notes">${list.map(([n,c],i)=>chip(id,i,n,c,!i)).join('')}</div></fieldset>`).join('');
+const form=$('#bench');
+function compose(){
+ const f=new FormData(form),size=f.get('size'),ids=TIERS.map(t=>+f.get(t[0])),picks=TIERS.map((t,i)=>t[3][ids[i]]);
+ const mood=MOODS.findIndex(m=>m[2].every((v,i)=>v===ids[i]));
+ form.querySelectorAll('[name=mood]').forEach((r,i)=>r.checked=i===mood);
+ const name=mood>=0?MOODS[mood][0]:'Your blend';
+ $('#name').textContent=name;
+ $('#story').textContent=picks.map(p=>p[3]).join(' ');
+ $('#price').textContent='£'+Math.round(PRICE[size]+picks.reduce((s,p)=>s+p[2],0)*EXTRA[size]);
+ picks.forEach((p,i)=>{$('#blend').style.setProperty(['--a','--b','--d'][i],p[1]);$(['#w-top','#w-heart','#w-base'][i]).textContent=p[0]});
+ const others=MOODS.map(m=>m[0]).filter(n=>n!==name).slice(0,2);
+ $('#vials').innerHTML=[name,...others].map(n=>`<li><span>${n}</span><span>2 ml</span></li>`).join('');
+ $('#said').textContent=$('#setsaid').textContent='';
+}
+form.addEventListener('change',e=>{
+ if(e.target.name==='mood')MOODS[+e.target.value][2].forEach((v,i)=>form.querySelector(`[name=${TIERS[i][0]}][value="${v}"]`).checked=true);
+ compose();
+});
+form.addEventListener('submit',e=>{e.preventDefault();$('#said').textContent=`${$('#name').textContent}, ${new FormData(form).get('size')} ml, ${$('#price').textContent}. This is a demonstration, so there is no basket and nothing was sent.`});
+$('#addset').addEventListener('click',()=>{$('#setsaid').textContent='This is a demonstration, so there is no basket and nothing was sent.'});
+compose();
+
+/* ---------- the film ---------- */
+if(!calm.matches){
+const sec=$('#film-section'),cv=$('#film'),cx=cv.getContext('2d'),air=$('#air'),ax=air.getContext('2d'),N=120,root=document.documentElement.style;
+const tall=matchMedia('(max-aspect-ratio:9/10)'),SETS={},beats=[...document.querySelectorAll('.say')].map(el=>({el,a:+el.dataset.in,b:+el.dataset.out,o:0}));
+/* scroll to film time: flat where there is something to read, steep between */
+const BEATS=[[0,0],[.07,.03],[.16,.17],[.25,.36],[.35,.41],[.46,.55],[.57,.63],[.67,.72],[.78,.79],[.85,.86],[.95,1],[1,1]];
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),smooth=t=>{t=clamp(t);return t*t*(3-2*t)};
+const time=p=>{let i=1;while(i<BEATS.length-1&&p>BEATS[i][0])i++;const a=BEATS[i-1],b=BEATS[i];return a[1]+(b[1]-a[1])*clamp((p-a[0])/(b[0]-a[0]))};
+/* the first and last pictures, then every 32nd, 16th, 8th and so on, six at a time */
+function load(dir){
+ if(SETS[dir])return SETS[dir];
+ const S=SETS[dir]={img:[],ok:[]},order=[0,N-1];for(let s=32;s>=1;s/=2)for(let i=0;i<N;i+=s)if(!order.includes(i))order.push(i);
+ let n=0;const next=()=>{if(n>=order.length)return;const i=order[n++],im=new Image();S.img[i]=im;im.onload=()=>{S.ok[i]=true;dirty=true;next()};im.onerror=next;im.src=`frames/${dir}/f${String(i).padStart(3,'0')}.webp`};
+ for(let k=0;k<6;k++)next();return S;
+}
+let W=0,H=0,set,cur=0,shown=-1,dirty=true,last=0,speed=0,seen=true,running=false;
+function size(){
+ const r=Math.min(devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;
+ for(const c of[cv,air]){c.width=W*r;c.height=H*r;c.getContext('2d').setTransform(r,0,0,r,0,0)}
+ set=load(tall.matches?'m':'d');dirty=true;
+}
+const near=i=>{for(let d=0;d<N;d++){if(set.ok[i-d])return i-d;if(set.ok[i+d])return i+d}return -1};
+function draw(i){
+ const im=set.img[i],k=Math.max(W/im.width,H/im.height),w=im.width*k,h=im.height*k;
+ cx.drawImage(im,(W-w)*(tall.matches?.5:.68),(H-h)*.5,w,h);
+}
+/* blown sand: the one live thing. It rides the wind, is thickest while the grains are in the air, and parts around the pointer */
+const G=Array.from({length:innerWidth<700?80:170},()=>({x:Math.random(),y:Math.random(),z:Math.random()}));
+let px=-999,py=-999;
+addEventListener('pointermove',e=>{px=e.clientX;py=e.clientY},{passive:true});
+document.addEventListener('pointerleave',()=>{px=py=-999});
+function sand(t,dt){
+ ax.clearRect(0,0,W,H);
+ const gust=.3+.7*smooth((t-.22)/.1)*(1-smooth((t-.52)/.14)),v=(.045+Math.min(Math.abs(speed),1.5)*.3)*dt;
+ ax.lineCap='round';
+ for(const g of G){
+  g.x-=v*(.35+g.z);g.y+=(Math.sin(g.x*9+g.z*20)*.012-.004)*dt-speed*g.z*dt*.1;
+  if(g.x<-.02){g.x=1.02;g.y=Math.random()}g.y=(g.y+1)%1;
+  let x=g.x*W,y=g.y*H;const dx=x-px,dy=y-py,d=Math.hypot(dx,dy);if(d<120&&d>0){const f=(1-d/120)**2*60;x+=dx/d*f;y+=dy/d*f}
+  const l=4+v/Math.max(dt,.001)*Math.max(W,700)*.09*(.4+g.z);
+  ax.strokeStyle=`rgba(255,${196+g.z*40|0},${130+g.z*60|0},${(.2+g.z*.42)*gust})`;ax.lineWidth=.7+g.z*g.z*1.6;
+  ax.beginPath();ax.moveTo(x,y);ax.lineTo(x+l,y-l*.08);ax.stroke();
+ }
+}
+function tick(now){
+ if(!seen){running=false;return}
+ const dt=Math.min(.05,(now-last)/1000||.016);last=now;
+ const box=sec.getBoundingClientRect(),want=clamp(-box.top/(box.height-H)),old=cur;
+ cur+=(want-cur)*(1-Math.exp(-dt*9));if(Math.abs(want-cur)<.0004)cur=want;
+ speed+=((cur-old)/dt*6-speed)*.1;
+ const t=time(cur),i=Math.round(t*(N-1));
+ if(dirty||i!==shown){const a=near(i);if(a>=0){draw(a);shown=a===i?i:-1;dirty=false}}
+ let most=0;
+ for(const b of beats){const o=Math.min(smooth((cur-b.a)/.03),1-smooth((cur-b.b)/.03));most=Math.max(most,o);
+  if(o!==b.o){b.o=o;b.el.classList.toggle('on',o>.01);b.el.style.setProperty('--o',o.toFixed(3));b.el.style.setProperty('--y',((1-o)*(cur>b.b?-1.4:1.4)).toFixed(2)+'rem')}}
+ root.setProperty('--s',most.toFixed(3));
+ root.setProperty('--h',(1-smooth(cur/.05)).toFixed(3));
+ sand(t,dt);requestAnimationFrame(tick);
+}
+function start(){if(!running&&seen){running=true;last=performance.now();requestAnimationFrame(tick)}}
+new IntersectionObserver(e=>{seen=e[0].isIntersecting;start()}).observe(sec);
+/* Tabbing into a button at the end of the film must bring it into view. */
+sec.addEventListener('focusin',()=>{if(cur<.95)scrollTo(0,sec.offsetTop+sec.offsetHeight-innerHeight)});
+$('#again').addEventListener('click',()=>scrollTo({top:0,behavior:'smooth'}));
+addEventListener('resize',size);size();start();
+}
+</script>
+</body>
+</html>

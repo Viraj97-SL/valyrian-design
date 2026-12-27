@@ -1,0 +1,104 @@
+# Whole sites
+
+## `ai-software`
+
+**Lineproof** (AI software: contract reading). Every answer comes with its line: the software is shown as real paper, with a brass marker round the sentence each answer came from.
+
+Use it for: The marketing site for a product that answers questions from documents and shows its source: legal, insurance, tenders, policies, research.
+
+Sections: Hero: the stack, one sheet drawn out, the marked line; Try it: pick a question, see the answer, the marked sentence and its photograph, including one it cannot answer; Both sides of every page: daylight comes through the sheet and the schedule on the back shows; How it works; 212 pages, one line; What it will not do; Security questions and answers; Pricing by pages read; Contact form and footer.
+
+To make it yours:
+
+- Replace the sample contract in the JSON block in index.html, then run scene.py again so the printed pages and the on-screen text stay the same.
+- Keep one question that cannot be answered, and write its reply honestly.
+- Replace every security answer with what is true for your product and be ready to show the evidence.
+- Replace the prices, hours and email address, which are all samples.
+- Connect the contact form to a real endpoint. It sends nothing as shipped.
+- Change the blue surface and brass for your own colour and object, but keep white paper and one marker colour.
+
+## `engineer-portfolio`
+
+**The workbench: an engineer's portfolio** (Personal portfolio, AI and machine learning engineering). Each project is an instrument on a workbench in morning light, and one of them works: you move the gate on a sorting tray and the errors are counted again from the beads.
+
+Use it for: An individual engineer or scientist who wants to be judged on how they reason about systems, not on a list of tools.
+
+Sections: hero bench; bench index; sorting tray with live threshold; case study: classifier; case study: evaluation; case study: retrieval; cost counter; experience; writing; contact; print CV.
+
+To make it yours:
+
+- Step 1. Edit content.js only: person (name, role, line, email, place), projects (title, instrument, five flow stations, the five case study answers), experience, skills, writing and text (headings, captions, picture descriptions). Keep the three project ids sorter, scales and cards: they tie each case study to its picture. Keep the sorter first.
+- Step 2. Outside content.js, change your name in the <title>, the meta description and the <noscript> block of index.html.
+- Step 3, your own data in the tray. It needs any yes or no classifier. Replace sorter.samples with rows of [score from 0 to 1, truth 1 or 0] from a held-out set, about 50 to 200 rows. If you have more, take a random sample and say so in sorter.intro. Export from pandas: print(df[['score','label']].round(2).to_json(orient='values')). Never publish rows that identify a person or a client.
+- Step 3 continued. Set sorter.item, items, positive (red beads, truth 1), negative (cream beads), miss, title, intro, start (0.05 to 0.95), missReasons and alarmReasons. The reasons are shown in turn and are not matched to rows, so delete the sample ones and write general causes you have really seen. Counts, lists and the cheapest gate follow by themselves. Rows with other values are ignored with a console warning.
+- Step 4, pictures that must be rendered again. New samples or start: hero and hero_tall (their beads are drawn in). New pictures.counter or counterPlate: counter and hero. New pictures.cardTab, cardTitle, cardLines, cardFoot, tabs or drawerLabel: cards and hero. The tray, beads, gate and balance pictures never need it for a data or text change.
+- Step 5, set up once: python3 -m venv .venv && .venv/bin/pip install bpy==5.3.1 pillow (bpy needs the Python version it was built for, 3.13).
+- Step 6, render from this folder: .venv/bin/python scene.py --shot hero,hero_tall,cards,counter --out ../raw then .venv/bin/python scene.py --pack ../raw images. Name only the shots you need; --pack updates only the pictures found in ../raw. For engraved numbers like ours, set ENGRAVE to a TTF file; without it Blender's own font is used.
+- Step 7. Read the page at 390 and 1440 px and print it. Card lines longer than about 40 characters are shrunk to fit; keep five or fewer. The counter takes five digits. If your name or sentence is long, wide screens put the words above the picture by themselves.
+- Remove every 'sample' label only when the content is real and yours to publish.
+
+## `hardware-launch`
+
+**Oddwell Seven, a speaker that comes apart** (Consumer hardware). Everything you can see is a part you can buy, so the page takes the product apart in front of you and prices each piece.
+
+Use it for: A launch page for a physical product whose construction is the selling point.
+
+Sections: Hero with four pre-rendered finishes and price; Exploded view pinned over the hero and driven by scroll, with a priced parts ledger; Grille close-up, full bleed; Dial close-up beside its controls; The product on a desk; Parts laid out in the order they come off, with repair steps; Specifications, dimension drawing, box contents, warranty and delivery; Order form with finish, delivery and running total; Footer with sample contacts.
+
+To make it yours:
+
+- Replace the parts list, prices and repair steps with the client's own, checked against the real product
+- Rebuild the model in scene.py, then re-render: stills, finishes and both sequences (40 wide frames, 30 upright ones)
+- Update the label positions in index.html from the ANCHORS and CELLS lines that scene.py prints
+- Change the seamless colour in scene.py and the matching CSS colours together
+- Connect the order form to a real shop and remove every sample notice only when the details are real
+
+## `independent-watchmaker`
+
+**Penhallow: one watch, taken apart** (Independent watchmaking). The page is one watch taken apart: each section goes a layer deeper, from the finished face to the balance wheel, then the visitor puts it back together.
+
+Use it for: For a small workshop that sells a configurable, hand-finished product with a waiting list.
+
+Sections: Finished watch; The face; Turn it over (scroll sequence, four layers); The balance; Parts on the cloth; The strap; Put it back together (configurator and place holding); Workshop, hours, buying and aftercare.
+
+To make it yours:
+
+- Replace the watch with your object and write down its layers from outside to inside.
+- Change the models in scene.py, then re-render with the same shot names.
+- Swap dials, hands and straps for your own three choices; prices and extra months live in data-p and data-w on each radio.
+- Set the base price and base lead time in the update function.
+- Connect the form to your own booking or email service; the sample sends nothing.
+- Replace every price, specification, address and hour. All are sample data.
+
+## `restaurant-table`
+
+**Lowember: one table, one evening** (Restaurant). One table, seen from above, is laid, filled, eaten from and left with crumbs and candle ends while the light goes from late sun to candlelight.
+
+Use it for: A neighbourhood restaurant with a seasonal menu and table bookings.
+
+Sections: Hero; One table, one evening; The fire; Seasonal menu with allergens; Pick your table; Hours, address, groups and access; Footer.
+
+To make it yours:
+
+- Name, address, telephone, email and opening hours; remove the sample labels only when the details are real.
+- Menu, prices and allergens, checked by whoever runs the kitchen.
+- TABLES in index.html and in scene.py must match your room; render the plan again with --shot room.
+- Replace the made-up availability with your booking system and confirm on the server.
+- Change the four times and captions, and the pictures by editing the states in scene.py.
+- Show your own photographs of real food if you have good ones. These renders must not promise a dish you do not serve.
+
+## `small-hotel`
+
+**Ninesill: a nine-room hotel by the sea** (Hotel and hospitality). One room, one day: the same window and bed at dawn, midday, late afternoon and by lamp-light, with what a guest could do in each.
+
+Use it for: A small hotel, guesthouse or retreat where the rooms and the light are the reason to come.
+
+Sections: The day (four hours of one room); Choose a room and dates, with a total; The bedside lamp; Room details; The walls; Breakfast; Getting here, access, arrival and cancelling; Footer.
+
+To make it yours:
+
+- Render or photograph one viewpoint at four hours. Lock the camera so only the light changes.
+- Replace the room list, rates, weekend supplement and town tax in the ROOMS and TYPES tables.
+- Replace the invented availability function with the real booking system's answer, and take prices and totals from the server.
+- Replace the address, telephone, email, access facts, hours and cancellation terms with checked ones.
+- Change the four hour colours to match the new pictures, then check text contrast again.

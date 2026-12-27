@@ -1,3 +1,4 @@
+'use client';
 import { useEffect, useRef, type CSSProperties } from 'react';
 // @ts-ignore plain ES module, no types needed
 import { mount } from './ceramic-card.js';
@@ -10,12 +11,14 @@ export type CeramicCardProps = {
   back: CeramicBack;
   /** Which side shows first. */
   side?: CeramicSide;
-  /** Glaze and plaster, as #rrggbb. */
+  /** Glaze as #rrggbb. stage is the backdrop: any CSS colour, met exactly on screen. */
   glaze?: string; stage?: string;
   /** Name of the card, and of the button that turns it. */
   label?: string; turn?: string;
   /** Called when the card lands. */
   onFlip?: (side: CeramicSide) => void;
+  /** 'fade' dissolves the picture into the page, so there is no rectangle. */
+  edge?: 'fade';
   className?: string; style?: CSSProperties;
 };
 type Api = { update(x: { front: CeramicFront; back: CeramicBack }): void; destroy(): void };

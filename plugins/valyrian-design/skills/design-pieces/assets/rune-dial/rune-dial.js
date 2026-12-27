@@ -160,7 +160,7 @@ function pacer(fps = 30, heavy = true) {
 }
 
 export function mount(element, options = {}) {
-  const o = { digits: 4, code: null, verify: null, label: 'Enter the code', name: '', light: '#4fc3f2', openLabel: 'Open', fallback: './still.webp', sound: false, autoTry: true, ...options }
+  const o = { digits: 4, code: null, verify: null, label: 'Enter the code', name: '', light: '#4fc3f2', openLabel: 'Open', fallback: new URL('./still.webp', import.meta.url).href, sound: false, autoTry: true, ...options }
   const N = clamp(o.digits, 2, 4) | 0, reduce = matchMedia('(prefers-reduced-motion: reduce)'); let dead = false
   const root = document.createElement('div'); root.className = 'rune-dial'
   root.innerHTML = `<style>

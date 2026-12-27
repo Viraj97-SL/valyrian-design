@@ -1,3 +1,4 @@
+'use client';
 import { forwardRef, useEffect, useImperativeHandle, useRef, type CSSProperties } from 'react';
 // @ts-expect-error plain ES module without type declarations
 import { mount } from './crystal-ball.js';

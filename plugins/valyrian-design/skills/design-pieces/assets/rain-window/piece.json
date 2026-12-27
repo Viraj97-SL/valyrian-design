@@ -2,6 +2,7 @@
  "id": "rain-window",
  "title": "Rain window",
  "category": "Background",
+  "job": "Full-screen scene over your own picture",
  "what": "A misted window with a small street behind it after rain. Wipe the milky glass and the evening is there, sharp and bright: a bakery under a striped awning, a red bicycle, lamps in the wet stones. Beads gather under your finger and run, heavy drops carry the street upside down, and the mist slowly closes again.",
  "touch": "Wipe the glass, more than once: the street is worth finding. Watch the water gather under the stroke and run, and the mist come back in about 25 seconds. Press Tab for the pause button.",
  "tech": "WebGL2 without a library, simulated drops joined in a height map, lens refraction, a mist mask you wipe, one-time lens blur of any picture, street modelled and rendered in Blender",

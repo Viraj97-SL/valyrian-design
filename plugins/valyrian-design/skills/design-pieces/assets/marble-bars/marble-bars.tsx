@@ -1,3 +1,4 @@
+'use client';
 import { useEffect, useRef, type CSSProperties } from 'react';
 // @ts-ignore plain ES module, no types needed
 import { mount } from './marble-bars.js';
@@ -21,6 +22,8 @@ export type MarbleBarsProps = {
   labels?: { label?: string; value?: string };
   onFocusBar?: (point: MarblePoint | null) => void;
   onSelect?: (point: MarblePoint) => void;
+  /** 'fade' dissolves the picture into the page, so there is no rectangle. */
+  edge?: 'fade';
   className?: string; style?: CSSProperties;
 };
 

@@ -10,9 +10,9 @@ const call = async (name, args) => { const r = await client.callTool({ name, arg
 before(() => client.connect(new StdioClientTransport({ command: process.execPath, args: [fileURLToPath(new URL('../server.mjs', import.meta.url))], stderr: 'ignore' })));
 after(() => client.close());
 
-test('lists three read-only tools', async () => {
+test('lists six read-only tools', async () => {
   const { tools } = await client.listTools();
-  assert.deepEqual(tools.map((t) => t.name).sort(), ['get_design', 'get_rule', 'search_design']);
+  assert.deepEqual(tools.map((t) => t.name).sort(), ['get_design', 'get_piece_file', 'get_rule', 'list_pieces', 'search_design', 'suggest']);
   assert.ok(tools.every((t) => t.annotations.readOnlyHint));
 });
 test('search leads to an item that can be fetched', async () => {
@@ -44,4 +44,34 @@ test('handbook, themes and whole pages can be found and fetched', async () => {
 test('pieces can be found, and come with their prompt', async () => {
   assert.match((await call('search_design', { query: 'wax seal button' })).text, /piece\/wax-seal \[piece\]/);
   assert.match((await call('get_design', { id: 'piece/wax-seal' })).text, /## Prompt\n\n.{200}/);
+});
+test('pieces are listed by category and tag', async () => {
+  const buttons = JSON.parse((await call('list_pieces', { category: 'button' })).text);
+  assert.ok(buttons.length > 3 && buttons.every((p) => p.category === 'Button'));
+  const submit = JSON.parse((await call('list_pieces', { tag: 'submit' })).text);
+  assert.ok(submit.some((p) => p.id === 'wax-seal' && p.files.includes('wax-seal.js') && !p.files.includes('piece.json')));
+  assert.ok((await call('list_pieces', { category: 'nothing' })).error);
+});
+test('piece files come only from the exact list', async () => {
+  assert.match((await call('get_piece_file', { id: 'wax-seal', file: 'wax-seal.js' })).text, /export function mount/);
+  const binary = await client.callTool({ name: 'get_piece_file', arguments: { id: 'wax-seal', file: 'still.webp' } });
+  assert.equal(binary.content[0].resource.mimeType, 'image/webp');
+  assert.equal(Buffer.from(binary.content[0].resource.blob, 'base64').subarray(8, 12).toString(), 'WEBP');
+  const bad = [['wax-seal', 'piece.json'], ['wax-seal', '../lantern/lantern.js'], ['wax-seal', '/etc/passwd'], ['wax-seal', 'WAX-SEAL.JS'], ['wax-seal', '__proto__'],
+    ['../../..', 'package.json'], ['_shared', 'three.module.min.js'], ['constructor', 'name'], ['__proto__', 'size']];
+  for (const [id, file] of bad) assert.ok((await call('get_piece_file', { id, file })).error, `${id} ${file}`);
+});
+test('suggestions can all be fetched, and give reasons', async () => {
+  const found = JSON.parse((await call('suggest', { trade: 'restaurant', task: 'take a booking and show loading' })).text);
+  assert.equal(found.templates[0].fetch, 'example/restaurant');
+  for (const r of [...found.pieces, ...found.templates, ...found.themes]) {
+    assert.ok(r.reasons.length, r.fetch);
+    assert.ok(!(await call('get_design', { id: r.fetch })).error, r.fetch);
+  }
+});
+test('prompts for common jobs', async () => {
+  const { prompts } = await client.listPrompts();
+  assert.deepEqual(prompts.map((p) => p.name).sort(), ['add_piece', 'apply_theme', 'build_page', 'review_page']);
+  const got = await client.getPrompt({ name: 'add_piece', arguments: { id: 'lantern' } });
+  assert.match(got.messages[0].content.text, /add lantern --dry-run/);
 });

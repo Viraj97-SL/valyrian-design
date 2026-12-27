@@ -2,11 +2,40 @@
 
 **Scroll films and tactile 3D pieces for websites, and the design knowledge to use them well, as a Claude plugin.**
 
-[![Harrow, a sword cooling from white heat to finished steel as you scroll](showcase/harrow.webp)](examples/cinema/harrow)
+**From the left side to the right side.** The same bike shop, with the same services, prices and booking form, taken through the [upgrade skill](plugins/valyrian-design/skills/design-upgrade/SKILL.md), which also checks that nothing was lost.
 
-[![The last move, a marble chess game that ends in checkmate as you scroll](showcase/last-move.webp)](examples/cinema/last-move)
+[![Before: a purple gradient page with emoji cards. After: a wheel on a truing stand and a plain price list](showcase/before-after.webp)](examples/upgrade)
+
+We wrote the "before" page for this example, to be as typical as possible, and the shop and its pictures are invented. A fair test on sites we did not write is still to come.
+
+## Films
+
+[![Winter gate, a snowflake that melts on a sealed door, wakes its bronze lock and opens it onto the dawn as you scroll](showcase/winter-gate.webp)](examples/cinema/winter-gate)
+
+| [![First light, a green coffee bean that roasts, breaks into grounds and ends as a steaming cup as you scroll](showcase/first-light.webp)](examples/cinema/first-light) | [![The last move, a marble chess game that ends in checkmate as you scroll](showcase/last-move.webp)](examples/cinema/last-move) |
+|---|---|
+| [![Harrow, a sword cooling from white heat to finished steel as you scroll](showcase/harrow.webp)](examples/cinema/harrow) | [![Sandglass, a grain of desert sand and a gust of wind that become molten glass and then a perfume bottle as you scroll](showcase/sandglass.webp)](examples/cinema/sandglass) |
 
 Scrolling plays these films. They were modelled, lit and rendered in code, and the [scenes, the page engine and the method](plugins/valyrian-design/skills/design-cinema/SKILL.md) are here.
+
+## Whole sites
+
+Complete websites built the same way. In each one, a visitor can do something real.
+
+| [![A speaker that comes apart as you scroll](showcase/sites/hardware-launch.webp)](plugins/valyrian-design/skills/design-templates/assets/sites/hardware-launch)<br>Scroll, and it comes apart. Every part is priced as a spare | [![A hotel room at dawn with an arched window on the sea](showcase/sites/small-hotel.webp)](plugins/valyrian-design/skills/design-templates/assets/sites/small-hotel)<br>One room from dawn to lamplight, then a calendar to book it |
+|---|---|
+| [![A watch with an orange dial and a tan strap](showcase/sites/independent-watchmaker.webp)](plugins/valyrian-design/skills/design-templates/assets/sites/independent-watchmaker)<br>One watch, layer by layer, then built to order | [![A candlelit table with pears, bread and wine](showcase/sites/restaurant-table.webp)](plugins/valyrian-design/skills/design-templates/assets/sites/restaurant-table)<br>One table through one evening. Pick yours on the plan |
+| [![A workbench with a sorting tray, a balance and a card index](showcase/sites/engineer-portfolio.webp)](plugins/valyrian-design/skills/design-templates/assets/sites/engineer-portfolio)<br>Drag the gate, and precision and recall are counted again | [![A contract with a brass marker around one sentence](showcase/sites/ai-software.webp)](plugins/valyrian-design/skills/design-templates/assets/sites/ai-software)<br>Ask the contract a question, and see the sentence behind the answer |
+
+## Product pictures
+
+No photographs? The [photo studio](plugins/valyrian-design/skills/design-studio/SKILL.md) builds the product and lights it. This is a render, made by about 60 lines of code:
+
+[![An open tin of loose-leaf tea with its lid, a wooden scoop and spilled leaves on cream paper](showcase/studio-tea.webp)](plugins/valyrian-design/skills/design-studio)
+
+## Pieces
+
+Single objects, each a real control:
 
 | [![Dragon egg](plugins/valyrian-design/skills/design-pieces/assets/dragon-egg/still.webp)](plugins/valyrian-design/skills/design-pieces/assets/dragon-egg) | [![Wax seal](plugins/valyrian-design/skills/design-pieces/assets/wax-seal/still.webp)](plugins/valyrian-design/skills/design-pieces/assets/wax-seal) | [![Keyring](plugins/valyrian-design/skills/design-pieces/assets/keyring/still.webp)](plugins/valyrian-design/skills/design-pieces/assets/keyring) |
 |---|---|---|
@@ -36,12 +65,15 @@ Then open the address it prints. It needs Node 22 or later and installs nothing.
 
 | | |
 |---|---|
+| [**Upgrade**](plugins/valyrian-design/skills/design-upgrade/SKILL.md) | Makes a working site look expensive in small, reversible steps, with 16 moves ranked by effect and risk, and a script that reports any link, field, heading or tag that went missing |
+| [**Photo studio**](plugins/valyrian-design/skills/design-studio/SKILL.md) | Product pictures for clients with no photographs: 18 materials, five lighting set-ups and four example scenes, in landscape and phone framing |
 | [**Films**](plugins/valyrian-design/skills/design-cinema/SKILL.md) | How to make a cinematic scroll page: camera, light, material, rendering, compression, with a working engine and Blender scene |
-| [**Pieces**](plugins/valyrian-design/skills/design-pieces/SKILL.md) | 53 interactive pieces: buttons, navigation, cards, inputs, loaders, text, backgrounds and 3D objects |
+| [**Pieces**](plugins/valyrian-design/skills/design-pieces/SKILL.md) | 70 interactive pieces: buttons, navigation, cards, inputs, loaders, text, backgrounds and 3D objects |
 | [**Handbook**](plugins/valyrian-design/skills/design-handbook/references) | Theory from zero, with worked examples, exercises and sources |
 | [**Library**](plugins/valyrian-design/skills/design-library) | 40 original themes with 22 dark companions, 61 open themes such as Catppuccin and daisyUI, 60 palettes, 68 colour ramps, 40 font systems, 57 open-licence font families |
 | [**Patterns**](plugins/valyrian-design/skills/design-patterns/SKILL.md) | 67 flat page parts, for structure and behaviour: heroes, scrollytelling, WebGL, 3D, type, marquee, navigation, forms, pickers, kanban, chat, maps, charts, dashboards |
-| [**Templates**](plugins/valyrian-design/skills/design-templates/SKILL.md) | 31 whole pages, for structure: portfolios, SaaS, AI and API products, apps, dashboards, shops, restaurant, hotel, fashion, law, clinic, property, museum, music, charity, course, blog, wedding, articles, docs, events |
+| [**Whole sites**](plugins/valyrian-design/skills/design-templates/references/sites.md) | Complete websites with rendered pictures and one thing a visitor can really do, with the source of the pictures and a prompt for the same quality in another trade |
+| [**Templates**](plugins/valyrian-design/skills/design-templates/SKILL.md) | 31 flat pages, for structure: portfolios, SaaS, AI and API products, apps, dashboards, shops, restaurant, hotel, fashion, law, clinic, property, museum, music, charity, course, blog, wedding, articles, docs, events |
 | [**React kit**](plugins/valyrian-react-kit/README.md) | A separate plugin: 298 React and Tailwind components, credited, from shadcn/ui, Magic UI, Motion Primitives, Cult UI, Kibo UI and HyperUI |
 | [**Direction**](plugins/valyrian-design/skills/design-direction/SKILL.md) | A process: brief, three rendered directions, your choice, tokens, storyboard |
 | [**Review**](plugins/valyrian-design/skills/design-review/SKILL.md) | Opens the finished page and checks what a visitor would notice |
@@ -63,6 +95,8 @@ Then open the address it prints. It needs Node 22 or later and installs nothing.
 13. [Case studies of real sites](plugins/valyrian-design/skills/design-handbook/references/13-case-studies.md)
 14. [Trends](plugins/valyrian-design/skills/design-handbook/references/14-trends.md)
 15. [Process and spec-driven work](plugins/valyrian-design/skills/design-handbook/references/15-process.md)
+16. [Pictures and art direction](plugins/valyrian-design/skills/design-handbook/references/16-pictures-and-art-direction.md)
+17. [The modern web toolkit](plugins/valyrian-design/skills/design-handbook/references/17-the-modern-web-toolkit.md)
 
 ## Why
 
@@ -86,6 +120,12 @@ For React and Tailwind projects, add the [component kit](plugins/valyrian-react-
 /plugin install valyrian-react-kit --marketplace Viraj97-SL/valyrian-design
 ```
 
+**One piece, in your own project**, with no plugin. It works out whether you use Next.js, Vite, Vue, Svelte, Astro or plain HTML, copies the files and prints what to paste ([all commands](packages/cli/README.md)):
+
+```bash
+npx github:Viraj97-SL/valyrian-design add wax-seal
+```
+
 **Tools with MCP but no skills**: there is a small read-only [MCP server](packages/mcp-server/README.md).
 
 **claude.ai**: under Customize, open Plugins, choose *Add marketplace* and enter `Viraj97-SL/valyrian-design`.
@@ -98,6 +138,10 @@ Ask for what you want in ordinary words:
 
 ```text
 Make a scroll film for my coffee roastery: green bean to black, one continuous shot.
+```
+
+```text
+We have no photographs of our candles. Make product pictures for the shop page, on warm stone in window light.
 ```
 
 ```text
@@ -114,6 +158,10 @@ Build a landing page for my pottery studio. Use the library and patterns, and ma
 
 ```text
 Teach me why my colours look muddy, using my own site as the example.
+```
+
+```text
+This site works but looks AI-made. Make it look expensive, and do not break the booking form.
 ```
 
 ```text

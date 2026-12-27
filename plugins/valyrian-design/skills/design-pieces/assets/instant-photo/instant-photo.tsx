@@ -1,3 +1,4 @@
+'use client';
 import { useEffect, useRef, type CSSProperties } from 'react';
 // @ts-ignore plain ES module, no types needed
 import { mount } from './instant-photo.js';
@@ -16,6 +17,10 @@ export type InstantPhotoProps = {
   labels?: Partial<Record<'shake' | 'next' | 'prev' | 'group' | 'developing', string>>;
   onChange?: (index: number) => void;
   onDeveloped?: (index: number) => void;
+  /** Any CSS colour for the surface round the object. Lettering turns light or dark to suit it. */
+  stage?: string;
+  /** 'fade' dissolves the picture into the page, so there is no rectangle. */
+  edge?: 'fade';
   className?: string; style?: CSSProperties;
 };
 

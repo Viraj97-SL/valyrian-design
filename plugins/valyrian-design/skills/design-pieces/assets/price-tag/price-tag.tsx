@@ -1,3 +1,4 @@
+'use client';
 import { useEffect, useRef, type CSSProperties } from 'react';
 // @ts-ignore plain ES module, no types needed
 import { mount } from './price-tag.js';
@@ -14,7 +15,13 @@ export type PriceTagProps = {
   details?: [label: string, value: string][];
   footer?: string;
   /** Colours as #rrggbb. */
-  ink?: string; edge?: string; paper?: string;
+  ink?: string; paper?: string;
+  /** The colour of the card's painted edge. Or 'fade', which dissolves the picture into the page. */
+  edge?: string;
+  /** The painted edge's colour when edge is 'fade'. */
+  edgeColor?: string;
+  /** Any CSS colour to dye the linen, met exactly on screen. It and the soft edge are read when the tag is made. */
+  stage?: string;
   /** Controlled side. Leave out to let the tag keep its own. */
   side?: TagSide;
   onFlip?: (side: TagSide) => void;

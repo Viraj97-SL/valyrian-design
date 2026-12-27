@@ -2,6 +2,7 @@
   "id": "lantern",
   "title": "Lantern",
   "category": "Button",
+  "job": "Light and dark theme switch",
   "what": "A theme switch: an old brass and glass lantern on a chain, in a moonlit room. Pull the ring and the flame catches, the room turns amber, and the shadows of the cage swing across the plaster.",
   "touch": "Drag the ring down until it clicks, or just press the lantern. Pull again and it dies to an ember and a thread of smoke.",
   "tech": "three.js, analytic light tracing through the moving cage, Verlet pull chain on a sprung switch, double pendulum, shader flame, glass and smoke",

@@ -1,0 +1,30 @@
+{
+ "id": "matchbox-toggle",
+ "title": "Matchbox toggle",
+ "category": "Button",
+ "job": "Showing and hiding a message or offer",
+ "what": "A drawer matchbox with an ink blue label lies on pale stone in low sun. Press it and the tray slides out past the heads of its matches, with a short message on a card.",
+ "touch": "Click it, press Enter or Space, or draw the tray out with a finger. Escape shuts it. On a narrow screen the drawer slides downward.",
+ "tech": "Path-traced table, sleeve and tray as separate layers with their own shadows, sliding drawer with friction and end knocks, label and card printed live from your text, turned layout on phones, WebGL2 without a library",
+ "tags": [
+  "button",
+  "toggle",
+  "matchbox",
+  "drawer",
+  "reveal",
+  "offer",
+  "message",
+  "disclosure",
+  "webgl"
+ ],
+ "files": [
+  "matchbox-toggle.js",
+  "table.webp",
+  "tray.webp",
+  "sleeve.webp",
+  "besley.woff2",
+  "besley-OFL.txt"
+ ],
+ "size_kb": 230,
+ "prompt": "Build a web component: a show and hide button that is a drawer matchbox with a message inside.\n\nPicture: product photography from 34 degrees off vertical with no perspective. A matchbox about 8 by 5.2 by 1.7 cm lies on pale honed stone: a kraft sleeve with a dark striker strip on its front edge and a deep blue paper label on top, a tray of wooden matches with red heads and a folded cream card, two loose matches beside it.\n\nLight: one warm low sun from the left with window-bar shadows, a cool fill from the right. Render in Blender Cycles with an orthographic camera three layers: the table with the loose matches, the tray alone pulled clear, the closed sleeve alone, each cut out with its shadow on a shadow catcher. The tray slides level with the picture, so moving its layer sideways stays true. Export WebP.\n\nLive layer (one WebGL2 shader, no library): draw table, tray offset by the drawer position, then sleeve. Print the label (cream type, a red half sun, gold rules) and the card (dark ink) from canvases made from your text. Glide the view so the box stays centred. On narrow screens turn the whole scene a quarter so the drawer slides down, and print the type upright.\n\nPhysics: run 4.9 cm, spring 70 with damping 12.5 and a force limit so it starts with a little stick, soft bounce at both ends, a kick when toggled; a drag follows the finger and commits past 30 percent.\n\nControl: a real button with aria-expanded and aria-controls, the message in a region hidden while shut and announced when opened, Escape closes, a focus line round box and drawer, a change event, reduced motion jumps without sliding. Without WebGL show the still and plain elements. One animation loop, device pixel ratio at most 2, pause off screen."
+}

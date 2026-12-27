@@ -1,3 +1,4 @@
+'use client';
 import { useEffect, useRef, type CSSProperties } from 'react';
 // @ts-ignore plain ES module, no types needed
 import { mount } from './studio-fader.js';
@@ -15,6 +16,8 @@ export type StudioFaderProps = {
   onInput?: (name: DeskPart, value: number) => void;
   /** When it has come to rest. */
   onChange?: (name: DeskPart, value: number) => void;
+  /** Any CSS colour in place of the desk, met exactly on screen. */
+  stage?: string;
   className?: string; style?: CSSProperties;
 };
 type Api = { value(n: DeskPart): number; set(n: DeskPart, v: number): void; destroy(): void };

@@ -2,6 +2,7 @@
   "id": "vinyl-player",
   "title": "Vinyl player",
   "category": "3D",
+  "job": "Audio player",
   "what": "An audio player that is a turntable in late sunlight: walnut, brushed aluminium and a record whose grooves throw a turning bow-tie of light. Lift the arm, carry it to another groove and let go, and it sinks as if in oil, bounces once and plays from there.",
   "touch": "Drag the arm to any groove to seek, or back to its post to stop. Click the record or the round button to play and pause.",
   "tech": "three.js over a Cycles plate in scene light, custom groove shader that fans reflections along the radius, ray-tested arm reflection and soft shadow, panorama lighting, spring and oil-damped tonearm, playback rate bend",

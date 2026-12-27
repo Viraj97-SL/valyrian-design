@@ -1,3 +1,4 @@
+'use client';
 import { useEffect, useRef, type CSSProperties } from 'react';
 // @ts-expect-error plain ES module without type declarations
 import { mount } from './hourglass.js';
@@ -18,20 +19,24 @@ export interface HourglassProps {
   onChange?: (minutes: number) => void;
   onTick?: (secondsLeft: number) => void;
   onComplete?: () => void;
+  /** Any CSS colour for the surface round the object. Lettering turns light or dark to suit it. */
+  stage?: string;
+  /** 'fade' dissolves the picture into the page, so there is no rectangle. */
+  edge?: 'fade';
   className?: string;
   style?: CSSProperties;
 }
 
 interface HourglassApi { value: number; readonly remaining: number; readonly state: string; start(): void; pause(): void; destroy(): void }
 
-export function Hourglass({ value, min, max, step, label, autostart, fallback, onInput, onChange, onTick, onComplete, className, style }: HourglassProps) {
+export function Hourglass({ value, min, max, step, label, autostart, fallback, onInput, onChange, onTick, onComplete, stage, edge, className, style }: HourglassProps) {
   const host = useRef<HTMLDivElement>(null);
   const handlers = useRef({ onInput, onChange, onTick, onComplete });
   handlers.current = { onInput, onChange, onTick, onComplete };
 
   useEffect(() => {
     const el = host.current!;
-    const given = Object.fromEntries(Object.entries({ value, min, max, step, label, autostart, fallback }).filter(([, v]) => v !== undefined));
+    const given = Object.fromEntries(Object.entries({ value, min, max, step, label, autostart, fallback, stage, edge }).filter(([, v]) => v !== undefined));
     const api: HourglassApi = mount(el, given);
     const input = (e: Event) => handlers.current.onInput?.((e as CustomEvent).detail.value);
     const change = (e: Event) => handlers.current.onChange?.((e as CustomEvent).detail.value);
@@ -46,7 +51,7 @@ export function Hourglass({ value, min, max, step, label, autostart, fallback, o
     };
     // Mounted once per configuration; `value` is the starting value only.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [min, max, step, label, autostart, fallback]);
+  }, [min, max, step, label, autostart, fallback, stage, edge]);
 
   return <div ref={host} className={className} style={{ width: '100%', height: '100%', ...style }} />;
 }

@@ -1,0 +1,164 @@
+/* Colours come from the things in the pictures: plaster, enamel, brass, the red of the grease tin, a manila tag. */
+@font-face { font-family: 'Shoulders'; src: url(fonts/bigshoulders.woff2) format('woff2'); font-weight: 100 900; font-display: swap }
+@font-face { font-family: 'Familjen'; src: url(fonts/familjengrotesk.woff2) format('woff2'); font-weight: 400 700; font-display: swap }
+:root { --paper: #e8e5da; --ink: #151c1a; --soft: #3c4743; --enamel: #1f4b45; --night: #131716; --chalk: #e9e6dc; --ash: #a9aea6; --brass: #e2b566; --tin: #8f3421; --tag: #e6d2a6 }
+* { box-sizing: border-box }
+html { scroll-behavior: smooth }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 1.0625rem/1.6 'Familjen', system-ui, sans-serif }
+img, picture { display: block; max-width: 100% }
+img { width: 100%; height: auto }
+a { color: inherit; text-underline-offset: .2em }
+h1, h2, h3 { margin: 0; text-wrap: balance }
+h1, h2 { font-family: 'Shoulders', 'Arial Narrow', sans-serif; font-weight: 800; line-height: .92 }
+h2 { font-size: clamp(2.8rem, 5.6vw, 5.4rem) }
+h3 { font-size: 1.25rem; line-height: 1.3; font-weight: 700 }
+p { margin: 0 0 1rem; text-wrap: pretty }
+section { scroll-margin-top: 0 }
+:focus-visible { outline: 3px solid var(--tin); outline-offset: 3px }
+.prices :focus-visible, footer :focus-visible { outline-color: var(--brass) }
+
+.nav { position: absolute; z-index: 5; inset: 0 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 0 clamp(1rem, 3vw, 3rem); padding: 1.1rem clamp(1.25rem, 4vw, 3.5rem) }
+.logo { font: 800 1.6rem/1 'Shoulders', 'Arial Narrow', sans-serif; text-decoration: none; padding-block: .6rem }
+.logo span { font-weight: 400 }
+#nav-links { display: flex; align-items: center; gap: clamp(.8rem, 1.6vw, 1.6rem); list-style: none; margin: 0; padding: 0 }
+#nav-links a { display: inline-block; padding: .55rem .1rem; text-decoration: none; font-weight: 500 }
+#nav-links a:hover { text-decoration: underline }
+#nav-links .navbook { background: var(--ink); color: var(--chalk); padding-inline: 1.3rem; border-radius: 3px }
+#menu-toggle { display: none }
+
+/* The opening: the picture keeps its shape and covers the screen; the words sit on the wall. */
+.hero { position: relative; height: clamp(600px, 62.5vw, 100svh); min-height: 600px; overflow: hidden; background: #c3c0b3 }
+.stage { position: absolute; right: 0; bottom: 0; width: max(100%, calc(clamp(600px, 62.5vw, 100svh) * 1.6)); aspect-ratio: 8 / 5 }
+.stage img { height: 100% }
+/* a little more daylight on the wall, so the window shadow never takes the words below 4.5:1 */
+.hero::after { content: ''; position: absolute; z-index: 1; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgb(232 229 218 / .42) 0 34%, rgb(232 229 218 / 0) 47%) }
+.words { position: absolute; z-index: 2; left: clamp(1.25rem, 4vw, 3.5rem); top: 17%; width: min(37vw, 35rem) }
+h1 { font-size: clamp(3.6rem, 7.4vw, 7.6rem); margin-bottom: 1.4rem }
+.words p { max-width: 27rem; font-size: 1.15rem }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1.6rem; margin-top: 1.8rem }
+.btn { display: inline-block; border: 0; border-radius: 3px; background: var(--enamel); color: #fff; padding: 1rem 1.7rem; font: 600 1.05rem/1.2 'Familjen', system-ui, sans-serif; text-decoration: none; cursor: pointer; transition: background .15s, transform .15s }
+.btn:hover { background: #163833 }
+.btn:active { transform: translateY(1px) }
+.quiet { font-weight: 600; padding-block: .6rem }
+#wheel { position: absolute; cursor: grab; touch-action: pan-y; opacity: 0 }
+#wheel.on { opacity: 1 }
+#wheel:active { cursor: grabbing }
+.spin { position: absolute; z-index: 3; right: 3%; bottom: 3.5%; min-height: 44px; border: 1px solid rgb(255 255 255 / .55); border-radius: 99px; background: rgb(19 23 22 / .82); color: #fff; padding: .6rem 1.2rem; font: 600 .95rem 'Familjen', system-ui, sans-serif; cursor: pointer }
+.spin[hidden] { display: none }
+
+.promise { display: grid; grid-template-columns: 1fr 1fr; align-items: stretch }
+.promise > picture { grid-column: 1; grid-row: 1 }
+.promise .text { grid-column: 2; grid-row: 1 }
+.promise > picture img { height: 100%; object-fit: cover }
+.promise .text { align-self: center; padding: 5rem clamp(1.5rem, 6vw, 6rem) }
+dl { margin: 3rem 0 0 }
+dl div { border-top: 1px solid rgb(21 28 26 / .3); padding: 1.4rem 0 }
+dt h3 { font-size: 1.5rem }
+dd { margin: .3rem 0 0; color: var(--soft) }
+
+.prices { background: var(--night); color: var(--chalk) }
+.prices > picture img { max-height: 92svh; object-fit: cover }
+.board { padding: 4.5rem clamp(1.25rem, 6vw, 6rem) 6rem }
+.lead { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem 2rem; border-bottom: 2px solid var(--brass); padding-bottom: 1.2rem }
+.lead p { margin: 0; color: var(--ash) }
+.rates { list-style: none; margin: 0; padding: 0 }
+.rates li { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 1.5rem; align-items: center; border-bottom: 1px solid rgb(233 230 220 / .18); padding: 1.15rem 0 }
+@media (min-width: 1100px) { .rates { display: grid; grid-auto-flow: column; grid-template-rows: repeat(4, auto); column-gap: 5vw } }
+.rates h3 { font: 700 clamp(1.7rem, 2.6vw, 2.3rem)/1.05 'Shoulders', 'Arial Narrow', sans-serif }
+.rates p { grid-column: 1; margin: .15rem 0 0; color: var(--ash) }
+.rates strong { grid-column: 2; grid-row: 1 / 3; font: 800 clamp(2.4rem, 4.4vw, 3.8rem)/1 'Shoulders', 'Arial Narrow', sans-serif; font-variant-numeric: tabular-nums; color: var(--brass) }
+
+.how { display: grid; grid-template-columns: 5fr 7fr }
+.how .text { padding: 6rem clamp(1.25rem, 5vw, 5rem) }
+.how > picture img { height: 100%; object-fit: cover }
+ol { list-style: none; margin: 3rem 0; padding: 0; counter-reset: step }
+ol li { position: relative; counter-increment: step; padding: 0 0 2rem 4rem }
+ol li::before { content: counter(step); position: absolute; left: 0; top: -.15rem; display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border: 2px solid var(--ink); border-radius: 50%; font: 800 1.3rem 'Shoulders', sans-serif }
+ol li:not(:last-child)::after { content: ''; position: absolute; left: 1.17rem; top: 2.5rem; bottom: .4rem; border-left: 2px solid rgb(21 28 26 / .35) }
+ol p { margin: .2rem 0 0; color: var(--soft) }
+.faqh { margin-bottom: .6rem }
+details { border-top: 1px solid rgb(21 28 26 / .3) }
+summary { cursor: pointer; padding: .9rem 0; font-weight: 600 }
+details p { color: var(--soft) }
+
+.booking { display: grid; grid-template-columns: 5fr 7fr; gap: 4vw; align-items: start; background: var(--enamel); color: #fff; padding: 7rem clamp(1.25rem, 6vw, 6rem) }
+.booking :focus-visible { outline-color: var(--brass) }
+.ask > p { margin-top: 1.2rem; font-size: 1.15rem }
+.or { margin-top: 3rem !important }
+.or a { font: 800 clamp(2.4rem, 4.6vw, 4rem)/1.1 'Shoulders', sans-serif; text-decoration: none; font-variant-numeric: tabular-nums }
+/* A workshop job tag: manila card, clipped corners, one punched eyelet. */
+.tag { position: relative; background: var(--tag); color: var(--ink); padding: 5.2rem clamp(1.2rem, 4vw, 3.5rem) 2.5rem; clip-path: polygon(3.5rem 0, calc(100% - 3.5rem) 0, 100% 3.5rem, 100% 100%, 0 100%, 0 3.5rem) }
+.tag::before { content: ''; position: absolute; top: 1.4rem; left: 50%; width: 2.1rem; height: 2.1rem; translate: -50% 0; border-radius: 50%; background: var(--enamel); box-shadow: 0 0 0 .55rem #b99a62 }
+.tag :focus-visible { outline-color: var(--tin) }
+form { display: grid; gap: 2rem }
+fieldset { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem 1.2rem; margin: 0; padding: 0; border: 0; border-top: 2px dashed rgb(21 28 26 / .45); min-width: 0 }
+fieldset label:nth-of-type(3) { grid-column: 1 / -1 }
+legend { padding: 0 .8rem 0 0; font: 800 1.7rem 'Shoulders', sans-serif }
+label { display: grid; gap: .25rem; align-content: start; min-width: 0; font-weight: 600; font-size: .95rem }
+input, select, textarea { width: 100%; min-width: 0; min-height: 48px; border: 0; border-bottom: 2px solid var(--ink); border-radius: 3px 3px 0 0; background: #f8f0da; color: var(--ink); padding: .6rem .75rem; font: 400 1.05rem 'Familjen', system-ui, sans-serif }
+.wide { grid-column: 1 / -1 }
+form .btn { background: var(--ink); font-size: 1.2rem; padding-block: 1.2rem }
+form .btn:hover { background: #000 }
+#form-status { margin: -1rem 0 0; min-height: 1.6em; font-weight: 600 }
+
+footer { display: grid; grid-template-columns: 7fr 5fr; gap: 2rem; background: var(--night); color: var(--chalk); padding: 5rem clamp(1.25rem, 6vw, 6rem) 2.5rem }
+.when { font: 800 clamp(2.6rem, 6vw, 5.5rem)/.95 'Shoulders', sans-serif }
+.small { grid-column: 1 / -1; border-top: 1px solid rgb(233 230 220 / .2); padding-top: 1.2rem; color: var(--ash); font-size: .95rem; margin: 0 }
+.plain { max-width: 40rem; margin: 0 auto; padding: 5rem 1.25rem }
+.plain h1 { font-size: 4rem }
+
+/* A short, narrow desktop: the words stay on the wall, above the bench. */
+@media (min-width: 900px) and (max-width: 1150px) {
+  .words { top: 6.5rem }
+  h1 { font-size: 5.6vw; margin-bottom: 1rem }
+  .words p { font-size: 1.05rem; line-height: 1.5 }
+  .actions { margin-top: 1.2rem }
+}
+@media (max-width: 899px) {
+  .hero::after { display: none }
+  .hero { display: flex; flex-direction: column; height: auto; min-height: 0 }
+  .words { position: static; width: auto; padding: 6.5rem 1.25rem 0 }
+  h1 { font-size: clamp(3.4rem, 15vw, 6.5rem); max-width: 9em }
+  .stage { position: relative; width: 100%; aspect-ratio: 4 / 5 }
+  /* the picture's own wall carries on upwards behind the words */
+  .stage picture img { -webkit-mask-image: linear-gradient(transparent, #000 9%); mask-image: linear-gradient(transparent, #000 9%) }
+  .promise, .how, .booking, footer { grid-template-columns: minmax(0, 1fr) }
+  .promise > picture, .promise .text { grid-column: auto; grid-row: auto }
+  .promise .text, .how .text { padding: 4rem 1.25rem }
+  /* words, picture, words, picture: the tools follow their prices */
+  .prices { display: flex; flex-direction: column-reverse }
+  .prices > picture img { max-height: none }
+  .board { padding-block: 3rem 4rem }
+  .booking { gap: 3rem; padding-block: 4.5rem }
+  .spin { right: .75rem; bottom: .75rem }
+}
+/* Phones, and the narrow desktop where the links would run into the wheel: the menu folds. */
+@media (max-width: 640px), (min-width: 900px) and (max-width: 1150px) {
+  #menu-toggle { display: block; margin-left: auto; min-height: 44px; border: 2px solid var(--ink); border-radius: 3px; background: var(--paper); color: var(--ink); padding: .4rem 1rem; font: 600 1rem 'Familjen', system-ui, sans-serif; cursor: pointer }
+  #nav-links { display: none; width: 100%; flex-direction: column; align-items: stretch; gap: 0; margin-top: .6rem; background: var(--paper); padding: .5rem 1rem 1rem; box-shadow: 0 12px 30px rgb(0 0 0 / .2) }
+  #nav-links.open { display: flex }
+  #nav-links a { display: block; padding: .8rem .2rem }
+  #nav-links .navbook { padding-inline: 1rem; text-align: center }
+}
+/* Tablets: a narrower picture that fades into the page at both sides, so more of the wheel is in the first view. */
+@media (min-width: 641px) and (max-width: 899px) {
+  .stage { width: 82%; margin: -2.5rem auto 0; -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent) }
+  .spin { right: 10% }
+}
+@media (min-width: 900px) and (max-width: 1150px) { #menu-toggle { margin-left: 1rem } #nav-links { max-width: 18rem } }
+@media (max-width: 640px) {
+  .nav { padding: .7rem 1.25rem }
+  /* shorter words, so the whole wheel is in the first view */
+  .words { padding-top: 5rem }
+  h1 { font-size: clamp(3rem, 13vw, 5rem); margin-bottom: .8rem }
+  .words p { font-size: 1.05rem; line-height: 1.5; margin-bottom: 0 }
+  .actions { margin-top: 1rem; margin-bottom: 0 !important }
+  .stage { margin-top: -2rem }
+  /* closer crops: the tools and sprockets are too small whole */
+  .prices > picture img { aspect-ratio: 1; object-fit: cover; object-position: 12% center }
+  .how > picture img { aspect-ratio: 1; object-fit: cover; object-position: 62% center }
+  fieldset { grid-template-columns: minmax(0, 1fr) }
+}
+@media (scripting: none) { #nav-links { display: flex } #menu-toggle { display: none } }
+@media (max-width: 640px) and (scripting: none) { #nav-links { flex-direction: column } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto } .btn { transition: none } }

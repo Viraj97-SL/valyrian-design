@@ -22,9 +22,11 @@ a{color:inherit;text-underline-offset:.25em;text-decoration-thickness:1px}
 h1,h2,.name{font-family:"Bodoni Moda",Didot,"Times New Roman",serif;font-weight:470;font-variation-settings:"opsz" 22;letter-spacing:-.03em;line-height:.95;text-wrap:balance}
 h1,h2{font-size:clamp(2.9rem,7.2vw,8.2rem)}
 .skip{position:fixed;left:-99rem;z-index:9;background:var(--bone);color:var(--ink);padding:.8rem 1.2rem}.skip:focus{left:1rem;top:1rem}
-.bar{position:fixed;inset:0 0 auto;z-index:4;display:flex;justify-content:space-between;align-items:center;padding:1.25rem var(--edge)}
+/* The header lives in the film's stage, so it leaves with it and never covers the page below. */
+.bar{position:absolute;inset:0 0 auto;z-index:4;display:flex;justify-content:space-between;align-items:center;padding:1.25rem var(--edge)}
 .bar b{font:500 1.125rem "Bodoni Moda",Didot,serif}
-.bar a{padding:.7rem 0}
+.bar a{padding:.7rem 1.3rem;border-radius:99px;background:var(--ink);text-decoration:none}
+.bar a:hover{background:var(--bone);color:var(--ink)}
 @media (max-width:24rem){.bar{font-size:.95rem;white-space:nowrap}.bar b{font-size:1rem}}
 
 /* The film. A tall section whose child stays in place; how far you are through it is the time. */
@@ -40,8 +42,8 @@ h1,h2{font-size:clamp(2.9rem,7.2vw,8.2rem)}
 .beat:not(.on){visibility:hidden}
 .b1{left:var(--edge);top:15svh}
 .b0{right:var(--edge);bottom:11svh;max-width:min(23rem,60vw)}.b0 p{margin:0}
-.b2{right:var(--edge);bottom:13svh}.b3{left:var(--edge);top:17svh}.b4{right:var(--edge);bottom:12svh}.b5{right:var(--edge);top:50%;translate:0 -50%}
-.b2,.b4,.b5{max-width:min(32rem,46vw)}
+.b2{right:var(--edge);bottom:13svh}.b3{left:var(--edge);top:17svh}.b4{right:var(--edge);top:14svh}.b5{right:var(--edge);top:50%;translate:0 -50%}
+.b2,.b4,.b5{max-width:min(32rem,46vw)}.b4{max-width:min(28rem,34vw)}
 .b2 h2,.b3 h2,.b4 h2,.b5 h2{font-size:clamp(2.6rem,5.4vw,6.2rem)}
 .b6{inset:auto var(--edge) 6svh;max-width:none;display:flex;flex-wrap:wrap;gap:1.5rem 4rem;align-items:end;justify-content:space-between}
 .b6 dl{display:flex;flex-wrap:wrap;gap:1rem 3.25rem}
@@ -97,10 +99,10 @@ calm.addEventListener('change',()=>location.reload());
 </head>
 <body>
 <a class="skip" href="#making">Skip the film</a>
-<header class="bar"><b>Hale and Thorne</b><a href="#ask">Ask about a sword</a></header>
 <main>
 <section class="film" id="film-section" aria-label="A sword cooling from white heat to finished steel">
   <div class="stage">
+    <header class="bar"><b>Hale and Thorne</b><a href="#ask">Ask about a sword</a></header>
     <div class="name" aria-hidden="true">Harrow</div>
     <canvas id="film" role="img" aria-label="The camera follows a glowing blade as it cools, passes the bronze guard and a red gemstone, then draws back to show the whole sword."></canvas>
     <canvas id="embers" aria-hidden="true"></canvas>

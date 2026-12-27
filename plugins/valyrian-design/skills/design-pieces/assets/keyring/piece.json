@@ -2,6 +2,7 @@
   "id": "keyring",
   "title": "The Warden's Ring",
   "category": "Navigation",
+  "job": "Site menu",
   "what": "Section navigation as an iron ring of old keys. Choose one and the ring swings it round to the front while the others lag, sway and knock together; the chosen key makes a full turn and settles into the light above its name.",
   "touch": "Click a key, use the arrow keys, or drag the ring and let it coast. Brush the pointer past a key to set it swinging.",
   "tech": "three.js, procedural key geometry, pendulums on an accelerating pivot, pair collisions, screen-space crevice shading, depth of field",

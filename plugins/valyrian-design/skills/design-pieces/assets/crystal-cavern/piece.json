@@ -2,6 +2,7 @@
   "id": "crystal-cavern",
   "title": "Crystal cavern",
   "category": "Background",
+  "job": "Full-screen dark scene",
   "what": "A slow flight between selenite beams as thick as trees, honey-lit at the mouth of the cave and pale green in the deep, ending over a great cluster that burns from its roots. You carry a small light, and the crystals drink it.",
   "touch": "Scroll to fly in. Move the pointer to carry the light: beams fill with it as it passes behind them, and throw soft shadows through the mist.",
   "tech": "Raw WebGL2, convex solids with exact ray exit and refraction, baked 3D light map, ray marched mist, capsule shadows, procedural cave",

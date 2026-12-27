@@ -28,6 +28,14 @@ export function pieces() {
   return readdirSync(root + dir).filter((d) => !d.startsWith('_')).map((d) => ({ ...JSON.parse(readFileSync(`${root}${dir}/${d}/piece.json`, 'utf8')), path: `${dir}/${d}` }))
     .sort((a, b) => pieceRank(a.category) - pieceRank(b.category) || a.title.localeCompare(b.title));
 }
+const usesThree = (p) => readdirSync(root + p.path).some((f) => f.endsWith('.js') && readFileSync(`${root}${p.path}/${f}`, 'utf8').includes('_shared/three'));
+// Whole photographed websites. A folder counts once it has a site.json.
+export function sites() {
+  const dir = `${SKILLS}/design-templates/assets/sites`;
+  if (!existsSync(root + dir)) return [];
+  return readdirSync(root + dir).filter((d) => existsSync(`${root}${dir}/${d}/site.json`)).sort()
+    .map((d) => ({ ...JSON.parse(readFileSync(`${root}${dir}/${d}/site.json`, 'utf8')), path: `${dir}/${d}` }));
+}
 export function films() {
   return readdirSync(`${root}examples/cinema`).map((d) => {
     const path = `examples/cinema/${d}`;
@@ -50,12 +58,13 @@ function html(items) {
     .replace('{{groups}}', [...groups].map(([g, list]) => `<section id="${slug(g)}"><h2>${esc(g)}</h2><ul>${list.map(card).join('\n')}</ul></section>`).join('\n'));
 }
 
-function home(list, reels, pages) {
+function home(list, reels, whole, pages) {
   const kinds = ['All', ...new Set(list.map((p) => p.category))];
   return readFileSync(`${root}showcase/home.html`, 'utf8')
     .replaceAll('{{pieces}}', list.length).replaceAll('{{pages}}', pages)
     .replace('{{filter}}', kinds.map((k, i) => `<button type="button" aria-pressed="${i === 0}">${esc(k)}</button>`).join(''))
     .replace('{{films}}', reels.map((f) => `<a class="film" href="${f.path}/index.html"><img src="${f.path}/${f.poster}" alt="" width="1280" height="720"><b>${esc(f.title)}</b><span>${esc(f.use)}</span></a>`).join('\n'))
+    .replace('{{sites}}', whole.map((s) => `<a class="site" href="${s.path}/index.html"><img src="showcase/sites/${s.id}.webp" alt="" width="1440" height="900" loading="lazy"><b>${esc(s.title)}</b><span>${esc(s.idea)}</span></a>`).join('\n'))
     .replace('{{list}}', list.map((p) => `<li data-kind="${esc(p.category)}"><a href="${p.path}/index.html"><img src="${p.path}/still.webp" alt="" width="1200" height="900" loading="lazy"><b>${esc(p.title)}</b></a><p>${esc(p.what)}</p><p class="do">${esc(p.touch)}</p><button type="button" data-prompt="${p.path}/piece.json">Copy the prompt</button></li>`).join('\n'));
 }
 
@@ -69,11 +78,13 @@ export function outputs() {
   return {
     'showcase/catalog.json': `${JSON.stringify(items, null, 2)}\n`,
     'pages.html': html(items),
-    'index.html': home(pieces(), films(), items.length),
+    'index.html': home(pieces(), films(), sites(), items.length),
     ...Object.fromEntries([
       between(`${SKILLS}/design-patterns/SKILL.md`, ['| Page in `assets/` | Kind | Use |', '|---|---|---|', ...of('design-patterns').map((i) => `| \`${i.id}.html\` | ${i.category} | ${cell(i.use)} |`)]),
-      between(`${SKILLS}/design-templates/SKILL.md`, ['| File in `assets/` | Use | Guide |', '|---|---|---|', ...of('design-templates').map((i) => `| \`${i.id}.html\` | ${cell(i.use)} | \`references/${guideFor(i.id)}\` |`)]),
-      between(`${SKILLS}/design-pieces/SKILL.md`, ['| Folder in `assets/` | Kind | What it is |', '|---|---|---|', ...pieces().map((p) => `| \`${p.id}\` | ${p.category} | ${cell(p.what)} |`)]),
+      between(`${SKILLS}/design-templates/SKILL.md`, ['| File in `assets/` | Use | Guide |', '|---|---|---|', ...of('design-templates').map((i) => `| \`${i.id}.html\` | ${cell(i.use)} | \`references/${guideFor(i.id)}\` |`)]).map((x, i) => (i ? x.replace(/<!-- sites:start -->[\s\S]*?<!-- sites:end -->/, () => `<!-- sites:start -->\n| Folder in \`assets/sites/\` | Trade | Idea |\n|---|---|---|\n${sites().map((s) => `| \`${s.id}\` | ${cell(s.industry)} | ${cell(s.idea)} |`).join('\n')}\n<!-- sites:end -->`) : x)),
+      [`${SKILLS}/design-templates/references/sites.md`, `# Whole sites\n\n${sites().map((s) => `## \`${s.id}\`\n\n**${s.title}** (${s.industry}). ${s.idea}\n\nUse it for: ${s.use}\n\nSections: ${s.sections.join('; ')}.\n\nTo make it yours:\n\n${s.adapt.map((a) => `- ${a}`).join('\n')}`).join('\n\n')}\n`],
+      between(`${SKILLS}/design-pieces/SKILL.md`, ['| Folder in `assets/` | Kind | Use it for | KB | three.js | Your colour |', '|---|---|---|---|---|---|', ...pieces().map((p) => `| \`${p.id}\` | ${p.category} | ${cell(p.job)} | ${p.size_kb} | ${usesThree(p) ? 'yes' : ''} | ${p.stage ? 'yes' : ''} |`)]),
+      between(`${SKILLS}/design-pieces/references/catalogue.md`, ['| Folder in `assets/` | What it looks and feels like |', '|---|---|', ...pieces().map((p) => `| \`${p.id}\` | ${cell(p.what)} |`)]),
     ]),
   };
 }

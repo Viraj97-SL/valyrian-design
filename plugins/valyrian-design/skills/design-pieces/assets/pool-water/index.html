@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pool water</title>
+<style>
+  @font-face { font-family: "Pool Sans"; src: url("outfit.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+  html, body { margin: 0; height: 100%; background: #8fc9cf; }
+  #stage { min-height: 100vh; min-height: 100dvh; display: flex; align-items: center; font-family: "Pool Sans", ui-sans-serif, sans-serif; -webkit-user-select: none; user-select: none; }
+  .words { margin: 0 0 0 clamp(20px, 8vw, 130px); width: min(30rem, calc(100% - 40px)); }
+  h1 { font-weight: 560; font-size: clamp(2.7rem, 7vw, 5.2rem); line-height: .98; letter-spacing: -.025em; margin: 0 0 .4em; text-wrap: balance; }
+  p { font-size: clamp(1.1rem, 1.5vw, 1.3rem); line-height: 1.5; margin: 0 0 1.6em; max-width: 22rem; }
+  a { display: inline-block; font-size: 1.05rem; font-weight: 500; color: #f2fdff; background: #032f3b; padding: .85em 1.5em; border-radius: 999px; text-decoration: none; }
+  a:hover { background: #0a4656; }
+  a:focus-visible { outline: 2px solid #032f3b; outline-offset: 4px; box-shadow: 0 0 0 8px #f2fdff; }
+</style>
+</head>
+<body>
+<main id="stage" data-piece>
+  <div class="words">
+    <h1>Swim before breakfast</h1>
+    <p>A warm outdoor pool, open from seven. Sample text for a hotel or a swimming club.</p>
+    <a href="#stage">Book a lane</a>
+  </div>
+</main>
+<script type="module">
+  import { mount } from './pool-water.js';
+  const stage = document.getElementById('stage');
+  stage.piece = mount(stage);
+</script>
+</body>
+</html>

@@ -1,3 +1,4 @@
+'use client';
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 // @ts-expect-error plain ES module without type declarations
 import { mount } from './mist-valley.js';

@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sunlit steps</title>
+<style>
+  html, body { height: 100%; margin: 0; background: #cfc6b6; }
+  #stage { height: 100vh; height: 100dvh; min-height: 360px; }
+</style>
+</head>
+<body>
+<main id="stage" data-piece></main>
+<script type="module">
+  import { mount } from './sunlit-steps.js';
+  const stage = document.getElementById('stage');
+  stage.piece = mount(stage, { label: 'Order', steps: ['Basket', 'Address', 'Payment', 'Done'], current: 2, controls: true });
+</script>
+</body>
+</html>

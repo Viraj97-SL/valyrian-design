@@ -1,3 +1,4 @@
+'use client';
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 // @ts-ignore plain ES module, no types needed
 import { mount } from './rain-window.js';

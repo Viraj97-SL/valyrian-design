@@ -3,12 +3,31 @@ name: design-templates
 description: Complete example websites and app screens as single HTML files, from navigation to footer, covering portfolios, SaaS, AI and API product pages, agency, luxury hotel, restaurant, architecture, fashion, law, clinic and property sites, museum, music, charity, course, blog and invitation pages, dashboards, analytics and CRM apps, shops, magazine articles, data stories, documentation and events. Use this skill when the user wants a whole page or site quickly, asks for a template or starting point, or needs to see how sections, states and phone layouts fit together.
 license: MIT
 metadata:
-  version: "0.5.0"
+  version: "0.7.0"
 ---
 
 # Templates
 
-Whole pages with their own subject, layout, type and colour. Study them for structure and finish.
+## Whole sites, with pictures
+
+Start here. Each is a complete site built around pictures that look photographed, with one thing a visitor can really do. `references/sites.md` says how to make each one yours, `site.json` holds a prompt for the same quality in another trade, and `scene.py` is the source of its pictures.
+
+<!-- sites:start -->
+| Folder in `assets/sites/` | Trade | Idea |
+|---|---|---|
+| `ai-software` | AI software: contract reading | Every answer comes with its line: the software is shown as real paper, with a brass marker round the sentence each answer came from. |
+| `engineer-portfolio` | Personal portfolio, AI and machine learning engineering | Each project is an instrument on a workbench in morning light, and one of them works: you move the gate on a sorting tray and the errors are counted again from the beads. |
+| `hardware-launch` | Consumer hardware | Everything you can see is a part you can buy, so the page takes the product apart in front of you and prices each piece. |
+| `independent-watchmaker` | Independent watchmaking | The page is one watch taken apart: each section goes a layer deeper, from the finished face to the balance wheel, then the visitor puts it back together. |
+| `restaurant-table` | Restaurant | One table, seen from above, is laid, filled, eaten from and left with crumbs and candle ends while the light goes from late sun to candlelight. |
+| `small-hotel` | Hotel and hospitality | One room, one day: the same window and bed at dawn, midday, late afternoon and by lamp-light, with what a guest could do in each. |
+<!-- sites:end -->
+
+The words, prices and people in them are samples. Render or photograph new pictures for a real client (`design-studio` makes them), because the pictures are what makes them work.
+
+## Flat pages, for structure
+
+Whole pages with their own subject, layout, type and colour. Use the flat pages for structure, states and phone layout, not for looks: they have no photography. Before a client sees one, give it real pictures or a piece, or say plainly that it is a layout draft.
 
 <!-- table:start -->
 | File in `assets/` | Use | Guide |

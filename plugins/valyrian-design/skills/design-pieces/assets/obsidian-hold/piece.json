@@ -2,6 +2,7 @@
   "id": "obsidian-hold",
   "title": "Obsidian Hold",
   "category": "Button",
+  "job": "Hold to confirm something that cannot be undone",
   "what": "Hold-to-confirm on a knapped slab of polished obsidian. Lava runs outward from your finger through real hairline cracks, flares when it has crossed the stone, and sets as gold seams.",
   "touch": "Press and hold anywhere on the stone. Let go early and it cools and closes.",
   "tech": "three.js, height-field stone, Dijkstra over a crack network for lava arrival times, V-cut lettering from a distance field, heat-haze post pass",

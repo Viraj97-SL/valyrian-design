@@ -1,0 +1,30 @@
+{
+  "id": "leaf-shadow",
+  "title": "Leaf shadow",
+  "category": "Background",
+  "job": "Warm, quiet backdrop that text stays readable on",
+  "what": "Afternoon sun through a tree, moving slowly over a trowelled plaster wall. Near leaves cast crisp shapes, the far crown melts into soft round spots of light.",
+  "touch": "Move across it to send a breeze through the branches. The small button stops it.",
+  "tech": "Raw WebGL2, no library: plaster baked in Blender as separate sun and sky light, instanced leaves in three depths, a sun-disc blur per depth",
+  "tags": [
+    "background",
+    "hero",
+    "shadow",
+    "leaves",
+    "plaster",
+    "sunlight",
+    "ambient",
+    "webgl2",
+    "pausable",
+    "behind text"
+  ],
+  "files": [
+    "leaf-shadow.js",
+    "plaster.webp",
+    "rest.webp",
+    "newsreader.woff2",
+    "newsreader-OFL.txt"
+  ],
+  "size_kb": 360,
+  "prompt": "Build a full-bleed background of afternoon sun through a tree on a warm lime-plaster wall, photographic enough to pass for a film still and calm enough to set text on. Raw WebGL2, no library.\n\nWALL. Model a tiling square of hand-trowelled plaster (broad waves, 170 trowel strokes with a thin ridge on one side, sand grain, a few pits) and bake it in Blender twice: lit only by a sun 24 degrees above the surface from the upper left, and only by a white sky. Pack sun, sky and a soft colour mottle into the red, green and blue of one WebP. In the shader: plaster colour times (warm sun times red times shade, plus cool sky times green, plus a little warm bounce). Shade only removes the sun, so trowel marks fade inside shadows.\n\nTREE. Grow it from a seeded random: two crisp sprigs near the wall at the right, four boughs at a middle depth, and a far crown of small leaves in clumps, thick towards the upper right. Leaves are instanced quads with a pointed almond blade and a short stalk; twigs are tapered capsules.\n\nPENUMBRA. The sun is a disc. Draw each depth into its own low-resolution target (one texel per 1.5, 2.8 and 5.5 CSS pixels) with multiply blending, then blur each with a disc of samples: 0.022, 0.085 and 0.25 of a unit, where a unit is about a ninth of the height. Near leaves stay sharp, far leaves go soft and gaps in the crown turn into round spots of light.\n\nWIND. Every branch bends about its root by a sum of three slow sines, more towards its tip. Each leaf turns on its stalk and narrows as it twists. The pointer adds a push on a spring (stiffness 13, damping 1.9), strongest within about 2.6 units, and a shiver that dies over a second, so boughs swing past rest and settle.\n\nTEXT. Children stay above. Thin the shade by 46 per cent in a soft box around them. Use very dark brown text and check at least 4.5 to 1 on the darkest ground while it moves.\n\nCONTROL. A 44 px pause button with aria-pressed and a visible focus ring, plus pause, play and gust calls and an event. With reduced motion start paused. Without WebGL2 or on context loss show a still picture of the wall. Draw about 28 pictures a second at rest, cap pixel ratio at 1.5, lower the size only while stirred and slow, stop off screen and when hidden, free everything in destroy()."
+}

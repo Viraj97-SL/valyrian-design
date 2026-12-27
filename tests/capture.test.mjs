@@ -8,6 +8,8 @@ import { FIXTURES, ROOT, SKILLS, project, run } from './helpers.mjs';
 
 const SCRIPT = join(SKILLS, 'design-review/scripts/capture.mjs');
 const NO_PLAYWRIGHT = 3;
+// The visitor pass is tested in visit.test.mjs; here it only needs to run, briefly.
+const FAST = ['--scroll', '0', '--wait', '0', '--timing', '0'];
 
 test('capture: bad calls exit 2', () => {
   assert.equal(run(SCRIPT, []).status, 2);
@@ -18,7 +20,7 @@ test('capture: bad calls exit 2', () => {
 test('capture: good, bad and clipped pages', (t) => {
   const out = project(t);
   const capture = (name) => {
-    const result = run(SCRIPT, [join(FIXTURES, `capture/${name}.html`), '--out', join(out, name)]);
+    const result = run(SCRIPT, [join(FIXTURES, `capture/${name}.html`), '--out', join(out, name), ...FAST]);
     return { ...result, report: existsSync(join(out, name, 'report.json')) && JSON.parse(readFileSync(join(out, name, 'report.json'), 'utf8')) };
   };
   const good = capture('good');
@@ -50,7 +52,7 @@ test('capture: an error page or a closed port is not reviewed as if it were the 
   const url = `http://127.0.0.1:${server.address().port}/`;
   const out = project(t);
   const capture = () => new Promise((done) => {
-    const child = spawn(process.execPath, [SCRIPT, url, '--out', out], { cwd: ROOT });
+    const child = spawn(process.execPath, [SCRIPT, url, '--out', out, ...FAST], { cwd: ROOT });
     let err = '';
     child.stderr.on('data', (d) => { err += d; });
     child.on('close', (status) => done({ status, err }));

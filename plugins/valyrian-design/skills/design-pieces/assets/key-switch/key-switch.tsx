@@ -1,3 +1,4 @@
+'use client';
 import { useEffect, useRef, type CSSProperties } from 'react';
 // @ts-ignore plain ES module, no types needed
 import { mount } from './key-switch.js';
@@ -19,6 +20,8 @@ export type KeySwitchProps = {
   /** At the bump, while the key is still going down. */
   onPress?: (by: 'pointer' | 'key' | 'shortcut' | 'code') => void;
   onRelease?: () => void;
+  /** Any CSS colour in place of the desk, met exactly on screen. */
+  stage?: string;
   className?: string; style?: CSSProperties;
 };
 

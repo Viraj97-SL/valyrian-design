@@ -7,8 +7,13 @@ For tools that support MCP but cannot read skills. If yours can use the plugin, 
 | `search_design` | Matching ids across guides, patterns, examples, templates and rules |
 | `get_design` | One guide, pattern, example or template |
 | `get_rule` | One rule with evidence, source and exceptions |
+| `list_pieces` | Pieces, filtered by category or tag, with their file names |
+| `get_piece_file` | One source file of a piece, from an exact list |
+| `suggest` | Pieces, themes and templates for a trade and a task, with reasons from their descriptions |
 
-It is read-only and runs on your machine over stdio. Content is loaded at startup and looked up by id, so a request cannot reach files or addresses.
+It also offers four prompts: `build_page`, `add_piece`, `apply_theme` and `review_page`.
+
+It is read-only and runs on your machine over stdio. Ids and file names are looked up in lists made at startup, so a request cannot reach other files or addresses. It shares its catalogue with the [command-line tool](../cli/README.md), so keep the clone whole.
 
 It is not on npm yet. Run it from a clone:
 

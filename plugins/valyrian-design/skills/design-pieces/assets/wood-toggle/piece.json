@@ -2,8 +2,11 @@
   "id": "wood-toggle",
   "title": "Wood toggle",
   "category": "Button",
+  "job": "Settings, on and off",
   "what": "A switch made like a fine wooden toy: a turned beech ball on a stem, lying in a felt-lined tray on lilac paper. Push it and it swings up over the top, falls on the other side and knocks, uncovering red felt when it is on. Three of them make a row of settings.",
   "touch": "Click it, or drag the ball over and let go. Space and Enter work too. Open row.html for three settings.",
+  "stage": true,
+  "edge": true,
   "tech": "WebGL2 ray-marched solid with an exact ball, solid beech grain, traced soft shadow, pendulum physics, no libraries",
   "tags": [
     "toggle",
@@ -18,11 +21,13 @@
     "accessible"
   ],
   "files": [
+    "stage-option.js",
     "wood-toggle.js",
     "row.html",
     "gabarito.woff2",
     "gabarito-OFL.txt"
   ],
   "size_kb": 69,
+  "sample": {"items":[{"label":"Sample setting"}]},
   "prompt": "Build an on and off switch as a fine wooden toy, photographed on coloured paper. Raw WebGL2 with one ray-marched shader, no libraries. Nothing else on the page but its label.\n\nOBJECT. A tray of solid beech with round ends: 2.98 long, 1.58 wide, 0.43 high, all edges rounded by 0.085. A hollow inside is lined with wool felt. The left half of the felt is tomato red, the right half is oat. In the middle sits a short wooden axle, and from it a turned stem carries a beech ball of radius 0.46, 0.894 from the pivot. At rest the ball lies on the felt, 63 degrees from upright. Lying left it covers the red: off. Lying right it uncovers the red: on. The object itself tells the state, with no lamp.\n\nMATERIAL. Beech is warm and slightly pink, about (0.73, 0.43, 0.24) in linear light. Work the grain out in three dimensions so it runs along the tray, shows rings on the curved ends and turns with the ball. Add the short dark dashes that make beech recognisable, faint lathe marks, and two thin burnt lines round the ball. Satin oil finish: a broad soft highlight, never plastic. Felt is matt with a fuzzy nap and stray hairs, and throws its colour up onto the wood above it. The backdrop is lilac paper with fine tooth.\n\nLIGHT. One large window, upper left and slightly behind, with a traced shadow that is sharp at the contact and soft further out. Cool fill. Camera 46 degrees above the table through a long lens. Take extra samples only along outlines.\n\nMOTION. The ball is an upside-down pendulum: gravity term 30, a click gives 6.4 radians per second, enough to carry it over the top in about a third of a second. It strikes the felt, bounces at 0.3 of its speed, and the whole tray jumps a hair sideways on a stiff spring. Holding it down lifts the ball slightly. Dragging moves it directly, and on release it falls to whichever side it is on. Quick double clicks must still end on the right side. A quiet wooden knock is optional and off by default.\n\nCONTROL. A real button with role switch and aria-checked, as large as the tray. Click, Space and Enter flip it; dragging works with mouse and touch without blocking page scroll. Show the label and On or Off as live text at 4.5 to 1 or better. Focus draws a dark line on the paper round the tray. Accept one to four items: side by side on wide stages, stacked on narrow ones, grouped for screen readers. Dispatch a change event; offer set, get and destroy. With reduced motion the ball glides across without bounce. Without WebGL draw a plain CSS switch with the same colours. Draw every third frame at rest, pause off screen, cap pixel ratio at 2."
 }

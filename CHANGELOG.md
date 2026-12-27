@@ -1,5 +1,57 @@
 # Changelog
 
+## 0.7.0
+
+Two new scroll films, each one unbroken shot in which one thing becomes another. Five films in all.
+
+- Fifth film: Sandglass, desert sand that melts and becomes a perfume bottle in one shot, with a scent to compose afterwards
+- Fourth film: Winter gate, one shot from a snowflake on a sealed door to dawn through the open gate, with a page to choose a morning and a team
+
+## 0.6.0
+
+70 pieces, three films and six whole websites, two new skills, and one command to put any of it into your own project.
+
+### New skills
+
+- `design-studio`: a photography studio in code, for clients with no photographs. 18 materials, five lighting set-ups, phone framing, and warnings when something floats or is hidden
+- `design-upgrade`: a skill for the site that already works and looks AI-made, with a worked example, an inventory script that proves nothing was lost and side-by-side pictures
+- `design-review` visits the page the way a person does: pictures down the scroll and in the first second, one contact sheet per width, weight, layout shift, blank canvases, broken images and text contrast measured from pixels, with limits for CI
+- `prepare-images.mjs` turns large photographs into responsive files with crops, placeholders and ready markup
+- Two handbook chapters: pictures and art direction, and the modern web toolkit
+- Clearer limits between the skills: when a film is worth it, when to review before redesigning, and flat templates described as layout drafts
+
+### Whole sites
+
+- Six complete websites with rendered pictures, each with one thing a visitor can really do: an engineer's portfolio, an AI product, a watchmaker, a small hotel, a restaurant and a speaker launch
+
+### Films
+
+- Third film: First light, one shot from a green coffee bean to a steaming cup, with a brew calculator and timer
+- Harrow: the header link no longer disappears against hot steel or covers the page below, both found by the new check
+
+### Pieces
+
+- A matchbox that slides open on a message, and a leather luggage tag that turns over
+- A combination safe for a PIN or a protected section
+- A glass teapot that steeps with progress, and sunlight moving off water on a wall
+- A self-inking desk stamp, and steps in stone lit by one bar of sun
+- Any words sewn in satin stitch on denim
+- A letterpress ticket you tear along its perforation
+- A beeswax candle that burns down as work gets done
+- Backdrops: a tiled pool with moving light, and low sun through wooden blinds
+- Seventeen pieces take the page's own colour with `stage`, and most melt into it with `edge: 'fade'`: the "Your colour" column in `design-pieces` lists them
+- A camera dial with click stops and a brass reception bell
+- Pieces: a letterpress title, leaf shadows on plaster and a shelf of cloth-bound books
+
+### Using it
+
+- All React wrappers checked under strict TypeScript with React 19. Four that would have failed are fixed
+- A shadcn registry for the 14 pieces made only of text files, so `npx shadcn add Viraj97-SL/valyrian-design/wax-seal` works in a React project
+- `npx github:Viraj97-SL/valyrian-design add <id>` puts a piece, theme or page into Next.js, Vite, Vue, Svelte, Astro or plain HTML projects
+- The MCP server can list pieces, return their source files and suggest what fits a trade and a task
+- Pieces are listed by the job they do and what they weigh, with the longer descriptions in a separate catalogue
+- React wrappers carry `'use client'`, so they can be imported in the Next.js App Router
+
 ## 0.5.0
 
 53 pieces and two films.

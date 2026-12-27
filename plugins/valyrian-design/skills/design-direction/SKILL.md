@@ -4,7 +4,7 @@ description: Decides how a website, landing page, portfolio, dashboard or app sh
 license: MIT
 compatibility: The optional gate checker needs Node 20 or later. Everything else works without tools.
 metadata:
-  version: "0.5.0"
+  version: "0.7.0"
 ---
 
 # Design direction
@@ -20,6 +20,7 @@ Work through the gates below. Each one writes a file, so the decisions survive i
 | New site, product UI or full redesign | All gates |
 | One page or screen, no brand yet | All gates, kept short: brief and references in half a page, samples showing only the first screen, storyboard as a list |
 | One new page in an existing design | Read the existing `DESIGN.md` or styles, then gates 1 and 6. Keep the established look |
+| An existing page "looks generic" or "needs to look better" | Use `design-upgrade`, which keeps the content, forms and addresses. Start the gates only if the user wants a new idea or structure |
 | User already gave a firm visual direction | Follow it exactly. Record it as the decision at gate 4, skip 2 and 3 |
 | User says to skip the process | Skip it. Write a five-line brief, in chat or as a comment if nobody is reading, name the direction you chose and why, and build |
 | User says "decide for me" or "don't wait" | That is not skipping. Run every gate and make the choice at gate 4 yourself |
@@ -93,7 +94,7 @@ Use 3 before showing the samples and 4 before starting the visual system. It lis
 
 ## Other skills in this plugin
 
-**Do not settle for flat pictures.** For marketing and luxury work, at least one of the three directions should be built around something that looks real: the client's own photographs or footage, a scroll film (`design-cinema`) or one tactile object (`design-pieces`). People read flat vector scenes as cheap, even when they are well drawn.
+**Do not settle for flat pictures.** For marketing and luxury work, at least one of the three directions should be built around something that looks real: the client's own photographs or footage, a rendered product picture (`design-studio`), a scroll film (`design-cinema`) or one tactile object (`design-pieces`). People read flat vector scenes as cheap, even when they are well drawn.
 
 `design-library` has themes, palettes and fonts for gate 5. `design-patterns` has working page parts, and `design-templates` whole pages, for gate 6 and the build. `design-handbook` explains the theory. Use them as material after the idea exists, not as a substitute for it.
 

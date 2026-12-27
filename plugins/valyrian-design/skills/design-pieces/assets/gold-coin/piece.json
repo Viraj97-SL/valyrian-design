@@ -2,6 +2,7 @@
   "id": "gold-coin",
   "title": "Gold coin",
   "category": "Button",
+  "job": "Choose between two options",
   "what": "An ancient struck gold coin on sunlit travertine, a calm sun on one face and a sleeping moon on the other. Flick it and it tumbles up through the leaf shadows, lands on its rim, wobbles faster and faster and rings down flat on the other side.",
   "touch": "Click to turn it over, or swipe across it to choose the direction and strength of the toss. Pressing the rim tips it.",
   "tech": "three.js, sculpted relief as normal and cavity maps, anisotropic struck-metal luster, Euler disc settling, analytic disc shadow and reflected sunlight on the stone, custom sky environment",
