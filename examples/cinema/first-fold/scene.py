@@ -88,31 +88,39 @@ class G:
         return b.outputs[0]
     def clear(s): return s.n('BsdfTransparent').outputs[0]
 
-# The change from model to building is a ball that grows from the near corner, with a ragged edge.
+# The change from model to building travels from the near corner as a clean front. Each material takes it the way it is built:
+# concrete course by course, larch board by board, zinc pan by pan. Edges are sharp, like cut paper.
 ORIGIN=Vector((-7.5,-3.0,0.0))
-def _wipe(t):
-    g=G(t); p=g.pos()
-    d=g.n('VectorMath',operation='DISTANCE'); g.l(p,d.inputs[0]); d.inputs[1].default_value=ORIGIN
-    n1=g.math('MULTIPLY',g.math('SUBTRACT',g.noise(p,.55,5,.65),.5),7.0)
-    n2=g.math('MULTIPLY',g.math('SUBTRACT',g.noise(p,3.2,3,.6),.5),1.1)
-    dd=g.math('ADD',d.outputs['Value'],g.math('ADD',n1,n2))
-    R=g.n('Value'); R.name='R'; R.outputs[0].default_value=-10
-    f=g.math('MULTIPLY_ADD',g.math('SUBTRACT',R.outputs[0],dd),3.0,.5,clamp=True)
-    out=g.n('NodeGroupOutput'); g.l(f,out.inputs[0])
-WIPE=val_group('wipe',_wipe)
-def wipe_R(v): WIPE.nodes['R'].outputs[0].default_value=v
+def _wipe(style):
+    def f(t):
+        g=G(t); x,y,z=g.sep(g.pos())
+        def snap(v,w): return g.math('MULTIPLY',g.math('FLOOR',g.math('DIVIDE',v,w)),w)
+        if style=='board': x,y=snap(x,.27),snap(y,.27)
+        if style=='pan': x=snap(x,.54); y=g.math('MULTIPLY',y,0.)
+        dx=g.math('SUBTRACT',x,ORIGIN.x); dy=g.math('SUBTRACT',y,ORIGIN.y if style!='pan' else 0.)
+        d=g.math('SQRT',g.math('ADD',g.math('POWER',dx,2),g.math('POWER',dy,2)))
+        if style=='course': d=g.math('ADD',d,g.math('MULTIPLY',snap(z,.182),3.2))
+        if style=='row': d=g.math('ADD',d,g.math('MULTIPLY',snap(z,.11),3.2))
+        if style=='pan': d=g.math('ADD',d,2.0)
+        R=g.n('Value'); R.name='R'; R.outputs[0].default_value=-10
+        m=g.math('MULTIPLY_ADD',g.math('SUBTRACT',R.outputs[0],d),25.0,.5,clamp=True)
+        out=g.n('NodeGroupOutput'); g.l(m,out.inputs[0])
+    return f
+WIPES={k:val_group('wipe_'+k,_wipe(k)) for k in ('arc','course','board','row','pan')}
+def wipe_R(v):
+    for w in WIPES.values(): w.nodes['R'].outputs[0].default_value=v
 
 UNBUILT=set()   # materials of things the paper model does not have
-def material(name,real,paper='paper'):
-    """paper: 'paper' for the model, 'clear' for things that do not exist yet, or a function"""
+def material(name,real,paper='paper',style='arc'):
+    """paper: 'paper' for the model, 'clear' for things that do not exist yet, a function, or None for no change"""
     m=bpy.data.materials.new(name); m.use_nodes=True; t=m.node_tree; t.nodes.clear(); g=G(t)
     out=g.n('OutputMaterial'); r=real(g)
     if paper is None: g.l(r,out.inputs[0]); return m
     if paper=='clear': UNBUILT.add(name)
     a=paper_shader(g) if paper=='paper' else g.clear() if paper=='clear' else paper(g)
-    w=g.n('Group'); w.node_tree=WIPE
+    w=g.n('Group'); w.node_tree=WIPES[style]
     g.l(g.mixs(w.outputs[0],a,r),out.inputs[0]); return m
-def paper_shader(g,tone=(.80,.785,.755)):
+def paper_shader(g,tone=(.90,.885,.85)):
     p=g.obj()
     fib=g.noise(g.scale(p,(1,3.2,1)),38,4,.7); tooth=g.noise(p,95,3,.6); cloud=g.noise(p,3.5,3,.55)
     col=g.mix(g.fit(cloud,.35,.65),tone,tuple(c*.95 for c in tone))
@@ -152,8 +160,8 @@ def larch(g,vertical=True,width=.135,warm=1.0):
 def m_zinc(g):
     p=g.obj(); x,y,z=g.sep(p)
     pan=g.math('FLOOR',g.math('MULTIPLY',x,1.9)); tone=g.white(g.vec(pan,9.,2.))
-    col=g.mix(tone,(.105,.135,.130),(.150,.180,.170)); col=g.mix(g.fit(g.noise(p,1.3,5,.65),.4,.68),col,(.20,.225,.21))
-    return g.bsdf(col,g.fit(g.noise(p,2.5,4,.6),.3,.7,.30,.48),Metallic=.75,bump=((g.noise(p,.9,2,.5),.15,.05),))
+    col=g.mix(tone,(.17,.215,.215),(.23,.275,.27)); col=g.mix(g.fit(g.noise(p,1.3,5,.65),.4,.68),col,(.30,.335,.32))
+    return g.bsdf(col,g.fit(g.noise(p,2.5,4,.6),.36,.66,.08,.30),Metallic=.82,Coat_Weight=.5,Coat_Roughness=.03,bump=((g.noise(p,.9,2,.5),.15,.05),))
 def plain(col,rough=.5,metal=0.,var=.12,sc_=6.,bump=.2):
     def f(g):
         p=g.obj(); n=g.noise(p,sc_,4,.6)
@@ -166,12 +174,11 @@ def m_glass(g):
     tr=g.n('BsdfTransparent'); tr.inputs[0].default_value=(.93,.96,.95,1)
     return g.mixs(g.fit(fr.outputs[0],0.,1.,.07,1.),tr.outputs[0],gl.outputs[0])
 
-CONCRETE=material('concrete',m_concrete)
-LARCH=material('larch',lambda g:larch(g,True))
-LARCHH=material('larch_h',lambda g:larch(g,False,.11))
-ZINC=material('zinc',m_zinc)
-FRAME=material('frame',plain((.055,.045,.035),.42,.5),'paper')
-GLASS=material('glass',m_glass,'clear')
+CONCRETE=material('concrete',m_concrete,style='course')
+LARCH=material('larch',lambda g:larch(g,True),style='board')
+LARCHH=material('larch_h',lambda g:larch(g,False,.11),style='row')
+ZINC=material('zinc',m_zinc,style='pan')
+GLASS=material('glass',m_glass,None)
 CREASE=material('crease',lambda g:g.bsdf((.86,.85,.82),.55,bump=((g.noise(g.obj(),60,3,.6),.12,.006),),Specular_IOR_Level=.4))
 PLASTER=material('plaster',plain((.72,.66,.56),.9,var=.05,sc_=2.))
 OAK=material('oak',lambda g:larch(g,False,.14,1.1))
@@ -249,15 +256,15 @@ def fold(f,a,b):
     if t>=1: return 1.
     e=smooth(t); return e+math.sin(math.pi*smooth((t-.72)/.28))*.018
 
-front=Panel('front',None,(0,0,0),'X',math.radians(90),(17,27))
-left =Panel('left',None,(X0,0,0),'Y',math.radians(-90),(20,31))
-right=Panel('right',None,(X1,0,0),'Y',math.radians(90),(22,33))
-back =Panel('back',None,(0,D,0),'X',math.radians(-90),(26,38))
+front=Panel('front',None,(0,0,0),'X',math.radians(90),(8,32))
+left =Panel('left',None,(X0,0,0),'Y',math.radians(-90),(7,31))
+right=Panel('right',None,(X1,0,0),'Y',math.radians(90),(9,33))
+back =Panel('back',None,(0,D,0),'X',math.radians(-90),(12,34))
 ang=lambda y,z:math.atan2(z,y)
 aB=ang(YR-D,HR-HW); aF=ang(YE-YR,ZE-HR)
-roofB=Panel('roofB',back,(0,D,HW),'X',math.radians(90)-aB,(29,40))
+roofB=Panel('roofB',back,(0,D,HW),'X',math.radians(90)-aB,(20,39))
 a=aB-aF; a=(a+math.pi)%(2*math.pi)-math.pi
-roofF=Panel('roofF',roofB,(0,YR,HR),'X',a,(33,44))
+roofF=Panel('roofF',roofB,(0,YR,HR),'X',a,(28,43))
 lip  =Panel('lip',roofF,(0,YE,ZE),'X',0,(40,46))
 
 # openings: (x0,x1,z0,z1)
@@ -270,19 +277,22 @@ LO=[rect(1.0,.55,3.9,2.35),rect(3.1,2.85,3.85,3.45)]
 left.add(solid('w_left',gable(0,D,LO),lambda u,v:(X0,u,v),(T,0,0),CONCRETE))
 right.add(solid('w_right',gable(0,D,[rect(1.6,.9,3.0,2.2)]),lambda u,v:(X1,u,v),(-T,0,0),CONCRETE))
 RX0,RX1=X0-.35,X1+.35
+RISE=[]; GROW=[]; BOARDS=[]
 def slope(y0,z0,y1,z1,name,panel):
     o=solid(name,[rect(RX0,0,RX1,1)],lambda u,v:(u,lerp(y0,y1,v),lerp(z0,z1,v)+.012),(0,0,-T*1.3),ZINC,.006); panel.add(o)
     L=math.hypot(y1-y0,z1-z0)
     n=26
     for i in range(n+1):                                        # standing seams, hidden in the paper until built
         x=lerp(RX0+.02,RX1-.02,i/n)
-        s=tube('seam',[(x,y0,z0+.02),(x,y1,z1+.02)],[.016,.016],SEAM,5); panel.add(s)
-SEAM=material('seam',plain((.16,.19,.18),.38,.75,.1),'clear')
+        s=tube('seam',[(x,y0,z0+.02),(x,y1,z1+.02)],[.018,.018],SEAM,5); panel.add(s); RISE.append((s,panel,abs(x-ORIGIN.x)+2.2))
+SEAM=material('seam',plain((.20,.24,.23),.2,.8,.1),None)
 slope(D+.12,HW-.11,YR,HR,'roof_b',roofB)
 slope(YR,HR,YE,ZE,'roof_f',roofF)
 # the ridge line, and the first fold: the white edge of the front eave
 roofF.add(box('ridge',RX0,RX1,YR-.07,YR+.07,HR-.04,HR+.05,ZINC))
-lip.add(solid('lip',[rect(RX0,0,RX1,1)],lambda u,v:(u,YE-.015-v*.015,ZE+.035-v*.20),(0,.045,0),CREASE,.012))
+lip.add(solid('lip',[rect(RX0,0,RX1,1)],lambda u,v:(u,YE-.015-v*.015,ZE+.035-v*.30),(0,.075,0),CREASE,.012))
+SCORE=material('score',lambda g:g.bsdf((.36,.35,.33),.8),None)
+lip.add(box('score',RX0,RX1,YE-.035,YE-.012,ZE+.022,ZE+.04,SCORE,0))
 
 # openings cut and folded out: a shutter in each window, hinged at its head (the door at its side)
 flaps=[]
@@ -296,32 +306,49 @@ def side(panel,name,u0,u1,z0,z1,hinge_left,deg,win):
     """a larch shutter on the front wall, hinged at one side"""
     sign=-1 if hinge_left else 1
     flap(panel,name,rect(u0+.012,z0,u1-.012,z1),lambda u,v:(u,-.02,v),(0,.045,0),LARCHH,(u0 if hinge_left else u1,-.03,0),'Z',math.radians(sign*deg),win)
-a,b,c,d=FO[0]; flap(front,'deck',rect(a,c,b,d),lambda u,v:(u,-.02,v),(0,.05,0),LARCHH,(0,-.02,c),'X',math.radians(90),(36,45))
-a,b,c,d=FO[1]; side(front,'door',a,b,c,d-.02,True,102,(39,46))
+a,b,c,d=FO[0]; flap(front,'deck',rect(a,c,b,d),lambda u,v:(u,-.02,v),(0,.05,0),LARCHH,(0,-.02,c),'X',math.radians(90),(36,46))
+a,b,c,d=FO[1]; side(front,'door',a,b,c,d-.02,True,102,(33,43))
 a,b,c,d=FO[2]; m=(a+b)/2
-side(front,'shut2a',a,m,c,d,True,173,(37,46)); side(front,'shut2b',m,b,c,d,False,173,(39,48))
-a,b,c,d=FO[3]; side(front,'shut3',(a+b)/2,b,c,d,False,173,(40,49))
-for name,y0,y1,hy,sg,win in (('shutLa',1.0,1.9,1.0,1,(40,48)),('shutLb',2.45,3.9,3.9,-1,(41,49))):
+side(front,'shut2a',a,m,c,d,True,173,(34,45)); side(front,'shut2b',m,b,c,d,False,173,(36,47))
+a,b,c,d=FO[3]; side(front,'shut3',(a+b)/2,b,c,d,False,173,(37,48))
+for name,y0,y1,hy,sg,win in (('shutLa',1.0,1.9,1.0,1,(33,44)),('shutLb',2.45,3.9,3.9,-1,(35,46))):
     flap(left,name,rect(y0+.012,.55,y1-.012,2.35),lambda u,v:(X0-.02,u,v),(.045,0,0),LARCHH,(X0-.03,hy,0),'Z',math.radians(sg*173),win)
 
 # window frames and glass, drawn into the openings as the building arrives
 def window(panel,a,b,c,d,plane,axis,mullions=1):
     def P(u,w,dep):                                             # u along the wall, w height, dep into the wall
         return (u,dep,w) if axis=='y' else (plane[0]+dep*plane[1],u,w)
+    mid=P((a+b)/2,c,0); wd=math.hypot(mid[0]-ORIGIN.x,mid[1]-ORIGIN.y)+1.0
     def bar(u0,u1,w0,w1,d0,d1,mat):
         p=P(u0,w0,d0); q=P(u1,w1,d1)
-        panel.add(box('fr',min(p[0],q[0]),max(p[0],q[0]),min(p[1],q[1]),max(p[1],q[1]),min(p[2],q[2]),max(p[2],q[2]),mat,.004))
+        o=panel.add(box('fr',min(p[0],q[0]),max(p[0],q[0]),min(p[1],q[1]),max(p[1],q[1]),min(p[2],q[2]),max(p[2],q[2]),mat,.004))
+        GROW.append((o,panel,c,wd))
     t=.065
     for args in ((a,a+t,c,d),(b-t,b,c,d),(a,b,c,c+t),(a,b,d-t,d)): bar(*args,.07,.15,FRAMEC)
     for i in range(1,mullions+1):
         x=lerp(a,b,i/(mullions+1)); bar(x-.028,x+.028,c,d,.08,.14,FRAMEC)
-    o=mesh_ob('pane',[P(a+t,c+t,.11),P(b-t,c+t,.11),P(b-t,d-t,.11),P(a+t,d-t,.11)],[(0,1,2,3)],GLASS); panel.add(o)
-FRAMEC=material('framec',plain((.07,.055,.04),.4,.4),'clear')
+    o=mesh_ob('pane',[P(a+t,c+t,.11),P(b-t,c+t,.11),P(b-t,d-t,.11),P(a+t,d-t,.11)],[(0,1,2,3)],GLASS); panel.add(o); GROW.append((o,panel,c,wd+1.2))
+FRAMEC=material('framec',plain((.07,.055,.04),.4,.4),None)
 for i,(a,b,c,d) in enumerate(FO):
     if i!=1: window(front,a,b,c,d,None,'y',(2,0,1,1)[i])
 window(left,1.0,3.9,.55,2.35,(X0,1),'x',2); window(left,3.1,3.85,2.85,3.45,(X0,1),'x',0); window(right,1.6,3.0,.9,2.2,(X1,-1),'x',1)
 # the deck rests on a set-back plinth, lost in its own shadow
 box('plinth',-5.45,-2.4,-1.7,-.3,-.16,.19,material('plinth',plain((.035,.033,.03),.9),'clear'),.01)
+LARCHB=material('larch_board',lambda g:larch(g,True),None)
+def boards():
+    edges=sorted({X0,X1,*[v for o in FO for v in o[:2]]})
+    for a,b in zip(edges,edges[1:]):
+        if b-a<.05: continue
+        n=max(1,round((b-a)/.14)); w=(b-a)/n
+        for i in range(n):
+            xa,xb=a+i*w,a+(i+1)*w; z=.02; spans=[]
+            for o0,o1,z0,z1 in FO:
+                if o0<(xa+xb)/2<o1: spans=[(.02,z0),(z1,HW-.02)]
+            for z0,z1 in spans or [(.02,HW-.02)]:
+                if z1-z0<.08: continue
+                o=box('board',xa+.008,xb-.008,-.03-rnd.uniform(0,.006),-.001,z0,z1,LARCHB,.004)
+                BOARDS.append((o,math.hypot((xa+xb)/2-ORIGIN.x,ORIGIN.y)+rnd.uniform(0,.3)))
+boards()
 # a concrete sill under the large window and a step at the door
 front.add(box('sill',-5.8,-2.05,-.14,.1,.10,.22,CONCRETE), box('sill2',.68,2.92,-.10,.1,.83,.92,CONCRETE))
 
@@ -396,7 +423,16 @@ for (a,b,c,d,e,f_) in [(-4.7,-2.6,4.2,5.0,.14,.46),(-4.7,-2.6,4.85,5.15,.4,1.02)
     box('sofa',a,b,c,d,e,f_,MOSS,.09)
 box('cush',-4.5,-4.0,4.7,4.9,.6,1.0,LINEN,.12); box('cush2',-3.2,-2.75,4.7,4.9,.6,.95,RUST,.12)
 box('art0',-4.3,-3.0,D-T-.09,D-T-.06,1.35,2.15,DARK,.006); box('art0b',-4.24,-3.06,D-T-.10,D-T-.08,1.41,2.09,LINEN,0); box('art0c',-4.0,-3.5,D-T-.105,D-T-.09,1.5,1.9,RUST,0)
-chair(-3.0,1.9,-1,PALE)
+chair(-2.55,1.65,-1,PALE)
+box('dtable',-3.75,-2.95,1.25,2.05,.72,.77,PALE,.012)
+for x in (-3.68,-3.02):
+    for y in (1.32,1.98): box('leg',x-.025,x+.025,y-.025,y+.025,.06,.72,PALE,.004)
+tube('jug',[(-3.4,1.6,.77),(-3.4,1.6,.84),(-3.4,1.6,.97),(-3.4,1.6,1.05),(-3.4,1.6,1.09)],[.075,.105,.085,.048,.062],WHITE,18)
+tube('jughandle',[(-3.33,1.6,1.05),(-3.24,1.6,1.02),(-3.23,1.6,.91),(-3.31,1.6,.87)],[.012,.012,.012,.012],WHITE,8)
+tube('cup2',[(-3.12,1.45,.77),(-3.12,1.45,.86)],[.042,.052],RUST,14)
+S0=lamp_mat('shade0')
+tube('tstem',[(-2.1,4.75,.06),(-2.1,4.75,.9)],[.14,.02],DARK,12); shade('tshade',-2.1,4.75,.9,.2,.12,.24,S0)
+room(94,S0,[(-2.1,4.75,1.05,24,.08,WARM)])
 box('ctable',-4.3,-3.5,2.4,3.1,.34,.40,WOOD,.01)
 for x in (-4.22,-3.58):
     for y in (2.48,3.02): box('leg',x-.02,x+.02,y-.02,y+.02,.06,.34,DARK,.003)
@@ -412,6 +448,11 @@ for p in me.polygons: p.use_smooth=True
 tube('cord',[(-.6,2.2,2.2),(-.6,2.2,HW)],[.008,.008],DARK,5)
 box('bench',-1.6,-.1,4.5,4.95,.40,.48,WOOD,.01); box('coat',-1.45,-1.15,5.1,5.22,.9,1.85,MOSS,.1); box('coat2',-.7,-.42,5.12,5.22,1.0,1.8,RUST,.1); box('rail',-1.6,-.1,5.2,5.27,1.82,1.9,WOOD,.006)
 room(96,S2,[(-.6,2.2,1.85,45,.16,WARM2)])
+# a stair and a coat on its hook, seen through the open door
+for i in range(9):
+    y=2.2+i*.27; z=.06+(i+1)*.19; box('tread',-.62,.17,y,y+.29,z-.05,z,PALE,.006)
+box('hook',.14,.2,1.05,1.13,1.72,1.78,DARK,.004)
+for y0,y1,z0,z1,x0 in ((.9,1.3,1.0,1.55,.02),(.98,1.22,1.5,1.74,.06),(.86,1.34,.7,1.05,.04)): box('coatA',x0,.19,y0,y1,z0,z1,RUST,.07)
 # kitchen
 S3=lamp_mat('shade3')
 box('counter',.45,2.6,4.6,5.25,.06,.92,PALE,.012); box('top',.42,2.63,4.55,5.27,.92,.97,DARK,.006)
@@ -459,22 +500,33 @@ curtain=mesh_ob('curtain',curtain_co(0),cF,CURT,True)
 # =====================================================================================
 # The desk and the drawing: pad, pencil lines, steel rule, pencil
 # =====================================================================================
-def m_lino(g):
-    p=g.pos(); s=g.voro(p,9,'Color'); r=g.sep(s)[0]
-    col=g.mix(g.fit(r,0,1),(.090,.115,.098),(.125,.152,.130))
-    col=g.mix(g.fit(g.noise(p,.35,4,.6),.4,.65),col,(.085,.105,.092))
-    surf=g.bsdf(col,g.fit(g.noise(p,1.5,3,.6),.3,.7,.38,.55),bump=((g.noise(p,14,3,.6),.25,.04),))
-    # far off, the desk melts into the soft wall of the drawing office
-    em=g.n('Emission'); em.name='HAZE'; em.inputs['Color'].default_value=(.145,.150,.135,1)
-    return g.mixs(g.fit(g.n('CameraData').outputs['View Distance'],24.,75.),surf,em.outputs[0])
+def m_desk(g):
+    p=g.pos(); x,y,z=g.sep(p)
+    # a green cutting mat with its pale grid, lying on an oiled wood desk
+    grid=g.math('MINIMUM',g.math('PINGPONG',x,.5),g.math('PINGPONG',y,.5))
+    big=g.math('MINIMUM',g.math('PINGPONG',x,2.5),g.math('PINGPONG',y,2.5))
+    line=g.math('MINIMUM',g.fit(grid,.006,.016,0.,1.),g.fit(big,.018,.032,0.,1.))
+    mat=g.mix(g.fit(g.noise(p,.5,4,.6),.4,.65),(.040,.150,.105),(.050,.175,.122))
+    mat=g.mix(line,(.30,.45,.37),mat)
+    w=g.noise(g.vec(g.math('MULTIPLY',x,.10),g.math('MULTIPLY',y,1.6),0.),1.,6,.6,1.4)
+    wood=g.mix(g.fit(w,.38,.62),(.150,.062,.022),(.330,.160,.060))
+    plank=g.white(g.vec(g.math('FLOOR',g.math('DIVIDE',y,4.2)),2.,0.)); wood=g.mix(g.math('MULTIPLY',plank,.45),wood,(.22,.100,.038))
+    inx=g.math('MULTIPLY',g.math('GREATER_THAN',x,-15.5),g.math('LESS_THAN',x,14.5))
+    iny=g.math('MULTIPLY',g.math('GREATER_THAN',y,-8.5),g.math('LESS_THAN',y,21.5))
+    on=g.math('MULTIPLY',inx,iny)
+    col=g.mix(on,wood,mat); rough=g.math('ADD',.34,g.math('MULTIPLY',on,.22))
+    surf=g.bsdf(col,rough,bump=((g.noise(p,14,3,.6),.2,.03),))
+    # far off, the desk melts into the soft air of the room
+    em=g.n('Emission'); em.name='HAZE'; em.inputs['Color'].default_value=(.3,.28,.24,1)
+    return g.mixs(g.fit(g.n('CameraData').outputs['View Distance'],30.,95.),surf,em.outputs[0])
 def m_soil(g):
     p=g.pos(); n=g.noise(p,1.1,6,.7); m=g.noise(p,.12,4,.6)
     col=g.mix(g.fit(n,.4,.62),(.030,.040,.014),(.075,.105,.028)); col=g.mix(g.fit(m,.42,.62),col,(.060,.085,.030))
     return g.bsdf(col,.85,bump=((g.noise(p,14,4,.65),.8,.08),))
-GROUND=material('ground',m_soil,lambda g:m_lino(g))
+GROUND=material('ground',m_soil,lambda g:m_desk(g))
 mesh_ob('ground',[(-600,-600,-.14),(600,-600,-.14),(600,600,-.14),(-600,600,-.14)],[(0,1,2,3)],GROUND)
 # the pad: heavy sheets, the next one showing where the walls have left the first
-PADM=material('padm',m_soil,lambda g:paper_shader(g,(.74,.72,.685)))
+PADM=material('padm',m_soil,lambda g:paper_shader(g,(.88,.865,.83)))
 PADS=[]
 for k in range(5):
     j=.035*k
@@ -484,7 +536,7 @@ def m_graphite(g):
     a=g.fit(g.noise(p,70,3,.7),.36,.56)
     col=g.mix(g.noise(p,26,4,.6),(.020,.021,.024),(.085,.088,.095))
     s=g.bsdf(col,g.fit(g.noise(p,40,2,.5),.3,.7,.20,.42),Metallic=.62,bump=((g.noise(p,90,3,.6),.6,.008),))
-    w=g.n('Group'); w.node_tree=WIPE
+    w=g.n('Group'); w.node_tree=WIPES['arc']
     return g.mixs(g.math('MULTIPLY',g.fit(a,0,1,.25,1.),g.math('SUBTRACT',1.,w.outputs[0])),g.clear(),s)
 GRAPH=material('graphite',m_graphite,None)
 def stroke(pts,width,z=None,panel=None,off=None,seed=0):
@@ -521,14 +573,11 @@ for v in (.05,.95): roof_line(roofB,D+.12,HW-.11,YR,HR,v,3+v)
 # the first line, on the pad beside the eave fold, and the marks an architect leaves
 FLAT_EAVE=None
 def draw_marks(ey):
-    stroke([(-9.6,ey+.34,.002),(9.8,ey+.36,.002)],.045,seed=21)
     for x in (-6.85,6.85): stroke([(x,-3.9,.002),(x,ey+1.2,.002)],.016,seed=int(x*3))
     stroke([(-9.5,0,.002),(-7.2,0,.002)],.016,seed=33); stroke([(-9.5,D,.002),(-7.2,D,.002)],.016,seed=34)
-    for k,x in enumerate((-4.6,-4.2,-3.8,-3.4,-3.0,-2.6,-2.2,-1.8,-1.4)):
-        stroke([(x,ey+.55,.002),(x+.02,ey+.55+(.22 if k%4==0 else .11),.002)],.018,seed=k)
     for r,s in ((1.05,50),(.86,51),(.12,52)):                 # a tree, as a plan shows one
         stroke([(TREE.x+r*math.cos(q)*(1+.05*mnoise.noise(Vector((q*2,s,0)))),TREE.y+r*math.sin(q)*(1+.05*mnoise.noise(Vector((q*2,s,3)))),.002) for q in np.linspace(.2,6.7,70)],.032 if r>1 else .022,seed=s)
-TREE=Vector((7.4,-1.5,0))
+TREE=Vector((7.6,7.6,0))
 # where the eave crease lies while everything is flat
 for p in PANELS: p.pose(0)
 EAVE=lip.M@Vector((0,YE,ZE))
@@ -564,7 +613,22 @@ def pencil(tip,dirv,rad=.2,length=7.5):
 DESK_BEFORE=set(sc.collection.objects)
 pencil((-1.55,EAVE.y-.46,.08),(1,-.30,.026))
 
-DESKPROPS=[o for o in sc.collection.objects if o.name.split('.')[0] in ('pencil','rule','tick')]
+def shaving(x,y,rz,size,turns):
+    n=60; V=[];F=[]
+    for i in range(n+1):
+        t=i/n; q=t*turns*2*math.pi; r=size*(.45+.55*t)
+        wave=1+.10*abs(math.sin(q*3))
+        for rr,zz in ((r*.42,.02+t*.06),(r*wave,.05+t*.20+.02*math.sin(q*3))):
+            c,sn=math.cos(rz),math.sin(rz); px,py=rr*math.cos(q),rr*math.sin(q)*.9
+            V.append((x+c*px-sn*py+t*size*.9*c,y+sn*px+c*py+t*size*.9*sn,zz))
+        V.append((V[-1][0]*1.0+(V[-1][0]-V[-2][0])*.07,V[-1][1]+(V[-1][1]-V[-2][1])*.07,V[-1][2]+.004))
+    for i in range(n):
+        k=i*3; F.append((k,k+3,k+4,k+1)); F.append((k+1,k+4,k+5,k+2))
+    o=mesh_ob('shaving',V,F,CEDAR,True); o.data.materials.append(LACQ)
+    for j,p in enumerate(o.data.polygons): p.material_index=j%2
+    return o
+SHAV=[shaving(-.55,EAVE.y-1.5,.4,.34,2.1),shaving(.35,EAVE.y-1.15,2.3,.24,1.6)]
+DESKPROPS=[o for o in sc.collection.objects if o.name.split('.')[0] in ('pencil','rule','tick','shaving')]
 # =====================================================================================
 # The meadow: grass clumps (instances), flagstones, a narrow pool, birches, a far edge of trees
 # =====================================================================================
@@ -572,7 +636,9 @@ def leaf_mat(name,a,b,trans=.35,rough=.55):
     def f(g):
         r=g.n('ObjectInfo').outputs['Random']; p=g.obj()
         col=g.mix(r,a,b); col=g.mix(g.fit(g.noise(p,7,2,.5),.4,.65),col,g.mix(1.,col,(1.35,1.25,.9),'MULTIPLY'))
-        t=g.n('BsdfTranslucent'); g.put(t.inputs['Color'],g.mix(1.,col,(1.7,1.9,.9),'MULTIPLY'))
+        grown=g.n('Attribute',attribute_name='g',attribute_type='OBJECT').outputs['Fac']
+        col=g.mix(grown,(.85,.84,.80),col)
+        t=g.n('BsdfTranslucent'); g.put(t.inputs['Color'],g.mix(grown,(.55,.54,.50),g.mix(1.,col,(1.7,1.9,.9),'MULTIPLY')))
         return g.mixs(trans,g.bsdf(col,rough,Specular_IOR_Level=.3),t.outputs[0])
     return material(name,f,None)
 GRASS=leaf_mat('grass',(.045,.105,.022),(.135,.205,.050))
@@ -609,9 +675,7 @@ MID=[clump(200+i,30,.14,.36,.18,.014) for i in range(7)]
 TALLG=[clump(300+i,34,.28,.62,.20,.015,heads=(i%2)*5) for i in range(7)]
 grassC=bpy.data.collections.new('grass'); sc.collection.children.link(grassC)
 GR=[]   # (object, distance from the origin of the change, scale)
-def wipe_d(p):
-    d=(Vector(p)-ORIGIN).length
-    return d+(mnoise.noise(Vector(p)*.55)*2.6)
+def wipe_d(p): return math.hypot(p[0]-ORIGIN.x,p[1]-ORIGIN.y)
 def inst(me,loc,s,rz,coll=grassC,list_=GR,tilt=0.):
     o=bpy.data.objects.new('g',me); coll.objects.link(o); o.location=loc; o.rotation_euler=(tilt*rnd.uniform(-1,1),tilt*rnd.uniform(-1,1),rz); o.scale=(s,s,s)
     list_.append((o,wipe_d(loc),s)); return o
@@ -626,7 +690,7 @@ def clear_of(x,y,m=0.):
     if X0-.25-m<x<X1+.25+m and -.25-m<y<D+.3+m: return False
     if POOL[0]-.3-m<x<POOL[1]+.3+m and POOL[2]-.3-m<y<POOL[3]+.3+m: return False
     return True
-CAMEND=Vector((-12.6,-15.2,1.65))
+CAMEND=Vector((-11.8,-13.8,1.55))
 def meadow():
     def ring(cx,cy,x0,x1,y0,y1,sp,fn):
         y=y0
@@ -689,6 +753,18 @@ while x<px1-.05:
 for x_ in (px0-.14,px1+.14): flag(x_,(py0+py1)/2,.14,(py1-py0)/2+.26,0,.0)
 for y_ in (-6.4,-5.55,-4.7,-3.85): flag(-2.6+(y_+5)*.55,y_,.42,.29,.5,-.015)
 
+def m_mist(g):
+    tc=g.obj(); x,y,z=g.sep(tc)
+    n=g.noise(g.scale(g.pos(),(.35,.35,1.8)),1.,5,.65)
+    edge=g.math('MULTIPLY',g.fit(g.math('ABSOLUTE',x),.5,1.,1.,0.),g.fit(g.math('ABSOLUTE',y),0.,1.,1.,0.))
+    k=g.n('Value'); k.name='K'; k.outputs[0].default_value=0
+    a=g.math('MULTIPLY',g.math('MULTIPLY',g.fit(n,.46,.72),edge),k.outputs[0])
+    em=g.n('Emission'); em.inputs['Color'].default_value=(.33,.45,.44,1)
+    return g.mixs(a,g.clear(),em.outputs[0])
+MIST=material('mist',m_mist,None)
+mists=[]
+for (cx_,cy_,cz_,sx,sz) in ((-2.2,-4.2,.10,6.5,.28),(-4.0,-5.8,.06,5.5,.22),(12,22,.9,26,1.3),(-18,24,1.0,22,1.5)):
+    o=mesh_ob('mist',[(-1,-1,0),(1,-1,0),(1,1,0),(-1,1,0)],[(0,1,2,3)],MIST); o.location=(cx_,cy_,cz_); o.scale=(sx,sz,1); o.rotation_euler=(math.pi/2,0,.55 if cz_>.5 else .45); o.visible_shadow=False; mists.append(o)
 # birches
 def m_bark(g):
     p=g.obj(); x,y,z=g.sep(p)
@@ -697,15 +773,17 @@ def m_bark(g):
     col=g.mix(g.fit(patch,.42,.66),(.70,.68,.62),(.48,.47,.43))
     col=g.mix(g.fit(dash,.57,.63),col,(.055,.048,.040))
     col=g.mix(g.fit(z,0.,1.3,1.,0.),col,(.10,.09,.07))
+    grown=g.n('Attribute',attribute_name='g',attribute_type='OBJECT').outputs['Fac']
+    col=g.mix(grown,(.85,.84,.80),col)
     return g.bsdf(col,.7,bump=((dash,.5,.02),(patch,.3,.02)))
 BARK=material('bark',m_bark,None)
-TWIG=material('twig',lambda g:g.bsdf((.055,.038,.030),.75),None)
-LEAVES=[leaf_mat('leaf0',(.075,.160,.025),(.170,.270,.050),.45),leaf_mat('leaf1',(.110,.180,.028),(.260,.300,.060),.45)]
-def leaf_cluster(seed,n=22):
+TWIG=material('twig',lambda g:g.bsdf(g.mix(g.n('Attribute',attribute_name='g',attribute_type='OBJECT').outputs['Fac'],(.85,.84,.80),(.075,.052,.040)),.75),None)
+LEAVES=[leaf_mat('leaf0',(.120,.230,.040),(.250,.370,.080),.55),leaf_mat('leaf1',(.170,.260,.045),(.360,.400,.100),.55)]
+def leaf_cluster(seed,n=26):
     R=random.Random(seed); V=[];F=[]
     for _ in range(n):
         c=Vector((R.uniform(-.14,.14),R.uniform(-.14,.14),R.uniform(-.26,.04)))
-        a=Vector((R.gauss(0,1),R.gauss(0,1),R.gauss(0,.6)-.9)).normalized(); b=a.orthogonal().normalized(); nb=a.cross(b); l=R.uniform(.05,.078); w=l*.38
+        a=Vector((R.gauss(0,1),R.gauss(0,1),R.gauss(0,.6)-.9)).normalized(); b=a.orthogonal().normalized(); nb=a.cross(b); l=R.uniform(.034,.052); w=l*.40
         k=len(V); V+=[c,c+a*l*.4+b*w+nb*.006,c+a*l,c+a*l*.4-b*w+nb*.006,c+a*l*.45]
         F+=[(k,k+1,k+4),(k+1,k+2,k+4),(k+2,k+3,k+4),(k+3,k,k+4)]
     me=bpy.data.meshes.new('lc'); me.from_pydata([tuple(v) for v in V],[],F); me.materials.append(LEAVES[seed%2]); return me
@@ -737,9 +815,9 @@ def birch(base,h,seed,trunkr=.13,nleaf=520,bend=.35):
         o=bpy.data.objects.new('lv',R.choice(CLUST)); coll.objects.link(o); o.parent=empty; o.location=p; o.rotation_euler=(R.uniform(-.4,.4),R.uniform(-.4,.4),R.random()*6.28); s=R.uniform(.7,1.15); o.scale=(s,s,s)
     TREES.append((empty,wipe_d(base+Vector((0,0,1))),base))
     return empty
-birch(TREE,8.4,3,.15,1000)
-birch((8.9,.6,-.1),6.0,8,.085,380,.25)
-birch((11.5,9.5,-.1),7.8,12,.12,420)
+birch(TREE,10.4,3,.17,1400)
+birch((9.6,9.2,-.1),6.4,8,.09,420,.25)
+birch((13.5,13.5,-.1),7.8,12,.12,420)
 birch((-13.5,17.0,-.1),7.0,19,.11,360)
 # the far edge of the meadow: soft crowns of many small flat leaves
 def crown(seed):
@@ -772,7 +850,7 @@ for i in range(230):
 # light, sky, camera
 # =====================================================================================
 sun=bpy.data.lights.new('sun','SUN'); so=link(bpy.data.objects.new('sun',sun))
-SUN_A=Vector((-.50,-.76,.40)).normalized(); SUN_B=Vector((-.90,-.22,.42)).normalized(); SUN_C=Vector((-.74,-.45,.50)).normalized()
+SUN_A=Vector((-.78,.46,.40)).normalized(); SUN_B=Vector((-.90,-.20,.38)).normalized(); SUN_C=Vector((-.74,-.45,.50)).normalized()
 # a large soft source high on the left, the studio window at first and the bright part of the overcast later
 al=bpy.data.lights.new('soft','AREA'); al.size=16; al.shape='DISK'; ao=link(bpy.data.objects.new('soft',al)); ao.location=(-24,-8,20); ao.rotation_euler=(-Vector((-24,-10,20))).to_track_quat('-Z','Y').to_euler(); ao.visible_camera=False
 wd=bpy.data.worlds.new('w'); sc.world=wd; wd.use_nodes=True; t=wd.node_tree; t.nodes.clear(); g=G(t)
@@ -784,7 +862,7 @@ sky=g.mix(up,rgb('hor',(.6,.64,.62)),rgb('mid',(.5,.56,.58)))
 sky=g.mix(top,sky,rgb('zen',(.38,.45,.50)))
 cl=g.noise(g.scale(tc,(1.,1.,3.6)),1.7,6,.62,.4)
 sky=g.mix(g.math('MULTIPLY',g.fit(cl,.42,.68),g.fit(z,.02,.14)),sky,g.mix(1.,sky,rgb('cloud',(1.3,1.28,1.25)),'MULTIPLY'))
-room_=g.mix(g.fit(z,.0,.45),(.235,.24,.217),(.55,.54,.52))           # the drawing office, soft and plain
+room_=g.mix(g.fit(z,.0,.45),(.40,.36,.29),(.62,.62,.62))           # the drawing office, soft and plain
 skyf=g.mix(val('out',0),room_,sky)
 bg=g.n('Background'); g.l(skyf,bg.inputs[0]); g.l(val('str',1),bg.inputs[1]); o_=g.n('OutputWorld'); g.l(bg.outputs[0],o_.inputs[0])
 def setw(name,v):
@@ -796,13 +874,13 @@ cam=bpy.data.cameras.new('c'); co=link(bpy.data.objects.new('c',cam)); sc.camera
 ey=EAVE.y
 # frame, position, look at, lens, aperture across (metres of this enlarged world), shift x, shift y
 KEY=[(0, (-4.9,ey-2.7,2.25), (-2.45,ey-.02,.02), 64, .085, 0,0),
-     (9,(-3.6,ey-4.0,3.5), (-1.2,ey-.2,.02), 58, .12, 0,0),
-     (23,(-18.0,-12.0,22.0), (-.4,4.6,.3), 48, .32, 0,0),
-     (34,(-18.5,-15.0,17.0), (-.3,3.4,.8), 50, .34, 0,0),
-     (45,(-18.0,-15.5,12.5), (-.2,2.0,1.1), 52, .34, 0,0),
-     (62,(-17.5,-15.5,5.2), (-.6,1.8,1.6), 46, .22, -.02,0),
-     (80,(-15.0,-15.8,1.9), (-.8,1.4,1.9), 40, .07, -.025,.05),
-     (119,tuple(CAMEND), (-.8,1.2,1.65), 39, .03, -.04,.095)]
+     (10,(-4.5,ey-3.5,3.0), (-1.9,ey-.1,.05), 60, .11, 0,0),
+     (21,(-18.0,-11.0,21.0), (-.6,3.6,.3), 48, .34, 0,0),
+     (33,(-18.0,-14.5,17.0), (-.5,3.0,.8), 50, .36, 0,0),
+     (46,(-16.0,-15.0,11.5), (-.6,2.0,1.1), 50, .34, 0,0),
+     (62,(-13.5,-14.0,4.8), (-.9,1.6,1.6), 45, .20, -.02,.02),
+     (80,(-12.8,-14.6,1.85), (-.5,1.3,1.85), 40, .07, -.035,.085),
+     (119,tuple(CAMEND), (-.4,1.2,1.55), 41, .025, -.06,.092)]
 if TALL:
     KEY=[(0, (-4.0,ey-2.9,2.1), (-2.4,ey+.10,.02), 58, .19, 0,0),
          (13,(-2.0,ey-4.2,3.4), (-.6,ey-.2,.02), 50, .20, 0,0),
@@ -839,27 +917,36 @@ def mixc(a,b,t): return tuple(lerp(x,y,t) for x,y in zip(a,b))
 def setup(f):
     for p in PANELS: p.pose(f)
     sd=SUN_A.lerp(SUN_B,step(f,10,30)).lerp(SUN_C,step(f,50,80)).normalized(); so.rotation_euler=(-sd).to_track_quat('-Z','Y').to_euler()
-    # the first fold is scored and stands a little proud before anything else moves
-    lip.M=lip.parent.M@rot(lip.point,'X',math.radians(lerp(9,16,step(f,2,14)))*(1-step(f,40,46))*1.0);
+    # the first fold: the eave of the sheet stands up in the first ten frames, crisp, and stays
+    lip.M=lip.parent.M@rot(lip.point,'X',math.radians(-63.8)*(1-lerp(.10,1.,fold(f,1,11))))
     for o in lip.objs: o.matrix_world=lip.M
-    if f>=40:
-        lip.M=lip.parent.M@rot(lip.point,'X',math.radians(16)*(1-fold(f,40,46)))
-        for o in lip.objs: o.matrix_world=lip.M
-    R=-10+step(f,47,86)**1.0*56 if f<86 else 200
+    R=-10 if f<=45 else lerp(0,34,(f-45)/27) if f<72 else lerp(34,110,step(f,72,86)) if f<86 else 250
     wipe_R(R)
-    for o,d,s in GR:
-        k=smooth((R-d-.6)/2.8); o.hide_render=k<=0.001
-        if k>0: o.scale=(s*(.35+.65*k),s*(.35+.65*k),s*k)
+    for o,panel,d in RISE:
+        k=smooth((R-d)/1.6); o.hide_render=k<=.001
+        o.matrix_world=panel.M@Matrix.Translation((0,0,-.05*(1-k)))
+    for o,panel,c,d in GROW:
+        k=smooth((R-d)/3.0); o.hide_render=k<=.001
+        o.matrix_world=panel.M@Matrix.Translation((0,0,c))@Matrix.Diagonal((1,1,max(.001,k),1))@Matrix.Translation((0,0,-c))
+    for o,d in BOARDS:
+        k=smooth((R-d)/2.2); o.hide_render=k<=.001; o.location=(0,.028*(1-k),-.45*(1-k))
+    for o,d,sz in GR:
+        k=smooth((R-d+.8)/1.8); o.hide_render=k<=.001          # a sliver of paper stands up ahead of the front
+        if k>0: o.scale=(sz*(.6+.4*k),sz*(.6+.4*k),sz*k)
+        o['g']=smooth((R-d-2.2)/4.0); o.update_tag()
     for e,d,b in TREES:
-        k=smooth((R-d+1.0)/13.0); e.scale=(max(.001,k**.8),)*2+(max(.001,k),)
-        for c in e.children: c.hide_render=k<=.002
+        k=smooth((R-d+2.0)/12.0); e.scale=(max(.001,k**.8),)*2+(max(.001,k),)
+        col=smooth((R-d-7.0)/9.0)
+        for c in e.children: c.hide_render=k<=.002; c['g']=col; c.update_tag()
         e.location=(b.x,b.y,b.z)
-    for o,s in FAR:
-        k=step(f,56,80); o.hide_render=k<=0.001; o.scale=(s*k,s*k,s*k)
+    for o,sz in FAR:
+        k=step(f,56,80); o.hide_render=k<=0.001; o.scale=(sz*k,sz*k,sz*k)
+    MIST.node_tree.nodes['K'].outputs[0].default_value=.55*step(f,84,106)
+    for o in mists: o.hide_render=f<84
     for o,d in LATER: o.hide_render=R<d
-    sink=step(f,66,80)
+    sink=step(f,68,84)
     for o in PADS: o.location.z=-.30*sink
-    for o in DESKPROPS: o.location.z=-.5*sink; o.hide_render=f>=80
+    for o in DESKPROPS: o.location.z=-.5*sink; o.hide_render=f>=84
     curtain.data.vertices.foreach_set('co',np.array(curtain_co(f),np.float32).ravel()); curtain.data.update()
     # evening
     day=step(f,50,76)          # the office becomes outdoors
@@ -867,18 +954,18 @@ def setup(f):
     setw('out',day)
     hor=mixc((.66,.69,.66),(.37,.48,.44),dusk); mid=mixc((.55,.61,.62),(.215,.31,.33),dusk); zen=mixc((.40,.47,.53),(.095,.155,.195),dusk)
     setw('hor',hor); setw('mid',mid); setw('zen',zen); setw('cloud',mixc((1.3,1.3,1.28),(.70,.76,.78),dusk))
-    strength=lerp(lerp(.45,.95,day),1.0,dusk); setw('str',strength)
+    strength=lerp(lerp(.50,.95,day),1.05,dusk); setw('str',strength)
     # the desk's far haze is whatever the wall or sky is at eye level, so there is never a hard horizon
-    GROUND.node_tree.nodes['HAZE'].inputs['Color'].default_value=(*(c*strength for c in mixc((.235,.24,.217),hor,day)),1)
-    sun.energy=lerp(lerp(3.6,2.1,day),.16,dusk); sun.color=mixc((1.,.955,.90),(.55,.72,.75),dusk); sun.angle=math.radians(lerp(lerp(3.5,14,day),30,dusk))
-    al.energy=lerp(lerp(1300,3200,day),1300,dusk); al.color=mixc((.93,.96,1.),(.55,.74,.76),dusk)
+    GROUND.node_tree.nodes['HAZE'].inputs['Color'].default_value=(*(c*strength for c in mixc((.40,.36,.29),hor,day)),1)
+    sun.energy=lerp(lerp(5.2,2.1,day),.16,dusk); sun.color=mixc(mixc((1.,.90,.74),(1.,.955,.90),day),(.55,.72,.75),dusk); sun.angle=math.radians(lerp(lerp(1.6,14,day),30,dusk))
+    al.energy=lerp(lerp(900,3200,day),1500,dusk); al.color=mixc((.90,.94,1.),(.55,.74,.76),dusk)
     for m in (FARM,):
         m.node_tree.nodes['AIR'].inputs['Color'].default_value=(*mixc((.40,.47,.45),(.12,.19,.18),dusk),1)
     for f_on,ls,mat in ROOMS:
         k=step(f,f_on,f_on+2.5)
-        for l,e in ls: l.energy=e*k*3.4
+        for l,e in ls: l.energy=e*k*3.6
         mat.node_tree.nodes['E'].inputs['Strength'].default_value=2.4*k
-    sc.view_settings.exposure=lerp(lerp(arg('ex',-.24),-.12,day),.30,dusk)
+    sc.view_settings.exposure=lerp(lerp(arg('ex',.12),-.12,day),.63,dusk)
     camera(f)
 
 def frames():
