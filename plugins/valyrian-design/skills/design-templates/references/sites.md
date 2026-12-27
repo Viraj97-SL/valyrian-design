@@ -17,6 +17,23 @@ To make it yours:
 - Connect the contact form to a real endpoint. It sends nothing as shipped.
 - Change the blue surface and brass for your own colour and object, but keep white paper and one marker colour.
 
+## `calm-clinic`
+
+**Sandglass Dental** (Dental practice). The whole visit, with its minutes and prices, is laid out on a tray before you book it.
+
+Use it for: A dentist, physiotherapist or any practice where the visitor is nervous about what happens and what it costs.
+
+Sections: Hero in morning light; First visit: a live tray, a sand timer and a filling price card; Appointment finder and sample diary; Raise a hand: how to stop; Every price, on a card that adds up; Entrance, hours, access and urgent help; Footer.
+
+To make it yours:
+
+- Replace the steps, minutes and prices in visit.js and in the matching words in index.html (the test checks they agree)
+- Render or photograph your own tools: one picture at rest and one per step with that thing raised
+- Check the urgent numbers. NHS 111 and 999 are United Kingdom numbers and were not checked against an nhs.uk page: confirm them, and the wording, for your country before publishing
+- Replace the sample phone number, address, hours, cancelling rule and the sample dentist's words
+- Connect the diary to a real booking system
+- Add no medical claims or advice without a qualified person signing them off
+
 ## `cold-store-dashboard`
 
 **Hoarfrost, a cold store seen from above** (Operations software). The warehouse seen from above is the chart: every room of a photoreal cutaway miniature is lit by its own temperature, and clicking a room makes every chart follow it.
