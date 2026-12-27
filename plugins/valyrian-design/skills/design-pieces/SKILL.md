@@ -18,8 +18,11 @@ KB is the piece's own files. Pieces marked three.js share one more file of about
 |---|---|---|---|---|---|
 | `approval-gate` | AI | Approve an agent's action before it happens | 147 |  |  |
 | `checked-sources` | AI | An answer with citations a reader can check | 342 |  |  |
+| `judge-two` | AI | Compare two model answers without knowing which is which | 197 |  | yes |
 | `memory-drawer` | AI | What an assistant remembers, to read, correct and empty | 254 |  |  |
+| `message-box` | AI | Write a prompt and see its cost and size before sending | 172 |  | yes |
 | `run-timeline` | AI | An agent's run, to scale in time and cost | 134 |  |  |
+| `streaming-answer` | AI | Show a model's answer as it arrives | 220 |  | yes |
 | `brass-bell` | Button | Call for help or send a request | 170 |  |  |
 | `button-set` | Button | Everyday actions on an ordinary page | 240 |  |  |
 | `carabiner` | Button | Add to a pack, basket or list | 300 |  |  |
