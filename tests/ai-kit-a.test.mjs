@@ -176,3 +176,13 @@ test('the four pieces: one shared kit, documented data, no HTML parsing of data'
     for (const f of meta.files) if (f.endsWith('.js')) assert.doesNotMatch(read(`${id}/${f}`), /innerHTML|outerHTML|insertAdjacentHTML|document\.write/, f);
   }
 });
+
+test('spent so far always ends at the total, even when a parent costs more than its steps', () => {
+  const span = (id, parent, end, cost) => ({ id, parent, name: id, start: 0, end, attributes: { cost_usd: cost } });
+  for (const [own, expected] of [[5, 5], [1, 1], [0, 1]]) {
+    const tree = run.buildTree(run.toSpans([span('p', undefined, 30, own), span('c', 'p', 10, 1)]));
+    assert.ok(Math.abs(run.totals(tree).cost - expected) < 1e-9);
+    assert.ok(Math.abs(run.spendCurve(tree).at(-1)[1] - expected) < 1e-9, `own ${own}`);
+    assert.ok(Math.abs(run.costLayout(tree).total - expected) < 1e-9);
+  }
+});

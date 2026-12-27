@@ -178,7 +178,13 @@ export function totals(tree) {
 /** Money is booked when a call ends. Returns [time, total] steps. */
 export function spendCurve(tree) {
   let total = 0;
-  return leaves(tree).filter((n) => n.cost).sort((a, b) => a.end - b.end).map((n) => [n.end, (total += n.cost)]);
+  const booked = [];
+  // A parent can cost more than the calls inside it. The difference is booked when the parent ends.
+  walk(tree, (n) => {
+    const own = (n.cost ?? 0) - n.children.reduce((s, c) => s + (c.cost ?? 0), 0);
+    if (own > 1e-12) booked.push([n.end, own]);
+  });
+  return booked.sort((a, b) => a[0] - b[0]).map(([end, cost]) => [end, (total += cost)]);
 }
 
 /** Where each row sits when width means money: calls laid end to end, in the order they began. */

@@ -61,7 +61,7 @@
   ],
   "data": {
     "spans": "Plain: { id, parent?, name, start, end?, kind?: model|tool|retrieval|agent|step, status?: ok|error|running, error?, attributes? }. OpenTelemetry style: { spanId, parentSpanId?, name, startTimeUnixNano, endTimeUnixNano, status: { code, message }, attributes: [{ key, value }] }, or an OTLP/JSON export.",
-    "attributes": "cost: cost_usd, gen_ai.usage.cost or llm.cost.total (no agreed name exists). A step with steps inside it shows the sum of those, and its own cost is ignored, because traces often repeat the total on the parent. tokens: gen_ai.usage.input_tokens and output_tokens, or llm.token_count.prompt and completion. text: input, output, input.value, output.value. kind: openinference.span.kind or gen_ai.operation.name. retry_of: the id of the attempt this one repeats; otherwise a same-named sibling that starts after a failed one is taken as its retry.",
+    "attributes": "cost: cost_usd, gen_ai.usage.cost or llm.cost.total (no agreed name exists). A step with steps inside it shows the larger of its own cost and the sum of theirs, because traces often repeat the total on the parent: nothing is counted twice, and nothing is lost. tokens: gen_ai.usage.input_tokens and output_tokens, or llm.token_count.prompt and completion. text: input, output, input.value, output.value. kind: openinference.span.kind or gen_ai.operation.name. retry_of: the id of the attempt this one repeats; otherwise a same-named sibling that starts after a failed one is taken as its retry.",
     "events": "run-timeline:seek { time }, run-timeline:select { id }",
     "api": "mount(el, data) returns { update(data), seek(ms), play(), pause(), setMode('time'|'cost'), select(id), destroy() }"
   },
