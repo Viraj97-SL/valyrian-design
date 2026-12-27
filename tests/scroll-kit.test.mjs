@@ -24,18 +24,28 @@ test('taken apart: every view is reached in order and the words wait for the par
   assert.equal(timeline(9).words, 3);
 });
 
-test('sounding line: depth is bounded and only goes down, and the water darkens with it', async () => {
-  const { depthAt, colourAt } = await load('sounding-line');
-  assert.equal(depthAt(0, 42), 0);
-  assert.equal(depthAt(1, 42), 42);
-  assert.equal(depthAt(-1, 42), 0);
+test('sounding line: the reading is bounded, only goes one way, and arrives at the very end of its range', async () => {
+  const { travel, valueAt, colourAt } = await load('sounding-line');
+  assert.deepEqual(travel(0), { run: 0, land: 0 });
+  assert.deepEqual(travel(1), { run: 1, land: 1 });
   let last = 0, light = Infinity;
   for (const share of steps) {
-    const d = depthAt(share, 42), sum = colourAt(share).reduce((a, b) => a + b);
-    assert.ok(d >= last && d <= 42);
+    const { run, land } = travel(share), sum = colourAt(run).reduce((a, b) => a + b);
+    assert.ok(run >= last && run <= 1 && land >= 0 && land <= 1);
     assert.ok(sum <= light, `water gets lighter at ${share}`);
-    last = d; light = sum;
+    last = run; light = sum;
   }
+  assert.equal(valueAt(.5, 0, 42), 21);
+  assert.equal(valueAt(1, 900, 100), 100, 'a range may count down');
+  assert.equal(valueAt(2, 0, 3000), 3000);
+});
+
+test('sounding line: marks ahead are below going down and above going up, and meet the marker at their value', async () => {
+  const { markY } = await load('sounding-line');
+  assert.equal(markY(11, 4, 0, 'down', 10, 500), 570);
+  assert.equal(markY(11, 4, 0, 'up', 10, 500), 430);
+  assert.equal(markY(11, 11, 0, 'up', 10, 500), 500);
+  assert.equal(markY(20, 80, 100, 'down', 1, 0), 60, 'a range that counts down');
 });
 
 test('sounding line: white lettering reads on the water at every depth', async () => {
