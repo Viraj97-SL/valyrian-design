@@ -654,9 +654,9 @@ CAM = [
     (0.085, -126, 30, 1.90, .04, .04, .00, 40, 0),
     (0.170, -150, 16, 1.55, .12, .02, -.04, 36, -4),
     (0.335, -163, 12, 1.70, .10, .00, .02, 40, 9),
-    (0.505, -140, 8, 1.55, .02, .00, .00, 45, 7),
-    (0.670, -118, 27, 1.95, -.02, .00, .00, 52, -7),
-    (0.840, -64, 5, 2.60, .00, .00, .00, 64, -7),
+    (0.505, -136, 8, 1.55, .02, .00, .00, 45, 7),
+    (0.670, -108, 27, 1.95, -.02, .00, .00, 52, -7),
+    (0.840, -74, 5, 2.60, .00, .00, .00, 64, -7),
     (1.000, -46, 0.6, 3.50, .00, .00, .02, 70, -4)]
 CAM_TALL = [
     (0.000, -128, 32, 2.6, .02, .05, .03, 42, 0),
@@ -675,7 +675,7 @@ ATT = [(0, 0, -15), (.075, 0, -15), (.14, 9, -3), (.25, 13, 8), (.35, 16, -10), 
 # how far the dart has flown from the sill, along the window's outward way
 FLOWN = [(0, 0, 0), (.070, 0, 0), (.17, 3.6, -.25), (.26, 11, -2.2), (.36, 26, -9)]
 # the sun: p, azimuth, elevation
-SUNK = [(0, 46, 9), (.17, 40, 9), (.50, 62, 7), (.67, 50, 7), (.84, 128, 7), (1, 150, 6)]
+SUNK = [(0, 46, 9), (.17, 40, 9), (.50, 62, 7), (.67, 58, 7), (.84, 122, 7), (1, 150, 6)]
 # the cloud world: p, height in km, how much cloud, high thin cloud, distance travelled in km
 AIR = [(0, .25, -1.0, .9, 0.0), (.22, .45, -1.0, .9, .2), (.285, 1.30, -.60, .9, .35), (.335, 1.62, .34, .8, .55),
        (.40, 1.74, .26, .8, .80), (.50, 2.62, .02, .9, 1.4), (.67, 3.00, -.04, 1.0, 2.6), (.84, 3.10, -.03, .8, 3.9), (1, 3.20, -.02, .62, 4.8)]
@@ -771,6 +771,12 @@ def frame(f, path):
     bpy.ops.render.render(write_still=True)
     im = bpy.data.images.load(path + '.exr'); px = np.empty(W * H * 4, np.float32); im.pixels.foreach_get(px); bpy.data.images.remove(im)
     px = px.reshape(H, W, 4)[::-1]; os.remove(path + '.exr')
+    gone = step(p, .245, .300)
+    if 0 < gone and p <= .30:                            # a second picture without the town, and ease from one to the other
+        for o in C_TOWN.objects: o.hide_render = True
+        bpy.ops.render.render(write_still=True)
+        im = bpy.data.images.load(path + '.exr'); bare = np.empty(W * H * 4, np.float32); im.pixels.foreach_get(bare); bpy.data.images.remove(im)
+        px = px * (1 - gone) + bare.reshape(H, W, 4)[::-1] * gone; os.remove(path + '.exr')
     comp = back * (1 - px[..., 3:]) + px[..., :3]
     # ---- through the cloud: wisps behind the craft, and between us and it, streaming past as it flies
     thick = track([(0, 0), (.255, 0), (.295, .35), (.336, .60), (.378, 1.7), (.41, .85), (.445, .55), (.495, 0), (1, 0)], p)
