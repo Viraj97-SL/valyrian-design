@@ -812,7 +812,7 @@ def sun_on_screen(R, lens, sun):
 def streaks(az, el):
     R = np.random.default_rng(91).random((64, 256)).astype(np.float32)
     u = (az * 14) % 255; v = (el * 260) % 63
-    i, j = u.astype(int), v.astype(int); fu, fv = u - i, v - j
+    i, j = np.minimum(u.astype(int), 254), np.minimum(v.astype(int), 62); fu, fv = u - i, v - j
     return (R[j, i] * (1 - fu) * (1 - fv) + R[j, i + 1] * fu * (1 - fv) + R[j + 1, i] * (1 - fu) * fv + R[j + 1, i + 1] * fu * fv).astype(np.float32)
 
 def blur(a, r):
