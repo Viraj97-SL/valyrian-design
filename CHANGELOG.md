@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Whole site: a small hotel, one room through one day, with a calendar that works out the stay
 - Whole site: an independent watchmaker, one watch taken apart layer by layer, then put together to order
 - All React wrappers checked under strict TypeScript with React 19. Four that would have failed are fixed
 - A glass teapot that steeps with progress, and sunlight moving off water on a wall
