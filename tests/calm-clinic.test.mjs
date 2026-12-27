@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import '../plugins/valyrian-design/skills/design-templates/assets/sites/calm-clinic/visit.js';
 
-const { STEPS, total, REASONS, APPOINTMENTS, find, slots } = globalThis.Clinic;
+const { STEPS, total, REASONS, APPOINTMENTS, CHECKUPS, find, slots, tick, quote } = globalThis.Clinic;
 const page = readFileSync(new URL('../plugins/valyrian-design/skills/design-templates/assets/sites/calm-clinic/index.html', import.meta.url), 'utf8');
 const combos = [];
 for (const reason of Object.keys(REASONS)) for (const been of ['new', 'back']) for (const nervous of [false, true]) for (const stepFree of [false, true]) combos.push({ reason, been, nervous, stepFree });
@@ -53,4 +53,27 @@ test('urgent help is in the header, the finder and the footer, and the page call
   assert.ok((page.match(/NHS 111/g) || []).length >= 3);
   assert.match(page, /href="tel:999"/);
   assert.doesNotMatch(page, /(?:src|href)=["']https?:|fetch\(/);
+});
+
+const money = (p) => (p ? `£${p}` : 'No charge');
+test('the words on the page say what the logic says', () => {
+  for (const s of STEPS) assert.ok(page.includes(`<span>${s.min} minutes</span><span>${money(s.price)}</span>`), s.id);
+  for (const [id, a] of Object.entries(APPOINTMENTS))
+    assert.match(page, new RegExp(`<tr data-id="${id}">.*${a.name}</label></th><td>${a.min}</td><td>${money(a.price)}</td></tr>`), id);
+  assert.equal(total().min, 40, 'the sand timer frames cover 40 minutes in steps of 5');
+  for (const s of STEPS) assert.equal(s.min % 5, 0);
+});
+
+test('every set of ticks adds up, with one kind of check-up at most', () => {
+  const ids = Object.keys(APPOINTMENTS);
+  for (let mask = 0; mask < 1 << ids.length; mask++) {
+    const picked = ids.reduce((list, id, i) => (mask & (1 << i) ? tick(list, id, true) : list), []);
+    assert.ok(picked.filter((id) => CHECKUPS.includes(id)).length <= 1);
+    const q = quote(picked);
+    assert.equal(q.min, q.lines.reduce((t, l) => t + l.min, 0));
+    const clean = q.lines.find((l) => l.id === 'clean');
+    if (clean) assert.equal(clean.price, picked.some((id) => CHECKUPS.includes(id)) ? 44 : 58);
+  }
+  assert.deepEqual([quote(['first', 'clean']).min, quote(['first', 'clean']).price], [total().min, total().price]);
+  assert.deepEqual(tick(['first', 'clean'], 'clean', false), ['first']);
 });

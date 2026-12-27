@@ -63,5 +63,19 @@
     return out;
   }
 
-  root.Clinic = { STEPS, total, REASONS, APPOINTMENTS, find, slots };
+  // The price card: tick what you want. One kind of check-up at a time; a clean done with a check-up is shorter.
+  const CHECKUPS = ['first', 'checkup', 'child'];
+  const CLEAN_ADDED = { min: 15, price: 44 };
+  const tick = (ids, id, on) => {
+    const next = ids.filter((x) => x !== id && !(on && CHECKUPS.includes(id) && CHECKUPS.includes(x)));
+    return on ? [...next, id] : next;
+  };
+  function quote(ids) {
+    const chosen = Object.keys(APPOINTMENTS).filter((id) => ids.includes(id));
+    const withCheckup = chosen.some((id) => CHECKUPS.includes(id));
+    const lines = chosen.map((id) => ({ id, ...APPOINTMENTS[id], ...(id === 'clean' && withCheckup ? CLEAN_ADDED : {}) }));
+    return { lines, min: lines.reduce((t, l) => t + l.min, 0), price: lines.reduce((t, l) => t + l.price, 0) };
+  }
+
+  root.Clinic = { STEPS, total, REASONS, APPOINTMENTS, CHECKUPS, find, slots, tick, quote };
 })(typeof window === 'undefined' ? globalThis : window);

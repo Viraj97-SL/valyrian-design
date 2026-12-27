@@ -1,5 +1,5 @@
 """Pictures for calm-clinic. Run with Blender as a module (bpy 5.3):
-   python scene.py --shot hero|heroP|tray|trayP|timer --w 1600 --h 1000 --spp 160 --out out.png
+   python scene.py --shot hero|heroP|tray0..tray4|sand0..sand8|timer|door|pencil --w 1600 --h 1000 --spp 160 --out out.png
 Units are metres at real size, so the depth of field behaves like a real lens."""
 import bpy, bmesh, math, sys, random
 from mathutils import Vector, Matrix
@@ -104,8 +104,8 @@ def clear(name, ior, tint=(1, 1, 1), rough=0.0):
     t.links.new(tr.outputs[0], mx.inputs[2]); t.links.new(mx.outputs[0], out.inputs[0])
     return m
 
-steel = vary(mat('steel', (.56, .57, .58), .28, 1), 260, .2, .36, (.12, 1, 1))
-satin = vary(mat('satin', (.6, .61, .62), .38, 1), 900, .32, .46)
+steel = vary(mat('steel', (.6, .615, .625), .24, 1), 2600, .22, .27, (.02, 1, 1))
+satin = vary(mat('satin', (.62, .63, .64), .32, 1), 1800, .29, .36, (.05, 1, 1))
 chrome = mat('chrome', (.8, .81, .82), .08, 1)
 silvering = mat('silvering', (.93, .94, .95), .01, 1)
 paper = mat('paper', lin('8cc7bb'), .86)
@@ -148,7 +148,6 @@ def plane(z, size, m):
     bm = bmesh.new(); s = size / 2
     bm.faces.new([bm.verts.new(p) for p in ((-s, -s, z), (s, -s, z), (s, s, z), (-s, s, z))])
     return mesh('plane', bm, m)
-plane(0, 6, top)
 
 TW, TH = .30, .21
 def tray(parent):
@@ -216,25 +215,56 @@ def tumbler(loc, level=.062):
     r = lambda z: .02885 + (z - .012) * (.0329 - .0288) / .084
     lathe('water', [(.001, .0094), (.027, .0097), (r(.013), .013), (r(level), level), (r(level) - .0012, level - .0006), (.001, level - .0006)], water, 96, 40, parent=e)
 
-def timer(loc, rz=0):
-    e = empty('timer', loc, rz); R = .0225
+def spline2(P, steps=10):
+    """Catmull-Rom through (r, z) points."""
+    P = [P[0]] + P + [P[-1]]
+    return [tuple(.5 * (2 * P[i][k] + (P[i + 1][k] - P[i - 1][k]) * t + (2 * P[i - 1][k] - 5 * P[i][k] + 4 * P[i + 1][k] - P[i + 2][k]) * t * t + (3 * P[i][k] - P[i - 1][k] - 3 * P[i + 1][k] + P[i + 2][k]) * t ** 3) for k in (0, 1))
+            for i in range(1, len(P) - 2) for t in (j / steps for j in range(steps))] + [P[-1]]
+R = .0225
+LOWER = [(.008, .009), (.017, .0105), (R, .02), (R, .030), (.019, .040), (.008, .0505), (.0032, .055), (.0029, .058)]
+OUTER = spline2(LOWER + [(r, .116 - z) for r, z in LOWER[::-1]])
+def inner(z):
+    for (r0, z0), (r1, z1) in zip(OUTER, OUTER[1:]):
+        if z0 <= z <= z1 and z1 > z0: return r0 + (r1 - r0) * (z - z0) / (z1 - z0) - .0011
+    return R - .0011
+SLOPE = .55
+def pile(h, floor, sign, top):
+    """Profile and volume of sand whose surface is z = h + sign * SLOPE * r, resting on `floor` inside the glass."""
+    zs = [floor + (top - floor) * i / 240 for i in range(241)]
+    wall = []
+    for z in zs:
+        if z > h + sign * SLOPE * inner(z): break
+        wall.append((inner(z), z))
+    if not wall: return None, 0
+    edge = wall[-1][0]
+    surf = [(r, h + sign * SLOPE * r) for r in (max(edge * (1 - i / 40), .0002) for i in range(41))]
+    vol = sum(3.14159 * ((a[0] + b[0]) / 2) ** 2 * (b[1] - a[1]) for a, b in zip(wall, wall[1:]))
+    vol += sum(3.14159 * ((a[0] + b[0]) / 2) ** 2 * (b[1] - a[1]) for a, b in zip([wall[-1]] + surf, surf))
+    return [(.0002, floor)] + wall + surf, vol
+def fill(share_v, floor, sign, top):
+    lo, hi = floor - .03, top + .03
+    for _ in range(40):
+        mid = (lo + hi) / 2
+        if pile(mid, floor, sign, top)[1] < share_v: lo = mid
+        else: hi = mid
+    return pile(hi, floor, sign, top)[0]
+V = 1.0e-5 * 1.9
+
+def timer(loc, rz=0, left=.62):
+    """`left` is the share of the sand still in the top bulb."""
+    e = empty('timer', loc, rz)
     for z0, z1 in ((0, .009), (.107, .116)):
-        lathe('cap', [(.001, z0), (.031, z0), (.0325, z0 + .0015), (.0325, z1 - .0015), (.031, z1), (.001, z1)], oak, 72, 35, parent=e)
+        lathe('cap', [(.001, z0), (.031, z0), (.0325, z0 + .0015), (.0325, z1 - .0015), (.031, z1), (.001, z1)], oak, 96, 35, parent=e)
     for k in range(3):
         a = 2 * math.pi * k / 3 + .5
         lathe('post', [(.0024, .008), (.0024, .108)], satin, 20, parent=e).location = (.027 * math.cos(a), .027 * math.sin(a), 0)
-    outer = [(.008, .009), (.017, .0105), (R, .02), (R, .030), (.019, .040), (.008, .0505), (.0032, .055), (.0029, .058)]
-    outer += [(r, .116 - z) for r, z in outer[::-1]]
-    P = [outer[0]] + outer + [outer[-1]]
-    outer = [tuple(.5 * (2 * P[i][k] + (P[i + 1][k] - P[i - 1][k]) * t + (2 * P[i - 1][k] - 5 * P[i][k] + 4 * P[i + 1][k] - P[i + 2][k]) * t * t + (3 * P[i][k] - P[i - 1][k] - 3 * P[i + 1][k] + P[i + 2][k]) * t ** 3) for k in (0, 1))
-             for i in range(1, len(P) - 2) for t in (0, .25, .5, .75)] + [outer[-1]]
-    inner = [(r - .0008, min(max(z, .0098), .1062)) for r, z in outer]
-    lathe('bulbs', outer + inner[::-1] + outer[:1], glass, 96, 50, (False, False), e)
-    lathe('sandlow', [(.001, .0103), (.0166, .0112), (.0214, .019), (.0214, .0215), (.016, .0265), (.009, .0325), (.001, .0385)], sand, 80, 50, parent=e)
-    lathe('sandhigh', [(.0026, .0605), (.0075, .065), (.0150, .0725), (.0180, .0775), (.012, .0772), (.006, .0752), (.001, .072)], sand, 80, 50, parent=e)
-    lathe('stream', [(.0007, .037), (.0009, .061)], sand, 12, parent=e)
+    ins = [(r - .0008, min(max(z, .0098), .1062)) for r, z in OUTER]
+    lathe('bulbs', OUTER + ins[::-1] + OUTER[:1], glass, 128, 60, (False, False), e)
+    if left < .999: lathe('sandlow', fill(V * (1 - left), .0101, -1, .056), sand, 128, 80, parent=e)
+    if left > .001: lathe('sandhigh', fill(V * left, .0592, 1, .105), sand, 128, 80, parent=e)
+    if .001 < left < .999: lathe('stream', [(.00045, .016), (.0006, .0605)], sand, 12, parent=e)
 
-def card(loc, rz):
+def card(loc, rz, lines=True):
     """The plan you agree before anything is done: a printed card and a pencil."""
     e = empty('card', loc, rz)
     mesh('card', loft([rrect(.066, .086, .0025, 0), rrect(.066, .086, .0025, .0007)]), cardstock, 30, e)
@@ -242,7 +272,7 @@ def card(loc, rz):
         mesh('rule', loft([rrect(x1 - x0, t, t / 2.2, .00072, 3), rrect(x1 - x0, t, t / 2.2, .00078, 3)]), m, 30, e).location.x = (x0 + x1) / 2
         e.children[-1].location.y = y
     stripe(.030, -.025, .006, .0042, inked)
-    for i, y in enumerate((.014, .003, -.008, -.019)):
+    for i, y in enumerate((.014, .003, -.008, -.019) if lines else ()):
         stripe(y, -.025, (.004, .010, -.002, .007)[i], .0016, faint); stripe(y, .016, .025, .0016, faint)
     stripe(-.028, -.025, .025, .0006, inked); stripe(-.035, .012, .025, .0028, inked)
 
@@ -261,29 +291,101 @@ def pencil(loc, rz):
     mesh('lead', loft([hexring(.053, .0011), hexring(.0572, .00008)]), graphite, 30, e)
 
 # ---------- the set ----------
-T = empty('setT', (0, 0, 0))
-tray(T)
 Z = .0038
-def place(o, *a): o(*a)
+LIFT = None   # the group raised for this step
+def group(name):
+    return empty(name, (0, 0, 0))
+def into(g, fn, *a):
+    before = set(sc.collection.objects)
+    fn(*a)
+    for o in set(sc.collection.objects) - before:
+        if o.parent is None: o.parent = g
+def table():
+    plane(0, 6, top)
 if SHOT.startswith('tray'):
-    # The visit in order, left to right: talk (timer), look (mirror), count (probe), clean (paste, cotton).
-    if SHOT == 'trayP':
-        pass
-    mirror((-.022, .052, Z + .0032), 0)
-    probe((-.022, .019, Z + .0036), 0)
-    tweezers((-.032, -.016, Z + .0022), 0)
-    dish((-.078, -.055, Z))
-    for i, (x, y, a) in enumerate(((-.022, -.052, 86), (-.007, -.053, 92), (.008, -.052, 89))): roll((x, y, Z + .0052), a)
-    card((.082, -.003, Z), -3)
-    pencil((.121, -.012, Z + .0036), 92)
-else:
-    mirror((-.012, .03, Z + .0032), 14)
-    probe((-.004, -.002, Z + .0036), 8)
-    tweezers((.006, -.038, Z + .0022), 4)
-    dish((.098, .032, Z))
-    roll((.104, -.022, Z + .0052), 68); roll((.119, -.026, Z + .0052), 76); roll((.111, -.048, Z + .0052), 14)
-    tumbler((-.07, .148, 0))
+    table(); tray(empty('t'))
+    G_ = {k: group(k) for k in ('look', 'check', 'clean', 'plan')}
+    into(G_['look'], mirror, (-.022, .052, Z + .0032), 0)
+    into(G_['check'], probe, (-.022, .019, Z + .0036), 0)
+    into(G_['clean'], tweezers, (-.032, -.016, Z + .0022), 0)
+    into(G_['clean'], dish, (-.078, -.055, Z))
+    for x, a in ((-.022, 86), (-.007, 93), (.008, 89)): into(G_['clean'], roll, (x, -.053, Z + .0052), a)
+    into(G_['plan'], card, (.082, -.003, Z), -3)
+    into(G_['plan'], pencil, (.121, -.012, Z + .0036), 92)
+    LIFT = (None, 'look', 'check', 'clean', 'plan')[int(SHOT[4])]
+    if LIFT: G_[LIFT].location.z = .022
+elif SHOT.startswith('hero'):
+    table()
+    tray(empty('t', (.02, -.012, 0), -7))
+    mirror((-.022, -.058, Z + .0032), 12)
+    card((.075, .004, Z), -10)
+    pencil((.122, -.012, Z + .0036), 80)
+    tumbler((-.062, .148, 0))
+    timer((.082, .148, 0), 20)
+elif SHOT == 'timer':
+    table()
+    tray(empty('t', (.02, -.02, 0), 0))
     timer((.085, .142, 0), 20)
+elif SHOT.startswith('sand'):
+    timer((0, 0, 0), 24, 1 - int(SHOT[4:]) / 8)
+    pl = plane(0, 1, top); pl.is_shadow_catcher = True
+elif SHOT == 'pencil':
+    pencil((0, 0, .0036), 0)
+    pl = plane(0, 1, top); pl.is_shadow_catcher = True
+elif SHOT == 'door':
+    plaster = mat('plaster', lin('e3e6df'), .92)
+    t_, _ = nodes(plaster); bump(plaster, noise(t_, 45, 9), .25, .006)
+    painted = vary(mat('painted', lin('1c5f58'), .38), 9, .32, .46)
+    stone = mat('stone', lin('b9b5aa'), .8)
+    t_, b_ = nodes(stone); ramp = t_.nodes.new('ShaderNodeValToRGB'); t_.links.new(noise(t_, 60, 8), ramp.inputs[0])
+    ramp.color_ramp.elements[0].position = .38; ramp.color_ramp.elements[0].color = (*lin('9d998f'), 1); ramp.color_ramp.elements[1].position = .62; ramp.color_ramp.elements[1].color = (*lin('c9c5ba'), 1)
+    t_.links.new(ramp.outputs[0], b_.inputs['Base Color']); bump(stone, noise(t_, 90, 9), .3, .004)
+    mortar = mat('mortar', lin('8c897f'), .95)
+    mattex = mat('doormat', lin('57524a'), 1.0)
+    t_, _ = nodes(mattex); bump(mattex, noise(t_, 260, 3), 1, .012)
+    brass = vary(mat('brass', lin('d8b06a'), .25, 1), 30, .2, .34)
+    frost = clear('frost', 1.45, (.9, .97, .96), .32)
+    room = mat('room', lin('d9d2c3'), .9)
+    def box(x0, x1, y0, y1, z0, z1, m, bev=.004):
+        bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1)
+        for v in bm.verts: v.co = Vector(((x0 + x1) / 2 + v.co.x * (x1 - x0), (y0 + y1) / 2 + v.co.y * (y1 - y0), (z0 + z1) / 2 + v.co.z * (z1 - z0)))
+        o = mesh('box', bm, m, 30)
+        md = o.modifiers.new('bv', 'BEVEL'); md.width = bev; md.segments = 3
+        return o
+    # wall with a doorway from x -0.55 to 0.55, 2.25 high
+    box(-4, -.62, 0, .24, 0, 3.4, plaster); box(.62, 4, 0, .24, 0, 3.4, plaster); box(-.62, .62, 0, .24, 2.32, 3.4, plaster)
+    for x0, x1 in ((-.62, -.54), (.54, .62)): box(x0, x1, .02, .2, 0, 2.32, painted)
+    box(-.54, .54, .02, .2, 2.24, 2.32, painted)
+    # the door: a frame of painted wood round a tall frosted pane
+    box(-.536, -.38, .08, .13, .008, 2.235, painted); box(.38, .536, .08, .13, .008, 2.235, painted)
+    box(-.38, .38, .08, .13, .008, .30, painted); box(-.38, .38, .08, .13, 2.07, 2.235, painted)
+    box(-.38, .38, .102, .112, .30, 2.07, frost, .001)
+    box(-.7, .7, .9, .94, 0, 2.6, room)
+    for z in (.82, 1.36): box(.395, .425, .02, .085, z - .012, z + .012, brass)
+    lathe('pull', [(.001, .76), (.019, .765), (.019, 1.415), (.001, 1.42)], brass, 40).location = (.41, .015, 0)
+    # number and a small sandglass mark on the wall
+    cu = bpy.data.curves.new('n', 'FONT'); cu.body = '3'; cu.size = .24; cu.extrude = .008; cu.bevel_depth = .0015; cu.align_x = 'CENTER'
+    n3 = link(bpy.data.objects.new('n', cu)); n3.location = (.9, -.012, 1.52); n3.rotation_euler.x = math.pi / 2; cu.materials.append(brass)
+    # paving flush with the threshold: no step
+    box(-4, 4, -3, .24, -.2, -.012, mortar, 0)
+    random.seed(3)
+    for row in range(7):
+        y1 = -row * .42 + .02; x = -3.6 + (row % 2) * .34
+        while x < 3.6:
+            if row == 0 and -.68 < x + .34 < .68: x += .68; continue
+            box(x + .004, x + .676, y1 - .415, y1 - .004, -.05, 0 + random.uniform(-.0012, .0012), stone, .006); x += .68
+    box(-.876, .476, -.40, .235, -.05, .001, stone, .004)
+    box(-.46, .46, -.36, -.04, 0, .007, mattex, .003)
+    # a slatted bench to the left and a plain pot of grasses to the right
+    for k in range(4): box(-1.95, -.92, -.40 + k * .085, -.33 + k * .085, .43, .47, oak, .008)
+    for x in (-1.85, -1.04): box(x, x + .045, -.38, -.09, 0, .43, satin, .008)
+    lathe('pot', [(.001, 0), (.13, .002), (.19, .34), (.195, .37), (.175, .37), (.165, .33), (.001, .32)], porcelain, 80).location = (1.3, -.22, 0)
+    leaf = mat('leaf', lin('5f7d55'), .6, Subsurface_Weight=.3, Subsurface_Scale=.01)
+    for i in range(520):
+        a = random.uniform(0, 6.283); rr = random.random() ** .5 * .12; lean = random.uniform(.05, .34); h = random.uniform(.3, .72)
+        p0 = Vector((1.3 + rr * math.cos(a), -.22 + rr * math.sin(a), .33)); d = Vector((math.cos(a), math.sin(a), 0))
+        pts = bez(p0, p0 + Vector((0, 0, h * .5)), p0 + d * lean * .4 + Vector((0, 0, h)), p0 + d * lean + Vector((0, 0, h * .92)), 9)
+        tube('blade', pts, [.0026 * (1 - j / 9) + .0003 for j in range(9)], leaf, 5)
 
 # ---------- light ----------
 def area(loc, target, sx, sy, power, col=(1, 1, 1)):
@@ -292,25 +394,32 @@ def area(loc, target, sx, sy, power, col=(1, 1, 1)):
     return o
 sun = bpy.data.lights.new('sun', 'SUN'); sun.energy = 4.6; sun.angle = math.radians(1.6); sun.color = (1, .86, .66)
 so = link(bpy.data.objects.new('sun', sun)); SUNDIR = Vector((-.55, .42, .72)).normalized(); so.rotation_euler = SUNDIR.to_track_quat('Z', 'Y').to_euler()
-# a window frame out of shot throws two soft bars across the far worktop
-blocker = mat('blk', (0, 0, 0), 1)
-def bar(at, width, length, rz):
-    mid = Vector(at) + SUNDIR * 1.4
-    bm = bmesh.new(); ax = Vector((math.cos(rz), math.sin(rz), 0)); ay = Vector((-ax.y, ax.x, 0))
-    bm.faces.new([bm.verts.new(mid + ax * sx * length / 2 + ay * sy * width / 2) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
-    o = mesh('bar', bm, blocker); o.visible_camera = False; o.visible_glossy = False; o.visible_diffuse = False
-bar((-.30, .06, 0), .03, 1.6, math.radians(58))
-bar((-.36, -.09, 0), .075, 1.6, math.radians(58))
-bar((-.20, .30, 0), .085, 1.6, math.radians(58))
-area((-.7, -.15, .45), (0, 0, 0), .5, .7, 2.0, (.9, .96, 1))
-area((.15, .65, .5), (0, 0, 0), .9, .25, 4.0, (.93, .97, 1))
-area((.6, -.25, .3), (0, 0, 0), .08, .6, 1.2)
-area((0, -.1, .9), (0, 0, 0), .7, .5, 1.6, (1, .98, .95))
+if SHOT.startswith(('hero', 'tray', 'timer')):
+    blocker = mat('blk', (0, 0, 0), 1)
+    def bar(at, width, length, rz):
+        mid = Vector(at) + SUNDIR * 1.4
+        bm = bmesh.new(); ax = Vector((math.cos(rz), math.sin(rz), 0)); ay = Vector((-ax.y, ax.x, 0))
+        bm.faces.new([bm.verts.new(mid + ax * sx * length / 2 + ay * sy * width / 2) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
+        o = mesh('bar', bm, blocker); o.visible_camera = False; o.visible_glossy = False; o.visible_diffuse = False
+    bar((-.30, .06, 0), .03, 1.6, math.radians(58))
+    bar((-.36, -.09, 0), .075, 1.6, math.radians(58))
+    bar((-.22, .31, 0), .07, 1.6, math.radians(58))
+lights = [sun]
+if SHOT == 'door':
+    SUNDIR = Vector((-.5, -.62, .6)).normalized(); so.rotation_euler = SUNDIR.to_track_quat('Z', 'Y').to_euler()
+    sun.energy = 3.6; sun.angle = math.radians(.8)
+    area((0, .55, 1.4), (0, 0, 1.2), .8, 1.6, 14, (1, .9, .74))
+    area((2.5, -2.0, 1.8), (0, 0, 1), 1.5, 1.5, 18, (.9, .96, 1))
+else:
+    lights += [area((-.7, -.15, .45), (0, 0, 0), .5, .7, 2.0, (.9, .96, 1)), area((.15, .65, .5), (0, 0, 0), .9, .25, 4.0, (.93, .97, 1)),
+               area((.6, -.25, .3), (0, 0, 0), .08, .6, 1.2), area((0, -.1, .9), (0, 0, 0), .7, .5, 1.6, (1, .98, .95))]
+if SHOT.startswith('tray'):
+    # seen only in polished surfaces: gives the small mirror something bright to show
+    card_ = area((-.185, .14, .55), (-.052, .064, 0), .2, .2, .32, (.95, .98, 1)); card_.visible_diffuse = False
 wd = bpy.data.worlds.new('w'); sc.world = wd; wd.use_nodes = True
-bg = wd.node_tree.nodes['Background']; bg.inputs[0].default_value = (*lin('cfdcda'), 1); bg.inputs[1].default_value = .36
-
+bg = wd.node_tree.nodes['Background']; bg.inputs[0].default_value = (*lin('cfdcda'), 1); bg.inputs[1].default_value = .7 if SHOT == 'door' else .36
 # ---------- camera ----------
-if SHOT.startswith('tray'): sc.view_settings.exposure = -.2
+if SHOT.startswith('tray'): sc.view_settings.exposure = -.25
 cam = bpy.data.cameras.new('c'); co = link(bpy.data.objects.new('c', cam)); sc.camera = co; cam.sensor_width = 36; cam.clip_start = .01
 def look(target, azim, elev, dist, lens, fstop, focus=None, shift=(0, 0)):
     t = Vector(target); a, e = math.radians(azim), math.radians(elev)
@@ -320,15 +429,37 @@ def look(target, azim, elev, dist, lens, fstop, focus=None, shift=(0, 0)):
     cam.dof.use_dof = True; cam.dof.aperture_fstop = fstop
     cam.dof.focus_distance = (Vector(focus) - co.location).length if focus else dist
 if SHOT == 'hero':
-    look((.008, .045, .02), -12, 35, .95, 70, 4.0, (.0, -.005, .006), (-.135, .006))
+    look((.022, .05, .025), -10, 33, .99, 70, 4.0, (.05, .01, .006), (-.222, .01))
 elif SHOT == 'heroP':
-    look((.01, .06, .02), -8, 46, 1.08, 65, 4.5, (.0, -.005, .006), (0, .155))
-elif SHOT == 'tray':
+    look((.03, .055, .035), -6, 36, .93, 70, 4.5, (.06, .02, .01))
+elif SHOT.startswith('tray'):
     look((0, 0, 0), 0, 89.9, .86, 85, 8)
-elif SHOT == 'trayP':
-    look((0, 0, 0), 90, 89.9, .90, 85, 8)
 elif SHOT == 'timer':
     look((.085, .142, .056), -20, 9, .40, 85, 3.2, (.085, .12, .05), (-.16, 0))
+elif SHOT.startswith('sand'):
+    SUNDIR = Vector((-.3, -.25, .92)).normalized(); so.rotation_euler = SUNDIR.to_track_quat('Z', 'Y').to_euler()
+    look((.004, 0, .058), 0, 9, .42, 85, 11)
+    sc.render.film_transparent = True; c.film_transparent_glass = True
+elif SHOT == 'pencil':
+    sun.angle = math.radians(40); sun.energy = 2.2
+    look((0, 0, 0), 0, 89.9, .30, 85, 11)
+    sc.render.film_transparent = True
+elif SHOT == 'door':
+    look((.02, 0, 1.05), -17, 11, 5.4, 52, 5.6, (.2, 0, 1.0))
+sc.render.image_settings.color_mode = 'RGBA' if sc.render.film_transparent else 'RGB'
 sc.render.image_settings.file_format = 'PNG'
 sc.render.filepath = OUT
 bpy.ops.render.render(write_still=True)
+
+if LIFT:
+    # Second pass: the rest of the tray dims, the thing in hand stays in the light. Boxes are metres on the tray.
+    from PIL import Image, ImageDraw, ImageEnhance, ImageFilter
+    l, r, b, t = {'look': (-.112, .066, .037, .072), 'check': (-.112, .040, .004, .037), 'clean': (-.112, .040, -.070, -.002), 'plan': (.043, .130, -.052, .048)}[LIFT]
+    fw, fh = .86 * 36 / 85, .86 * 36 / 85 * H / W
+    im = Image.open(OUT).convert('RGB')
+    mask = Image.new('L', im.size, 0)
+    ImageDraw.Draw(mask).rounded_rectangle(((.5 + l / fw) * W, (.5 - t / fh) * H, (.5 + r / fw) * W, (.5 - b / fh) * H), radius=W * .022, fill=255)
+    mask = mask.filter(ImageFilter.GaussianBlur(W * .009))
+    dim = ImageEnhance.Color(ImageEnhance.Brightness(im).enhance(.74)).enhance(.65)
+    Image.composite(ImageEnhance.Brightness(im).enhance(1.07), dim, mask).save(OUT)
+
