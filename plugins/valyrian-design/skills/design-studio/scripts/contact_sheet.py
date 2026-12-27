@@ -52,9 +52,10 @@ def cup(mat):
 
 
 def vase(mat):
-    prof = [(0, 0), (.028, 0), (.043, .020), (.045, .045), (.030, .072), (.017, .085), (.018, .100), (.021, .103),
-            (.015, .103), (.013, .086), (0, .08)]
-    return [st.wobble(st.lathe(prof, mat, bevel=.005), .00035, 40)]
+    body = st.spline([(.028, .001), (.040, .014), (.046, .040), (.039, .062), (.024, .078), (.017, .090), (.018, .100),
+                      (.021, .103)])
+    prof = [(0, 0)] + body + [(.015, .103), (.013, .086), (0, .08)]
+    return [st.wobble(st.lathe(prof, mat, bevel=.0015), .0003, 35)]
 
 
 def slab(mat):
@@ -113,7 +114,10 @@ def stack(mat):
 
 def candle(mat):
     prof = [(0, 0), (.031, 0), (.032, .070), (.029, .0745), (.024, .072), (.008, .067), (0, .0665)]
-    body = st.wobble(st.lathe(prof, mat, bevel=.0035), .0007, 70)
+    body = st.lathe(prof, mat, bevel=.0045)
+    for v in body.data.vertices:  # only the burnt rim is uneven; the moulded sides and foot stay true
+        if v.co.z > .06:
+            v.co.z += .0009 * math.sin(3 * math.atan2(v.co.y, v.co.x) + 1) * min(1, math.hypot(v.co.x, v.co.y) / .03)
     wick = st.tube([(0, 0, .066), (.001, 0, .074), (.004, 0, .079)], .0009, st.matte('#17120e', .9))
     return [body, wick]
 

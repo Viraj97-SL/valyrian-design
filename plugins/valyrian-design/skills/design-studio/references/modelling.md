@@ -43,7 +43,11 @@ Paper, labels, cloth, leather, leaves. `height(u, v)` returns metres. A little c
 
 ## Labels and print: `text(string, size, font=..., wrap=radius)`
 
-A label is a thin lathe band 0.3 mm outside the bottle, with the lettering wrapped 0.2 mm outside the band. Always pass a font file. Fonts in `design-library/fonts/` work. Keep sample copy generic.
+A label is a thin lathe band 0.3 mm outside the bottle, with the lettering wrapped 0.2 mm outside the band. The skill's serif is used unless you pass `font=` (.ttf, .otf or .woff2). Keep sample copy generic.
+
+## Loose goods: `heap`, `scoop`
+
+Tea, herbs, petals and shavings are `heap(centre, radius, height, materials)` with `dried()` materials: a mound, or `height=0` for strays. Inside a tin or jar, first put a dark lathe just under the top so the heap has a bed. `scoop(material, at, turn)` makes a measuring spoon. Coffee beans, pasta and fruit need their own shapes: model one well, then copy it with random turns, or ask for a photograph.
 
 ## Anything else
 

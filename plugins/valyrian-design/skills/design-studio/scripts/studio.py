@@ -19,8 +19,11 @@ import tempfile
 import bpy  # first: it provides bmesh and mathutils
 import bmesh
 import numpy as np
+from bpy_extras.object_utils import world_to_camera_view
 from mathutils import Vector, noise  # Vector is re-exported for scene scripts
+from mathutils.bvhtree import BVHTree
 
+FONT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets', 'fonts', 'besley.woff2')  # SIL OFL
 QUALITY = {'draft': (48, .05, .5), 'final': (128, .03, 1.0)}  # samples, noise threshold, size factor
 _state = {}
 
@@ -257,7 +260,9 @@ def tube(points, radius, material=None, name='tube', taper=None):
     bpy.data.curves.remove(curve)
     me.polygons.foreach_set('use_smooth', [True] * len(me.polygons))
     me.set_sharp_from_angle(angle=math.radians(50))
-    return _link_object(name, me)
+    obj = _link_object(name, me)
+    obj['studio'] = 'tube'
+    return obj
 
 
 def sheet(width, depth, material=None, at=(0, 0, 0), height=None, thickness=.0004, cuts=160, name='sheet'):
@@ -280,6 +285,7 @@ def sheet(width, depth, material=None, at=(0, 0, 0), height=None, thickness=.000
     if sum(p.normal.z for p in obj.data.polygons) < 0:
         obj.data.flip_normals()  # thickness must grow upwards, or the floor shows through
     obj.location = at
+    obj['studio'] = 'sheet'
     if thickness:
         mod = obj.modifiers.new('solid', 'SOLIDIFY')
         mod.thickness, mod.offset = thickness, 1
@@ -317,6 +323,7 @@ def scatter(centre, spread, count=60, size=(.0004, .0016), material=None, seed=3
         obj.location = (centre[0] + rng.gauss(0, spread), centre[1] + rng.gauss(0, spread), centre[2] + s * flat * .6)
         obj.scale = (s, s * rng.uniform(.5, 1.2), s * flat)
         obj.rotation_euler.z = rng.uniform(0, 6.3)
+        obj['studio'] = 'grit'
         out.append(obj)
     return out
 
@@ -326,15 +333,14 @@ def text(string, size, material=None, at=(0, 0, 0), font=None, wrap=0.0, flat=Fa
     """Lettering as real geometry: labels, engraving, stationery. `size` is the letter size in metres.
 
     It stands upright facing the camera, or lies on a table with flat=True. wrap=radius bends
-    it round a bottle of that radius (`at` is then the axis of the bottle). Always pass a
-    `font` file (.ttf, .otf or .woff2): the built-in type looks like a default.
+    it round a bottle of that radius (`at` is then the axis of the bottle). `font` is a
+    .ttf, .otf or .woff2 file; left out, it is the serif that comes with this skill.
     """
     curve = bpy.data.curves.new(name, 'FONT')
     curve.body, curve.size, curve.extrude = string, size, depth
     curve.align_x, curve.align_y = 'CENTER', 'CENTER'
     curve.space_character = spacing
-    if font:
-        curve.font = bpy.data.fonts.load(os.path.abspath(font), check_existing=True)
+    curve.font = bpy.data.fonts.load(os.path.abspath(font or FONT), check_existing=True)
     temp = _link_object(name, curve)
     me = bpy.data.meshes.new_from_object(temp.evaluated_get(bpy.context.evaluated_depsgraph_get()))
     bpy.data.objects.remove(temp)
@@ -355,10 +361,98 @@ def text(string, size, material=None, at=(0, 0, 0), font=None, wrap=0.0, flat=Fa
     if material:
         me.materials.append(material)
     obj = _link_object(name, me)
+    obj['studio'] = 'text'
     obj.location = at
     if not wrap and not flat:
         obj.rotation_euler.x = math.pi / 2
     return obj
+
+
+# ---------------------------------------------------------------- loose goods
+
+def dried(tint='#3a2414', other='#1b120b'):
+    """For heap(): matt dried leaf or husk, each piece a little different from its neighbour."""
+    g = Nodes('dried')
+    info = g.node('ObjectInfo').outputs['Random']
+    g.set(Base_Color=g.ramp(info, [(0, tint), (1, other)]), Roughness=.55, Specular_IOR_Level=.35)
+    g.bump(g.noise(g.coords((1, 6, 6)), 500, 3), .00025, .8)
+    return g.mat
+
+
+def _leaf(rng, material, size):
+    """One twisted, tapered, rolled strip, as a mesh to be shared by many objects."""
+    length, width = rng.uniform(*size), rng.uniform(.0009, .0019)
+    twist, bend, curl, phase = rng.uniform(1.5, 6), rng.uniform(-.28, .28), rng.uniform(-.14, .14), rng.uniform(0, 6.3)
+    n, m = 16, 8
+    verts, faces = [], []
+    for a in range(n + 1):
+        t = a / n
+        w = width * math.sin(math.pi * (t * .94 + .03)) ** .6 * (1 + .3 * math.sin(t * 17 + phase))
+        cy = bend * length * (t - .5) ** 2 * 4 + .0006 * math.sin(t * 9 + phase)
+        cz = curl * length * math.sin(t * math.pi * 1.7) + .0004 * math.sin(t * 13 + 2 * phase)
+        for b in range(m):
+            angle = twist * t + b / (m - 1) * math.pi * 1.7
+            r = w * (.75 + .35 * rng.random())
+            verts.append(((t - .5) * length, cy + math.cos(angle) * r, cz + math.sin(angle) * r * .8))
+    for a in range(n):
+        for b in range(m - 1):
+            k = a * m + b
+            faces.append((k, k + 1, k + m + 1, k + m))
+    obj = mesh('leaf', verts, faces, material, smooth=55)
+    me = obj.data
+    bpy.data.objects.remove(obj)
+    return me
+
+
+def heap(centre, radius, height, material=None, count=300, size=(.007, .016), tilt=.3, seed=5):
+    """Loose dry goods: tea, herbs, petals, shavings. A mound of `count` rolled leaves.
+
+    centre[2] is what the heap lies on; height=0 scatters them flat. `material` may be a list:
+    the first is common, the last rare (golden tips among dark leaf). Returns the leaves, so
+    they can go into the camera's subject. For crumbs and dust use scatter().
+    """
+    rng = random.Random(seed)
+    mats = list(material) if isinstance(material, (list, tuple)) else [material or dried()]
+    shares = [1] if len(mats) == 1 else [.95 * .7 ** i for i in range(len(mats) - 1)] + [.05]
+    meshes = [[_leaf(rng, m, size) for _ in range(8)] for m in mats]
+    out = []
+    for _ in range(count):
+        a, d = rng.uniform(0, 6.3), radius * rng.random() ** .6
+        top = height * max(0.0, 1 - (d / radius) ** 1.6)
+        obj = bpy.data.objects.new('leaf', rng.choice(rng.choices(meshes, shares)[0]))
+        bpy.context.scene.collection.objects.link(obj)
+        obj.location = (centre[0] + d * math.cos(a), centre[1] + d * math.sin(a),
+                        centre[2] + .0014 + top * rng.random() ** .45)
+        obj.rotation_euler = (rng.uniform(-3.1, 3.1), rng.gauss(0, tilt if height else .06), rng.uniform(0, 6.3))
+        obj.scale = (rng.uniform(.75, 1.15),) * 3
+        obj['studio'] = 'grit'
+        out.append(obj)
+    return out
+
+
+def scoop(material, at=(0, 0, 0), turn=0.0, length=.12):
+    """A measuring spoon lying on `at`, the handle pointing along +X before `turn` (degrees).
+
+    Returns [bowl, handle]. Fill it with heap((at[0], at[1], at[2] + .003), .016, .008, ...).
+    """
+    k = length / .12
+    a, b, depth, wall = .024 * k, .019 * k, .010 * k, .0022 * k
+    n, m = 14, 64
+    rings = [(math.sin(i / n * math.pi / 2), depth * (1 - math.cos(i / n * math.pi / 2))) for i in range(n + 1)]
+    rings += [(.985, depth + .0008 * k), (.93, depth + .0008 * k)]
+    rings += [(math.sin(i / n * math.pi / 2) * .9, wall + (depth - wall) * (1 - math.cos(i / n * math.pi / 2)))
+              for i in range(n, -1, -1)]
+    verts = [(a * max(r, .001) * math.cos(2 * math.pi * j / m), b * max(r, .001) * math.sin(2 * math.pi * j / m), z)
+             for r, z in rings for j in range(m)]
+    faces = [(i * m + j, i * m + (j + 1) % m, (i + 1) * m + (j + 1) % m, (i + 1) * m + j)
+             for i in range(len(rings) - 1) for j in range(m)]
+    bowl = mesh('scoop', verts, faces, material, smooth=50)
+    handle = tube([(a * .93, 0, .0085 * k), (.040 * k, 0, .0088 * k), (.068 * k, 0, .0062 * k), (.096 * k, 0, .0052 * k)],
+                  .0042 * k, material, taper=[1.0, .8, 1.0, 1.25], name='scoop-handle')
+    for obj in (bowl, handle):
+        obj.location = at
+        obj.rotation_euler.z = math.radians(turn)
+    return [bowl, handle]
 
 
 # ---------------------------------------------------------------- node building
@@ -813,12 +907,19 @@ MATERIALS = ('brushed_metal polished_metal aged_metal clear_glass frosted_glass 
 
 # ---------------------------------------------------------------- backdrops
 
-def backdrop(kind='sweep', material='#cfc7bb', width=3.0, depth=1.6, wall=.35, radius=.18, height=1.4):
+def backdrop(kind='sweep', material='#cfc7bb', width=3.0, depth=1.6, wall=.35, radius=.18, height=1.4, ground=None):
     """'sweep' is a seamless paper roll, 'table' a surface with a wall behind, 'surface' a flat plane.
 
     `material` is a colour or a material. `wall` is the distance behind the origin where
-    the backdrop rises.
+    the backdrop rises. The ground goes under the lowest object made so far (z=0 when that
+    is within 2 mm, or when there is nothing yet), so call this after building the product.
+    `ground` sets the height yourself.
     """
+    if ground is None:
+        solid = _solids(kinds=('', 'tube', 'sheet'))
+        ground = min((min(p.z for p in bounds([o])) for o in solid), default=0.0)
+        if abs(ground) <= .002:
+            ground = 0.0
     mat = matte(material) if isinstance(material, (str, tuple)) else material
     profile = [(-depth, 0)]
     if kind == 'sweep':
@@ -840,9 +941,13 @@ def backdrop(kind='sweep', material='#cfc7bb', width=3.0, depth=1.6, wall=.35, r
         return mesh(name, verts, faces, mat, uvs, smooth=40)
 
     floor = strip(profile, 'backdrop')
+    floor['studio'] = 'ground'
+    floor.location.z = ground - .0002
     if kind == 'table':
-        strip([(wall, 0), (wall, height)], 'wall')
-    floor.location.z = -.0002
+        back = strip([(wall, 0), (wall, height)], 'wall')
+        back['studio'] = 'ground'
+        back.location.z = ground
+    _state['ground'] = floor
     return floor
 
 
@@ -976,6 +1081,7 @@ def _gobo(centre, reach, azimuth, elevation, distance, columns=2, rows=3):
         faces.append((n, n + 1, n + 2, n + 3))
     obj = mesh('window-frame', verts, faces, matte('#000000'))
     obj.visible_camera = obj.visible_glossy = obj.visible_transmission = obj.visible_diffuse = False
+    obj['studio'] = 'hidden'
     return obj
 
 
@@ -1103,6 +1209,92 @@ def frame(portrait=False):
     obj.data.dof.focus_distance = (point - obj.location).dot(-towards)
 
 
+# ---------------------------------------------------------------- checks
+
+def _solids(objects=None, kinds=('', 'tube', 'sheet', 'text')):
+    """The meshes a viewer can see, leaving out ground, grit and studio kit."""
+    bpy.context.view_layer.update()
+    return [o for o in (objects or bpy.context.scene.objects)
+            if o.type == 'MESH' and o.visible_camera and o.get('studio', '') in kinds]
+
+
+def _box(obj):
+    pts = bounds([obj])
+    return Vector(map(min, zip(*pts))), Vector(map(max, zip(*pts)))
+
+
+def _shrunk_tree(obj, graph, by=.0006):
+    """The object's surface pulled in by `by`, so that things which only touch do not count."""
+    ev = obj.evaluated_get(graph)
+    me = ev.to_mesh()
+    verts = [ev.matrix_world @ v.co for v in me.vertices]
+    low, high = _box(obj)
+    mid = (low + high) / 2
+    scale = [max(0.0, 1 - 2 * by / max(high[i] - low[i], 1e-6)) for i in range(3)]
+    verts = [Vector([mid[i] + (v[i] - mid[i]) * scale[i] for i in range(3)]) for v in verts]
+    faces = [list(p.vertices) for p in me.polygons]
+    ev.to_mesh_clear()
+    return BVHTree.FromPolygons(verts, faces)
+
+
+def check(objects=None):
+    """Look for placing mistakes and print a warning for each. render() calls this.
+
+    Finds things under the ground, floating, cutting into each other, or out of the frame.
+    Parts on one vertical axis (lids, liquid, collars, label bands) are taken to be one
+    product; lettering, sheets, rods and grit are not tested against each other. It is a
+    rough test: a warning asks you to look, and silence does not mean the picture is good.
+    """
+    solid = _solids(objects)
+    boxes = {o: _box(o) for o in solid}
+    every = {o: _box(o) for o in _solids()}
+    found = []
+    floor = _state.get('ground')
+    ground = floor.location.z + .0002 if floor else None
+    for o, (low, high) in boxes.items():
+        if ground is None or o.get('studio') == 'text':
+            continue
+        if low.z < ground - .001:
+            found.append(f'{o.name} is {1000 * (ground - low.z):.0f} mm under the ground')
+        elif low.z > ground + .002 and not any(
+                p is not o and pl.z < low.z - .0005 and
+                all(pl[i] <= high[i] + .002 and ph[i] >= low[i] - .002 for i in range(3))
+                for p, (pl, ph) in every.items()):
+            found.append(f'{o.name} floats {1000 * (low.z - ground):.0f} mm above the ground with nothing under it')
+    graph = bpy.context.evaluated_depsgraph_get()
+    plain = [o for o in solid if o.get('studio', '') == '']
+    trees = {}
+    for i, a in enumerate(plain):
+        for b in plain[i + 1:]:
+            (al, ah), (bl, bh) = boxes[a], boxes[b]
+            if any(al[k] >= bh[k] or bl[k] >= ah[k] for k in range(3)):
+                continue
+            if a.name.split('-')[0] == b.name.split('-')[0] == 'scoop':
+                continue
+            if math.hypot((al.x + ah.x - bl.x - bh.x) / 2, (al.y + ah.y - bl.y - bh.y) / 2) < .004:
+                continue
+            for o in (a, b):
+                if o not in trees:
+                    trees[o] = _shrunk_tree(o, graph)
+            if trees[a].overlap(trees[b]):
+                found.append(f'{a.name} cuts into {b.name}')
+    sc = bpy.context.scene
+    camera_state = _state.get('camera')
+    if sc.camera and camera_state:
+        subject = set(camera_state['subject'])
+        for o in solid:
+            seen = [world_to_camera_view(sc, sc.camera, p) for p in bounds([o])]
+            xs, ys = [p.x for p in seen], [p.y for p in seen]
+            low, high = boxes[o]
+            if (max(xs) < 0 or min(xs) > 1 or max(ys) < 0 or min(ys) > 1) and max(high - low) < .6:  # not a table top
+                found.append(f'{o.name} is out of the frame')
+            elif o in subject and (min(xs) < -.01 or max(xs) > 1.01 or min(ys) < -.01 or max(ys) > 1.01):
+                found.append(f'{o.name} is cut off by the edge of the frame')
+    for line in found:
+        print(f'studio warning: {line}', flush=True)
+    return found
+
+
 # ---------------------------------------------------------------- render
 
 def save_webp(pixels, path, quality=90, max_kb=None):
@@ -1166,6 +1358,7 @@ def render(path, phone=True, quality=90, max_kb=None, vignette=.22, grain=.008):
                 phone()
             if 'camera' in _state:
                 frame(portrait)
+                check()
             png = os.path.join(tmp, 'render.png')
             sc.render.filepath = png
             sc.render.image_settings.file_format = 'PNG'

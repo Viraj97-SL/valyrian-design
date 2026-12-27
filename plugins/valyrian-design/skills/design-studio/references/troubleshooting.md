@@ -12,6 +12,8 @@
 | Liquid has a silver gap round it | Air between liquid and glass | Make the liquid overlap the inner wall by 0.1 mm |
 | Amber liquid looks pink or peach | The tint lets too much blue through, or too little green | Use `st.AMBER`; change `density`, not the tint, to go deeper |
 | Silhouette shows flat facets or bands | A profile of straight lines, or too few `segments` | `spline()` for curves; raise `segments`; keep `wobble` under 0.5 mm on smooth bodies |
+| `studio warning:` in the output | Something is placed wrongly | Fix `at=`; parts that are meant to join should share a vertical axis, or ignore that line |
+| A part has vanished | It is below the ground | Call `backdrop` after building it, or pass `ground=` |
 | Object floats | It starts above the surface, or the light is too soft | Set the base to the surface height; lower the key; add a harder key for a contact shadow |
 | Object is sunk or has holes | It passes through the table | Raise it; keep `sheet` heights at zero or above |
 | Edges look like a diagram | No bevel | `bevel=` on `lathe` and `box`, `add_bevel` elsewhere |

@@ -35,6 +35,10 @@ See each one in `assets/swatches/light-<name>.webp`.
 - `phone_place=(.5, .38)` leaves room above on a phone.
 - A wide flat lay is tiny on a phone. Pass a function as `render(path, phone=stack)` that moves the groups into a column (see `assets/example-desk.py`).
 
+## Matching the page colour
+
+A rendered ground is never one flat colour, and AgX turns pale tints greyer: a `#eee3c9` backdrop can look grey-white. Choose a more saturated backdrop than the page, draft, and compare. Then set the section's background to the colour at the picture's edge, or fade the edge with a CSS `mask-image`. Do not expect a seamless join with a flat fill. A lower `vignette=` helps.
+
 ## Time on a 4-core machine
 
-A draft takes under a minute for most scenes. A 1600 by 1200 final with its phone version takes about five to ten minutes (measured on the three examples: 5 to 7). Glass, liquid and wax are the slow ones.
+Measured on 4 CPU cores: a simple draft takes under a minute, and one with hundreds of loose pieces 2 to 4 minutes. A 1600 by 1200 final with its phone version took 5 to 7 minutes alone, and 17 minutes for a busy scene while other renders ran. Glass, liquid and wax are the slow ones.

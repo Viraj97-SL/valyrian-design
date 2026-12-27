@@ -46,8 +46,8 @@ test('studio: the contact sheet renders every material', () => {
   for (const name of materials) assert.ok(sheet.includes(`    '${name}': (`), name);
 });
 
-test('studio: three short example scenes, each with landscape and phone pictures', () => {
-  assert.equal(examples.length, 3);
+test('studio: four short example scenes, each with landscape and phone pictures', () => {
+  assert.equal(examples.length, 4);
   for (const name of examples) {
     assert.ok(read(`assets/${name}`).trimEnd().split('\n').length < 80, `${name} is 80 lines or more`);
     const stem = join(STUDIO, 'assets', name.slice(0, -3));

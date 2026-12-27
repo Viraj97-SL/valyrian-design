@@ -22,19 +22,30 @@ Everything runs on the CPU. With a supported GPU, set `STUDIO_DEVICE=gpu` or pas
 
 ## A shot
 
+A tin with a printed label. Run this first, then change it into your product.
+
 ```python
 import sys; sys.path.insert(0, '<this skill>/scripts')
 import studio as st
 
-st.setup((1600, 1200), quality='draft')          # 'final' when it is right
-jar = st.lathe([(0, 0), (.04, 0), (.04, .07), (0, .07)], st.glazed_ceramic('#d8cdbb'), bevel=.006)
-st.backdrop('sweep', '#c9a78b')
-st.light('window', [jar])
-st.camera('product', [jar])
-st.render('jar.webp')                            # also writes jar-phone.webp
+
+st.setup((1600, 1200), quality='draft')                     # 'final' when it is right
+at = (0, 0, 0)                                              # place shapes with at=(x, y, z)
+tin = st.lathe([(0, 0), (.042, 0), (.042, .095), (0, .095)], st.painted_metal('#2f4f45', chips=.2), at=at)
+lid = st.lathe([(0, .0952), (.044, .0952), (.044, .112), (0, .112)], st.brushed_metal(), at=at)
+st.lathe([(.0423, .022), (.0423, .074)], st.paper(), at=at, bevel=0)           # the label: a thin band
+ink = st.matte('#2a211a', .7)
+st.text('ASSAM', .013, ink, at=(0, 0, .054), wrap=.0426)              # lettering wraps the band
+st.text('sample label, 100 g', .0046, ink, at=(0, 0, .037), wrap=.0426)
+st.backdrop('sweep', '#e6dcc6')                             # the ground goes under the lowest object
+st.light('window', [tin, lid])
+st.camera('product', [tin, lid])
+st.render('tin.webp')                                       # also writes tin-phone.webp
 ```
 
-Units are metres and Z is up. Build at real size: depth of field and grain depend on it.
+Lettering uses the serif in `assets/fonts/`; pass `font=` for the brand's own file. Units are metres and Z is up. Build at real size: depth of field and grain depend on it. Shapes stand on their `at` height (setting `.location` later works too). Call `backdrop` after building: the ground is put under the lowest object, or `ground=` sets it.
+
+`render` runs `st.check()` and prints `studio warning:` for anything under the ground, floating, cutting into another solid or out of the frame. Read them, then look at the picture.
 
 ## Work in this order
 
@@ -56,10 +67,12 @@ Units are metres and Z is up. Build at real size: depth of field and grain depen
 | Ceramic and stone | `glazed_ceramic`, `raw_ceramic`, `marble`, `concrete`, `plaster` |
 | Soft and organic | `timber` (oak, ash, walnut), `leather`, `linen`, `paper`, `wax`, `rubber` |
 | Shapes | `lathe`, `spline`, `box`, `tube`, `sheet`, `text`, `mesh`, `add_bevel` |
+| Loose goods | `heap` with `dried`, `scoop` |
 | Imperfection | `wobble`, `scatter`, `rounded`, `Nodes.smudges` |
 | `backdrop(kind, material)` | `sweep`, `table`, `surface` |
 | `camera(preset, subject)` | `product`, `hero`, `detail`, `table`, `top` |
 | `render(path, phone, max_kb)` | WebP, plus `-phone.webp` framed again for portrait |
+| `check(objects)` | Warnings about placing; `render` calls it |
 
 ## Swatches and examples
 
@@ -74,6 +87,7 @@ Units are metres and Z is up. Build at real size: depth of field and grain depen
 | `assets/example-ceramics.py` | Hard sun, stoneware, plaster, a stem for shadow |
 | `assets/example-apothecary.py` | Rim light, amber glass, oil, a printed label |
 | `assets/example-desk.py` | Flat lay, leather, paper, timber, linen, brass |
+| `assets/example-tea.py` | Open tin, loose leaf, scoop, room for a headline on cream |
 
 ## Rules
 
