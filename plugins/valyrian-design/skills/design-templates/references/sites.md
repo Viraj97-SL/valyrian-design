@@ -33,6 +33,21 @@ To make it yours:
 - Connect acknowledge and notes to a server with named users; here they are kept in the browser only
 - To rebuild the chart library: npm i echarts@6 esbuild, then esbuild vendor/echarts-entry.js --bundle --minify --format=esm --outfile=vendor/echarts.min.js
 
+## `developer-api`
+
+**Sortwell, a parcel-address API** (Developer tool: address cleaning and parcel routing (sample)). One request is followed down a miniature sorting machine: a crumpled handwritten label goes in and drops into a numbered pigeon-hole as a clean one.
+
+Use it for: A landing page and first docs page for an API, where the visitor can try a request and see what happens at each step.
+
+Sections: Request and machine; Quickstart with curl, JavaScript and Python; Parcel conveyor; Capabilities with live input and output; Latency distribution; Price calculator; 90 day status; Changelog.
+
+To make it yours:
+
+- Replace the made-up directory and parser in sortwell.js with calls to the real API, on a server that holds the key
+- Replace every sample price, latency figure and status day with measured data
+- Change the label design in site.js and the station names in scene.py to match the product's real steps
+- Re-render the machine with scene.py and run --pack so frames.js matches the pictures
+
 ## `engineer-portfolio`
 
 **The workbench: an engineer's portfolio** (Personal portfolio, AI and machine learning engineering). Each project is an instrument on a workbench in morning light, and one of them works: you move the gate on a sorting tray and the errors are counted again from the beads.
