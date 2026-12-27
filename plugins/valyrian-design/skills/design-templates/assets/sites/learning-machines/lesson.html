@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 1: thirteen dials | Thirteen Dials</title>
+<meta name="description" content="How a neural network learns, from zero: theory, a network you train in the page, and a question.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="lesson">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="bar">
+  <a class="name" href="index.html">Thirteen Dials</a>
+  <nav aria-label="Lesson"><a href="#problem">Problem</a><a href="#theory">Theory</a><a href="#bench">Experiment</a><a href="#question">Question</a></nav>
+</header>
+<main id="main">
+<section id="problem">
+<div class="col">
+<h1>Where does the line go when a line will not do?</h1>
+<p>A tray holds 80 beads. You are told where one sits and must say its colour without looking. The position is two numbers: <var>x</var><sub>1</sub>, how far right of the middle, and <var>x</var><sub>2</sub>, how far up. Both run from −1 to 1.</p>
+<p>You could write the rule yourself. Here we want a machine to find it from the examples alone. That is what <b>learning</b> means in this course.</p>
+</div>
+<figure><img src="images/tray.webp" srcset="images/tray-s.webp 720w, images/tray.webp 1440w" sizes="(max-width:1040px) 100vw, 1000px" width="1440" height="1080" loading="lazy" alt="The tray: blue beads gathered in the middle, red beads in a ring round the edge.">
+<figcaption>The examples. Blue in the middle, red round the edge. These are invented sample data.</figcaption></figure>
+</section>
+
+<section id="theory">
+<div class="col">
+<h2>1. One unit draws one line</h2>
+<p>The smallest part of a network is a <b>unit</b>. It multiplies each input by a number, adds one more number, and squashes the result.</p>
+<p class="eq"><span><var>z</var> = <var>w</var><sub>1</sub><var>x</var><sub>1</sub> + <var>w</var><sub>2</sub><var>x</var><sub>2</sub> + <var>b</var></span> <span><var>h</var> = tanh(<var>z</var>)</span></p>
+<table class="symbols"><tbody>
+<tr><th scope="row"><var>x</var><sub>1</sub>, <var>x</var><sub>2</sub></th><td>the inputs: the position of the bead</td></tr>
+<tr><th scope="row"><var>w</var><sub>1</sub>, <var>w</var><sub>2</sub></th><td>the <b>weights</b>: how much each input counts, and in which direction</td></tr>
+<tr><th scope="row"><var>b</var></th><td>the <b>bias</b>: moves the point where the unit changes its mind</td></tr>
+<tr><th scope="row"><var>z</var></th><td>the weighted sum</td></tr>
+<tr><th scope="row">tanh</th><td>a smooth step: near −1 for very negative <var>z</var>, 0 at 0, near 1 for very positive <var>z</var></td></tr>
+<tr><th scope="row"><var>h</var></th><td>what the unit says</td></tr>
+</tbody></table>
+<p><var>h</var> is 0 exactly where <var>z</var> is 0, and that place is a straight line across the tray. On one side the unit says yes, on the other no. A ring cannot be fenced off with one straight line.</p>
+
+<h2>2. Three lines make a fence</h2>
+<p>So we use three units, then one more that listens to all three. The three are called <b>hidden</b> units, because you never see them in the data.</p>
+<p class="eq"><span><var>h</var><sub><var>j</var></sub> = tanh(<var>w</var><sub><var>j</var>1</sub><var>x</var><sub>1</sub> + <var>w</var><sub><var>j</var>2</sub><var>x</var><sub>2</sub> + <var>b</var><sub><var>j</var></sub>)</span> <span><var>p</var> = σ(<var>v</var><sub>1</sub><var>h</var><sub>1</sub> + <var>v</var><sub>2</sub><var>h</var><sub>2</sub> + <var>v</var><sub>3</sub><var>h</var><sub>3</sub> + <var>c</var>)</span></p>
+<table class="symbols"><tbody>
+<tr><th scope="row"><var>j</var></th><td>which hidden unit: 1, 2 or 3</td></tr>
+<tr><th scope="row"><var>v</var><sub><var>j</var></sub></th><td>the weight the output gives to hidden unit <var>j</var></td></tr>
+<tr><th scope="row"><var>c</var></th><td>the output’s bias</td></tr>
+<tr><th scope="row">σ</th><td>the sigmoid, 1 / (1 + e<sup>−<var>z</var></sup>): it squashes any number into the range 0 to 1</td></tr>
+<tr><th scope="row"><var>p</var></th><td>the network’s answer: the chance that the bead is blue</td></tr>
+</tbody></table>
+<p>Count the numbers: six <var>w</var>, three <var>b</var>, three <var>v</var> and one <var>c</var>. Thirteen. Those are the dials. Learning changes them and nothing else.</p>
+
+<h2>3. One number for “how wrong”</h2>
+<p>To improve, the machine needs a score. For each bead we punish it by how little chance it gave to the right colour, then take the average. This is the <b>cross-entropy loss</b>.</p>
+<p class="eq"><span><var>L</var> = −(1/<var>N</var>) Σ [ <var>y</var> ln <var>p</var> + (1 − <var>y</var>) ln(1 − <var>p</var>) ]</span></p>
+<table class="symbols"><tbody>
+<tr><th scope="row"><var>L</var></th><td>the loss. Smaller is better. Guessing 0.5 for everything gives 0.69</td></tr>
+<tr><th scope="row"><var>N</var></th><td>the number of beads, 80</td></tr>
+<tr><th scope="row">Σ</th><td>add up over all the beads</td></tr>
+<tr><th scope="row"><var>y</var></th><td>the truth for one bead: 1 if blue, 0 if red</td></tr>
+<tr><th scope="row">ln</th><td>the natural logarithm. ln of a small chance is a large negative number, so being surely wrong costs a lot</td></tr>
+</tbody></table>
+
+<h2>4. Which way to turn each dial</h2>
+<p>Take one dial and hold the other twelve still. Turn it a hair. Does the loss rise or fall, and how fast? That rate is the <b>slope</b>, written ∂<var>L</var>/∂<var>w</var>. All thirteen slopes together are the <b>gradient</b>.</p>
+<p>We could find each slope by trying: nudge, measure, nudge back. It works, but it costs two passes over the data for every dial. The <b>chain rule</b> gets all of them from one pass forwards and one back. Start with the error at the output, then hand it backwards.</p>
+<p class="eq"><span>δ = <var>p</var> − <var>y</var></span> <span>∂<var>L</var>/∂<var>v</var><sub><var>j</var></sub> = mean(δ <var>h</var><sub><var>j</var></sub>)</span> <span>∂<var>L</var>/∂<var>c</var> = mean(δ)</span></p>
+<p class="eq"><span>∂<var>L</var>/∂<var>w</var><sub><var>ji</var></sub> = mean(δ <var>v</var><sub><var>j</var></sub> (1 − <var>h</var><sub><var>j</var></sub>²) <var>x</var><sub><var>i</var></sub>)</span> <span>∂<var>L</var>/∂<var>b</var><sub><var>j</var></sub> = mean(δ <var>v</var><sub><var>j</var></sub> (1 − <var>h</var><sub><var>j</var></sub>²))</span></p>
+<table class="symbols"><tbody>
+<tr><th scope="row">δ</th><td>how far the answer is from the truth, for one bead</td></tr>
+<tr><th scope="row"><var>i</var></th><td>which input: 1 or 2</td></tr>
+<tr><th scope="row">1 − <var>h</var>²</th><td>the slope of tanh. A unit that is already certain barely moves</td></tr>
+<tr><th scope="row">mean</th><td>the average over the 80 beads</td></tr>
+</tbody></table>
+<p>Then every dial takes a small step against its own slope. This is <b>gradient descent</b>.</p>
+<p class="eq"><span>new value = old value − η × slope</span></p>
+<p>η (say “eta”) is the <b>step size</b>. You choose it. The network does not learn it.</p>
+</div>
+</section>
+
+<section class="bench" id="bench">
+<div class="wrap">
+<h2>The experiment</h2>
+<p>The thirteen dials start at random. Press <b>One step</b> a few times and watch, then press <b>Train</b>. Choose a dial to see its slope. Drag it up or down, or use the arrow keys, to spoil the network and watch it recover.</p>
+<noscript><p>The experiment needs JavaScript. The theory above and the question below read without it.</p></noscript>
+<div class="controls">
+<button class="btn" id="train" type="button">Train</button>
+<button class="btn quiet" id="one" type="button">One step</button>
+<button class="btn quiet" id="again" type="button">New random start</button>
+<label for="rate">Step size η</label>
+<select id="rate"><option value="0.1">0.1, careful</option><option value="1" selected>1, steady</option><option value="3">3, bold</option><option value="30">30, too bold</option></select>
+</div>
+<div class="board"><img src="images/board.webp" srcset="images/board-s.webp 900w, images/board.webp 1600w" sizes="(max-width:1340px) 100vw, 1296px" width="1600" height="1000" alt="The network seen from above: inputs on the left, three lamps in the middle, the output lamp on the right.">
+<svg id="needles" role="group" aria-label="The thirteen dials"></svg></div>
+<div class="under">
+<div class="panel"><h3>What it thinks now</h3><canvas id="tray" width="400" height="400" role="img" aria-label="The tray, shaded by the network’s answer everywhere"></canvas>
+<p><b>Circles</b> are blue beads, <b>diamonds</b> red. The shading is the network’s answer. Point at any place to light the lamps for it.</p>
+<label for="px">Probe <var>x</var><sub>1</sub></label><input id="px" type="range" min="-1" max="1" step="0.01" value="0">
+<label for="py">Probe <var>x</var><sub>2</sub></label><input id="py" type="range" min="-1" max="1" step="0.01" value="0">
+<p id="probe"></p></div>
+<div class="panel"><h3>Loss</h3><div class="big" id="loss">–</div><svg id="chart" viewBox="0 0 320 180" role="img" aria-label="Loss after each step"></svg>
+<p id="score" role="status"></p></div>
+<div class="panel"><h3>The chosen dial: <span id="d-name"></span></h3><p id="d-says"></p>
+<dl><dt>value now</dt><dd id="d-value"></dd><dt>slope ∂L/∂<span id="d-wrt"></span></dt><dd id="d-slope"></dd><dt>next change, −η × slope</dt><dd id="d-change"></dd><dt>steps taken</dt><dd id="d-steps"></dd></dl></div>
+</div>
+<details><summary>All thirteen values as a table</summary><table><thead><tr><th scope="col">Dial</th><th scope="col">What it is</th><th scope="col">Value</th><th scope="col">Slope</th></tr></thead><tbody id="rows"></tbody></table></details>
+</div>
+</section>
+
+<section id="question" class="quiz next">
+<div class="col">
+<h2>One question</h2>
+<form id="quiz">
+<fieldset><legend>A dial reads 1.5. Its slope is +0.4. The step size η is 0.5. What does it read after one step?</legend>
+<label><input type="radio" name="q" value="a"> 1.7</label>
+<label><input type="radio" name="q" value="b"> 1.3</label>
+<label><input type="radio" name="q" value="c"> 1.1</label>
+</fieldset>
+<button class="btn" type="submit">Check my answer</button>
+<p class="answer" id="answer" role="status"></p>
+</form>
+<p>Next, lesson 2: where those four slope formulas come from. It is planned and not written yet (sample). <a href="index.html#course">See the whole course</a>.</p>
+</div>
+</section>
+</main>
+<footer><div class="wrap"><div><p><b>Thirteen Dials</b></p><p>A sample site for an invented course. Nothing is sent or stored.</p></div><div><p><a href="index.html">Front page</a></p></div><div><p>hello@example.com</p></div></div></footer>
+<script src="net.js"></script>
+<script src="board.js"></script>
+<script src="lesson.js"></script>
+</body>
+</html>
