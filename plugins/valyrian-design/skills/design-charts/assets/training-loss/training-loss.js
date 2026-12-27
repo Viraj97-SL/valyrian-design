@@ -140,7 +140,8 @@ function draw(ctx) {
   const marks = svg('g', { 'clip-path': `url(#${uid}-c)` });
   for (const s of series) {
     marks.append(
-      svg('path', { d: area(s.band, x, y), style: `fill:url(#${uid}-${s.hero ? 'h' : 'b'});opacity:${s.hero ? 0.75 : 0.85};stroke:${s.tone};stroke-width:.5` }),
+      svg('path', { d: area(s.band, x, y), style: `fill:${s.tone};opacity:.24` }),
+      svg('path', { d: area(s.band, x, y), style: `fill:url(#${uid}-${s.hero ? 'h' : 'b'});stroke:${s.tone};stroke-width:.8` }),
       window > 1 ? svg('path', { d: path(s.raw, x, y, width - left), style: `fill:none;stroke:${s.tone};stroke-width:.7;opacity:.55` }) : null);
   }
   for (const s of series) {
@@ -165,8 +166,8 @@ function draw(ctx) {
     .sort((a, b) => b.s.smooth[b.i] - a.s.smooth[a.i]);
   ends.forEach(({ s, i }, k) => {
     const near = s.band.slice(Math.floor(i * 0.9), i + 1).filter((b) => b.n);
-    const edge = k === 0 ? y(Math.max(...near.map((b) => b.hi))) - 8 : y(Math.min(...near.map((b) => b.lo))) + 18;
-    main.append(svg('text', { class: 'name halo', x: width - right, y: Math.min(H - 31, edge), 'text-anchor': 'end', style: `fill:${s.tone}` }, `${s.run.name} ${num(s.smooth[i], 2)}`));
+    const edge = k === 0 ? y(Math.max(...near.map((b) => b.hi))) - 8 : y(Math.min(...near.map((b) => b.lo))) + 23;
+    main.append(svg('text', { class: 'name halo', x: width - right, y: Math.min(H - 29, edge), 'text-anchor': 'end', style: `fill:${s.tone}` }, `${s.run.name} ${num(s.smooth[i], 2)}`));
   });
 
   // The magnified detail: the end of the run, in the empty upper right of the plate.
@@ -188,7 +189,12 @@ function draw(ctx) {
     for (const s of series) lines.append(svg('path', { d: path(s.smooth.map((v, i) => (steps[i] >= tailFrom ? v : null)), xi, yi, w * 2), style: `fill:none;stroke:${s.tone};stroke-width:1.9`, 'stroke-dasharray': s.hero ? null : '7 3' }));
     if (summary.restart !== null) lines.append(svg('line', { x1: xi(summary.restart), x2: xi(summary.restart), y1: iy + 6, y2: iy + h, style: 'stroke:var(--ink);stroke-dasharray:1.5 3' }));
     inset.append(lines);
-    main.append(svg('rect', { x: x(tailFrom), y: y(Math.max(...tail)) - 6, width: x(xHi) - x(tailFrom), height: y(Math.min(...tail)) - y(Math.max(...tail)) + 12, style: 'fill:none;stroke:var(--hair)' }), inset);
+    // The region that is magnified, joined to its enlargement by two leader lines.
+    const box = { x0: x(tailFrom), x1: x(xHi), y0: y(Math.max(...tail)) - 6, y1: y(Math.min(...tail)) + 6 };
+    if (box.y0 > iy + h + 8) {
+      main.append(svg('path', { d: `M${box.x0} ${box.y0}L${ix} ${iy + h}M${box.x1} ${box.y0}L${ix + w} ${iy + h}`, style: 'fill:none;stroke:var(--ink);stroke-width:.9;opacity:.7' }));
+    }
+    main.append(svg('rect', { x: box.x0, y: box.y0, width: box.x1 - box.x0, height: box.y1 - box.y0, style: 'fill:none;stroke:var(--ink);stroke-width:1.3' }), inset);
   }
 
   // The gap panel: hero minus baseline, above zero hatched (worse), below zero solid (better).

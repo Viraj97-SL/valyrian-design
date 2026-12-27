@@ -4,7 +4,7 @@
   "question": "Where should the cut-off be, and what does each choice cost?",
   "data": "{labels: 0|1[], scores: number[], costs: {fp, fn}, words, currency, threshold}",
   "library": "hand-made SVG and HTML with d3-scale",
-  "size_kb": 22.7,
+  "size_kb": 22.8,
   "when_not": "For more than two classes, or when a score at the threshold does not trigger an action. Do not report the best threshold found on the test set as its real performance.",
   "prompt": "Let me move the decision threshold of my classifier and see ROC, precision-recall, the confusion counts and the cost change together.",
   "size_note": "script, minified and gzipped, D3 parts included; fonts and data not counted"

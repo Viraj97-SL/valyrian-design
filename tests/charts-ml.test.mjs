@@ -168,7 +168,7 @@ test('threshold explorer: both sentences', async () => {
 });
 
 test('sample data is what the seeded generators make', async () => {
-  for (const id of ['training-loss', 'eval-dumbbell', 'threshold-explorer']) {
+  for (const id of ['training-loss', 'eval-dumbbell', 'threshold-explorer', 'calibration', 'beeswarm', 'embedding-map', 'bump-chart']) {
     const { generate } = await load(`${id}/sample.js`);
     assert.deepEqual(JSON.parse(readFileSync(join(ASSETS, id, 'data.json'), 'utf8')), generate(), id);
     assert.match(generate().note, /[Ss]ample data/);
@@ -182,6 +182,10 @@ test('text colours reach 4.5:1 on their surfaces', () => {
   };
   const ratio = (a, b) => (Math.max(light(a), light(b)) + 0.05) / (Math.min(light(a), light(b)) + 0.05);
   const worlds = {
+    calibration: [['#c6cbce', '#14181b', '#343c42'], ['#2c3238', '#e9edf0', '#b6c0c7', '#ff8d7c']],
+    beeswarm: [['#285341', '#f6f2e4', '#d2ddd4'], ['#132a22', '#e9e4d3', '#a9bbb0']],
+    'embedding-map': [['#d3e0da', '#17303a', '#3f5860', '#9d2a17'], ['#0f222b', '#e6e2c9', '#a9bcbb', '#ff957c']],
+    'bump-chart': [['#f3f2ec', '#14213a', '#4a5468', '#c4380f'], ['#14181f', '#eceef2', '#aeb6c4', '#ff8a3d']],
     'training-loss': [['#ede5d3', '#221c13', '#5b5140', '#97301a', '#2f4156'], ['#181510', '#ece3cd', '#aca18a', '#ff8c66', '#9fbbd6']],
     'eval-dumbbell': [['#e8e8da', '#17262b', '#4b5a5a', '#a11f14'], ['#131b1d', '#e4e9df', '#9fb0ac', '#ff8a73']],
     'threshold-explorer': [['#e4e0d4', '#1c1d1b', '#585850', '#74561a', '#a3410c', '#2b6076'], ['#17191a', '#eee7d6', '#a8a293', '#d9b26a', '#ff9d62', '#8fb9c9']],
@@ -194,5 +198,91 @@ test('text colours reach 4.5:1 on their surfaces', () => {
         assert.ok(ratio(ink, surface) >= 4.5, `${id}: ${ink} on ${surface} is ${ratio(ink, surface).toFixed(2)}`);
       }
     }
+  }
+});
+
+test('500 scored cases: AUC, average precision and calibration match scikit-learn 1.10', () => {
+  let a = 7;
+  const r = () => (a = (a * 16807) % 2147483647) / 2147483647;
+  const labels = [], scores = [];
+  for (let i = 0; i < 500; i++) {
+    const label = r() < 0.2 ? 1 : 0;
+    let s = Math.round(Math.min(0.999, Math.max(0.001, r() * 0.8 + label * 0.25 * r())) * 100) / 100;
+    // Kept off the bin edges, where libraries differ about which side a value falls.
+    if (Math.abs(s * 10 - Math.round(s * 10)) < 1e-9) s -= 0.005;
+    labels.push(label);
+    scores.push(Math.min(0.999, Math.max(0.001, s)));
+  }
+  assert.equal(labels.filter(Boolean).length, 96);
+  close(S.auc(labels, scores), 0.5963154909240924);
+  close(S.averagePrecision(labels, scores), 0.44428691369537393);
+  close(S.ece(labels, scores), 0.261368);
+  const bins = S.calibrationBins(labels, scores);
+  close(bins[0].rate, 0.06779661016949153);
+  close(bins[0].meanProb, 0.0537457627118644);
+  close(bins[4].rate, 0.17857142857142858);
+  const ci = S.rankMetricCI(labels, scores);
+  assert.ok(ci.lo < 0.596 && ci.hi > 0.596 && ci.hi - ci.lo < 0.2);
+  const ap = S.rankMetricCI(labels, scores, S.averagePrecision);
+  assert.ok(ap.lo < 0.444 && ap.hi > 0.444);
+});
+
+test('calibration: the sentence follows the data', async () => {
+  const { calibrationFinding, eceWithInterval } = await load('calibration/calibration.js');
+  const make = (right) => [Array.from({ length: 100 }, (_, i) => (i < right ? 1 : 0)), Array(100).fill(0.95)];
+  assert.equal(calibrationFinding(...make(70)), 'When the model is 90% sure or more, it is right 70% of the time, not the 95% it claims.');
+  assert.match(calibrationFinding(...make(95)), /in line with the 95% it claims\.$/);
+  assert.match(calibrationFinding(...make(100)), /more often than the 95% it claims\.$/);
+  assert.match(calibrationFinding([1, 0], [0.5, 0.5]), /^Only 0 answers claim 90% or more/);
+  assert.equal(calibrationFinding([], []), 'There are no scored answers.');
+  assert.equal(eceWithInterval([1], [0.5], 10).ci, null);
+});
+
+test('beeswarm: no two pins overlap, and the sentence follows the data', async () => {
+  const { dodge, stacks, swarmFloor, swarmFinding, amount } = await load('beeswarm/beeswarm.js');
+  const random = S.rng(9);
+  const xs = Array.from({ length: 400 }, () => random() * 200).sort((a, b) => a - b);
+  const ys = dodge(xs, 3);
+  for (let i = 0; i < xs.length; i++) for (let j = 0; j < i; j++) assert.ok(Math.hypot(xs[i] - xs[j], ys[i] - ys[j]) >= 6 - 1e-4, `${i} overlaps ${j}`);
+  assert.ok(swarmFloor(xs, 3) <= Math.max(...ys.map(Math.abs)));
+  assert.equal(dodge([5, 5, 5], 1).reduce((a, v) => a + v, 0), 0, 'equal values sit either side of the line');
+  const started = Date.now();
+  dodge(Array(3000).fill(7), 2);
+  assert.ok(Date.now() - started < 5000, 'thousands of equal values must not hang');
+  assert.deepEqual(stacks([0, 0, 99], 0, 100, 2, 2, 100).counts, [2, 1]);
+  assert.equal(amount(240), '4 h');
+  assert.equal(amount(1), '1 min');
+  assert.equal(amount(5.8), '5.8 min');
+  assert.match(swarmFinding([...Array(70).fill(4), ...Array(30).fill(600)], { items: 'replies', limit: 240 }), /^The mean is 3\.0 h, but half of replies take 4 min or less and only 0% are anywhere near the mean\. 30% wait longer than 4 h\.$/);
+  assert.equal(swarmFinding([4, 5, 6], { items: 'replies' }), 'Half of replies take 5 min or less; the mean is 5 min.');
+  assert.equal(swarmFinding([], { items: 'replies' }), 'There are no replies to show.');
+});
+
+test('embedding map: counts, sentence and lasso', async () => {
+  const { groupSummary, mapFinding, inLasso } = await load('embedding-map/embedding-map.js');
+  const groups = [{ name: 'Alpha' }, { name: 'Beta', covered: false }, { name: 'Other', unnamed: true }];
+  const points = [[0, 0, 0], [1, 1, 1], [2, 2, 1], [3, 3, 2], [null, 1, 0]];
+  const summary = groupSummary(points, groups);
+  assert.deepEqual([summary.total, summary.uncovered, summary.named.map((g) => g.name)], [4, 2, ['Beta', 'Alpha']]);
+  assert.equal(mapFinding(summary, 'tickets', 'no article'), '50% of tickets are about beta, and no article covers them. No other group is as large.');
+  assert.equal(mapFinding(groupSummary(points, [{ name: 'Alpha' }, { name: 'Beta' }, groups[2]]), 'tickets'), 'Beta is the largest group, with 2 of 4 tickets (50%).');
+  assert.deepEqual(inLasso([[1, 1], [9, 9], null], [[0, 0], [4, 0], [4, 4], [0, 4]]), [0]);
+  assert.deepEqual(inLasso([[1, 1]], [[0, 0], [4, 0]]), []);
+});
+
+test('bump chart: ties, gaps and the biggest climber', async () => {
+  const { ranks, biggestClimber, bumpFinding } = await load('bump-chart/bump-chart.js');
+  const r = ranks([{ name: 'a', values: [9, 1] }, { name: 'b', values: [5, 5] }, { name: 'c', values: [5, 7] }, { name: 'd', values: [1, null] }], 2);
+  assert.deepEqual(r.map((e) => e.rank), [[1, 3], [2, 2], [2, 1], [4, null]]);
+  assert.deepEqual(r.map((e) => e.slot[0]), [1, 2, 3, 4]);
+  assert.deepEqual([biggestClimber(r).name, biggestClimber(r).gain], ['c', 1]);
+  assert.equal(bumpFinding(r, ['Jan', 'Feb']), 'c climbed from 2nd to 1st between Jan and Feb, further than anyone else.');
+  assert.equal(bumpFinding(ranks([{ name: 'a', values: [1] }], 1), ['Jan']), 'There is not enough history to compare ranks.');
+});
+
+test('no chart sets text below 12.5 px', () => {
+  for (const id of ['training-loss', 'eval-dumbbell', 'threshold-explorer', 'calibration', 'beeswarm', 'embedding-map', 'bump-chart']) {
+    const css = readFileSync(join(ASSETS, id, `${id}.js`), 'utf8');
+    for (const [, px] of css.matchAll(/font-size:\s*([\d.]+)px/g)) assert.ok(Number(px) >= 12.5, `${id}: ${px}px`);
   }
 });

@@ -1,0 +1,11 @@
+{
+  "id": "embedding-map",
+  "title": "Embedding map",
+  "question": "What kinds of thing are in this pile of text, and which are not covered?",
+  "data": "{points: [x, y, group, text][], groups: [{name, covered, texts}]}",
+  "library": "hand-made SVG, canvas and HTML with parts of D3",
+  "size_kb": 22.9,
+  "when_not": "To measure how different two groups are: distances in a 2D projection are rough. Above about 20,000 points use a WebGL renderer.",
+  "prompt": "Map these ticket embeddings (already reduced to 2D), name the groups, mark those with no help article and let me lasso points to read them.",
+  "size_note": "script, minified and gzipped, D3 parts included; fonts and data not counted"
+}

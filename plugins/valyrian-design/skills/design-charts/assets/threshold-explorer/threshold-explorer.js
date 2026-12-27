@@ -48,14 +48,14 @@ function summary(data) {
 
 const css = `
 .mlc-thr{--paper:#17191a;--face:#0f1112;--ink:#eee7d6;--mute:#a8a293;--rule:rgba(238,231,214,.11);--hair:rgba(238,231,214,.34);--brass:#d9b26a;--pos:#ff9d62;--neg:#8fb9c9;--focus:#f2cc80;--screw:#6d6658;
- color:var(--ink);background:var(--grain),linear-gradient(165deg,#24272a,#141617 45%,#101112);padding:clamp(1rem,2.6vw,1.9rem) clamp(.8rem,2.6vw,2rem) clamp(.8rem,2vw,1.2rem);border-radius:14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -2px 3px rgba(0,0,0,.6),0 0 0 1px #050505,0 26px 50px -24px rgba(0,0,0,.75);font-family:'Instrument Sans ML',system-ui,sans-serif}
+ color:var(--ink);background:var(--grain),linear-gradient(165deg,#24272a,#141617 45%,#101112);padding:clamp(1rem,2.6vw,1.9rem) clamp(.8rem,2.6vw,2rem) clamp(.8rem,2vw,1.2rem);border-radius:14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -2px 3px rgba(0,0,0,.6),0 0 0 1px #050505,22px 30px 48px -18px rgba(25,12,2,.7),6px 8px 14px -6px rgba(25,12,2,.55);font-family:'Instrument Sans ML',system-ui,sans-serif}
 .mlc-thr[data-theme=light]{--paper:#e9e5da;--face:#f6f3ea;--ink:#1c1d1b;--mute:#585850;--rule:rgba(28,29,27,.11);--hair:rgba(28,29,27,.42);--brass:#74561a;--pos:#a3410c;--neg:#2b6076;--focus:#74561a;--screw:#aaa594;background:var(--grain),linear-gradient(165deg,#f3f0e7,#e4e0d4 60%,#d8d3c5);box-shadow:inset 0 1px 0 #fff,inset 0 -2px 3px rgba(80,70,40,.25),0 0 0 1px #9e988a,0 26px 50px -26px rgba(40,30,10,.6)}
-.mlc-thr .kicker{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--brass)}
+.mlc-thr .kicker{font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;color:var(--brass)}
 .mlc-thr .finding{font-size:clamp(1.25rem,.95rem + 1.25vw,1.8rem);line-height:1.18;letter-spacing:-.012em;margin:.3rem 0 .35rem;min-height:2.36em}
 .mlc-thr .sub{color:var(--mute);font-size:.9rem;min-height:1.4em;max-width:80em}
 .mlc-thr .plot{margin-top:.5rem}
-.mlc-thr text{font-family:'Space Mono ML',ui-monospace,monospace;font-size:11px;fill:var(--mute)}
-.mlc-thr text.head{font-family:'Instrument Sans ML',system-ui,sans-serif;font-size:13px;font-weight:600;fill:var(--ink)}
+.mlc-thr text{font-family:'Space Mono ML',ui-monospace,monospace;font-size:12.5px;fill:var(--mute)}
+.mlc-thr text.head{font-family:'Instrument Sans ML',system-ui,sans-serif;font-size:13.5px;font-weight:600;fill:var(--ink)}
 .mlc-thr .halo{paint-order:stroke;stroke:var(--face);stroke-width:4px;stroke-linejoin:round}
 .mlc-thr .dial{background:var(--face);border-radius:8px;box-shadow:inset 0 2px 7px rgba(0,0,0,.45),0 1px 0 rgba(255,255,255,.09);padding:.6rem .6rem .4rem}
 .mlc-thr[data-theme=light] .dial{box-shadow:inset 0 2px 6px rgba(70,60,30,.22),0 1px 0 #fff}
@@ -66,7 +66,7 @@ const css = `
 .mlc-thr .counts{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;align-content:stretch}
 .mlc-thr .count{display:flex;flex-direction:column;justify-content:center;gap:.15rem;padding:.55rem .7rem;min-width:0}
 .mlc-thr .count b{font:400 clamp(1.5rem,1rem + 1.6vw,2.25rem)/1 'Space Mono ML',ui-monospace,monospace;letter-spacing:-.04em}
-.mlc-thr .count span{font-size:.8rem;color:var(--mute);line-height:1.25}
+.mlc-thr .count span{font-size:.82rem;color:var(--mute);line-height:1.25}
 .mlc-thr .count.pos b{color:var(--pos)}.mlc-thr .count.neg b{color:var(--neg)}
 .mlc-thr .count.wrong{background:repeating-linear-gradient(135deg,var(--rule) 0 1px,transparent 1px 6px),var(--face)}
 .mlc-thr input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;height:34px;margin:0;display:block;cursor:ew-resize}
@@ -77,7 +77,7 @@ const css = `
 .mlc-thr .costs{display:flex;flex-wrap:wrap;gap:.4rem 1.2rem;margin-top:.7rem;font-size:.82rem;color:var(--mute);align-items:center}
 .mlc-thr .costs label{display:flex;align-items:center;gap:.4rem}
 .mlc-thr .costs input{width:5.5rem;min-height:28px;font:400 .85rem 'Space Mono ML',ui-monospace,monospace;color:var(--ink);background:var(--face);border:1px solid var(--hair);border-radius:4px;padding:.1rem .4rem}
-.mlc-thr .note{font-size:.76rem;max-width:64em}
+.mlc-thr .note{font-size:.8rem;max-width:64em}
 .mlc-thr .foot{margin-top:.7rem}
 `;
 
@@ -143,15 +143,17 @@ function draw(ctx) {
   const inner = tiny ? width - 20 : narrow ? (width - 13) / 2 - 20 : (width - 26) / 3.12 - 20;
   const size = Math.max(110, Math.min(inner, 320));
   const square = (title, xName, yName, value, curve, stepped, guide, guideText) => {
-    const h = Math.min(size, narrow ? size : 222);
-    const g = svg('svg', { width: size, height: h + 44, role: 'img', 'aria-label': `${title} curve, ${value}` });
-    const px = scaleLinear([0, 1], [28, size - 5]), py = scaleLinear([0, 1], [h + 12, 24]);
+    const h = Math.min(size, narrow ? size : 214);
+    const g = svg('svg', { width: size, height: h + 42, role: 'img', 'aria-label': `${title} curve, ${value}` });
+    const px = scaleLinear([0, 1], [46, size - 8]), py = scaleLinear([0, 1], [h + 8, 28]);
     g.append(svg('text', { class: 'head', x: 0, y: 12 }, title), svg('text', { x: size, y: 12, 'text-anchor': 'end', style: 'fill:var(--ink)' }, value));
     for (const v of [0, 0.25, 0.5, 0.75, 1]) {
       g.append(svg('line', { x1: px(v), x2: px(v), y1: py(0), y2: py(1), style: 'stroke:var(--rule)' }), svg('line', { x1: px(0), x2: px(1), y1: py(v), y2: py(v), style: 'stroke:var(--rule)' }));
-      if (v === 0 || v === 1 || v === 0.5) g.append(svg('text', { x: px(v), y: py(0) + 13, 'text-anchor': v === 1 ? 'end' : 'middle' }, num(v, v === 0.5 ? 1 : 0)), svg('text', { x: px(0) - 5, y: py(v) + 4, 'text-anchor': 'end' }, num(v, v === 0.5 ? 1 : 0)));
+      if (v === 0 || v === 1 || v === 0.5) g.append(svg('text', { x: px(v), y: py(0) + 15, 'text-anchor': v === 1 ? 'end' : 'middle' }, num(v, v === 0.5 ? 1 : 0)), svg('text', { x: px(0) - 5, y: py(v) + 4, 'text-anchor': 'end' }, num(v, v === 0.5 ? 1 : 0)));
     }
-    g.append(svg('text', { x: px(0.5), y: py(0) + 27, 'text-anchor': 'middle' }, xName), svg('text', { x: px(0) + 4, y: py(1) - 4 }, yName));
+    // Axis names sit clear of the plot: across the foot, and turned on their side up the left.
+    const midY = (py(0) + py(1)) / 2;
+    g.append(svg('text', { x: px(0.5), y: py(0) + 31, 'text-anchor': 'middle' }, xName), svg('text', { transform: `translate(11 ${midY}) rotate(-90)`, 'text-anchor': 'middle' }, yName));
     if (guide) {
       g.append(svg('line', { x1: px(0), y1: py(guide[0]), x2: px(1), y2: py(guide[1]), style: 'stroke:var(--hair);stroke-dasharray:4 4' }),
         svg('text', { x: px(0) + 6, y: py(guide[1]) + (guide[1] > 0.5 ? 18 : -5), class: 'halo' }, guideText));

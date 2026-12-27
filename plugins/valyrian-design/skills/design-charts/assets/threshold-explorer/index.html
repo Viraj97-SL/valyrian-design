@@ -6,9 +6,9 @@
 <title>Threshold explorer</title>
 <style>
 html,body{margin:0;min-height:100%}
-body{background:#b9b4a8;padding:clamp(0px,2.4vw,28px);box-sizing:border-box;min-height:100dvh;display:grid;align-items:center}
+body{background:radial-gradient(120% 90% at 8% 0%,#c2a27c,#8d6d4d 45%,#5a4230 100%);padding:clamp(0px,2.4vw,28px);box-sizing:border-box;min-height:100dvh;display:grid;align-items:center}
 main{width:min(1144px,100%);margin:0 auto;min-width:0}
-@media (prefers-color-scheme:dark){body{background:#050506}}
+@media (prefers-color-scheme:dark){body{background:radial-gradient(120% 90% at 8% 0%,#6b5039,#3f2e22 50%,#231a14 100%)}}
 </style>
 </head>
 <body>
@@ -17,6 +17,17 @@ main{width:min(1144px,100%);margin:0 auto;min-width:0}
 import { mount } from './threshold-explorer.js';
 const theme = new URLSearchParams(location.search).get('theme') || 'auto';
 const stage = document.getElementById('stage');
+// The bench under the instrument: a little wood grain, drawn here so nothing is downloaded.
+const bench = document.createElement('canvas');
+bench.width = 640; bench.height = 640;
+const g = bench.getContext('2d');
+for (let i = 0, a = 9; i < 2600; i++) {
+  const next = () => (a = (a * 16807) % 2147483647) / 2147483647;
+  g.fillStyle = next() > 0.5 ? `rgba(255,236,205,${0.02 + next() * 0.035})` : `rgba(40,20,5,${0.03 + next() * 0.06})`;
+  g.fillRect(next() * 640 - 100, next() * 640, 60 + next() * 320, 0.6 + next() * 1.8);
+}
+const light = getComputedStyle(document.body).backgroundImage;
+document.body.style.background = `url(${bench.toDataURL()}), ${light}`;
 const chart = mount(stage, { theme });
 try {
   const response = await fetch(new URL('./data.json', location.href));

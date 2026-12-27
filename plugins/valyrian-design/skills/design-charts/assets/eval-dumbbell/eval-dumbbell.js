@@ -35,19 +35,19 @@ const css = `
 .mlc-dumb{--paper:#e8e8da;--ink:#17262b;--mute:#4b5a5a;--rule:rgba(30,70,80,.16);--hair:rgba(23,38,43,.4);--bad:#a11f14;--good:#17262b;--margin:rgba(161,31,20,.4);--focus:#a11f14;--wash:rgba(161,31,20,.07);
  color:var(--ink);background:var(--grain),linear-gradient(100deg,rgba(0,0,0,.09),transparent 26px),var(--paper);padding:clamp(1rem,3vw,2.2rem) clamp(.8rem,3vw,2.3rem) clamp(.8rem,2vw,1.4rem);border-radius:3px 9px 9px 3px;box-shadow:0 1px 1px rgba(0,0,0,.28),3px 3px 0 -1px #d6d6c6,3px 3px 1px rgba(0,0,0,.3),0 22px 44px -24px rgba(0,0,0,.6);font-family:'DM Mono ML',ui-monospace,monospace}
 .mlc-dumb[data-theme=dark]{--paper:#131b1d;--ink:#e4e9df;--mute:#9fb0ac;--rule:rgba(190,225,220,.12);--hair:rgba(228,233,223,.42);--bad:#ff8a73;--good:#e4e9df;--margin:rgba(255,138,115,.45);--focus:#ff8a73;--wash:rgba(255,120,95,.09);box-shadow:0 1px 1px #000,3px 3px 0 -1px #0c1213,0 22px 44px -24px #000}
-.mlc-dumb .kicker{font-size:.8rem;color:var(--mute)}
+.mlc-dumb .kicker{font-size:.82rem;color:var(--mute)}
 .mlc-dumb .finding{font:600 clamp(1.6rem,1.1rem + 1.9vw,2.3rem)/1.04 'Caveat ML',cursive;margin:.2rem 0 .45rem;max-width:36em}
-.mlc-dumb .sub{font-size:.8rem;color:var(--mute);max-width:72em}
+.mlc-dumb .sub{font-size:.82rem;color:var(--mute);max-width:72em}
 .mlc-dumb .plot{margin-top:.8rem}
-.mlc-dumb text{font-family:'DM Mono ML',ui-monospace,monospace;font-size:12px;fill:var(--mute)}
+.mlc-dumb text{font-family:'DM Mono ML',ui-monospace,monospace;font-size:12.5px;fill:var(--mute)}
 .mlc-dumb text.task{font-size:13px;fill:var(--ink)}
 .mlc-dumb text.hand{font-family:'Caveat ML',cursive;font-size:19px;font-weight:600}
 .mlc-dumb .row{outline:none;cursor:default}
 .mlc-dumb .row .ring{fill:none;stroke:none}
 .mlc-dumb .row:focus-visible .ring{stroke:var(--focus);stroke-width:2}
 .mlc-dumb .row:hover .wash{fill:var(--rule)}
-.mlc-dumb .reading{font-size:.8rem;min-height:3em;margin:.35rem 0;color:var(--ink)}
-.mlc-dumb .note{font-size:.74rem;max-width:56em}
+.mlc-dumb .reading{font-size:.82rem;min-height:3em;margin:.35rem 0;color:var(--ink)}
+.mlc-dumb .note{font-size:.8rem;max-width:56em}
 `;
 
 function draw(ctx) {
@@ -109,7 +109,7 @@ function draw(ctx) {
       worse ? svg('rect', { x: 0, y: y + 1, width: narrow ? width : nameW - 2, height: rowH - 2, style: `fill:url(#${uid}-h)` }) : null,
       svg('line', { x1: 0, x2: width, y1: y + rowH, y2: y + rowH, style: 'stroke:var(--rule)' }),
       svg('text', { class: 'task', x: 8, y: narrow ? y + 18 : mid + 1, style: worse ? 'font-weight:500;paint-order:stroke;stroke:var(--paper);stroke-width:4px' : null }, r.name),
-      narrow ? null : svg('text', { x: nameW - 8, y: mid + 4, 'text-anchor': 'end', style: 'font-size:10px' }, num(r.n)));
+      narrow ? null : svg('text', { x: nameW - 8, y: mid + 4, 'text-anchor': 'end', style: 'font-size:12.5px' }, num(r.n)));
     // Whiskers: old above the line, new below it, so both can be seen where they overlap.
     for (const [ci, dy] of [[r.oldCI, -6], [r.newCI, 6]]) g.append(svg('path', { d: `M${x(ci.lo)} ${mid + dy - 2.5}v5M${x(ci.lo)} ${mid + dy}H${x(ci.hi)}M${x(ci.hi)} ${mid + dy - 2.5}v5`, style: 'stroke:var(--hair);stroke-width:1;fill:none' }));
     const a = x(r.oldAcc), b = x(r.newAcc), dir = Math.sign(b - a);
