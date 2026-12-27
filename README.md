@@ -2,20 +2,24 @@
 
 **Scroll films and tactile 3D pieces for websites, and the design knowledge to use them well, as a Claude plugin.**
 
+### [See it all live](https://viraj97-sl.github.io/valyrian-design/)
+
+Every film, website, piece and chart runs there in your browser. Click any film or website picture below to open it.
+
 **From the left side to the right side.** The same bike shop, with the same services, prices and booking form, taken through the [upgrade skill](plugins/valyrian-design/skills/design-upgrade/SKILL.md), which also checks that nothing was lost.
 
-[![Before: a purple gradient page with emoji cards. After: a wheel on a truing stand and a plain price list](showcase/before-after.webp)](examples/upgrade)
+[![Before: a purple gradient page with emoji cards. After: a wheel on a truing stand and a plain price list](showcase/before-after.webp)](https://viraj97-sl.github.io/valyrian-design/examples/upgrade/after/)
 
 We wrote the "before" page for this example, to be as typical as possible, and the shop and its pictures are invented. A fair test on sites we did not write is still to come.
 
 ## Films
 
-[![Winter gate, a snowflake that melts on a sealed door, wakes its bronze lock and opens it onto the dawn as you scroll](showcase/winter-gate.webp)](examples/cinema/winter-gate)
+[![Winter gate, a snowflake that melts on a sealed door, wakes its bronze lock and opens it onto the dawn as you scroll](showcase/winter-gate.webp)](https://viraj97-sl.github.io/valyrian-design/examples/cinema/winter-gate/)
 
-| [![First light, a green coffee bean that roasts, breaks into grounds and ends as a steaming cup as you scroll](showcase/first-light.webp)](examples/cinema/first-light) | [![The last move, a marble chess game that ends in checkmate as you scroll](showcase/last-move.webp)](examples/cinema/last-move) |
+| [![First light, a green coffee bean that roasts, breaks into grounds and ends as a steaming cup as you scroll](showcase/first-light.webp)](https://viraj97-sl.github.io/valyrian-design/examples/cinema/first-light/) | [![The last move, a marble chess game that ends in checkmate as you scroll](showcase/last-move.webp)](https://viraj97-sl.github.io/valyrian-design/examples/cinema/last-move/) |
 |---|---|
-| [![Harrow, a sword cooling from white heat to finished steel as you scroll](showcase/harrow.webp)](examples/cinema/harrow) | [![Sandglass, a grain of desert sand and a gust of wind that become molten glass and then a perfume bottle as you scroll](showcase/sandglass.webp)](examples/cinema/sandglass) |
-| [![Ink and silk, a drop of red dye that opens in water, draws out into threads, weaves itself into silk and is draped as a gown as you scroll](showcase/ink-silk.webp)](examples/cinema/ink-silk) | |
+| [![Harrow, a sword cooling from white heat to finished steel as you scroll](showcase/harrow.webp)](https://viraj97-sl.github.io/valyrian-design/examples/cinema/harrow/) | [![Sandglass, a grain of desert sand and a gust of wind that become molten glass and then a perfume bottle as you scroll](showcase/sandglass.webp)](https://viraj97-sl.github.io/valyrian-design/examples/cinema/sandglass/) |
+| [![Ink and silk, a drop of red dye that opens in water, draws out into threads, weaves itself into silk and is draped as a gown as you scroll](showcase/ink-silk.webp)](https://viraj97-sl.github.io/valyrian-design/examples/cinema/ink-silk/) | |
 
 Scrolling plays these films. They were modelled, lit and rendered in code, and the [scenes, the page engine and the method](plugins/valyrian-design/skills/design-cinema/SKILL.md) are here.
 
@@ -23,13 +27,13 @@ Scrolling plays these films. They were modelled, lit and rendered in code, and t
 
 Complete websites built the same way. In each one, a visitor can do something real.
 
-| [![A speaker that comes apart as you scroll](showcase/sites/hardware-launch.webp)](plugins/valyrian-design/skills/design-templates/assets/sites/hardware-launch)<br>Scroll, and it comes apart. Every part is priced as a spare | [![A hotel room at dawn with an arched window on the sea](showcase/sites/small-hotel.webp)](plugins/valyrian-design/skills/design-templates/assets/sites/small-hotel)<br>One room from dawn to lamplight, then a calendar to book it |
+| [![A speaker that comes apart as you scroll](showcase/sites/hardware-launch.webp)](https://viraj97-sl.github.io/valyrian-design/plugins/valyrian-design/skills/design-templates/assets/sites/hardware-launch/)<br>Scroll, and it comes apart. Every part is priced as a spare | [![A hotel room at dawn with an arched window on the sea](showcase/sites/small-hotel.webp)](https://viraj97-sl.github.io/valyrian-design/plugins/valyrian-design/skills/design-templates/assets/sites/small-hotel/)<br>One room from dawn to lamplight, then a calendar to book it |
 |---|---|
-| [![A watch with an orange dial and a tan strap](showcase/sites/independent-watchmaker.webp)](plugins/valyrian-design/skills/design-templates/assets/sites/independent-watchmaker)<br>One watch, layer by layer, then built to order | [![A candlelit table with pears, bread and wine](showcase/sites/restaurant-table.webp)](plugins/valyrian-design/skills/design-templates/assets/sites/restaurant-table)<br>One table through one evening. Pick yours on the plan |
-| [![A workbench with a sorting tray, a balance and a card index](showcase/sites/engineer-portfolio.webp)](plugins/valyrian-design/skills/design-templates/assets/sites/engineer-portfolio)<br>Drag the gate, and precision and recall are counted again | [![A contract with a brass marker around one sentence](showcase/sites/ai-software.webp)](plugins/valyrian-design/skills/design-templates/assets/sites/ai-software)<br>Ask the contract a question, and see the sentence behind the answer |
-| [![A tomato red armchair in a sunlit room marked out in chalk](showcase/sites/furniture-shop.webp)](plugins/valyrian-design/skills/design-templates/assets/sites/furniture-shop)<br>Type in your doorway, and it works out if the chair fits | [![A painted festival stage over the marsh at dusk](showcase/sites/music-festival.webp)](plugins/valyrian-design/skills/design-templates/assets/sites/music-festival)<br>Pick your acts from the poster. It finds the clashes |
-| [![A miniature cold store with its walls cut away](showcase/sites/cold-store-dashboard.webp)](plugins/valyrian-design/skills/design-templates/assets/sites/cold-store-dashboard)<br>A dashboard where the building is the chart | [![A strength studio whose timetable is the home page](showcase/sites/strength-studio.webp)](plugins/valyrian-design/skills/design-templates/assets/sites/strength-studio)<br>The timetable is the home page. Book a bar |
-| [![A small yellow machine that sorts address labels](showcase/sites/developer-api.webp)](plugins/valyrian-design/skills/design-templates/assets/sites/developer-api)<br>An API you can try. The errors are real too | [![A flat seen from above with its roof off](showcase/sites/homes-agent.webp)](plugins/valyrian-design/skills/design-templates/assets/sites/homes-agent)<br>Walk into a flat from its floor plan, morning to evening |
+| [![A watch with an orange dial and a tan strap](showcase/sites/independent-watchmaker.webp)](https://viraj97-sl.github.io/valyrian-design/plugins/valyrian-design/skills/design-templates/assets/sites/independent-watchmaker/)<br>One watch, layer by layer, then built to order | [![A candlelit table with pears, bread and wine](showcase/sites/restaurant-table.webp)](https://viraj97-sl.github.io/valyrian-design/plugins/valyrian-design/skills/design-templates/assets/sites/restaurant-table/)<br>One table through one evening. Pick yours on the plan |
+| [![A workbench with a sorting tray, a balance and a card index](showcase/sites/engineer-portfolio.webp)](https://viraj97-sl.github.io/valyrian-design/plugins/valyrian-design/skills/design-templates/assets/sites/engineer-portfolio/)<br>Drag the gate, and precision and recall are counted again | [![A contract with a brass marker around one sentence](showcase/sites/ai-software.webp)](https://viraj97-sl.github.io/valyrian-design/plugins/valyrian-design/skills/design-templates/assets/sites/ai-software/)<br>Ask the contract a question, and see the sentence behind the answer |
+| [![A tomato red armchair in a sunlit room marked out in chalk](showcase/sites/furniture-shop.webp)](https://viraj97-sl.github.io/valyrian-design/plugins/valyrian-design/skills/design-templates/assets/sites/furniture-shop/)<br>Type in your doorway, and it works out if the chair fits | [![A painted festival stage over the marsh at dusk](showcase/sites/music-festival.webp)](https://viraj97-sl.github.io/valyrian-design/plugins/valyrian-design/skills/design-templates/assets/sites/music-festival/)<br>Pick your acts from the poster. It finds the clashes |
+| [![A miniature cold store with its walls cut away](showcase/sites/cold-store-dashboard.webp)](https://viraj97-sl.github.io/valyrian-design/plugins/valyrian-design/skills/design-templates/assets/sites/cold-store-dashboard/)<br>A dashboard where the building is the chart | [![A strength studio whose timetable is the home page](showcase/sites/strength-studio.webp)](https://viraj97-sl.github.io/valyrian-design/plugins/valyrian-design/skills/design-templates/assets/sites/strength-studio/)<br>The timetable is the home page. Book a bar |
+| [![A small yellow machine that sorts address labels](showcase/sites/developer-api.webp)](https://viraj97-sl.github.io/valyrian-design/plugins/valyrian-design/skills/design-templates/assets/sites/developer-api/)<br>An API you can try. The errors are real too | [![A flat seen from above with its roof off](showcase/sites/homes-agent.webp)](https://viraj97-sl.github.io/valyrian-design/plugins/valyrian-design/skills/design-templates/assets/sites/homes-agent/)<br>Walk into a flat from its floor plan, morning to evening |
 
 ## Product pictures
 
@@ -48,7 +52,7 @@ Each one opens with its finding, computed from the data. Eleven are for judging 
 
 ## Colour, type and themes
 
-[![The theme studio: a wall of materials, from verdigris copper to pistachio shells, each with its palette](showcase/studio.webp)](plugins/valyrian-design/skills/design-library/studio/theme-studio.html)
+[![The theme studio: a wall of materials, from verdigris copper to pistachio shells, each with its palette](showcase/studio.webp)](https://viraj97-sl.github.io/valyrian-design/plugins/valyrian-design/skills/design-library/studio/theme-studio.html)
 
 Thirty palettes, each taken from a real material. Pick one in the theme studio, change the theme and the typefaces on a working page, and copy the result as CSS, Tailwind v4, shadcn or design tokens. Typefaces are paired on real things:
 
