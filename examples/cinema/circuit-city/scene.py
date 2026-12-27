@@ -516,7 +516,7 @@ land=plane('land',900,-.004,GM)
 # ======================================================================
 # the melt, the crystal drawn out of it, and the slices
 # ======================================================================
-LEN=[(13,0.),(17,1.5),(20,3.6),(26,9.),(33,18.),(40,27.),(46,27.)]
+LEN=[(12,0.),(17,1.0),(21,2.3),(25,4.6),(29,9.5),(34,18.),(40,27.),(46,27.)]
 def drawn(f): return float(keyed(f,LEN))
 def silicon(name,base,rough,ridge=0.,hot=False):
     g=G(name); P=g.obj(); g.put('Base Color',base); g.put('Metallic',1.)
@@ -835,10 +835,10 @@ def setup(f):
     floor=-.03
     if L>0: floor=TOP-L-.01
     if p>=.39: floor=TOP-27.0-step(p,.415,.6)*30
-    pool=float(keyed(f,[(8,0.),(12,2.2),(17,8.),(21,13.6)]))
-    heat=step(f,8,13)*(1-step(f,33,42))
-    melt.location.z=floor+.004; melt.scale=(max(pool,.001),)*2+(1,); melt.hide_render=not(8<f<50)
-    crucible.location.z=floor+.02; crucible.scale=(max(pool/13.6,.001),)*3; crucible.hide_render=not(8<f<50)
+    pool=pchip(max(3.,min(23.,f)),[(3,0.),(7,.25),(11,1.3),(15,4.6),(19,10.),(23,13.6)])
+    heat=step(f,4,17)*(1-step(f,33,42))
+    melt.location.z=floor+.004; melt.scale=(max(pool,.001),)*2+(1,); melt.hide_render=not(3<f<50)
+    crucible.location.z=floor+.02; crucible.scale=(max(pool/13.6,.001),)*3; crucible.hide_render=not(3<f<50)
     plate.location.z=floor-.006; setv('bench',1-step(f,22,38)); plate.hide_render=f>=38      # far below, its brushing would only be noise
     meltglow.location=(0,0,floor+.05); meltglow.data.energy=2600*heat*smooth(pool/13)
     setv('heat',heat); setv('meltz',floor if L<20 else -100)
