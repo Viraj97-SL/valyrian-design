@@ -207,7 +207,9 @@ const PRESETS=[
  {perDay:300,retry:2,inTokens:24000,outTokens:900,cached:10},
  {perDay:1200,retry:5,inTokens:12000,outTokens:1500,cached:80}];
 const form=$('#bench');
-const count=n=>new Intl.NumberFormat('en-GB',{maximumFractionDigits:0}).format(n);
+/* past a billion million the digits stop helping, so say it in words */
+const big=n=>Math.abs(n)>=1e12?{notation:'compact',compactDisplay:'long',minimumFractionDigits:0,maximumFractionDigits:1}:null;
+const count=n=>new Intl.NumberFormat('en-GB',big(n)||{maximumFractionDigits:0}).format(n);
 const plain=n=>new Intl.NumberFormat('en-GB',{maximumFractionDigits:4}).format(n);
 function read(){
  const v={};for(const k in Estimate.FIELDS){const t=form.elements[k].value.trim();v[k]=t===''?NaN:Number(t)}return v;
@@ -220,7 +222,7 @@ function sum(){
   const names=bad.map(k=>form.elements[k].parentElement.firstChild.textContent.trim());
   $('#steps').innerHTML='';$('#month').textContent='No total yet';$('#rest').textContent=`Check: ${names.join(', ')}.`;return;
  }
- const money=(n,d=2)=>new Intl.NumberFormat('en-GB',{style:'currency',currency:code,minimumFractionDigits:d,maximumFractionDigits:d}).format(n);
+ const money=(n,d=2)=>new Intl.NumberFormat('en-GB',{style:'currency',currency:code,...(big(n)||{minimumFractionDigits:d,maximumFractionDigits:d})}).format(n);
  const price=n=>new Intl.NumberFormat('en-GB',{style:'currency',currency:code,maximumFractionDigits:4}).format(n);
  const r=Estimate.estimate(v);
  const rows=[
