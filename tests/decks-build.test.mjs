@@ -16,9 +16,21 @@ for (const id of ids()) {
   });
   test(`deck ${id}: every slide has notes and every picture has a description`, () => {
     const slides = html.split('<section class="slide').slice(1);
-    assert.ok(slides.length >= 6);
+    assert.equal(slides.length, id === 'layouts' ? 20 : 12);
     for (const slide of slides) assert.match(slide, /<aside class="notes">[^<]+<\/aside>/);
     for (const [img] of html.matchAll(/<img [^>]*>/g)) assert.match(img, /alt="/);
   });
   test(`deck ${id}: says its figures are sample`, () => assert.match(html, /sample/i));
 }
+
+test('layouts: twenty different layouts', () => {
+  const names = [...build('layouts').matchAll(/<span>Layout: ([^<]+)<\/span>/g)].map((m) => m[1]);
+  assert.equal(new Set(names).size, 20);
+});
+
+test('no deck ends on thank you or questions', () => {
+  for (const id of ids()) {
+    const last = build(id).split('<section class="slide').at(-1).split('</section>')[0];
+    assert.doesNotMatch(last.replace(/<aside[\s\S]*?<\/aside>/, ''), /thank you|questions\?/i, id);
+  }
+});

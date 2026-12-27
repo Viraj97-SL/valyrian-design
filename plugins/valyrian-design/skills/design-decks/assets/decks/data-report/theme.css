@@ -1,7 +1,17 @@
 .stage{--display:'VC Instrument Serif';--text:'VC Archivo';--weight:400}
-.night{--bg:#0f1322;--ink:#f3ebd8;--muted:#a7afc6}
+.night{--bg:#0f1322;--ink:#f3ebd8;--muted:#a7afc6;--accent:#ff9f80;--rule:#2f3752;--card:#1b2136;--card-ink:#f3ebd8}
 h1{font-size:132px;line-height:.96;letter-spacing:-.01em}
-h2{font-size:84px;letter-spacing:0}
-.coral{color:#ff9f80}
-.figure{font-family:var(--display);font-size:220px;line-height:1}
-.key i{display:inline-block;width:26px;height:26px;border-radius:50%;margin:0 6px 0 2px;vertical-align:-3px}
+h2{font-size:80px;letter-spacing:0}
+[data-ratio="4:3"] h1{font-size:104px}
+.hero-model h1+p{margin-top:32px}
+.hero-model>.pic{object-fit:contain;padding-right:20px}
+.pair{font:400 190px/1 var(--display);margin:56px 0 24px!important;white-space:nowrap}
+[data-ratio="4:3"] .pair{font-size:140px}
+.l-picture>.whole{width:100%;height:100%;padding:40px}
+.slide td:last-child{font-family:var(--display);font-weight:400;font-size:56px}
+.slide td{font-family:var(--display);font-size:56px}
+.bars i.was{background:#6f7896}
+[data-ratio="4:3"] .hero-model{flex-direction:column}
+[data-ratio="4:3"] .hero-model>.text{flex:none;padding-bottom:0}
+[data-ratio="4:3"] .hero-model>.pic{width:100%;height:auto;flex:1;min-height:0;padding:0 40px 70px}
+.pair .to{font-size:.5em;color:var(--muted);margin:0 .2em}

@@ -1,19 +1,19 @@
-.stage{--display:'Deck Sans';--text:'Deck Sans';--weight:800;--blue:#0b3f97;--paper:#f4f0e6;--navy:#10192e;--mark:#f5d63d}
-.blue{--bg:var(--blue);--ink:#fff;--muted:#cdd9f3}
-.paper{--bg:var(--paper);--ink:var(--navy);--muted:#4a5268}
-.serif{font-family:'Deck Serif'}
-mark{background:var(--mark);color:var(--navy);padding:0 .12em}
-.rules{list-style:none;counter-reset:r}
-.rules li{counter-increment:r;position:relative;padding:30px 0 30px 92px;border-top:2px solid #c9c3b3}
-.rules li::before{content:counter(r);position:absolute;left:0;top:22px;font-size:64px;font-weight:800;color:var(--blue)}
-.rules b{display:block;font-size:40px;line-height:1.2}
-.rules span{font-family:'Deck Serif';font-size:32px;color:var(--muted)}
-.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;list-style:none}
-.steps li{background:var(--paper);color:var(--navy);padding:34px 30px;min-height:380px;display:flex;flex-direction:column}
-.steps b{font-size:40px;line-height:1.1;margin-bottom:20px}
-.steps p{font-family:'Deck Serif';font-size:31px;line-height:1.3}
-.steps code{margin-top:auto;font:500 24px 'Deck Mono';border-top:2px solid var(--navy);padding-top:18px}
-.record{font:500 27px/1.65 'Deck Mono';white-space:pre;background:var(--navy);color:#eef1f8;padding:34px 36px}
-.record em{font-style:normal;color:var(--mark)}
-.dots text{font:400 26px 'Deck Sans';fill:var(--navy)}
+.stage{--display:'Deck Sans';--text:'Deck Sans';--quote:'Deck Serif';--weight:800}
+.blue{--bg:#0b3f97;--ink:#fff;--muted:#cdd9f3;--accent:#f5d63d;--rule:#4d70b4;--card:#f4f0e6;--card-ink:#10192e}
+.paper{--bg:#f4f0e6;--ink:#10192e;--muted:#4a5268;--accent:#0b3f97;--rule:#c9c3b3;--card:#fff;--card-ink:#10192e}
+.serif,.thread .form{font-family:'Deck Serif'}
+.thread .form{font-size:38px}
+.thread .form b{font:700 26px/1 'Deck Mono';border:2px solid currentColor;padding:6px 12px;margin-right:14px;white-space:nowrap}
+.thread .form.faded span{color:var(--muted)}
+[data-ratio="4:3"] .thread .form{font-size:30px}
+.record{font:500 30px/1.6 'Deck Mono';white-space:pre-wrap;background:#10192e;color:#eef1f8;padding:30px 36px}
+.record em{font-style:normal;color:#f5d63d}
+.dots{width:100%;height:100%}
+.dots text{font:400 34px 'Deck Sans';fill:#10192e}
 .dots .v{font-weight:800}
+.l-picture>.foot span{background:var(--bg);padding:6px 14px}
+.compare p.serif{font-size:48px;line-height:1.25}
+[data-ratio="4:3"] .compare p.serif{font-size:36px}
+[data-ratio="4:3"] .record{font-size:26px;line-height:1.45;padding:20px 30px}
+.ring{display:inline-block;width:.6em;height:.6em;border:.11em solid #4a5268;border-radius:50%;margin-left:.3em}
+.ring.full{border-color:currentColor;background:currentColor}

@@ -11,9 +11,9 @@ const SKILLS = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const DECK = join(SKILLS, 'design-decks/assets/decks/data-report/charts');
 // width is what the chart is laid out at: the slide scales it up, so its own text grows with it.
 const CHARTS = [
-  { name: 'calendar', folder: 'calendar-heatmap', data: 'calendar', width: 760, font: 1.3 },
-  { name: 'minutes', folder: 'scrubbable-line', data: 'minutes', width: 760, font: 1, strip: false },
-  { name: 'energy', folder: 'token-cost-sankey', data: 'energy', width: 820, font: 1 },
+  { name: 'calendar', folder: 'calendar-heatmap', data: 'calendar', width: 760, font: 1.5 },
+  { name: 'minutes', folder: 'scrubbable-line', data: 'minutes', width: 760, font: 1.25, strip: false },
+  { name: 'energy', folder: 'token-cost-sankey', data: 'energy', width: 820, font: 1.12, upright: true },
 ];
 const TYPES = { '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.woff2': 'font/woff2', '.webp': 'image/webp', '.html': 'text/html' };
 const server = createServer((req, res) => {
@@ -53,6 +53,8 @@ try {
       for (const text of out.querySelectorAll('text')) {
         const size = parseFloat(text.style.fontSize);
         if (size) text.style.fontSize = `${Math.round(size * chart.font * 10) / 10}px`;
+        // italic is hard to read from the back of a room
+        if (chart.upright) text.style.fontStyle = 'normal';
       }
       return out.outerHTML;
     }, { chart, data });

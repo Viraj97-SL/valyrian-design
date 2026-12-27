@@ -1,71 +1,136 @@
-<section class="slide blue">
+<section class="slide l-cover top blue" style="--text-w:80%;--text-w43:92%;--pos43:70% 50%">
 <img class="bleed" src="img:hero" alt="A stack of printed contract pages on blue, one line framed by a brass marker">
-<div class="box stack" style="left:80px;top:72px;width:1300px">
+<div class="text">
 <p class="kicker">Engineering case study · sample project</p>
 <h1>Every answer<br>comes with its line</h1>
-<p class="big" style="max-width:760px">Contract search that shows the sentence it relied on, or says it has none.</p>
+<p class="lead" style="max-width:760px">Contract search that shows the sentence it relied on, or says it has none.</p>
 </div>
 <aside class="notes">Open with the promise, then stop. Say that the company and every figure are invented.</aside>
 </section>
-<section class="slide blue">
-<img class="bleed" src="img:spread" alt="Many contract pages laid out in rows, one sentence on one page marked">
-<div class="box stack" style="left:0;top:0;bottom:0;width:640px;background:var(--blue);padding:90px 64px 0 80px">
-<h2>212 pages.<br>The answer is one sentence.</h2>
-<p class="big">Operations staff asked a solicitor, waited, or guessed.</p>
+
+<section class="slide l-split blue" style="--pic:60%;--pic43:52%">
+<div class="text">
+<h2>212 pages. The answer is one sentence.</h2>
+<p class="lead">Operations staff asked a solicitor, waited, or guessed.</p>
 </div>
-<div class="foot" style="right:1040px"><span>Invented project, sample figures</span><span>2</span></div>
+<img class="pic" src="img:spread" alt="Many contract pages laid out in rows, one sentence on one page marked">
+<div class="foot"><span>Sample project</span><span>2</span></div>
 <aside class="notes">The problem is not finding a page. It is being sure enough to act.</aside>
 </section>
-<section class="slide paper">
-<div class="box" style="left:80px;top:80px;width:880px">
-<h2 style="margin-bottom:44px">Three things had to be true</h2>
+
+<section class="slide l-split paper" style="--pic:35%;--pic43:28%">
+<div class="text">
+<h2>Three things had to be true</h2>
 <ol class="rules">
-<li><b>Every claim points to a line</b><span>Page, clause and sentence, one tap away.</span></li>
+<li><b>Every claim points to a line</b><span>Page, clause and sentence.</span></li>
 <li><b>No line, no answer</b><span>It shows the closest sentences instead.</span></li>
-<li><b>A person can check it in ten seconds</b><span>The page opens with the sentence marked.</span></li>
+<li><b>Checked in ten seconds</b><span>The page opens with the sentence marked.</span></li>
 </ol>
 </div>
-<img class="box" src="img:loupe" alt="A brass magnifying glass over a clause" style="right:0;top:0;width:560px;height:900px;object-fit:cover">
-<div class="foot" style="right:600px"><span>Lineproof case study · invented project, sample figures</span><span>3</span></div>
-<aside class="notes">These three came before any model choice. Each one is testable.</aside>
+<img class="pic" src="img:loupe" alt="A brass magnifying glass over a clause">
+<div class="foot"><span>Lineproof · sample project</span><span>3</span></div>
+<aside class="notes">These three came before any model choice. Each one can be tested.</aside>
 </section>
-<section class="slide blue">
-<div class="box" style="left:80px;top:80px;right:80px">
-<h2 style="margin-bottom:56px">The address travels with the sentence</h2>
-<ol class="steps">
-<li><b>Split</b><p>Cut the contract into sentences, not blocks of a fixed length.</p><code>layout + OCR</code></li>
-<li><b>Address</b><p>Give each one its page, clause and position.</p><code>14.2 · p41 · s3</code></li>
-<li><b>Retrieve</b><p>Search by words and by meaning, then follow cross-references.</p><code>hybrid + links</code></li>
-<li><b>Answer</b><p>Write from those sentences only, and cite each one.</p><code>cite or refuse</code></li>
-</ol>
-<p class="big" style="margin-top:48px">An answer with no address is rejected before anyone sees it.</p>
-</div>
-<div class="foot"><span>Lineproof case study · invented project, sample figures</span><span>4</span></div>
-<aside class="notes">Walk left to right once. The check after step four is code, not a prompt.</aside>
-</section>
+
 <section class="slide paper">
-<img class="box" src="img:q4" alt="A clause highlighted in yellow inside a brass marker" style="right:60px;top:143px;width:820px;height:615px;object-fit:cover">
-<div class="box stack" style="left:80px;top:80px;width:580px">
+<h2>Follow one sentence through</h2>
+<ol class="thread">
+<li><b>Split</b><p class="form faded"><span>…under clause 2.3.</span> <mark>This Agreement renews for two years unless notice is given.</mark> <span>Notice by email…</span></p></li>
+<li><b>Address</b><p class="form"><b>2.3 · p3 · s1</b> <mark>This Agreement renews for two years unless notice is given.</mark></p></li>
+<li><b>Retrieve</b><p class="form">“When does it renew?” finds <mark>This Agreement renews for two years unless notice is given.</mark></p></li>
+<li><b>Answer</b><p class="form"><mark>This Agreement renews for two years unless notice is given.</mark> <b>2.3 · p3</b></p></li>
+</ol>
+<div class="foot"><span>Sentence shortened for the slide · sample contract</span><span>4</span></div>
+<aside class="notes">Say the sentence aloud once. Then point at what changes around it: the words never do.</aside>
+</section>
+
+<section class="slide l-framed paper" style="--cols:5fr 7fr">
+<div>
 <h2>One record per sentence</h2>
 <div class="record">{
-  <em>"clause"</em>: "2.3",
-  <em>"page"</em>:   3,
-  <em>"order"</em>:  1,
-  <em>"refs"</em>:   ["2.4"],
-  <em>"text"</em>:   "At the end of
-     the initial term this
-     Agreement renews …"
+ <em>"clause"</em>: "2.3",
+ <em>"page"</em>:   3,
+ <em>"order"</em>:  1,
+ <em>"refs"</em>:   ["2.4"]
 }</div>
 <p class="small quiet">The cost: eleven times more rows than fixed chunks, in this sample.</p>
 </div>
+<img src="img:q4" alt="A clause highlighted in yellow inside a brass marker">
+<div class="foot"><span>Lineproof · sample project</span><span>5</span></div>
 <aside class="notes">This is the decision the rest follows from. Name its cost out loud.</aside>
 </section>
+
 <section class="slide paper">
-<div class="box" style="left:80px;top:70px;right:80px">
-<h2 style="font-size:64px">Better at finding the clause, worse at tables</h2>
-<p class="big quiet" style="margin:18px 0 34px">Right clause found, on 200 sample questions. <span style="white-space:nowrap">○ fixed chunks &nbsp;<span style="color:#0b3f97">● by sentence</span></span></p>
-<svg class="dots" viewBox="0 0 1440 500" width="1440" height="500" role="img" aria-label="Right clause found, fixed-size chunks against sentence addresses, five kinds of question, sample figures"><line x1="554" x2="554" y1="10" y2="450" stroke="#d5cfbf" stroke-width="2"/><text x="554" y="490" text-anchor="middle">40%</text><line x1="823" x2="823" y1="10" y2="450" stroke="#d5cfbf" stroke-width="2"/><text x="823" y="490" text-anchor="middle">60%</text><line x1="1091" x2="1091" y1="10" y2="450" stroke="#d5cfbf" stroke-width="2"/><text x="1091" y="490" text-anchor="middle">80%</text><line x1="1360" x2="1360" y1="10" y2="450" stroke="#d5cfbf" stroke-width="2"/><text x="1360" y="490" text-anchor="middle">100%</text><text x="0" y="61">Dates and notice periods</text><line x1="971" x2="1266" y1="52" y2="52" stroke="#0b3f97" stroke-width="7"/><circle cx="971" cy="52" r="15" fill="#f4f0e6" stroke="#4a5268" stroke-width="4"/><circle cx="1266" cy="52" r="17" fill="#0b3f97"/><text x="941" y="61" text-anchor="end">71</text><text x="1296" y="61" class="v">93</text><text x="0" y="147">Money and limits</text><line x1="930" x2="1226" y1="138" y2="138" stroke="#0b3f97" stroke-width="7"/><circle cx="930" cy="138" r="15" fill="#f4f0e6" stroke="#4a5268" stroke-width="4"/><circle cx="1226" cy="138" r="17" fill="#0b3f97"/><text x="900" y="147" text-anchor="end">68</text><text x="1256" y="147" class="v">90</text><text x="0" y="233">Definitions</text><line x1="1091" x2="1253" y1="224" y2="224" stroke="#0b3f97" stroke-width="7"/><circle cx="1091" cy="224" r="15" fill="#f4f0e6" stroke="#4a5268" stroke-width="4"/><circle cx="1253" cy="224" r="17" fill="#0b3f97"/><text x="1061" y="233" text-anchor="end">80</text><text x="1283" y="233" class="v">92</text><text x="0" y="319">Cross-references</text><line x1="608" x2="1051" y1="310" y2="310" stroke="#0b3f97" stroke-width="7"/><circle cx="608" cy="310" r="15" fill="#f4f0e6" stroke="#4a5268" stroke-width="4"/><circle cx="1051" cy="310" r="17" fill="#0b3f97"/><text x="578" y="319" text-anchor="end">44</text><text x="1081" y="319" class="v">77</text><text x="0" y="405" class="v">Tables and schedules</text><line x1="903" x2="796" y1="396" y2="396" stroke="#b0321c" stroke-width="7"/><circle cx="903" cy="396" r="15" fill="#f4f0e6" stroke="#4a5268" stroke-width="4"/><circle cx="796" cy="396" r="17" fill="#b0321c"/><text x="766" y="405" text-anchor="end" class="v">58</text><text x="933" y="405">66</text></svg>
+<h2 style="margin-bottom:16px">Better at clauses, worse at tables</h2>
+<p class="lead quiet" style="margin-bottom:32px">Right clause found. <i class="ring"></i> fixed chunks <span class="accent" style="white-space:nowrap"><i class="ring full"></i> by sentence</span></p>
+<div class="chart">
+<svg class="dots" viewBox="0 0 1440 500" role="img" aria-label="Right clause found, fixed-size chunks then by sentence: dates 71 and 93, money 68 and 90, definitions 80 and 92, cross-references 44 and 77, tables 66 and 58 per cent"><line x1="647" x2="647" y1="6" y2="446" stroke="#d5cfbf" stroke-width="2"/><text x="647" y="492" text-anchor="middle">40%</text><line x1="881" x2="881" y1="6" y2="446" stroke="#d5cfbf" stroke-width="2"/><text x="881" y="492" text-anchor="middle">60%</text><line x1="1116" x2="1116" y1="6" y2="446" stroke="#d5cfbf" stroke-width="2"/><text x="1116" y="492" text-anchor="middle">80%</text><line x1="1350" x2="1350" y1="6" y2="446" stroke="#d5cfbf" stroke-width="2"/><text x="1350" y="492" text-anchor="middle">100%</text><text x="0" y="59">Dates and notice periods</text><line x1="1010" x2="1268" y1="48" y2="48" stroke="#0b3f97" stroke-width="7"/><circle cx="1010" cy="48" r="15" fill="#f4f0e6" stroke="#4a5268" stroke-width="4"/><circle cx="1268" cy="48" r="17" fill="#0b3f97"/><text x="980" y="59" text-anchor="end">71</text><text x="1298" y="59" class="v">93</text><text x="0" y="147">Money and limits</text><line x1="975" x2="1233" y1="136" y2="136" stroke="#0b3f97" stroke-width="7"/><circle cx="975" cy="136" r="15" fill="#f4f0e6" stroke="#4a5268" stroke-width="4"/><circle cx="1233" cy="136" r="17" fill="#0b3f97"/><text x="945" y="147" text-anchor="end">68</text><text x="1263" y="147" class="v">90</text><text x="0" y="235">Definitions</text><line x1="1116" x2="1256" y1="224" y2="224" stroke="#0b3f97" stroke-width="7"/><circle cx="1116" cy="224" r="15" fill="#f4f0e6" stroke="#4a5268" stroke-width="4"/><circle cx="1256" cy="224" r="17" fill="#0b3f97"/><text x="1086" y="235" text-anchor="end">80</text><text x="1286" y="235" class="v">92</text><text x="0" y="323">Cross-references</text><line x1="694" x2="1081" y1="312" y2="312" stroke="#0b3f97" stroke-width="7"/><circle cx="694" cy="312" r="15" fill="#f4f0e6" stroke="#4a5268" stroke-width="4"/><circle cx="1081" cy="312" r="17" fill="#0b3f97"/><text x="664" y="323" text-anchor="end">44</text><text x="1111" y="323" class="v">77</text><text x="0" y="411" class="v">Tables and schedules</text><line x1="952" x2="858" y1="400" y2="400" stroke="#b0321c" stroke-width="7"/><circle cx="952" cy="400" r="15" fill="#f4f0e6" stroke="#4a5268" stroke-width="4"/><circle cx="858" cy="400" r="17" fill="#b0321c"/><text x="828" y="411" text-anchor="end" class="v">58</text><text x="982" y="411">66</text></svg>
 </div>
-<div class="foot"><span>Lineproof case study · invented project, sample figures</span><span>6</span></div>
-<aside class="notes">Do not skip the red row. A table is not a sentence, and the next slides fix that.</aside>
+<div class="foot"><span>200 sample questions, invented figures</span><span>6</span></div>
+<aside class="notes">Do not skip the red row. A table is not a sentence, and the next slide deals with it.</aside>
+</section>
+
+<section class="slide paper">
+<h2>A table is read row by row</h2>
+<div class="compare">
+<div>
+<p class="kicker">Before: split like prose</p>
+<p class="serif">“Two £180,000 Three £95,000 Four or later Nothing”</p>
+<p>Numbers lose their headings. 58% found.</p>
+</div>
+<div>
+<p class="kicker">After: each row is a sentence</p>
+<p class="serif">“Ended in contract year two, the customer pays £180,000.”</p>
+<p>81% found.</p>
+</div>
+</div>
+<div class="foot"><span>Same 200 sample questions</span><span>7</span></div>
+<aside class="notes">Read both quotes. The room will hear the difference before you explain it.</aside>
+</section>
+
+<section class="slide l-number blue">
+<p class="figure">9 s</p>
+<p class="lead">to check an answer against its line. The median of twelve testers.</p>
+<div class="foot"><span>Invented trial, sample figure</span><span>8</span></div>
+<aside class="notes">Pause here. This is what the whole design is for.</aside>
+</section>
+
+<section class="slide paper">
+<h2>What I got wrong</h2>
+<ol class="rules">
+<li><b>I tuned on the questions I tested with</b><span>Fresh ones scored lower.</span></li>
+<li><b>I trusted the scanner</b><span>Crooked pages lost lines.</span></li>
+<li><b>I let the model write the citation</b><span>It invented one.</span></li>
+</ol>
+<div class="foot"><span>Lineproof · sample project</span><span>9</span></div>
+<aside class="notes">Employers listen hardest here. One sentence on each, no excuses.</aside>
+</section>
+
+<section class="slide l-picture blue">
+<img class="bleed" src="img:desk" alt="The finished product in one picture: a stack of pages with the brass marker on one line">
+<aside class="notes">Say nothing for three seconds. Then: the answer is always on a page you can touch.</aside>
+</section>
+
+<section class="slide paper">
+<h2>My part in it</h2>
+<div class="compare">
+<div>
+<p class="kicker">I built</p>
+<p class="lead">The splitting, the addresses, retrieval, the citation check and the test set.</p>
+</div>
+<div>
+<p class="kicker">I did not build</p>
+<p class="lead">The language model or the text recognition. Both are bought in.</p>
+</div>
+</div>
+<div class="foot"><span>Lineproof · sample project</span><span>11</span></div>
+<aside class="notes">Be exact. A reader of your code will find out either way.</aside>
+</section>
+
+<section class="slide l-ask blue">
+<h2>Give me one contract your team argues about</h2>
+<p class="lead" style="margin-top:40px;max-width:22em">And an hour with whoever reads it. You keep the marked pages.</p>
+<p class="contact"><a href="mailto:hello@example.com">hello@example.com</a> · <a href="https://example.org/lineproof">example.org/lineproof</a></p>
+<div class="foot"><span>Sample addresses</span><span>12</span></div>
+<aside class="notes">Ask, then stop talking.</aside>
 </section>

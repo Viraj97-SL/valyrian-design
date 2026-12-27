@@ -1,0 +1,5 @@
+.stage{--display:'Deck Sans';--text:'Deck Sans';--weight:700}
+.light{--bg:#f3f1ec;--ink:#16211d;--muted:#4c5a54;--accent:#0d6b4f;--rule:#c8c5bb;--card:#fff;--card-ink:#16211d}
+.dark{--bg:#10231d;--ink:#f3f1ec;--muted:#b4c7bf;--accent:#f2b94b;--rule:#355047;--card:#f3f1ec;--card-ink:#16211d}
+.l-picture>.foot span,.l-cover>.foot span{background:var(--bg);padding:6px 14px}
+.pair{font:700 150px/1 var(--display);color:var(--accent)}

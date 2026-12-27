@@ -1,0 +1,158 @@
+/* Twenty layouts. A slide is a section with the classes slide and l-NAME. They are built from flex and grid,
+   so the same slide works at 16:9 and at 4:3. Colours and faces come from the deck's theme.css. */
+.slide{--pad:80px;padding:var(--pad) var(--pad) 90px;display:flex;flex-direction:column}
+.slide>h2{margin-bottom:44px}
+.slide img{display:block}
+.fill{flex:1;min-height:0}
+.lead{font-size:40px;line-height:1.3}
+.small{font-size:28px;line-height:1.35}
+.quiet{color:var(--muted)}
+.kicker{font-size:28px;font-weight:600;color:var(--muted);margin-bottom:24px}
+.accent{color:var(--accent)}
+.foot{position:absolute;left:var(--pad);right:var(--pad);bottom:28px;display:flex;justify-content:space-between;gap:20px;font-size:24px;line-height:1.2;color:var(--muted)}
+.slide a{color:inherit;text-decoration-thickness:3px;text-underline-offset:6px}
+.slide a:focus-visible{outline:4px solid #ffd257;outline-offset:4px}
+.bleed{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--pos,50% 50%)}
+
+/* 1 cover: a picture that fills the slide, words on its quiet side */
+.l-cover>.text{position:relative;width:var(--text-w,50%);margin:auto 0}
+.l-cover.top>.text{margin:0}
+.l-cover h1+p{margin-top:32px}
+/* 2 title: words only */
+.l-title{justify-content:center}
+.l-title h1{max-width:12em}
+.l-title p{margin-top:40px;max-width:22em}
+/* 3 section */
+.l-section{justify-content:flex-end}
+.l-section .index{font:700 260px/1 var(--display);color:var(--accent);margin-bottom:auto}
+.l-section p{margin-top:28px;max-width:24em}
+/* 4 statement */
+.l-statement{justify-content:center}
+.l-statement h2{font-size:112px;line-height:1.02;max-width:11em}
+.l-statement p{margin-top:44px;max-width:24em}
+/* 5 number */
+.l-number{justify-content:center;align-items:flex-start}
+.figure{font:var(--weight) 380px/.95 var(--display);color:var(--accent);letter-spacing:-.03em;white-space:nowrap}
+.l-number p{margin-top:40px;max-width:20em}
+/* 6 picture: nothing else */
+.l-picture{padding:0}
+.l-picture>.whole{margin:auto;width:92%;height:92%;object-fit:contain}
+/* 7 split: words and a picture side by side. Add flip to put the picture first */
+.l-split{padding:0;flex-direction:row}
+.l-split>.text{flex:1;min-width:0;display:flex;flex-direction:column;padding:var(--pad) 64px 90px var(--pad)}
+.l-split>.pic{width:var(--pic,46%);height:100%;object-fit:cover;object-position:var(--pos,50% 50%);flex:none}
+.l-split.flip>.pic{order:-1}
+.l-split:not(.flip)>.foot{right:calc(var(--pic,46%) + 40px)}
+.l-split.flip>.foot{left:calc(var(--pic,46%) + var(--pad))}
+.l-split .text h2+*{margin-top:40px}
+/* 8 framed: words beside a whole photograph */
+.l-framed{display:grid;grid-template-columns:var(--cols,2fr 3fr);gap:64px;align-items:center}
+.l-framed>img{width:100%;height:auto}
+.l-framed>div{min-width:0}
+.l-framed>div>*+*{margin-top:32px}
+/* 9 rules: numbered, a few short lines */
+.rules{list-style:none;counter-reset:r}
+.rules li{counter-increment:r;position:relative;padding:28px 0 28px 88px;border-top:2px solid var(--rule)}
+.rules li::before{content:counter(r);position:absolute;left:0;top:18px;font:800 64px/1.2 var(--display);color:var(--accent)}
+.rules b{display:block;font-size:46px;line-height:1.2}
+.rules span{display:block;margin-top:6px;font-size:36px;line-height:1.35;color:var(--muted)}
+.l-split .rules b{font-size:40px}
+.l-split .rules span{font-size:30px}
+.l-ask .rules li{padding-bottom:22px}
+/* 10 thread: one thing, followed through several forms */
+.thread{list-style:none;flex:1;display:grid;grid-auto-rows:1fr;min-height:0}
+.thread li{display:grid;grid-template-columns:250px 1fr;gap:40px;align-items:center;border-top:2px solid var(--rule)}
+.thread b{font-size:40px}
+.thread .form{font-size:32px;line-height:1.35}
+/* 11 compare: two answers to the same question */
+.compare{margin:auto 0;min-height:480px;display:grid;grid-template-columns:1fr 1fr;gap:32px;font-size:40px}
+.compare>div{background:var(--card);color:var(--card-ink);padding:44px 48px}
+.compare>div>*+*{margin-top:32px}
+.compare .lead{font-size:48px}
+.compare .kicker{color:inherit;opacity:.8;font-size:32px}
+.compare>div:last-child{outline:6px solid var(--accent);outline-offset:-6px}
+/* 12 table */
+.slide table{width:100%;border-collapse:collapse;font-size:36px;font-variant-numeric:lining-nums}
+.slide th,.slide td{text-align:right;padding:28px 0 28px 32px;border-bottom:2px solid var(--rule)}
+.slide th:first-child,.slide td:first-child{text-align:left;padding-left:0;font-weight:400}
+.slide thead th{font-size:28px;font-weight:600;color:var(--muted)}
+.slide td:last-child{font-weight:800;color:var(--accent)}
+/* 13 chart: the finding above, the chart below */
+.chart{flex:1;min-height:0;min-width:0}
+.chart svg{display:block;width:100%;height:100%}
+/* 14 chart beside its finding */
+.l-chartside{flex-direction:row;gap:48px;align-items:stretch}
+.l-chartside>.text{width:400px;flex:none}
+.l-chartside>.text>*+*{margin-top:36px}
+.l-chartside h2{font-size:64px}
+/* 15 bars: a few values, drawn large */
+.bars{flex:1;display:flex;flex-direction:column;justify-content:center;gap:var(--gap,16px);list-style:none}
+.bars li{display:grid;grid-template-columns:var(--label,280px) 1fr;gap:28px;align-items:center}
+.bars .track{display:flex;flex-direction:column;gap:6px}
+.bars i{display:block;height:var(--bar,26px);width:calc(var(--v)*1%);background:var(--accent);position:relative;font:600 28px/var(--bar,26px) var(--text);font-style:normal}
+.bars i.was{background:var(--rule)}
+.bars i span{position:absolute;left:calc(100% + 14px);white-space:nowrap}
+/* 16 timeline: steps along a line */
+.timeline{list-style:none;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:28px;margin:auto 0}
+.timeline li{border-top:8px solid var(--accent);padding-top:32px}
+.timeline b{display:block;font:var(--weight) 56px/1.1 var(--display);margin-bottom:20px}
+/* 17 excerpt: a line from a document */
+.l-excerpt{justify-content:center}
+.l-excerpt blockquote{font:400 64px/1.3 var(--quote,var(--text));max-width:19em;text-wrap:pretty}
+.l-excerpt cite{display:block;margin-top:44px;font-style:normal;font-size:30px;color:var(--muted)}
+mark{background:var(--mark,#f5d63d);color:#10192e;padding:0 .1em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+/* 18 grid: several pictures of one kind, or the parts of one thing */
+.grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(var(--n,4),1fr);grid-auto-rows:1fr;gap:12px;list-style:none}
+.grid li{display:flex;flex-direction:column;min-height:0}
+.crop{flex:1;min-height:0;position:relative;overflow:hidden}
+.crop img{position:absolute;left:50%;top:50%;max-width:none;width:var(--zoom);transform:translate(var(--x),var(--y))}
+.name{display:flex;justify-content:space-between;gap:12px;padding:14px 4px 8px;font-size:32px;line-height:1.2;font-weight:600}
+/* 19 caption: a picture, with a solid panel for the words */
+.l-caption{justify-content:flex-end;align-items:flex-start;padding:0}
+.l-caption>.panel{position:relative;width:var(--panel,58%);background:var(--bg);padding:56px 64px 90px var(--pad)}
+.l-caption>.panel h2+p{margin-top:28px}
+/* 20 ask: the last slide says what you want from the room */
+.l-ask{justify-content:center}
+.l-ask h2{font-size:100px;line-height:1.04;max-width:12em}
+.l-ask .rules{margin-top:56px;max-width:1100px}
+.l-ask .contact{margin-top:48px;font-size:34px}
+
+[data-ratio="4:3"] .slide{--pad:64px;font-size:30px}
+[data-ratio="4:3"] h1{font-size:88px}
+[data-ratio="4:3"] h2{font-size:60px}
+[data-ratio="4:3"] .lead{font-size:34px}
+[data-ratio="4:3"] .l-statement h2{font-size:88px}
+[data-ratio="4:3"] .l-ask h2{font-size:76px}
+[data-ratio="4:3"] .l-cover>.text{width:var(--text-w43,56%)}
+[data-ratio="4:3"] .bleed{object-position:var(--pos43,var(--pos,50% 50%))}
+[data-ratio="4:3"] .figure{font-size:300px}
+[data-ratio="4:3"] .l-split{--pic:var(--pic43,38%)}
+[data-ratio="4:3"] .l-split>.text{padding-right:40px}
+[data-ratio="4:3"] .l-chartside{flex-direction:column;gap:32px}
+[data-ratio="4:3"] .l-chartside>.text{width:auto}
+[data-ratio="4:3"] .l-chartside>.text>*+*{margin-top:16px}
+[data-ratio="4:3"] .thread li{grid-template-columns:180px 1fr;gap:28px}
+[data-ratio="4:3"] .thread .form{font-size:28px}
+[data-ratio="4:3"] .l-excerpt blockquote{font-size:52px}
+[data-ratio="4:3"] .l-caption>.panel{width:var(--panel43,76%)}
+[data-ratio="4:3"] .slide table{font-size:30px}
+[data-ratio="4:3"] .compare{font-size:32px}
+[data-ratio="4:3"] .compare .lead{font-size:38px}
+[data-ratio="4:3"] .compare>div{padding:36px}
+[data-ratio="4:3"] .rules b{font-size:38px}
+[data-ratio="4:3"] .rules span{font-size:30px}
+/* words that sit on a picture carry their own ground */
+.l-cover .kicker{display:inline-block;background:var(--bg);color:var(--ink);padding:6px 16px}
+.l-cover>.foot span,.l-picture>.foot span{background:var(--bg);color:var(--ink);padding:6px 14px}
+.l-caption>.foot{right:calc(100% - var(--panel,58%) + 40px)}
+[data-ratio="4:3"] .l-caption>.foot{right:calc(100% - var(--panel43,76%) + 40px)}
+.l-number p.lead{margin-top:72px}
+/* a cover whose subject cannot move aside: at 4:3 the words get a solid column of their own */
+[data-ratio="4:3"] .l-cover.aside43>.bleed{left:var(--aside);width:calc(100% - var(--aside))}
+[data-ratio="4:3"] .l-cover.aside43>.text{width:calc(var(--aside) - var(--pad) - 24px)}
+[data-ratio="4:3"] .l-cover.aside43 h1{font-size:56px}
+[data-ratio="4:3"] .l-cover.aside43 .kicker{padding-left:0}
+[data-ratio="4:3"] .l-cover.aside43>.foot{right:calc(100% - var(--aside) + 16px)}
+[data-ratio="4:3"] .l-framed{gap:40px}
+[data-ratio="4:3"] .l-framed h2{font-size:48px}
+[data-ratio="4:3"] .grid.finishes{flex:0 0 430px;margin:auto 0}
