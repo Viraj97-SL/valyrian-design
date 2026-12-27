@@ -12,11 +12,11 @@ def grade(f):
     a = 1 - (1 - a) * (1 - glow * g * .14 * np.array((1.0, .9, .68), np.float32))
     l = (a @ np.array((.2126, .7152, .0722), np.float32))[..., None]
     a = l + (a - l) * 1.07
-    cool = np.array((.955, 1.0, 1.035), np.float32); warm = np.array((1.035, 1.005, .945), np.float32)
+    cool = np.array((.955, 1.0, 1.04), np.float32); warm = np.array((1.02, 1.005, .975), np.float32)
     a = a * (cool + (warm - cool) * np.clip((l - .2) / .5, 0, 1))
-    a = np.clip(a, 0, 1); s = a * a * (3 - 2 * a); a = a + (s - a) * .14
+    a = np.clip(a, 0, 1); s = a * a * (3 - 2 * a); a = a + (s - a) * .08
     yy, xx = np.mgrid[0:h, 0:w].astype(np.float32); r = ((xx / w - .5) ** 2 + (yy / h - .5) ** 2) * 2
-    a *= (1 - .18 * np.clip(r, 0, 1) ** 1.6)[..., None]
+    a *= (1 - .11 * np.clip(r, 0, 1) ** 1.6)[..., None]
     return Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype(np.uint8))
 
 def one(job):
