@@ -1,6 +1,8 @@
 """Pictures for the music-festival site. Blender as a module (bpy 5.3).
 python scene.py --shot hero --w 900 --h 600 --spp 48 --out hero.png
-Shots: hero, band, signs. Needs fontTools and brotli to read the two page fonts."""
+Shots: hero (3:2 and 3:5), band, strip, boards, flags, marsh, mugs, planks, signs.
+The marsh shot prints SPOT lines: the per cent positions the page's map labels use.
+PNG out; the page's images are WebP copies. Needs fontTools and brotli to read the two page fonts."""
 import bpy, bmesh, math, random, sys, os, tempfile
 from mathutils import Vector, Matrix, noise as mnoise
 
@@ -75,7 +77,7 @@ def paint(col, wear=.34, rough=.48, grain=(1.5,14,14)):
     off=g.n('VectorMath',operation='ADD'); v=g.coords((1,1,1)); g.l(v,off.inputs[0]); mul=g.n('VectorMath',operation='SCALE'); g.l(oi.outputs['Random'],mul.inputs['Scale']); mul.inputs[0].default_value=(7,13,5); g.l(mul.outputs[0],off.inputs[1]); vv=off.outputs[0]
     stretch=g.n('Mapping'); g.l(vv,stretch.inputs[0]); stretch.inputs['Scale'].default_value=grain
     gr=g.noise(stretch.outputs[0],2.2,6,.65)
-    wood=g.mix(g.math('MULTIPLY_ADD',gr,2.2,True) if False else gr,(.055,.028,.013),(.30,.18,.09))
+    wood=g.mix(gr,(.055,.028,.013),(.30,.18,.09))
     worn=g.math('ADD',g.noise(vv,2.6,9,.72),g.math('MULTIPLY',gr,.35))
     mask=g.math('MULTIPLY',g.math('SUBTRACT',worn,.99-wear*.42),14,True)
     brush=g.noise(stretch.outputs[0],9,3,.5)
@@ -101,7 +103,7 @@ def cloth(col, weave=420, trans=.45):
     key=('c',col,weave,trans)
     if key in _cache: return _cache[key]
     g=M('cloth'); v=g.coords(); slub=g.noise(g.coords((60,60,4)),3,4,.6)
-    g.l(g.mix(g.math('MULTIPLY_ADD',slub,1.6) if False else g.math('MULTIPLY',g.math('SUBTRACT',slub,.3),1.6,True),tuple(x*.7 for x in col),col),g.b.inputs['Base Color'])
+    g.l(g.mix(g.math('MULTIPLY',g.math('SUBTRACT',slub,.3),1.6,True),tuple(x*.7 for x in col),col),g.b.inputs['Base Color'])
     g.set(Roughness=.85, Sheen_Weight=.35, Sheen_Roughness=.4)
     g.bump(g.math('ADD',g.noise(v,weave,2),g.math('MULTIPLY',g.noise(v,7,4),2.5)),.35,.012)
     tr=g.n('BsdfTranslucent'); tr.inputs['Color'].default_value=(*col,1); mx=g.n('MixShader'); mx.inputs[0].default_value=trans
@@ -154,14 +156,14 @@ def camera(loc, look, lens, fstop=None, focus=None, shift_y=0.0):
     if fstop: cam.dof.use_dof=True; cam.dof.aperture_fstop=fstop; cam.dof.focus_distance=focus or (Vector(look)-Vector(loc)).length
     return o
 
-def dusk_sky(strength=1.0):
+def dusk_sky(strength=1.0, squash=1.0):
     wd=bpy.data.worlds.new('w'); sc.world=wd; wd.use_nodes=True; t=wd.node_tree; t.nodes.clear()
     N=lambda k,**kw:(lambda x:[setattr(x,a,v) for a,v in kw.items()] and x or x)(t.nodes.new(k))
     out=N('ShaderNodeOutputWorld'); bg=N('ShaderNodeBackground'); tc=N('ShaderNodeTexCoord'); sep=N('ShaderNodeSeparateXYZ'); t.links.new(tc.outputs['Generated'],sep.inputs[0])
     ramp=N('ShaderNodeValToRGB'); e=ramp.color_ramp.elements
     stops=[(0,lin('#FF9A62')),(.035,lin('#FF7E86')),(.09,lin('#D9579A')),(.17,lin('#7D3C92')),(.30,lin('#3B2274')),(.6,lin('#1A1450')),(1,lin('#0C0C30'))]
     while len(e)<len(stops): e.new(.5)
-    for i,(p,col) in enumerate(stops): e[i].position=p; e[i].color=(*col,1)
+    for i,(p,col) in enumerate(stops): e[i].position=p*(squash if p<.6 else 1); e[i].color=(*col,1)
     t.links.new(sep.outputs['Z'],ramp.inputs[0])
     mp=N('ShaderNodeMapping'); mp.inputs['Scale'].default_value=(1.6,1.6,14); t.links.new(tc.outputs['Generated'],mp.inputs[0])
     nz=N('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value=2.2; nz.inputs['Detail'].default_value=8; nz.inputs['Roughness'].default_value=.62; t.links.new(mp.outputs[0],nz.inputs['Vector'])
@@ -177,7 +179,7 @@ def planks(x0,x1,z0,z1,y,cols,width=.19,depth=.035,jitter=.004):
     x=x0; i=0
     while x<x1-.02:
         w=min(width*random.uniform(.85,1.15),x1-x)
-        box((w-.008,depth,z1-z0),(x+w/2,y+random.uniform(-jitter,jitter),(z0+z1)/2),paint(cols[i%len(cols)]),.006)
+        box((w-.012,depth,z1-z0+random.uniform(-.035,.02)),(x+w/2,y+random.uniform(-jitter,jitter)*2,(z0+z1)/2+random.uniform(-.012,.012)),paint(cols[i%len(cols)]),.006,(0,random.uniform(-.006,.006),0))
         x+=w; i+=1
 
 def swag(a,b,drop,fall,col,folds=5,nu=90,nv=28):
@@ -345,13 +347,27 @@ def mug(loc,s,col,turn=.6,drink=True):
         pts.append((x+ca*rad*s,y+sa*rad*s,z+(.052+.031*math.sin(a))*s))
     tube(pts,.0062*s,mat,5)
 
+def mist(x=70,y0=-13,y1=40,top=1.7,dens=.12):
+    """Low haze lying on the water, thinning upwards, in drifting patches."""
+    g=M('mist'); g.t.nodes.remove(g.b)
+    geo=g.n('NewGeometry'); sep=g.n('SeparateXYZ'); g.l(geo.outputs['Position'],sep.inputs[0])
+    fall=g.math('POWER',g.math('SUBTRACT',1,g.math('DIVIDE',sep.outputs['Z'],top),True),2.2)
+    mp=g.n('Mapping'); g.l(geo.outputs['Position'],mp.inputs[0]); mp.inputs['Scale'].default_value=(.16,.3,.8)
+    patch=g.math('MULTIPLY',g.math('SUBTRACT',g.noise(mp.outputs[0],1.0,4,.6),.42),4,True)
+    far=g.math('MULTIPLY',g.math('SUBTRACT',sep.outputs['Y'],y0),.09,True)
+    d=g.math('MULTIPLY',g.math('MULTIPLY',g.math('MULTIPLY',fall,patch),far),dens)
+    vol=g.n('VolumePrincipled'); vol.inputs['Color'].default_value=(.85,.6,.75,1); vol.inputs['Anisotropy'].default_value=.35
+    g.l(d,vol.inputs['Density']); vol.inputs['Emission Color'].default_value=(*lin('#8B4E93'),1)
+    g.l(g.math('MULTIPLY',d,.16),vol.inputs['Emission Strength']); g.l(vol.outputs[0],g.out.inputs['Volume'])
+    box((2*x,y1-y0,top),(0,(y0+y1)/2,top/2),g.m,0)
+
 # ---------- hero: the stage on the marsh at dusk ----------
 def hero():
-    dusk_sky(1.0); water()
+    dusk_sky(.92,.5); water()
     D=.92  # deck height
     # deck and piles
     for i in range(18):
-        box((8.6,.165,.07),(0,-1.55+i*.175,D),paint((.16,.085,.045),.9,.6,(14,1.5,14)),.012)
+        box((8.6+random.uniform(-.25,.2),random.uniform(.15,.168),.07),(random.uniform(-.08,.08),-1.55+i*.175,D+random.uniform(-.014,.014)),paint((.16,.085,.045),.9,.16 if i%3==0 else .5,(14,1.5,14)),.012,(random.uniform(-.02,.02),random.uniform(-.004,.004),random.uniform(-.006,.006)))
     for x in (-4.1,-2.45,-.8,.8,2.45,4.1):
         for y in (-1.45,1.35): cyl(.11,(x,y,-.3),(x,y,D),paint((.05,.03,.025),.8,.6),18)
     planks(-4.3,4.3,D-.36,D-.02,-1.64,[PINK,PINK,CREAM],.24)
@@ -397,7 +413,7 @@ def hero():
     # speakers, amps, microphones
     for s in (-1,1):
         x=s*4.95
-        speaker(x,-1.0,0.10,1.15,.82,.8,s*.12,1); speaker(x+s*.02,-1.02,.93,1.1,.82,.75,s*.14,1); speaker(x,-1.0,1.76,.95,.62,.65,s*.2,2) if False else speaker(x-s*.03,-1.0,1.76,.9,.95,.65,s*.17,2)
+        speaker(x,-1.0,0.10,1.15,.82,.8,s*.12,1); speaker(x+s*.02,-1.02,.93,1.1,.82,.75,s*.14,1); speaker(x-s*.03,-1.0,1.76,.9,.95,.65,s*.17,2)
         box((1.5,1.2,.12),(x,-1.0,.04),paint((.12,.07,.04),.9,.65),.02)
         speaker(s*2.3,.75,D+.04,.85,.62,.45,s*-.1,1); speaker(s*2.3,.73,D+.66,.8,.55,.42,s*-.06,1)
         box((.62,.45,.3),(s*1.5,-1.2,D+.18),flat((.014,.012,.018),.6,bumps=.4,scale=160),.04,(.5,0,0))
@@ -420,27 +436,38 @@ def hero():
     for x,col in ((-2.7,(1,.45,.16)),(-1.35,(1,.2,.55)),(0,(1,.72,.4)),(1.35,(1,.2,.55)),(2.7,(1,.45,.16))):
         cyl(.1,(x,-.95,zb-.2),(x,-.8,zb-.42),flat((.02,.02,.022),.35,.8),24,r2=.13)
         cyl(.105,(x,-.80,zb-.42),(x,-.79,zb-.435),flat(col,.3,emit=col,strength=14),24)
-        area((x,-.75,zb-.46),(x*.7,1.3,D+.4),.25,.25,38,col)
+        area((x,-.75,zb-.46),(x*.8,.5,D),.12,.12,46,col); point((x,-.84,zb-.52),9,col,.03)
     area((-2.2,-1.0,D+.12),(-1.2,1.4,2.6),1.2,.1,14,(1,.3,.6)); area((2.2,-1.0,D+.12),(1.2,1.4,2.6),1.2,.1,14,(.1,.8,.8))
     # soft front light from the last of the sun
-    area((-11,-7,3.2),(0,0,1.6),3,2,950,(1,.5,.32)); area((11,-6,4),(0,0,2),4,3,230,(.35,.45,1))
+    area((-11,-7,3.2),(0,0,1.6),3,2,620,(1,.5,.32)); area((11,-6,4),(0,0,2),4,3,230,(.35,.45,1))
     # festoons on leaning poles
     wood=paint((.10,.055,.03),.95,.65)
     poles=[(-8.2,-3.2,4.3),(8.4,-2.6,4.5),(-6.6,3.0,4.6),(6.9,3.4,4.4)]
     for x,y,z in poles: cyl(.07,(x+random.uniform(-.12,.12),y,-.3),(x,y,z),wood,14,r2=.05)
     festoon((-8.2,-3.2,4.3),(-3.9,-1.45,zb+.1),.55,13); festoon((8.4,-2.6,4.5),(3.9,-1.45,zb+.1),.55,13)
     festoon((-6.6,3.0,4.6),(-8.2,-3.2,4.3),.7,14,1.2); festoon((6.9,3.4,4.4),(8.4,-2.6,4.5),.7,14,1.2)
-    festoon((-3.75,-1.6,D+2.55),(3.75,-1.6,D+2.55),.33,22,.5) if False else None
     festoon((-13,-1,3.9),(-8.2,-3.2,4.3),.5,10,1.0); festoon((13.5,-.5,4.0),(8.4,-2.6,4.5),.5,10,1.0)
+    # cable runs: down the posts, across the boards, off to a generator box
+    black=flat((.006,.006,.007),.3)
+    for x0,y0 in ((-3.62,-1.44),(3.62,-1.44)):
+        tube([(x0+.02*math.sin(k*.9),y0-.02,zb-.1-k*(zb-D-.1)/20) for k in range(21)],.016,black,2)
+    for k,(p0,p1) in enumerate((((-4.9,-1.45,.95),(-7.3,-4.2,.12)),((-3.6,-1.66,D),(-1.0,-1.7,D)),((4.9,-1.45,.95),(7.4,-4.4,.1)),((-2.3,-1.5,D+.05),(-4.9,-1.4,1.7)))):
+        p0,p1=Vector(p0),Vector(p1); pts=[]
+        for t in range(49):
+            u=t/48; p=p0.lerp(p1,u); p.z-=.34*math.sin(math.pi*u); p.x+=mnoise.noise(Vector((u*6,k,0)))*.16; p.y+=mnoise.noise(Vector((u*6,k,5)))*.16
+            pts.append((p.x,p.y,max(p.z,.02)))
+        tube(pts,.02,black,2)
+    box((.9,.6,.55),(-7.4,-4.3,.28),paint(lin('#FFB21F'),.7),.05,(0,0,.4))
+    mist()
     # tents behind
     mud(-10,9,5,3,.22,60); mud(10.5,10,5.5,3,.22,60); mud(0,16,9,4,.2,60)
     for x,y,r,h,col,glow in ((-9.6,8.0,1.35,2.5,CREAM,.55),(-12.6,11.5,1.5,2.7,TEAL,.3),(-6.8,13,1.2,2.2,PINK,.35),(9.3,8.5,1.45,2.6,CREAM,.5),(12.8,12,1.4,2.5,PINK,.3),(7,15,1.1,2.1,TEAL,.35)):
         bell_tent(x,y,r,h,col,glow)
     # boardwalk from the camera side
-    a=Vector((-5.4,-10.4,.16)); b=Vector((-2.2,-1.9,.3)); d=b-a; ang=math.atan2(d.y,d.x)
+    a=Vector((-10.6,-8.4,.16)); b=Vector((-4.3,-1.8,.4)); d=b-a; ang=math.atan2(d.y,d.x)
     for i in range(34):
         p=a.lerp(b,i/33)
-        box((.23,1.15+random.uniform(-.08,.08),.055),(p.x,p.y,p.z+random.uniform(-.012,.012)),paint((.17,.095,.05),.95,.55,(14,1.5,14)),.01,(0,0,ang+random.uniform(-.035,.035)))
+        box((.23,1.15+random.uniform(-.08,.08),.055),(p.x,p.y,p.z+random.uniform(-.012,.012)),paint((.17,.095,.05),.95,.07 if i%3==0 or i%7==1 else .5,(14,1.5,14)),.01,(random.uniform(-.05,.05),random.uniform(-.03,.03),ang+random.uniform(-.09,.09)))
     for i in range(0,34,5):
         p=a.lerp(b,i/33)
         for k in (-.62,.62):
@@ -486,10 +513,10 @@ def hero():
         x=-8.0+i*.34+random.uniform(-.06,.06); y=-4.8-i*.36
         if i<9: cyl(.065,(x+1.6,y,-.2),(x+1.6+random.uniform(-.04,.04),y,random.uniform(.16,.46)),post,12)
     if W>=H:
-        camera((-7.2,-14.6,1.3),(-1.75,-.6,2.0),36,1.6,14.6,shift_y=.05)
+        camera((-12.6,-28.4,1.75),(-4.0,.55,2.35),60,1.3,28.4,shift_y=.035)
     else:
-        camera((-4.6,-20.5,1.5),(-.2,-.6,2.1),31,1.4,20.6,shift_y=.16)
-    sc.view_settings.exposure=.5
+        camera((-6.6,-30,1.75),(-.1,-.6,2.1),47,1.6,30.6,shift_y=.17)
+    sc.view_settings.exposure=.32
 
 # ---------- the woven wristband ----------
 def motif(rows, text_):
@@ -612,15 +639,60 @@ def bandshot():
     camera((-3.0,-7.4,6.0),(-.3,.15,.2),52 if W>=H else 50,.11,9.4)
     sc.view_settings.exposure=.1
 
+def sun(rx,ry,strength,col,angle=8):
+    l=bpy.data.lights.new('s','SUN'); l.energy=strength; l.color=col; l.angle=math.radians(angle)
+    o=link(bpy.data.objects.new('s',l)); o.rotation_euler=(rx,ry,0); return o
+def world(col,strength):
+    wd=bpy.data.worlds.new('w'); sc.world=wd; wd.use_nodes=True; bg=wd.node_tree.nodes['Background']; bg.inputs[0].default_value=(*col,1); bg.inputs[1].default_value=strength
+def ortho(cx,cy,width,height,z=8):
+    cam=bpy.data.cameras.new('c'); o=link(bpy.data.objects.new('c',cam)); sc.camera=o; cam.type='ORTHO'; cam.ortho_scale=max(width,height); o.location=(cx,cy,z)
+
 def strip():
-    """Flat, seamless repeat of the band for the wristband marquee."""
-    pattern='SALTMARSH NOISE'; rows=28; width=1.0; dw=width/rows; n=len(motif(rows,pattern)); L=n*dw*1.05
-    band(lambda s_:(Vector((s_-L*.25,0,0)),Vector((0,1,0)),Vector((0,0,1))),L*1.5,width,rows,pattern,offset=int(-n*.25)%n)
-    box((L*3,3,.1),(L*.5,0,-.08),flat(VIOLET,.9),0)
-    area((-L*.3,-2,3),(L*.3,0,0),L,1,190,(1,.93,.85)); area((L,2,2),(L*.5,0,0),L,.6,90,(.7,.75,1))
-    wd=bpy.data.worlds.new('w'); sc.world=wd; wd.use_nodes=True; bg=wd.node_tree.nodes['Background']; bg.inputs[0].default_value=(.6,.56,.6,1); bg.inputs[1].default_value=.6
-    # two lamps a period apart keep the lighting tileable
-    cam=bpy.data.cameras.new('c'); o=link(bpy.data.objects.new('c',cam)); sc.camera=o; cam.type='ORTHO'; cam.ortho_scale=L; o.location=(L/2,0,5); sc.render.resolution_y=int(W*width*.94/L)
+    """One seamless repeat of the wristband, filling the frame from edge to edge."""
+    pattern='SALTMARSH NOISE'; rows=34; width=1.0; dw=width/rows; n=len(motif(rows,pattern)); L=n*dw*1.05
+    band(lambda s_:(Vector((s_-L*.25,0,.03*math.sin(2*math.pi*(s_-L*.25)/L*3))),Vector((0,1,0)),Vector((0,0,1))),L*1.5,width,rows,pattern,offset=int(-n*.25)%n)
+    box((L*3,3,.1),(L*.5,0,-.09),flat(VIOLET,.9),0)
+    sun(math.radians(58),0,3.4,(1,.86,.68)); sun(math.radians(-50),math.radians(30),1.3,(1,.35,.65)); world((.55,.6,.9),.35)
+    ortho(L/2,0,L,width*.96); sc.render.resolution_y=round(W*width*.96/L)
+    sc.view_settings.view_transform='Standard'; sc.view_settings.look='None'
+
+# ---------- marquee boards and flags ----------
+BOARDS=[('HOT SOUP',PINK,CREAM,2.5),('FREE WATER',TEAL,CREAM,2.8),('BOOTS ON',LIME,VIOLET,2.3),('ENAMEL MUGS',CREAM,VIOLET,3.0),('MIND THE TIDE',VIOLET,LIME,3.2),('LOST WELLIES',lin('#FFB21F'),VIOLET,3.0)]
+def boards():
+    F1=font('anybody',wdth=84,wght=900); x=0; gap=.16; total=sum(b[3]+gap for b in BOARDS)
+    for i,(label,bg,fg,w_) in enumerate(BOARDS):
+        cx=x+w_/2; tilt=[.025,-.02,.015,-.03,.02,-.015][i]; h=.3
+        for k in range(3):
+            y=(k-1)*h
+            box((w_+random.uniform(-.06,.03),h-.014,.1),(cx+random.uniform(-.02,.02),y,0),paint(bg,.55,.42,(1.5,14,14)),.018,(0,0,tilt))
+        for dx,col,dz in ((.022,TEAL if fg!=LIME else PINK,.055),(0,fg,.062)):
+            text(label,.52,(cx+dx,-.01-dx,dz),paint(col,.2,.4),F1,(0,0,tilt),.008,.003,width=w_-.34)
+        for sx in (-1,1):
+            for sy in (-1,1): cyl(.028,(cx+sx*(w_/2-.1),sy*h,.04),(cx+sx*(w_/2-.1),sy*h,.085),flat((.25,.2,.15),.45,1),14)
+        x+=w_+gap
+    sun(math.radians(42),math.radians(-22),3.2,(1,.88,.74)); sun(math.radians(-30),math.radians(40),.9,(.6,.6,1)); world((.6,.55,.8),.45)
+    ortho(total/2,0,total,1.04); sc.render.resolution_y=round(W*1.04/total); sc.render.film_transparent=True
+    sc.view_settings.view_transform='Standard'; sc.view_settings.look='None'
+
+def flags():
+    """Five sewn pennants side by side, each to be cut out and hung on the page's rope."""
+    cols=[PINK,LIME,CREAM,TEAL,lin('#FFB21F')]
+    for k,col in enumerate(cols):
+        V=[]; F=[]; nu=60; nv=70; cx=k*1.2
+        for j in range(nv+1):
+            v=j/nv; half=.5*(1-v*.9)
+            for i in range(nu+1):
+                u=i/nu*2-1
+                z=math.sin(u*5.2+v*7+k*1.7)*.055*v+mnoise.noise(Vector((u*2.4,v*3.5,k)))*.06*(.3+v)
+                V.append((cx+u*half+.05*v*v*math.sin(k*2+1),-v*1.15,z))
+        for j in range(nv):
+            for i in range(nu):
+                a=j*(nu+1)+i; F.append((a,a+nu+1,a+nu+2,a+1))
+        mesh('flag',V,F,cloth(col,160,.2))
+        tube([(cx-.51+t*1.02/30,-.012,.04+.012*math.sin(t)) for t in range(31)],.028,cloth(VIOLET,160,0),3)
+        for t in range(14): tube([(cx-.45+t*.07,-.075,.07),(cx-.42+t*.07,-.078,.07)],.006,flat(CREAM,.8),2)
+    sun(math.radians(20),math.radians(-48),3.6,(1,.86,.7)); sun(math.radians(-35),math.radians(45),1.0,(.55,.6,1)); world((.6,.55,.8),.45)
+    ortho(2.4,-.57,6.0,1.25); sc.render.resolution_y=round(W*1.25/6.0); sc.render.film_transparent=True
     sc.view_settings.view_transform='Standard'; sc.view_settings.look='None'
 
 # ---------- painted signposts ----------
@@ -630,7 +702,7 @@ def signs():
     wood=paint((.13,.07,.035),.95,.65)
     cyl(.13,(0,0,-.3),(0,0,4.15),wood,18,r2=.11)
     cyl(.17,(0,0,4.15),(0,0,4.27),paint(LIME,.4),24); 
-    rows=[(3.82,'THE CREEK','4 min',PINK,CREAM,1,-.12,.025),(3.33,'THE SLUICE','7 min',LIME,VIOLET,-1,.18,-.04),(2.84,'SAMPHIRE TENT','2 min',CREAM,VIOLET,1,.10,.02),(2.35,'MUGS + SOUP','1 min',TEAL,CREAM,-1,-.1,.035),(1.86,'HIGH TIDE 21:40','',VIOLET,LIME,1,.05,-.02)]
+    rows=[(3.82,'YOU: SAMPHIRE','',CREAM,VIOLET,1,-.08,.02),(3.33,'THE CREEK','4 min',PINK,CREAM,1,-.12,.03),(2.84,'THE SLUICE','9 min',LIME,VIOLET,-1,.16,-.035),(2.35,'MUGS + SOUP','1 min',TEAL,CREAM,-1,-.1,.03),(1.86,'HIGH TIDE 21:40','',VIOLET,LIME,1,.05,-.02)]
     for z,label,mins,bg,fg,d,yaw,tilt in rows:
         L=2.3; h=.40
         pts=[(0,-h/2),(L-.28,-h/2),(L,0),(L-.28,h/2),(0,h/2)]
@@ -665,7 +737,91 @@ def signs():
     camera((-1.5,-7.0,1.75),(.05,0,2.55),56 if W>=H else 46,.5,7.1)
     sc.view_settings.exposure=.3
 
-SHOTS={'hero':hero,'band':bandshot,'strip':strip,'signs':signs}
+# ---------- the marsh from above ----------
+SPOTS={'creek':(5.2,2.6),'sluice':(-5.0,3.0),'samphire':(.2,-2.9),'camp':(-6.6,-2.2),'gate':(-3.6,-5.3),'soup':(2.0,-2.5)}
+def ministage(x,y,col,sc_=1.0,rz=0):
+    E=bpy.data.objects.new('mini',None); link(E); E.location=(x,y,.28); E.rotation_euler.z=rz; E.scale=(sc_,)*3
+    parts=[box((2.0,1.2,.22),(0,0,.0),paint((.2,.11,.05),.8,.6,(14,1.5,14)),.03)]
+    for i in range(10): parts.append(box((.19,.09,.9),(-.9+i*.2,.52,.55),paint(TEAL if i%2 else lin('#0A8C92'),.3),.015))
+    for sx in (-1,1):
+        parts.append(box((.11,.11,1.15),(sx*.94,-.5,.66),paint(VIOLET,.3),.02))
+        parts.append(box((1.18,1.3,.07),(sx*.54,.0,1.42),paint(col,.3),.015,(0,sx*.36,0)))
+        parts.append(box((.3,.26,.55),(sx*1.2,-.3,.38),flat((.015,.013,.02),.55),.03))
+        parts.append(box((.22,.06,.85),(sx*.8,-.42,.55),cloth(PINK,200,.2),.02))
+    for p in parts: p.parent=E
+def walkway(a,b,wet=False):
+    a=Vector((*SPOTS[a],.2 if not wet else .06)); b=Vector((*SPOTS[b],a.z)); d=b-a; n=int(d.length/.17); ang=math.atan2(d.y,d.x)
+    bend=Vector((-d.y,d.x,0)).normalized()*.35
+    if wet:   # a bare sand path that the tide covers
+        V=[]; F=[]
+        for i in range(81):
+            u=.1+.8*i/80; p=a.lerp(b,u)+bend*math.sin(math.pi*u); side=bend.normalized()*(.24+mnoise.noise(Vector((u*14,0,0)))*.09)
+            V+= [tuple(p-side),tuple(p+side)]
+            if i: k=2*i-2; F.append((k,k+2,k+3,k+1))
+        mesh('sand',V,F,flat((.62,.42,.22),.85,bumps=.9,scale=14)); return
+    for i in range(3,n-2):
+        u=i/n; p=a.lerp(b,u)+bend*math.sin(math.pi*u)
+        if not wet: box((.14,.56,.06),tuple(p),paint((.36,.22,.1),.75,.55,(14,1.5,14)),.01,(0,0,ang+random.uniform(-.08,.08)))
+def marsh():
+    water(60)
+    tufts=[tuft_mesh(f't{i}',60,.4,.11,lin('#3E5A2E') if i%2 else lin('#6B5A26'),lin('#C9A45A') if i%3 else lin('#9A7AA0')) for i in range(6)]
+    isles=[(5.4,2.9,3.0,2.2),(-5.1,3.2,3.0,2.2),(.2,-2.8,2.8,1.9),(-6.8,-2.4,2.6,1.9),(-3.6,-5.4,1.6,1.0),(0,4.4,2.4,1.3),(7.6,-3.4,2.6,2.0),(-9,.8,1.8,2.6),(8.8,.4,1.4,1.8),(3.6,-5.8,2.0,1.0),(-1.4,1.0,1.4,1.0),(-9,5.8,3,1.4),(9,6,3,1.6)]
+    for cx,cy,rx,ry in isles:
+        mud(cx,cy,rx,ry,.17,100)
+        for _ in range(int(rx*ry*26)):
+            a=random.random()*6.28; q=random.uniform(.55,1.02)
+            x=cx+math.cos(a)*q*rx; y=cy+math.sin(a)*q*ry
+            if any(math.hypot(x-px,y-py)<1.3 for px,py in SPOTS.values()): continue
+            place(random.choice(tufts),(x,y,.01),random.uniform(.35,.8),random.random()*6.28)
+    ministage(*SPOTS['creek'],PINK,1.25,-.25); ministage(*SPOTS['sluice'],LIME,1.15,.25)
+    for k,(col,off) in enumerate(((CREAM,(0,0)),)):
+        x,y=SPOTS['samphire']; bell_tent(x,y+.1,1.05,1.7,CREAM,.5)
+    for i,col in enumerate([PINK,TEAL,CREAM,LIME,CREAM,PINK,TEAL]):
+        x,y=SPOTS['camp']; a=i*2.4; q=.35+.19*i
+        bell_tent(x+math.cos(a)*q*1.1,y+math.sin(a)*q*.8,.38,.62,col,.25 if i%2 else 0)
+    x,y=SPOTS['soup']; box((.8,.6,.45),(x,y,.4),paint(TEAL,.5),.03); box((1.0,.8,.07),(x,y,.7),paint(PINK,.4),.02,(.2,0,0))
+    x,y=SPOTS['gate']
+    for sx in (-.55,.55): cyl(.07,(x+sx,y,0),(x+sx,y,1.0),paint(VIOLET,.4),14)
+    box((1.4,.12,.26),(x,y,1.05),paint(LIME,.3),.03)
+    walkway('creek','sluice'); walkway('sluice','samphire'); walkway('creek','samphire',True)
+    walkway('gate','samphire'); walkway('camp','sluice'); walkway('camp','gate'); walkway('soup','samphire')
+    for k in ('creek','sluice','samphire','gate'):
+        x,y=SPOTS[k]
+        for i in range(7):
+            a=i/7*6.28; point((x+math.cos(a)*1.3,y+math.sin(a)*.9,.75),5,(1,.55,.2),.05).visible_camera=False
+    sun(math.radians(18),math.radians(-55),5.0,(1,.7,.48),3); world(lin('#4F8FB0'),1.5)
+    cam=camera((0,-17.5,21),(0,-.45,0),58)
+    sc.view_settings.exposure=.5
+    from bpy_extras.object_utils import world_to_camera_view
+    bpy.context.view_layer.update()
+    for k,(x,y) in SPOTS.items():
+        v=world_to_camera_view(sc,cam,Vector((x,y,.6))); print('SPOT',k,round(v.x*100,1),round((1-v.y)*100,1),flush=True)
+
+# ---------- mugs on the painted table, from above ----------
+def mugs():
+    for i in range(9):
+        box((.162,3,.05),(-.66+i*.168,0,-.025),paint([PINK,PINK,lin('#E0368C')][i%3],.62,.38,(14,1.5,14)),.006)
+    for x,y,col,turn,drink in ((-.16,.07,CREAM,2.5,True),(.04,-.05,TEAL,-.4,True),(.20,.10,lin('#FFB21F'),1.2,True),(-.02,.19,VIOLET,4.2,False),(.27,-.13,CREAM,-2.2,True)):
+        mug((x,y,0),1.0,col,turn,drink)
+    # a wristband dropped between them
+    k=.05   # built at the macro scale, then shrunk onto the table
+    def path(s_):
+        x=-.42/k+s_; y=-.17/k+1.2*math.sin(s_*.45); d=Vector((1,.54*math.cos(s_*.45),0)).normalized()
+        return Vector((x,y,.12)),Vector((-d.y,d.x,0)),Vector((0,0,1))
+    before=set(sc.objects); band(path,.95/k,1.0,24)
+    for o in set(sc.objects)-before: o.scale=(k,k,k)
+    sun(math.radians(-38),math.radians(46),4.6,(1,.82,.62),2); world(lin('#B7A6E0'),1.0); sc.view_settings.exposure=0
+    camera((0,-.22,1.25),(0,.0,.02),70,1.6,1.26)
+
+# ---------- bare painted planks for the notice board ----------
+def planktile():
+    for i in range(10):
+        box((.195,4,.06),(-.9+i*.2,0,-.03),paint([TEAL,TEAL,lin('#0A8C92')][i%3],.45,.5,(14,.6,14)),.008)
+        for y in (-1.45,-.45,.55,1.5): cyl(.008,(-.9+i*.2,y,0),(-.9+i*.2,y,.006),flat((.2,.15,.1),.5,1),12)
+    sun(math.radians(20),math.radians(-45),2.6,(1,.9,.76)); world((.6,.6,.85),.5); ortho(0,0,1.2,3.6)
+    sc.view_settings.view_transform='Standard'; sc.view_settings.look='None'
+
+SHOTS={'marsh':marsh,'mugs':mugs,'planks':planktile,'boards':boards,'flags':flags,'hero':hero,'band':bandshot,'strip':strip,'signs':signs}
 SHOTS[SHOT]()
 sc.render.image_settings.file_format='PNG'; sc.render.filepath=os.path.abspath(OUT)
 bpy.ops.render.render(write_still=True)
