@@ -1,0 +1,54 @@
+{
+  "id": "milled-aluminium",
+  "title": "Milled aluminium",
+  "category": "Bento",
+  "job": "Features or services shown by importance",
+  "what": "A calm bento of machined aluminium tiles with diamond-cut chamfers, and live instruments set into them: an engraved chart, a knurled dial, a toggle, indicator pegs, a glass window over a list, one anodised amber tile.",
+  "touch": "Turn the dial with a drag or the arrow keys, flip the switch, point at a linked tile to see it rise and tilt.",
+  "stage": true,
+  "edge": true,
+  "tech": "WebGL2 height-field relief with traced sun shadow, order-keeping treemap layout, spring physics, live HTML list, no libraries",
+  "tags": [
+    "bento",
+    "features",
+    "software",
+    "saas",
+    "dashboard",
+    "aluminium",
+    "dial",
+    "toggle",
+    "webgl",
+    "accessible"
+  ],
+  "files": [
+    "bento-core.js",
+    "geist-OFL.txt",
+    "geist.woff2",
+    "layout.js",
+    "milled-aluminium.js",
+    "stage-option.js"
+  ],
+  "size_kb": 100,
+  "sample": {
+    "label": "Sample",
+    "cells": [
+      {
+        "weight": 3,
+        "heading": "One"
+      },
+      {
+        "weight": 2,
+        "heading": "Two"
+      },
+      {
+        "weight": 1,
+        "heading": "Three"
+      },
+      {
+        "weight": 1,
+        "heading": "Four"
+      }
+    ]
+  },
+  "prompt": "Build a bento grid for a software company as milled aluminium tiles on pale stone, under one window.\n\nTHE GRID. Cells come from data: 1 to 12, each with a weight of 1 to 4, a heading, text, an optional large number, picture and own element. One pure layout function fills the rectangle: cut the list in two between cell k-1 and k, side by side or stacked, choose the k and direction that give the best shapes, and recurse. That can never leave a hole and keeps reading order. Below 560 px use a designed phone layout instead: weights 3 and 4 take the full width, neighbouring 1s and 2s sit side by side. Measure the words first and stretch the grid until every cell holds its own.\n\nDRAWING. Raw WebGL2, no libraries. Pass one writes the relief as a height field in CSS pixels, from rounded-rectangle distances, into an R16F texture. Pass two walks it for parallax, traces a soft sun shadow, samples occlusion and shades with a softbox environment, ACES and fine grain. Redraw only the cells that moved; stop the loop at rest and off screen; cap pixel ratio at 2.\n\nCONTROL. A real list in reading order with live HTML words. A cell is a link with an href, a button when it has an action, and plain text otherwise. Stretch the link over the whole cell, draw a clear focus ring round the cell, dispatch a select event, offer destroy. With reduced motion things change at once. Without WebGL2 show a plain CSS grid with the same words and pictures.\n\nOBJECT. Tiles 17 px high with 16 px corners and a 3.5 px chamfer at 45 degrees, polished. Faces are anisotropic, one fine even brush across the whole set; the reflection is one gradient and one band fixed to the whole grid, not to each tile. Silver, graphite and anodised amber with the same grain.\n\nINSTRUMENTS. In the height field: a knurled dial with a spun cap and painted pointer (270 degrees), a capsule toggle, a slot of pegs that rise as they light, a chart and dial scale engraved from a canvas of the caller's data, a recessed glass window behind a live list, a round key with an engraved arrow. Each has a real range input or switch checkbox over it, or a text alternative.\n\nMOTION. Lift 220/17, press 520/26, a slight tilt to the pointer 120/15, values 90/13."
+}

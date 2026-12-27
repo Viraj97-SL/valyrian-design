@@ -1,0 +1,59 @@
+{
+  "id": "chocolate-tray",
+  "title": "Chocolate tray",
+  "category": "Bento",
+  "job": "Features or services shown by importance",
+  "what": "Moulded recesses in a gold foil tray, each chocolate at its true size against the others, a cream label beside it. The same tray comes in pressed paper pulp or walnut for jewellery, cosmetics or parts.",
+  "touch": "Point at a recess: the piece lifts out of its bed. Try ?finish=pulp and ?finish=walnut on the demo.",
+  "stage": true,
+  "edge": true,
+  "tech": "WebGL2 height-field relief with traced sun shadow, order-keeping treemap layout, spring physics, live HTML list, no libraries",
+  "tags": [
+    "bento",
+    "products",
+    "shop",
+    "gift box",
+    "tray",
+    "foil",
+    "webgl",
+    "accessible"
+  ],
+  "files": [
+    "bento-core.js",
+    "besley-OFL.txt",
+    "besley.woff2",
+    "c-bar.webp",
+    "c-cup.webp",
+    "c-oval.webp",
+    "c-square.webp",
+    "c-swirl.webp",
+    "c-truffle.webp",
+    "chocolate-tray.js",
+    "layout.js",
+    "stage-option.js",
+    "wood.js"
+  ],
+  "size_kb": 136,
+  "sample": {
+    "label": "Sample",
+    "cells": [
+      {
+        "weight": 3,
+        "heading": "One"
+      },
+      {
+        "weight": 2,
+        "heading": "Two"
+      },
+      {
+        "weight": 1,
+        "heading": "Three"
+      },
+      {
+        "weight": 1,
+        "heading": "Four"
+      }
+    ]
+  },
+  "prompt": "Build a bento grid as a chocolate box tray seen from above on dusty blue plaster.\n\nTHE GRID. Cells come from data: 1 to 12, each with a weight of 1 to 4, a heading, text, an optional large number, picture and own element. One pure layout function fills the rectangle: cut the list in two between cell k-1 and k, side by side or stacked, choose the k and direction that give the best shapes, and recurse. That can never leave a hole and keeps reading order. Below 560 px use a designed phone layout instead: weights 3 and 4 take the full width, neighbouring 1s and 2s sit side by side. Measure the words first and stretch the grid until every cell holds its own.\n\nDRAWING. Raw WebGL2, no libraries. Pass one writes the relief as a height field in CSS pixels, from rounded-rectangle distances, into an R16F texture. Pass two walks it for parallax, traces a soft sun shadow, samples occlusion and shades with a softbox environment, ACES and fine grain. Redraw only the cells that moved; stop the loop at rest and off screen; cap pixel ratio at 2.\n\nCONTROL. A real list in reading order with live HTML words. A cell is a link with an href, a button when it has an action, and plain text otherwise. Stretch the link over the whole cell, draw a clear focus ring round the cell, dispatch a select event, offer destroy. With reduced motion things change at once. Without WebGL2 show a plain CSS grid with the same words and pictures.\n\nOBJECT. A dark rim 34 px wide, a tray at 36 px, recesses 30 deep. Foil: metal, colour (1, 0.74, 0.34), sloped fluted walls over 20 px, each floor mirroring its own soft bright bands, a fine pressed stipple. Pulp: matt warm white with fibres and flecks, soft 16 px slopes. Walnut: drawn grain, near-upright 7 px walls. Render the chocolates (or take cut-out pictures), keep one scale for all of them so sizes stay true, and never let one cross its recess.\n\nMOTION. Lift spring 220/17 with the shadow moving away underneath; press 520/26."
+}

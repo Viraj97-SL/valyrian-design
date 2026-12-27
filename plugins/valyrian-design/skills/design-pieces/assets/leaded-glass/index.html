@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Leaded glass</title>
+<style>
+html,body{margin:0;background:#b9ad9b;min-height:100%}
+main{min-height:100vh;min-height:100dvh;display:grid;align-content:center}
+#stage{max-width:1600px;width:100%;margin:0 auto}
+</style>
+</head>
+<body>
+<main><div id="stage" data-piece></div></main>
+<script type="module">
+import { mount } from './leaded-glass.js';
+const stage = document.getElementById('stage');
+// Sample words and figures. Replace them with your own.
+const cells = [
+  { id: 'restore', weight: 4, heading: 'Restoration', text: 'Church, house and shop windows, taken down, releaded and refitted.', href: '#restore' },
+  { id: 'new', weight: 2, heading: 'New commissions', text: 'Drawn for your opening and your light.', href: '#new' },
+  { id: 'repair', weight: 1, heading: 'Repairs', text: 'Cracked panes matched.' },
+  { id: 'classes', weight: 3, heading: 'Weekend classes', text: 'Cut, lead and solder a small panel of your own.', action: true },
+  { id: 'places', weight: 2, number: '12', heading: 'places a term', text: 'Sample figure.' },
+  { id: 'visit', weight: 1, heading: 'Visit', text: 'By appointment.', href: '#visit' },
+  { id: 'paint', weight: 2, heading: 'Painted glass', text: 'Kiln fired detail and lettering.' },
+];
+stage.piece = mount(stage, { label: 'The workshop (sample)', cells, stage: '#b9ad9b' });
+</script>
+</body>
+</html>
