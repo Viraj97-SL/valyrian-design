@@ -1,0 +1,34 @@
+{
+  "id": "stitch-contents",
+  "title": "Stitch contents",
+  "category": "Navigation",
+  "job": "Table of contents with reading progress",
+  "what": "A table of contents sewn down the margin of a sheet of paper in red thread. Each stretch is as long as its section takes to read, pricked holes wait ahead, and a steel needle marks where you are.",
+  "touch": "Scroll the article and the thread follows. Choose a heading to go there. On a phone the thread runs across the top.",
+  "tech": "Rendered stitch, holes and needle, word counts with Intl.Segmenter, one animation frame per burst of scrolling, no libraries",
+  "tags": [
+    "table of contents",
+    "reading progress",
+    "article",
+    "navigation",
+    "thread",
+    "accessible"
+  ],
+  "files": [
+    "hankengrotesk-OFL.txt",
+    "hankengrotesk.woff2",
+    "holes.webp",
+    "needle.webp",
+    "paper.webp",
+    "reading.js",
+    "sourceserif4-OFL.txt",
+    "sourceserif4.woff2",
+    "stitch-contents.js",
+    "stitch.webp"
+  ],
+  "size_kb": 340,
+  "sample": {
+    "article": "article"
+  },
+  "prompt": "Build a table of contents that shows how far the reader has got, sewn down the margin in thread. Plain ES module, no libraries, mount(element, {article}) reading the article's h2 headings.\n\nNUMBERS. In a file with no DOM: count the words under each heading with Intl.Segmenter, give minutes at 220 words a minute from the real count, and size each row in proportion to its words with a floor of 48px. The reading line sits a quarter down the window and slides to the foot over the last screenful, so the end can be reached.\n\nTHREAD. Render once, with a shadow catcher: one stitch (four strands of red floss lying flat, slightly slanted, sunk into its holes), a pair of pricked holes, and a fine steel needle with the thread through its eye. Set stitches 30px apart down each row: holes where unread, stitched where read, the needle at the next hole. Headings are right aligned to the left of the seam, the current one bold in dark red with \"you are here\" and minutes left; a line at the foot says what is left of the whole.\n\nPHONE. Below 760px it is a bar to make sticky: the current heading, minutes left, a Contents button that discloses the list, and the thread running across.\n\nCONTROL. A nav landmark with real links to the headings (add ids where missing), aria-current=\"location\" on the section being read, Escape closes the phone list, a section event when it changes. Scroll listeners are passive and schedule at most one frame."
+}

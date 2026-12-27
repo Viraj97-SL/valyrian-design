@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Time rule</title>
+<style>
+  html, body { margin: 0; min-height: 100%; background: #3b4644; }
+  #stage { min-height: 100vh; min-height: 100dvh; display: grid; }
+</style>
+</head>
+<body>
+<main id="stage"></main>
+<script type="module">
+  import { mount } from './time-rule.js';
+  const e = (date, title, note) => ({ date, title, note });
+  const q = new URLSearchParams(location.search);
+  const t = mount(document.getElementById('stage'), {
+    title: 'Two hundred years of a harbour', lede: 'Drawn to scale: the space between two pins is the time between them. Sample history.',
+    events: [
+      e('1804', 'The harbour wall is finished', 'Stone from the north quarry'),
+      e('1824-05-03', 'First ferry', 'Two crossings a day'),
+      e('1847-11', 'The lamp house is lit', 'Oil, trimmed by hand'),
+      e('1866', 'Fish market opens', 'Every weekday at six'),
+      e('1889-07-20', 'The railway arrives', 'Goods first, then people'),
+      e('1918-09', 'A school for both villages', 'Forty-one pupils'),
+      e('1942-01-14', 'The great flood', 'The low street goes under'),
+      e('1942-02-02', 'Boats moored in the square', 'For nineteen days'),
+      e('1942-04', 'A relief kitchen', 'In the chapel hall'),
+      e('1942-10-30', 'The new sea gate', 'Closed by hand'),
+      e('1968-08', 'The last working boat', 'Kept in the net loft'),
+      e('1992-06-12', 'The museum opens', 'In the old lamp house'),
+    ],
+  });
+  if (q.has('test')) window.__piece = t;
+</script>
+</body>
+</html>

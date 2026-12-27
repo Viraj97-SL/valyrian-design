@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fold menu</title>
+<style>
+  html, body { margin: 0; min-height: 100%; background: #93a498; }
+  #stage { min-height: 100vh; min-height: 100dvh; }
+</style>
+</head>
+<body>
+<main id="stage"></main>
+<script type="module">
+  import { mount } from './fold-menu.js';
+  const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+  const section = (label, note, links) => ({ label, note, links: links.map((l) => ({ label: l, href: `#${slug(l)}` })) });
+  const q = new URLSearchParams(location.search);
+  const sections = [
+    section('Borrow', 'Books and more, free with a card', ['Join the library', 'Renew a loan', 'Reserve a title', 'Fees and charges', 'E-books', 'Audiobooks', 'Large print', 'Home delivery', 'Lost card', 'Films and music', 'Newspapers', 'Request a purchase']),
+    section('Visit', 'Two buildings, open six days', ['Opening hours', 'Getting here', 'Step-free access', 'Book a room', 'Study desks', 'Printing and copying', 'Café', 'Cloakroom', 'Lost property', 'Quiet hours', 'Assistance dogs', 'Visit as a group']),
+    section('Learn', 'Courses, clubs and help', ['Computer help', 'Language circle', 'Family history', 'Job seekers', 'Reading groups', 'Writing club', 'Local archive', 'Maps collection', 'Talks', 'Exam space', 'Databases', 'Teachers']),
+    section('Children', 'For babies to teenagers', ['Rhyme time', 'Story hour', 'Homework club', 'Summer reading', 'Teen shelf', 'School visits', 'Young volunteers', 'Sensory morning', 'Craft table', 'Code club', 'Board games', 'Parents’ guide']),
+    section('About', 'Who runs it and how', ['Contact us', 'Staff and roles', 'Volunteer', 'Give books', 'Friends group', 'Annual report', 'Policies', 'Privacy', 'Complaints', 'Work here', 'News', 'History of the building']),
+    section('Events', 'What is on this month', ['This week', 'Author talks', 'Exhibitions']),
+    section('Hire', 'Rooms and the hall', ['The hall', 'Meeting rooms', 'Prices', 'Terms', 'Enquire']),
+  ];
+  const menu = mount(document.getElementById('stage'), {
+    brand: 'Alderbank Library', brandNote: 'A sample site', current: '#opening-hours',
+    sections: sections.slice(0, Math.min(7, Math.max(3, Number(q.get('panels')) || 5))), open: !q.has('shut'),
+  });
+  if (q.has('test')) window.__piece = menu;
+</script>
+</body>
+</html>

@@ -1,0 +1,45 @@
+{
+  "id": "time-rule",
+  "title": "Time rule",
+  "category": "Content",
+  "job": "Timeline drawn to scale, with zoom",
+  "what": "A timeline on a worn boxwood rule with brass ends, on slate. Every pin sits at its true date; paper tags hang from brass stalks, and dates too close to part are gathered into one tag that opens when you zoom.",
+  "touch": "Drag the rule, or use the arrows. Plus and minus zoom. Choose a gathered tag to part it. The full list is underneath.",
+  "tech": "Rendered boxwood and brass, SVG ticks and numbers for the dates in view, collision-free tag placement, upright on narrow boxes",
+  "tags": [
+    "timeline",
+    "history",
+    "zoom",
+    "to scale",
+    "wood",
+    "brass",
+    "accessible"
+  ],
+  "files": [
+    "cap.webp",
+    "paper.webp",
+    "pin.webp",
+    "scale.js",
+    "time-rule.js",
+    "wood-h.webp",
+    "wood-v.webp",
+    "zillaslab-400.woff2",
+    "zillaslab-700.woff2",
+    "zillaslab-OFL.txt"
+  ],
+  "size_kb": 215,
+  "sample": {
+    "title": "Sample",
+    "events": [
+      {
+        "date": "1900",
+        "title": "First event"
+      },
+      {
+        "date": "1950-06",
+        "title": "Second event"
+      }
+    ]
+  },
+  "prompt": "Build a timeline that is drawn to scale, on a boxwood rule. Plain ES module, no libraries. The data is a list of events in time order (date as year, year-month or full date, title, note, link), taken from options or from an ordered list already in the page, and that list stays available under the drawing.\n\nSCALE. Keep dates, ticks and placement in a file with no DOM. Convert each date to a year with a fraction in UTC. Choose tick units from 500 years down to one day so labels are at least 90px apart and small marks 7px. Every pin is at its true date; only tags move.\n\nPLACEMENT. Four lanes, two above and two below. A tag never covers another tag or another tag's stalk. When no lane will take an event, gather it into the tag before and call it \"4 events, 1942\". Choosing it zooms to fit them; if they share a date, list them.\n\nMATERIAL. A rendered boxwood strip 140px high that repeats, with grain, pores, rubbed edges and scratches, muted and not yellow; brass end caps with slotted screws where the story begins and ends; round brass pin heads; cream paper tags with 15px Zilla Slab text on slate #3b4644. Marks and numbers are dark brown with a pale edge.\n\nCONTROL. Buttons for earlier, later, further, closer and all; drag to pan; the drawing takes focus for arrows, plus, minus and Home; tags are buttons or links in time order; a status line says which years are in view. Below 760px stand the rule upright with one column of tags, a slightly bent stalk where a tag is nudged."
+}

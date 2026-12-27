@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Five parts for finding the way: a menu that unfolds like a paper map, a search that corrects your typing with a red pencil, a timeline to scale, a carved relief map you can make from your own place, and contents stitched as you read
 - `design-decks`: a new skill with three finished slide decks, twenty layouts, presenter view, PDF, a checker, and a guide to showing your own project
 - Three more parts for AI products, and a small chat that joins them: a streaming answer that does not jump and never reads HTML from a model, a message box that shows cost and room before you send, and a blind comparison of two answers that waits for enough verdicts
 - Four parts for AI products, a new kind of piece: an answer whose sources can be checked, an agent's run to scale in time and cost, a gate that asks before an agent acts, and a drawer that shows what an assistant remembers
