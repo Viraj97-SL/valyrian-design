@@ -1,0 +1,11 @@
+{
+  "id": "broken-axis-bars",
+  "title": "Ranked bars with a broken axis",
+  "question": "How do the rest compare when one item dwarfs them?",
+  "data": "{ rows: [{ name, value or null }], unit, source }",
+  "library": "Apache ECharts 6.1.0, tree-shaken",
+  "size_kb": 186,
+  "size_note": "gzip size of the ECharts code this chart loads; its own code, the shared frame and fonts are extra",
+  "not_when": "When the size of the gap is the message: show the true scale. Never break an axis on a time series.",
+  "prompt": "Add the ranked bars with a broken axis from design-charts to my page. It should answer: How do the rest compare when one item dwarfs them? Copy assets/broken-axis-bars, assets/_themes and assets/_vendor/echarts, keeping their places beside each other. Feed it my data in this shape: { rows: [{ name, value or null }], unit, source }. Keep the computed headline and the table of numbers."
+}

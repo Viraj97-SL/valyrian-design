@@ -1,6 +1,5 @@
 // The frame every chart shares: title, plot, readout, table, states, themes, keyboard.
 // A chart supplies the data work and the ECharts option; see any chart folder.
-import * as echarts from '../_vendor/echarts/echarts.min.js';
 import { echartsTheme, tokens } from './themes.js';
 
 const SHEET = new URL('./worlds.css', import.meta.url).href;
@@ -27,6 +26,11 @@ function loadSheet(doc) {
  * spec.clean(raw) returns usable data or null (empty). It throws on a wrong shape.
  * spec.describe(data) returns { finding, subtitle, table: { caption, columns, rows } }.
  * spec.option(data, ctx) returns the ECharts option. spec.steps and spec.readout drive the keyboard.
+ * spec.echarts is the chart's own entry from _vendor/echarts/dist.
+ * spec.list(data, ctx), if given, returns a DOM view used in place of the drawing on a narrow screen.
+ *
+ * Options: data, theme, mode ('light' | 'dark' | 'auto'), frame (the material world around the
+ * chart, off by default), state, renderer.
  */
 export function createChart(host, spec, options = {}) {
   const win = host.ownerDocument.defaultView;
@@ -35,12 +39,14 @@ export function createChart(host, spec, options = {}) {
   const themeId = options.theme ?? spec.theme;
   const wanted = () => (options.mode && options.mode !== 'auto' ? options.mode : dark.matches ? 'dark' : 'light');
 
-  const root = el('figure', `vc vc--${themeId}`, host);
+  const root = el('figure', `vc vc--${themeId}${options.frame ? ' vc--framed' : ''}`, host);
+  const { echarts } = spec;
   const object = el('div', 'vc-object', root);
   for (let i = 0; i < 4; i += 1) el('i', 'vc-screw', object).setAttribute('aria-hidden', 'true');
   const head = el('figcaption', 'vc-head', object);
   const finding = el('h2', 'vc-finding', head);
   const subtitle = el('p', 'vc-sub', head);
+  const bar = el('div', 'vc-controls', object);
   const stage = el('div', 'vc-stage', object);
   const plot = el('div', 'vc-plot', stage);
   const note = el('p', 'vc-state', stage);
@@ -61,11 +67,12 @@ export function createChart(host, spec, options = {}) {
   let cursor = -1;
   let shape = '';
   let dead = false;
+  let view = {}; // what this one instance has chosen: a zoom, a drill path, a scale
 
   function paint() {
     t = tokens(themeId, wanted());
     root.dataset.mode = t.mode;
-    for (const [key, value] of Object.entries({ ink: t.ink, muted: t.muted, accent: t.accent, rule: t.rule })) root.style.setProperty(`--vc-${key}`, value);
+    for (const [key, value] of Object.entries({ base: t.base, ink: t.ink, muted: t.muted, accent: t.accent, rule: t.rule })) root.style.setProperty(`--vc-${key}`, value);
   }
 
   function ingest(raw) {
@@ -83,9 +90,28 @@ export function createChart(host, spec, options = {}) {
 
   const context = () => {
     const width = plot.clientWidth;
-    return { t, width, height: plot.clientHeight, narrow: width < 560, cursor, animate: !reduced.matches, echarts, chart, readout, say };
+    return { t, width, height: plot.clientHeight, narrow: width < 560, framed: !!options.frame, plot, view, redraw, cursor, animate: !reduced.matches, echarts, chart, readout, say };
   };
   function say(text) { readout.textContent = text; }
+  function redraw() {
+    cursor = -1;
+    render(false);
+  }
+
+  // spec.controls(data, view) returns [{ label, pressed?, press() }]
+  function buttons() {
+    const list = state === 'ready' ? spec.controls?.(data, view) ?? [] : [];
+    const held = [...bar.children].indexOf(host.ownerDocument.activeElement);
+    bar.textContent = '';
+    bar.hidden = !list.length;
+    list.forEach(({ label, pressed, press }) => {
+      const button = el('button', '', bar, label);
+      button.type = 'button';
+      if (pressed !== undefined) button.setAttribute('aria-pressed', String(pressed));
+      button.addEventListener('click', () => { press(); say(label); redraw(); });
+    });
+    if (held >= 0) bar.children[Math.min(held, bar.children.length - 1)]?.focus();
+  }
 
   function words() {
     const messages = {
@@ -130,12 +156,22 @@ export function createChart(host, spec, options = {}) {
 
   function render(fresh) {
     if (dead) return;
+    buttons();
     if (state !== 'ready') {
       chart?.dispose();
       chart = null;
       return;
     }
     const ctx = context();
+    shape = `${plot.clientWidth}`;
+    if (spec.list && ctx.narrow) {
+      chart?.dispose();
+      chart = null;
+      plot.style.height = 'auto';
+      plot.replaceChildren(spec.list(data, ctx));
+      return;
+    }
+    if (!chart) plot.replaceChildren();
     plot.style.height = `${spec.height(ctx, data)}px`;
     ctx.height = plot.clientHeight;
     if (!chart || fresh) {
@@ -145,7 +181,6 @@ export function createChart(host, spec, options = {}) {
       spec.bind?.(chart, () => ({ data, ...context() }));
     } else chart.resize();
     chart.setOption({ animation: ctx.animate, animationDuration: 600, animationDurationUpdate: 350, animationEasing: 'cubicOut', ...spec.option(data, ctx) }, { notMerge: true });
-    shape = `${plot.clientWidth}`;
   }
 
   function refresh(fresh = false) {
@@ -161,7 +196,7 @@ export function createChart(host, spec, options = {}) {
     const page = Math.max(1, Math.round(last / 20));
     const to = { ArrowLeft: cursor - 1, ArrowRight: cursor + 1, PageDown: cursor - page, PageUp: cursor + page, Home: 0, End: last }[event.key];
     if (to === undefined) {
-      if (event.key === 'Escape') { cursor = -1; chart.dispatchAction({ type: 'hideTip' }); spec.point?.(data, -1, context()); }
+      if (event.key === 'Escape') { cursor = -1; chart?.dispatchAction({ type: 'hideTip' }); spec.point?.(data, -1, context()); }
       return;
     }
     event.preventDefault();
@@ -183,7 +218,7 @@ export function createChart(host, spec, options = {}) {
   plot.addEventListener('pointermove', reach);
   plot.addEventListener('pointerdown', reach);
 
-  const resize = new win.ResizeObserver(() => { if (chart && `${plot.clientWidth}` !== shape) render(false); });
+  const resize = new win.ResizeObserver(() => { if (state === 'ready' && shape && `${plot.clientWidth}` !== shape) render(false); });
   resize.observe(plot);
   const restyle = () => refresh(true);
   dark.addEventListener('change', restyle);
@@ -203,6 +238,7 @@ export function createChart(host, spec, options = {}) {
     get chart() { return chart; },
     update(next) {
       cursor = -1;
+      view = {};
       state = next === undefined ? 'loading' : 'ready';
       ingest(next);
       refresh(false);

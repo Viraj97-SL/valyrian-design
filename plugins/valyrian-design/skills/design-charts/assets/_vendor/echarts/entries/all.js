@@ -1,0 +1,35 @@
+// Parts for all. Written from the list of parts; run node build.mjs after editing.
+import { use } from './_core.js';
+import { install as BarChart } from 'echarts/lib/chart/bar/install.js';
+import { install as CandlestickChart } from 'echarts/lib/chart/candlestick/install.js';
+import { install as ChordChart } from 'echarts/lib/chart/chord/install.js';
+import { install as CustomChart } from 'echarts/lib/chart/custom/install.js';
+import { install as HeatmapChart } from 'echarts/lib/chart/heatmap/install.js';
+import { install as LineChart } from 'echarts/lib/chart/line/install.js';
+import { install as ParallelChart } from 'echarts/lib/chart/parallel/install.js';
+import { install as SankeyChart } from 'echarts/lib/chart/sankey/install.js';
+import { install as ScatterChart } from 'echarts/lib/chart/scatter/install.js';
+import { install as SunburstChart } from 'echarts/lib/chart/sunburst/install.js';
+import { install as TreemapChart } from 'echarts/lib/chart/treemap/install.js';
+import { install as AriaComponent } from 'echarts/lib/component/aria/install.js';
+import { install as BrushComponent } from 'echarts/lib/component/brush/install.js';
+import { install as CalendarComponent } from 'echarts/lib/component/calendar/install.js';
+import { install as DataZoomComponent } from 'echarts/lib/component/dataZoom/install.js';
+import { install as GraphicComponent } from 'echarts/lib/component/graphic/install.js';
+import { install as GridComponent } from 'echarts/lib/component/grid/install.js';
+import { install as MarkAreaComponent } from 'echarts/lib/component/marker/installMarkArea.js';
+import { install as MarkLineComponent } from 'echarts/lib/component/marker/installMarkLine.js';
+import { install as MarkPointComponent } from 'echarts/lib/component/marker/installMarkPoint.js';
+import { install as MatrixComponent } from 'echarts/lib/component/matrix/install.js';
+import { install as ParallelComponent } from 'echarts/lib/component/parallel/install.js';
+import { install as TooltipComponent } from 'echarts/lib/component/tooltip/install.js';
+import { install as VisualMapComponent } from 'echarts/lib/component/visualMap/install.js';
+import { installAxisBreak as AxisBreak } from 'echarts/lib/component/axis/installBreak.js';
+import { installLabelLayout as LabelLayout } from 'echarts/lib/label/installLabelLayout.js';
+import { installScatterJitter as ScatterJitter } from 'echarts/lib/chart/scatter/install.js';
+import { installUniversalTransition as UniversalTransition } from 'echarts/lib/animation/universalTransition.js';
+import { install as CanvasRenderer } from 'echarts/lib/renderer/installCanvasRenderer.js';
+import { install as SVGRenderer } from 'echarts/lib/renderer/installSVGRenderer.js';
+
+use([BarChart, CandlestickChart, ChordChart, CustomChart, HeatmapChart, LineChart, ParallelChart, SankeyChart, ScatterChart, SunburstChart, TreemapChart, AriaComponent, BrushComponent, CalendarComponent, DataZoomComponent, GraphicComponent, GridComponent, MarkAreaComponent, MarkLineComponent, MarkPointComponent, MatrixComponent, ParallelComponent, TooltipComponent, VisualMapComponent, AxisBreak, LabelLayout, ScatterJitter, UniversalTransition, CanvasRenderer, SVGRenderer]);
+export * from './_core.js';

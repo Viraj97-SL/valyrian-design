@@ -1,0 +1,11 @@
+{
+  "id": "confusion-matrix",
+  "title": "Confusion matrix with totals",
+  "question": "Which classes does the model mix up?",
+  "data": "{ labels: class names, counts: square array, rows actual and columns predicted, item, source }",
+  "library": "Apache ECharts 6.1.0, tree-shaken",
+  "size_kb": 177,
+  "size_note": "gzip size of the ECharts code this chart loads; its own code, the shared frame and fonts are extra",
+  "not_when": "More than about ten classes: list the worst pairs instead.",
+  "prompt": "Add the confusion matrix with totals from design-charts to my page. It should answer: Which classes does the model mix up? Copy assets/confusion-matrix, assets/_themes and assets/_vendor/echarts, keeping their places beside each other. Feed it my data in this shape: { labels: class names, counts: square array, rows actual and columns predicted, item, source }. Keep the computed headline and the table of numbers."
+}

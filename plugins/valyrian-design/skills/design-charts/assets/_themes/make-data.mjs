@@ -1,6 +1,6 @@
 // Writes every data.json from a fixed seed. All of it is invented sample data.
 //   node make-data.mjs
-import { writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 
 export function random(seed) {
   let a = seed >>> 0;
@@ -67,6 +67,56 @@ export function orders(seed = 21) {
   };
 }
 
-for (const [folder, data] of [['latency-heatmap', latency()], ['token-cost-sankey', tokens()], ['scrubbable-line', orders()]]) {
+export function deploys(seed = 5) {
+  const r = random(seed);
+  const days = Array.from({ length: 365 }, (_, i) => {
+    const date = new Date(Date.UTC(2026, 0, 1) + i * 864e5);
+    const weekday = date.getUTCDay();
+    const iso = date.toISOString().slice(0, 10);
+    let count = weekday === 0 || weekday === 6 ? 0 : weekday === 5 ? 0 : Math.max(0, Math.round(2.4 + 1.6 * gauss(r)));
+    if (iso >= '2026-12-19') count = 0; // change freeze
+    let rolledBack = count > 0 && r() < 0.04 ? 1 : 0;
+    if (['2026-03-13', '2026-07-24', '2026-10-30'].includes(iso)) [count, rolledBack] = [2, 1];
+    return [iso, count, rolledBack];
+  });
+  return { sample: true, source: 'Sample data, invented. One team, production deploys.', unit: 'deploys', days };
+}
+
+export function bill() {
+  const leaf = (name, value) => ({ name, value });
+  return {
+    sample: true, source: 'Sample data, invented. One month of cloud spend.', currency: '$', name: 'Cloud bill',
+    children: [
+      { name: 'Production', children: [leaf('Model serving', 9400), leaf('Databases', 4100), leaf('Storage', 2300), leaf('Network', 1500)] },
+      { name: 'Staging', children: [{ ...leaf('Forgotten GPU cluster', 5600), note: 'a GPU cluster nobody has used since spring' }, leaf('Test services', 1400), leaf('Snapshots', 700)] },
+      { name: 'Data', children: [leaf('Batch jobs', 2900), leaf('Warehouse', 2100), leaf('Logs', 900)] },
+    ],
+  };
+}
+
+export function usage() {
+  return {
+    sample: true, source: 'Sample data, invented. API requests in one month.', unit: 'requests',
+    rows: [
+      ['Harbour Freight Desk', 48_200_000], ['Quill Ledger', 1_190_000], ['Moorland Clinics', 940_000], ['Tandem Lessons', 610_000],
+      ['Orchard Post', 480_000], ['Kiln Studio', 300_000], ['Ferry Timetables', 210_000], ['Allotment Club', 90_000],
+    ].map(([name, value]) => ({ name, value })),
+  };
+}
+
+export function birds() {
+  return {
+    sample: true, source: 'Sample data, invented. Test recordings, labelled by hand.', item: 'recordings',
+    labels: ['Reed warbler', 'Sedge warbler', 'Blackcap', 'Robin', 'Wren'],
+    // rows are what the bird was, columns are what the model said
+    counts: [[118, 71, 9, 6, 5], [22, 176, 4, 3, 5], [3, 2, 231, 12, 2], [1, 2, 14, 262, 6], [2, 1, 3, 7, 197]],
+  };
+}
+
+for (const [folder, data] of [
+  ['latency-heatmap', latency()], ['token-cost-sankey', tokens()], ['scrubbable-line', orders()],
+  ['calendar-heatmap', deploys()], ['treemap-sunburst', bill()], ['broken-axis-bars', usage()], ['confusion-matrix', birds()],
+]) {
+  mkdirSync(new URL(`../${folder}/`, import.meta.url), { recursive: true });
   writeFileSync(new URL(`../${folder}/data.json`, import.meta.url), `${JSON.stringify(data)}\n`);
 }

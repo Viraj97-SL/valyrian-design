@@ -1,0 +1,11 @@
+{
+  "id": "treemap-sunburst",
+  "title": "Tree map that turns into rings",
+  "question": "What is the whole made of, and which part is largest?",
+  "data": "{ name, children: [{ name, children | value, note }], currency, source }",
+  "library": "Apache ECharts 6.1.0, tree-shaken",
+  "size_kb": 176,
+  "size_note": "gzip size of the ECharts code this chart loads; its own code, the shared frame and fonts are extra",
+  "not_when": "Precise comparison of similar parts, negative values, or a flat list, where sorted bars are clearer.",
+  "prompt": "Add the tree map that turns into rings from design-charts to my page. It should answer: What is the whole made of, and which part is largest? Copy assets/treemap-sunburst, assets/_themes and assets/_vendor/echarts, keeping their places beside each other. Feed it my data in this shape: { name, children: [{ name, children | value, note }], currency, source }. Keep the computed headline and the table of numbers."
+}

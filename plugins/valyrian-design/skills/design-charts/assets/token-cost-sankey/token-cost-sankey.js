@@ -1,4 +1,5 @@
 // Where the money goes: a Sankey drawn as an engraving, with the finding's path in red ink.
+import * as echarts from '../_vendor/echarts/dist/token-cost-sankey.js';
 import { createChart, escapeHtml } from '../_themes/kit.js';
 import { money } from '../_themes/format.js';
 
@@ -52,16 +53,6 @@ export function pathTo(links, end) {
   return found;
 }
 
-/** Breaks a name at spaces so that no line is longer than `max`, where the words allow. */
-export function wrap(name, max) {
-  return name.split(' ').reduce((lines, word) => {
-    const last = lines.at(-1);
-    if (last && `${last} ${word}`.length <= max) lines[lines.length - 1] = `${last} ${word}`;
-    else lines.push(word);
-    return lines;
-  }, []);
-}
-
 const percent = (v, total) => `${Math.round((v / total) * 100)}%`;
 
 export function finding(data) {
@@ -97,7 +88,7 @@ function engrave(colour, cover, doc) {
   return { image: tile, repeat: 'repeat', scaleX: 0.5, scaleY: 0.5 };
 }
 
-function option(data, { t, narrow }) {
+function option(data, { t }) {
   const doc = globalThis.document;
   const { names, total, leaves, value } = flows(data.links);
   const marked = pathTo(data.links, leaves[0].name);
@@ -108,26 +99,28 @@ function option(data, { t, narrow }) {
   const targets = new Set(data.links.map((l) => l.target));
   return {
     series: [{
-      type: 'sankey', left: narrow ? 2 : 128, right: narrow ? 100 : 168, top: 8, bottom: 8, nodeWidth: narrow ? 7 : 11, nodeGap: narrow ? 24 : 22,
-      nodeAlign: 'left', layoutIterations: 0, draggable: false, emphasis: { focus: 'trajectory' }, blur: { lineStyle: { opacity: 0.18 }, itemStyle: { opacity: 0.3 } },
+      type: 'sankey', left: 132, right: 184, top: 8, bottom: 8, nodeWidth: 11, nodeGap: 24,
+      nodeAlign: 'left', layoutIterations: 0, draggable: false,
+      // the other ribbons step back; every name stays as it was
+      emphasis: { focus: 'trajectory' }, blur: { lineStyle: { opacity: 0.35 }, itemStyle: { opacity: 0.35 }, label: { opacity: 1 } },
       data: names.map((name) => ({
         name,
         itemStyle: { color: hot.has(name) ? t.accent : t.ink, borderWidth: 0 },
         label: {
-          // on a wide sheet the first column is labelled in its own margin
-          position: !narrow && !targets.has(name) ? 'left' : 'right', distance: narrow ? 5 : 9, align: !narrow && !targets.has(name) ? 'right' : 'left',
-          ...(narrow || (targets.has(name) && sources.has(name)) ? { backgroundColor: t.surfaces[1], borderColor: t.muted, borderWidth: 0.6, padding: narrow ? [1, 4] : [3, 8] } : {}),
-          formatter: () => `${(narrow ? wrap(name, 13) : [name]).map((line) => `{n|${line}}`).join('\n')}\n{v|${percent(value(name), total)}${narrow ? '' : `  ${money(value(name), data.currency)}`}}`,
+          // the first column is labelled in its own margin
+          position: targets.has(name) ? 'right' : 'left', distance: 9, align: targets.has(name) ? 'left' : 'right',
+          ...(targets.has(name) && sources.has(name) ? { backgroundColor: t.surfaces[1], borderColor: t.muted, borderWidth: 0.6, padding: [3, 8] } : {}),
+          formatter: () => `{n|${name}}\n{v|${percent(value(name), total)}  ${money(value(name), data.currency)}}`,
           rich: {
-            n: { fontFamily: t.fonts.display, fontSize: narrow ? 14 : name === end ? 21 : 17, fontStyle: 'italic', color: name === end ? t.accent : t.ink, lineHeight: narrow ? 16 : 22 },
-            v: { fontFamily: t.fonts.text, fontSize: narrow ? 13 : name === end ? 19 : 15, fontWeight: name === end ? 700 : 400, color: name === end ? t.accent : t.muted, lineHeight: narrow ? 15 : 20 },
+            n: { fontFamily: t.fonts.display, fontSize: name === end ? 23 : 19, fontStyle: 'italic', color: name === end ? t.accent : t.ink, lineHeight: 24 },
+            v: { fontFamily: t.fonts.text, fontSize: name === end ? 20 : 17, fontWeight: name === end ? 700 : 400, color: name === end ? t.accent : t.muted, lineHeight: 21 },
           },
         },
       })),
       links: data.links.map((l, i) => ({ ...l, lineStyle: { color: fill[marked.has(i) ? 'marked' : 'plain'], opacity: 1, curveness: 0.5 } })),
     }],
     tooltip: {
-      trigger: 'item', confine: true, backgroundColor: t.surfaces[1], borderColor: t.muted, textStyle: { color: t.ink, fontFamily: t.fonts.text, fontSize: 15 },
+      trigger: 'item', confine: true, backgroundColor: t.surfaces[1], borderColor: t.muted, textStyle: { color: t.ink, fontFamily: t.fonts.text, fontSize: 16 },
       formatter: (p) => escapeHtml(p.dataType === 'edge'
         ? `${p.data.source} to ${p.data.target}: ${money(p.data.value, data.currency)}, ${percent(p.data.value, total)}`
         : `${p.name}: ${money(value(p.name), data.currency)}, ${percent(value(p.name), total)}`),
@@ -135,11 +128,47 @@ function option(data, { t, narrow }) {
   };
 }
 
+/** The two ends of the flows, each ranked: what the money bought, and which feature spent it. */
+export function ranked(links) {
+  const { leaves, total } = flows(links);
+  const targets = new Set(links.map((l) => l.target));
+  const spent = new Map();
+  for (const l of links) if (!targets.has(l.source)) spent.set(l.source, (spent.get(l.source) ?? 0) + l.value);
+  return { total, leaves, sources: [...spent].map(([name, value]) => ({ name, value })).sort((a, b) => b.value - a.value) };
+}
+
+// On a phone a ribbon has no room for its name, so the same figures become two ranked lists.
+function list(data, { plot }) {
+  const doc = plot.ownerDocument;
+  const { total, leaves, sources } = ranked(data.links);
+  const box = doc.createElement('div');
+  for (const [title, rows, lead] of [['What the money bought', leaves, leaves[0].name], ['Which feature spent it', sources, null]]) {
+    const heading = box.appendChild(doc.createElement('h3'));
+    heading.textContent = title;
+    heading.style.cssText = 'font-size:1.05rem;margin:.6rem 0 0;font-weight:600';
+    const ul = box.appendChild(doc.createElement('ul'));
+    ul.className = 'vc-list';
+    for (const row of rows) {
+      const li = ul.appendChild(doc.createElement('li'));
+      li.dataset.name = row.name;
+      if (row.name === lead) li.className = 'vc-lead';
+      const line = li.appendChild(doc.createElement('span'));
+      line.className = 'vc-row';
+      line.appendChild(doc.createElement('span')).textContent = row.name;
+      line.appendChild(doc.createElement('span')).textContent = `${percent(row.value, total)}  ${money(row.value, data.currency)}`;
+      const bar = li.appendChild(doc.createElement('span'));
+      bar.className = 'vc-bar';
+      bar.style.setProperty('--v', `${(row.value / total) * 100}%`);
+    }
+  }
+  return box;
+}
+
 export const spec = {
-  id: 'token-cost-sankey', theme: 'ink', empty: 'The chart appears when there is spend to trace.',
-  keys: 'Left and right arrows step through the flows.', hint: 'Point at a ribbon, or use the arrow keys, to follow one flow.',
-  clean, describe, option,
-  height: ({ narrow, width }) => (narrow ? 540 : Math.round(Math.min(540, width * 0.52))),
+  id: 'token-cost-sankey', echarts, theme: 'ink', empty: 'The chart appears when there is spend to trace.',
+  keys: 'Left and right arrows step through the flows.', hint: 'Point, tap or use the arrow keys to follow one flow.',
+  clean, describe, option, list,
+  height: ({ width }) => Math.round(Math.min(600, Math.max(420, width * 0.54))),
   steps: (data) => data.links.length,
   readout(data, i) {
     const l = data.links[i];
@@ -152,7 +181,12 @@ export const spec = {
       if (p.dataType === 'edge') say(spec.readout(data, p.dataIndex));
     });
   },
-  point(data, i, { chart }) {
+  point(data, i, { chart, plot }) {
+    if (!chart) {
+      const ends = i < 0 ? [] : [data.links[i].source, data.links[i].target];
+      for (const li of plot.querySelectorAll('li')) li.setAttribute('aria-current', String(ends.includes(li.dataset.name)));
+      return;
+    }
     chart.dispatchAction({ type: 'downplay', seriesIndex: 0 });
     if (i >= 0) chart.dispatchAction({ type: 'highlight', seriesIndex: 0, dataType: 'edge', dataIndex: i });
   },

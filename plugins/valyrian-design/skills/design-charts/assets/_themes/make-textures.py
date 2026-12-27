@@ -191,6 +191,28 @@ screw('brass-screw-2', '#d2ab66', 2.1)
 screw('steel-screw', '#b9bcc0', 1.2)
 screw('steel-screw-2', '#b9bcc0', 2.7)
 
+# Botanical plate: a herbarium sheet on sage linen, held with gummed tape
+paper('plate-paper', '#f6f1e4', grain=0.85, fibres=0.8)
+cloth('plate-linen', '#8fa184')
+
+
+def tape(name, base, w=260, h=72):
+    y, x = np.mgrid[0:h, 0:w]
+    fibre = noise(max(w, h), 1.0, 8, angle=1.5, stretch=6)[:h, :w]
+    ragged = noise(max(w, h), 3, 14)[:h, :w] * 3.5
+    alpha = np.clip(x - 8 - ragged, 0, 1) * np.clip(w - 9 - x + ragged, 0, 1) * np.clip(y - 3, 0, 1) * np.clip(h - 4 - y, 0, 1)
+    col = rgb(base) + (fibre * 5 + 16 * np.exp(-(((y - h * 0.3) / (h * 0.22)) ** 2)))[..., None]
+    rgba = np.dstack([np.clip(col, 0, 255), alpha * 214]).astype(np.uint8)
+    Image.fromarray(rgba, 'RGBA').save(OUT / f'{name}.webp', quality=90, method=6)
+
+
+tape('tape', '#d9c690')
+# Blueprint: drafting film on a light table, or a cyanotype print
+glaze('film', '#e6f0f4', peel=0.25, speck=0.3, n=512)
+paper('cyanotype', '#123f73', grain=1.4, fibres=0.3, n=512)
+# Risograph: heavy uncoated stock
+paper('riso-stock', '#f8f4ea', grain=2.1, fibres=1.6)
+
 (OUT / 'surfaces.json').write_text(json.dumps(SURFACES, indent=2) + '\n')
 print(SURFACES)
 for f in sorted(OUT.glob('*.webp')):

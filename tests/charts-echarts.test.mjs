@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { SKILLS } from './helpers.mjs';
@@ -17,11 +17,11 @@ const { THEMES } = await load('_themes/themes.js');
 const { contrast, separation } = await load('_themes/color.js');
 const { number, money, millis } = await load('_themes/format.js');
 
-test('the ECharts bundle is the one BUILD.json describes, and it is licensed', () => {
-  const info = json('_vendor/echarts/BUILD.json');
-  const code = readFileSync(at('_vendor/echarts/echarts.min.js'));
-  assert.equal(createHash('sha256').update(code).digest('hex'), info.sha256);
-  assert.equal(code.length, info.bytes);
+test('the ECharts entries are the ones BUILD.json describes, licensed and light', () => {
+  const build = json('_vendor/echarts/BUILD.json');
+  assert.deepEqual(readdirSync(at('_vendor/echarts/dist')).sort(), Object.keys(build.files));
+  for (const [file, sha] of Object.entries(build.files)) assert.equal(createHash('sha256').update(readFileSync(at(`_vendor/echarts/dist/${file}`))).digest('hex'), sha, file);
+  for (const [name, size] of Object.entries(build.entries)) if (name !== 'all') assert.ok(size.gzipBytes < 215_000, `${name} is ${size.gzipBytes} bytes`);
   assert.match(readFileSync(at('_vendor/echarts/LICENSE'), 'utf8'), /Apache License/);
   assert.match(readFileSync(at('_vendor/echarts/NOTICE'), 'utf8'), /Apache ECharts/);
 });
@@ -31,9 +31,9 @@ test('every theme reaches 4.5:1 for text and 3:1 for marks, and keeps series apa
     for (const mode of ['light', 'dark']) {
       const t = world[mode];
       if (!t) continue;
-      const worst = (colour) => Math.min(...t.surfaces.map((s) => contrast(colour, s)));
+      const worst = (colour) => Math.min(...[t.base, ...t.surfaces].map((s) => contrast(colour, s)));
       for (const key of ['ink', 'muted', 'accent']) assert.ok(worst(t[key]) >= 4.5, `${id} ${mode} ${key} ${worst(t[key]).toFixed(2)}`);
-      for (const c of [...t.series, ...t.ramp]) assert.ok(worst(c) >= 3, `${id} ${mode} ${c} ${worst(c).toFixed(2)}`);
+      for (const c of [...t.series, ...t.ramp, ...(t.line ?? [])]) assert.ok(worst(c) >= 3, `${id} ${mode} ${c} ${worst(c).toFixed(2)}`);
       assert.ok(separation(t.series) >= 0.08, `${id} ${mode} series are too close for some readers`);
     }
   }
@@ -123,7 +123,91 @@ test('the line finding and range figures follow the data', () => {
   assert.match(line.rangeText(data, 58, 58), /no readings$/);
 });
 
-test('long labels break at spaces', () => {
-  assert.deepEqual(sankey.wrap('Cited in the answer', 13), ['Cited in the', 'answer']);
-  assert.deepEqual(sankey.wrap('Never', 13), ['Never']);
+test('the phone list ranks both ends of the flows', () => {
+  const { leaves, sources, total } = sankey.ranked(sankey.clean(json('token-cost-sankey/data.json')).links);
+  assert.deepEqual(leaves.map((l) => l.name)[0], 'Never cited');
+  assert.equal(sources.reduce((sum, row) => sum + row.value, 0), total);
+});
+
+test('latency buckets join in pairs', () => {
+  assert.deepEqual(heat.coarsen([1, 2, 4, 8, 16], [1, 2, 3, 4], 2), { edges: [1, 4, 16], row: [3, 7] });
+  assert.equal(heat.coarsen([1, 2], null, 2).row, null);
+});
+
+const calendar = await load('calendar-heatmap/calendar-heatmap.js');
+const tree = await load('treemap-sunburst/treemap-sunburst.js');
+const bars = await load('broken-axis-bars/broken-axis-bars.js');
+const matrix = await load('confusion-matrix/confusion-matrix.js');
+
+test('the calendar finding follows the data', () => {
+  const data = calendar.clean(json('calendar-heatmap/data.json'));
+  assert.equal(calendar.finding(data), 'Only 3 of 52 Fridays had deploys, and all 3 were rolled back');
+  const quiet = { ...data, days: data.days.map(([d, c, u]) => (new Date(d).getUTCDay() === 5 ? [d, 0, 0] : [d, c, u])) };
+  assert.equal(calendar.finding(quiet), 'No Friday saw any deploys');
+  assert.equal(calendar.finding({ ...data, days: [['2026-01-05', 0, 0]] }), 'No deploys in this period');
+  assert.equal(calendar.finding({ ...data, days: [['2026-01-05', 4, 0]] }), '4 deploys, the most on 5 January');
+  assert.equal(calendar.clean({ days: [['2026-01-05', null, 0], ['2026-01-06', -2, 0]] }), null);
+  assert.throws(() => calendar.clean({ days: [['not a day', 1, 0]] }), /Not a date/);
+});
+
+test('the tree sums its branches and drops what has no cost', () => {
+  const data = tree.clean(json('treemap-sunburst/data.json'));
+  assert.equal(tree.finding(data), '18% of the bill is a GPU cluster nobody has used since spring');
+  assert.equal(data.tree.value, tree.leaves(data.tree).reduce((s, l) => s + l.value, 0));
+  const odd = tree.clean({ name: 'Bill', currency: '$', children: [{ name: 'A', value: 3 }, { name: 'B', value: -9 }, { name: 'C', children: [] }] });
+  assert.equal(tree.finding(odd), 'All $3 is A');
+  assert.equal(tree.clean({ children: [{ name: 'A', value: 0 }] }), null);
+  assert.equal(tree.at(data.tree, ['Cloud bill', 'Staging']).name, 'Staging');
+  assert.equal(tree.at(data.tree, ['Cloud bill', 'Gone']).name, 'Cloud bill');
+});
+
+test('the axis breaks only when one bar dwarfs the rest', () => {
+  const data = bars.clean(json('broken-axis-bars/data.json'));
+  assert.equal(bars.finding(data), 'Harbour Freight Desk uses 41 times as many requests as the next customer');
+  const tear = bars.breakFor(data.rows);
+  assert.ok(tear.start > data.rows[1].value && tear.end < data.rows[0].value);
+  const rows = (...values) => bars.clean({ unit: 'requests', rows: values.map((value, i) => ({ name: `C${i}`, value })) });
+  assert.equal(bars.breakFor(rows(30, 10).rows), null);
+  assert.equal(bars.breakFor(rows(30, -10).rows), null);
+  assert.equal(bars.finding(rows(5, 5)), 'C0 and C1 lead with 5 requests each');
+  assert.equal(bars.finding(rows(null, 12)), 'C1: 12 requests');
+  assert.equal(rows(null, NaN), null);
+  assert.equal(bars.wrap('Harbour Freight Desk', 14), 'Harbour\nFreight Desk');
+});
+
+test('the confusion finding names the worst row share', () => {
+  const data = matrix.clean(json('confusion-matrix/data.json'));
+  assert.equal(matrix.finding(data), 'The model takes 34% of reed warblers for a sedge warbler');
+  const s = matrix.summary(data.counts);
+  assert.equal(s.total, s.cols.reduce((a, b) => a + b, 0));
+  assert.equal(matrix.finding({ ...data, counts: [[2, 0], [0, 3]], labels: ['A', 'B'] }), 'Every one of the 5 recordings is labelled correctly');
+  assert.throws(() => matrix.clean({ labels: ['a', 'b'], counts: [[1]] }), /square/);
+  assert.equal(matrix.clean({ labels: ['a'], counts: [[0]] }), null);
+  for (const fill of ['#000000', '#ffffff', '#4f39d6', '#b9b1ee']) {
+    assert.ok(contrast(matrix.textOn(fill, THEMES.clean.light), fill) >= 4.5, fill);
+  }
+});
+
+test('every cell of the matrix can be read, in light and dark', () => {
+  const mix = (a, b, share) => `#${[1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * share + parseInt(b.slice(i, i + 2), 16) * (1 - share)).toString(16).padStart(2, '0')).join('')}`;
+  for (const mode of ['light', 'dark']) {
+    const t = THEMES.clean[mode];
+    for (let percent = 0; percent <= 100; percent += 1) {
+      for (const colour of [t.series[0], t.accent]) {
+        const fill = mix(colour, t.base, matrix.tint(percent / 100));
+        assert.ok(contrast(matrix.textOn(fill, t), fill) >= 4.5, `${mode} ${colour} at ${percent}%`);
+      }
+    }
+  }
+});
+
+test('each chart folder is complete and states its true size', () => {
+  const { entries } = json('_vendor/echarts/BUILD.json');
+  for (const id of Object.keys(entries).filter((name) => name !== 'all')) {
+    const info = json(`${id}/chart.json`);
+    assert.equal(info.id, id);
+    assert.equal(info.size_kb, Math.round(entries[id].gzipBytes / 1000), id);
+    for (const key of ['title', 'question', 'data', 'library', 'not_when', 'prompt']) assert.ok(info[key], `${id} ${key}`);
+    for (const file of ['index.html', `${id}.js`, `${id}.tsx`, 'data.json', 'still.webp']) assert.ok(existsSync(at(`${id}/${file}`)), `${id} ${file}`);
+  }
 });

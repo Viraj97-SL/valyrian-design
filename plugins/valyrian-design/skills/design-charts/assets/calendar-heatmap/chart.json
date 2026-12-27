@@ -1,0 +1,11 @@
+{
+  "id": "calendar-heatmap",
+  "title": "A year of days",
+  "question": "Which days are busy, which are empty, and what went wrong?",
+  "data": "{ days: [[ISO date, count or null, number undone]], unit, source }",
+  "library": "Apache ECharts 6.1.0, tree-shaken",
+  "size_kb": 174,
+  "size_note": "gzip size of the ECharts code this chart loads; its own code, the shared frame and fonts are extra",
+  "not_when": "Periods under two months or over a year, or when exact counts matter more than the pattern.",
+  "prompt": "Add the a year of days from design-charts to my page. It should answer: Which days are busy, which are empty, and what went wrong? Copy assets/calendar-heatmap, assets/_themes and assets/_vendor/echarts, keeping their places beside each other. Feed it my data in this shape: { days: [[ISO date, count or null, number undone]], unit, source }. Keep the computed headline and the table of numbers."
+}

@@ -1,4 +1,5 @@
 // A long daily series with the whole of it in a strip below, pinned notes, and figures for the chosen range.
+import * as echarts from '../_vendor/echarts/dist/scrubbable-line.js';
 import { createChart } from '../_themes/kit.js';
 import { number } from '../_themes/format.js';
 
@@ -160,7 +161,7 @@ const view = (data, chart) => {
 };
 
 export const spec = {
-  id: 'scrubbable-line', theme: 'enamel', empty: 'The chart appears with the first day.',
+  id: 'scrubbable-line', echarts, theme: 'enamel', empty: 'The chart appears with the first day.',
   keys: 'Left and right arrows step through the days. Plus and minus zoom.', hint: 'Point or use the arrow keys for a day. Drag the strip below for a range.',
   clean, describe, option,
   height: ({ narrow, width }) => (narrow ? 380 : Math.round(Math.min(520, width * 0.46))),

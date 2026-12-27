@@ -7,12 +7,12 @@ export const THEMES = {
     name: 'Engraved ink',
     fonts: { display: 'VC EB Garamond', text: 'VC EB Garamond' },
     light: {
-      surfaces: ['#e5dfcc', '#f6eddb'], ink: '#221c14', muted: '#574d3f', accent: '#9c2b1a',
+      base: '#efe7d6', surfaces: ['#e5dfcc', '#f6eddb'], ink: '#221c14', muted: '#574d3f', accent: '#9c2b1a',
       series: ['#2b2721', '#9c2b1a', '#3f7fb5', '#0b416b'], rule: '#c6bba4',
       ramp: ['#857760', '#6b5c46', '#534532', '#3b3022', '#221c14'],
     },
     dark: {
-      surfaces: ['#1b1918', '#1c1a19'], ink: '#efe6d2', muted: '#b4a993', accent: '#f08069',
+      base: '#1c1a19', surfaces: ['#1b1918', '#1c1a19'], ink: '#efe6d2', muted: '#b4a993', accent: '#f08069',
       series: ['#efe6d2', '#f08069', '#5566bb', '#88aaff'], rule: '#3c3730',
       ramp: ['#77705f', '#968d79', '#b4a993', '#d2c8b1', '#efe6d2'],
     },
@@ -21,23 +21,69 @@ export const THEMES = {
     name: 'Enamel plate',
     fonts: { display: 'VC Big Shoulders', text: 'VC Archivo' },
     light: {
-      surfaces: ['#e1dcd0', '#f7f2e6'], ink: '#14233f', muted: '#47516a', accent: '#a8291f',
+      base: '#eee9dc', surfaces: ['#e1dcd0', '#f7f2e6'], ink: '#14233f', muted: '#47516a', accent: '#a8291f',
       series: ['#14233f', '#a8291f', '#1c6fb0', '#8a7a20'], rule: '#c2bdb0',
       ramp: ['#647aa4', '#4f6594', '#374d7e', '#253866', '#14233f'],
     },
     dark: {
-      surfaces: ['#13203c', '#172744'], ink: '#f4efe2', muted: '#b9c2d8', accent: '#ffb43d',
+      base: '#14233f', surfaces: ['#13203c', '#172744'], ink: '#f4efe2', muted: '#b9c2d8', accent: '#ffb43d',
       series: ['#f4efe2', '#ffb43d', '#0d9a78', '#2bb4e0'], rule: '#32426a',
       ramp: ['#6c7ca3', '#8b9abb', '#abb7d0', '#d0d6e3', '#f4efe2'],
     },
   },
   observatory: {
     name: 'Night observatory',
-    fonts: { display: 'VC Instrument Serif', text: 'VC Sofia Condensed' },
+    fonts: { display: 'VC Instrument Serif', text: 'VC Archivo' },
     dark: {
-      surfaces: ['#0e1221', '#101523'], ink: '#f3ebd8', muted: '#a7afc6', accent: '#ff9f80',
-      series: ['#f3ebd8', '#ff9f80', '#3d9fdc', '#2a8c7c'], rule: '#2a3149',
-      ramp: ['#46669f', '#2f8793', '#5ba67c', '#d3a94f', '#ffeec2'],
+      base: '#0f1322', surfaces: ['#0e1221', '#101523'], ink: '#f3ebd8', muted: '#a7afc6', accent: '#ff9f80',
+      series: ['#f3ebd8', '#ff9f80', '#3d9fdc', '#2a8c7c'], line: ['#ff9f80', '#ffd257', '#4fd6e8'], rule: '#2a3149',
+      ramp: ['#46669f', '#6b86b4', '#98a9c2', '#cbc9c4', '#fff1d6'],
+    },
+  },
+  botanical: {
+    name: 'Botanical plate',
+    fonts: { display: 'VC Cormorant', text: 'VC EB Garamond' },
+    light: {
+      base: '#f6f1e4', surfaces: ['#ece5d4', '#faf6ec'], ink: '#22301f', muted: '#4f5a47', accent: '#a3244f',
+      series: ['#22301f', '#a3244f', '#004b96', '#007896'], rule: '#cfc8b3',
+      ramp: ['#73894f', '#5b7a3f', '#436632', '#2e5126', '#1b3a19'],
+    },
+  },
+  blueprint: {
+    name: 'Blueprint film',
+    fonts: { display: 'VC Space Mono', text: 'VC Space Mono' },
+    light: {
+      base: '#e6f0f4', surfaces: ['#d7e6ec', '#edf5f8'], ink: '#0d3157', muted: '#3b5673', accent: '#a8350f',
+      series: ['#0d3157', '#a8350f', '#005ab4', '#a56987'], rule: '#b4cbd8',
+      ramp: ['#4f7fa6', '#39698f', '#275477', '#17405f', '#0d2d4a'],
+    },
+    dark: {
+      base: '#123f73', surfaces: ['#103968', '#15477f'], ink: '#eef6ff', muted: '#c2d7ee', accent: '#ffc857',
+      series: ['#eef6ff', '#ffc857', '#62d6d0', '#ff9d8a'], rule: '#3a6499',
+      ramp: ['#7fa8d6', '#9cbde0', '#bbd3ea', '#d8e7f5', '#ffffff'],
+    },
+  },
+  riso: {
+    name: 'Risograph',
+    fonts: { display: 'VC Bricolage', text: 'VC Bricolage' },
+    light: {
+      base: '#f8f4ea', surfaces: ['#ece7db', '#fdfaf2'], ink: '#191750', muted: '#4a4874', accent: '#c4166a',
+      series: ['#191750', '#c4166a', '#0078d2', '#782d00'], rule: '#d5cfc0',
+      ramp: ['#2f86c4', '#1f6fae', '#175998', '#134381', '#112d66'],
+    },
+  },
+  clean: {
+    name: 'Clean',
+    fonts: { display: 'VC Geist', text: 'VC Geist' },
+    light: {
+      base: '#ffffff', surfaces: ['#f7f8fa', '#ffffff'], ink: '#111827', muted: '#4b5563', accent: '#4f39d6',
+      series: ['#111827', '#4f39d6', '#0f8a7e', '#c2410c'], rule: '#e3e6ec',
+      ramp: ['#7b86a8', '#6670a0', '#515a8c', '#3b4274', '#262b55'],
+    },
+    dark: {
+      base: '#10131a', surfaces: ['#0e1118', '#151923'], ink: '#f3f4f6', muted: '#a6adbb', accent: '#a99bff',
+      series: ['#f3f4f6', '#a99bff', '#2dbfa8', '#f08a4b'], rule: '#2a303c',
+      ramp: ['#66708a', '#848da6', '#a4acc0', '#c7ccda', '#f3f4f6'],
     },
   },
 };

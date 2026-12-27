@@ -2,7 +2,69 @@
   "echarts": "6.1.0",
   "zrender": "6.1.0",
   "esbuild": "0.25.12",
-  "bytes": 899868,
-  "gzipBytes": 306385,
-  "sha256": "7455e98553ee275019564f1c716f254c50d416dfdd72fb58fe2a65b3754c6bc4"
+  "entries": {
+    "all": {
+      "bytes": 917116,
+      "gzipBytes": 326468
+    },
+    "broken-axis-bars": {
+      "bytes": 522275,
+      "gzipBytes": 186149
+    },
+    "calendar-heatmap": {
+      "bytes": 490577,
+      "gzipBytes": 174159
+    },
+    "confusion-matrix": {
+      "bytes": 497059,
+      "gzipBytes": 176793
+    },
+    "latency-heatmap": {
+      "bytes": 559838,
+      "gzipBytes": 198627
+    },
+    "scrubbable-line": {
+      "bytes": 587282,
+      "gzipBytes": 207160
+    },
+    "token-cost-sankey": {
+      "bytes": 521515,
+      "gzipBytes": 183526
+    },
+    "treemap-sunburst": {
+      "bytes": 498213,
+      "gzipBytes": 175644
+    }
+  },
+  "files": {
+    "all.js": "e7611b4d7f624c849927d4595be48e8cd05b863d88ca300cd36dee40a6cce898",
+    "broken-axis-bars.js": "a7fcedef22e449ebc1549e63a27f923300853f80f14d0ccfce99b430767fe148",
+    "calendar-heatmap.js": "81e6844534bddd3ecc021621bee50f3f67e5576537f662f702a7fda2b1ad6cd3",
+    "confusion-matrix.js": "4885dad7d686cef13390dce3be9416e00b971f835dcb592157b2846f4586c412",
+    "core-5AWUZD65.js": "c0614ee52d57151c36de9dd320f135f3d476325ed87f044b7102f910f2ae2bfb",
+    "core-6X6XIGEX.js": "888174e2874812e89a0656a513e4a31126ae0861b1c0a0e614dee20ff41ff6ff",
+    "core-7Y3YKCNV.js": "b9d14357dd003fdc0f33fa1e37518b622adf63547085edaf3c7f56f3cf492e25",
+    "core-C4N2PYQD.js": "39147cc53819eaf65226eeaec547caab6de02e48735ac29ea7ff05928e734e55",
+    "core-DTFCZDEG.js": "7e4fe49436c5caf1fcfbe9f81806c1fb0b98e435190a124ce247e40659c36b3d",
+    "core-DTW5OANJ.js": "cfda78145366664e3a1c75764c6a6dd7ad2a456774245a74ee3bd35e763b68a1",
+    "core-EKAZGP4K.js": "4e2ad5bc55133f0c739ed0b169cfb23bbb7f6bc7a753a8138bd6d9e2c1513d19",
+    "core-HDHVPHG3.js": "e56d6abae87468fa9b1d3018196dca3b8a1880934e15d2b544aa86489ca778a1",
+    "core-IOV4HI27.js": "dd105a30825a6fb167e15ad7fba1607b9811d1fdbcddea122b03b8cfdd7e9210",
+    "core-JTFVB6GT.js": "c1c7881da124d7960d5fd958126951c5e42f8315947d1f9c32bfacac884948be",
+    "core-K6APDSPN.js": "e560a471a6e9804af92c89322545dbdb94e76442bc7f73a69b32874f4598fd12",
+    "core-NU4W2R7O.js": "3487595990a463c023c89f0c2ca181e3f27ce21c6f2a3bc7e994298b7a84e4e0",
+    "core-OCP3X6VM.js": "6979dda64167151bd583eb8783c8b537895a6ef49588893b1028c94584481fa4",
+    "core-RKZBESMN.js": "4996badc41fe50ced5505d8d794e7ad19e34113868ae284dcdbf1d3115cd5301",
+    "core-TCTCN6OA.js": "25cd3d9f803bcce73f9820a5dbe8eb6642920280d942b50e83c6aad7a7ffe401",
+    "core-U5HJVB2B.js": "d319c505c5bfdaddd78517cfe43f6d68148fd2179544589ed9c6f6957f39af86",
+    "core-X57AFTBC.js": "35cf618964c7da397da5f55f0cf928c7f616a8a6ccca5388b0109fe9d8c099ef",
+    "core-XSS65OUN.js": "32b305d5ef902d0652d09b24eeaa00a66a4498421ca342a038612395c5ba48c0",
+    "core-Y4ID7K7Z.js": "0e7f95564533979dc9807a89e6b7bf0085421c9a3f6d6a3c63ee85d4da9f6459",
+    "core-YFXBKQ4Q.js": "77183522812cc7bbfdf19760102267909a835f21c889faed56e31e0dc7ebc3f9",
+    "core-ZRQGPDQH.js": "fedc4c9d9c5d0abb217fd3af9fc6ee706aedff0547560bf55f02a3cb94d51748",
+    "latency-heatmap.js": "14093df618da08101bc71ece0457ddcef59be6d241ea4bb2bda2a7d8b4201de4",
+    "scrubbable-line.js": "9bb4606bd22fdc47cdce800ae3c061b8e4ae4f8f7b098f3de413f38a11c2bffa",
+    "token-cost-sankey.js": "196fd3f2d30d39717e08f5425c4d98e510636670aff06b4910b8f161192705ef",
+    "treemap-sunburst.js": "d4882791833f44649bad973186076d5436d602d279ec87a32d29f5c4e36c9c22"
+  }
 }

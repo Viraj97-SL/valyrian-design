@@ -1,4 +1,5 @@
 // Latency over time: every request as a cell of a histogram, with p50, p95 and p99 on top.
+import * as echarts from '../_vendor/echarts/dist/latency-heatmap.js';
 import { createChart } from '../_themes/kit.js';
 import { millis, number } from '../_themes/format.js';
 
@@ -89,7 +90,7 @@ function describe(data) {
   const n = data.counts.reduce((s, row) => s + (row ? total(row) : 0), 0);
   return {
     finding: finding(data),
-    subtitle: `Response time of ${number(n)} requests in ${data.binMinutes}-minute columns, ${day(timeOf(data, 0))} to ${day(timeOf(data, data.counts.length - 1))}. Lighter cells hold more requests. Times are UTC.`,
+    subtitle: `Response time of ${number(n)} requests in ${data.binMinutes}-minute columns, ${day(timeOf(data, 0))} to ${day(timeOf(data, data.counts.length - 1))}. Lighter cells hold more requests; the chart draws them in half hours. Times are UTC.`,
     table: {
       caption: 'Percentiles for each hour',
       columns: ['Hour', 'Requests', 'p50', 'p95', 'p99'],
@@ -102,40 +103,60 @@ function describe(data) {
   };
 }
 
-const LINES = [['p99', 0.99, 'accent', 2.25], ['p95', 0.95, 'ink', 1.6], ['p50', 0.5, 'blue', 1.6]];
+/** Joins neighbouring latency buckets, so a cell is large enough to read. */
+export function coarsen(edges, row, by) {
+  return {
+    edges: edges.filter((_, i) => i % by === 0 || i === edges.length - 1),
+    row: row && Array.from({ length: Math.ceil(row.length / by) }, (_, i) => total(row.slice(i * by, (i + 1) * by))),
+  };
+}
+
+// One drawn column covers half an hour, or two hours on a phone.
+const columnSize = (data, narrow) => Math.max(1, Math.round((narrow ? 120 : 30) / data.binMinutes));
 
 function option(data, { t, width, narrow }) {
-  const size = narrow ? 4 : 1; // one column an hour on a phone
+  const size = columnSize(data, narrow);
   const columns = rebin(data.counts, size);
-  const colour = { accent: t.accent, ink: t.ink, blue: t.series[2] };
-  const peak = Math.max(...columns.filter(Boolean).flat());
+  const bands = columns.map((row) => coarsen(data.edges, row, 2).row);
+  const { edges } = coarsen(data.edges, null, 2);
+  const peak = Math.max(...bands.filter(Boolean).flat());
   const cells = [];
-  columns.forEach((row, c) => row?.forEach((v, i) => {
+  bands.forEach((row, c) => row?.forEach((v, i) => {
     if (v) cells.push({ value: [c, i, v], itemStyle: { color: t.ramp[Math.min(t.ramp.length - 1, Math.floor(Math.sqrt(v / peak) * t.ramp.length))] } });
   }));
+  const [c99, c95, c50] = t.line ?? [t.accent, t.ink, t.series[2]];
+  const lines = [['p99', 0.99, c99, 1.75], ['p95', 0.95, c95, 1.25], ['p50', 0.5, c50, 1.25]];
   const perDay = (24 * 60) / data.binMinutes / size;
   const live = data.counts.flatMap((row) => (row ? [percentile(row, data.edges, 0.005), percentile(row, data.edges, 0.995)] : []));
-  const from = data.edges.findLast((e) => e <= Math.min(...live)) ?? data.edges[0];
-  const to = 10 ** Math.ceil(Math.log10(Math.max(...live))); // a round top, so the ticks are round
+  const from = edges.findLast((e) => e <= Math.min(...live)) ?? edges[0];
   const worst = worstHour(data);
-  const at = columns.map((row, c) => (row && new Date(timeOf(data, c, size)).getUTCHours() === worst.hour ? [c, percentile(row, data.edges, 0.99)] : null)).filter(Boolean);
-  const peakAt = at.length && worst.ratio >= 1.5 ? at.reduce((a, b) => (b[1] > a[1] ? b : a)) : null;
-  const surface = t.surfaces[0];
+  const spiky = worst.ratio >= 1.5;
+  const to = Math.max(...live) * (spiky ? 2.1 : 1.15); // room for the bracket above the spikes
+  const surface = t.base;
+  // Where the worst hour falls on each day, in columns.
+  const marks = [];
+  data.counts.forEach((row, c) => {
+    const at = new Date(timeOf(data, c));
+    if (row && spiky && at.getUTCHours() === worst.hour && at.getUTCMinutes() < data.binMinutes) marks.push((c + 60 / data.binMinutes / 2) / size);
+  });
+  const hourText = `${String(worst.hour).padStart(2, '0')}:00`;
+  const top = Math.max(0, ...columns.map((row, c) => (row && marks.some((m) => Math.abs(m - c - 0.5) <= 1) ? percentile(row, data.edges, 0.99) : 0)));
+  const label = narrow ? `${hourText}: up to ${millis(top)}` : `${hourText}${worst.everyDay ? (worst.hour < 6 || worst.hour >= 22 ? ' every night' : ' every day') : ''}, p99 up to ${millis(top)}`;
   return {
-    grid: { left: 4, right: narrow ? 34 : 44, top: 14, bottom: 8, containLabel: true },
+    grid: { left: 4, right: 40, top: 8, bottom: 4, containLabel: true },
     xAxis: {
       type: 'value', min: 0, max: columns.length, interval: perDay / (narrow ? 1 : width < 1100 ? 2 : 4), splitLine: { show: false },
       axisTick: { show: true, length: 4 }, axisLine: { show: true },
       axisLabel: {
-        fontSize: narrow ? 13 : 14, showMinLabel: true, showMaxLabel: false, alignMinLabel: 'left', lineHeight: 16,
+        fontSize: 14, showMinLabel: true, showMaxLabel: false, alignMinLabel: 'left',
         formatter: (v) => {
           const at = timeOf(data, v, size);
-          return v % perDay ? clock(at) : narrow ? day(at).split(' ')[0].replace(',', '') : `${day(at).replace(',', '')}`;
+          return v % perDay ? clock(at) : narrow ? day(at).split(' ')[0].replace(',', '') : day(at).replace(',', '');
         },
       },
     },
     yAxis: {
-      type: 'log', min: from, max: to, logBase: 10, axisLabel: { fontSize: narrow ? 13 : 14, formatter: millis },
+      type: 'log', min: from, max: to, logBase: 10, axisLabel: { fontSize: 14, formatter: millis, showMaxLabel: false },
       splitLine: { show: false }, minorTick: { show: false },
     },
     series: [
@@ -144,36 +165,56 @@ function option(data, { t, width, narrow }) {
         renderItem: (params, api) => {
           const c = api.value(0);
           const i = api.value(1);
-          const a = api.coord([c, data.edges[i]]);
-          const b = api.coord([c + 1, data.edges[i + 1]]);
+          const a = api.coord([c, edges[i]]);
+          const b = api.coord([c + 1, edges[i + 1]]);
           if (!a || !b) return null;
-          return { type: 'rect', shape: { x: a[0], y: b[1], width: Math.max(1, b[0] - a[0] + 0.4), height: Math.max(1, a[1] - b[1] - 1) }, style: { fill: api.visual('color') } };
+          return { type: 'rect', shape: { x: a[0], y: b[1], width: Math.max(1, b[0] - a[0] - 0.6), height: Math.max(1, a[1] - b[1] - 1.2) }, style: { fill: api.visual('color') } };
         },
       },
-      ...LINES.flatMap(([name, p, key, lineWidth], n) => {
+      ...lines.flatMap(([name, p, colour, lineWidth], n) => {
         const points = columns.map((row, c) => [c + 0.5, row ? percentile(row, data.edges, p) : null]);
         const shared = { type: 'line', data: points, symbol: points.filter((x) => x[1] !== null).length < 2 ? 'circle' : 'none', connectNulls: false, silent: true };
         return [
-          { ...shared, z: 3 + n, lineStyle: { color: surface, width: lineWidth + 3.5 }, itemStyle: { color: surface } },
+          { ...shared, z: 3 + n, lineStyle: { color: surface, width: lineWidth + 3 }, itemStyle: { color: surface } },
           {
-            ...shared, name, id: name, z: 3.5 + n, lineStyle: { color: colour[key], width: lineWidth }, itemStyle: { color: colour[key] },
-            endLabel: { show: true, formatter: name, color: colour[key], fontSize: 15, fontWeight: 600, distance: 6, fontFamily: t.fonts.text },
+            ...shared, name, id: name, z: 3.5 + n, lineStyle: { color: colour, width: lineWidth }, itemStyle: { color: colour },
+            endLabel: { show: true, formatter: name, color: colour, fontSize: 14, fontWeight: 600, distance: 6, fontFamily: t.fonts.text },
           },
         ];
       }),
       {
-        type: 'scatter', silent: true, symbolSize: 0.1, z: 8, data: peakAt ? [[peakAt[0] + 0.5, peakAt[1]]] : [],
-        label: { show: true, position: 'right', distance: 8, formatter: `${peakAt ? clock(timeOf(data, peakAt[0], size)) : ''}, p99 ${millis(peakAt?.[1])}`, color: t.accent, fontSize: narrow ? 14 : 16, fontWeight: 600, fontFamily: t.fonts.text, backgroundColor: surface, padding: [2, 6] },
+        // one bracket over all the spikes, named once
+        type: 'custom', silent: true, z: 9, animation: false, data: marks.length ? [[marks[0], to]] : [], encode: { x: 0 },
+        renderItem: (params, api) => {
+          const xs = marks.map((m) => api.coord([m, to])[0]);
+          const y = api.coord([0, roundTop(top, to)])[1];
+          const drop = 7;
+          const stroke = { stroke: t.ink, lineWidth: 1.25, fill: 'none' };
+          return {
+            type: 'group',
+            children: [
+              { type: 'polyline', shape: { points: [[xs[0], y], [xs.at(-1), y]] }, style: stroke },
+              ...xs.map((x) => ({ type: 'line', shape: { x1: x, y1: y, x2: x, y2: y + drop }, style: stroke })),
+              {
+                type: 'text',
+                style: { text: label, x: narrow ? params.coordSys.x + params.coordSys.width / 2 : Math.min(params.coordSys.x + params.coordSys.width - 4, Math.max((xs[0] + xs.at(-1)) / 2, params.coordSys.x + 120)), y: y - 6, fill: t.ink, font: `600 14px "${t.fonts.text}"`, textAlign: 'center', textVerticalAlign: 'bottom' },
+              },
+            ],
+          };
+        },
       },
       { type: 'line', id: 'cursor', data: [], markLine: { silent: true, symbol: 'none', animation: false, label: { show: false }, lineStyle: { color: t.ink, width: 1, type: 'solid' }, data: [] } },
     ],
   };
 }
 
+// Halfway, on the log scale, between the highest spike and the top of the plot.
+const roundTop = (spike, to) => Math.sqrt(spike * to) * 0.98;
+
 export const spec = {
-  id: 'latency-heatmap', theme: 'observatory', renderer: 'canvas', empty: 'The chart appears with the first request.',
+  id: 'latency-heatmap', echarts, theme: 'observatory', renderer: 'canvas', empty: 'The chart appears with the first request.',
   clean, describe, option,
-  height: ({ narrow, width }) => (narrow ? 360 : Math.round(Math.min(520, width * 0.47))),
+  height: ({ narrow, width }) => (narrow ? 380 : Math.round(Math.min(620, width * 0.52))),
   steps: (data) => data.counts.length,
   readout(data, c) {
     const row = data.counts[c];
@@ -184,13 +225,12 @@ export const spec = {
   },
   locate(data, chart, pixel) {
     if (!chart.containPixel('grid', pixel)) return null;
-    const size = chart.getWidth() < 560 ? 4 : 1;
+    
     const x = chart.convertFromPixel({ xAxisIndex: 0 }, pixel[0]);
-    return Math.min(data.counts.length - 1, Math.max(0, Math.floor(x) * size));
+    return Math.min(data.counts.length - 1, Math.max(0, Math.floor(x * columnSize(data, chart.getWidth() < 560))));
   },
   point(data, c, { chart, narrow }) {
-    const size = narrow ? 4 : 1;
-    chart.setOption({ series: [{ id: 'cursor', markLine: { data: c < 0 ? [] : [{ xAxis: Math.floor(c / size) + 0.5 }] } }] });
+    chart.setOption({ series: [{ id: 'cursor', markLine: { data: c < 0 ? [] : [{ xAxis: (c + 0.5) / columnSize(data, narrow) }] } }] });
   },
 };
 
