@@ -1,5 +1,5 @@
 # A print grade: teal in the shadows, gold in the light, a soft glow round the brightest places, then WebP.
-#   python grade.py raw/d frames/d 80
+#   python grade.py raw/d frames/d 74
 import sys,os,glob,subprocess
 import numpy as np
 from PIL import Image, ImageFilter

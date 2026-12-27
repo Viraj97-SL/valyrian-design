@@ -33,12 +33,14 @@ h1,h2,h3{font-family:Corm,Georgia,serif;font-weight:500;line-height:.95;letter-s
 #air{pointer-events:none}
 /* Evening shadow behind the words: the colour of the dune's shaded face, so it reads as light and not as a box. */
 .shade{position:absolute;inset:0 auto 0 0;width:64%;background:linear-gradient(to right,rgb(8 27 29/.90),rgb(8 27 29/.76) 56%,transparent);opacity:var(--s,1)}
-.say{position:absolute;left:var(--edge);top:52%;width:min(27rem,35vw);display:grid;gap:1.3rem;opacity:var(--o,0);transform:translate3d(0,calc(-50% + var(--y,0rem)),0);text-shadow:0 1px 14px rgb(8 25 27/.6)}
+.say{position:absolute;left:var(--edge);top:52%;width:min(32rem,41vw);display:grid;gap:1.3rem;opacity:var(--o,0);transform:translate3d(0,calc(-50% + var(--y,0rem)),0);text-shadow:0 1px 14px rgb(8 25 27/.6)}
 .say:not(.on){visibility:hidden}.say.end:not(.on){visibility:visible;pointer-events:none}
-.say h1{font-size:clamp(3.6rem,8vw,8.5rem);line-height:.88}
+.say h1{font-size:clamp(3.4rem,6.6vw,7rem);line-height:.88}
 .say h2{font-size:clamp(2.6rem,4.6vw,5rem)}
 .say h1 em,.say h2 em{color:var(--gold)}
 .say p{max-width:25rem}
+.top a{white-space:nowrap}
+@media (max-width:480px){.top b{font-size:1.15rem;letter-spacing:.14em;padding:.7rem .8rem;margin-left:-.4rem}.top a{padding:0 .85rem;font-size:.9375rem}.top{gap:.5rem;padding-inline:1rem}}
 .end div{display:flex;flex-wrap:wrap;gap:.8rem}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:3.25rem;padding:0 1.6rem;border-radius:99px;background:var(--sand);color:var(--deep);font:650 1.0625rem Figtree,system-ui,sans-serif;text-decoration:none;text-shadow:none;border:2px solid var(--sand);cursor:pointer;transition:background-color .2s,color .2s}
 .btn:hover{background:var(--gold);border-color:var(--gold)}
@@ -88,7 +90,7 @@ legend{padding:0;font:500 2rem/1.1 Corm,Georgia,serif}
 .hours li{border-top:.7rem solid var(--c);padding-top:1rem}
 .hours h3{font-size:clamp(1.8rem,3vw,2.8rem)}
 .hours strong{display:block;margin:.4rem 0;color:var(--gold)}
-.advice{margin-top:2.4rem;max-width:42rem;color:var(--soft)}
+.advice{margin-top:2.4rem;max-width:36rem;color:var(--soft)}
 .set{display:flex;flex-wrap:wrap;align-items:center;gap:2rem 5rem;background:var(--sand);color:var(--deep)}
 .set div{flex:1 1 20rem;display:grid;gap:1.2rem;justify-items:start}
 .set ul{flex:1 1 18rem;list-style:none;display:grid;gap:.7rem}
@@ -97,7 +99,7 @@ legend{padding:0;font:500 2rem/1.1 Corm,Georgia,serif}
 .set :focus-visible{outline-color:#8a4a12}
 .plain{display:none}
 footer{padding:2rem var(--edge) 2.5rem;color:var(--soft);font-size:1rem}
-footer p{max-width:56rem}
+footer p{max-width:40rem}
 
 @media (max-aspect-ratio:9/10){
   .say{top:auto;bottom:clamp(1rem,3svh,2.5rem);width:auto;right:var(--edge);gap:.7rem;transform:translate3d(0,var(--y,0rem),0)}
@@ -106,6 +108,7 @@ footer p{max-width:56rem}
   .hint{display:none}
   .end div{gap:.5rem}.end .btn{padding:0 1.1rem;min-height:3rem}
 }
+@media (max-aspect-ratio:9/10) and (max-height:700px){.shade{height:68svh}}
 @media (max-width:900px){.bench{grid-template-columns:minmax(0,1fr)}.card{position:static}}
 @media (max-width:640px){.hours{grid-template-columns:minmax(0,1fr);gap:1.6rem}}
 
@@ -167,13 +170,13 @@ calm.addEventListener('change',()=>location.reload());
         <h3 id="name">Evening Dune</h3>
         <div class="blend" id="blend" aria-hidden="true"></div>
         <p id="story" aria-live="polite">Bergamot opens it, bright and a little bitter. After a while dry rose comes forward. Amber accord stays closest to the skin, warm and resinous.</p>
-        <p class="plain">Evening Dune is bergamot, dry rose and amber accord. Sample prices: 30 ml £48, 50 ml £68, 100 ml £110. Turn scripts on to compose your own.</p>
+        <p class="plain">Evening Dune is bergamot, dry rose and amber accord. Sample prices: 30 ml £55, 50 ml £80, 100 ml £129. Turn scripts on to compose your own.</p>
         <fieldset class="sizes"><legend class="when">Bottle size</legend>
           <label><input type="radio" name="size" value="30"><span>30 ml</span></label>
           <label><input type="radio" name="size" value="50" checked><span>50 ml</span></label>
           <label><input type="radio" name="size" value="100"><span>100 ml</span></label>
         </fieldset>
-        <div class="buy"><p class="price" aria-live="polite"><span id="price">£68</span><small>Sample price</small></p><button class="btn" type="submit">Add to basket</button></div>
+        <div class="buy"><p class="price" aria-live="polite"><span id="price">£80</span><small>Sample price</small></p><button class="btn" type="submit">Add to basket</button></div>
         <p class="said" id="said" role="status"></p>
       </div>
     </div>
@@ -283,8 +286,8 @@ function sand(t,dt){
   g.x-=v*(.35+g.z);g.y+=(Math.sin(g.x*9+g.z*20)*.012-.004)*dt-speed*g.z*dt*.1;
   if(g.x<-.02){g.x=1.02;g.y=Math.random()}g.y=(g.y+1)%1;
   let x=g.x*W,y=g.y*H;const dx=x-px,dy=y-py,d=Math.hypot(dx,dy);if(d<120&&d>0){const f=(1-d/120)**2*60;x+=dx/d*f;y+=dy/d*f}
-  const l=2+v/Math.max(dt,.001)*W*.05*(.4+g.z);
-  ax.strokeStyle=`rgba(255,${196+g.z*40|0},${130+g.z*60|0},${(.14+g.z*.36)*gust})`;ax.lineWidth=.5+g.z*g.z*1.5;
+  const l=4+v/Math.max(dt,.001)*Math.max(W,700)*.09*(.4+g.z);
+  ax.strokeStyle=`rgba(255,${196+g.z*40|0},${130+g.z*60|0},${(.2+g.z*.42)*gust})`;ax.lineWidth=.7+g.z*g.z*1.6;
   ax.beginPath();ax.moveTo(x,y);ax.lineTo(x+l,y-l*.08);ax.stroke();
  }
 }

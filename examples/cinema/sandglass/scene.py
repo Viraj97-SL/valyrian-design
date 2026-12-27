@@ -4,7 +4,7 @@
 #   python scene.py --frames all --out raw/d --w 1280 --h 720 --spp 8 --thr .08   the film, 120 pictures. Finished ones are skipped
 #   python scene.py --frames all --out raw/m --w 576 --h 1024 --spp 8 --thr .08   the film again, framed for phones
 #   python scene.py --frames 0,30,60,89,119 --out raw/look --w 960 --h 540    look development
-# Then: python grade.py raw/d frames/d 80       a print grade (teal shadows, gold light) and WebP (needs pillow and ffmpeg)
+# Then: python grade.py raw/d frames/d 74       a print grade (teal shadows, gold light) and WebP (needs pillow and ffmpeg)
 # Units are centimetres. z is up. The camera looks mostly along +y. p runs from 0 to 1 through the film.
 import bpy, bmesh, math, sys, os, time
 import numpy as np
