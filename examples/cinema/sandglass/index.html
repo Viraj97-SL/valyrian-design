@@ -6,23 +6,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Marram, scent from the dunes</title>
 <meta name="description" content="Scroll as one grain of sand becomes a bottle of perfume, then choose a mood and notes and see what you would be buying. An invented fragrance house.">
-<link rel="preload" as="font" href="fonts/cormorantgaramond.woff2" type="font/woff2" crossorigin>
+<link rel="preload" as="font" href="fonts/youngserif.woff2" type="font/woff2" crossorigin>
 <link rel="preload" as="image" href="frames/d/f000.webp" media="(min-aspect-ratio: 9/10)">
 <link rel="preload" as="image" href="frames/m/f000.webp" media="(max-aspect-ratio: 9/10)">
 <style>
-@font-face{font-family:Corm;src:url(fonts/cormorantgaramond.woff2) format("woff2");font-weight:300 700;font-display:swap}
-@font-face{font-family:Corm;src:url(fonts/cormorantgaramond-italic.woff2) format("woff2");font-weight:300 700;font-style:italic;font-display:swap}
+@font-face{font-family:Young;src:url(fonts/youngserif.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:Figtree;src:url(fonts/figtree.woff2) format("woff2");font-weight:300 900;font-display:swap}
 :root{--teal:#0e2b2d;--deep:#08191b;--sand:#f3e2c4;--gold:#efbe72;--soft:#c9bda6;--line:#2d5152;--edge:clamp(1.25rem,4.6vw,5rem)}
 *{box-sizing:border-box}
 html{background:var(--teal)}
 body{margin:0;color:var(--sand);background:var(--teal);font:400 clamp(1.0625rem,.35vw + .97rem,1.25rem)/1.55 Figtree,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 h1,h2,h3,p,ul,ol,dl,dd,fieldset,figure{margin:0;padding:0;border:0}
-h1,h2,h3{font-family:Corm,Georgia,serif;font-weight:500;line-height:.95;letter-spacing:-.01em;text-wrap:balance}
+h1,h2,h3{font-family:Young,Georgia,serif;font-weight:400;line-height:1;letter-spacing:-.028em;text-wrap:balance}
 :focus-visible{outline:3px solid var(--gold);outline-offset:4px;border-radius:4px}
 .skip{position:fixed;left:-99rem;z-index:9;background:var(--sand);color:var(--deep);padding:.8rem 1.2rem}.skip:focus{left:1rem;top:1rem}
 .top{position:absolute;inset:0 0 auto;z-index:4;display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:1rem var(--edge)}
-.top b{font:600 1.6rem/1 Corm,Georgia,serif;letter-spacing:.24em;text-transform:uppercase;padding:.65rem 1.1rem;margin-left:-.6rem;border-radius:99px;background:rgb(8 25 27/.80)}
+.top b{font:400 1.45rem/1 Young,Georgia,serif;letter-spacing:.24em;text-transform:uppercase;padding:.65rem 1.1rem;margin-left:-.6rem;border-radius:99px;background:rgb(8 25 27/.80)}
 .top a{color:var(--sand);min-height:2.9rem;display:inline-flex;align-items:center;padding:0 1.2rem;border-radius:99px;background:rgb(8 25 27/.80);text-decoration:none;font-weight:600;font-size:1rem}
 .top a:hover{background:var(--sand);color:var(--deep)}
 
@@ -35,9 +34,8 @@ h1,h2,h3{font-family:Corm,Georgia,serif;font-weight:500;line-height:.95;letter-s
 .shade{position:absolute;inset:0 auto 0 0;width:64%;background:linear-gradient(to right,rgb(8 27 29/.90),rgb(8 27 29/.76) 56%,transparent);opacity:var(--s,1)}
 .say{position:absolute;left:var(--edge);top:52%;width:min(32rem,41vw);display:grid;gap:1.3rem;opacity:var(--o,0);transform:translate3d(0,calc(-50% + var(--y,0rem)),0);text-shadow:0 1px 14px rgb(8 25 27/.6)}
 .say:not(.on){visibility:hidden}.say.end:not(.on){visibility:visible;pointer-events:none}
-.say h1{font-size:clamp(3.4rem,6.6vw,7rem);line-height:.88}
-.say h2{font-size:clamp(2.6rem,4.6vw,5rem)}
-.say h1 em,.say h2 em{color:var(--gold)}
+.say h1{font-size:clamp(3.4rem,6.8vw,7.6rem);line-height:.96;letter-spacing:-.04em}
+.say h2{font-size:clamp(2.6rem,4.8vw,5.4rem);letter-spacing:-.035em}
 .say p{max-width:25rem}
 .top a{white-space:nowrap}
 @media (max-width:480px){.top b{font-size:1.15rem;letter-spacing:.14em;padding:.7rem .8rem;margin-left:-.4rem}.top a{padding:0 .85rem;font-size:.9375rem}.top{gap:.5rem;padding-inline:1rem}}
@@ -50,14 +48,14 @@ h1,h2,h3{font-family:Corm,Georgia,serif;font-weight:500;line-height:.95;letter-s
 /* After the film */
 .compose,.wear,.set{padding:clamp(4rem,11vh,8rem) var(--edge)}
 .head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:1.5rem 4rem;margin-bottom:clamp(2rem,5vh,3.5rem)}
-.head h2,.set h2{font-size:clamp(2.9rem,6.4vw,6.5rem)}
+.head h2,.set h2{font-size:clamp(2.5rem,5.8vw,6rem)}
 .head p{max-width:29rem;color:var(--soft)}
 .bench{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(2rem,4vw,4.5rem);align-items:start}
 .tiers{display:grid;gap:2.2rem}
 fieldset{min-width:0}
-legend{padding:0;font:500 2rem/1.1 Corm,Georgia,serif}
+legend{padding:0;font:400 1.75rem/1.15 Young,Georgia,serif}
 .when{color:var(--soft);font-size:1rem;margin:.2rem 0 .9rem}
-.notes{display:grid;grid-template-columns:repeat(auto-fill,minmax(10.5rem,1fr));gap:.7rem}
+.notes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}
 .notes label{position:relative;display:flex;gap:.7rem;align-items:center;min-height:3.5rem;padding:.6rem .9rem;border:1px solid var(--line);border-radius:.9rem;cursor:pointer;line-height:1.2;font-weight:600;transition:border-color .2s,background-color .2s}
 .notes label:hover{border-color:var(--gold)}
 .notes input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:inherit}
@@ -68,17 +66,17 @@ legend{padding:0;font:500 2rem/1.1 Corm,Georgia,serif}
 .card figure{aspect-ratio:4/3;overflow:hidden;background:#b98a55}
 .card figure img{display:block;width:100%;height:100%;object-fit:cover;object-position:72% 50%}
 .body{padding:clamp(1.4rem,2.6vw,2.4rem);display:grid;gap:1.15rem}
-.body h3{font-size:clamp(2.1rem,3.2vw,3rem)}
+.body h3{font-size:clamp(1.8rem,2.7vw,2.6rem)}
 .blend{height:.8rem;border-radius:99px;background:linear-gradient(90deg,var(--a,#d8c25a),var(--b,#b9606a) 52%,var(--d,#b9742c))}
 .sizes{display:flex;flex-wrap:wrap;gap:.6rem}
 .sizes label{position:relative;cursor:pointer}
 .sizes input{position:absolute;inset:0;opacity:0;margin:0;width:100%;height:100%;cursor:inherit}
 .sizes span{display:flex;align-items:center;min-height:3rem;padding:0 1.15rem;border-radius:99px;border:2px solid var(--deep);font-weight:600}
 .sizes label:hover span{background:#e6cda0}.sizes :checked+span{background:var(--deep);color:var(--sand)}.sizes :focus-visible+span{outline:3px solid #8a4a12;outline-offset:3px}
-.sizes .when{color:#4a3a2a}
+.sizes .when{color:#4a3a2a;font:600 1rem/1.4 Figtree,system-ui,sans-serif}
 .buy{display:flex;flex-wrap:wrap;gap:1rem;align-items:center;justify-content:space-between}
-.price{font:600 3.2rem/1 Corm,Georgia,serif;font-variant-numeric:lining-nums tabular-nums}
-.price small{display:block;font:400 .9375rem/1.4 Figtree,system-ui,sans-serif}
+.price{min-width:5.2ch;font:400 2.8rem/1.1 Young,Georgia,serif;font-variant-numeric:lining-nums tabular-nums}
+.price small{display:block;font:400 1rem/1.4 Figtree,system-ui,sans-serif}
 .card .btn{background:var(--deep);color:var(--sand);border-color:var(--deep)}.card .btn:hover{background:#6d3514;border-color:#6d3514}
 .card :focus-visible{outline-color:#8a4a12}
 .said{min-height:1.5em;font-size:1rem;font-weight:600}
@@ -86,9 +84,9 @@ legend{padding:0;font:500 2rem/1.1 Corm,Georgia,serif}
 .moods .notes{margin-top:.9rem}
 
 .wear{background:var(--deep)}
-.hours{list-style:none;display:grid;grid-template-columns:1fr 2fr 3fr;gap:.5rem}
+.hours{list-style:none;display:grid;grid-template-columns:1.6fr 1.9fr 2.5fr;gap:.6rem}
 .hours li{border-top:.7rem solid var(--c);padding-top:1rem}
-.hours h3{font-size:clamp(1.8rem,3vw,2.8rem)}
+.hours h3{font-size:clamp(1.6rem,2.6vw,2.4rem)}
 .hours strong{display:block;margin:.4rem 0;color:var(--gold)}
 .advice{margin-top:2.4rem;max-width:36rem;color:var(--soft)}
 .set{display:flex;flex-wrap:wrap;align-items:center;gap:2rem 5rem;background:var(--sand);color:var(--deep)}
@@ -103,7 +101,7 @@ footer p{max-width:40rem}
 
 @media (max-aspect-ratio:9/10){
   .say{top:auto;bottom:clamp(1rem,3svh,2.5rem);width:auto;right:var(--edge);gap:.7rem;transform:translate3d(0,var(--y,0rem),0)}
-  .say h1{font-size:clamp(3rem,min(15vw,8.4svh),7rem)}.say h2{font-size:clamp(2.3rem,min(11vw,6svh),4.6rem)}
+  .say h1{font-size:clamp(2.6rem,min(13vw,7.4svh),6.4rem)}.say h2{font-size:clamp(2rem,min(9.6vw,5.4svh),4.2rem)}
   .shade{inset:auto 0 0;width:auto;height:58svh;background:linear-gradient(to top,rgb(8 27 29/.93),rgb(8 27 29/.84) 56%,transparent)}
   .hint{display:none}
   .end div{gap:.5rem}.end .btn{padding:0 1.1rem;min-height:3rem}
@@ -144,15 +142,15 @@ calm.addEventListener('change',()=>location.reload());
     <div class="shade" aria-hidden="true"></div>
 
     <picture class="stills"><source media="(max-aspect-ratio:9/10)" srcset="frames/m/f000.webp" width="576" height="1024"><img class="stills" src="frames/d/f000.webp" width="1280" height="720" alt="A single amber grain of sand, glowing like a small jewel among other grains"></picture>
-    <div class="say" data-in="-1" data-out=".065"><h1>It begins as <em>one grain</em></h1><p>Marram is an invented fragrance house. Scroll to see its bottle made out of the desert. Watch this grain: it stays.</p></div>
+    <div class="say" data-in="-1" data-out=".065"><h1>It begins as one grain</h1><p>Marram is an invented fragrance house. Scroll to see its bottle made out of the desert. Watch this grain: it stays.</p></div>
     <picture class="stills"><source media="(max-aspect-ratio:9/10)" srcset="frames/m/f046.webp" width="576" height="1024"><img class="stills" src="frames/d/f046.webp" width="1280" height="720" alt="Grains lift from the dune and stream past a pale stone" loading="lazy"></picture>
-    <div class="say" data-in=".235" data-out=".36"><h2>Then the <em>dune</em> moves</h2><p>The wind takes the sand off the ripples and turns it, all one way.</p></div>
+    <div class="say" data-in=".235" data-out=".36"><h2>Then the dune moves</h2><p>The wind takes the sand off the ripples and turns it, all one way.</p></div>
     <picture class="stills"><source media="(max-aspect-ratio:9/10)" srcset="frames/m/f072.webp" width="576" height="1024"><img class="stills" src="frames/d/f072.webp" width="1280" height="720" alt="A long drop of glowing molten glass hangs above the stone" loading="lazy"></picture>
-    <div class="say" data-in=".45" data-out=".575"><h2>Sand <em>runs</em> like honey</h2><p>Glass begins as sand. In this film the evening alone is hot enough to melt it.</p></div>
+    <div class="say" data-in=".45" data-out=".575"><h2>Sand runs like honey</h2><p>Glass begins as sand. In this film the evening alone is hot enough to melt it.</p></div>
     <picture class="stills"><source media="(max-aspect-ratio:9/10)" srcset="frames/m/f090.webp" width="576" height="1024"><img class="stills" src="frames/d/f090.webp" width="1280" height="720" alt="The bottle cools from amber towards clear, with the dunes showing through it" loading="lazy"></picture>
-    <div class="say" data-in=".655" data-out=".79"><h2>It cools <em>clear</em></h2><p>The glow leaves the glass until the dunes show through. Then the scent goes in.</p></div>
+    <div class="say" data-in=".655" data-out=".79"><h2>It cools clear</h2><p>The glow leaves the glass until the dunes show through. Then the scent goes in.</p></div>
     <picture class="stills"><source media="(max-aspect-ratio:9/10)" srcset="frames/m/f119.webp" width="576" height="1024"><img class="stills" src="frames/d/f119.webp" width="1280" height="720" alt="The finished bottle on pale stone, its stopper the first grain, sending a tongue of honey light across the stone" loading="lazy"></picture>
-    <div class="say end" data-in=".925" data-out="2"><h2>Evening <em>Dune</em></h2><p>The first grain is the stopper. Keep this scent, or make your own.</p><div><a class="btn" href="#compose">Compose a scent</a><button class="btn line" type="button" id="again">Watch again</button></div></div>
+    <div class="say end" data-in=".925" data-out="2"><h2>Evening Dune</h2><p>The first grain is the stopper. Keep this scent, or make your own.</p><div><a class="btn" href="#compose">Compose a scent</a><button class="btn line" type="button" id="again">Watch again</button></div></div>
     <p class="hint" aria-hidden="true">Scroll slowly</p>
   </div>
 </section>
@@ -245,7 +243,12 @@ form.addEventListener('change',e=>{
 });
 form.addEventListener('submit',e=>{e.preventDefault();$('#said').textContent=`${$('#name').textContent}, ${new FormData(form).get('size')} ml, ${$('#price').textContent}. This is a demonstration, so there is no basket and nothing was sent.`});
 $('#addset').addEventListener('click',()=>{$('#setsaid').textContent='This is a demonstration, so there is no basket and nothing was sent.'});
-compose();
+/* The description is given room for its longest form, so size and price never move under your finger. */
+const story=$('#story');
+function reserve(){const now=story.textContent;story.style.minHeight='';let h=0;
+ for(const a of TIERS[0][3])for(const b of TIERS[1][3])for(const c of TIERS[2][3]){story.textContent=a[3]+' '+b[3]+' '+c[3];h=Math.max(h,story.offsetHeight)}
+ story.textContent=now;story.style.minHeight=h+'px'}
+compose();reserve();addEventListener('resize',reserve);document.fonts.ready.then(reserve);
 
 /* ---------- the film ---------- */
 if(!calm.matches){
