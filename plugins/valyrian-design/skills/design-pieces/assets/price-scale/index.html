@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Price scale</title>
+<style>
+  html, body { margin: 0; min-height: 100%; background: #193b3d; }
+  main { max-width: max(800px, min(100%, calc((100vh - 8rem) * 16 / 11))); margin: 0 auto; }
+  noscript p { color: #fff; font: 1rem/1.5 Georgia, serif; padding: 1rem; }
+  @media (max-width: 820px) { main { max-width: 100%; } }
+</style>
+</head>
+<body>
+<main></main>
+<noscript><p>Sample price rules: £12.00 a month, which includes 10,000 messages. After that, £0.80 for every 1,000. Before tax.</p></noscript>
+<script type="module">
+  import { mount } from './price-scale.js';
+  // Sample rules. Replace them with your own.
+  mount(document.querySelector('main'), { value: 40000, title: 'Your bill', note: 'Sample prices, before tax' });
+</script>
+</body>
+</html>
