@@ -2,7 +2,8 @@
 
     python scene.py --shot hero --w 1600 --h 1040 --spp 96 --out hero.png
 
-Shots: hero, herotall, joint, above. Options: --wood oak|ash|walnut,
+Shots: hero, herotall, joint, seam, above, product, floor, ortho-<piece>-<view>,
+and dims, which prints the true sizes and outlines used by the room planner. Options: --wood oak|ash|walnut,
 --fabric rust|forest|oat. Needs bpy 5.x, numpy and pillow. One unit is a metre.
 
 Wood grain follows the parts: every wooden part carries its own coordinates
@@ -115,7 +116,7 @@ class G:
 
 # early wood, late wood, pore colour, ring spacing in metres
 WOODS = {
-    'oak': ('#c99a62', '#9a6b3f', '#6b452a', .0058),
+    'oak': ('#c3925a', '#94653a', '#5e3d22', .0046),
     'ash': ('#dcc29a', '#b08c60', '#8a6a48', .0085),
     'walnut': ('#80553a', '#4a2e1f', '#2e1c12', .0070),
 }
@@ -126,29 +127,46 @@ def wood(species):
     g = G('wood-' + species)
     at = g.n('Attribute', attribute_name='gc').outputs['Vector']
     sep = g.n('SeparateXYZ'); g.l(at, sep.inputs[0])
-    wob = g.noise(g.scaled(at, (2.2, 14, 14)), 1.0, 3, .5)
-    fine = g.noise(g.scaled(at, (9, 70, 70)), 1.0, 2, .5)
-    r = g.math('SQRT', g.math('ADD', g.math('MULTIPLY', sep.outputs['Y'], sep.outputs['Y']),
-                             g.math('MULTIPLY', sep.outputs['Z'], sep.outputs['Z'])))
-    r = g.math('ADD', r, g.math('MULTIPLY_ADD', wob, .032, g.math('MULTIPLY', fine, .0030)))
+    wob = g.noise(g.scaled(at, (1.3, 16, 16)), 1.0, 3, .5)
+    fine = g.noise(g.scaled(at, (7, 90, 90)), 1.0, 2, .5)
+    y, z = sep.outputs['Y'], sep.outputs['Z']
+    r = g.math('SQRT', g.math('ADD', g.math('MULTIPLY', y, y), g.math('MULTIPLY', z, z)))
+    r = g.math('ADD', r, g.math('MULTIPLY_ADD', wob, .024, g.math('MULTIPLY', fine, .0016)))
     ring = g.math('FRACT', g.math('DIVIDE', r, spacing))
-    col = g.ramp(ring, [(0, lin(late)), (.10, lin(early)), (.55, lin(early)), (.96, lin(late)), (1, lin(late))])
-    col = g.mix(g.math('MULTIPLY_ADD', g.noise(g.scaled(at, (3, 40, 40)), 1.0, 2, .5), 2.4, -.8, clamp=True), col, lin(early))
-    broad = g.noise(g.scaled(at, (1.2, 16, 16)), 1.0, 2, .6)
-    col = g.mix(g.math('MULTIPLY_ADD', broad, 2.2, -.75, clamp=True), col, lin(late))
-    # pores: short dashes along the grain, thicker in the early part of each ring
-    dash = g.noise(g.scaled(at, (110, 1100, 1100)), 1.0, 1, .4)
-    dash = g.math('MULTIPLY_ADD', dash, 16, -9.6, clamp=True)
-    open_ = g.math('MULTIPLY_ADD', g.math('LESS_THAN', ring, .34), .75, .25)
-    pores = g.math('MULTIPLY', dash, open_)
-    col = g.mix(pores, col, lin(pore))
-    fleck = g.math('MULTIPLY_ADD', g.noise(g.scaled(at, (55, 380, 90)), 1.0, 1, .4), 14, -9.2, clamp=True)
+    col = g.ramp(ring, [(0, lin(late)), (.14, lin(early)), (.74, lin(early)), (.95, lin(late)), (1, lin(late))])
+    broad = g.noise(g.scaled(at, (1.0, 20, 20)), 1.0, 2, .6)
+    col = g.mix(g.math('MULTIPLY_ADD', broad, 2.4, -.9, clamp=True), col, lin(late))
+    fibre = g.noise(g.scaled(at, (9, 620, 620)), 1.0, 2, .55)
+    col = g.mix(g.math('MULTIPLY_ADD', fibre, 3.0, -1.35, clamp=True), col, lin(late))
+    # pores: fine short lines along the grain, in the early wood of each ring
+    dash = g.noise(g.scaled(at, (170, 1300, 1300)), 1.0, 1, .4)
+    dash = g.math('MULTIPLY_ADD', dash, 12, -6.7, clamp=True)
+    early_ = g.math('MULTIPLY_ADD', g.math('LESS_THAN', ring, .34), .65, .35)
+    pores = g.math('MULTIPLY', dash, early_)
+    col = g.mix(g.math('MULTIPLY', pores, .85), col, lin(pore))
+    # end grain: where the surface cuts across the fibres
+    vt = g.n('VectorTransform', vector_type='NORMAL', convert_from='WORLD', convert_to='OBJECT')
+    g.l(g.n('NewGeometry').outputs['True Normal'], vt.inputs[0])
+    dot = g.n('VectorMath', operation='DOT_PRODUCT'); g.l(vt.outputs[0], dot.inputs[0])
+    g.l(g.n('Attribute', attribute_name='gt').outputs['Vector'], dot.inputs[1])
+    end = g.math('MULTIPLY_ADD', g.math('ABSOLUTE', dot.outputs['Value']), 5, -3.4, clamp=True)
+    endcol = g.ramp(ring, [(0, lin(pore)), (.12, lin(early)), (.7, lin(early)), (.9, lin(late)), (1, lin(pore))])
+    ang = g.math('ARCTAN2', y, z)
+    rv = g.n('CombineXYZ'); g.l(g.math('MULTIPLY', ang, 95), rv.inputs[0]); g.l(g.math('MULTIPLY', r, 90), rv.inputs[1])
+    rays = g.math('MULTIPLY_ADD', g.noise(rv.outputs[0], 1.0, 1, .4), 12, -7.2, clamp=True)
+    endcol = g.mix(g.math('MULTIPLY', rays, .7), endcol, lin('#e6c692' if species != 'walnut' else '#8d6247'))
+    dots = g.math('MULTIPLY_ADD', g.noise(g.scaled(at, (0, 1500, 1500)), 1.0, 1, .3), 14, -8.0, clamp=True)
+    dots = g.math('MULTIPLY', dots, g.math('LESS_THAN', ring, .36))
+    endcol = g.mix(dots, endcol, lin(pore))
+    col = g.mix(end, col, g.mix(.22, endcol, lin(late), 'MULTIPLY'))
     if species == 'oak':
-        col = g.mix(g.math('MULTIPLY', fleck, .35), col, lin('#e2bd88'))
+        flk = g.math('MULTIPLY_ADD', g.noise(g.scaled(at, (60, 420, 110)), 1.0, 1, .4), 13, -8.4, clamp=True)
+        col = g.mix(g.math('MULTIPLY', flk, .4), col, lin('#e0b67e'))
     g.l(col, g.b.inputs['Base Color'])
-    g.l(g.math('MULTIPLY_ADD', pores, .25, g.math('MULTIPLY_ADD', fine, .14, .30)), g.b.inputs['Roughness'])
-    g.l(g.bump(g.math('SUBTRACT', g.math('MULTIPLY', ring, .25), pores), .5, .00035), g.b.inputs['Normal'])
-    g.set(Coat_Weight=.12, Coat_Roughness=.25)
+    g.l(g.math('ADD', g.math('MULTIPLY_ADD', pores, .2, g.math('MULTIPLY_ADD', fine, .10, .29)),
+               g.math('MULTIPLY', end, .12)), g.b.inputs['Roughness'])
+    g.l(g.bump(g.math('SUBTRACT', g.math('MULTIPLY', ring, .2), pores), .35, .00028), g.b.inputs['Normal'])
+    g.set(Coat_Weight=.32, Coat_Roughness=.2)
     return g.m
 
 
@@ -233,11 +251,12 @@ def chalk_image():
             t = -FLOOR_HALF + j * .1; L = .030
             d.line([(px(t), px(m - L)), (px(t), px(m + L))], fill=205, width=4)
             d.line([(px(m - L), px(t)), (px(m + L), px(t))], fill=205, width=4)
-    # a tape's numbering along one line each way, in centimetres
-    for i in range(1, int(FLOOR_HALF * 2 / .5)):
-        cm = str(i * 50)
-        chalk_digits(d, px(-FLOOR_HALF + i * .5) + 14, px(.5) + 16, cm, 58)
-        chalk_digits(d, px(-1.5) + 14, px(-FLOOR_HALF + i * .5) + 16, cm, 58)
+    # numbers are centimetres from one corner mark at x = -1.5 m, y = -1.0 m
+    ox, oy = -1.5, -1.0
+    for i in range(0, 8):
+        chalk_digits(d, px(ox + i * .5) + 14, px(-oy) + 16, str(i * 50), 58)
+    for i in range(1, 7):
+        chalk_digits(d, px(ox) + 14, px(-(oy + i * .5)) + 16, str(i * 50), 58)
     # break the lines up like chalk on a rough floor
     grain = Image.effect_noise((n, n), 90).point(lambda v: 255 if v > 88 else int(max(0, v - 30) * 2.4))
     patch = Image.effect_noise((256, 256), 60).resize((n, n), Image.BICUBIC).point(lambda v: int(max(90, min(255, v * 2))))
@@ -249,7 +268,7 @@ def chalk_image():
     return path
 
 
-def floor_mat():
+def floor_mat(chalk=True):
     g = G('floor'); co = g.n('TexCoord').outputs['Object']
     big = g.noise(co, 1.1, 6, .68)
     mid = g.noise(co, 7, 5, .7)
@@ -259,6 +278,8 @@ def floor_mat():
     col = g.mix(g.math('MULTIPLY', speck, .6), col, lin('#5f6b64'))
     tex = g.n('TexImage', interpolation='Cubic', extension='CLIP')
     tex.image = bpy.data.images.load(chalk_image()); tex.image.colorspace_settings.name = 'Non-Color'
+    if not chalk:
+        tex.image.scale(4, 4); tex.image.pixels = [0.0] * 64
     mp = g.n('Mapping'); g.l(co, mp.inputs[0])
     mp.inputs['Scale'].default_value = (1 / (2 * FLOOR_HALF),) * 3
     mp.inputs['Location'].default_value = (.5, .5, 0)
@@ -276,7 +297,7 @@ def link(name, me, mat):
     me.materials.append(mat); return o
 
 
-def mesh_from(name, verts, faces, mat, gc=None, sharp=35):
+def mesh_from(name, verts, faces, mat, gc=None, sharp=35, gt=None):
     me = bpy.data.meshes.new(name); me.from_pydata(verts, [], faces); me.update()
     bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(me); bm.free()
     for p in me.polygons:
@@ -285,6 +306,10 @@ def mesh_from(name, verts, faces, mat, gc=None, sharp=35):
     if gc:
         a = me.attributes.new('gc', 'FLOAT_VECTOR', 'POINT')
         for i, v in enumerate(gc):
+            a.data[i].vector = v
+    if gt:
+        a = me.attributes.new('gt', 'FLOAT_VECTOR', 'POINT')
+        for i, v in enumerate(gt):
             a.data[i].vector = v
     return link(name, me, mat)
 
@@ -315,15 +340,18 @@ def box(piece, size, at, mat, grain='x', bevel=.004, rot=None, name='part'):
     hy, hz = heart(); off = rnd.uniform(0, 9)
     order = {'x': (0, 1, 2), 'y': (1, 2, 0), 'z': (2, 0, 1)}[grain]
     gc = [(v[order[0]] + off, v[order[1]] + hy, v[order[2]] + hz) for v in verts]
-    o = mesh_from(name, verts, faces, mat, gc, sharp=50)
+    axis = [0, 0, 0]; axis[order[0]] = 1
+    o = mesh_from(name, verts, faces, mat, gc, sharp=50, gt=[axis] * len(verts))
     o.matrix_world = Matrix.Translation(at) @ (rot or Matrix())
     return piece.place(o)
 
 
-def sweep(piece, path, sect, mat, name='sweep', seg=40, steps=60, up=(0, 0, 1), cap_r=.004):
+def sweep(piece, path, sect, mat, name='sweep', seg=40, steps=60, up=(0, 0, 1), cap_r=.004, pith=None):
     """A shaped stick: path(t) -> point, sect(t) -> (half width, half height, squareness)."""
     hy, hz = heart(); off = rnd.uniform(0, 9)
-    verts, gc, faces = [], [], []
+    if pith:
+        hy, hz = pith
+    verts, gc, faces, gt = [], [], [], []
     length = 0; prev = None
     ts = [i / steps for i in range(steps + 1)]
     total = sum((Vector(path(b)) - Vector(path(a))).length for a, b in zip(ts, ts[1:]))
@@ -343,7 +371,7 @@ def sweep(piece, path, sect, mat, name='sweep', seg=40, steps=60, up=(0, 0, 1), 
             x = math.copysign(abs(c) ** q, c) * (a - (1 - k) * .012)
             y = math.copysign(abs(s) ** q, s) * (b - (1 - k) * .012)
             verts.append(p + side * x + top * y)
-            gc.append((length + off, x + hy, y + hz))
+            gc.append((length + off, x + hy, y + hz)); gt.append(d)
     n = len(stations)
     for i in range(n - 1):
         for j in range(seg):
@@ -352,11 +380,11 @@ def sweep(piece, path, sect, mat, name='sweep', seg=40, steps=60, up=(0, 0, 1), 
     for ring, i0 in ((0, 0), (n - 1, (n - 1) * seg)):
         centre = sum((verts[i0 + j] for j in range(seg)), Vector()) / seg
         verts.append(centre); ci = len(verts) - 1
-        g0 = gc[i0]; gc.append((g0[0], hy, hz))
+        g0 = gc[i0]; gc.append((g0[0], hy, hz)); gt.append(gt[i0])
         for j in range(seg):
             a, b = i0 + j, i0 + (j + 1) % seg
             faces.append((ci, b, a) if ring == 0 else (ci, a, b))
-    return piece.place(mesh_from(name, verts, faces, mat, gc, sharp=40))
+    return piece.place(mesh_from(name, verts, faces, mat, gc, sharp=40, gt=gt))
 
 
 def tube(piece, pts, radius, mat, name='pipe', seg=10, closed=True):
@@ -483,41 +511,38 @@ def cushion(piece, size, at, mat, rot=None, seed=1, puff=.026, sag=.0, name='cus
 
 
 # -------------------------------------------------------------- the pieces
-CHAIR = dict(w=74, d=80, h=80, seat=43, arm=59)
-
-
-def armchair(piece, wd, fb):
+def armchair(piece, wd, fb, slats=True):
     """Frame armchair. 74 wide, 80 deep, 80 high. Front is -y.
     Legs pass through the arms and are wedged; rails are pegged."""
     dark = wood('walnut') if WOOD != 'walnut' else wood('ash')
     for sx in (-1, 1):
-        X = sx * .335
+        X = sx * .323
         # front leg, through the arm
         sweep(piece, lambda t: (X, -.315, t * .575), lambda t: (.022 + .006 * smooth(t * 1.4), .022 + .006 * smooth(t * 1.4), .62), wd, up=(0, 1, 0))
         # back leg, raked
         sweep(piece, lambda t: (X, .315 + .075 * t * t, t * .76), lambda t: (.026, .032 - .010 * smooth((t - .5) * 2), .55), wd, up=(0, 1, 0))
         # arm: wide, flat, waisted
         sweep(piece, lambda t: (X + sx * .004, -.385 + .775 * t, .590 - .006 * math.sin(math.pi * t)),
-              lambda t: (.043 - .009 * math.sin(math.pi * min(1, t * 1.1)) ** 2, .017, .42), wd, seg=56)
+              lambda t: (.043 - .009 * math.sin(math.pi * min(1, t * 1.1)) ** 2, .017, .42), wd, seg=56, pith=(.012 * sx, -.046))
         # tenon ends standing proud of the arm, each split by a wedge
-        box(piece, (.030, .030, .012), (X, -.315, .6095), wd, 'z', .0018)
-        box(piece, (.0042, .0312, .0126), (X, -.315, .6097), dark, 'z', .0005)
+        box(piece, (.0316, .0316, .0005), (X, -.315, .6054), paint('gap', '#2a1a0e', .9, 0, 0), 'z', .0001)
+        box(piece, (.030, .030, .012), (X, -.315, .6095), wd, 'z', .0009)
+        box(piece, (.0044, .0304, .0124), (X, -.315, .6098), wood('walnut' if WOOD != 'walnut' else 'ash'), 'z', .0003)
         # side rail, pegged
         box(piece, (.026, .66, .062), (X, .002, .265), wd, 'y', .006)
         for py, ph in ((-.315, .280), (-.315, .248), (.3300, .280), (.3300, .248)):
             sweep(piece, lambda t: (X + sx * (.012 + .019 * t), py, ph), lambda t: (.0075, .0075, 1), dark, seg=24, steps=3, cap_r=.002)
-    box(piece, (.66, .030, .062), (0, -.315, .322), wd, 'x', .006)
-    box(piece, (.66, .030, .062), (0, .322, .322), wd, 'x', .006)
-    box(piece, (.66, .028, .070), (0, .385, .700), wd, 'x', .010, Matrix.Rotation(math.radians(-10), 4, 'X'))
-    for i in range(7):
-        box(piece, (.62, .058, .014), (0, -.270 + i * .090, .320), wd, 'x', .004)
+    box(piece, (.636, .030, .062), (0, -.315, .322), wd, 'x', .006)
+    box(piece, (.636, .030, .062), (0, .322, .322), wd, 'x', .006)
+    box(piece, (.636, .028, .070), (0, .385, .700), wd, 'x', .010, Matrix.Rotation(math.radians(-10), 4, 'X'))
+    for i in range(7 if slats else 0):
+        box(piece, (.60, .058, .014), (0, -.270 + i * .090, .320), wd, 'x', .004)
     for i in range(5):
         box(piece, (.040, .014, .36), (-.24 + i * .12, .355, .520), wd, 'z', .004, Matrix.Rotation(math.radians(-10), 4, 'X'))
-    cushion(piece, (.605, .625, .125), (0, -.042, .405), fb, seed=2, puff=.024, sag=.030)
-    cushion(piece, (.590, .130, .410), (0, .262, .655), fb, Matrix.Rotation(math.radians(-12), 4, 'X'), seed=5, puff=.004) if False else None
+    cushion(piece, (.585, .625, .125), (0, -.042, .405), fb, seed=2, puff=.024, sag=.030)
     # the back cushion is made lying down and stood up, so its faces puff forward
     stand = Matrix.Rotation(math.radians(78), 4, 'X')
-    cushion(piece, (.595, .385, .110), (0, .268, .660), fb, stand, seed=9, puff=.034, sag=.010)
+    cushion(piece, (.575, .385, .110), (0, .268, .660), fb, stand, seed=9, puff=.034, sag=.010)
 
 
 def table(piece, wd):
@@ -542,13 +567,13 @@ def shelf(piece, wd, h=1.70):
     dark = wood('walnut') if WOOD != 'walnut' else wood('ash')
     for sx in (-1, 1):
         for sy in (-1, 1):
-            box(piece, (.028, .050, h), (sx * .436, sy * .145, h / 2), wd, 'z', .006)
+            box(piece, (.028, .050, h), (sx * .421, sy * .145, h / 2), wd, 'z', .006)
     for i, z in enumerate((.14, .53, .92, 1.31, 1.66)):
-        box(piece, (.848, .330, .024), (0, 0, z), wd, 'x', .003)
+        box(piece, (.818, .330, .024), (0, 0, z), wd, 'x', .003)
         for sx in (-1, 1):
             for sy in (-1, 1):
-                box(piece, (.018, .030, .018), (sx * .456, sy * .145, z), wd, 'x', .0012)
-                box(piece, (.019, .0036, .0188), (sx * .4562, sy * .145, z), dark, 'x', .0004)
+                box(piece, (.018, .030, .018), (sx * .441, sy * .145, z), wd, 'x', .0012)
+                box(piece, (.019, .0036, .0188), (sx * .4412, sy * .145, z), dark, 'x', .0004)
 
 
 def lathe(piece, prof, at, mat, seg=72, name='pot'):
@@ -696,21 +721,68 @@ def still_life():
     bowl(st, (.07, -.075, .488), terra, .55)
 
 
+def one(piece_name, piece):
+    if piece_name == 'chair':
+        armchair(piece, W_, F_)
+    elif piece_name == 'table':
+        table(piece, W_)
+    else:
+        shelf(piece, W_)
+
+
+def bounds():
+    pts = []
+    bpy.context.view_layer.update()
+    for o in sc.objects:
+        if o.type == 'MESH':
+            pts += [o.matrix_world @ v.co for v in o.data.vertices]
+    return pts
+
+
+def hull(points):
+    pts = sorted(set((round(a, 1), round(b, 1)) for a, b in points))
+    def half(seq):
+        out = []
+        for p in seq:
+            while len(out) > 1 and (out[-1][0] - out[-2][0]) * (p[1] - out[-2][1]) - (out[-1][1] - out[-2][1]) * (p[0] - out[-2][0]) <= 0:
+                out.pop()
+            out.append(p)
+        return out[:-1]
+    h = half(pts) + half(pts[::-1])
+    # drop vertices that change the outline by less than 3 mm
+    again = True
+    while again and len(h) > 4:
+        again = False
+        for i in range(len(h)):
+            a, b, c = Vector(h[i - 1]), Vector(h[i]), Vector(h[(i + 1) % len(h)])
+            if abs((c - a).cross(b - a)) / max(1e-6, (c - a).length) < .3:
+                h.pop(i); again = True; break
+    return h
+
+
 if SHOT in ('hero', 'herotall'):
     sc.view_settings.exposure = .18
     room()
     still_life()
     if SHOT == 'hero':
-        camera((1.25, -4.05, 1.55), (-.18, .2, .62), 60, 3.5, (.0, -.3, .5), shift=(-.135, 0))
+        camera((1.25, -4.05, 1.55), (-.18, .2, .62), 60, 3.5, (.0, -.3, .5), shift=(-.135, -.032))
     else:
-        camera((1.0, -4.6, 1.9), (-.14, .2, .80), 66, 4.0, (.0, -.3, .5))
+        camera((1.0, -4.3, 1.75), (-.06, .2, .70), 76, 4.0, (.0, -.3, .5))
 elif SHOT == 'joint':
-    room()
-    still_life()
-    # the wedged tenon on the chair's right arm, with the seam of the cushion behind
+    room(window=False)
+    armchair(Piece((0, -.05, 0), -30), W_, F_, slats=False)
     m = Matrix.Translation((0, -.05, 0)) @ Matrix.Rotation(math.radians(-30), 4, 'Z')
-    tgt = m @ Vector((.325, -.30, .575))
-    camera(m @ Vector((.66, -.72, .92)), tgt, 85, 2.8, m @ Vector((.335, -.318, .612)))
+    camera(m @ Vector((.56, -.80, .84)), m @ Vector((.322, -.325, .575)), 100, 2.2, m @ Vector((.325, -.33, .61)))
+elif SHOT == 'seam':
+    room(window=False)
+    armchair(Piece((0, -.05, 0), -30), W_, F_)
+    m = Matrix.Translation((0, -.05, 0)) @ Matrix.Rotation(math.radians(-30), 4, 'Z')
+    camera(m @ Vector((-.05, -.95, .80)), m @ Vector((-.22, -.34, .43)), 105, 3.2, m @ Vector((-.24, -.345, .455)))
+elif SHOT == 'product':
+    sc.view_settings.exposure = .12
+    room(wall_y=1.0)
+    armchair(Piece((0, -.05, 0), -30), W_, F_)
+    camera((.75, -3.0, 1.45), (0, -.05, .43), 78, 5.6, (0, -.3, .5))
 elif SHOT == 'above':
     room(wall_y=2.1, window=False)
     armchair(Piece((-.55, -.05, 0), -28), W_, F_)
@@ -720,7 +792,47 @@ elif SHOT == 'above':
     t = Piece((.62, .28, 0), 90)
     bowl(t, (-.3, .05, .741), cream, 1.1); vase(t, (.22, -.06, .741), green, 1.0)
     book(t, (.45, .09, .757), .22, .16, .030, '#e4572e', 20)
-    camera((.02, -2.05, 3.75), (.02, .22, .28), 55)
+    tg = Vector((-.09, .22, .28))
+    camera(tg + (Vector((.02, -2.05, 3.75)) - tg) * 2.5, tg, 137)
+elif SHOT == 'floor':
+    plane((14, 14), (0, 0, 0), floor_mat(chalk=False))
+    wd = bpy.data.worlds.new('w'); sc.world = wd; wd.use_nodes = True
+    wd.node_tree.nodes['Background'].inputs[0].default_value = (.9, .94, 1, 1)
+    area((-2, 1, 1.5), (0, 0, 0), 1.5, 1.5, 40, (1, .96, .9))
+    c = camera((0, 0, 5), (0, 0, 0), 50); c.data.type = 'ORTHO'; c.data.ortho_scale = 2.4
+elif SHOT == 'dims':
+    import json
+    out = {}
+    for name in ('chair', 'table', 'shelf'):
+        for o in list(sc.objects):
+            bpy.data.objects.remove(o)
+        one(name, Piece())
+        p = [v * 100 for v in bounds()]
+        lo = [min(v[i] for v in p) for i in range(3)]; hi = [max(v[i] for v in p) for i in range(3)]
+        q = [(v.x - lo[0], v.y - lo[1], v.z - lo[2]) for v in p]
+        out[name] = {'size': [round(hi[i] - lo[i], 1) for i in range(3)],
+                     'front': hull((a, c) for a, b, c in q), 'side': hull((b, c) for a, b, c in q),
+                     'top': hull((a, b) for a, b, c in q)}
+    print('DIMS', json.dumps(out, separators=(',', ':')))
+    sys.exit()
+elif SHOT.startswith('ortho-'):
+    _, name, view = SHOT.split('-')
+    sc.render.film_transparent = True
+    sc.view_settings.exposure = .1
+    one(name, Piece())
+    p = bounds()
+    lo = Vector([min(v[i] for v in p) for i in range(3)]); hi = Vector([max(v[i] for v in p) for i in range(3)])
+    mid = (lo + hi) / 2; size = hi - lo
+    across, up_ = {'front': (size.x, size.z), 'side': (size.y, size.z), 'top': (size.x, size.y)}[view]
+    scale = H / up_ if up_ > across else W / across
+    sc.render.resolution_x = max(8, round(across * scale)); sc.render.resolution_y = max(8, round(up_ * scale))
+    away = {'front': Vector((0, -6, 0)), 'side': Vector((6, 0, 0)), 'top': Vector((0, 0, 6))}[view]
+    c = camera(mid + away, mid, 50); c.data.type = 'ORTHO'; c.data.ortho_scale = max(across, up_)
+    wd = bpy.data.worlds.new('w'); sc.world = wd; wd.use_nodes = True
+    bg = wd.node_tree.nodes['Background']; bg.inputs[0].default_value = (.85, .9, 1, 1); bg.inputs[1].default_value = .7
+    sun = bpy.data.lights.new('sun', 'SUN'); sun.energy = 2.2; sun.angle = math.radians(20); sun.color = (1, .94, .86)
+    so = bpy.data.objects.new('sun', sun); sc.collection.objects.link(so)
+    so.rotation_euler = (-(away.normalized()) + Vector((.5, .25, -.5))).normalized().to_track_quat('-Z', 'Y').to_euler()
 
 sc.render.image_settings.file_format = 'PNG'
 sc.render.filepath = os.path.abspath(OUT)

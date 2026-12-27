@@ -1,0 +1,26 @@
+{
+  "id": "furniture-shop",
+  "title": "Tallow & Plank",
+  "industry": "Furniture shop",
+  "idea": "Will it fit? Every piece is checked against the visitor's own room and doorway, to scale.",
+  "use": "A small maker or shop that sells a few large items and loses sales, or gets returns, because people cannot tell whether a piece will fit.",
+  "sections": [
+    "Hero: the pieces on a floor chalked with a measuring grid",
+    "Room planner: room and doorway sizes in cm or inches, drag or keyboard, chalk floor plan and a doorway drawing",
+    "Product page with wood and fabric variants",
+    "Comparison table",
+    "Dimension drawing",
+    "Measuring-tape marquee with pause",
+    "Bento grid of joint, seam, finish, weight and spare parts",
+    "Basket with empty, added and removed states",
+    "Footer with visits, delivery and contact"
+  ],
+  "adapt": [
+    "Replace the pieces in scene.py, render them, run python scene.py --shot dims and paste the sizes and outlines into PIECES in fit.js",
+    "Prices, weights, delivery, returns, lead time, addresses and contact details are all samples",
+    "Set the default room and doorway to sizes common where you sell",
+    "Change the wood and fabric lists in scene.py, index.html and app.js together",
+    "Connect the basket to a real checkout; it places no order as it stands"
+  ],
+  "prompt": "Build a complete one-page site for a small business that makes a few large things people must get into their homes: furniture, baths, stoves or pianos. Organise the whole page round one question, will it fit, and answer it with real geometry rather than reassurance. Picture three products only, photographed or rendered in bright honest daylight on a matte floor chalked with a measuring grid whose numbers are true to the same scale as the objects. Show one hero, one close-up where a joint and the grain or weave fill the frame, one seam or edge detail, one view from straight above with a long lens, and a studio shot for every material choice. Model real construction, so that grain follows each part, cushions have piped seams and folds, and shadows are soft where things touch the floor. Put a room planner high on the page: the visitor types the room and the narrowest doorway in centimetres or inches, moves pieces by pointer or keyboard over a chalk plan made with top views of the real products, and reads the answer in very large words: it fits, it blocks the door, or it will not get through the doorway. For a refusal, draw the object in the doorway at the best angle with the missing amount marked, and let the visitor tip it themselves. Calculate passage by turning each silhouette inside the opening, unit test the geometry in plain JavaScript, and state the assumptions on the page. Then give a product section whose pictures change with the material, with delivery, returns and assembly answered beside the button; a plain comparison table that includes the visitor's own doorway; a dimension drawing over flat front and side renders; a strip printed as a real measuring tape that runs past with a pause button and stands still under reduced motion; a grid of details with cells sized by importance; and a basket with empty, adding, added, removed and undo states. Use a sturdy grotesque with a plain text face, deep green and pale sage with one tomato accent. British English, short sentences, all figures labelled as sample."
+}
