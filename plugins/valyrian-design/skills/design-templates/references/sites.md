@@ -183,6 +183,23 @@ To make it yours:
 - Calendar times assume British Summer Time. Change the offset for another place or season.
 - Re-render the signposts, boards, wristband and hero so that their painted words match. Bump VERSION in sw.js after any change.
 
+## `night-train`
+
+**Lampwick Line: the night sleeper to the sea** (Rail travel). The night itself is the page: one cabin window runs from dusk to dawn as you scroll, and the berth you choose changes what it shows.
+
+Use it for: A sleeper train, night ferry, overnight coach or any journey where the night on board is what is being sold.
+
+Sections: The cabin at dusk; The night, stop by stop; What your fare buys; Choose your window on a carriage plan; Breakfast and arrival; How late we have been; Before you book; Footer.
+
+To make it yours:
+
+- Replace the stops, times and words in logic.js and the matching list in index.html.
+- Replace the cabin types, fares, weekend supplement and carriage layout in logic.js.
+- Replace the invented taken() function with the booking system's answer, and take prices from the server.
+- Replace the arrival record with the operator's own published figures and refund terms.
+- Re-render the cabin in scene.py, or photograph it from a locked camera with the window left clear, then set the .win position to match.
+- Replace the address, telephone, access facts and cancelling terms with checked ones.
+
 ## `restaurant-table`
 
 **Lowember: one table, one evening** (Restaurant). One table, seen from above, is laid, filled, eaten from and left with crumbs and candle ends while the light goes from late sun to candlelight.
