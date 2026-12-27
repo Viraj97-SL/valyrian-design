@@ -3,8 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>valyrian-design</title>
-<meta name="description" content="Scroll films and 96 interactive 3D pieces for websites, with the source and the prompt for each.">
+<title>valyrian-design: give Claude an eye for design</title>
+<meta name="description" content="A free Claude plugin with 6 scroll films, 12 whole websites, 96 interactive pieces and 21 charts, and the design knowledge to use them well.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Give Claude an eye for design">
+<meta property="og:description" content="6 scroll films, 12 whole websites, 96 interactive pieces and 21 charts, free to use and change.">
+<meta property="og:url" content="https://viraj97-sl.github.io/valyrian-design/">
+<meta property="og:image" content="https://viraj97-sl.github.io/valyrian-design/showcase/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" as="image" href="examples/cinema/harrow/frames/d/f000.webp" media="(min-aspect-ratio:9/10)" fetchpriority="high">
+<link rel="preload" as="image" href="examples/cinema/harrow/frames/m/f000.webp" media="(max-aspect-ratio:9/10)" fetchpriority="high">
+<script>if(!matchMedia('(prefers-reduced-motion:reduce)').matches)document.documentElement.className='js'</script>
 <style>
 @font-face{font-family:"Bodoni Moda";src:url("examples/cinema/harrow/fonts/bodonimoda.woff2") format("woff2");font-weight:400 900;font-display:swap}
 @font-face{font-family:"Hanken Grotesk";src:url("examples/cinema/harrow/fonts/hankengrotesk.woff2") format("woff2");font-weight:100 900;font-display:swap}
@@ -17,8 +26,33 @@ h1{font-size:clamp(3rem,9.5vw,10rem);margin:0;max-width:9ch}
 h2{font-size:clamp(2.2rem,5vw,4.75rem);margin:0}
 p{margin:0}
 :focus-visible{outline:2px solid #ff9b45;outline-offset:5px}
-.open{position:relative;min-height:min(94svh,64rem);display:grid;align-content:space-between;gap:3rem;padding:clamp(1.5rem,4vh,3rem) var(--edge) clamp(2rem,6vh,4rem);background:#0b0705 url("examples/cinema/harrow/frames/d/f012.webp") center/cover}
-.open p{max-width:25rem;justify-self:end;text-shadow:0 0 1rem #1b0c04,0 0 .3rem #1b0c04}
+.skip{position:absolute;left:1rem;top:-6rem;z-index:9;background:var(--bone);color:var(--ink);padding:.8rem 1.2rem}.skip:focus{top:1rem}
+.bar{position:absolute;inset:0 0 auto;z-index:3;display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 2rem;padding:1rem var(--edge) 1.4rem;background:linear-gradient(rgb(7 6 6/.75),rgb(7 6 6/.45) 60%,transparent)}
+.bar a{display:inline-block;padding:.65rem 0;text-decoration:none}.bar a:hover{text-decoration:underline}.bar nav{display:flex;gap:1.6rem}.bar>a{font-weight:650}
+.beat{--v:1;position:relative;display:grid;align-content:end;gap:1.4rem;min-height:88svh;padding:7rem var(--edge) 3.5rem;background:#07080b center/cover}
+.beat p{max-width:31rem;font-size:clamp(1.0625rem,1.25vw,1.3rem)}.beat h1{font-size:clamp(2.8rem,min(6.9vw,13vh),8.4rem);max-width:none;line-height:1.05}.beat h2{font-size:clamp(2.2rem,min(5vw,9vh),5.6rem);max-width:11ch}
+.b1{background-image:url("examples/cinema/harrow/frames/d/f000.webp")}.b2{background-image:url("examples/cinema/harrow/frames/d/f050.webp")}.b3{background-image:url("examples/cinema/harrow/frames/d/f096.webp")}.b4{background-image:url("examples/cinema/harrow/frames/d/f119.webp")}
+.go{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:.4rem}
+.btn{display:inline-flex;align-items:center;min-height:50px;padding:0 1.5rem;border-radius:99px;border:1px solid var(--bone);background:var(--bone);color:var(--ink);font-weight:650;text-decoration:none}.btn:hover{background:#ffb35c;border-color:#ffb35c}
+.btn.line{background:rgb(7 8 11/.45);color:var(--bone)}.btn.line:hover{background:var(--bone);color:var(--ink)}
+.count{grid-template-columns:1fr;gap:0;max-width:34rem}.count a{display:flex;align-items:baseline;gap:1.1rem;padding:.55rem 0;border-top:1px solid rgb(236 231 221/.28)}.count li:last-child a{border-bottom:1px solid rgb(236 231 221/.28)}
+.count b{margin:0;flex:0 0 2.2em;font-size:clamp(2rem,3.3vw,3.5rem)}.count a:hover{color:#ffb35c}.count a:hover b{text-decoration:none}
+.cmd{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.75rem;align-items:center;max-width:52rem;background:rgb(7 8 11/.82);border:1px solid var(--line);border-radius:14px;padding:.6rem .6rem .6rem 1.2rem}.cmd code{font:.95rem/1.5 ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+.small{color:#cfcac0}
+.js .reel{height:520vh;position:relative}.js .stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:#0b0705 url("examples/cinema/harrow/frames/d/f000.webp") center/cover}
+.stage canvas{display:none}.js .stage canvas{display:block;position:absolute;inset:0;width:100%;height:100%}
+.beat{isolation:isolate;z-index:1}.js .beat{position:absolute;inset:0;min-height:0;background:none;opacity:var(--v);visibility:hidden;pointer-events:none}.js .beat.on{visibility:visible;pointer-events:auto}.js .b1{visibility:visible}
+.b1{align-content:space-between;padding-top:clamp(5rem,12vh,8rem)}.b1 .say{justify-self:end}
+.stage{position:relative}.b2 p{max-width:23rem}
+.b2{align-content:start;padding-top:clamp(6rem,17vh,12rem)}
+.b3{align-content:center;justify-content:end;grid-template-columns:min(100%,34rem);padding-bottom:7rem}
+.b1::before,.b4::before{content:"";position:absolute;inset:55% 0 0;background:linear-gradient(transparent,rgb(7 5 4/.72));z-index:-1}
+.say{display:grid;gap:1.4rem}
+@media (min-aspect-ratio:9/10){.b4 h2{max-width:none}}
+@media (max-aspect-ratio:9/10){.b1{background-image:url("examples/cinema/harrow/frames/m/f000.webp")}.b2{background-image:url("examples/cinema/harrow/frames/m/f050.webp")}.b3{background-image:url("examples/cinema/harrow/frames/m/f096.webp")}.b4{background-image:url("examples/cinema/harrow/frames/m/f119.webp")}.js .stage{background-image:url("examples/cinema/harrow/frames/m/f000.webp")}.bar nav a:nth-child(-n+3){display:none}.beat h1{font-size:clamp(2.9rem,13.4vw,7rem)}.b1 .say{justify-self:start}.b2 p{max-width:none}.cmd{grid-template-columns:1fr;padding:1rem}.cmd button{justify-self:start}.cmd code{font-size:.85rem}
+.b2,.b3,.b4{align-content:end;padding-bottom:max(2.2rem,5svh)}.b2::before,.b3::before{content:"";position:absolute;inset:38% 0 0;background:linear-gradient(transparent,rgb(7 8 11/.93) 45%);z-index:-1}.b4::before{inset:35% 0 0;background:linear-gradient(transparent,rgb(7 8 11/.95) 50%)}.count a{padding:.35rem 0}.b3 h2{font-size:2.2rem}}
+@media (max-aspect-ratio:9/10) and (max-height:700px){.b1::before{inset:26% 0 0;background:linear-gradient(transparent,rgb(7 5 4/.9) 32%)}}
+@media (max-height:600px){.beat{gap:.8rem}.count a{padding:.15rem 0}.count b{font-size:1.5rem}.beat h1,.beat h2{font-size:clamp(2rem,6vw,3.4rem)}}
 .films{display:grid;gap:clamp(3rem,8vw,7rem);padding:clamp(3rem,9vw,8rem) var(--edge)}
 .film{display:block;text-decoration:none}.film img{display:block;width:100%;height:auto}
 .film b{display:block;font-size:clamp(2.2rem,5vw,4.75rem);margin-top:1.25rem}.film span{color:var(--ash)}.film:hover b{text-decoration:underline;text-decoration-thickness:1px}
@@ -40,9 +74,17 @@ footer a{padding:.5rem 0}
 </style>
 </head>
 <body>
-<header class="open"><h1>Things worth touching</h1><p>Scroll films and single pieces for websites, lit and built like real objects. Take the source, or copy the prompt and make your own.</p></header>
+<a class="skip" href="#films">Skip the introduction</a>
+<header class="reel"><div class="stage">
+<div class="bar"><a href="#top">valyrian-design</a><nav aria-label="Main"><a href="#films">Films</a><a href="#s">Websites</a><a href="#p">Pieces</a><a href="https://github.com/Viraj97-SL/valyrian-design">GitHub</a></nav></div>
+<canvas id="reel" aria-hidden="true"></canvas>
+<section class="beat b1" data-in="-1" data-out=".13"><h1>Give Claude<br>an eye<br>for design</h1><div class="say"><p>valyrian-design is a free plugin. It gives Claude finished films, websites and parts to build with, and the design knowledge to use them well.</p><div class="go"><a class="btn" href="https://github.com/Viraj97-SL/valyrian-design">Get it on GitHub</a><a class="btn line" href="#films">See the films</a></div></div></section>
+<section class="beat b2" data-in=".25" data-out=".45"><h2>Made in code, down to the grain</h2><p>This sword is from one of the films. A script models it, lights it and renders every frame, and you can read the script and change it.</p></section>
+<section class="beat b3" data-in=".58" data-out=".78"><h2>Yours to take</h2><ul class="count"><li><a href="#films"><b>6</b> scroll films</a></li><li><a href="#s"><b>12</b> whole websites</a></li><li><a href="#p"><b>96</b> interactive pieces</a></li><li><a href="#c"><b>21</b> charts</a></li></ul></section>
+<section class="beat b4" data-in=".9" data-out="2"><h2>Put it in Claude Code</h2><div class="cmd"><code id="cmd">/plugin install valyrian-design --marketplace Viraj97-SL/valyrian-design</code><button type="button" id="copycmd">Copy</button></div><p class="small">Then ask for the page you want. Free under the MIT licence.</p></section>
+</div></header>
 <main>
-<section class="films" aria-label="Films">
+<section class="films" id="films" aria-label="Films">
 <a class="film" href="examples/cinema/first-light/index.html"><img src="examples/cinema/first-light/frames/d/f119.webp" alt="" width="1280" height="720"><b>First light</b><span>Roast, grind and brew one coffee bean as you scroll, from green seed to a full cup in morning sun.</span></a>
 <a class="film" href="examples/cinema/harrow/index.html"><img src="examples/cinema/harrow/frames/d/f119.webp" alt="" width="1280" height="720"><b>Harrow</b><span>A sword cools from white heat to finished steel as you scroll.</span></a>
 <a class="film" href="examples/cinema/ink-silk/index.html"><img src="examples/cinema/ink-silk/frames/d/f119.webp" alt="" width="1280" height="720"><b>Ink and silk</b><span>Scroll as one drop of dye becomes a silk dress, then choose a dye, length and lining and watch a sample pattern follow your measurements.</span></a>
@@ -202,6 +244,25 @@ footer a{padding:.5rem 0}
 <footer><a href="pages.html">103 flat page parts and layouts</a><a href="https://github.com/Viraj97-SL/valyrian-design">Source and handbook on GitHub</a><p style="padding:.5rem 0">Names and brands in the examples are invented.</p></footer>
 <p id="said" role="status" style="position:absolute;clip-path:inset(50%)"></p>
 <script>
+{const $=(s)=>document.querySelector(s);
+$('#copycmd').onclick=async(e)=>{const b=e.currentTarget;try{await navigator.clipboard.writeText($('#cmd').textContent);b.textContent='Copied';$('#said').textContent='Install command copied'}catch{getSelection().selectAllChildren($('#cmd'));b.textContent='Selected'}setTimeout(()=>b.textContent='Copy',2500)};
+if(document.documentElement.classList.contains('js')){
+// The Harrow film, every second frame. [scroll, film time]: hold where there is something to read.
+const N=60,HOLD=[[0,0],[.1,.03],[.26,.37],[.43,.43],[.59,.79],[.76,.815],[.92,1],[1,1]],sec=$('.reel'),cv=$('#reel'),cx=cv.getContext('2d',{alpha:false}),beats=[...document.querySelectorAll('.beat')];
+const ease=(x)=>x*x*(3-2*x),clamp=(x)=>Math.min(1,Math.max(0,x)),time=(p)=>{for(let i=1;i<HOLD.length;i++){const[a,x]=HOLD[i-1],[b,y]=HOLD[i];if(p<=b)return x+(y-x)*ease(clamp((p-a)/(b-a)))}return 1};
+let set,imgs=[],run=0,at=0,raf=0,shown=-1;
+const load=()=>{const want=innerWidth/innerHeight<.9?'m':'d';if(want===set)return;set=want;imgs=[];shown=-1;const id=++run,q=[0,N-1];for(let s=32;s>=1;s/=2)for(let i=0;i<N;i+=s)if(!q.includes(i))q.push(i);
+ const next=()=>{if(id!==run||!q.length)return;const i=q.shift(),im=new Image();im.src=`examples/cinema/harrow/frames/${set}/f${String(i===N-1?119:i*2).padStart(3,'0')}.webp`;im.decode().then(()=>{if(id===run){imgs[i]=im;shown=-1;wake()}}).catch(()=>{}).finally(next)};for(let k=0;k<5;k++)next()};
+const near=(i)=>{for(let d=0;d<N;d++){if(imgs[i-d])return imgs[i-d];if(imgs[i+d])return imgs[i+d]}};
+const target=()=>clamp(-sec.getBoundingClientRect().top/(sec.offsetHeight-innerHeight));
+const frame=()=>{raf=0;const to=target(),gap=to-at;at=Math.abs(gap)<.0006?to:at+gap*.16;const i=Math.round(time(at)*(N-1)),im=near(i);
+ if(im&&i!==shown){shown=i;const s=Math.max(cv.width/im.naturalWidth,cv.height/im.naturalHeight),w=im.naturalWidth*s,h=im.naturalHeight*s;cx.drawImage(im,(cv.width-w)/2,(cv.height-h)/2,w,h)}
+ for(const b of beats){const v=Math.min(clamp((at-b.dataset.in)/.03),clamp((b.dataset.out-at)/.03));b.style.setProperty('--v',v);b.classList.toggle('on',v>.02);b.style.visibility=v>.02?'visible':'hidden'}
+ if(at!==to)wake()};
+const wake=()=>{raf||=requestAnimationFrame(frame)};
+const size=()=>{const r=Math.min(devicePixelRatio||1,1.75);cv.width=cv.clientWidth*r;cv.height=cv.clientHeight*r;shown=-1;load();wake()};
+addEventListener('scroll',wake,{passive:true});addEventListener('resize',size);at=target();size();
+}}
 document.querySelector('#local').hidden = location.protocol !== 'file:';
 document.addEventListener('click', async (e) => {
   const b = e.target.closest('button');
@@ -215,6 +276,7 @@ document.addEventListener('click', async (e) => {
     } catch { location.href = b.dataset.prompt; }
     return;
   }
+  if (!b.closest('.kinds')) return;
   for (const o of b.parentElement.children) o.setAttribute('aria-pressed', o === b);
   for (const li of document.querySelectorAll('li[data-kind]')) li.hidden = b.textContent !== 'All' && li.dataset.kind !== b.textContent;
 });

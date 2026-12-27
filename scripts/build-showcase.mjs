@@ -67,6 +67,7 @@ function html(items) {
 function home(list, reels, whole, plots, pages) {
   const kinds = ['All', ...new Set(list.map((p) => p.category))];
   return readFileSync(`${root}showcase/home.html`, 'utf8')
+    .replaceAll('{{reels}}', reels.length).replaceAll('{{whole}}', whole.length)
     .replaceAll('{{pieces}}', list.length).replaceAll('{{pages}}', pages)
     .replace('{{filter}}', kinds.map((k, i) => `<button type="button" aria-pressed="${i === 0}">${esc(k)}</button>`).join(''))
     .replace('{{films}}', reels.map((f) => `<a class="film" href="${f.path}/index.html"><img src="${f.path}/${f.poster}" alt="" width="1280" height="720"><b>${esc(f.title)}</b><span>${esc(f.use)}</span></a>`).join('\n'))
