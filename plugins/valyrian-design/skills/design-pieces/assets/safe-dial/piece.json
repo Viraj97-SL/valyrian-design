@@ -1,0 +1,32 @@
+{
+ "id": "safe-dial",
+ "title": "Safe dial",
+ "category": "Input",
+ "job": "PIN entry or a protected section",
+ "what": "The enamelled door of a small safe, with a brass-bezelled dial, a three spoke handle and a brass plate with lamps. Set each digit, and the handle swings, the bolts draw back and the door comes ajar on a lamplit velvet lining.",
+ "touch": "Drag the dial or tap a number, then press the hub to set it. Or type the digits. Arrow keys turn, Enter sets, Backspace takes one back. Click the handle to lock again.",
+ "tech": "Path-traced door, dial, bolts and handle at twelve angles with their shadows, live engraved numbers and knurling, ten-notch detent physics, door swung in the shader, server-side verify hook, WebGL2 without a library",
+ "tags": [
+  "input",
+  "pin",
+  "code",
+  "safe",
+  "lock",
+  "dial",
+  "password",
+  "unlock",
+  "webgl"
+ ],
+ "files": [
+  "safe-dial.js",
+  "door.webp",
+  "dial.webp",
+  "knurl.webp",
+  "handle.webp",
+  "bolt.webp",
+  "archivo.woff2",
+  "archivo-OFL.txt"
+ ],
+ "size_kb": 560,
+ "prompt": "Build a web component: a PIN input that is the door of a small safe.\n\nPicture: product photography seen straight on. A dark slate-blue enamelled steel door with a double gold-leaf line, sitting in a darker steel surround with three round bolts at the right edge. On it: a large combination dial (brass bezel, finely toothed nickel rim, spun face, domed hub), a three spoke nickel handle with ball grips, and a screwed brass plate with a heading, one lamp per digit and a small note.\n\nLight: a warm softbox upper left, a tall cool strip on the right, a low warm bar below. Render in Blender Cycles with an orthographic camera looking straight down: the bare door, the dial with its shadow (shadow catcher), the knurl at three in-between turns, the handle every 10 degrees through 120, and one bolt. Export WebP.\n\nLive layer (one WebGL2 shader, no library): engrave 0 to 9 and fifty ticks on the face and turn them, cross-fade the knurl, step through the handle pictures, slide the bolts, and swing the door about its left edge with a perspective mapping to show a velvet lining.\n\nPhysics: ten notches. While dragging, a spring of 520 and damping 34 follows the finger against a detent; released, it settles with 330 and 24. Unlocking runs in order: handle turns 100 degrees, bolts draw in, door opens. A wrong code jerks the handle twice.\n\nControl: the dial is a role=slider, the hub a button that sets the digit, the handle a button that locks. Typing digits and Backspace work anywhere inside. Status messages announce each digit without reading it out. Take a verify(pin) function, async allowed, and state clearly that a code checked in the page protects nothing. Reduced motion changes state without animation. Without WebGL show the still with plain buttons. One animation loop, draw nothing at rest, device pixel ratio at most 2."
+}
