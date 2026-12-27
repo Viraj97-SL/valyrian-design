@@ -18,7 +18,7 @@
 const url = f => new URL(f, import.meta.url).href, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 /* Shared with the bake, in centimetres. z points at the viewer, the wall is z = 0. */
 const FAR = 70, TAN = 12 / FAR, SUN = (() => { const v = [-.55, .55, .63], l = Math.hypot(...v); return v.map(x => x / l); })();
-const W = 6.6, H = 10.2, TOP = 1.0, T = .19, PIVOT = 7.6, REST = [0, 2.0], PX = 130;            // the tag hangs from a hole TOP below its upper edge
+const W = 6.6, H = 10.2, TOP = 1.0, T = .19, PIVOT = 7.6, REST = [0, 2.0], PX = 190;            // the tag hangs from a hole TOP below its upper edge
 const WIN = [-2.45, -7.75, 2.45, -1.75];                                                       // the card window on the back: left, bottom, right, top
 const VIEW = 18.6, MID = .2;                                                                   // centimetres of wall seen from top to bottom, and where their middle is
 const VERT = `#version 300 es
@@ -60,7 +60,12 @@ vec3 faceColour(vec2 p,float side,vec3 eyeDir,out float depth){
   float st=stitch(abs(d+.38),p.x*.93+p.y*1.07); if(side<0.){ float w=winD(vec2(-p.x,p.y)); st=max(st,stitch(abs(w-.28),p.x*.93+p.y*1.07)); }
   base=mix(base,vec3(.66,.48,.25)*(.85+.3*n2(p*31.)),smoothstep(.25,.6,st));
   float rough=34., spec=.10, metal=0.;
-  if(card){ base=vec3(.80,.74,.61)*(.93+.10*n2(p*14.)*n2(p*47.)); base=mix(base,vec3(.006,.010,.035),min(1.,t.r*1.35)); spec=0.;
+  if(card){
+    // the printing is filtered to the size of a pixel on the card, however far round it has turned
+    vec2 cu=vec2((clamp((p.x*side+HALF.x)/(HALF.x*2.),.002,.998)+1.)*.5,(p.y-MIDY+HALF.y)/(HALF.y*2.));
+    float ink=textureGrad(tPage,cu,vec2(uPixel*.75/max(abs(uR[0].x),.12)/(HALF.x*4.),0.),vec2(0.,uPixel*.75/(HALF.y*2.))).r;
+    float grain=mix(.25,n2(p*14.)*n2(p*47.),clamp(.012/uPixel,0.,1.));
+    base=vec3(.80,.74,.61)*(.93+.10*grain); base=mix(base,vec3(.006,.010,.035),min(1.,ink*1.5)); spec=0.;
     float w=winD(vec2(-p.x,p.y)); base*=1.-.35*smoothstep(-.22,0.,w); }
   else if(side>0.&&t.r>.02){ base=mix(base,vec3(.80,.47,.10),t.r); metal=t.r; rough=18.; spec=.10+.5*t.r; }
   if(ring>0.){ base=mix(base,vec3(.52,.33,.10),ring); metal=max(metal,ring); rough=mix(rough,40.,ring); spec=mix(spec,.9,ring); }
@@ -97,6 +102,10 @@ void main(){
   if(rims>0.){ rp/=rims; vec2 p=rp.xy; float q=tagd(p); vec2 n=normalize(vec2(tagd(p+vec2(.01,0.))-q,tagd(p+vec2(0.,.01))-q)+1e-5); vec3 N=uR*vec3(n,0.); float ply=smoothstep(.035,.0,abs(rp.z)); vec3 c=vec3(.075,.026,.008)*(1.-.6*ply)*(.8+.4*n2(vec2(p.x+p.y,rp.z*30.)*6.));
     c=c*(vec3(.45,.48,.55)+vec3(1.75,1.5,1.18)*max(0.,dot(N,SUN)))+.10*pow(max(0.,dot(N,normalize(SUN+vec3(0.,0.,1.)))),30.); col=mix(col,aces(c),(rims+faces)*.25); }
   if(faces>0.){ fp/=faces; float dep; vec3 c=faceColour(fp,side,-d,dep); col=mix(col,aces(c),faces*.25); }
+  // ---- the tongue's own shadow, falling on the tag: its outline, thrown along the sun and softened ----
+  if(faces+rims>0.){ vec2 q=back*(Q.xy+SUN.xy/SUN.z*.26-pivot)+pivot; float w=mix(.39,.66,smoothstep(2.35,2.95,q.y));
+    vec2 k=vec2(abs(q.x)-w+.2,2.03-q.y); float dd=length(max(k,0.))+min(max(k.x,k.y),0.)-.2;
+    col*=1.-.55*smoothstep(.15,-.07,dd)*step(q.y,4.4)*(faces+rims)*.25; }
   // ---- focus ----
   if(uFocus>.001){ vec2 p=back*(Q.xy-uHole.xy); float q=abs(outline(p)-.36); col=mix(col,vec3(.96,.94,.88),uFocus*smoothstep(.13,.10,q)*(1.-(faces+rims)*.25)); col=mix(col,vec3(.03,.09,.16),uFocus*smoothstep(.065,.045,q)*(1.-(faces+rims)*.25)); }
   // ---- the strap, through the eyelet, and the peg over all ----
@@ -179,10 +188,10 @@ export function mount(element, options = {}) {
       type(o.mark, 0, -4.32, 1.75, 700, 2.7, '#f00', .02);
       type(o.title.toUpperCase(), 0, -7.3, .72, 700, W - 2.2, '#f00', .22);
       // back: the card
-      g.save(); g.translate(PW, 0); const inner = WIN[2] - WIN[0] - .7;
-      type(o.note, 0, WIN[3] - .78, .30, 500, inner, '#f00'); g.fillStyle = '#f00'; g.fillRect(X(-inner / 2), Y(WIN[3] - 1.05), cm(inner), cm(.025));
-      const rows = o.details.slice(0, 4), gap = Math.min(1.22, 4.5 / Math.max(1, rows.length));
-      rows.forEach(([k, v], i) => { const y = WIN[3] - 1.55 - i * gap; type(String(k).toUpperCase(), -inner / 2, y, .22, 650, inner, '#f00', .14, 'left'); type(String(v), -inner / 2, y - .52, .44, 650, inner, '#f00', 0, 'left'); });
+      g.save(); g.translate(PW, 0); const inner = WIN[2] - WIN[0] - .5;
+      type(o.note, 0, WIN[3] - .80, .38, 600, inner, '#f00'); g.fillStyle = '#f00'; g.fillRect(X(-inner / 2), Y(WIN[3] - 1.10), cm(inner), cm(.04));
+      const rows = o.details.slice(0, 4), gap = Math.min(1.14, 4.5 / Math.max(1, rows.length));
+      rows.forEach(([k, v], i) => { const y = WIN[3] - 1.56 - i * gap; type(String(k).toUpperCase(), -inner / 2, y, .31, 700, inner, '#f00', .10, 'left'); type(String(v), -inner / 2, y - .56, .52, 650, inner, '#f00', 0, 'left'); });
       g.restore();
       // press it: foil and blind strokes alike sink, with soft walls
       const im = g.getImageData(0, 0, PW * 2, PH), px = im.data, N = PW * 2 * PH, w = PW * 2; let a = new Float32Array(N), b = new Float32Array(N); for (let i = 0; i < N; i++) a[i] = i % w < PW ? Math.max(px[i * 4], px[i * 4 + 2]) : 0; const blur = r => { for (const [step, len, lines, jump] of [[1, w, PH, w], [w, PH, w, 1]]) { for (let l = 0; l < lines; l++) { const s = l * jump; let sum = 0; for (let k = -r; k <= r; k++) sum += a[s + clamp(k, 0, len - 1) * step]; for (let i = 0; i < len; i++) { b[s + i * step] = sum / (2 * r + 1); sum += a[s + Math.min(len - 1, i + r + 1) * step] - a[s + Math.max(0, i - r) * step]; } } [a, b] = [b, a]; } }; blur(2); blur(2);

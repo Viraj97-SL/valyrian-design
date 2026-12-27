@@ -61,8 +61,8 @@ def bump(m, src, strength, dist):
 wall = mat('wall', (.42,.47,.43), 0, .82, .25)
 ramp(wall, noise(wall, .18, 6).outputs['Fac'], [(.32, (.385,.44,.40)), (.7, (.47,.52,.475))])
 bump(wall, noise(wall, 1.6, 9).outputs['Fac'], .5, .16)
-skin = mat('leather', (.30,.115,.030), 0, .36, .5)
-ramp(skin, noise(skin, .8, 6).outputs['Fac'], [(.34, (.24,.085,.020)), (.68, (.36,.145,.040))])
+skin = mat('leather', (.20,.068,.017), 0, .36, .5)
+ramp(skin, noise(skin, .8, 6).outputs['Fac'], [(.34, (.145,.046,.011)), (.68, (.235,.085,.022))])
 nt = skin.node_tree
 v = nt.nodes.new('ShaderNodeTexVoronoi'); v.feature = 'DISTANCE_TO_EDGE'; v.inputs['Scale'].default_value = 8
 co = nt.nodes.new('ShaderNodeNewGeometry'); nt.links.new(co.outputs['Position'], v.inputs['Vector'])
@@ -124,7 +124,26 @@ def band(y0, y1, z, w=W):
 loop = [(math.cos(a)*.62, PY + math.sin(a)*.62, .95) for a in [math.radians(20 + 140*i/20) for i in range(21)]]
 strap.append(tube('over', [(W/2-.2, PY-1.0, .95)] + loop + [(-W/2+.2, PY-1.0, .95)], .2, skin))
 band(PY-2.95, PY-.75, .85)
-band(PY-5.75, PY-2.95, .55, 1.3)
+band(PY-4.5, PY-2.95, .55, 1.3)
+# the tongue narrows to pass through the eyelet and turns back on itself there; its edges are cut, burnished and dark
+def slab(pts, z0, z1, m, bv):
+    bm = bmesh.new(); f = bm.faces.new([bm.verts.new((x, y, z0)) for x, y in pts])
+    r = bmesh.ops.extrude_face_region(bm, geom=[f])
+    for vv in [g for g in r['geom'] if isinstance(g, bmesh.types.BMVert)]: vv.co.z = z1
+    o = obj('tongue', bm, m); md = o.modifiers.new('b', 'BEVEL'); md.width = bv; md.segments = 3; md.harden_normals = True
+    return o
+EY = PY - 5.56
+side = [(.65, PY-4.46), (.60, PY-4.78), (.40, PY-5.14), (.36, EY)]
+outline_ = side + [(-x, y) for x, y in reversed(side)]
+strap.append(slab(outline_, .55, .55+T, skin, .06))
+for sx in (-1, 1):
+    strap.append(tube('rim', [(sx*x, y, .55+T-.02) for x, y in [(.65, PY-3.0)] + side], .055, edge, n=8))
+    for k in range(4):
+        y = PY-4.55 - k*.27; x = .65-.17 if y > PY-4.78 else .60-.16 - (PY-4.78-y)*.55
+        strap.append(tube('st', [(sx*(x-.04), y, .55+T+.004), (sx*(x-.07), y-.15, .55+T+.004)], .022, thread))
+strap.append(tube('loop', [(-.36, EY, .66), (.36, EY, .66)], .19, skin))
+for sx in (-1, 1):
+    strap.append(tube('cap', [(sx*.36, EY, .66), (sx*.385, EY, .66)], .19, edge))
 strap.append(box('keeper', -.93, .93, PY-2.05, PY-1.55, .80, 1.20, edge, .12))
 strap.append(tube('buckle', rrect(0, PY-3.2, 2.25, 1.55, .5, 1.22), .15, brass, True))
 strap.append(tube('pin', [(0, PY-2.45, 1.30), (0, PY-3.35, 1.45), (0, PY-4.02, 1.33)], .085, brass))
@@ -165,6 +184,10 @@ def render(name, cx, cy, wcm, hcm, ppc, samples, alpha):
     sc.render.film_transparent = alpha; sc.render.image_settings.color_mode = 'RGBA' if alpha else 'RGB'
     sc.render.filepath = f'{OUT}/{name}.png'; bpy.ops.render.render(write_still=True)
 pre = .4 if PRE else 1
+if '--strap' in sys.argv:
+    wallo.visible_camera = False
+    for o in peg: o.hide_render = True
+    render('strap', 0, PY-2.6, 2.8, 7.0, PPC*pre, 24 if PRE else 128, True); sys.exit()
 for o in strap: o.hide_render = True
 for o in peg: o.visible_camera = False
 render('wall', 0, 0, FRAME, FRAME, 52*pre, 20 if PRE else 64, False)
