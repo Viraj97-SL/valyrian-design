@@ -4,7 +4,7 @@ description: Single interactive 3D pieces for websites that look and move like r
 license: MIT
 compatibility: Browser components using WebGL. Framework-free modules with React wrappers. Demos need a local web server.
 metadata:
-  version: "0.7.0"
+  version: "0.8.0"
 ---
 
 # Pieces

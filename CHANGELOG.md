@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.8.0
+
+The everyday parts of a website. Five more whole sites, 26 new pieces, a new charts skill and a theme studio. 96 pieces, 11 whole websites, 21 charts and five films in all.
 
 - Four buttons that tell a small story: a carabiner that clips your bag on, a carbon slip that copies the code, dough that takes your thumb, and a rope that opens the way
 - Eight everyday parts: a card drawer of questions with search, a guest book of reviews, a brass scale that prices by weight and prints the bill, two plans compared as tracings, a meter that says where its number comes from, an undo slip with an hourglass, a confirmation sheet and a fair cookie choice

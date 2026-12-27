@@ -4,7 +4,7 @@ description: Finished charts that open with their own finding, built on small pe
 license: MIT
 compatibility: Browser components using ECharts 6, bundled locally. Framework-free modules with React wrappers. Demos need a local web server.
 metadata:
-  version: "0.7.0"
+  version: "0.8.0"
 ---
 
 # Charts
