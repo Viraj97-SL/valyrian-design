@@ -467,14 +467,14 @@ export function mount(element, options = {}) {
       float r = length(p.xy-vec2(-.1,.1)); float n = fbm(vec3(p.xy*1.9,1.)), f = vnoise(vec3(p.xy*46.,2.)), v = pow(1.-abs(2.*fbm(vec3(p.xy*1.1+4.,3.))-1.),14.);
       albedo = mix(vec3(.085,.050,.066),vec3(.17,.12,.125),v*.12)*(.65+.7*n)*(.93+.14*f)*mix(.14,1.,exp(-r*r*.16)); rough = .30+.35*n; bump = .0007*f+.002*n;
       gAlpha = smoothstep(4.6,2.2,p.y)*smoothstep(9.,4.,abs(p.x));`);
-    const floor = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), floorMat); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; if (own) floor.material = new THREE.ShadowMaterial({ color: 0x000000, opacity: .42, transparent: true }); scene.add(floor);
-    const caustic = new THREE.Mesh(new THREE.PlaneGeometry(6, 6), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { ...pool, uTime: shared.uTime, uLift: { value: 0 } },
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), floorMat); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; if (own) floor.material = new THREE.ShadowMaterial({ color: 0x000000, opacity: .42, transparent: true }); if (own) floor.material.onBeforeCompile = s => { s.uniforms.uRes = shared.uRes; s.fragmentShader = s.fragmentShader.replace('void main() {', 'uniform vec2 uRes;\nvoid main() {').replace('#include <fog_fragment>', '#include <fog_fragment>\ngl_FragColor.a *= smoothstep(0., .08, min(gl_FragCoord.x, uRes.x - gl_FragCoord.x) / uRes.x);'); }; scene.add(floor);    // on a plain sweep the shadow leaves before the edge does
+    const caustic = new THREE.Mesh(new THREE.PlaneGeometry(6, 6), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { ...pool, uTime: shared.uTime, uLift: { value: 0 }, uTight: { value: own ? 1 : 0 } },
       vertexShader: 'varying vec2 vQ; void main(){ vQ = position.xy; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }',
-      fragmentShader: `varying vec2 vQ; uniform vec3 uPool; uniform float uTime, uLift; ${NOISE_GLSL}
+      fragmentShader: `varying vec2 vQ; uniform vec3 uPool; uniform float uTime, uLift, uTight; ${NOISE_GLSL}
         void main(){ vec2 q = vQ; float r = length(q); vec3 w = vec3(q*2.6,uTime*.16); w.xy += 1.1*vec2(vnoise(w+5.),vnoise(w+19.));
           float web = pow(1.-abs(2.*vnoise(w*1.3)-1.),7.)+.6*pow(1.-abs(2.*vnoise(w*2.1+7.)-1.),8.);
           // light squeezed through the ball of liquid lands as a bright ring, falling off outside
-          float ring = exp(-pow((r-.74)/.20,2.)), fall = 1./(1.+pow(r/.62,3.6)), edge = smoothstep(3.,1.6,r);
+          float ring = exp(-pow((r-.74)/.20,2.)), fall = 1./(1.+pow(r/.62,3.6)), edge = mix(smoothstep(3.,1.6,r), smoothstep(1.45,.8,r), uTight);
           vec3 c = uPool*(fall*.55+(web*.85+.15)*(ring*.55+fall*.55))*edge; gl_FragColor = vec4(c,1.); }` }));
     caustic.rotation.x = -Math.PI / 2; caustic.position.y = .003; scene.add(caustic);
     scene.background = own ? new THREE.Color(...unfilmAces(own, 1.02)) : new THREE.Color(0x030203);

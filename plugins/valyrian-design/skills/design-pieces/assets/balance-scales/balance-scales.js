@@ -18,11 +18,11 @@ const COIN = { r: .092, h: .023 }
 const N3 = `float h3(vec3 p){ p=fract(p*vec3(.1031,.1030,.0973)); p+=dot(p,p.yxz+33.33); return fract((p.x+p.y)*p.z); }
 float n3(vec3 p){ vec3 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z); }
 float f3(vec3 p){ float a=.5,s=0.; for(int i=0;i<4;i++){ s+=a*n3(p); p=p.yzx*2.03+7.1; a*=.5; } return s; }\n`
-function patch(m, key, { color = '', rough = '', normal = '', post = '' }, flat) {
+function patch(m, key, { color = '', rough = '', normal = '', post = '' }, flat, screen) {
   m.onBeforeCompile = s => {
     // flat: the caller's colour, with only the scales' shadow and the shade under the foot on it
-    if (flat) { s.uniforms.uFlat = { value: flat }; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uFlat;').replace('#include <shadowmap_pars_fragment>', '#include <shadowmap_pars_fragment>\n#include <shadowmask_pars_fragment>'); }
-    const last = flat ? 'float rr_=length(vO.xz), low_=1.-smoothstep(0.,.6,vO.y); outgoingLight=uFlat*(.985+.03*f3(vO*11.))*(1.-.45*(1.-getShadowMask()))*(1.-low_*(.45*exp(-max(rr_-.50,0.)/.050)+.20*exp(-max(rr_-.5,0.)/.30)));' : '';
+    if (flat) { s.uniforms.uFlat = { value: flat }; s.uniforms.uScreen = { value: screen }; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uFlat; uniform vec2 uScreen;').replace('#include <shadowmap_pars_fragment>', '#include <shadowmap_pars_fragment>\n#include <shadowmask_pars_fragment>'); }
+    const last = flat ? 'float rr_=length(vO.xz), low_=1.-smoothstep(0.,.6,vO.y); outgoingLight=uFlat*(.985+.03*f3(vO*11.))*(1.-.45*(1.-getShadowMask())*smoothstep(0.,.14,min(gl_FragCoord.x,uScreen.x-gl_FragCoord.x)/uScreen.x))*(1.-low_*(.45*exp(-max(rr_-.50,0.)/.050)+.20*exp(-max(rr_-.5,0.)/.30)));' : '';
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vO,vOn; varying mat3 vNM;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvO=position; vOn=normal; vNM=normalMatrix;')
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vO,vOn; varying mat3 vNM;\n' + N3)
       .replace('#include <color_fragment>', '#include <color_fragment>\n' + color).replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n' + rough).replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + normal)
@@ -127,7 +127,7 @@ export function mount(element, options = {}) {
   if (o.edge === 'fade') unfade = fade(canvas, element.clientWidth < 600 ? { wide: true, x: .035, y: .06, bottom: .035 } : { wide: true, x: .14, y: .12, bottom: .05 })
 
   /* ------------------------------------------------------------------------------ scene */
-  const trash = [], own = x => (trash.push(x), x)
+  const trash = [], own = x => (trash.push(x), x), drawn = new THREE.Vector2(1, 1)
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap
   const scene = new THREE.Scene(); scene.environment = own(studio(renderer)); scene.environmentIntensity = 1.15
   const camera = new THREE.PerspectiveCamera(22, 1, 1, 40)
@@ -138,7 +138,7 @@ export function mount(element, options = {}) {
 
   // sweep of pale plaster: table and wall in one, no horizon
   { const R = 1.5, back = -1.9, pts = [[7, 0]]; for (let i = 0; i <= 24; i++) { const a = i / 24 * Math.PI / 2; pts.push([back + R - Math.sin(a) * R, R - Math.cos(a) * R]) } pts.push([back, 9]); const v = [], ix = []; pts.forEach(([z, y]) => v.push(-9, y, z, 9, y, z)); for (let i = 0; i < pts.length - 1; i++) { const k = i * 2; ix.push(k, k + 1, k + 2, k + 1, k + 3, k + 2) } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.setIndex(ix); g.computeVertexNormals()
-    add(g, own(patch(new THREE.MeshStandardMaterial({ color: new THREE.Color(.40, .49, .48), roughness: .93, envMapIntensity: .75 }), 'sweep', { color: 'float w0=f3(vO*vec3(1.6)+2.), w1=f3(vO*11.); diffuseColor.rgb*=.86+.22*w0+.10*(w1-.5); vec2 lp=vec2(vO.x+.35,(vO.y-1.75)+max(vO.z+1.2,0.)*-.55); float pool=smoothstep(2.6,.3,length(lp*vec2(.85,1.))); diffuseColor.rgb*=mix(vec3(.30,.36,.40),vec3(1.12,1.08,1.02),pool); float rb=length(vO.xz*vec2(1.,1.)); float near=1.-smoothstep(0.,.6,vO.y); diffuseColor.rgb*=1.-near*(.72*exp(-max(rb-.50,0.)/.050)+.30*exp(-max(rb-.5,0.)/.30));', rough: 'roughnessFactor=.86+.14*w1;', normal: 'vec3 pp=vO*vec3(20.,20.,20.); normal=normalize(normal+vNM*(vec3(f3(pp),f3(pp+5.),f3(pp+11.))-.47)*.10);' }, sweepFlat)), scene, false) }
+    add(g, own(patch(new THREE.MeshStandardMaterial({ color: new THREE.Color(.40, .49, .48), roughness: .93, envMapIntensity: .75 }), 'sweep', { color: 'float w0=f3(vO*vec3(1.6)+2.), w1=f3(vO*11.); diffuseColor.rgb*=.86+.22*w0+.10*(w1-.5); vec2 lp=vec2(vO.x+.35,(vO.y-1.75)+max(vO.z+1.2,0.)*-.55); float pool=smoothstep(2.6,.3,length(lp*vec2(.85,1.))); diffuseColor.rgb*=mix(vec3(.30,.36,.40),vec3(1.12,1.08,1.02),pool); float rb=length(vO.xz*vec2(1.,1.)); float near=1.-smoothstep(0.,.6,vO.y); diffuseColor.rgb*=1.-near*(.72*exp(-max(rb-.50,0.)/.050)+.30*exp(-max(rb-.5,0.)/.30));', rough: 'roughnessFactor=.86+.14*w1;', normal: 'vec3 pp=vO*vec3(20.,20.,20.); normal=normalize(normal+vNM*(vec3(f3(pp),f3(pp+5.),f3(pp+11.))-.47)*.10);' }, sweepFlat, drawn)), scene, false) }
 
   // foot: honed black marble on a brass ring, then the turned pillar
   const marble = own(patch(new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: .16, clearcoat: .4, clearcoatRoughness: .08 }), 'marble', { color: 'vec3 mq=vO*3.1+f3(vO*4.)*1.7; float vn=abs(f3(mq)-.47); float vn2=abs(f3(mq*2.7+8.)-.47); diffuseColor.rgb=mix(vec3(.010,.016,.015),vec3(.030,.055,.048),smoothstep(.3,.6,f3(mq*1.7+3.))); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.46,.47,.42),pow(1.-smoothstep(0.,.055,vn),2.5)*smoothstep(.42,.60,f3(vO*3.+20.))*.7+pow(1.-smoothstep(0.,.03,vn2),3.)*.05);' }))
@@ -260,7 +260,7 @@ export function mount(element, options = {}) {
   }
   const wake = () => { if (!raf && !dead && seen && !document.hidden) { last = 0; raf = requestAnimationFrame(frame) } }
   function resize() {
-    W = Math.max(1, root.clientWidth); H = Math.max(1, root.clientHeight); renderer.setPixelRatio(pace.ratio(W, H)); renderer.setSize(W, H, false); renderer.getDrawingBufferSize(size); hdr.setSize(size.x, size.y); g1.setSize(Math.ceil(size.x / 4), Math.ceil(size.y / 4)); g2.setSize(g1.width, g1.height)
+    W = Math.max(1, root.clientWidth); H = Math.max(1, root.clientHeight); renderer.setPixelRatio(pace.ratio(W, H)); renderer.setSize(W, H, false); renderer.getDrawingBufferSize(size); drawn.copy(size); hdr.setSize(size.x, size.y); g1.setSize(Math.ceil(size.x / 4), Math.ceil(size.y / 4)); g2.setSize(g1.width, g1.height)
     const T = Math.tan(11 * Math.PI / 180), asp = W / H, d = Math.max(3.12 / (2 * T), 3.02 / (2 * T * asp)), el = .30, cy = 1.0; camera.aspect = asp; camera.position.set(.05 * d, cy + Math.sin(el) * d, Math.cos(el) * d); camera.lookAt(0, cy, 0); camera.updateProjectionMatrix(); camera.updateMatrixWorld()
     const u = H / (2 * T * d); root.style.setProperty('--u', u + 'px'); v3.set(0, 0, .92).project(camera); rail.style.top = (1 - v3.y) / 2 * H + 'px'; const fs = clamp(u * .088, 14, 26); rail.style.width = Math.min(W - 8, u * 2.04 * 1.02 + fs * 7.4) + 'px'; wake()
   }

@@ -560,7 +560,7 @@ export function mount(element, options = {}) {
       float r = length(p.xy-vec2(-.1,.2)); float n = fbm(vec3(p.xy*2.2,1.)), f = vnoise(vec3(p.xy*46.,2.));
       albedo = vec3(.090,.118,.108)*(.7+.6*n)*(.92+.16*f)*mix(.16,1.,exp(-r*r*.16)); rough = .42+.35*n; bump = .0012*f+.003*n;
       gAlpha = smoothstep(4.6,2.2,p.y)*smoothstep(9.,4.,abs(p.x));`));
-    floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; if (own) floor.material = new THREE.ShadowMaterial({ color: 0x000000, opacity: .42, transparent: true }); scene.add(floor);
+    floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; if (own) floor.material = new THREE.ShadowMaterial({ color: 0x000000, opacity: .42, transparent: true }); if (own) floor.material.onBeforeCompile = s => { s.uniforms.uRes = shared.uRes; s.fragmentShader = s.fragmentShader.replace('void main() {', 'uniform vec2 uRes;\nvoid main() {').replace('#include <fog_fragment>', '#include <fog_fragment>\ngl_FragColor.a *= smoothstep(0., .08, min(gl_FragCoord.x, uRes.x - gl_FragCoord.x) / uRes.x);'); }; scene.add(floor);    // on a plain sweep the shadow leaves before the edge does
     scene.background = own ? new THREE.Color(...unfilmAces(own, 1.02)) : new THREE.Color(0x040706);
     // backdrop glow behind the object, so the glass has something to bend
     const back = new THREE.Mesh(new THREE.PlaneGeometry(24, 12), new THREE.ShaderMaterial({ depthWrite: false, fog: false,

@@ -21,7 +21,7 @@ KB is the piece's own files. Pieces marked three.js share one more file of about
 | `crystal-key` | Button | Main call to action | 451 | yes |  |
 | `door-knocker` | Button | Call, notify, ask to enter | 386 | yes |  |
 | `gold-coin` | Button | Choose between two options | 466 | yes |  |
-| `key-switch` | Button | Main action, developer or hardware product | 257 | yes |  |
+| `key-switch` | Button | Main action, developer or hardware product | 257 | yes | yes |
 | `lantern` | Button | Light and dark theme switch | 142 | yes |  |
 | `obsidian-hold` | Button | Hold to confirm something that cannot be undone | 190 | yes |  |
 | `wax-seal` | Button | Submit, sign or send | 267 | yes | yes |
@@ -44,23 +44,23 @@ KB is the piece's own files. Pieces marked three.js share one more file of about
 | `grimoire-tabs` | Navigation | Tabs with reading content | 238 | yes |  |
 | `keyring` | Navigation | Site menu | 122 | yes |  |
 | `ceramic-card` | Card | Two-sided card | 236 |  | yes |
-| `instant-photo` | Card | Photo card or gallery item | 314 | yes |  |
-| `price-tag` | Card | Price and product details | 600 |  |  |
+| `instant-photo` | Card | Photo card or gallery item | 314 | yes | yes |
+| `price-tag` | Card | Price and product details | 600 |  | yes |
 | `sealed-letter` | Card | Invitation or message | 249 | yes |  |
-| `foil-card` | Card | Membership, prize or profile card | 175 | yes |  |
-| `balance-scales` | Input | Split between two things | 64 | yes |  |
+| `foil-card` | Card | Membership, prize or profile card | 175 | yes | yes |
+| `balance-scales` | Input | Split between two things | 64 | yes | yes |
 | `film-camera-dial` | Input | Choose one of up to eight options | 360 |  |  |
-| `glass-search` | Input | Search | 169 |  |  |
-| `hourglass` | Input | Set and run a timer | 123 | yes |  |
+| `glass-search` | Input | Search | 169 |  | yes |
+| `hourglass` | Input | Set and run a timer | 123 | yes | yes |
 | `quill-ink` | Input | Signature | 109 | yes |  |
 | `rune-dial` | Input | Code entry | 55 | yes |  |
-| `studio-fader` | Input | One value on a scale | 244 | yes |  |
+| `studio-fader` | Input | One value on a scale | 244 | yes | yes |
 | `candle-timer` | Loader | Progress or a slow countdown | 180 |  |  |
 | `clay-loader` | Loader | Progress or an endless wait | 99 |  | yes |
 | `ember-ring` | Loader | Progress as a ring | 430 |  |  |
 | `espresso-pour` | Loader | Progress | 234 |  |  |
 | `frost-thaw` | Loader | Progress that can go back | 621 |  |  |
-| `potion` | Loader | Progress, short waits | 95 | yes |  |
+| `potion` | Loader | Progress, short waits | 95 | yes | yes |
 | `balloon-words` | Text | Celebration heading | 99 |  |  |
 | `gold-leaf` | Text | Heading uncovered by rubbing | 210 |  |  |
 | `letterpress-title` | Text | Heading in any words, for print, craft or events | 235 |  |  |
