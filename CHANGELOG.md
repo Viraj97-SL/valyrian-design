@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Three more parts for AI products, and a small chat that joins them: a streaming answer that does not jump and never reads HTML from a model, a message box that shows cost and room before you send, and a blind comparison of two answers that waits for enough verdicts
 - Four parts for AI products, a new kind of piece: an answer whose sources can be checked, an agent's run to scale in time and cost, a gate that asks before an agent acts, and a drawer that shows what an assistant remembers
 - `design-email`: a new skill with eight finished emails, dark and plain-text versions, calendar files, and a checker that names the line and the fix
 - Search on the front page: describe what you need, and it finds films, websites, pieces and charts, even with a typing mistake

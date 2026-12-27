@@ -42,6 +42,16 @@ No photographs? The [photo studio](plugins/valyrian-design/skills/design-studio/
 
 [![An open tin of loose-leaf tea with its lid, a wooden scoop and spilled leaves on cream paper](showcase/studio-tea.webp)](plugins/valyrian-design/skills/design-studio)
 
+## For AI products
+
+Seven parts that let people check what a model did. They take plain data from any provider, never put model output into the page as HTML, and are tested with broken streams, injected code and refusing servers. See three of them together in a [small chat](https://viraj97-sl.github.io/valyrian-design/plugins/valyrian-design/skills/design-pieces/assets/streaming-answer/chat.html).
+
+| [![A claim tied by a thread to its passage in a lease](plugins/valyrian-design/skills/design-pieces/assets/checked-sources/still.webp)](https://viraj97-sl.github.io/valyrian-design/plugins/valyrian-design/skills/design-pieces/assets/checked-sources/)<br>Every claim tied to its passage, or marked as not found | [![An agent's run drawn to scale on a ruled timeline](plugins/valyrian-design/skills/design-pieces/assets/run-timeline/still.webp)](https://viraj97-sl.github.io/valyrian-design/plugins/valyrian-design/skills/design-pieces/assets/run-timeline/)<br>An agent's run in time and cost. It says what a failure cost you |
+|---|---|
+| [![A brass bar between a proposal and the decision](plugins/valyrian-design/skills/design-pieces/assets/approval-gate/still.webp)](https://viraj97-sl.github.io/valyrian-design/plugins/valyrian-design/skills/design-pieces/assets/approval-gate/)<br>Nothing happens until you allow it. Silence means no | [![Two answers with their model names covered by tape](plugins/valyrian-design/skills/design-pieces/assets/judge-two/still.webp)](https://viraj97-sl.github.io/valyrian-design/plugins/valyrian-design/skills/design-pieces/assets/judge-two/)<br>Judge two answers blind, with an honest interval |
+
+Also: a [message box](https://viraj97-sl.github.io/valyrian-design/plugins/valyrian-design/skills/design-pieces/assets/message-box/) that shows cost and room before you send, a [streaming answer](https://viraj97-sl.github.io/valyrian-design/plugins/valyrian-design/skills/design-pieces/assets/streaming-answer/) and a [memory drawer](https://viraj97-sl.github.io/valyrian-design/plugins/valyrian-design/skills/design-pieces/assets/memory-drawer/).
+
 ## Charts
 
 Each one opens with its finding, computed from the data. Eleven are for judging AI and machine learning models, with tested statistics and a [plain guide](plugins/valyrian-design/skills/design-charts/references/ai-evaluation.md). Ten are built on Apache ECharts 6. All data is invented.
@@ -110,7 +120,7 @@ Then open the address it prints. It needs Node 22 or later and installs nothing.
 | [**Films**](plugins/valyrian-design/skills/design-cinema/SKILL.md) | How to make a cinematic scroll page: camera, light, material, rendering, compression, with a working engine and Blender scene |
 | [**Charts**](plugins/valyrian-design/skills/design-charts/SKILL.md) | 21 finished charts, seven looks for ECharts, a guide to choosing one and a guide to evaluating models |
 | [**Emails**](plugins/valyrian-design/skills/design-email/SKILL.md) | Eight finished emails, from a sign-in code to an invitation, built from one source, with a checker for size, contrast, links and CSS that mail programs drop |
-| [**Pieces**](plugins/valyrian-design/skills/design-pieces/SKILL.md) | 100 interactive pieces: buttons, navigation, cards, inputs, loaders, text, backgrounds, 3D objects, calls to action and marquees |
+| [**Pieces**](plugins/valyrian-design/skills/design-pieces/SKILL.md) | 103 interactive pieces: buttons, navigation, cards, inputs, loaders, text, backgrounds, 3D objects, calls to action and marquees |
 | [**Handbook**](plugins/valyrian-design/skills/design-handbook/references) | Theory from zero, with worked examples, exercises and sources |
 | [**Library**](plugins/valyrian-design/skills/design-library) | 12 theme directions that change layout as well as colour, 30 palettes from real materials, 25 font pairings on real things, 40 original themes with 22 dark companions, 61 open themes such as Catppuccin and daisyUI, 60 palettes, 68 colour ramps, 40 font systems, 93 open-licence font families |
 | [**Patterns**](plugins/valyrian-design/skills/design-patterns/SKILL.md) | 67 flat page parts, for structure and behaviour: heroes, scrollytelling, WebGL, 3D, type, marquee, navigation, forms, pickers, kanban, chat, maps, charts, dashboards |

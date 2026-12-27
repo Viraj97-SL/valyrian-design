@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Message box</title>
+<style>
+  html, body { margin: 0; height: 100%; }
+  main { min-height: 100vh; min-height: 100dvh; display: grid; }
+</style>
+</head>
+<body>
+<main></main>
+<script type="module">
+  import { mount } from './message-box.js';
+  import { MODELS, HISTORY, LAST, DRAFT, sampleFiles } from './sample.js';
+  // Sample data. Nothing is sent anywhere: the answer is pretended, and Stop ends it.
+  let timer, history = HISTORY;
+  const box = mount(document.querySelector('main'), {
+    models: MODELS, history, lastMessage: LAST, value: DRAFT, note: 'Sample prices',
+    onSend: message => {
+      history = [...history, { id: Date.now(), label: message.text, tokens: Math.ceil(message.text.length / 4) + 600 }];
+      box.setHistory(history); box.setBusy(true);
+      timer = setTimeout(() => box.setBusy(false), 4000);
+    },
+    onStop: () => { clearTimeout(timer); box.setBusy(false); },
+  });
+  box.addFiles(sampleFiles());
+</script>
+</body>
+</html>

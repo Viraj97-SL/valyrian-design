@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Streaming answer</title>
+<style>
+  html, body { margin: 0; height: 100%; }
+  main { height: 100vh; height: 100dvh; }
+</style>
+</head>
+<body>
+<main></main>
+<script type="module">
+  import { mount } from './streaming-answer.js';
+  import { EARLIER, QUESTION, ANSWER, recording } from './sample.js';
+  // Sample data, played back. "Carry on" plays the rest of the same recording.
+  const answer = mount(document.querySelector('main'), { turns: EARLIER, note: 'Sample recording', onContinue: (soFar, signal) => recording(ANSWER.slice(soFar.length))(signal) });
+  answer.ask(QUESTION);
+  answer.stream(recording());
+</script>
+</body>
+</html>
