@@ -133,6 +133,23 @@ To make it yours:
 - Connect the form to your own booking or email service; the sample sends nothing.
 - Replace every price, specification, address and hour. All are sample data.
 
+## `learning-machines`
+
+**Thirteen Dials** (Online course). The lesson is the hero: a neural network built as thirteen brass dials, which the visitor trains from the first screen on.
+
+Use it for: For a course, textbook or explainer where one thing is best understood by watching it work and then taking it apart.
+
+Sections: First screen with the live network; One dial and its loss curve; Every number on show; Six lessons; The first problem; Price and terms; Lesson page: problem, four steps with a figure each, the bench, check it in Python, three questions.
+
+To make it yours:
+
+- Pick the smallest model of your subject in which every number can be shown at once.
+- Replace net.js with that model, and keep a test that compares its sums with a second way of working them out.
+- Change the board in scene.py, render the same shot names, and write hero-map.js with the --map option.
+- Keep one example running through every step of the theory, and test each number printed for it.
+- Count how often the experiment fails and say so on the page.
+- Replace every price, time, term and lesson title. All are sample data.
+
 ## `music-festival`
 
 **Saltmarsh Noise: build your own two days** (Music festival). The line-up is the interface: paint over the acts you want, and the page builds your two days, finds the clashes and tells you which path the tide has taken.

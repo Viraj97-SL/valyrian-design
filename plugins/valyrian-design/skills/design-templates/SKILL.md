@@ -23,6 +23,7 @@ Start here. Each is a complete site built around pictures that look photographed
 | `hardware-launch` | Consumer hardware | Everything you can see is a part you can buy, so the page takes the product apart in front of you and prices each piece. |
 | `homes-agent` | Estate agency | The floor plan is the navigation: one flat seen with its roof off, and every room is a door you can step through. |
 | `independent-watchmaker` | Independent watchmaking | The page is one watch taken apart: each section goes a layer deeper, from the finished face to the balance wheel, then the visitor puts it back together. |
+| `learning-machines` | Online course | The lesson is the hero: a neural network built as thirteen brass dials, which the visitor trains from the first screen on. |
 | `music-festival` | Music festival | The line-up is the interface: paint over the acts you want, and the page builds your two days, finds the clashes and tells you which path the tide has taken. |
 | `restaurant-table` | Restaurant | One table, seen from above, is laid, filled, eaten from and left with crumbs and candle ends while the light goes from late sun to candlelight. |
 | `small-hotel` | Hotel and hospitality | One room, one day: the same window and bed at dawn, midday, late afternoon and by lamp-light, with what a guest could do in each. |
