@@ -7,7 +7,7 @@ Open the pieces with `npm start`, at `plugins/valyrian-design/skills/design-piec
 - 1440x900, 390x844 and 320x568: no sideways scroll. Joiner and cider also at 768x1024 and 1024x768.
 - Keyboard reaches the choice and the arrow keys change it. Nothing moves under reduced motion.
 - `destroy()` then `mount()` into an empty box leaves nothing behind.
-- Paint: contrast measured against the rendered wall for all six colours, lowest 4.79 to 1 or better for Fig and Clay.
+- Paint: contrast measured against the rendered wall for all six colours, desktop and phone: 4.79 to 1 or more.
 - Without script every hero shows its first state.
 
 ## Not checked
