@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Choice sets</title>
+<link rel="stylesheet" href="./choice-sets.css">
+<link rel="stylesheet" href="./demo.css">
+</head>
+<body>
+<main>
+  <form method="get" action="" class="card">
+    <h1>Wrap it as a present</h1>
+    <p class="note">A sample shop. Nothing is sent and nothing you choose is kept.</p>
+    <!--piece--><div class="cs"><fieldset class="vf-set" id="cs-paper" aria-describedby="cs-paper-help"><legend>Wrapping paper</legend><p class="vf-help" id="cs-paper-help">Choose one.</p><label class="cs-row"><input type="radio" id="cs-paper-0" name="paper" value="brown" required data-err="cs-paper-err" data-required="Choose a wrapping paper."><span class="cs-chip vb" data-family="leather" data-kind="primary" data-size="md" aria-hidden="true"><i class="cs-dot"></i></span><span>Plain brown</span><b>free</b></label><label class="cs-row"><input type="radio" id="cs-paper-1" name="paper" value="marbled" required data-err="cs-paper-err" data-required="Choose a wrapping paper."><span class="cs-chip vb" data-family="leather" data-kind="primary" data-size="md" aria-hidden="true"><i class="cs-dot"></i></span><span>Marbled</span><b>£3</b></label><label class="cs-row"><input type="radio" id="cs-paper-2" name="paper" value="linen" required data-err="cs-paper-err" data-required="Choose a wrapping paper."><span class="cs-chip vb" data-family="leather" data-kind="primary" data-size="md" aria-hidden="true"><i class="cs-dot"></i></span><span>Linen wrap</span><b>£6</b></label><p class="vf-err" id="cs-paper-err" hidden></p></fieldset><fieldset class="vf-set" id="cs-extra" data-min="1" data-min-words="Choose at least one extra."><legend>Extras</legend><label class="cs-row cs-all" hidden><input type="checkbox" data-all><span class="cs-chip vb" data-family="leather" data-kind="primary" data-size="md" aria-hidden="true"><i class="cs-tick"></i><i class="cs-dash"></i></span><span>All extras</span></label><label class="cs-row"><input type="checkbox" id="cs-extra-0" name="extra" value="note" checked data-err="cs-extra-err"><span class="cs-chip vb" data-family="leather" data-kind="primary" data-size="md" aria-hidden="true"><i class="cs-tick"></i><i class="cs-dash"></i></span><span>Gift note, written by hand</span><b>£1</b></label><label class="cs-row"><input type="checkbox" id="cs-extra-1" name="extra" value="price" data-err="cs-extra-err"><span class="cs-chip vb" data-family="leather" data-kind="primary" data-size="md" aria-hidden="true"><i class="cs-tick"></i><i class="cs-dash"></i></span><span>Leave the price off the slip</span></label><label class="cs-row"><input type="checkbox" id="cs-extra-2" name="extra" value="sprig" data-err="cs-extra-err"><span class="cs-chip vb" data-family="leather" data-kind="primary" data-size="md" aria-hidden="true"><i class="cs-tick"></i><i class="cs-dash"></i></span><span>Dried flower sprig</span><b>£2</b></label><p class="vf-err" id="cs-extra-err" hidden></p></fieldset></div><!--/piece-->
+    <button class="go">Add to the parcel</button>
+    <p class="out" role="status"></p>
+  </form>
+  <section class="card">
+    <h2>Fifteen materials</h2>
+    <p><label for="family">Material of the form</label> <select id="family"></select></p>
+    <div id="grid"></div>
+  </section>
+</main>
+<script type="module">
+  import { mount, html, materials } from './choice-sets.js';
+  const form = document.querySelector('form'), piece = mount(form);
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();   // the demo shows what a real form would post
+    document.querySelector('.out').textContent = `Demo, nothing sent. A real form would post: ${new URLSearchParams(new FormData(form))}`;
+  });
+  const pick = document.getElementById('family'), q = new URLSearchParams(location.search).get('family');
+  for (const [value, label] of Object.entries(materials)) pick.add(new Option(label, value, false, value === 'leather'));
+  pick.addEventListener('change', () => piece.setFamily(pick.value));
+  // one small form per material: a checked box and a chosen radio, 30 px targets
+  const grid = document.getElementById('grid');
+  for (const [family, label] of Object.entries(materials)) {
+    const cell = grid.appendChild(document.createElement('div'));
+    mount(cell, { id: `m-${family}`, family, groups: [{ name: `m-${family}`, legend: label, options: [{ value: 'a', label: '', checked: true }] }, { type: 'radio', name: `r-${family}`, legend: label, options: [{ value: 'a', label: '', checked: true }] }] });
+    cell.querySelectorAll('input').forEach((i) => i.setAttribute('aria-label', `${label} sample ${i.type}`));
+  }
+  if (q in materials) { pick.value = q; piece.setFamily(q); }
+  if (location.search.includes('test')) window.__piece = piece;
+</script>
+</body>
+</html>

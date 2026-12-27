@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seed drawers</title>
+<link rel="stylesheet" href="./drawer-select.css">
+<link rel="stylesheet" href="./demo.css">
+</head>
+<body>
+<main>
+  <h1>Your seed list</h1>
+  <p class="note">A sample seed shop. Nothing is sent and nothing you choose is kept.</p>
+  <form method="get" action="">
+    <div id="one"><!--piece--><div class="ds"><label class="vf-label" for="vegetable">Vegetable</label><div class="ds-drawer"><select class="ds-select" id="vegetable" name="vegetable" required data-err="vegetable-err" data-required="Choose a vegetable."><option value="">Choose one</option><option value="Beetroot">Beetroot</option><option value="Broad bean">Broad bean</option><option value="Climbing bean">Climbing bean</option><option value="Courgette">Courgette</option><option value="Kale">Kale</option><option value="Leek">Leek</option><option disabled value="Parsnip">Parsnip, sold out</option><option value="Radish">Radish</option></select></div><p class="vf-err" id="vegetable-err" hidden></p></div><!--/piece--></div>
+    <div id="many"></div>
+    <div id="long"></div>
+    <button class="go">Save the list</button>
+    <p class="out" role="status"></p>
+  </form>
+</main>
+<script type="module">
+  import { mount } from './drawer-select.js';
+  const $ = (id) => document.getElementById(id), native = location.search.includes('native');
+  mount($('one'), { native });
+  mount($('many'), { native, id: 'herbs', name: 'herbs', label: 'Herbs, up to four', multiple: true, max: 4, value: ['Basil', 'Chives', 'Dill'],
+    options: ['Basil', 'Chervil', 'Chives', 'Coriander', 'Dill', 'Lovage', 'Parsley, flat', 'Parsley, curled', 'Sorrel', 'Sweet marjoram', 'Thyme'] });
+  // 2,000 made-up sample varieties, to show that a long list stays quick
+  const a = ['Early', 'Late', 'Dwarf', 'Climbing', 'Golden', 'Purple', 'Striped', 'Giant', 'Little', 'Winter'];
+  const b = ['Bean', 'Beet', 'Carrot', 'Chard', 'Kale', 'Leek', 'Lettuce', 'Onion', 'Pea', 'Radish'];
+  const long = Array.from({ length: 2000 }, (_, i) => `${a[i % 10]} ${b[Math.floor(i / 10) % 10]}, sample ${i + 1}`);
+  mount($('long'), { native, id: 'variety', name: 'variety', label: 'Variety, type to find', filter: true, options: long });
+  const form = document.querySelector('form');
+  form.addEventListener('submit', (e) => { e.preventDefault(); document.querySelector('.out').textContent = `Demo, nothing sent. A real form would post: ${new URLSearchParams(new FormData(form))}`; });
+</script>
+</body>
+</html>

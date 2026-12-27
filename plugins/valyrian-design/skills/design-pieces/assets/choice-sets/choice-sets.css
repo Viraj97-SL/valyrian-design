@@ -1,0 +1,39 @@
+/* Base of every input piece */
+.vf-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;margin:0}
+.vf-sum{border:2px solid #9c2414;border-radius:8px;padding:10px 14px;margin:0 0 16px;background:#fff6f2;color:#7a1c10}
+.vf-sum p{margin:0;font-weight:700}.vf-sum ul{margin:4px 0 0;padding-left:18px}.vf-sum a{color:inherit;display:inline-block;padding:3px 0}
+.vf-help{margin:0 0 4px;font-size:14px;color:#55503f}
+.vf-err{margin:6px 0 0;font-size:14px;font-weight:700;color:#9c2414}
+[hidden]{display:none!important}
+/* The sets */
+.cs{display:grid;gap:20px;color:#22201c}
+.cs .vf-set{border:0;margin:0;padding:0;min-width:0}
+.cs legend{padding:0;font-size:19px;font-weight:700;margin-bottom:4px}
+.cs-row{display:flex;align-items:center;gap:14px;min-height:44px;cursor:pointer;position:relative}
+.cs-row span{min-width:0;overflow-wrap:anywhere}.cs-row b{margin-left:auto;padding-left:8px;white-space:nowrap}
+.cs-row input{width:22px;height:22px;margin:0 4px;flex:none;accent-color:#22384a}
+.cs-row input:focus-visible{outline:2.5px solid #1c5bd9;outline-offset:3px}
+.cs-chip{display:none}
+/* with the material loaded the native input lies unseen over its chip */
+.cs.is-on .cs-row input{position:absolute;left:0;top:50%;width:30px;height:30px;margin:-15px 0 0;opacity:0;z-index:2;cursor:inherit}
+.cs.is-on .cs-chip.vb[data-family][data-kind][data-size]{display:grid;place-items:center;--h:30px;width:30px;height:30px;min-width:30px;min-height:30px;flex:none;padding:0!important;cursor:inherit;transition:none}
+.cs .cs-chip.vb i{display:none;position:relative}
+.cs .cs-chip.vb[data-family=resin]::before{background:var(--paint)}
+/* empty: a socket pressed into the card, the same for every material, so chosen never depends on colour */
+.cs.is-on input:not(:checked):not([type=checkbox]:indeterminate)+.cs-chip.vb{border-radius:7px;box-shadow:inset 2px 3px 4px rgb(0 0 0/.3),inset -1px -1px 0 #fff,0 0 0 1px #6f6753;background:#e4dcc7;filter:none}
+.cs.is-on input:not(:checked):not([type=checkbox]:indeterminate)+.cs-chip.vb::before,.cs.is-on input:not(:checked):not([type=checkbox]:indeterminate)+.cs-chip.vb::after{display:none}
+.cs.is-on input:not(:disabled):hover+.cs-chip.vb{filter:brightness(1.08)}
+.cs.is-on input:not(:checked):not(:disabled):hover+.cs-chip.vb{box-shadow:inset 2px 3px 4px rgb(0 0 0/.3),0 0 0 2px #22201c;filter:none;background:#f6efdc}
+.cs.is-on input[type=radio]+.cs-chip.vb{border-radius:50%!important}
+.cs.is-on input[type=radio]:checked+.cs-chip.vb{clip-path:circle(50%)}
+.cs.is-on input:focus-visible+.cs-chip{outline:2.5px solid #1c5bd9;outline-offset:3px}
+.cs.is-on input[type=radio]:checked:focus-visible+.cs-chip{clip-path:none}
+.cs input[type=checkbox]:checked+.cs-chip.vb .cs-tick{display:block;width:8px;height:15px;margin-top:-3px;border:solid currentColor;border-width:0 3.5px 3.5px 0;rotate:45deg}
+.cs input:indeterminate+.cs-chip.vb .cs-dash{display:block;width:16px;height:4px;border-radius:2px;background:currentColor}
+.cs input[type=radio]:checked+.cs-chip.vb .cs-dot{display:block;width:11px;height:11px;border-radius:50%;background:currentColor;box-shadow:0 1px 2px rgb(0 0 0/.5)}
+.cs-row input:disabled{cursor:not-allowed}
+.cs-row input:disabled~*{opacity:.6}
+.cs [data-readonly] .cs-row{cursor:default}.cs [data-readonly] .cs-row input:disabled~*{opacity:1}
+@media (prefers-reduced-motion:no-preference){.cs.is-on input:checked+.cs-chip.vb i{animation:cs-in .18s ease-out}}
+@keyframes cs-in{from{scale:.5;opacity:0}}
+@media (forced-colors:active){.cs.is-on .cs-row input{position:static;opacity:1;width:22px;height:22px;margin:0 4px}.cs.is-on .cs-chip.vb{display:none}}

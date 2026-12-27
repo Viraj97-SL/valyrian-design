@@ -1,0 +1,81 @@
+{
+  "id": "stay-diary",
+  "title": "Stay diary",
+  "category": "Input",
+  "job": "Choose the nights of a stay, with prices, closed days and a shortest stay",
+  "what": "A linen-bound diary open on an oak desk, with prices under each day, closed and booked nights hatched in pencil and the stay marked in red ink. The dates can always be typed instead.",
+  "touch": "Choose a day to arrive, then a day to leave. Try two nights over New Year, or a closed week.",
+  "tech": "Two native date inputs, the ARIA date picker grid, pure date rules with no time zones, four baked Blender pictures; no WebGL",
+  "tags": [
+    "date range",
+    "date picker",
+    "booking",
+    "calendar",
+    "form",
+    "accessible"
+  ],
+  "files": [
+    "stay-diary.js",
+    "dates.js",
+    "form.js",
+    "stay-diary.css",
+    "demo.css",
+    "desk.webp",
+    "cover.webp",
+    "pages.webp",
+    "slip.webp",
+    "figtree.woff2",
+    "figtree-OFL.txt",
+    "ebgaramond.woff2",
+    "ebgaramond-OFL.txt"
+  ],
+  "size_kb": 228,
+  "sample": {
+    "id": "stay",
+    "name": "stay",
+    "today": "2026-12-27",
+    "from": "2026-12-29",
+    "to": "2027-01-02",
+    "max": "2027-12-31",
+    "closed": [
+      {
+        "from": "2027-01-11",
+        "to": "2027-01-14"
+      }
+    ],
+    "booked": [
+      {
+        "from": "2027-01-05",
+        "to": "2027-01-08"
+      }
+    ],
+    "minNights": {
+      "default": 1,
+      "ranges": [
+        {
+          "from": "2026-12-28",
+          "to": "2027-01-02",
+          "nights": 3
+        }
+      ]
+    },
+    "price": {
+      "default": 95,
+      "weekend": 120,
+      "ranges": [
+        {
+          "from": "2026-12-27",
+          "to": "2026-12-30",
+          "price": 110
+        },
+        {
+          "from": "2026-12-31",
+          "to": "2027-01-01",
+          "price": 165
+        }
+      ]
+    },
+    "help": "Type the dates, or choose them in the diary. At least 3 nights over New Year."
+  },
+  "prompt": "Build a date range field for booking nights. Start with two native date inputs for arriving and leaving, with names, labels, min, max and required, so typing, autofill and a plain form post work without JavaScript, and list closed days in words. Hold dates as YYYY-MM-DD strings and do all sums in whole UTC days, taking today from the person's own calendar, so no time zone or clock change can move a night. The caller passes prices (default, weekend, seasons, single days), closed nights, other bookings (whose departure day is free for a new arrival), a shortest stay by season judged on the arrival day, a longest stay, a locale and a currency. With JavaScript add the ARIA date picker grid: one tab stop, arrows by day and week, Home and End, Page Up and Down by month and with Shift by year, Enter and Space, each cell named with the full date, price and state, and unavailable days reachable but marked disabled. Refuse a bad stay in words beside the field and in a summary, keep the chosen arrival, set the inputs' own validity, and say that the server must check again. Show two months when there is room and one when not. The look: an open diary bound in deep blue linen on a warm oak desk in window light, cream page stack, a garamond for dates, hatching for closed nights, a red ink mark for the stay, and a cream slip beside it with the total, all materials baked as still pictures with their own contact shadows."
+}

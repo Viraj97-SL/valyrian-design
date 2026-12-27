@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Six parts for forms that also work without JavaScript: a diary for the nights of a stay, seed drawers for long lists, tiles for a sign-in code, checkboxes and radio buttons in 15 materials, an upload folder with retry, and a payment card that follows your provider's own secure fields
 - Three more: a lead weight that sinks through the sea as you scroll and lands in the sand, a fabric sample book whose pages bend, and a light table with a loupe that really magnifies
 - Opening hours as brass bars in a plaster wall, with a red thread at the time it is now, by the shop's own clock
 - Three picture galleries, a new kind of piece: a contact sheet to ring and cross with wax pencils and export the list, a drawer of slides you can search and hold to the window, and slats that turn one by one from before to after

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Code tiles</title>
+<link rel="stylesheet" href="./code-tiles.css">
+<link rel="stylesheet" href="./demo.css">
+</head>
+<body>
+<main>
+  <!-- method="dialog" outside a dialog submits nowhere, with or without JavaScript -->
+  <form method="dialog" autocomplete="off">
+    <div class="note" id="ask">
+      <h1>Sign in with a code</h1>
+      <p class="demo">This is a demo. No email is sent and nothing you type is kept.</p>
+      <label for="email">Email</label>
+      <input type="email" id="email" name="email" autocomplete="username" placeholder="name@example.org">
+      <button type="button" id="send">Email me a code</button>
+    </div>
+    <div id="field"><!--piece--><div class="ct" style="--n:6"><label class="vf-label" for="code">Code</label><p class="vf-help" id="code-help">6 digits from the message we sent you. You can paste it.</p><div class="ct-rail"><div class="ct-slots"><input class="ct-input" id="code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" autocapitalize="characters" autocorrect="off" spellcheck="false" pattern="[0-9]{6}" required aria-describedby="code-help" data-err="code-err" data-required="Type the 6 digits from the message." data-format="The code has 6 digits."><div class="ct-tiles" aria-hidden="true"><span class="ct-slot"><b></b></span><span class="ct-slot"><b></b></span><span class="ct-slot"><b></b></span><span class="ct-slot"><b></b></span><span class="ct-slot"><b></b></span><span class="ct-slot"><b></b></span></div></div></div><p class="vf-err" id="code-err" hidden></p></div><!--/piece--></div>
+    <div class="note">
+      <p>In this demo 000000 is refused, so you can see how that looks. Any other six digits work.</p>
+      <button>Sign in</button>
+      <button type="button" class="quiet" id="again">Send again</button>
+      <p class="out" role="status"></p>
+    </div>
+  </form>
+</main>
+<script type="module">
+  import { mount } from './code-tiles.js';
+  const form = document.querySelector('form'), out = document.querySelector('.out'), email = document.getElementById('email');
+  const piece = mount(document.getElementById('field'), {
+    verify: (code) => new Promise((ok, no) => setTimeout(() => (code === '000000' ? no(new Error('That code is not right. Check the message and type it again.')) : ok()), 600)),
+  });
+  const say = (words) => { out.textContent = words; };
+  document.getElementById('send').addEventListener('click', () => {
+    if (!email.value || !email.checkValidity()) { email.setAttribute('aria-invalid', 'true'); say('Enter an email address, like name@example.org.'); return email.focus(); }
+    email.removeAttribute('aria-invalid'); piece.clear(); say('Demo only: no email was sent. Type any six digits.'); piece.input.focus();
+  });
+  document.getElementById('again').addEventListener('click', () => { piece.clear(); say('Demo only: no new email was sent.'); piece.input.focus(); });
+  form.addEventListener('code-tiles:accepted', () => say('Code accepted. Demo only: nobody is signed in, and the code has been cleared.') || setTimeout(() => { piece.clear(); }, 1600));
+  form.addEventListener('submit', (e) => { e.preventDefault(); if (!piece.input.value) piece.input.reportValidity(); });
+  addEventListener('pagehide', () => { form.reset(); piece.clear(); });
+  if (location.search.includes('test')) window.__piece = piece;
+</script>
+</body>
+</html>

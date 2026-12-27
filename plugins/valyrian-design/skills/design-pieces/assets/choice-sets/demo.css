@@ -1,0 +1,20 @@
+/* The demo stage only: a cream card on pale ash. */
+@font-face{font-family:vf-figtree;src:url(./figtree.woff2) format('woff2');font-weight:300 900;font-display:swap}
+*{box-sizing:border-box}
+html{background:#c8b79c url(./table.webp) center/cover fixed}
+body{margin:0;font:16px/1.45 vf-figtree,system-ui,sans-serif;color:#22201c}
+main{overflow:clip;display:flex;flex-wrap:wrap;gap:48px;justify-content:center;align-items:flex-start;min-height:100vh;padding:clamp(12px,6vh,72px) 16px;align-content:center}
+.card{position:relative;isolation:isolate;width:min(100%,560px);padding:clamp(20px,4vw,48px)}
+.card::before{content:"";position:absolute;pointer-events:none;inset:-24px;z-index:-1;border:64px solid transparent;border-image:url(./card.webp) 128 fill / 64px stretch}
+h1{font-size:clamp(25px,4vw,34px);line-height:1.15;margin:0}h2{font-size:22px;margin:0}
+.note{margin:6px 0 20px;font-size:14px;color:#55503f}
+.go{font:inherit;font-weight:700;min-height:46px;padding:0 22px;margin-top:20px;border:0;border-radius:8px;background:#22384a;color:#fbf6ea;box-shadow:0 2px 0 #101c27,2px 5px 8px -3px rgb(0 0 0/.45);cursor:pointer}
+.go:focus-visible,select:focus-visible{outline:2.5px solid #1c5bd9;outline-offset:3px}
+.out{font-size:14px;overflow-wrap:anywhere;margin:12px 0 0;min-height:1.4em}
+select{font:inherit;min-height:44px;max-width:100%;border:1px solid #7d7663;border-radius:6px;background:#fffdf8;padding:0 8px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:18px 8px}
+#grid .cs{display:flex;flex-wrap:wrap;gap:0 16px;justify-content:center;position:relative;padding-bottom:22px}
+#grid legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#grid .cs .vf-set:first-of-type legend{position:absolute;left:0;right:0;bottom:0;width:auto;height:auto;clip-path:none;text-align:center;font-size:13px;font-weight:600;margin:0}
+#grid .cs-row{gap:0;width:44px;justify-content:center}#grid .cs-row span:not(.cs-chip){display:none}
+#grid .cs.is-on .cs-row input{left:7px}
