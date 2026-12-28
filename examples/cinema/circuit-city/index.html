@@ -33,7 +33,7 @@ h1,h2,h3{font-family:Familjen,system-ui,sans-serif;font-weight:600;line-height:1
 #air{pointer-events:none}
 .shade{position:absolute;inset:0 auto 0 0;width:62%;background:linear-gradient(to right,rgb(8 10 16/.88),rgb(8 10 16/.74) 55%,transparent);opacity:var(--s,1)}
 /* at the end the words sit in the sky, so the shade comes from above and leaves the city alone */
-.shade.sky{inset:0;width:auto;height:62%;background:linear-gradient(to bottom,rgb(8 12 22/.90),rgb(8 12 22/.72) 55%,transparent);opacity:var(--e,0)}
+.shade.sky{inset:0;width:auto;background:radial-gradient(70% 62% at 6% 8%,rgb(8 12 22/.88),rgb(8 12 22/.76) 55%,transparent);opacity:var(--e,0)}
 .say{position:absolute;left:var(--edge);top:52%;width:min(31rem,40vw);display:grid;gap:1.2rem;opacity:var(--o,0);transform:translate3d(0,calc(-50% + var(--y,0rem)),0);text-shadow:0 1px 14px rgb(5 8 14/.75)}
 .say:not(.on){visibility:hidden}.say.end:not(.on){visibility:visible;pointer-events:none}
 .say h1{font-size:clamp(3.2rem,6.6vw,7rem);line-height:.95}
