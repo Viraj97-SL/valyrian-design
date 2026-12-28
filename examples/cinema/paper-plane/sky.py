@@ -73,18 +73,21 @@ def bil(T, x, y):
 BOT, TOP = 1.0, 2.5
 
 # clearings in the cloud over the water: centre x, y, half length, half width (km), and the way they lie
-HOLES = ((30.0, 17.0, 22.0, 6.5, .60), (-20.0, 19.0, 26.0, 4.8, 2.53), (-3.5, 30.0, 20.0, 4.6, 1.85))
+HOLES = ((30.0, 17.0, 22.0, 6.5, .60), (-20.0, 19.0, 28.0, 7.0, 2.53), (-3.5, 30.0, 20.0, 4.6, 1.85), (-58.0, 43.0, 58.0, 6.0, 2.55))
 
 @njit(fastmath=True, inline='always')
-def clearing(px, py):
+def clearing(px, py, C):
     # 0 under full cloud, 1 over open water, with a wide soft way between
     best = 0.
+    wx = (bil(C, px / 47. + .11, py / 47. + .43) - .5) * 11. + (bil(C, px / 17. + .71, py / 17.) - .5) * 3.0
+    wy = (bil(C, py / 41. + .57, px / 41. + .19) - .5) * 11. + (bil(C, py / 15. + .23, px / 15. + .9) - .5) * 3.0
+    px = px + wx; py = py + wy
     for k in range(len(HOLES)):
         cx, cy, al, ac, a = HOLES[k]
         u = (px - cx) * math.cos(a) + (py - cy) * math.sin(a)
         v = -(px - cx) * math.sin(a) + (py - cy) * math.cos(a)
         q = math.sqrt((u / al) ** 2 + (v / ac) ** 2)
-        e = min(1., max(0., (1.75 - q) / 1.0))
+        e = min(1., max(0., (1.50 - q) / .60))
         best = max(best, e * e * (3. - 2. * e))
     return best
 
@@ -101,14 +104,15 @@ def density(px, py, pz, B, D, C, cover_bias, fine):
         return 0.
     cov = bil(C, px / 23.0 + .13, py / 23.0 + .71) * .65 + bil(C, px / 7.7 + .5, py / 7.7 + .2) * .35
     cov = min(1., max(0., (cov - .5) * 2.1 + .5 + cover_bias))
-    cl = clearing(px, py)
+    cl = clearing(px, py, C)
     soft = 1.
     if cl > 0.:
         edge = min(1., cl * (1. - cl) * 4.5)
         cl = min(1., max(0., cl + (bil(C, px / 9.0, py / 9.0) - .5) * .9 * edge))
         # small round clouds stay along the edge
-        puff = max(0., bil(C, px / 4.6 + .31, py / 4.6 + .77) - .60) * 2.4 * edge
-        cov = max(cov * (1. - cl), min(.55, puff))
+        puff = max(0., bil(C, px / 6.0 + .31, py / 6.0 + .77) - .79) * 2.6 * edge
+        isle = max(0., bil(C, px / 9.5 + .63, py / 9.5 + .12) - .875) * 6.0 * cl       # a few clouds adrift on the open water
+        cov = cov * (1. - cl) + min(.45, puff + isle) * 0.
         soft = min(1., max(0., (cov - .06) * 3.5))
         if soft <= 0.:
             return 0.
@@ -151,6 +155,20 @@ def clearsky(dx, dy, dz, sx, sy, sz, W):
     r += glow * 1.0; g += glow * .66; b += glow * .36
     return r, g, b
 
+@njit(fastmath=True, inline='always')
+def glints(u, v, level, prob):
+    s = 2. ** level
+    cv = .0021 * s; cu = cv * min(14., max(2.5, s * .45))
+    i = math.floor(u / cu); j = math.floor(v / cv + i * .37)
+    h = math.sin(i * 127.1 + j * 311.7 + level * 74.7) * 43758.5453
+    h -= math.floor(h)
+    if h < 1. - prob:
+        return 0.
+    # each point sits a little off its place, so that no rows show
+    h2 = h * 113.7; h2 -= math.floor(h2); h3 = h * 371.3; h3 -= math.floor(h3)
+    fx = u / cu - i - .5 - (h2 - .5) * .7; fy = v / cv + i * .37 - j - .5 - (h3 - .5) * .7
+    return max(0., 1. - 7. * (fx * fx + fy * fy)) * (.35 + .65 * (h - 1. + prob) / prob)
+
 @njit(fastmath=True)
 def sea(dx, dy, dz, ox, oy, oz, sx, sy, sz, B, D, C, Wp, cover_bias):
     """the water far below: mid blue grey, wrinkled, with a broad path of light under the sun"""
@@ -173,11 +191,14 @@ def sea(dx, dy, dz, ox, oy, oz, sx, sy, sz, B, D, C, Wp, cover_bias):
     c = max(-1., min(1., (hx * sx + hy * sy) / sh))
     ang = math.acos(c)
     path = math.exp(-(ang / .075) ** 2) + .16 * math.exp(-(ang / .20) ** 2)
-    # short bright dashes where a wave faces the sun, as coarse as the distance asks
-    d1 = waves(Wp, u, v, 3.2, 1.7, .16, dz, t); d2 = waves(Wp, u + 3.1, v + 1.7, 10., 4.2, .40, dz, t)
-    dash = max(0., d1 + d2 * .9 - .10)
-    lit = path * (.52 + dash * 9.0 + max(0., rough) * 1.6)
-    r += lit * 2.2; g += lit * 1.15; b += lit * .34
+    lev = math.log(max(2., t)) / .6931
+    l0 = math.floor(lev); f1 = lev - l0
+    prob = min(.85, .02 + .60 * path * (1. + rough * 2.0))
+    gl = glints(u, v, l0, prob) * (1. - f1) + glints(u, v, l0 + 1., prob) * f1
+    lit = path * (.42 + max(0., rough) * 1.0)
+    r += lit * 1.9; g += lit * 1.12; b += lit * .48
+    gl *= min(1., path * 3.) * 3.6 + .12
+    r += gl * 1.0; g += gl * .90; b += gl * .74
     # shadows of the clouds (the sun is taken steeper here, so each shadow lies near its cloud)
     lx = sx / sh * .82; ly = sy / sh * .82; lz = .57
     tau = 0.
@@ -241,7 +262,7 @@ def march(ro, dirs, tmax, sun, B, D, C, Wp, cover_bias, cirrus, pix, out):
                     hh = min(1., max(0., (pz - BOT) / 1.25))
                     ar, ag, ab = mix3(.075, .095, .19, .27, .34, .60, hh)
                     cr = sunl * 1.00 + ar; cg = sunl * .54 + ag; cb = sunl * .31 + ab
-                    ext = d * 16.
+                    ext = d * 16. / (1. + max(0., t - 9.) * .09)
                     a = 1. - math.exp(-ext * step)
                     # aerial perspective
                     f = 1. - math.exp(-t * .026)
