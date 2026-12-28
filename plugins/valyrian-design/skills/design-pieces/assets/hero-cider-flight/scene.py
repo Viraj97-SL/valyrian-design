@@ -28,108 +28,90 @@ def glass_mat(name, col, ior, rough=0.0, density=None):
     t.links.new(lp.outputs['Is Shadow Ray'], mx.inputs[0]); t.links.new(g.outputs[0], mx.inputs[1]); t.links.new(tr.outputs[0], mx.inputs[2]); t.links.new(mx.outputs[0], o.inputs['Surface'])
     return m
 glass = glass_mat('glass', (.985, .99, .985), 1.47)
-CIDERS = [('Dry', '#f3c824'), ('Orchard', '#eda210'), ('Vintage', '#cc6206'), ('Perry', '#e3d650')]
+# what is left of red, green and blue light after crossing one glass of each
+CIDERS = [('Dry', (.93, .74, .20)), ('Orchard', (.88, .50, .05)), ('Vintage', (.62, .17, .008)), ('Perry', (.90, .86, .42))]
+CARD = 1.02  # brightness of the hidden cards
 BZ = .045
 XS = [(-.342, 0), (-.114, -.012), (.114, -.012), (.342, 0)] if TALL else [(-.405, 0), (-.136, -.025), (.136, -.025), (.405, 0)]
 box('board', (.98, .30, .045) if TALL else (1.18, .34, .045), (0, 0, .0225), ash, .016)
+# ---- glass and drink by real light: every surface bends it, the drink absorbs it, nothing is painted ----
 def nodes(name):
     m = bpy.data.materials.new(name); m.use_nodes = True; t = m.node_tree; t.nodes.clear()
     return m, t, t.nodes.new, t.nodes.new('ShaderNodeOutputMaterial')
 
-def thin_glass(name, shine=1.0):
-    """A thin wall: what is behind it stays where it is, and only its reflections show. A solid
-    refracting wall turns grey above the drink and bends the table into the lower half of it."""
+def interface(name, ior, absorb=None):
+    """A boundary between two clear things. ior is (behind the normal) / (in front of it).
+    Shadow rays pass straight through, so the sun reaches the board, tinted by what it crossed."""
     m, t, N, out = nodes(name)
-    lw = N('ShaderNodeLayerWeight'); lw.inputs['Blend'].default_value = .22
-    fr = N('ShaderNodeMath'); fr.operation = 'MULTIPLY'; fr.inputs[1].default_value = .55 * shine; t.links.new(lw.outputs['Fresnel'], fr.inputs[0])
-    clear = N('ShaderNodeBsdfTransparent'); clear.inputs[0].default_value = (.975, .985, .98, 1)
-    gloss = N('ShaderNodeBsdfGlossy'); gloss.inputs['Roughness'].default_value = .015
-    mx = N('ShaderNodeMixShader'); t.links.new(fr.outputs[0], mx.inputs[0]); t.links.new(clear.outputs[0], mx.inputs[1]); t.links.new(gloss.outputs[0], mx.inputs[2])
-    t.links.new(mx.outputs[0], out.inputs['Surface']); return m
+    g = N('ShaderNodeBsdfGlass'); g.inputs['IOR'].default_value = ior; g.inputs['Roughness'].default_value = 0; g.inputs['Color'].default_value = (1, 1, 1, 1)
+    lp = N('ShaderNodeLightPath'); tr = N('ShaderNodeBsdfTransparent'); tr.inputs[0].default_value = (.97, .975, .97, 1); mx = N('ShaderNodeMixShader')
+    t.links.new(lp.outputs['Is Shadow Ray'], mx.inputs[0]); t.links.new(g.outputs[0], mx.inputs[1]); t.links.new(tr.outputs[0], mx.inputs[2]); t.links.new(mx.outputs[0], out.inputs['Surface'])
+    if absorb:
+        v = N('ShaderNodeVolumeAbsorption'); v.inputs['Color'].default_value = (*absorb[0], 1); v.inputs['Density'].default_value = absorb[1]
+        t.links.new(v.outputs[0], out.inputs['Volume'])
+    return m
 
-def drink(name, colour, level):
-    """The cider as one body whose colour is set by depth, not by bending light: deep at the base,
-    paler under the surface, richer where the wall turns away, lit from within on the side away
-    from the sun. A little of the room shows through; shadow rays take on its colour."""
-    m, t, N, out = nodes(name)
-    base = Vector(srgb(colour))
-    tc = N('ShaderNodeTexCoord'); sp = N('ShaderNodeSeparateXYZ'); t.links.new(tc.outputs['Object'], sp.inputs[0])
-    def span(source, lo, hi):
-        r = N('ShaderNodeMapRange'); r.inputs[1].default_value = lo; r.inputs[2].default_value = hi; t.links.new(source, r.inputs[0]); return r.outputs[0]
-    ramp = N('ShaderNodeValToRGB'); e = ramp.color_ramp.elements
-    deep = Vector((base.x * .62, base.y * .48, base.z * .3)); pale = base.lerp(Vector((1, .80, .22)), .2)
-    e[0].position = 0; e[0].color = (*deep, 1); e[1].position = 1; e[1].color = (*pale, 1)
-    mid = ramp.color_ramp.elements.new(.55); mid.color = (*base, 1)
-    t.links.new(span(sp.outputs['Z'], .02, level), ramp.inputs[0])
-    lw = N('ShaderNodeLayerWeight'); lw.inputs['Blend'].default_value = .5
-    edge = N('ShaderNodeMix'); edge.data_type = 'RGBA'; edge.blend_type = 'MULTIPLY'
-    f = N('ShaderNodeMath'); f.operation = 'POWER'; f.inputs[1].default_value = 2.2; t.links.new(lw.outputs['Facing'], f.inputs[0]); t.links.new(f.outputs[0], edge.inputs[0])
-    t.links.new(ramp.outputs[0], edge.inputs[6]); edge.inputs[7].default_value = (.62, .42, .25, 1)
-    glow = N('ShaderNodeMapRange'); glow.inputs[1].default_value = -.07; glow.inputs[2].default_value = .07; glow.inputs[3].default_value = .78; glow.inputs[4].default_value = 1.28
-    t.links.new(sp.outputs['X'], glow.inputs[0])
-    core = N('ShaderNodeMapRange'); core.inputs[1].default_value = .0; core.inputs[2].default_value = .75; core.inputs[3].default_value = 1.14; core.inputs[4].default_value = .9
-    t.links.new(lw.outputs['Facing'], core.inputs[0])
-    power = N('ShaderNodeMath'); power.operation = 'MULTIPLY'; t.links.new(glow.outputs[0], power.inputs[0]); t.links.new(core.outputs[0], power.inputs[1])
-    dim = N('ShaderNodeMath'); dim.operation = 'MULTIPLY'; dim.inputs[1].default_value = .98; t.links.new(power.outputs[0], dim.inputs[0])
-    em = N('ShaderNodeEmission'); t.links.new(edge.outputs[2], em.inputs['Color']); t.links.new(dim.outputs[0], em.inputs['Strength'])
-    through = N('ShaderNodeBsdfTransparent'); through.inputs[0].default_value = (*base, 1)
-    body = N('ShaderNodeMixShader'); body.inputs[0].default_value = .16; t.links.new(em.outputs[0], body.inputs[1]); t.links.new(through.outputs[0], body.inputs[2])
-    lp = N('ShaderNodeLightPath'); shade = N('ShaderNodeBsdfTransparent'); shade.inputs[0].default_value = (*(min(1, c * .93 + .03) for c in base), 1)
-    mx = N('ShaderNodeMixShader'); t.links.new(lp.outputs['Is Shadow Ray'], mx.inputs[0]); t.links.new(body.outputs[0], mx.inputs[1]); t.links.new(shade.outputs[0], mx.inputs[2])
-    t.links.new(mx.outputs[0], out.inputs['Surface']); return m
+DENSITY, ACROSS = 22.0, .15
+def absorption(through):
+    """Absorption that leaves this share of red, green and blue after one width of the glass."""
+    return (tuple(max(0, 1 + math.log(max(v, .004)) / (DENSITY * ACROSS)) for v in through), DENSITY)
 
-def glowing(name, colour, strength, see=0.0):
-    m, t, N, out = nodes(name)
-    em = N('ShaderNodeEmission'); em.inputs[0].default_value = (*colour, 1); em.inputs[1].default_value = strength
-    tr = N('ShaderNodeBsdfTransparent'); mx = N('ShaderNodeMixShader'); mx.inputs[0].default_value = see
-    t.links.new(em.outputs[0], mx.inputs[1]); t.links.new(tr.outputs[0], mx.inputs[2]); t.links.new(mx.outputs[0], out.inputs['Surface']); return m
-
-wall_glass = thin_glass('wall')
-def bead(where, r, m):
-    return lathe('b', [(0, -r), (r * .75, -r * .65), (r, 0), (r * .75, r * .65), (0, r)], m, where, 10)
-def outer(z):  # radius of the tumbler at height z above its foot
+WALL = .0024
+PROFILE = [(.006, .0665), (.08, .0752), (.185, .0912), (.265, .1018)]
+def outer(z):
     for (z0, r0), (z1, r1) in zip(PROFILE, PROFILE[1:]):
         if z <= z1: return r0 + (r1 - r0) * (z - z0) / (z1 - z0)
     return PROFILE[-1][1]
-PROFILE = [(.022, .0665), (.08, .0752), (.185, .0912), (.265, .1018)]
+def inner(z): return outer(z) - WALL
+
+GLASS_IOR, DRINK_IOR = 1.5, 1.34
+glass_air = interface('glass', GLASS_IOR)
+glass_shell = glass_air
+air_bubble = interface('bubble', 1 / DRINK_IOR)
+foam = mat('foam', (.92, .88, .78), .25, Transmission_Weight=.6, IOR=1.2)
+
+def bead(where, r, m):
+    return lathe('b', [(0, -r), (r * .5, -r * .87), (r * .87, -r * .5), (r, 0), (r * .87, r * .5), (r * .5, r * .87), (0, r)], m, where, 12)
+
+card_light = nodes('card')
+m_, t_, N_, out_ = card_light
+em = N_('ShaderNodeEmission'); em.inputs[0].default_value = (1, .91, .76, 1); em.inputs[1].default_value = CARD
+t_.links.new(em.outputs[0], out_.inputs['Surface'])
+
 GLASSES = []
-for (name, col), (x, y) in zip(CIDERS, XS):
-    level = .19 + random.uniform(-.006, .006)
-    base = Vector(srgb(col))
-    parts = [
-        lathe('glass', [(outer(z), z) for z in (.022, .05, .08, .13, .185, .225, .265)], wall_glass, (x, y, BZ), 128),
-        lathe('lip', [(.1018, .265), (.1024, .2672), (.1016, .269), (.1004, .2674), (.1010, .265)], glass, (x, y, BZ), 128),
-        lathe('foot', [(0, 0), (.06, 0), (.0662, .006), (.0668, .02), (.0655, .022), (0, .022)], thin_glass('foot%s' % name, .45), (x, y, BZ), 128),
-    ]
-    R = lambda z: outer(z) - .0022
-    # light that has come down through the drink pools in the thick base
-    parts.append(lathe('pool', [(.050, .0075), (.060, .0095), (.0635, .012), (.060, .0135), (.050, .0115)], glowing('q' + name, base.lerp(Vector((1, .93, .72)), .55), 1.0, .45), (x, y, BZ), 128))
-    parts.append(lathe('heel', [(.0650, .0052), (.0668, .0068), (.0655, .0084), (.0645, .0068), (.0650, .0052)], glowing('h' + name, Vector((1, .97, .9)), .9, .2), (x, y, BZ), 128))
-    parts.append(lathe('liquid', [(0, .0235), (R(.025) - .003, .0235), (R(.03), .03)] + [(R(z), z) for z in (.055, .08, .12, .16)] + [(R(level), level)], drink('d' + name, col, level), (x, y, BZ), 128))
-    # the surface: a thin bright disc and the lit line where it meets the glass
-    parts.append(lathe('top', [(R(level), level), (R(level) * .6, level + .0004), (0, level + .0006)], glowing('s' + name, base.lerp(Vector((1, .84, .3)), .3), .72, .2), (x, y, BZ), 128))
-    r = R(level)
-    parts.append(lathe('line', [(r - .0004, level - .0016), (r + .0012, level), (r - .0004, level + .0016), (r - .002, level)], glowing('m' + name, base.lerp(Vector((1, .97, .82)), .72), 1.25), (x, y, BZ), 128))
-    pearl = glowing('p' + name, base.lerp(Vector((1, .96, .75)), .7), 1.15, .15)
-    for where, half, see in ((-2.30, .048, .82), (-2.12, .011, .7), (-.62, .015, .8)):  # the window, standing upright in the glass
-        vs = []; zs = [.045 + i * .0105 for i in range(21)]
-        for i, z in enumerate(zs):
-            w = half * min(1, math.sin(math.pi * (i + .5) / len(zs)) * 1.6)
-            vs += [(x + (outer(z) + .0004) * math.cos(where + d), y + (outer(z) + .0004) * math.sin(where + d), BZ + z) for d in (-w, w)]
-        parts.append(mesh('shine', vs, [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(len(zs) - 1)], glowing('g%s%d' % (name, int(half * 1000)), (1, .98, .94), 1.15, see), smooth=True))
-    for i in range(110):  # the collar of fine bubbles
-        a = random.uniform(0, 6.283); rr = r - .001 - random.random() ** 4 * .014
-        parts.append(bead((x + rr * math.cos(a), y + rr * math.sin(a), BZ + level + .0016), .0008 + random.random() ** 2 * .0016, pearl))
-    for stream in range(7):  # strings of bubbles rising along the front wall, broken and uneven, larger higher up
-        a = -2.7 + stream * .39 + random.uniform(-.16, .16); z = .035 + random.random() * .07; top = level - random.random() * .05
-        while z < top - .008:
-            a += random.uniform(-.07, .07); grow = (z - .03) / (level - .03)
-            if random.random() < .82:
-                parts.append(bead((x + (R(z) + .0009) * math.cos(a), y + (R(z) + .0009) * math.sin(a), BZ + z), (.0004 + grow * .0008) * random.uniform(.6, 1.5), pearl))
-            z += (.004 + grow * .007) * random.uniform(.5, 2.4)
-    for i in range(70):  # and a few clinging where they formed
-        a = random.uniform(-2.9, -.25); z = .032 + random.random() ** 2 * (level - .05)
-        parts.append(bead((x + (R(z) + .0008) * math.cos(a), y + (R(z) + .0008) * math.sin(a), BZ + z), .00035 + random.random() ** 3 * .0009, pearl))
+for (name, through), (x, y) in zip(CIDERS, XS):
+    level = .188 + random.uniform(-.005, .005)
+    floor = .024
+    # the glass: outside, lip, and the inside only where air touches it
+    shell = [(0, 0), (.058, 0), (.0645, .002)] + [(outer(z), z) for z in (.006, .03, .055, .08, .11, .14, .185, .225, .265)]
+    mid, half = (outer(.265) + inner(.265)) / 2, WALL / 2   # a fire-polished lip: a true half round
+    shell += [(mid + half * math.cos(t), .265 + half * 1.25 * math.sin(t)) for t in [math.pi * k / 10 for k in range(1, 10)]] + [(inner(z), z) for z in (.264, .235, .21, level)]
+    g = lathe('glass', shell, glass_air, (x, y, BZ), 160)
+    # the drink: one closed body. Its sides and floor meet glass, its top meets air, and it absorbs.
+    absorb = absorption(through)
+    sides = [(0, floor), (inner(floor) - .008, floor), (inner(floor) - .002, floor + .002)] + [(inner(z), z) for z in (floor + .008, .055, .08, .11, .14, .165, level)]
+    top = [(inner(level) - .0012, level + .0009), (inner(level) - .004, level + .0002), (inner(level) * .5, level), (0, level)]
+    liquid = lathe('liquid', sides + top, interface('side' + name, DRINK_IOR / GLASS_IOR, absorb), (x, y, BZ), 160)
+    liquid.data.materials.append(interface('top' + name, DRINK_IOR, absorb))
+    for p in liquid.data.polygons:
+        if p.index >= (len(sides) - 1) * 160: p.material_index = 1
+    parts = [g, liquid]
+    r = inner(level)
+    a = random.uniform(0, 6.28)
+    end = a + 6.28
+    while a < end:  # a thin ring of foam at the glass, broken in places
+        if random.random() < .12: a += random.uniform(.2, .5); continue
+        size = .001 + random.random() ** 2 * .0019
+        parts.append(bead((x + (r - size * .9) * math.cos(a), y + (r - size * .9) * math.sin(a), BZ + level + size * .25), size, foam))
+        a += size * 1.7 / r
+    for i in range(38):  # a few small bubbles of air against the wall, more of them low down
+        a = random.uniform(-3.0, -.15); z = floor + .006 + random.random() ** 1.5 * (level - floor - .02)
+        size = .00045 + random.random() ** 3 * .0014
+        parts.append(bead((x + (inner(z) - size - .0004) * math.cos(a), y + (inner(z) - size - .0004) * math.sin(a), BZ + z), size, air_bubble))
+    # the photographer's pale card, just behind: the camera never sees it, only light bent through the glass does
+    card = mesh('card', [(x - .108, y + .135, BZ - .03), (x + .108, y + .135, BZ - .03), (x + .108, y + .17, BZ + .31), (x - .108, y + .17, BZ + .31)], [(0, 1, 2, 3)], card_light[0])
+    card.visible_camera = card.visible_diffuse = card.visible_glossy = card.visible_shadow = card.visible_volume_scatter = False
+    parts.append(card)
     GLASSES.append({'name': name, 'x': x, 'y': y, 'parts': parts})
 
 # apples
