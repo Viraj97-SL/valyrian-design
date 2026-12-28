@@ -22,6 +22,8 @@ export function catalog() {
   })).sort((a, b) => rank(a.category) - rank(b.category) || a.title.localeCompare(b.title));
 }
 const PIECE_ORDER = ['AI', 'Button', '3D', 'Navigation', 'Card', 'Input', 'Loader', 'Text', 'Background', 'Call to action', 'Marquee', 'Bento', 'Content', 'Feedback', 'Map', 'Scroll', 'Gallery', 'Hero', 'Form', 'Footer', 'Empty state'];
+// Shown first on the front page; the rest wait behind "Show all". One good piece from each kind of job, strongest first.
+export const FRONT = ['hero-paint-room', 'sounding-line', 'checked-sources', 'stay-diary', 'turning-slats', 'fold-menu', 'taken-apart', 'run-timeline', 'dragon-egg', 'proof-search', 'light-table', 'lost-signpost', 'wax-seal', 'relief-map', 'hero-ferry-window', 'vinyl-player', 'wet-paint', 'perfume-bottle'];
 const pieceRank = (c) => (PIECE_ORDER.includes(c) ? PIECE_ORDER.indexOf(c) : PIECE_ORDER.length);
 export function pieces() {
   const dir = `${SKILLS}/design-pieces/assets`;
@@ -77,6 +79,8 @@ function finder(list, reels, whole, plots) {
 
 function home(list, reels, whole, plots, pages) {
   const kinds = ['All', ...new Set(list.map((p) => p.category))];
+  const front = FRONT.map((id) => list.find((p) => p.id === id)).filter(Boolean);
+  const shown = [...front, ...list.filter((p) => !front.includes(p))];
   return readFileSync(`${root}showcase/home.html`, 'utf8')
     .replaceAll('{{reels}}', reels.length).replaceAll('{{whole}}', whole.length)
     .replaceAll('{{pieces}}', list.length).replaceAll('{{pages}}', pages)
@@ -85,8 +89,8 @@ function home(list, reels, whole, plots, pages) {
     .replace('{{sites}}', whole.map((s) => `<a class="site" href="${s.path}/index.html"><img src="showcase/sites/${s.id}.webp" alt="" width="1440" height="900" loading="lazy"><b>${esc(s.title)}</b><span>${esc(s.idea)}</span></a>`).join('\n'))
     .replaceAll('{{plots}}', plots.length)
     .replace('{{index}}', () => JSON.stringify(finder(list, reels, whole, plots)).replaceAll('<', '\\u003c'))
-    .replace('{{charts}}', plots.map((c) => `<li><a href="${c.path}/index.html"><img src="${c.path}/still.webp" alt="" width="1200" height="900" loading="lazy"><b>${esc(c.title)}</b></a><p>${esc(c.question)}</p></li>`).join('\n'))
-    .replace('{{list}}', list.map((p) => `<li data-kind="${esc(p.category)}"><a href="${p.path}/index.html"><img src="${p.path}/still.webp" alt="" width="1200" height="900" loading="lazy"><b>${esc(p.title)}</b></a><p>${esc(p.what)}</p><p class="do">${esc(p.touch)}</p><div class="take"><button type="button" data-prompt="${p.path}/piece.json">Copy the prompt</button><button type="button" data-add="${p.id}">Copy the install command</button></div></li>`).join('\n'));
+    .replace('{{charts}}', plots.map((c, i) => `<li${i < 6 ? '' : ' class="more"'}><a href="${c.path}/index.html"><img src="${c.path}/still.webp" alt="" width="1200" height="900" loading="lazy"><b>${esc(c.title)}</b></a><p>${esc(c.question)}</p></li>`).join('\n'))
+    .replace('{{list}}', shown.map((p, i) => `<li${i < front.length ? '' : ' class="more"'} data-kind="${esc(p.category)}"><a href="${p.path}/index.html"><img src="${p.path}/still.webp" alt="" width="1200" height="900" loading="lazy"><b>${esc(p.title)}</b></a><p>${esc(p.what)}</p><p class="do">${esc(p.touch)}</p><div class="take"><button type="button" data-prompt="${p.path}/piece.json">Copy the prompt</button><button type="button" data-add="${p.id}">Copy the install command</button></div></li>`).join('\n'));
 }
 
 export function outputs() {

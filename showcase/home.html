@@ -73,6 +73,8 @@ ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(
 li a{display:block;text-decoration:none}li img{display:block;width:100%;height:auto}
 li b{display:block;font-size:1.9rem;margin:1rem 0 .5rem}li a:hover b{text-decoration:underline;text-decoration-thickness:1px}
 li .do{color:var(--ash);margin:.5rem 0 1rem}
+.few .more{display:none}.all{display:block;margin:3.5rem auto 0;min-height:56px;padding:0 2rem;font-weight:650;border-color:var(--bone)}.all:hover{background:var(--bone);color:var(--ink)}.all[hidden]{display:none}
+@media (max-width:700px){.pieces ul{grid-template-columns:1fr 1fr;gap:2.2rem 1rem}.pieces li b{font-size:1.3rem;margin:.75rem 0 .35rem}.pieces li p{font-size:.95rem;line-height:1.45;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}.pieces li .do,.pieces li .take{display:none}}
 #local{border:1px solid var(--line);padding:1rem 1.25rem;margin:1.75rem 0 0;max-width:44rem}
 footer{border-top:1px solid #2b2a28;padding:2.5rem var(--edge) 4rem;display:flex;flex-wrap:wrap;gap:1rem 2.5rem;color:var(--ash)}
 footer a{padding:.5rem 0}
@@ -125,17 +127,19 @@ footer a{padding:.5rem 0}
 </section>
 <section class="pieces charts" aria-labelledby="c">
 <h2 id="c">{{plots}} charts</h2>
-<ul>
+<ul id="cl">
 {{charts}}
 </ul>
+<button type="button" class="all" data-all="cl" hidden>Show all {{plots}} charts</button>
 </section>
 <section class="pieces" aria-labelledby="p">
 <h2 id="p">{{pieces}} pieces</h2>
 <p id="local" hidden>You opened this file directly, and browsers then block the 3D pieces. Run <code>npm start</code> in this folder and open the address it prints.</p>
 <div class="kinds" role="group" aria-label="Kind of piece">{{filter}}</div>
-<ul>
+<ul id="pl">
 {{list}}
 </ul>
+<button type="button" class="all" data-all="pl" hidden>Show all {{pieces}} pieces</button>
 </section>
 </main>
 <footer><a href="pages.html">{{pages}} flat page parts and layouts</a><a href="https://github.com/Viraj97-SL/valyrian-design">Source and handbook on GitHub</a><p style="padding:.5rem 0">Names and brands in the examples are invented.</p></footer>
@@ -197,6 +201,8 @@ const io=new IntersectionObserver((l)=>{for(const e of l){const c=by.get(e.targe
 cards.forEach((c)=>io.observe(c.el));addEventListener('scroll',wake,{passive:true});addEventListener('resize',()=>{for(const c of cards)if(c.el.contains(c.cv))size(c);wake()});
 }
 document.querySelector('#local').hidden = location.protocol !== 'file:';
+// A long list starts with its best few. Without JavaScript everything is shown.
+for (const b of document.querySelectorAll('.all')) { b.hidden = false; document.getElementById(b.dataset.all).classList.add('few'); }
 document.addEventListener('click', async (e) => {
   const b = e.target.closest('button');
   if (!b) return;
@@ -215,7 +221,14 @@ document.addEventListener('click', async (e) => {
     setTimeout(() => { b.textContent = 'Copy the install command'; }, 2000);
     return;
   }
+  if (b.dataset.all) {
+    const list = document.getElementById(b.dataset.all), next = list.querySelector('.more a');
+    list.classList.remove('few'); b.hidden = true; next?.focus({ preventScroll: true });
+    return;
+  }
   if (!b.closest('.kinds')) return;
+  const every = document.querySelector('[data-all=pl]'), all = b.textContent === 'All';
+  document.getElementById('pl').classList.toggle('few', all); every.hidden = !all;
   for (const o of b.parentElement.children) o.setAttribute('aria-pressed', o === b);
   for (const li of document.querySelectorAll('li[data-kind]')) li.hidden = b.textContent !== 'All' && li.dataset.kind !== b.textContent;
 });

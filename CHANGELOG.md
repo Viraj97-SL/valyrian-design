@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The front page starts with 18 pieces and six charts, with a button for the rest, and shows pieces two to a row on phones
+
 ## 0.11.0
 
 Heroes, forms, galleries, footers and scroll effects, three more websites and two more films. Ten films, 16 whole websites, 136 pieces and 21 charts in all.
