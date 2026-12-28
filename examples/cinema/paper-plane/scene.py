@@ -736,7 +736,7 @@ def frame(f, path):
     ro = (dist * .94, dist * .34, alt)
     s = np.array(sun)
     pano = SKY.panorama(ro, s, cover, cirrus, 384, 192)
-    under = step(.30 - p, 0, .12)                        # near the ground the lower half of the sky is land, not cloud
+    under = 1 - step(p, .335, .37)                       # near the ground the lower half of the sky is haze over land
     vv = np.linspace(1, -1, 192)[:, None, None]
     land = np.where(vv < 0, under * np.clip(-vv * 6, 0, 1), 0)
     pano = pano * (1 - land) + np.array((.07, .06, .065)) * land
@@ -758,7 +758,7 @@ def frame(f, path):
     az_ = np.arctan2(d[:, 1], d[:, 0]).reshape(H, W); el_ = np.arcsin(d[:, 2]).reshape(H, W)
     bars = .62 + .38 * streaks(az_, el_)[..., None]
     g_ = np.exp(-(ang / .016) ** 2) * 1.5 + np.exp(-ang / .030) * .55 + np.exp(-ang / .11) * .20
-    back = back + (g_ * bars * clear * np.clip(dz * 90 + .8, 0, 1)).astype(np.float32) * np.array((1.0, .62, .32), np.float32) * step(cirrus, 0, .5)
+    back = back + step(p, .48, .58) * (g_ * bars * clear * np.clip(dz * 90 + .8, 0, 1)).astype(np.float32) * np.array((1.0, .62, .32), np.float32) * step(cirrus, 0, .5)
     if under > 0:                                        # the hazy land below the first horizon
         k = under * np.clip(-dz * 30, 0, 1)
         haze = np.array((.36, .34, .43), np.float32)
@@ -779,7 +779,7 @@ def frame(f, path):
         px = px * (1 - gone) + bare.reshape(H, W, 4)[::-1] * gone; os.remove(path + '.exr')
     comp = back * (1 - px[..., 3:]) + px[..., :3]
     # ---- through the cloud: wisps behind the craft, and between us and it, streaming past as it flies
-    thick = track([(0, 0), (.255, 0), (.295, .35), (.336, .60), (.378, 1.7), (.41, .85), (.445, .55), (.495, 0), (1, 0)], p)
+    thick = track([(0, 0), (.235, 0), (.270, .18), (.305, .42), (.336, .62), (.362, .72), (.378, 1.25), (.395, .72), (.445, .55), (.495, 0), (1, 0)], p)
     if thick > 0:
         eye = np.array(cob.location, np.float64); reach = (Vector(cob.location) - target_now[0]).length
         flow = np.array((p * 17.0, p * 1.3, -p * .8))
@@ -790,8 +790,9 @@ def frame(f, path):
         mu = (dr @ s).reshape(H, W, 1)
         dz = dr[:, 2].reshape(H, W, 1)
         fog = np.array((.20, .21, .36), np.float32) + np.clip(dz + .45, 0, 1) * np.array((.22, .19, .18), np.float32)
-        fog = fog + np.clip(mu, 0, 1) ** 5 * np.array((1.25, .80, .46), np.float32)
-        k = min(1., thick * 2.2)
+        fog = fog + np.clip(mu, 0, 1) ** 5 * np.array((1.25, .80, .46), np.float32) * step(p, .34, .40)
+        fog = fog * (1 - step(p, .30, .36)) * np.array((.96, .98, 1.04), np.float32) + fog * step(p, .30, .36)
+        k = min(1., thick * 1.6) if p < .34 else min(1., thick * 2.2)
         back = back * (1 - k) + fog.astype(np.float32) * k
         near_a = sky.wisps(eye + flow, dr, .12, reach - .30, thick, s, SKY)
         far_a = sky.wisps(eye + flow, dr, reach + .45, reach + 4.0, thick * .45, s, SKY)
@@ -800,11 +801,16 @@ def frame(f, path):
         back2 = back * far_t + far_rgb
         comp = back2 * (1 - px[..., 3:]) + px[..., :3]
         near = blur4(near_a.reshape(H, W, 4), 2.2 * W / 1280)
+        white_mist = 1 - step(p, .32, .39)               # first the mist is white; the sun warms it higher up
+        lum = near[..., :3] @ np.array((.3, .55, .15), np.float32)
+        near[..., :3] = near[..., :3] * (1 - white_mist) + lum[..., None] * np.array((.97, .98, 1.05), np.float32) * white_mist
+        far_lum = back @ np.array((.3, .55, .15), np.float32)
         comp = comp * near[..., 3:] + near[..., :3]
-        white = track([(0, 0), (.34, 0), (.378, .55), (.425, 0), (1, 0)], p)
+        white = track([(0, 0), (.366, 0), (.378, .48), (.390, 0), (1, 0)], p)
         comp = comp * (1 - white) + np.array((1.30, 1.12, .98), np.float32) * white
     np.save(path + '.npy', comp.astype(np.float16))
-    np.save(path + '.meta.npy', np.array([track(EXPO, p), *sun_on_screen(R, lens, glow_dir)], np.float32))
+    glare = 1 - step(p, .19, .25) + step(p, .40, .48)
+    np.save(path + '.meta.npy', np.array([track(EXPO, p), *sun_on_screen(R, lens, glow_dir), glare], np.float32))
     print(f'frame {f}: {time.time() - t0:.1f}s', flush=True)
 
 def sun_on_screen(R, lens, sun):

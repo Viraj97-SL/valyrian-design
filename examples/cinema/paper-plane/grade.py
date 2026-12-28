@@ -16,14 +16,14 @@ def soft(a, r):
 
 def grade(path):
     a = np.load(path + '.npy').astype(np.float32); meta = np.load(path + '.meta.npy')
-    exposure, sx, sy = float(meta[0]), float(meta[1]), float(meta[2])
+    exposure, sx, sy, glare = (float(v) for v in meta)
     a = np.nan_to_num(a, posinf=30, neginf=0)
     h, w = a.shape[:2]; u = w / 1280 if w > h else h / 1280
     a = a + soft(np.maximum(a - 1.3, 0), 30 * u) * .22
     if -1 < sx < 2 and -1 < sy < 2:                       # the sun's own glare in the lens
         y, x = np.mgrid[0:h, 0:w].astype(np.float32)
         d = np.hypot(x - sx * w, y - sy * h) / max(w, h)
-        a = a + (np.exp(-d * 7)[..., None] * np.array((.16, .085, .040), np.float32)).astype(np.float32)
+        a = a + glare * (np.exp(-d * 7)[..., None] * np.array((.16, .085, .040), np.float32)).astype(np.float32)
     y = sky.tonemap(a, exposure)
     # keep shadows cool and highlights warm, gently
     lum = (y * (.2126, .7152, .0722)).sum(-1, keepdims=True)
