@@ -1,10 +1,10 @@
 ---
 name: design-pieces
-description: Single interactive parts for websites that look and move like real objects, including buttons, menus, cards, inputs, search, loaders, bento grids, marquees, timelines, maps and text effects, and a kit for AI products with a streaming chat answer, a message box with cost and context, sources a reader can check, an agent run timeline, an approval gate, a memory panel and blind comparison of two answers. Each has a live demo, source, a React wrapper and a ready prompt. Use this skill when the user wants one memorable component, a 3D or tactile button, card, loader or background, a WebGL object, a big menu, forgiving search, a timeline or map, or an interface for a chatbot, assistant, RAG or agent.
+description: Finished interactive parts for websites that look and move like real objects. Heroes, buttons, menus, cards, forms (dates, long lists, codes, uploads, payment card), search, picture galleries, before and after, scroll effects, page transitions, timelines, maps, footers, 404 and empty states, loaders, bento grids, marquees and text effects, plus a kit for AI products with a streaming chat answer, a message box with cost, checkable sources, an agent run timeline, an approval gate, a memory panel and blind comparison. Each has a live demo, source, a React wrapper and a ready prompt. Use this skill when the user wants a memorable or tactile component, a hero, gallery, form, footer or 404 page, something that moves on scroll, a 3D or WebGL object, or an interface for a chatbot, assistant, RAG or agent.
 license: MIT
 compatibility: Browser components using WebGL. Framework-free modules with React wrappers. Demos need a local web server.
 metadata:
-  version: "0.10.0"
+  version: "0.11.0"
 ---
 
 # Pieces

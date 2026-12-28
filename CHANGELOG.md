@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 0.11.0
+
+Heroes, forms, galleries, footers and scroll effects, three more websites and two more films. Ten films, 16 whole websites, 136 pieces and 21 charts in all.
+
+- The pieces skill names heroes, forms, galleries, footers, 404 pages and scroll effects in its description, so that it is chosen when someone asks for them
 - Tenth film: Blossom to honey, one drop of nectar that fills a comb, hangs from a spoon and coils into a jar, with a honey to choose by taste and a sum that turns a recipe's sugar into honey
 - A fifth first screen: four glasses of cider on a board, and the one you choose steps forward with its taste
 - Ninth film: Grain to city, a grain of quartz that melts, becomes a wafer and a circuit, and ends as a lit dome in a city at dusk, with a sum afterwards that shows what a model costs to run, line by line

@@ -19,7 +19,7 @@ const MIME = { webp: 'image/webp', woff2: 'font/woff2', bin: 'application/octet-
 const fetchId = (r) => `${['piece', 'chart', 'theme', 'site'].includes(r.kind) ? r.kind : 'example'}/${r.id}`;
 
 function createServer() {
-  const server = new McpServer({ name: 'valyrian-design', version: '0.10.0' });
+  const server = new McpServer({ name: 'valyrian-design', version: '0.11.0' });
 
   server.registerTool('search_design', {
     description: 'Search handbook chapters, charts, themes, page patterns, complete working pages, templates and rules. Returns ids for get_design and get_rule. Start with the id "direction" when designing something new.',
