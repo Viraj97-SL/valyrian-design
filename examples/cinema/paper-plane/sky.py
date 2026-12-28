@@ -263,6 +263,8 @@ def march(ro, dirs, tmax, sun, B, D, C, Wp, cover_bias, cirrus, pix, out):
                     ar, ag, ab = mix3(.075, .095, .19, .27, .34, .60, hh)
                     cr = sunl * 1.00 + ar; cg = sunl * .54 + ag; cb = sunl * .31 + ab
                     ext = d * 16. / (1. + max(0., t - 9.) * .09)
+                    # seen from below, the far deck breaks into crumbs: let it go into the haze
+                    ext *= 1. - min(1., max(0., (BOT - oz) / .4)) * min(1., max(0., (t - 10.) / 16.))
                     a = 1. - math.exp(-ext * step)
                     # aerial perspective
                     f = 1. - math.exp(-t * .026)
