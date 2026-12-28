@@ -4,7 +4,7 @@ description: Finished HTML emails that look designed and still hold up in mail p
 license: MIT
 compatibility: Node 22 or later, no packages. Preview pictures need Playwright with Chromium.
 metadata:
-  version: "0.11.0"
+  version: "0.12.0"
 ---
 
 # Email

@@ -2,7 +2,11 @@
 
 ## Unreleased
 
-- Eleventh film: Come and see the sea, a letter that folds into a plane, climbs through cloud and becomes the aircraft that takes you there, with an invitation of your own to write, fold, save or print
+## 0.12.0
+
+The eleventh film, and a front page that starts with the best. Eleven films, 16 whole websites, 136 pieces and 21 charts in all.
+
+- Eleventh film: Paper plane, a letter that folds into a plane, climbs through cloud and becomes the aircraft that takes you there, with an invitation of your own to write, fold, save or print
 - The front page starts with 18 pieces and six charts, with a button for the rest, and shows pieces two to a row on phones
 
 ## 0.11.0

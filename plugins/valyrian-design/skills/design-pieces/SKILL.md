@@ -4,7 +4,7 @@ description: Finished interactive parts for websites that look and move like rea
 license: MIT
 compatibility: Browser components using WebGL. Framework-free modules with React wrappers. Demos need a local web server.
 metadata:
-  version: "0.11.0"
+  version: "0.12.0"
 ---
 
 # Pieces
