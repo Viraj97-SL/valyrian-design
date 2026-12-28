@@ -140,6 +140,7 @@ KB is the piece's own files. Pieces marked three.js share one more file of about
 | `sample-book` | Gallery | Picture gallery you leaf through | 131 |  | yes |
 | `slide-drawer` | Gallery | Picture gallery you search and leaf through | 82 |  | yes |
 | `turning-slats` | Gallery | Before and after comparison | 140 |  | yes |
+| `hero-cider-flight` | Hero | First screen for a maker with a range to taste | 303 |  |  |
 | `hero-ferry-window` | Hero | First screen for a timetabled service | 621 |  |  |
 | `hero-joiner-bench` | Hero | First screen for a craft or trade with several services | 462 |  |  |
 | `hero-move-sentence` | Hero | First screen for a quoted service | 265 |  |  |

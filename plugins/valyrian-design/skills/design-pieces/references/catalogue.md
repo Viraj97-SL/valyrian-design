@@ -129,6 +129,7 @@ Read the rows for the few you are considering. Each folder also has `still.webp`
 | `sample-book` | Your pictures printed on the pinked leaves of a cloth swatch book with brass screws. Each leaf curls over as it turns and the picture bends with it. |
 | `slide-drawer` | Your pictures as mounted slides in an oak drawer on a window sill. The chosen one rises to the window and the light comes through it. |
 | `turning-slats` | Before and after on a row of wooden prisms in a walnut frame. Pull the brass handle and they turn in a wave, brass edges catching the light. |
+| `hero-cider-flight` | Four glasses of cider on an ash board in low sun, with apples. Choose a glass: it slides forward and its tasting notes appear large above it. |
 | `hero-ferry-window` | A saloon window in a painted cabin, with the sea, two islands and a lighthouse outside and a mug on the sill. Choose a sailing and the light outside and in slowly changes to that hour, while the boat gently rises and falls. |
 | `hero-joiner-bench` | A beech bench seen from above with a plane, mallet, chisel, try square and folding rule, and a drawing sheet for the words. Pick up a tool: it lifts off its shadow and the sheet shows the work it stands for. |
 | `hero-move-sentence` | A headline you finish: size of home, floor and month are chosen inside a huge sentence. The price, the crew, the stairs and a stack of cardboard boxes answer. |
