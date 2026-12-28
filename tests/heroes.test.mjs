@@ -3,7 +3,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { test } from 'node:test';
 
 const ASSETS = new URL('../plugins/valyrian-design/skills/design-pieces/assets/', import.meta.url);
-const IDS = ['hero-paint-room', 'hero-ferry-window', 'hero-move-sentence', 'hero-joiner-bench'];
+const IDS = ['hero-paint-room', 'hero-ferry-window', 'hero-cider-flight', 'hero-move-sentence', 'hero-joiner-bench'];
 const read = (path) => readFileSync(new URL(path, ASSETS), 'utf8');
 const load = (path) => import(new URL(path, ASSETS));
 
