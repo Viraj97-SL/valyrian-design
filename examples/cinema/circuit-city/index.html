@@ -1,0 +1,320 @@
+<!doctype html>
+<!-- valyrian: {"title":"Grain to city","use":"Scroll as one grain of sand becomes a crystal, a wafer, a circuit and then a city at dusk, then work out what a model costs to run, with every step of the sum shown.","poster":"frames/d/f119.webp"} -->
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grain to city</title>
+<meta name="description" content="Scroll as one grain of sand becomes a city, then work out what a model costs to run, step by step, with your own numbers.">
+<link rel="preload" as="font" href="fonts/familjengrotesk.woff2" type="font/woff2" crossorigin>
+<link rel="preload" as="image" href="frames/d/f000.webp" media="(min-aspect-ratio: 9/10)">
+<link rel="preload" as="image" href="frames/m/f000.webp" media="(max-aspect-ratio: 9/10)">
+<style>
+@font-face{font-family:Familjen;src:url(fonts/familjengrotesk.woff2) format("woff2");font-weight:400 700;font-display:swap}
+@font-face{font-family:Atkinson;src:url(fonts/atkinsonhyperlegiblenext.woff2) format("woff2");font-weight:200 800;font-display:swap}
+:root{--night:#0b0e14;--slate:#141a25;--line:#313a4d;--paper:#f4ecdc;--soft:#bcb5a7;--amber:#f2b14c;--edge:clamp(1rem,4.6vw,5rem)}
+*{box-sizing:border-box}
+html{background:var(--night)}
+body{margin:0;color:var(--paper);background:var(--night);font:400 clamp(1.0625rem,.35vw + .97rem,1.25rem)/1.55 Atkinson,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,ol,ul,dl,dd,fieldset,figure{margin:0;padding:0;border:0}
+h1,h2,h3{font-family:Familjen,system-ui,sans-serif;font-weight:600;line-height:1;letter-spacing:-.025em;text-wrap:balance;hyphens:manual}
+:focus-visible{outline:3px solid var(--amber);outline-offset:4px;border-radius:4px}
+.skip{position:fixed;left:-99rem;z-index:9;background:var(--paper);color:var(--night);padding:.8rem 1.2rem}.skip:focus{left:1rem;top:1rem}
+.top{position:absolute;inset:0 0 auto;z-index:4;display:flex;justify-content:space-between;align-items:center;gap:.5rem;padding:1rem var(--edge)}
+.top b,.top a{display:inline-flex;align-items:center;min-height:2.9rem;padding:0 1.1rem;border-radius:.6rem;background:rgb(9 12 18/.82);white-space:nowrap}
+.top b{font:700 1.3rem/1 Familjen,system-ui,sans-serif}
+.top a{color:var(--paper);text-decoration:none;font-weight:650;font-size:1rem}
+.top a:hover{background:var(--paper);color:var(--night)}
+
+/* The film: a tall section with one screen that stays put. How far you have scrolled is the time. */
+.film{position:relative;height:900svh}
+.stage{position:sticky;top:0;height:100svh;overflow:clip;background:var(--night)}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%}
+#air{pointer-events:none}
+.shade{position:absolute;inset:0 auto 0 0;width:62%;background:linear-gradient(to right,rgb(8 10 16/.88),rgb(8 10 16/.74) 55%,transparent);opacity:var(--s,1)}
+/* at the end the words sit in the sky, so the shade comes from above and leaves the city alone */
+.shade.sky{inset:0;width:auto;background:radial-gradient(70% 62% at 6% 8%,rgb(8 12 22/.88),rgb(8 12 22/.76) 55%,transparent);opacity:var(--e,0)}
+.say{position:absolute;left:var(--edge);top:52%;width:min(31rem,40vw);display:grid;gap:1.2rem;opacity:var(--o,0);transform:translate3d(0,calc(-50% + var(--y,0rem)),0);text-shadow:0 1px 14px rgb(5 8 14/.75)}
+.say:not(.on){visibility:hidden}.say.end:not(.on){visibility:visible;pointer-events:none}
+.say h1{font-size:clamp(3.2rem,6.6vw,7rem);line-height:.95}
+.say h2{font-size:clamp(2.4rem,4.6vw,5rem)}
+.say p{max-width:25rem}
+.say.end{top:5.6rem;width:min(44rem,56vw);gap:.8rem;transform:translate3d(0,var(--y,0rem),0)}
+.say.end h2{font-size:clamp(2.2rem,3.7vw,4.2rem)}
+.say.end div{display:flex;flex-wrap:wrap;gap:.7rem}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:3.2rem;padding:0 1.4rem;border-radius:.6rem;border:2px solid var(--amber);background:var(--amber);color:var(--night);font:700 1.0625rem Atkinson,system-ui,sans-serif;text-decoration:none;text-shadow:none;cursor:pointer;transition:background-color .2s,color .2s,border-color .2s}
+.btn:hover{background:var(--paper);border-color:var(--paper)}
+.btn.line{background:rgb(9 12 18/.80);color:var(--paper);border-color:var(--paper)}.btn.line:hover{background:var(--paper);color:var(--night)}
+.hint{position:absolute;left:var(--edge);bottom:clamp(1rem,4svh,2.5rem);font-size:1rem;padding:.4rem 1rem;border-radius:.6rem;background:rgb(9 12 18/.82);opacity:var(--h,1)}
+
+/* After the film: the estimator */
+.sum{padding:clamp(4rem,11vh,8rem) var(--edge)}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:1.2rem 4rem;margin-bottom:clamp(2rem,5vh,3.5rem)}
+.head h2{font-size:clamp(2.6rem,6vw,6rem)}
+.head p{max-width:30rem;color:var(--soft)}
+.bench{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(2rem,4vw,4.5rem);align-items:start}
+.presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;margin-bottom:2rem}
+.presets label{position:relative;display:flex;align-items:center;justify-content:center;text-align:center;min-height:3.5rem;padding:.5rem;border:2px solid var(--line);border-radius:.6rem;cursor:pointer;line-height:1.2;font-weight:650;font-size:1rem}
+.presets input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:inherit}
+.presets label:hover{border-color:var(--amber)}
+.presets label:has(:checked){background:var(--paper);border-color:var(--paper);color:var(--night)}
+.presets label:has(:focus-visible){outline:3px solid var(--amber);outline-offset:3px}
+legend{font:600 1.6rem/1.1 Familjen,system-ui,sans-serif;padding:0;margin-bottom:1rem}
+fieldset{min-width:0}
+fieldset+fieldset{margin-top:2rem}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:1rem}
+.field{display:grid;gap:.3rem;align-content:end;font-size:1rem}
+.field input,select{width:100%;min-height:3.1rem;padding:0 .8rem;border-radius:.6rem;border:2px solid #56627a;background:var(--slate);color:var(--paper);font:600 1.125rem Familjen,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.field input:hover,select:hover{border-color:var(--amber)}
+.field input[aria-invalid="true"]{border-color:#ff9a7a}
+.steps{background:var(--paper);color:#141a25;border-radius:1rem;padding:clamp(1.1rem,2.6vw,2.4rem);position:sticky;top:1rem}
+.steps :focus-visible{outline-color:#8a4a0c}
+.steps ol{list-style:none;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:1.8rem minmax(0,1fr);border-bottom:1px solid #cabfa6;padding:.75rem 0}
+.steps li::before{content:counter(s);font:700 1.1rem/1.5 Familjen,system-ui,sans-serif;color:#7a4208}
+.steps li b{display:block;font-weight:700}
+.steps li span{display:block;font:400 1.0625rem/1.45 Familjen,system-ui,sans-serif;color:#3d4454;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.total{padding-top:1.3rem;display:grid;gap:.3rem}
+.total strong{font:700 clamp(2.4rem,6vw,4.2rem)/1 Familjen,system-ui,sans-serif;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.total p{font:400 1.0625rem/1.45 Familjen,system-ui,sans-serif}
+.total .btn{justify-self:start;margin-top:.8rem;background:#141a25;border-color:#141a25;color:var(--paper)}
+.total .btn:hover{background:#7a4208;border-color:#7a4208}
+#said{min-height:1.5em;font-weight:700}
+.miss{margin-top:2.5rem;max-width:42rem;color:var(--soft)}
+footer{padding:2rem var(--edge) 2.5rem;color:var(--soft);font-size:1rem;border-top:1px solid var(--line)}
+footer p{max-width:44rem}
+.plain{display:none}
+
+@media (max-aspect-ratio:9/10){
+  /* phones: the picture keeps its subject in the lower two thirds, the words sit above it */
+  .say,.say.end{top:4.9rem;width:auto;right:var(--edge);gap:.6rem;transform:translate3d(0,var(--y,0rem),0)}
+  .say h1{font-size:clamp(2.6rem,min(12.5vw,7svh),6rem)}
+  .say h2,.say.end h2{font-size:clamp(2rem,min(9.4vw,5.4svh),4rem)}
+  .say p{line-height:1.45}
+  .shade,.shade.sky{inset:0 0 auto;width:auto;height:52svh;background:linear-gradient(to bottom,rgb(8 10 16/.92),rgb(8 10 16/.80) 58%,transparent)}
+  .say.end .btn{min-height:3rem;padding:0 1rem}
+  .hint{left:var(--edge);bottom:1rem}
+}
+@media (max-width:900px){.bench{grid-template-columns:minmax(0,1fr)}.steps{position:static}}
+@media (max-width:420px){.presets{grid-template-columns:minmax(0,1fr)}.top b{font-size:1.1rem;padding:0 .7rem}.top a{padding:0 .7rem;font-size:.9375rem}}
+@media (max-height:520px) and (min-aspect-ratio:9/10){.say,.say.end{top:4.6rem;transform:translate3d(0,var(--y,0rem),0);gap:.5rem}.say h1,.say h2,.say.end h2{font-size:2.1rem}.say p{font-size:1rem;line-height:1.35}}
+
+/* Scripts off, or motion turned off: the same story told in five still pictures. */
+.stills{display:none}
+.calm .film{height:auto}.calm .stage{position:static;height:auto;overflow:visible}
+.calm .stage>canvas,.calm .shade,.calm .hint,.calm #again{display:none}
+.calm .say{position:static;opacity:1;visibility:visible;transform:none;width:auto;max-width:44rem;padding:1.6rem var(--edge) 4rem}
+.calm .stills{display:block;width:100%;height:auto}
+.calm .top{position:static}
+</style>
+<script>
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+if(calm.matches)document.documentElement.className='calm';
+calm.addEventListener('change',()=>location.reload());
+</script>
+<noscript><style>
+.film{height:auto!important}.stage{position:static!important;height:auto!important;overflow:visible!important}
+.stage>canvas,.shade,.hint,#again,.presets,.fields,legend,.total .btn,#said{display:none!important}
+.say{position:static!important;opacity:1!important;visibility:visible!important;transform:none!important;width:auto!important;padding:1.6rem var(--edge) 4rem}
+.stills{display:block!important;width:100%;height:auto}
+.top{position:static!important}.bench{grid-template-columns:minmax(0,1fr)!important}.plain{display:block!important}.steps{position:static!important}
+</style></noscript>
+</head>
+<body>
+<a class="skip" href="#cost">Skip the film</a>
+<header class="top"><b>Grain to city</b><a href="#cost">Running costs</a></header>
+<main>
+<section class="film" id="film-section" aria-label="One grain of sand becomes a city">
+  <div class="stage">
+    <canvas id="film" role="img" aria-label="A grain of quartz lies on a dark bench. The bench melts around it, and a crystal is drawn up out of the melt with the grain on top. A slice comes off the crystal and tilts to show a grid of identical chips, the grain now a warm point at the middle. Close up it is a gold contact among blocks and copper lanes. The blocks rise into buildings, the lanes become lamp-lit streets, and the contact becomes the amber dome of a hall in a city at dusk, beside a river."></canvas>
+    <canvas id="air" aria-hidden="true"></canvas>
+    <div class="shade" aria-hidden="true"></div>
+    <div class="shade sky" aria-hidden="true"></div>
+
+    <picture class="stills"><source media="(max-aspect-ratio:9/10)" srcset="frames/m/f000.webp" width="576" height="1024"><img class="stills" src="frames/d/f000.webp" width="1280" height="720" alt="A grain of quartz, lit warm, on a dark bench"></picture>
+    <div class="say" data-in="-1" data-out=".06"><h1>A city from a grain</h1><p>Keep your eye on this grain of quartz. It is still there at the end.</p></div>
+    <picture class="stills"><source media="(max-aspect-ratio:9/10)" srcset="frames/m/f024.webp" width="576" height="1024"><img class="stills" src="frames/d/f024.webp" width="1280" height="720" alt="A silver crystal rising out of glowing melt with the grain on top" loading="lazy"></picture>
+    <div class="say" data-in=".20" data-out=".295"><h2>Melted, then drawn up</h2><p>One crystal comes slowly out of the melt, with the grain for its seed.</p></div>
+    <picture class="stills"><source media="(max-aspect-ratio:9/10)" srcset="frames/m/f047.webp" width="576" height="1024"><img class="stills" src="frames/d/f047.webp" width="1280" height="720" alt="A round wafer covered in identical chips, a warm point at its middle" loading="lazy"></picture>
+    <div class="say" data-in=".405" data-out=".495"><h2>One drawing, many times</h2><p>A slice tilts to the light. The same small plan repeats right across it.</p></div>
+    <picture class="stills"><source media="(max-aspect-ratio:9/10)" srcset="frames/m/f068.webp" width="576" height="1024"><img class="stills" src="frames/d/f068.webp" width="1280" height="720" alt="A gold contact in the middle of a chip, among dark blocks and copper lanes" loading="lazy"></picture>
+    <div class="say" data-in=".595" data-out=".675"><h2>Lanes about to be streets</h2><p>Blocks, copper lanes, one broad trace. Remember where they run.</p></div>
+    <picture class="stills"><source media="(max-aspect-ratio:9/10)" srcset="frames/m/f119.webp" width="576" height="1024"><img class="stills" src="frames/d/f119.webp" width="1280" height="720" alt="A city at dusk with a river, lamp-lit streets and the amber dome of a hall" loading="lazy"></picture>
+    <div class="say end" data-in=".93" data-out="2"><h2>Same plan, lit at dusk</h2><p>What does it cost to keep a model running in it? Work it out.</p><div><a class="btn" href="#cost">Work out the cost</a><button class="btn line" type="button" id="again">Watch again</button></div></div>
+    <p class="hint" aria-hidden="true">Scroll slowly</p>
+  </div>
+</section>
+
+<section class="sum" id="cost" aria-labelledby="cost-h">
+  <div class="head"><h2 id="cost-h">What will it cost to run?</h2><p>Put in your own numbers and follow the sum line by line. The starting figures are samples, not any provider's prices.</p></div>
+  <form class="bench" id="bench" novalidate>
+    <div>
+      <fieldset><legend>Start from a sample job</legend>
+        <div class="presets">
+          <label><input type="radio" name="preset" value="0" checked>Support assistant</label>
+          <label><input type="radio" name="preset" value="1">Document reader</label>
+          <label><input type="radio" name="preset" value="2">Coding helper</label>
+        </div>
+      </fieldset>
+      <fieldset><legend>Traffic</legend><div class="fields">
+        <label class="field">Requests a day<input name="perDay" type="number" inputmode="numeric" min="0" step="any" value="2000"></label>
+        <label class="field">Days a month<input name="days" type="number" inputmode="numeric" min="1" max="31" step="any" value="30"></label>
+        <label class="field">Retried, per cent<input name="retry" type="number" inputmode="decimal" min="0" max="100" step="any" value="3"></label>
+      </div></fieldset>
+      <fieldset><legend>Size of one request</legend><div class="fields">
+        <label class="field">Input tokens<input name="inTokens" type="number" inputmode="numeric" min="0" step="any" value="1800"></label>
+        <label class="field">Output tokens<input name="outTokens" type="number" inputmode="numeric" min="0" step="any" value="350"></label>
+        <label class="field">Input read from cache, per cent<input name="cached" type="number" inputmode="decimal" min="0" max="100" step="any" value="60"></label>
+      </div></fieldset>
+      <fieldset><legend>Your prices, per million tokens</legend><div class="fields">
+        <label class="field">Currency<select name="currency"><option value="GBP">Pounds (£)</option><option value="EUR">Euros (€)</option><option value="USD">US dollars ($)</option></select></label>
+        <label class="field">Input<input name="priceIn" type="number" inputmode="decimal" min="0" step="any" value="1"></label>
+        <label class="field">Cached input<input name="priceCached" type="number" inputmode="decimal" min="0" step="any" value="0.1"></label>
+        <label class="field">Output<input name="priceOut" type="number" inputmode="decimal" min="0" step="any" value="4"></label>
+      </div></fieldset>
+    </div>
+    <div class="steps">
+      <p class="plain">A worked example with sample numbers. Turn scripts on to use your own.</p>
+      <ol id="steps">
+        <li><div><b>Calls in a month</b><span>2,000 a day × 30 days × 1.03 for retries = 61,800</span></div></li>
+        <li><div><b>Input tokens</b><span>61,800 calls × 1,800 = 111,240,000</span></div></li>
+        <li><div><b>Split by the cache</b><span>60% cached = 66,744,000. The rest, 44,496,000, is read fresh.</span></div></li>
+        <li><div><b>Fresh input</b><span>44,496,000 ÷ 1,000,000 × £1.00 = £44.50</span></div></li>
+        <li><div><b>Cached input</b><span>66,744,000 ÷ 1,000,000 × £0.10 = £6.67</span></div></li>
+        <li><div><b>Output</b><span>61,800 calls × 350 = 21,630,000. ÷ 1,000,000 × £4.00 = £86.52</span></div></li>
+      </ol>
+      <div class="total">
+        <p>Each month, fresh plus cached plus output</p>
+        <strong id="month">£137.69</strong>
+        <p id="rest">£1,652.28 a year. £0.0023 for each request asked for.</p>
+        <button class="btn" type="button" id="copy">Copy the sum</button>
+        <p id="said" role="status"></p>
+      </div>
+    </div>
+  </form>
+  <p class="miss">The sum leaves out what a price list does not show: writing to the cache, tools and search charged per call, storage, evaluation runs, and the people who look after it. Check your provider's current prices and terms before you rely on a figure.</p>
+</section>
+</main>
+<footer><p>The film is a story told in pictures, not a diagram of how chips are made. Every picture was rendered in Blender from the scene file beside this page. Nothing you type here is sent or stored.</p></footer>
+
+<script src="estimate.js"></script>
+<script>
+'use strict';
+const $=s=>document.querySelector(s);
+/* ---------- the estimator ---------- */
+const PRESETS=[
+ {perDay:2000,retry:3,inTokens:1800,outTokens:350,cached:60},
+ {perDay:300,retry:2,inTokens:24000,outTokens:900,cached:10},
+ {perDay:1200,retry:5,inTokens:12000,outTokens:1500,cached:80}];
+const form=$('#bench');
+/* past a billion million the digits stop helping, so say it in words */
+const big=n=>Math.abs(n)>=1e12?{notation:'compact',compactDisplay:'long',minimumFractionDigits:0,maximumFractionDigits:1}:null;
+const count=n=>new Intl.NumberFormat('en-GB',big(n)||{maximumFractionDigits:0}).format(n);
+const plain=n=>new Intl.NumberFormat('en-GB',{maximumFractionDigits:4}).format(n);
+function read(){
+ const v={};for(const k in Estimate.FIELDS){const t=form.elements[k].value.trim();v[k]=t===''?NaN:Number(t)}return v;
+}
+function sum(){
+ const v=read(),bad=Estimate.invalid(v),code=form.elements.currency.value;
+ for(const k in Estimate.FIELDS)form.elements[k].setAttribute('aria-invalid',String(bad.includes(k)));
+ $('#said').textContent='';$('#copy').disabled=bad.length>0;
+ if(bad.length){
+  const names=bad.map(k=>form.elements[k].parentElement.firstChild.textContent.trim());
+  $('#steps').innerHTML='';$('#month').textContent='No total yet';$('#rest').textContent=`Check: ${names.join(', ')}.`;return;
+ }
+ const money=(n,d=2)=>new Intl.NumberFormat('en-GB',{style:'currency',currency:code,...(big(n)||{minimumFractionDigits:d,maximumFractionDigits:d})}).format(n);
+ const price=n=>new Intl.NumberFormat('en-GB',{style:'currency',currency:code,maximumFractionDigits:4}).format(n);
+ const r=Estimate.estimate(v);
+ const rows=[
+  ['Calls in a month',`${plain(v.perDay)} a day × ${plain(v.days)} days × ${plain(1+v.retry/100)} for retries = ${count(r.calls)}`],
+  ['Input tokens',`${count(r.calls)} calls × ${plain(v.inTokens)} = ${count(r.input)}`],
+  ['Split by the cache',`${plain(v.cached)}% cached = ${count(r.cached)}. The rest, ${count(r.fresh)}, is read fresh.`],
+  ['Fresh input',`${count(r.fresh)} ÷ 1,000,000 × ${price(v.priceIn)} = ${money(r.costFresh)}`],
+  ['Cached input',`${count(r.cached)} ÷ 1,000,000 × ${price(v.priceCached)} = ${money(r.costCached)}`],
+  ['Output',`${count(r.calls)} calls × ${plain(v.outTokens)} = ${count(r.output)}. ÷ 1,000,000 × ${price(v.priceOut)} = ${money(r.costOutput)}`]];
+ $('#steps').innerHTML=rows.map(([a,b])=>`<li><div><b>${a}</b><span>${b}</span></div></li>`).join('');
+ $('#month').textContent=money(r.month);
+ $('#rest').textContent=`${money(r.year)} a year. ${money(r.each,4)} for each request asked for.`;
+}
+form.addEventListener('input',e=>{
+ if(e.target.name==='preset')for(const[k,n]of Object.entries(PRESETS[+e.target.value]))form.elements[k].value=n;
+ else if(e.target.name in PRESETS[0])form.querySelectorAll('[name=preset]').forEach(r=>r.checked=false);
+ sum();
+});
+form.addEventListener('submit',e=>e.preventDefault());
+$('#copy').addEventListener('click',async()=>{
+ const text=[...document.querySelectorAll('#steps li div')].map((li,i)=>`${i+1}. ${li.firstChild.textContent}: ${li.lastChild.textContent}`).concat(`Each month: ${$('#month').textContent}. ${$('#rest').textContent}`).join('\n');
+ try{await navigator.clipboard.writeText(text);$('#said').textContent='Copied.'}
+ catch{$('#said').textContent='Your browser did not allow copying. Select the lines and copy them.'}
+});
+sum();
+
+/* ---------- the film ---------- */
+if(!calm.matches){
+const sec=$('#film-section'),cv=$('#film'),cx=cv.getContext('2d'),air=$('#air'),ax=air.getContext('2d'),N=120,root=document.documentElement.style;
+const tall=matchMedia('(max-aspect-ratio:9/10)'),SETS={},beats=[...document.querySelectorAll('.say')].map(el=>({el,a:+el.dataset.in,b:+el.dataset.out,o:0}));
+/* scroll to film time: flat where there is something to read, steep between. The change into a city gets the longest run. */
+const BEATS=[[0,0],[.06,.02],[.20,.19],[.295,.215],[.405,.385],[.495,.41],[.595,.565],[.675,.59],[.92,.985],[.95,1],[1,1]];
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),smooth=t=>{t=clamp(t);return t*t*(3-2*t)};
+const time=p=>{let i=1;while(i<BEATS.length-1&&p>BEATS[i][0])i++;const a=BEATS[i-1],b=BEATS[i];return a[1]+(b[1]-a[1])*clamp((p-a[0])/(b[0]-a[0]))};
+/* the first and last pictures, then every 32nd, 16th, 8th and so on, six at a time */
+function load(dir){
+ if(SETS[dir])return SETS[dir];
+ const S=SETS[dir]={img:[],ok:[]},order=[0,N-1];for(let s=32;s>=1;s/=2)for(let i=0;i<N;i+=s)if(!order.includes(i))order.push(i);
+ let n=0;const next=()=>{if(n>=order.length)return;const i=order[n++],im=new Image();S.img[i]=im;im.onload=()=>{S.ok[i]=true;dirty=true;next()};im.onerror=next;im.src=`frames/${dir}/f${String(i).padStart(3,'0')}.webp`};
+ for(let k=0;k<6;k++)next();return S;
+}
+let W=0,H=0,set,cur=0,shown=-1,dirty=true,last=0,speed=0,seen=true,running=false;
+function size(){
+ const r=Math.min(devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;
+ for(const c of[cv,air]){c.width=W*r;c.height=H*r;c.getContext('2d').setTransform(r,0,0,r,0,0)}
+ set=load(tall.matches?'m':'d');dirty=true;
+}
+const near=i=>{for(let d=0;d<N;d++){if(set.ok[i-d])return i-d;if(set.ok[i+d])return i+d}return -1};
+function draw(i){
+ const im=set.img[i],k=Math.max(W/im.width,H/im.height),w=im.width*k,h=im.height*k;
+ cx.drawImage(im,(W-w)*(tall.matches?.5:.25),(H-h)*(tall.matches?.8:.5),w,h);
+}
+/* the one live thing: sparks above the melt, a little dust elsewhere. Both part around the pointer. */
+const G=Array.from({length:innerWidth<700?46:90},()=>({x:Math.random(),y:Math.random(),z:Math.random()}));
+let px=-999,py=-999;
+addEventListener('pointermove',e=>{px=e.clientX;py=e.clientY},{passive:true});
+document.addEventListener('pointerleave',()=>{px=py=-999});
+function motes(t,dt){
+ ax.clearRect(0,0,W,H);
+ const hot=smooth((t-.05)/.07)*(1-smooth((t-.22)/.08)),dust=.5*(1-smooth((t-.55)/.15));
+ if(hot+dust<.01)return;
+ for(const g of G){
+  g.y-=(.008+hot*.09*(.3+g.z))*dt+speed*g.z*dt*.08;g.x+=Math.sin(g.y*11+g.z*30)*.012*dt;
+  g.y=(g.y+1)%1;g.x=(g.x+1)%1;
+  let x=g.x*W,y=g.y*H;const dx=x-px,dy=y-py,d=Math.hypot(dx,dy);if(d<130&&d>0){const f=(1-d/130)**2*55;x+=dx/d*f;y+=dy/d*f}
+  const spark=g.z<hot,a=spark?hot*(.25+.6*g.z)*clamp(g.y*2.2-.3):dust*(.10+.22*g.z);
+  ax.fillStyle=spark?`rgba(255,${120+g.z*100|0},40,${a})`:`rgba(255,236,208,${a})`;
+  ax.beginPath();ax.arc(x,y,.5+g.z*g.z*1.5,0,6.3);ax.fill();
+ }
+}
+function tick(now){
+ if(!seen){running=false;return}
+ const dt=Math.min(.05,(now-last)/1000||.016);last=now;
+ const box=sec.getBoundingClientRect(),want=clamp(-box.top/(box.height-H)),old=cur;
+ cur+=(want-cur)*(1-Math.exp(-dt*9));if(Math.abs(want-cur)<.0004)cur=want;
+ speed+=((cur-old)/dt*6-speed)*.1;
+ const t=time(cur),i=Math.round(t*(N-1));
+ if(dirty||i!==shown){const a=near(i);if(a>=0){draw(a);shown=a===i?i:-1;dirty=false}}
+ let most=0,end=0;
+ for(const b of beats){const o=Math.min(smooth((cur-b.a)/.025),1-smooth((cur-b.b)/.025));if(b.b>1)end=o;else most=Math.max(most,o);
+  if(o!==b.o){b.o=o;b.el.classList.toggle('on',o>.01);b.el.style.setProperty('--o',o.toFixed(3));b.el.style.setProperty('--y',((1-o)*(cur>b.b?-1.4:1.4)).toFixed(2)+'rem')}}
+ root.setProperty('--s',most.toFixed(3));root.setProperty('--e',end.toFixed(3));
+ root.setProperty('--h',(1-smooth(cur/.05)).toFixed(3));
+ motes(t,dt);requestAnimationFrame(tick);
+}
+function start(){if(!running&&seen){running=true;last=performance.now();requestAnimationFrame(tick)}}
+new IntersectionObserver(e=>{seen=e[0].isIntersecting;start()}).observe(sec);
+/* Tabbing into a button at the end of the film must bring it into view. */
+sec.addEventListener('focusin',()=>{if(cur<.95)scrollTo(0,sec.offsetTop+sec.offsetHeight-innerHeight)});
+$('#again').addEventListener('click',()=>scrollTo({top:0,behavior:'smooth'}));
+addEventListener('resize',size);size();start();
+}
+</script>
+</body>
+</html>
