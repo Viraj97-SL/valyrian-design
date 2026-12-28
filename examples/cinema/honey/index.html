@@ -34,6 +34,7 @@ p{text-wrap:pretty}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%}
 #air{pointer-events:none}
 .shade{position:absolute;inset:0 auto 0 0;width:56%;background:linear-gradient(to right,rgb(9 31 28/.92),rgb(9 31 28/.76) 55%,transparent);opacity:var(--s,1)}
+#film-section .shade{opacity:var(--s,.8)}
 .say{position:absolute;left:var(--edge);top:52%;width:min(30rem,40vw);display:grid;gap:1.2rem;opacity:var(--o,0);transform:translate3d(0,calc(-50% + var(--y,0rem)),0);text-shadow:0 1px 12px rgb(6 22 20/.7)}
 .say:not(.on){visibility:hidden}.say.end:not(.on){visibility:visible;pointer-events:none}
 .say h1{font-size:clamp(3rem,6vw,6.5rem)}
@@ -154,7 +155,7 @@ calm.addEventListener('change',()=>location.reload());
     <canvas id="air" aria-hidden="true"></canvas>
     <div class="shade" aria-hidden="true"></div>
     <picture class="stills"><source media="(max-aspect-ratio:9/10)" srcset="frames/m/f000.webp" width="576" height="1024"><img class="stills" src="frames/d/f000.webp" width="1280" height="720" alt="A white blossom with a drop of nectar hanging from a petal"></picture>
-    <div class="say" data-in="-1" data-out=".065"><h1>It starts in a blossom</h1><p>Thornfold is an invented honey house. Scroll, and follow one drop of nectar to a jar on the table.</p></div>
+    <div class="say" data-in="-1" data-out=".065" data-shade=".8"><h1>It starts in a blossom</h1><p>Thornfold is an invented honey house. Scroll, and follow one drop of nectar to a jar on the table.</p></div>
     <picture class="stills"><source media="(max-aspect-ratio:9/10)" srcset="frames/m/f053.webp" width="576" height="1024"><img class="stills" src="frames/d/f053.webp" width="1280" height="720" alt="A slab of wax comb on a saucer, its cells filled with honey" loading="lazy"></picture>
     <div class="say" data-in=".315" data-out=".425"><h2>Cell by cell</h2><p>The wax rises around the first drop. Then each cell fills to the brim.</p></div>
     <picture class="stills"><source media="(max-aspect-ratio:9/10)" srcset="frames/m/f080.webp" width="576" height="1024"><img class="stills" src="frames/d/f080.webp" width="1280" height="720" alt="A spoon lifts out of the comb with a long thread of honey below it" loading="lazy"></picture>
@@ -262,7 +263,7 @@ swap();
 /* ---------- the film ---------- */
 if(!calm.matches){
 const sec=$('#film-section'),cv=$('#film'),cx=cv.getContext('2d'),air=$('#air'),ax=air.getContext('2d'),N=120,root=document.documentElement.style;
-const tall=matchMedia('(max-aspect-ratio:9/10)'),SETS={},beats=[...document.querySelectorAll('.say')].map(el=>({el,a:+el.dataset.in,b:+el.dataset.out,o:0}));
+const tall=matchMedia('(max-aspect-ratio:9/10)'),SETS={},beats=[...document.querySelectorAll('.say')].map(el=>({el,a:+el.dataset.in,b:+el.dataset.out,k:+(el.dataset.shade||1),o:0}));
 /* scroll to film time: flat where there is something to read or watch, steep between */
 const BEATS=[[0,0],[.06,.02],[.31,.43],[.43,.47],[.54,.66],[.65,.69],[.77,.85],[.84,.89],[.95,1],[1,1]];
 const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),smooth=t=>{t=clamp(t);return t*t*(3-2*t)};
@@ -308,7 +309,7 @@ function tick(now){
  const t=time(cur),i=Math.round(t*(N-1));
  if(dirty||i!==shown){const a=near(i);if(a>=0){draw(a);shown=a===i?i:-1;dirty=false}}
  let most=0;
- for(const b of beats){const o=Math.min(smooth((cur-b.a)/.025),1-smooth((cur-b.b)/.025));most=Math.max(most,o);
+ for(const b of beats){const o=Math.min(smooth((cur-b.a)/.025),1-smooth((cur-b.b)/.025));most=Math.max(most,o*b.k);
   if(o!==b.o){b.o=o;b.el.classList.toggle('on',o>.01);b.el.style.setProperty('--o',o.toFixed(3));b.el.style.setProperty('--y',((1-o)*(cur>b.b?-1.4:1.4)).toFixed(2)+'rem')}}
  root.setProperty('--s',most.toFixed(3));
  root.setProperty('--h',(1-smooth(cur/.04)).toFixed(3));
