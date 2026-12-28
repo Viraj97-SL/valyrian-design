@@ -758,7 +758,7 @@ def frame(f, path):
     az_ = np.arctan2(d[:, 1], d[:, 0]).reshape(H, W); el_ = np.arcsin(d[:, 2]).reshape(H, W)
     bars = .62 + .38 * streaks(az_, el_)[..., None]
     g_ = np.exp(-(ang / .016) ** 2) * 1.5 + np.exp(-ang / .030) * .55 + np.exp(-ang / .11) * .20
-    back = back + step(p, .48, .58) * (g_ * bars * clear * np.clip(dz * 90 + .8, 0, 1)).astype(np.float32) * np.array((1.0, .62, .32), np.float32) * step(cirrus, 0, .5)
+    back = back + step(p, .48, .58) * (g_ * bars * clear * np.clip(dz * 260 + .4, 0, 1)).astype(np.float32) * np.array((1.0, .62, .32), np.float32) * step(cirrus, 0, .5)
     if under > 0:                                        # the hazy land below the first horizon
         k = under * np.clip(-dz * 30, 0, 1)
         haze = np.array((.36, .34, .43), np.float32)
