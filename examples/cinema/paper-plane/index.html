@@ -1,0 +1,389 @@
+<!doctype html>
+<!-- valyrian: {"title":"Paper plane","use":"Scroll as a handwritten page leaves a window and unfolds into an aircraft above the clouds, then compare mornings by price and hours and write your own invitation, which folds into a paper plane.","poster":"frames/d/f119.webp"} -->
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tidepost, a letter that becomes a flight</title>
+<meta name="description" content="Scroll as a written page leaves a window and becomes an aircraft above the clouds, then write an invitation of your own. An invented travel service. All fares and times are sample data.">
+<link rel="preload" as="font" href="fonts/familjengrotesk.woff2" type="font/woff2" crossorigin>
+<link rel="preload" as="image" href="frames/d/f000.webp" media="(min-aspect-ratio: 9/10)">
+<link rel="preload" as="image" href="frames/m/f000.webp" media="(max-aspect-ratio: 9/10)">
+<style>
+@font-face{font-family:Familjen;src:url(fonts/familjengrotesk.woff2) format("woff2");font-weight:400 700;font-display:swap}
+@font-face{font-family:Caveat;src:url(fonts/caveat.woff2) format("woff2");font-weight:400 700;font-display:swap}
+:root{--sky:#eef0f6;--paper:#fbf8f1;--ink:#141f45;--soft:#47506e;--rule:#c5c9da;--sea:#1f4a7c;--dawn:#8a3d12;--edge:clamp(1rem,5vw,5.5rem)}
+*{box-sizing:border-box}
+html{background:var(--sky)}
+body{margin:0;color:var(--ink);background:var(--sky);font:400 1.125rem/1.55 Familjen,system-ui,sans-serif;-webkit-font-smoothing:antialiased;hyphenate-limit-chars:14 6 6}
+h1,h2,h3,p,ul,ol,dl,dd,fieldset,figure{margin:0;padding:0;border:0}
+h1,h2,h3{font-weight:600;line-height:1.04;letter-spacing:-.022em;text-wrap:balance;hyphens:manual}
+:focus-visible{outline:3px solid var(--dawn);outline-offset:3px}
+.skip{position:fixed;left:-99rem;z-index:9;background:var(--ink);color:var(--paper);padding:.8rem 1.2rem}.skip:focus{left:1rem;top:1rem}
+.top{position:absolute;inset:0 0 auto;z-index:4;display:flex;justify-content:space-between;align-items:center;gap:.75rem;padding:1rem var(--edge)}
+.top b,.top a{display:inline-flex;align-items:center;min-height:2.75rem;padding:0 1.1rem;border-radius:99px;background:var(--paper);box-shadow:0 2px 12px rgb(20 31 69/.24);white-space:nowrap}
+.top b{font-size:1.2rem;font-weight:700}
+.top a{color:var(--ink);font-size:1rem;font-weight:600;text-decoration:none}
+.top a:hover{background:var(--ink);color:var(--paper)}
+
+/* The film: a tall section with one screen that stays put. How far you have scrolled is the time. */
+.film{position:relative;height:860svh}
+.stage{position:sticky;top:0;height:100svh;overflow:clip;background:#8d88a2}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%}
+.say{position:absolute;left:var(--edge);bottom:clamp(1rem,7svh,4.5rem);width:min(27rem,calc(100% - 2*var(--edge)));display:grid;gap:.7rem;justify-items:start;padding:clamp(1.1rem,2.2vw,1.8rem);background:var(--paper);border-left:6px solid var(--ink);box-shadow:0 16px 40px rgb(14 20 48/.3);opacity:var(--o,0);transform:translateY(var(--y,0))}
+.say:not(.on){visibility:hidden}
+.say h1,.say h2{font-size:clamp(2rem,3.5vw,3.3rem)}
+/* the last picture leaves a calm, bright sky on the left: the words sit straight on it */
+.say.end{bottom:auto;top:clamp(5rem,14svh,9rem);width:min(29rem,33vw);padding:0;background:none;border:0;box-shadow:none;text-shadow:0 0 18px rgb(255 248 236/.9),0 0 4px rgb(255 248 236/.9)}
+.say.end:not(.on){visibility:visible;pointer-events:none}
+.say.end h2{font-size:clamp(2.3rem,4vw,4.2rem)}
+.row{display:flex;flex-wrap:wrap;gap:.7rem}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:3rem;padding:0 1.35rem;border:2px solid var(--ink);border-radius:99px;background:var(--ink);color:var(--paper);font:600 1rem Familjen,system-ui,sans-serif;text-decoration:none;text-shadow:none;cursor:pointer}
+.btn:hover{background:var(--sea);border-color:var(--sea);color:var(--paper)}
+.btn.line{background:var(--paper);color:var(--ink)}.btn.line:hover{background:#e6e3d8;border-color:var(--ink);color:var(--ink)}
+.btn:disabled{background:#d7d9e3;border-color:#d7d9e3;color:#4a5270;cursor:default}
+.hint{position:absolute;right:var(--edge);bottom:1rem;padding:.3rem .8rem;border-radius:99px;background:var(--paper);font-size:.875rem;opacity:var(--h,1)}
+
+/* After the film */
+.part{padding:clamp(3.5rem,10vh,7rem) var(--edge)}
+.part h2{font-size:clamp(2.3rem,4.6vw,4.2rem);margin-bottom:.8rem}
+.lead{max-width:36rem;color:var(--soft);margin-bottom:clamp(1.8rem,4vh,3rem)}
+.sample{display:inline-block;padding:.1rem .6rem;border:2px solid var(--dawn);color:var(--dawn);font-size:.875rem;font-weight:700;margin-bottom:1rem}
+fieldset{min-width:0;margin-bottom:1.8rem}
+legend{padding:0;margin-bottom:.7rem;font-size:1.25rem;font-weight:700}
+.places{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem;max-width:44rem}
+.seats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.6rem;max-width:44rem}
+.pick{position:relative;display:grid;align-content:center;min-height:3.5rem;padding:.55rem .8rem;border:1.5px solid #6f7696;border-radius:.7rem;background:var(--paper);font-size:1rem;font-weight:600;line-height:1.25;cursor:pointer}
+.pick small{font-size:.875rem;font-weight:400}
+.pick input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:inherit}
+.pick:hover{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.pick:has(:checked){background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.pick:has(:focus-visible){outline:3px solid var(--dawn);outline-offset:3px}
+.days{display:grid;gap:.5rem;max-width:52rem}
+.day{grid-template-columns:minmax(0,1.3fr) minmax(0,2fr) 5.5rem;align-items:center;column-gap:1rem}
+.day .price{text-align:right;font-size:1.25rem;font-variant-numeric:tabular-nums}
+.bar{display:block;height:.55rem;border-radius:99px;background:currentColor;width:var(--w);opacity:.75}
+.tag{font-size:.875rem;font-weight:700;color:var(--dawn)}.pick:has(:checked) .tag{color:#ffd9a8}
+
+.desk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(2rem,5vw,5rem);align-items:start}
+.write{background:var(--paper)}
+label.field{display:grid;gap:.3rem;margin-bottom:1.1rem;font-size:1rem;font-weight:700}
+label.field input,label.field textarea{width:100%;padding:.7rem .85rem;border:1.5px solid #6f7696;border-radius:.6rem;background:#fff;color:var(--ink);font:400 1.0625rem/1.45 Familjen,system-ui,sans-serif}
+label.field textarea{min-height:9rem;resize:vertical}
+.count{font-weight:400;font-size:.875rem;color:var(--soft)}
+.leaf{position:relative;max-width:30rem;width:100%;margin-inline:auto}
+.leaf canvas{display:block;width:100%;height:auto}
+#page{box-shadow:0 22px 46px rgb(20 31 69/.2)}
+#plane{display:none}
+.leaf.folding #page{display:none}.leaf.folding #plane{display:block}
+.said{min-height:1.6em;margin-top:.6rem;font-size:1rem;font-weight:600;color:var(--dawn);text-align:center}
+.acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem;max-width:30rem;margin:1.2rem auto 0}.acts .btn{padding:.3rem .4rem;line-height:1.2;text-align:center}
+footer{padding:2.5rem var(--edge) 3rem;color:var(--soft);font-size:1rem}
+footer p{max-width:42rem}
+.plain{display:none}
+
+@media (max-aspect-ratio:9/10){
+  .say{width:auto;right:var(--edge);bottom:clamp(.75rem,2svh,2rem)}
+  .say h1,.say h2{font-size:clamp(1.9rem,8vw,3.2rem)}
+  .say.end{top:auto;width:auto;right:var(--edge);padding:1.1rem;background:var(--paper);border-left:6px solid var(--ink);box-shadow:0 16px 40px rgb(14 20 48/.3);text-shadow:none}
+  .say.end h2{font-size:clamp(1.9rem,8vw,3.2rem)}
+  .hint{display:none}
+}
+@media (max-width:900px){.desk{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:620px){.places{grid-template-columns:minmax(0,1fr)}.seats{grid-template-columns:repeat(2,minmax(0,1fr))}.day{grid-template-columns:minmax(0,1fr) 5.5rem}.day .flight{grid-row:2;grid-column:1/-1}}
+@media (max-width:359px){.top b{font-size:1rem;padding:0 .7rem}.top a{padding:0 .7rem;font-size:.9375rem}}
+
+/* Scripts off, or motion turned off: the same story in still pictures. */
+.stills{display:none}
+.calm .film{height:auto}.calm .stage{position:static;height:auto;overflow:visible;background:var(--sky)}
+.calm .stage>canvas,.calm .hint,.calm #again{display:none}
+.calm .say{position:static;opacity:1;visibility:visible;transform:none;width:auto;max-width:46rem;padding:1.4rem var(--edge) 3.5rem;background:none;border:0;box-shadow:none;text-shadow:none;pointer-events:auto}
+.calm .stills{display:block;width:100%;height:auto}
+.calm .top{position:static}
+
+@media print{
+  .top,.film,footer,.skip,#mornings,.asks,.acts,.said,#write>h2,#write>.lead,#write>.sample{display:none!important}
+  body{background:#fff}
+  .part{padding:0}.desk{display:block}
+  .leaf{max-width:none;width:100%}.leaf #page{display:block!important;box-shadow:none;max-height:96vh;width:auto;margin-inline:auto}.leaf #plane{display:none!important}
+  @page{margin:10mm}
+}
+</style>
+<script>
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+if(calm.matches)document.documentElement.className='calm';
+calm.addEventListener('change',()=>location.reload());
+</script>
+<noscript><style>
+.film{height:auto!important}.stage{position:static!important;height:auto!important;overflow:visible!important;background:var(--sky)!important}
+.stage>canvas,.hint,#again,#mornings .asks,.desk{display:none!important}
+.say{position:static!important;opacity:1!important;visibility:visible!important;transform:none!important;width:auto!important;background:none!important;border:0!important;box-shadow:none!important;text-shadow:none!important;padding:1.4rem var(--edge) 3.5rem!important}
+.stills{display:block!important;width:100%;height:auto}
+.top{position:static!important}.plain{display:block!important}
+</style></noscript>
+</head>
+<body>
+<a class="skip" href="#mornings">Skip the film</a>
+<header class="top"><b>Tidepost</b><a href="#write">Write a letter</a></header>
+<main>
+<section class="film" id="film-section" aria-label="A written page becomes an aircraft">
+  <div class="stage">
+    <canvas id="film" role="img" aria-label="A handwritten letter, folded into a dart, rests on a window sill at dawn. It flies over the roofs, climbs through cloud and unfolds into a white aircraft with the words Come and see the sea along its side. Below it the cloud opens on blue water lit by a low sun."></canvas>
+
+    <picture class="stills"><source media="(max-aspect-ratio:9/10)" srcset="frames/m/f000.webp" width="576" height="1024"><img class="stills" src="frames/d/f000.webp" width="1280" height="720" alt="A handwritten page folded into a paper dart on an old painted window sill at dawn"></picture>
+    <div class="say" data-in="-1" data-out=".07"><h1>Someone wants you there</h1><p>Tidepost is an invented travel service. Scroll, and follow this letter out of the window.</p></div>
+    <picture class="stills"><source media="(max-aspect-ratio:9/10)" srcset="frames/m/f028.webp" width="576" height="1024"><img class="stills" src="frames/d/f028.webp" width="1280" height="720" alt="The paper dart climbing away from the town at dawn" loading="lazy"></picture>
+    <picture class="stills"><source media="(max-aspect-ratio:9/10)" srcset="frames/m/f062.webp" width="576" height="1024"><img class="stills" src="frames/d/f062.webp" width="1280" height="720" alt="The paper dart above a sea of cloud, with water showing through a gap" loading="lazy"></picture>
+    <div class="say" data-in=".47" data-out=".58"><h2>Above the weather</h2><p>An early flight meets the sun before the ground does.</p></div>
+    <picture class="stills"><source media="(max-aspect-ratio:9/10)" srcset="frames/m/f086.webp" width="576" height="1024"><img class="stills" src="frames/d/f086.webp" width="1280" height="720" alt="The page has become an aircraft: its folds are now the body and the wings" loading="lazy"></picture>
+    <div class="say" data-in=".68" data-out=".80"><h2>The folds hold</h2><p>The keel becomes the body. The creases become seams. It is still the same page.</p></div>
+    <picture class="stills"><source media="(max-aspect-ratio:9/10)" srcset="frames/m/f119.webp" width="576" height="1024"><img class="stills" src="frames/d/f119.webp" width="1280" height="720" alt="The aircraft flying towards the morning over open blue sea" loading="lazy"></picture>
+    <div class="say end" data-in=".93" data-out="2"><h2>Come and see the sea</h2><p>Pick a morning, then write to the person you want beside you.</p><div class="row"><a class="btn" href="#mornings">Compare mornings</a><button class="btn line" type="button" id="again">Watch again</button></div></div>
+    <p class="hint" aria-hidden="true">Scroll slowly</p>
+  </div>
+</section>
+
+<section class="part" id="mornings" aria-labelledby="mornings-h">
+  <h2 id="mornings-h">Pick a morning</h2>
+  <p class="lead">Five departures from an invented home airport, compared by price and by hours in the air.</p>
+  <p class="sample">Sample data, not real fares</p>
+  <p class="plain">The comparison needs scripts. With them on, you choose one of three invented places and see five mornings with their price and time in the air.</p>
+  <form class="asks" id="trip">
+    <fieldset><legend>Where to</legend><div class="places">
+      <label class="pick"><input type="radio" name="place" value="0" checked>Saltmarrow<small>shingle and a long pier</small></label>
+      <label class="pick"><input type="radio" name="place" value="1">Kittiwake Cove<small>cliffs and cold swimming</small></label>
+      <label class="pick"><input type="radio" name="place" value="2">Port Amberlow<small>harbour lights and fish</small></label>
+    </div></fieldset>
+    <fieldset><legend>Which morning</legend><div class="days" id="days"></div></fieldset>
+    <fieldset><legend>Which seat</legend><div class="seats">
+      <label class="pick"><input type="radio" name="seat" value="7A" checked>7A<small>window, sunrise side</small></label>
+      <label class="pick"><input type="radio" name="seat" value="7C">7C<small>aisle</small></label>
+      <label class="pick"><input type="radio" name="seat" value="12F">12F<small>window, shade side</small></label>
+      <label class="pick"><input type="radio" name="seat" value="2D">2D<small>aisle, near the door</small></label>
+    </div></fieldset>
+  </form>
+</section>
+
+<section class="part write" id="write" aria-labelledby="write-h">
+  <h2 id="write-h">Write the invitation</h2>
+  <p class="lead">Your words go on a page with the place, the day and the seat. Fold it, save it as a picture or print it. It stays in this browser: nothing is sent or stored.</p>
+  <p class="plain">The letter needs scripts.</p>
+  <div class="desk">
+    <div class="asks">
+      <label class="field">To <input id="to" maxlength="24" autocomplete="off" value="you"></label>
+      <label class="field">From <input id="from" maxlength="24" autocomplete="name" value="M."></label>
+      <label class="field">Your message <textarea id="msg" maxlength="260" aria-describedby="count">The spare room is made up and the kettle works. Come and see the sea before the summer goes. I will be at the gate with two coffees.</textarea><span class="count" id="count"></span></label>
+    </div>
+    <div>
+      <div class="leaf" id="leaf"><canvas id="page" width="900" height="1200" role="img"></canvas><canvas id="plane" width="900" height="1200" role="img" aria-label="Your letter folded into a paper plane"></canvas></div>
+      <div class="acts"><button class="btn" type="button" id="fold">Fold it</button><button class="btn line" type="button" id="save">Save picture</button><button class="btn line" type="button" id="print">Print</button></div>
+      <p class="said" id="said" role="status"></p>
+    </div>
+  </div>
+</section>
+</main>
+<footer><p>Tidepost, its places, fares and timetable are invented for this demonstration. It sells nothing. The aircraft is no real maker's design. Every picture in the film was made by code from the files beside this page: a Blender scene and a cloud renderer.</p></footer>
+
+<script id="trips">
+'use strict';
+/* Pure functions over made-up figures: the mornings, and how a message breaks into lines. */
+const TRIPS=(()=>{
+const PLACES=['Saltmarrow','Kittiwake Cove','Port Amberlow'];
+const DAYS=['Saturday 8 May','Sunday 9 May','Monday 10 May','Friday 14 May','Saturday 15 May'];
+/* [time of departure, minutes, changes, price in pounds] */
+const TABLE=[
+ [['06:10',95,0,84],['06:10',95,0,69],['07:45',190,1,46],['05:55',95,0,112],['06:10',95,0,98]],
+ [['06:40',140,0,126],['08:05',255,1,78],['06:40',140,0,104],['06:40',140,0,149],['09:20',270,1,92]],
+ [['05:30',175,0,158],['05:30',175,0,139],['07:10',320,1,97],['05:30',175,0,188],['05:30',175,0,171]]];
+function mornings(place){
+ const list=TABLE[place].map((r,i)=>({day:DAYS[i],time:r[0],minutes:r[1],changes:r[2],price:r[3]}));
+ const low=Math.min(...list.map(d=>d.price)),quick=Math.min(...list.map(d=>d.minutes)),long=Math.max(...list.map(d=>d.minutes));
+ /* the tag goes to the cheapest, and to the cheapest of the quickest */
+ const best=Math.min(...list.filter(d=>d.minutes===quick).map(d=>d.price));
+ return list.map(d=>({...d,share:d.minutes/long,tag:d.price===low?'Lowest price':d.minutes===quick&&d.price===best?'Best direct':''}));
+}
+const hours=m=>`${Math.floor(m/60)} h ${String(m%60).padStart(2,'0')} min`;
+/* width(text) says how wide a line would be; words longer than a line are cut */
+function wrap(text,max,width){
+ const out=[];
+ for(const para of String(text).split('\n')){
+  let line='';
+  for(let word of para.split(/\s+/).filter(Boolean)){
+   while(width(word)>max){let n=word.length-1;while(n>1&&width(word.slice(0,n))>max)n--;if(line){out.push(line);line=''}out.push(word.slice(0,n));word=word.slice(n)}
+   const next=line?line+' '+word:word;
+   if(width(next)>max&&line){out.push(line);line=word}else line=next;
+  }
+  out.push(line);
+ }
+ return out;
+}
+return {PLACES,DAYS,mornings,hours,wrap};
+})();
+</script>
+<script>
+'use strict';
+const $=s=>document.querySelector(s);
+
+/* ---------- mornings ---------- */
+const trip=$('#trip'),days=$('#days');
+let chosenDay=0;
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+function listDays(){
+ const place=+new FormData(trip).get('place');
+ days.replaceChildren(...TRIPS.mornings(place).map((d,i)=>{
+  const row=el('label','pick day'),input=el('input');input.type='radio';input.name='day';input.value=i;input.checked=i===chosenDay;
+  const when=el('span');when.append(d.day,el('br'),el('small','',`leaves ${d.time}`));
+  const flight=el('span','flight'),bar=el('span','bar');bar.style.setProperty('--w',(d.share*100).toFixed(0)+'%');
+  flight.append(bar,el('small','',`${TRIPS.hours(d.minutes)}, ${d.changes?'1 change':'direct'} `),el('span','tag',d.tag));
+  row.append(input,when,flight,el('span','price','£'+d.price));return row;
+ }));
+}
+const choice=()=>{const f=new FormData(trip),place=+f.get('place');return{place:TRIPS.PLACES[place],seat:f.get('seat'),...TRIPS.mornings(place)[chosenDay]}};
+trip.addEventListener('change',e=>{
+ if(e.target.name==='day')chosenDay=+e.target.value;
+ if(e.target.name==='place')listDays();
+ letter();
+});
+trip.addEventListener('submit',e=>e.preventDefault());
+
+/* ---------- the letter ---------- */
+const page=$('#page'),px=page.getContext('2d'),plane=$('#plane'),qx=plane.getContext('2d'),leaf=$('#leaf');
+const INK='#141f45',W=900,H=1200;
+function letter(){
+ const c=choice(),to=$('#to').value.trim()||'you',from=$('#from').value.trim(),msg=$('#msg').value.trim();
+ px.setTransform(1,0,0,1,0,0);px.fillStyle='#fbf7ec';px.fillRect(0,0,W,H);
+ px.strokeStyle='rgb(31 74 124/.14)';px.lineWidth=2;for(let y=200;y<H-90;y+=62){px.beginPath();px.moveTo(60,y+14);px.lineTo(W-60,y+14);px.stroke()}
+ px.fillStyle=INK;px.textBaseline='alphabetic';
+ px.font='600 72px Caveat,cursive';let size=72;while(px.measureText(`Dear ${to},`).width>W-160&&size>40)px.font=`600 ${size-=4}px Caveat,cursive`;
+ px.fillText(`Dear ${to},`,80,140);
+ /* the message shrinks until it fits above the ticket */
+ let type=58,lines;
+ do{px.font=`500 ${type}px Caveat,cursive`;lines=TRIPS.wrap(msg,W-160,t=>px.measureText(t).width);type-=2}while(lines.length*Math.max(62,type+6)>560&&type>30);
+ const step=lines.length*62<=560?62:560/lines.length;
+ lines.forEach((l,i)=>px.fillText(l,80,262+i*step));
+ px.font='600 62px Caveat,cursive';px.fillText('With love,',80,872);px.fillText(from,80,936);
+ px.strokeStyle=INK;px.lineWidth=3;px.setLineDash([14,10]);px.strokeRect(60,985,W-120,160);px.setLineDash([]);
+ px.font='700 40px Familjen,system-ui,sans-serif';px.fillText(c.place,90,1045);
+ px.font='400 30px Familjen,system-ui,sans-serif';px.fillText(`${c.day}, leaves ${c.time}`,90,1092);px.fillText(`Seat ${c.seat}. ${TRIPS.hours(c.minutes)} in the air.`,90,1130);
+ px.textAlign='right';px.font='700 26px Familjen,system-ui,sans-serif';px.fillText('SAMPLE',W-90,1045);px.textAlign='left';
+ page.setAttribute('aria-label',`Your letter. Dear ${to}, ${msg} With love, ${from}. ${c.place}, ${c.day}, leaves ${c.time}, seat ${c.seat}. Sample booking details.`);
+ $('#count').textContent=`${$('#msg').value.length} of 260 characters`;
+ if(leaf.classList.contains('folding'))unfold();
+}
+['to','from','msg'].forEach(id=>$('#'+id).addEventListener('input',letter));
+
+/* ---------- the fold: corners to the middle, then in again, then the dart ---------- */
+function shape(points,fill){qx.beginPath();points.forEach((p,i)=>i?qx.lineTo(p[0],p[1]):qx.moveTo(p[0],p[1]));qx.closePath();if(fill){qx.fillStyle=fill;qx.fill()}}
+function edge(points,fill){qx.save();qx.shadowColor='rgb(20 31 69/.22)';qx.shadowBlur=26;qx.shadowOffsetY=14;shape(points,fill);qx.restore();shape(points);qx.strokeStyle='rgb(20 31 69/.28)';qx.lineWidth=2;qx.stroke()}
+const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+/* draw the page's triangle s on to triangle d, by the one affine map that fits them */
+function patch(s,d,shade){
+ const [[x0,y0],[x1,y1],[x2,y2]]=s,[[u0,v0],[u1,v1],[u2,v2]]=d;
+ const det=(x1-x0)*(y2-y0)-(x2-x0)*(y1-y0);
+ const a=((u1-u0)*(y2-y0)-(u2-u0)*(y1-y0))/det,c=((u2-u0)*(x1-x0)-(u1-u0)*(x2-x0))/det;
+ const b=((v1-v0)*(y2-y0)-(v2-v0)*(y1-y0))/det,e=((v2-v0)*(x1-x0)-(v1-v0)*(x2-x0))/det;
+ edge(d,'#f6f1e3');
+ qx.save();shape(d);qx.clip();qx.transform(a,b,c,e,u0-a*x0-c*y0,v0-b*x0-e*y0);qx.drawImage(page,0,0);qx.restore();
+ shape(d,shade);
+}
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),smooth=t=>{t=clamp(t);return t*t*(3-2*t)};
+function paper(points){qx.save();shape(points);qx.clip();qx.drawImage(page,0,0);qx.restore()}
+/* a point turned over to the other side of the crease through a and b */
+function over(p,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],k=((p[0]-a[0])*dx+(p[1]-a[1])*dy)/(dx*dx+dy*dy);return[2*(a[0]+dx*k)-p[0],2*(a[1]+dy*k)-p[1]]}
+function folded(t){
+ qx.setTransform(1,0,0,1,0,0);qx.fillStyle='#fbf8f1';qx.fillRect(0,0,W,H);
+ const a=smooth(t/.3),b=smooth((t-.3)/.3),d=smooth((t-.62)/.38);
+ const top=[450,0],l=[0,450],r=[900,450],bl=[0,1200],br=[900,1200],cl=[150,1200],cr=[750,1200];
+ if(t<.3){
+  const sheet=[l,top,r,br,bl];edge(sheet,'#f6f1e3');paper(sheet);
+  /* each corner turns over on its crease: once past upright we see the back of the paper */
+  for(const [corner,p,q] of [[[0,0],l,top],[[900,0],top,r]]){
+   const tip=mix(corner,over(corner,p,q),a);
+   if(a<.5){paper([p,tip,q]);shape([p,tip,q],`rgb(20 31 69/${a*.3})`)}else edge([p,tip,q],'#ece5d2');
+  }
+ }else if(t<.62){
+  const keep=[top,cr,cl];edge(keep,'#f6f1e3');paper(keep);
+  for(const [pts,foot] of [[[l,bl],cl],[[r,br],cr]]){
+   const moved=pts.map(p=>mix(p,over(p,top,foot),b)),flap=[top,...moved,foot];
+   if(b<.5){edge(flap,'#f6f1e3');paper(flap);shape(flap,`rgb(20 31 69/${b*.25})`)}else edge(flap,'#e9e2cd');
+  }
+ }else{
+  /* halve it, open the wings and lay it on the air */
+  const nose=mix(top,[862,356],d),tail=mix([450,1200],[170,690],d),far=mix(cl,[48,452],d),near=mix(cr,[452,930],d),keel=mix([450,1200],[268,846],d);
+  patch([top,[450,1200],cl],[nose,tail,far],`rgb(20 31 69/${.16*d})`);
+  edge([nose,tail,keel],'#d5ccb3');
+  patch([top,cr,[450,1200]],[nose,near,tail],'rgb(255 255 255/0)');
+  qx.beginPath();qx.moveTo(...nose);qx.lineTo(...tail);qx.strokeStyle='rgb(20 31 69/.5)';qx.lineWidth=3;qx.stroke();
+ }
+}
+let anim=0;
+function unfold(){cancelAnimationFrame(anim);leaf.classList.remove('folding');$('#fold').textContent='Fold it';$('#said').textContent=''}
+$('#fold').addEventListener('click',()=>{
+ if(leaf.classList.contains('folding')){unfold();return}
+ leaf.classList.add('folding');$('#fold').textContent='Unfold it';
+ const done=()=>{$('#said').textContent='Folded. Save it as a picture to send it yourself.'};
+ if(calm.matches){folded(1);done();return}
+ const begun=performance.now();
+ const frame=now=>{const t=clamp((now-begun)/2200);folded(t);if(t<1)anim=requestAnimationFrame(frame);else done()};
+ anim=requestAnimationFrame(frame);
+});
+$('#save').addEventListener('click',()=>{
+ const shown=leaf.classList.contains('folding')?plane:page;
+ shown.toBlob(blob=>{
+  if(!blob){$('#said').textContent='The picture could not be made. Print it instead.';return}
+  const a=el('a');a.href=URL.createObjectURL(blob);a.download=shown===page?'invitation.png':'invitation-plane.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  $('#said').textContent='Saved to your downloads.';
+ },'image/png');
+});
+$('#print').addEventListener('click',()=>print());
+listDays();letter();
+document.fonts.load('600 40px Caveat').then(()=>document.fonts.load('700 40px Familjen')).then(letter,()=>{});
+
+/* ---------- the film ---------- */
+if(!calm.matches){
+const sec=$('#film-section'),cv=$('#film'),cx=cv.getContext('2d'),N=120,root=document.documentElement.style;
+const tall=matchMedia('(max-aspect-ratio:9/10)'),SETS={},beats=[...sec.querySelectorAll('.say')].map(node=>({node,a:+node.dataset.in,b:+node.dataset.out,o:-1}));
+/* scroll to film time: slow where there is something to read, quicker between */
+const BEATS=[[0,0],[.06,.02],[.20,.20],[.36,.37],[.47,.51],[.58,.55],[.68,.70],[.80,.76],[.93,1],[1,1]];
+const time=p=>{let i=1;while(i<BEATS.length-1&&p>BEATS[i][0])i++;const a=BEATS[i-1],b=BEATS[i];return a[1]+(b[1]-a[1])*clamp((p-a[0])/(b[0]-a[0]))};
+/* the first and last pictures, then every 32nd, 16th, 8th and so on, six at a time */
+function load(dir){
+ if(SETS[dir])return SETS[dir];
+ const S=SETS[dir]={img:[],ok:[]},order=[0,N-1];for(let s=32;s>=1;s/=2)for(let i=0;i<N;i+=s)if(!order.includes(i))order.push(i);
+ let n=0;const next=()=>{if(n>=order.length)return;const i=order[n++],im=new Image();S.img[i]=im;im.onload=()=>{S.ok[i]=true;dirty=true;next()};im.onerror=next;im.src=`frames/${dir}/f${String(i).padStart(3,'0')}.webp`};
+ for(let k=0;k<6;k++)next();return S;
+}
+let cw=0,ch=0,set,cur=0,shown=-1,dirty=true,last=0,seen=true,running=false;
+function size(){
+ const r=Math.min(devicePixelRatio||1,2);cw=cv.clientWidth;ch=cv.clientHeight;
+ cv.width=cw*r;cv.height=ch*r;cx.setTransform(r,0,0,r,0,0);
+ set=load(tall.matches?'m':'d');dirty=true;
+}
+const near=i=>{for(let d=0;d<N;d++){if(set.ok[i-d])return i-d;if(set.ok[i+d])return i+d}return -1};
+function draw(i){
+ const im=set.img[i],k=Math.max(cw/im.width,ch/im.height),w=im.width*k,h=im.height*k;
+ /* a narrow window keeps the right of the picture, where the aircraft comes to rest */
+ cx.drawImage(im,(cw-w)*(tall.matches?.5:.5+.3*smooth((i-90)/29)),(ch-h)*.5,w,h);
+}
+function tick(now){
+ if(!seen){running=false;return}
+ const dt=Math.min(.05,(now-last)/1000||.016);last=now;
+ const box=sec.getBoundingClientRect(),want=clamp(-box.top/(box.height-ch));
+ cur+=(want-cur)*(1-Math.exp(-dt*9));if(Math.abs(want-cur)<.0004)cur=want;
+ const i=Math.round(time(cur)*(N-1));
+ if(dirty||i!==shown){const a=near(i);if(a>=0){draw(a);shown=a===i?i:-1;dirty=false}}
+ for(const b of beats){const o=Math.min(smooth((cur-b.a)/.025),1-smooth((cur-b.b)/.025));
+  if(o!==b.o){b.o=o;b.node.classList.toggle('on',o>.01);b.node.style.setProperty('--o',o.toFixed(3));b.node.style.setProperty('--y',((1-o)*(cur>b.b?-1:1)).toFixed(2)+'rem')}}
+ root.setProperty('--h',(1-smooth(cur/.04)).toFixed(3));
+ requestAnimationFrame(tick);
+}
+function start(){if(!running&&seen){running=true;last=performance.now();requestAnimationFrame(tick)}}
+new IntersectionObserver(e=>{seen=e[0].isIntersecting;start()}).observe(sec);
+/* tabbing into the buttons at the end of the film brings them into view */
+sec.addEventListener('focusin',()=>{if(cur<.95)scrollTo(0,sec.offsetTop+sec.offsetHeight-innerHeight)});
+$('#again').addEventListener('click',()=>scrollTo({top:0,behavior:'smooth'}));
+addEventListener('resize',size);size();start();
+}
+</script>
+</body>
+</html>
