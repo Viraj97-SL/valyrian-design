@@ -3,7 +3,10 @@
 One picture of the flight as it stands, then for each glass two small crops with that glass moved
 forward (half way and all the way). The page lays the crops over the picture.
 Run for each shape:  python scene.py OUT wide   and   python scene.py OUT tall
-Change CIDERS to change what is in the glasses."""
+Change CIDERS to change what is in the glasses.
+
+Nothing is painted on: the glass and the drink refract, the drink absorbs, and behind each glass stands
+a pale card that only bent light can see, as a photographer would place it."""
 import json, math
 from scene_lib import *
 from mathutils import Vector, Euler
@@ -20,14 +23,6 @@ for i in range(9):
     box('plank%d' % i, (9, .34, .08), (random.uniform(-.2, .2), 1.3 - i * .345, -.04), oak, .006)
 ash = wood('ash', '#e0bd8c', '#a5784a', 21, .45, 9)
 
-def glass_mat(name, col, ior, rough=0.0, density=None):
-    """Glass that lets tinted light through its shadow, so liquid throws coloured light."""
-    m = bpy.data.materials.new(name); m.use_nodes = True; t = m.node_tree; t.nodes.clear(); N = t.nodes.new
-    o = N('ShaderNodeOutputMaterial'); g = N('ShaderNodeBsdfGlass'); g.inputs['Color'].default_value = (*col, 1); g.inputs['IOR'].default_value = ior; g.inputs['Roughness'].default_value = rough
-    lp = N('ShaderNodeLightPath'); tr = N('ShaderNodeBsdfTransparent'); tr.inputs[0].default_value = (*(min(1, c * .93) for c in col), 1); mx = N('ShaderNodeMixShader')
-    t.links.new(lp.outputs['Is Shadow Ray'], mx.inputs[0]); t.links.new(g.outputs[0], mx.inputs[1]); t.links.new(tr.outputs[0], mx.inputs[2]); t.links.new(mx.outputs[0], o.inputs['Surface'])
-    return m
-glass = glass_mat('glass', (.985, .99, .985), 1.47)
 # what is left of red, green and blue light after crossing one glass of each
 CIDERS = [('Dry', (.93, .74, .20)), ('Orchard', (.88, .50, .05)), ('Vintage', (.62, .17, .008)), ('Perry', (.90, .86, .42))]
 CARD = 1.02  # brightness of the hidden cards
@@ -76,7 +71,11 @@ def bead(where, r, m):
 card_light = nodes('card')
 m_, t_, N_, out_ = card_light
 em = N_('ShaderNodeEmission'); em.inputs[0].default_value = (1, .91, .76, 1); em.inputs[1].default_value = CARD
-t_.links.new(em.outputs[0], out_.inputs['Surface'])
+geo_ = N_('ShaderNodeNewGeometry'); up = N_('ShaderNodeSeparateXYZ'); t_.links.new(geo_.outputs['Position'], up.inputs[0])
+thick = N_('ShaderNodeMapRange'); thick.inputs[1].default_value = .045 + .16; thick.inputs[2].default_value = .045 + .24; thick.inputs[3].default_value = 1.0; thick.inputs[4].default_value = .32
+t_.links.new(up.outputs['Z'], thick.inputs[0])
+clear_ = N_('ShaderNodeBsdfTransparent'); mix_ = N_('ShaderNodeMixShader'); t_.links.new(thick.outputs[0], mix_.inputs[0])
+t_.links.new(clear_.outputs[0], mix_.inputs[1]); t_.links.new(em.outputs[0], mix_.inputs[2]); t_.links.new(mix_.outputs[0], out_.inputs['Surface'])
 
 GLASSES = []
 for (name, through), (x, y) in zip(CIDERS, XS):
@@ -112,7 +111,13 @@ for (name, through), (x, y) in zip(CIDERS, XS):
     card = mesh('card', [(x - .108, y + .135, BZ - .03), (x + .108, y + .135, BZ - .03), (x + .108, y + .17, BZ + .31), (x - .108, y + .17, BZ + .31)], [(0, 1, 2, 3)], card_light[0])
     card.visible_camera = card.visible_diffuse = card.visible_glossy = card.visible_shadow = card.visible_volume_scatter = False
     parts.append(card)
-    GLASSES.append({'name': name, 'x': x, 'y': y, 'parts': parts})
+    extra = []  # more, and a little larger, for the glass that has been chosen
+    for i in range(46):
+        a = random.uniform(-2.8, -.35); z = floor + .008 + random.random() ** 1.3 * (level - floor - .02)
+        size = .0009 + random.random() ** 2 * .0015
+        extra.append(bead((x + (inner(z) - size - .0004) * math.cos(a), y + (inner(z) - size - .0004) * math.sin(a), BZ + z), size, air_bubble))
+    for o in extra: o.hide_render = True
+    GLASSES.append({'name': name, 'x': x, 'y': y, 'parts': parts + extra, 'extra': extra})
 
 # apples
 def apple(loc, r, c1, c2, seed, tilt=(0, 0, 0)):
@@ -179,11 +184,14 @@ r = sc.render; r.use_border = True; r.use_crop_to_border = False
 for i, g in enumerate(GLASSES):
     x0, y0, x1, y1 = geo['crops'][i]
     r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y = x0, x1, 1 - y1, 1 - y0
+    for o in g['extra']: o.hide_render = False
     for step, amount in enumerate((.5, 1.0)):
         for o in g['parts']: o.location.y -= FORWARD * amount
         name = 'g%d-%d%s' % (i, step + 1, suffix)
         render(name)
         for o in g['parts']: o.location.y += FORWARD * amount
+        if step == 1:
+            for o in g['extra']: o.hide_render = True
         # lay the crop over the full picture and feather its edge, so no seam can show
         from PIL import Image, ImageDraw, ImageFilter
         full = Image.open(os.path.join(OUT, 'flight%s.png' % suffix)).convert('RGB')
