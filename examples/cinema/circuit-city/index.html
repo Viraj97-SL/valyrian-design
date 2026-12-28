@@ -64,7 +64,7 @@ fieldset{min-width:0}
 fieldset+fieldset{margin-top:2rem}
 .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:1rem}
 .field{display:grid;gap:.3rem;align-content:end;font-size:1rem}
-.field input,select{width:100%;min-height:3.1rem;padding:0 .8rem;border-radius:.6rem;border:2px solid #56627a;background:var(--slate);color:var(--paper);font:600 1.125rem Atkinson,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.field input,select{width:100%;min-height:3.1rem;padding:0 .8rem;border-radius:.6rem;border:2px solid #56627a;background:var(--slate);color:var(--paper);font:500 1.1875rem Familjen,system-ui,sans-serif;font-variant-numeric:tabular-nums}
 .field input:hover,select:hover{border-color:var(--amber)}
 .field input[aria-invalid="true"]{border-color:#ff9a7a}
 .steps{background:var(--paper);color:#141a25;border-radius:1rem;padding:clamp(1.1rem,2.6vw,2.4rem);position:sticky;top:1rem}
@@ -73,10 +73,10 @@ fieldset+fieldset{margin-top:2rem}
 .steps li{counter-increment:s;display:grid;grid-template-columns:1.8rem minmax(0,1fr);border-bottom:1px solid #cabfa6;padding:.75rem 0}
 .steps li::before{content:counter(s);font:700 1.1rem/1.5 Familjen,system-ui,sans-serif;color:#7a4208}
 .steps li b{display:block;font-weight:700}
-.steps li span{display:block;font-size:1rem;color:#3d4454;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.steps li span{display:block;font:500 1.0625rem/1.55 Familjen,system-ui,sans-serif;color:#3d4454;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .total{padding-top:1.3rem;display:grid;gap:.3rem}
 .total strong{font:700 clamp(2.4rem,6vw,4.2rem)/1 Familjen,system-ui,sans-serif;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
-.total p{font-size:1rem}
+.total p{font:500 1.0625rem/1.5 Familjen,system-ui,sans-serif}
 .total .btn{justify-self:start;margin-top:.8rem;background:#141a25;border-color:#141a25;color:var(--paper)}
 .total .btn:hover{background:#7a4208;border-color:#7a4208}
 #said{min-height:1.5em;font-weight:700}

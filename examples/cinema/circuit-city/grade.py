@@ -2,10 +2,22 @@
 #   python grade.py raw/d frames/d 86
 # The number is the best WebP quality to use. Frames too big for the folder to stay under 5,000,000 bytes
 # are stepped down, the largest first, so that the quiet frames keep the best quality.
-import sys,os,glob,io
+import sys,os,glob,io,json
 import numpy as np
-from PIL import Image, ImageFilter
+from PIL import Image, ImageFilter, ImageDraw
 from concurrent.futures import ProcessPoolExecutor
+HERE=os.path.dirname(os.path.abspath(__file__))
+OUTLINE=json.load(open(f'{HERE}/outline.json'))
+def keep_gold(im,n):
+    """while the light changes from the room's to the city's, the contact and dome stay the brightest thing"""
+    lift=float(np.interp(n,[76,80,84,87,91,95,100],[0,.25,.75,1.0,.75,.35,0]))
+    if lift<=0: return im
+    w,h=im.size; m=Image.new('L',(w,h))
+    ImageDraw.Draw(m).polygon([(x*w,y*h) for x,y in OUTLINE['d' if w>h else 'm'][str(n)]],fill=255)
+    m=np.asarray(m.filter(ImageFilter.GaussianBlur(max(w,h)/500)),np.float32)[...,None]/255
+    a=np.asarray(im,np.float32)/255
+    a=a+(1-(1-a)**(1+lift)-a)*m
+    return Image.fromarray((np.clip(a,0,1)*255+.5).astype(np.uint8))
 def grade(im):
     im=im.convert('RGB'); w,h=im.size; a=np.asarray(im,np.float32)/255
     # only warm, bright light blooms, so lamps spread like they do through a lens and grey metal stays crisp
@@ -22,7 +34,7 @@ def grade(im):
     return Image.fromarray((np.clip(a,0,1)*255+.5).astype(np.uint8))
 BUDGET=4_950_000
 def one(job):
-    f,top=job; im=grade(Image.open(f)); out={}
+    f,top=job; im=grade(keep_gold(Image.open(f).convert('RGB'),int(os.path.basename(f)[1:4]))); out={}
     for q in [top]+[x for x in (80,74,68,62,56,50,44,38,32) if x<top]:
         b=io.BytesIO(); im.save(b,'WEBP',quality=q,method=6); out[q]=b.getvalue()
     return os.path.basename(f)[:-4],out
